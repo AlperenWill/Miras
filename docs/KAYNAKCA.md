@@ -2,7 +2,7 @@
 
 Bu belge sitedeki oyunların, bilgi kartlarının ve haritanın dayandığı kaynakları bir araya getirir. Bağlantılar projenin kodundan, oyun notlarından (`docs/`) ve zip ile gelen oyunların derlenmiş dosyalarından otomatik olarak toplandı, sonra elle ayıklandı.
 
-- Oyun ve yer kaynakları: **547** bağlantı, **90** oyun/yer
+- Oyun ve yer kaynakları: **546** bağlantı, **90** oyun/yer
 - Bilgi kartı fotoğrafları: 169 fotoğraf, hepsi Wikimedia Commons (yazar ve lisanslar: [`public/foto/KAYNAKLAR.md`](../public/foto/KAYNAKLAR.md))
 - Bağlantıların hâlâ açıldığı bu derlemede tek tek denetlenmedi.
 
@@ -316,7 +316,6 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [Vikipedi (EN) — Orthographic projection](https://en.wikipedia.org/wiki/Orthographic_projection)
 - [Vikipedi (EN) — Rotation matrix](https://en.wikipedia.org/wiki/Rotation_matrix#Quaternion)
 - [Vikipedi (EN) — Row- and column-major order](https://en.wikipedia.org/wiki/Row-_and_column-major_order#Column-major_order)
-- [Vikipedi (EN) — Smoothstep](https://en.wikipedia.org/wiki/Smoothstep#Variations)
 - [Vikipedi (EN) — Universally unique identifier](https://en.wikipedia.org/wiki/Universally_unique_identifier)
 - [Vikipedi (EN) — X11 color names](https://en.wikipedia.org/wiki/X11_color_names#Color_name_chart)
 - [Vikipedi (EN) — parallax barrier](https://en.wikipedia.org/wiki/parallax_barrier)
