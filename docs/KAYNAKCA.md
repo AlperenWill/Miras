@@ -2,7 +2,7 @@
 
 Bu belge sitedeki oyunların, bilgi kartlarının ve haritanın dayandığı kaynakları bir araya getirir. Bağlantılar projenin kodundan, oyun notlarından (`docs/`) ve zip ile gelen oyunların derlenmiş dosyalarından otomatik olarak toplandı, sonra elle ayıklandı.
 
-- Oyun ve yer kaynakları: **552** bağlantı, **90** oyun/yer
+- Oyun ve yer kaynakları: **547** bağlantı, **90** oyun/yer
 - Bilgi kartı fotoğrafları: 169 fotoğraf, hepsi Wikimedia Commons (yazar ve lisanslar: [`public/foto/KAYNAKLAR.md`](../public/foto/KAYNAKLAR.md))
 - Bağlantıların hâlâ açıldığı bu derlemede tek tek denetlenmedi.
 
@@ -221,7 +221,6 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 ### Alaçatı (İzmir)
 
 - [ci.turkpatent.gov.tr — cografi-isaretler/detay/38142](https://ci.turkpatent.gov.tr/cografi-isaretler/detay/38142)
-- [Vikipedi (EN) — Perspective (graphical](https://en.wikipedia.org/wiki/Perspective_(graphical)
 - [izmir.gov.tr — izmirin dusman isgalinden kurtulusunun 97 yildonumu mesaji](https://izmir.gov.tr/izmirin-dusman-isgalinden-kurtulusunun-97-yildonumu-mesaji)
 - [izmir.ticaret.gov.tr — izmir yoresel urunlerinin tespiti hakkinda duyuru](https://izmir.ticaret.gov.tr/haberler/izmir-yoresel-urunlerinin-tespiti-hakkinda-duyuru)
 - [cesme.gov.tr](https://www.cesme.gov.tr/15-eylul-alacatinin-dusman-isgalinden-kurtulusunun-100-yili-alacati-cumhuriyet-meydaninda-duzenlenen-torenle-kutlandi)
@@ -308,21 +307,16 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Uşak Atatürk ve Etnografya Müzesi (Uşak)
 
-- [Vikipedi (EN) — Smoothstep](http://en.wikipedia.org/wiki/Smoothstep)
 - [Vikipedi (EN) — Anaglyph 3D](https://en.wikipedia.org/wiki/Anaglyph_3D)
 - [Vikipedi (EN) — Blinn-Phong shading model](https://en.wikipedia.org/wiki/Blinn-Phong_shading_model)
-- [Vikipedi (EN) — Cylindrical coordinate system](https://en.wikipedia.org/wiki/Cylindrical_coordinate_system)
-- [Vikipedi (EN) — Euler angles](https://en.wikipedia.org/wiki/Euler_angles)
 - [Vikipedi (EN) — Euler angles](https://en.wikipedia.org/wiki/Euler_angles#Rotation_matrix)
 - [Vikipedi (EN) — Invertible matrix](https://en.wikipedia.org/wiki/Invertible_matrix#Analytic_solution)
 - [Vikipedi (EN) — Lambertian reflectance](https://en.wikipedia.org/wiki/Lambertian_reflectance)
 - [Vikipedi (EN) — Normalized loop](https://en.wikipedia.org/wiki/Normalized_loop)
 - [Vikipedi (EN) — Orthographic projection](https://en.wikipedia.org/wiki/Orthographic_projection)
-- [Vikipedi (EN) — Perspective (graphical](https://en.wikipedia.org/wiki/Perspective_(graphical)
 - [Vikipedi (EN) — Rotation matrix](https://en.wikipedia.org/wiki/Rotation_matrix#Quaternion)
 - [Vikipedi (EN) — Row- and column-major order](https://en.wikipedia.org/wiki/Row-_and_column-major_order#Column-major_order)
 - [Vikipedi (EN) — Smoothstep](https://en.wikipedia.org/wiki/Smoothstep#Variations)
-- [Vikipedi (EN) — Spherical coordinate system](https://en.wikipedia.org/wiki/Spherical_coordinate_system)
 - [Vikipedi (EN) — Universally unique identifier](https://en.wikipedia.org/wiki/Universally_unique_identifier)
 - [Vikipedi (EN) — X11 color names](https://en.wikipedia.org/wiki/X11_color_names#Color_name_chart)
 - [Vikipedi (EN) — parallax barrier](https://en.wikipedia.org/wiki/parallax_barrier)
@@ -775,11 +769,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Balıklıgöl (Şanlıurfa)
 
-- [Vikipedi (EN) — Smoothstep](http://en.wikipedia.org/wiki/Smoothstep)
-- [Vikipedi (EN) — Cylindrical coordinate system](https://en.wikipedia.org/wiki/Cylindrical_coordinate_system)
-- [Vikipedi (EN) — Euler angles](https://en.wikipedia.org/wiki/Euler_angles)
 - [Vikipedi (EN) — Linear interpolation](https://en.wikipedia.org/wiki/Linear_interpolation)
-- [Vikipedi (EN) — Spherical coordinate system](https://en.wikipedia.org/wiki/Spherical_coordinate_system)
 - [Vikipedi (TR) — Balıklıgöl](https://tr.wikipedia.org/wiki/Bal%C4%B1kl%C4%B1g%C3%B6l)
 
 ### Cizre Kırmızı Medrese (Şırnak)
