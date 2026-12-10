@@ -67,7 +67,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'vize-ayasofya', name: 'Vize Küçük Ayasofya', province: 'Kırklareli', category: 'mimari', period: 'bizans',
-    coord: [27.7653, 41.5728], wiki: 'Vize Ayasofya Camii',
+    coord: [27.7653, 41.5728], wiki: 'Gazi Süleyman Paşa Camii (Vize)',
     summary: 'Vize’deki Bizans kilisesi, Trakya’nın en iyi korunmuş Orta Bizans yapılarındandır; Osmanlı döneminde camiye çevrildi.',
     didYouKnow: 'Yapı, kentin antik çağdaki adı Bizye’nin izlerini taşıyan bir tepeye yaslanır.',
   },
@@ -79,7 +79,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'rakoczi', name: 'Rákóczi Müzesi', province: 'Tekirdağ', category: 'muze', period: 'osmanli',
-    coord: [27.5110, 40.9770], wiki: 'Rakoczi Müzesi',
+    coord: [27.5110, 40.9770], wiki: 'Rakoçi Müzesi',
     summary: 'Macar Prensi II. Ferenc Rákóczi’nin sürgün yıllarını geçirdiği ahşap ev, bugün Macar-Türk dostluğunu anlatan bir müzedir.',
     didYouKnow: 'Evin bazı odaları, Macaristan’daki Kassa’da bulunan orijinal evinin birebir kopyasıdır.',
   },

@@ -2,7 +2,7 @@
 
 Bu belge sitedeki oyunların, bilgi kartlarının ve haritanın dayandığı kaynakları bir araya getirir. Bağlantılar projenin kodundan, oyun notlarından (`docs/`) ve zip ile gelen oyunların derlenmiş dosyalarından otomatik olarak toplandı, sonra elle ayıklandı.
 
-- Oyun ve yer kaynakları: **533** bağlantı, **90** oyun/yer
+- Oyun ve yer kaynakları: **526** bağlantı, **90** oyun/yer
 - Bilgi kartı fotoğrafları: 169 fotoğraf, hepsi Wikimedia Commons (yazar ve lisanslar: [`public/foto/KAYNAKLAR.md`](../public/foto/KAYNAKLAR.md))
 - Bağlantıların hâlâ açıldığı bu derlemede tek tek denetlenmedi.
 
@@ -71,7 +71,6 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [archnet.org — sites/8254](https://archnet.org/sites/8254)
 - [artsandculture.google.com — iQVBpoYAf5pRQw](https://artsandculture.google.com/story/iQVBpoYAf5pRQw)
 - [Vikipedi (EN) — Galata Tower](https://en.wikipedia.org/wiki/Galata_Tower)
-- [istanbul.ktb.gov.tr — galata kulesi](https://istanbul.ktb.gov.tr/EN-307578/galata-kulesi.html)
 - [kulturenvanteri.com — galata kulesi](https://kulturenvanteri.com/en/yer/galata-kulesi/)
 - [whc.unesco.org — en/list/356](https://whc.unesco.org/en/list/356/)
 - [Vikipedi (TR) — Galata Kulesi](https://tr.wikipedia.org/wiki/Galata_Kulesi)
@@ -127,7 +126,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [dailysabah.com — rakoczi museum symbol of turkish hungarian friendship](https://www.dailysabah.com/arts-culture/2018/05/19/rakoczi-museum-symbol-of-turkish-hungarian-friendship)
 - [explorecarpathia.eu — cathedral of st elisabeth of hungary](https://www.explorecarpathia.eu/en/hungary/kassa-kosice/cathedral-of-st-elisabeth-of-hungary)
 - [mek.oszk.hu — 02000/02042/html/12.html](https://www.mek.oszk.hu/02000/02042/html/12.html)
-- [Vikipedi (TR) — Rakoczi Müzesi](https://tr.wikipedia.org/wiki/Rakoczi_M%C3%BCzesi)
+- [Vikipedi (TR) — Rakoçi Müzesi](https://tr.wikipedia.org/wiki/Rako%C3%A7i_M%C3%BCzesi)
 
 ### SEKA Kâğıt Müzesi (Kocaeli)
 
@@ -175,7 +174,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kureansiklopedi.com — vize kucuk ayasofya camii gazi suleyman pasa camii](https://kureansiklopedi.com/tr/detay/vize-kucuk-ayasofya-camii-gazi-suleyman-pasa-camii)
 - [projects.mcah.columbia.edu — intro](https://projects.mcah.columbia.edu/vize/html/intro.htm)
 - [thebyzantinelegacy.com — hagia sophia bizye](https://www.thebyzantinelegacy.com/hagia-sophia-bizye)
-- [Vikipedi (TR) — Vize Ayasofya Camii](https://tr.wikipedia.org/wiki/Vize_Ayasofya_Camii)
+- [Vikipedi (TR) — Gazi Süleyman Paşa Camii (Vize)](https://tr.wikipedia.org/wiki/Gazi_S%C3%BCleyman_Pa%C5%9Fa_Camii_%28Vize%29)
 
 ### Yalova Atatürk Köşkü (Yalova)
 
@@ -216,7 +215,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kulturportali.gov.tr — aigai](https://kulturportali.gov.tr/turkiye/manisa/gezilecekyer/aigai)
 - [hoyuk.gov.tr — tur](https://www.hoyuk.gov.tr/tam-metin/67/tur)
 - [kulturportali.gov.tr — agora](https://www.kulturportali.gov.tr/turkiye/manisa/kulturenvanteri/agora)
-- [Vikipedi (TR) — Aigai (Aeolis)](https://tr.wikipedia.org/wiki/Aigai_%28Aeolis%29)
+- [Vikipedi (TR) — Aigai](https://tr.wikipedia.org/wiki/Aigai)
 
 ### Alaçatı (İzmir)
 
@@ -267,10 +266,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 ### Efes Antik Kenti (İzmir)
 
 - [Vikipedi (EN) — Ephesus](https://en.wikipedia.org/wiki/Ephesus)
-- [Vikipedi (EN) — Great Theatre of Ephesus](https://en.wikipedia.org/wiki/Great_Theatre_of_Ephesus)
 - [Vikipedi (EN) — Library of Celsus](https://en.wikipedia.org/wiki/Library_of_Celsus)
-- [Vikipedi (EN) — Temple of Hadrian, Ephesus](https://en.wikipedia.org/wiki/Temple_of_Hadrian,_Ephesus)
-- [Vikipedi (EN) — Terrace Houses, Ephesus](https://en.wikipedia.org/wiki/Terrace_Houses,_Ephesus)
 - [Vikipedi (TR) — Efes](https://tr.wikipedia.org/wiki/Efes)
 
 ### Germiyan Sokağı (Kütahya)
@@ -281,7 +277,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kulturportali.gov.tr — germiyan sokagi konaklari](https://www.kulturportali.gov.tr/turkiye/kutahya/gezilecekyer/germiyan-sokagi-konaklari)
 - [kulturportali.gov.tr — kent tarh muzes](https://www.kulturportali.gov.tr/turkiye/kutahya/gezilecekyer/kent-tarh-muzes)
 - [kutahya.bel.tr — muzelerimiz.asp](https://www.kutahya.bel.tr/m/muzelerimiz.asp)
-- [Vikipedi (TR) — Germiyan Sokağı](https://tr.wikipedia.org/wiki/Germiyan_Soka%C4%9F%C4%B1)
+- [Vikipedi (TR) — Kütahya](https://tr.wikipedia.org/wiki/K%C3%BCtahya)
 
 ### Güvercinada ve Kuşadası Kıyısı (Aydın)
 
@@ -298,7 +294,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [uludag.edu.tr — 2004 myndos yuzey arastirmasi 23 arastirma sonuclari toplantisi 1cilt.pdf](https://uludag.edu.tr/dosyalar/arkeoloji/mustafa/KST-AST%20pdf/2004_myndos_yuzey_arastirmasi_23_arastirma_sonuclari_toplantisi_1cilt.pdf)
 - [uludag.edu.tr — 2006 yili myndos kazisi 29 kazi sonuclari toplantisi 1cilt.pdf](https://uludag.edu.tr/dosyalar/arkeoloji/mustafa/KST-AST%20pdf/2006_yili_myndos_kazisi_29_kazi_sonuclari_toplantisi_1cilt.pdf)
 - [kulturportali.gov.tr — yeni myndos](https://www.kulturportali.gov.tr/turkiye/mugla/gezilecekyer/yeni-myndos)
-- [Vikipedi (TR) — Myndus](https://tr.wikipedia.org/wiki/Myndus)
+- [Vikipedi (TR) — Myndos](https://tr.wikipedia.org/wiki/Myndos)
 
 ### Pamukkale ve Hierapolis (Denizli)
 
@@ -344,7 +340,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [basin.ktb.gov.tr — soli pompeipolis antik kenti aciklamasi](https://basin.ktb.gov.tr/TR-246176/soli-pompeipolis-antik-kenti-aciklamasi.html)
 - [kulturportali.gov.tr — kizkalesi deniz kalesi](https://kulturportali.gov.tr/turkiye/mersin/gezilecekyer/kizkalesi-deniz-kalesi)
 - [mersin.ktb.gov.tr — magaralar](https://mersin.ktb.gov.tr/TR-73460/magaralar.html)
-- [Vikipedi (TR) — Cennet ve Cehennem](https://tr.wikipedia.org/wiki/Cennet_ve_Cehennem)
+- [Vikipedi (TR) — Cennet ve Cehennem Çökükleri](https://tr.wikipedia.org/wiki/Cennet_ve_Cehennem_%C3%87%C3%B6k%C3%BCkleri)
 
 ### Germanicia Mozaikleri (Kahramanmaraş)
 
@@ -358,7 +354,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [osmaniye.ktb.gov.tr — muzeler ve orenyerleri](https://osmaniye.ktb.gov.tr/TR-60812/muzeler-ve-orenyerleri.html)
 - [osmaniye.ktb.gov.tr — kaleler](https://osmaniye.ktb.gov.tr/TR-60829/kaleler.html)
 - [kulturportali.gov.tr — karatepe  aslantas arkeolojk st alani](https://www.kulturportali.gov.tr/turkiye/osmaniye/kulturenvanteri/karatepe--aslantas-arkeolojk-st-alani)
-- [Vikipedi (TR) — Karatepe-Aslantaş](https://tr.wikipedia.org/wiki/Karatepe-Aslanta%C5%9F)
+- [Vikipedi (TR) — Karatepe-Aslantaş Açık Hava Müzesi](https://tr.wikipedia.org/wiki/Karatepe-Aslanta%C5%9F_A%C3%A7%C4%B1k_Hava_M%C3%BCzesi)
 
 ### Kibyra Antik Kenti (Burdur)
 
@@ -381,7 +377,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kulturportali.gov.tr — adada antik kenti](https://kulturportali.gov.tr/turkiye/isparta/gezilecekyer/adada-antik-kenti)
 - [kulturportali.gov.tr — pisidia antiokheia](https://kulturportali.gov.tr/turkiye/isparta/gezilecekyer/pisidia-antiokheia)
 - [kulturportali.gov.tr — egirdir kalesi](https://www.kulturportali.gov.tr/turkiye/isparta/gezilecekyer/egirdir-kalesi)
-- [Vikipedi (TR) — Pisidia Antiokheiası](https://tr.wikipedia.org/wiki/Pisidia_Antiokheias%C4%B1)
+- [Vikipedi (TR) — Antioheia (Pisidya)](https://tr.wikipedia.org/wiki/Antioheia_%28Pisidya%29)
 
 ### Sagalassos (Burdur)
 
@@ -397,7 +393,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 - [gohatay.ktb.gov.tr — gor](https://gohatay.ktb.gov.tr/TR-321453/gor.html)
 - [hatay.ktb.gov.tr — muze ve orenyerleri](https://hatay.ktb.gov.tr/TR-60898/muze-ve-orenyerleri.html)
-- [Vikipedi (TR) — St. Pierre Kilisesi](https://tr.wikipedia.org/wiki/St._Pierre_Kilisesi)
+- [Vikipedi (TR) — Aziz Petrus Kilisesi](https://tr.wikipedia.org/wiki/Aziz_Petrus_Kilisesi)
 
 ## İç Anadolu
 
@@ -475,7 +471,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kulturenvanteri.com — amasya pontus kral mezarlari](https://kulturenvanteri.com/en/yer/amasya-pontus-kral-mezarlari/)
 - [kureansiklopedi.com — kral kaya mezarlari 2](https://kureansiklopedi.com/tr/detay/kral-kaya-mezarlari-2)
 - [lonelyplanet.fr — tombeaux des rois du pont](https://www.lonelyplanet.fr/poi/tombeaux-des-rois-du-pont)
-- [Vikipedi (TR) — Amasya Kral Kaya Mezarları](https://tr.wikipedia.org/wiki/Amasya_Kral_Kaya_Mezarlar%C4%B1)
+- [Vikipedi (TR) — Kral Kaya Mezarları](https://tr.wikipedia.org/wiki/Kral_Kaya_Mezarlar%C4%B1)
 
 ### Bandırma Vapuru Müzesi (Samsun)
 
@@ -502,7 +498,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [hurriyetdailynews.com — excavations reveal religious history of giresun island 104830](https://hurriyetdailynews.com/excavations-reveal-religious-history-of-giresun-island-104830)
 - [kureansiklopedi.com — giresun adasi aa417](https://kureansiklopedi.com/tr/detay/giresun-adasi-aa417)
 - [gazetebirlik.com](https://www.gazetebirlik.com/kultur-sanat/3-bin-yillik-rituel-giresunda-yeniden-hayat-buldu-dereye-tas-attilar-dilek-dilediler/999961)
-- [Vikipedi (TR) — Giresun Island](https://tr.wikipedia.org/wiki/Giresun_Island)
+- [Vikipedi (TR) — Giresun Adası](https://tr.wikipedia.org/wiki/Giresun_Adas%C4%B1)
 
 ### Hattuşa (Çorum)
 
@@ -537,7 +533,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [cumhuriyet.com.tr — duzcede kazi ekibini sasirtan olay 2 bin yillik tiyatro bileti 2274650](https://www.cumhuriyet.com.tr/yasam/duzcede-kazi-ekibini-sasirtan-olay-2-bin-yillik-tiyatro-bileti-2274650)
 - [ekonomim.com — bati karadenizin efesi konuralp haberi 882597](https://www.ekonomim.com/sektorler/turizm/bati-karadenizin-efesi-konuralp-haberi-882597)
 - [milliyet.com.tr](https://www.milliyet.com.tr/gundem/kazmayi-vurdukca-tarih-fiskirdi-gizemli-yapilar-tek-tek-ortaya-cikti-ne-oldugunu-zamanla-cozecegiz-7410762)
-- [Vikipedi (TR) — Prusias ad Hypium](https://tr.wikipedia.org/wiki/Prusias_ad_Hypium)
+- [Vikipedi (TR) — Prusias Ad Hypium](https://tr.wikipedia.org/wiki/Prusias_Ad_Hypium)
 
 ### Safranbolu (Karabük)
 
@@ -584,7 +580,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kureansiklopedi.com — filyos tios orenyeri](https://kureansiklopedi.com/tr/detay/filyos-tios-orenyeri)
 - [ancientportsantiques.com — Tios Sonmez2008.pdf](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Bosphorus-BlackSea/Tios-Sonmez2008.pdf)
 - [haberturk.com — 2700 yillik antik kentin kriptosu ortaya cikartildi 2730629](https://www.haberturk.com/2700-yillik-antik-kentin-kriptosu-ortaya-cikartildi-2730629)
-- [Vikipedi (TR) — Tios](https://tr.wikipedia.org/wiki/Tios)
+- [Vikipedi (TR) — Tieion](https://tr.wikipedia.org/wiki/Tieion)
 
 ### Tokat Yazmacılığı (Tokat)
 
@@ -600,7 +596,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [world4.eu — hagia sophia trebizond](https://world4.eu/hagia-sophia-trebizond/)
 - [ancient-history-sites.com — hagia sophia 2](https://www.ancient-history-sites.com/sites/hagia-sophia-2/)
 - [historyhit.com — hagia sophia trabzon](https://www.historyhit.com/locations/hagia-sophia-trabzon/)
-- [Vikipedi (TR) — Trabzon Ayasofya Camii](https://tr.wikipedia.org/wiki/Trabzon_Ayasofya_Camii)
+- [Vikipedi (TR) — Ayasofya (Trabzon)](https://tr.wikipedia.org/wiki/Ayasofya_%28Trabzon%29)
 
 ### Yason Burnu Kilisesi (Ordu)
 
@@ -621,7 +617,6 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### İşhan Manastırı (Artvin)
 
-- [arthistory.tsu.ge — ishkhani cathedral of apostles](https://arthistory.tsu.ge/murals/architecture/ishkhani-cathedral-of-apostles)
 - [Vikipedi (EN) — Ishkhani](https://en.wikipedia.org/wiki/Ishkhani)
 - [hurriyetdailynews.com — artvin awaits tourism surge after restoration of church 57273](https://hurriyetdailynews.com/artvin-awaits-tourism-surge-after-restoration-of-church-57273)
 - [kureansiklopedi.com — ishan kilisesi 33e38](https://kureansiklopedi.com/tr/detay/ishan-kilisesi-33e38)
@@ -640,7 +635,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [cumhuriyet.com.tr — selcuklu meydan mezarligindaki kazilarda 41 yeni mezar gun yuzune cikarildi 1970419](https://www.cumhuriyet.com.tr/turkiye/selcuklu-meydan-mezarligindaki-kazilarda-41-yeni-mezar-gun-yuzune-cikarildi-1970419)
 - [ntv.com.tr — galeri anadolunun orhun abideleri olarak biliniyor 8 binden fazla mezar tasi var 1708282](https://www.ntv.com.tr/yerel-haberler/galeri-anadolunun-orhun-abideleri-olarak-biliniyor-8-binden-fazla-mezar-tasi-var-1708282)
 - [worldheritagesite.org — tentative/id/1401](https://www.worldheritagesite.org/tentative/id/1401)
-- [Vikipedi (TR) — Ahlat Selçuklu Meydan Mezarlığı](https://tr.wikipedia.org/wiki/Ahlat_Sel%C3%A7uklu_Meydan_Mezarl%C4%B1%C4%9F%C4%B1)
+- [Vikipedi (TR) — Ahlat Selçuklu Mezarlığı](https://tr.wikipedia.org/wiki/Ahlat_Sel%C3%A7uklu_Mezarl%C4%B1%C4%9F%C4%B1)
 
 ### Akdamar Kilisesi (Van)
 
@@ -690,15 +685,15 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [islamansiklopedisi.org.tr — mama hatun kulliyesi](https://islamansiklopedisi.org.tr/mama-hatun-kulliyesi)
 - [kureansiklopedi.com — mama hatun kulliyesi](https://kureansiklopedi.com/tr/detay/mama-hatun-kulliyesi)
 - [ntv.com.tr — galeri erzincandaki mama hatun kulliyesi restore edildi,5w2yNWNNI06CaTlGwF99OA](https://www.ntv.com.tr/seyahat/galeri-erzincandaki-mama-hatun-kulliyesi-restore-edildi,5w2yNWNNI06CaTlGwF99OA)
-- [Vikipedi (TR) — Mama Hatun Kümbeti](https://tr.wikipedia.org/wiki/Mama_Hatun_K%C3%BCmbeti)
+- [Vikipedi (TR) — Mama Hatun](https://tr.wikipedia.org/wiki/Mama_Hatun)
 
 ### Meydan Medresesi (Hakkari)
 
-- [hjuoz.uoz.edu.krd — index.php/hum/article/download/1836/1306/7289](https://hjuoz.uoz.edu.krd/index.php/hum/article/download/1836/1306/7289)
+- [hjuoz.uoz.edu.krd — index.php/hum/article/view/1836](https://hjuoz.uoz.edu.krd/index.php/hum/article/view/1836)
 - [dailysabah.com — history for posterity archive museum to be opened in hakkaris meydan madrasah](https://www.dailysabah.com/arts/events/history-for-posterity-archive-museum-to-be-opened-in-hakkaris-meydan-madrasah)
 - [haberturk.com — 35154819 hakkaride 464 yillik tarihi medrese yeniden ayaga kaldiriliyor](https://www.haberturk.com/hakkari-haberleri/35154819-hakkaride-464-yillik-tarihi-medrese-yeniden-ayaga-kaldiriliyor)
 - [trthaber.com — uc asirlik medrese yeni yuzuyle ziyaretcilerini agirliyor 425990](https://www.trthaber.com/haber/kultur-sanat/uc-asirlik-medrese-yeni-yuzuyle-ziyaretcilerini-agirliyor-425990.html)
-- [Vikipedi (TR) — Meydan Medresesi](https://tr.wikipedia.org/wiki/Meydan_Medresesi)
+- [Vikipedi (TR) — Hakkâri](https://tr.wikipedia.org/wiki/Hakk%C3%A2ri)
 
 ### Munzur Vadisi ve Gözeleri (Tunceli)
 
@@ -707,7 +702,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kureansiklopedi.com — munzur vadisi milli parki 6de28](https://kureansiklopedi.com/tr/detay/munzur-vadisi-milli-parki-6de28)
 - [dha.com.tr — munzur vadisi milli parkina inen dag kecileri dron kamerasinda 2589179](https://www.dha.com.tr/foto-galeri/munzur-vadisi-milli-parkina-inen-dag-kecileri-dron-kamerasinda-2589179)
 - [duvarenglish.com](https://www.duvarenglish.com/locals-protest-government-decision-to-downgrade-protection-status-of-springs-sacred-for-alevi-faith-in-eastern-turkey-news-65193)
-- [Vikipedi (TR) — Munzur Gözeleri](https://tr.wikipedia.org/wiki/Munzur_G%C3%B6zeleri)
+- [Vikipedi (TR) — Munzur Vadisi Millî Parkı](https://tr.wikipedia.org/wiki/Munzur_Vadisi_Mill%C3%AE_Park%C4%B1)
 
 ### Solhan Yüzen Adalar (Bingöl)
 
@@ -717,7 +712,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [hurriyetdailynews.com — swimming islands to lure tourists 39538](https://www.hurriyetdailynews.com/swimming-islands-to-lure-tourists-39538)
 - [posta.com.tr —  3020127](https://www.posta.com.tr/galeri/-3020127)
 - [tgrthaber.com — bingoldeki bu adalar yuzuyor turkiyenin her yerinden gormeye geliyorlar 2952244](https://www.tgrthaber.com/yasam/bingoldeki-bu-adalar-yuzuyor-turkiyenin-her-yerinden-gormeye-geliyorlar-2952244)
-- [Vikipedi (TR) — Yüzen Adalar](https://tr.wikipedia.org/wiki/Y%C3%BCzen_Adalar)
+- [Vikipedi (TR) — Yüzen Adalar Tabiat Anıtı](https://tr.wikipedia.org/wiki/Y%C3%BCzen_Adalar_Tabiat_An%C4%B1t%C4%B1)
 
 ### Tuzluca Tuz Mağaraları (Iğdır)
 
@@ -742,7 +737,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 ### İshak Paşa Sarayı (Ağrı)
 
 - [Vikipedi (TR) — İshak Paşa Sarayı](https://tr.wikipedia.org/wiki/%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1)
-- [kulturportali.gov.tr — ishak pasa sarayi](https://www.kulturportali.gov.tr/turkiye/agri/gezilecekyer/ishak-pasa-sarayi)
+- [kulturportali.gov.tr — shak pasa sarayi](https://www.kulturportali.gov.tr/turkiye/agri/gezilecekyer/shak-pasa-sarayi)
 
 ### Şeytan Kalesi (Ardahan)
 
@@ -773,7 +768,6 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [Vikipedi (EN) — Yedi Kardeş Tower](https://en.wikipedia.org/wiki/Yedi_Karde%C5%9F_Tower)
 - [kulturenvanteri.com — on gozlu kopru diyarbakir](https://kulturenvanteri.com/en/yer/on-gozlu-kopru-diyarbakir/)
 - [kureansiklopedi.com — diyarbakir surlari](https://kureansiklopedi.com/tr/detay/diyarbakir-surlari)
-- [mcid.mcah.columbia.edu — node/87371](https://mcid.mcah.columbia.edu/node/87371)
 - [whc.unesco.org — en/list/1488](https://whc.unesco.org/en/list/1488)
 - [Vikipedi (TR) — Diyarbakır Surları](https://tr.wikipedia.org/wiki/Diyarbak%C4%B1r_Surlar%C4%B1)
 
@@ -837,7 +831,6 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kureansiklopedi.com — zinciriye medresesi 296e3](https://kureansiklopedi.com/tr/detay/zinciriye-medresesi-296e3)
 - [cnnturk.com — antik kent mardinin gizemli yapilari abbaralar](https://www.cnnturk.com/seyahat/antik-kent-mardinin-gizemli-yapilari-abbaralar)
 - [hurriyet.com.tr — mimari harikasi mardin evleri 41689947](https://www.hurriyet.com.tr/seyahat/mimari-harikasi-mardin-evleri-41689947)
-- [mardinlife.com — the perfect view of mesopotamia starts at zinciriye madrasa](https://www.mardinlife.com/mardin/the-perfect-view-of-mesopotamia-starts-at-zinciriye-madrasa)
 - [Vikipedi (TR) — Zinciriye Medresesi](https://tr.wikipedia.org/wiki/Zinciriye_Medresesi)
 
 ## İnceleme notları

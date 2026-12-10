@@ -88,7 +88,6 @@ const SRC = {
   wiki: { title: 'Wikipedia — Sultan Isa Medrese', url: 'https://en.wikipedia.org/wiki/Sultan_Isa_Medrese' },
   abbara: { title: 'CNN Türk — Antik kent Mardin\'in gizemli yapıları: abbaralar', url: 'https://www.cnnturk.com/seyahat/antik-kent-mardinin-gizemli-yapilari-abbaralar' },
   hurriyet: { title: 'Hürriyet — Mimari harikası Mardin evleri', url: 'https://www.hurriyet.com.tr/seyahat/mimari-harikasi-mardin-evleri-41689947' },
-  view: { title: 'Mardin Life — The perfect view of Mesopotamia starts at Zinciriye Madrasa', url: 'https://www.mardinlife.com/mardin/the-perfect-view-of-mesopotamia-starts-at-zinciriye-madrasa' },
 };
 const mk = (id: string, name: string, kicker: string, at: V2, mark: [number, number, number], text: string, source: Source, reach = 3.6): Spot => ({ id, name, kicker, at, reach, text, source, mark });
 const ab = STAIRS.find((s) => s.abbara)!;
@@ -108,7 +107,7 @@ export const SPOTS: Spot[] = [
   mk('kubbe', 'Dilimli kubbeler', 'Dam', [-11.2, -4.2], [DOMES[0].x, levelY(5) + 3.6, DOMES[0].z],
     'Yapının doğu ve batı uçlarında dilimli kubbeler yükselir. Dilimli kubbe Mardin\'in tarihi yapılarında sık görülen bir örtü biçimidir. Damda yürürken iki kubbe de yanından görünür.', SRC.kureZin),
   mk('ova', 'Mezopotamya ovası', 'Manzara', [0, 8.4], [0, levelY(5) + 1.6, 9.6],
-    'Medresenin damından güneyde uzanan Mezopotamya ovası görülür. Zinciriye bu manzarasıyla ünlüdür; yükseldikçe ovanın pusu açılır ve ufuk uzar.', SRC.view, 3.2),
+    'Medresenin damından güneyde uzanan Mezopotamya ovası görülür. Zinciriye bu manzarasıyla ünlüdür; yükseldikçe ovanın pusu açılır ve ufuk uzar.', SRC.kureZin, 3.2),
 ];
 export const START: { at: V2; yaw: number } = { at: [20, 38.6], yaw: -0.35 };
 export function nearestSpot(x: number, z: number): Spot | null {

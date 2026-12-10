@@ -121,7 +121,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'karatepe', name: 'Karatepe-Aslantaş', province: 'Osmaniye', category: 'arkeoloji', period: 'demir',
-    coord: [36.2530, 37.2950], wiki: 'Karatepe-Aslantaş',
+    coord: [36.2530, 37.2950], wiki: 'Karatepe-Aslantaş Açık Hava Müzesi',
     summary: 'Geç Hitit beyi Azatiwada’nın kalesi; kapılarındaki kabartmalar açık hava müzesinde yerinde sergilenir.',
     didYouKnow: 'Burada bulunan iki dilli (Fenike-Luvice) yazıtlar Anadolu hiyerogliflerinin çözülmesini sağladı.',
     detail: 'Kapı aslanı kabartması',
@@ -173,7 +173,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'pisidia-antiokheia', name: 'Pisidia Antiokheiası', province: 'Isparta', category: 'arkeoloji', period: 'antik',
-    coord: [31.1884, 38.3048], wiki: 'Pisidia Antiokheiası',
+    coord: [31.1884, 38.3048], wiki: 'Antioheia (Pisidya)',
     summary: 'Yalvaç’ın hemen kuzeydoğusundaki antik kent; su kemeri, sütunlu yol ve tapınak terasıyla bilinir.',
     didYouKnow: 'Yeni Ahit’te Pavlus’un Antiokheia’ya geldiği anlatılır.',
   },
@@ -185,7 +185,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'cennet-cehennem', name: 'Cennet ve Cehennem Obrukları', province: 'Mersin', category: 'kultur-peyzaji', period: 'antik',
-    coord: [34.1056, 36.4525], wiki: 'Cennet ve Cehennem',
+    coord: [34.1056, 36.4525], wiki: 'Cennet ve Cehennem Çökükleri',
     summary: 'Narlıkuyu yakınında kireçtaşı arazinin çökmesiyle oluşmuş iki büyük çöküntü (obruk).',
     didYouKnow: 'Cennet Obruğu’nun dibine yüzlerce basamakla inilir.',
   },

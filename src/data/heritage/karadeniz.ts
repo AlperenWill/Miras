@@ -22,7 +22,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'trabzon-ayasofya', name: 'Trabzon Ayasofya', province: 'Trabzon', category: 'muze', period: 'bizans',
-    coord: [39.6990, 41.0050], wiki: 'Trabzon Ayasofya Camii',
+    coord: [39.6990, 41.0050], wiki: 'Ayasofya (Trabzon)',
     summary: 'Trabzon İmparatorluğu döneminde 13. yüzyılda yapılan kilise; freskleri ve kabartmalı frizleriyle tanınır.',
     didYouKnow: 'Güney cephesindeki frizde Âdem ile Havva’nın hikâyesi taş üzerine anlatılır.',
   },
@@ -113,7 +113,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'tios', name: 'Tios (Filyos) Antik Kenti', province: 'Zonguldak', category: 'arkeoloji', period: 'antik',
-    coord: [32.0283, 41.5733], wiki: 'Tios',
+    coord: [32.0283, 41.5733], wiki: 'Tieion',
     summary: 'Filyos Çayı’nın denize döküldüğü yerde Helenistik-Roma liman kenti.',
     didYouKnow: 'Kazılarda antik dönem kumsalının hemen üzerinde bir tiyatro ve liman yapıları bulundu.',
   },
@@ -138,13 +138,13 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'konuralp', name: 'Prusias ad Hypium (Konuralp)', province: 'Düzce', category: 'arkeoloji', period: 'antik',
-    coord: [31.1500, 40.9000], wiki: 'Prusias ad Hypium',
+    coord: [31.1500, 40.9000], wiki: 'Prusias Ad Hypium',
     summary: 'Bithynia’nın antik kenti; Roma tiyatrosu ve Konuralp Müzesi ile az bilinen bir durak.',
     didYouKnow: 'Tiyatronun bir bölümü, üzerinde yükselen modern köy evleri nedeniyle hâlâ gün ışığına çıkarılmayı bekliyor.',
   },
   {
     id: 'kral-kaya', name: 'Amasya Kral Kaya Mezarları', province: 'Amasya', category: 'arkeoloji', period: 'antik',
-    coord: [35.8300, 40.6540], wiki: 'Amasya Kral Kaya Mezarları',
+    coord: [35.8300, 40.6540], wiki: 'Kral Kaya Mezarları',
     summary: 'Pontus krallarının Harşena Dağı’na oyulmuş anıtsal mezarları; geceleri ışıklandırılır.',
     didYouKnow: 'Mezarları kente bağlayan kaya içi tüneller, “Aynalı Mağara” gibi gizli geçitler bulunur.',
   },

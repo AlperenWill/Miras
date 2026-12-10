@@ -32,7 +32,7 @@ const INITIAL = { started: false, card: null, seen: [] as string[], near: null, 
 const useMeyd = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
 const KITABE_CARD: Card = { id: 'kitabe', name: 'Kitabe okundu: H. 1112', kicker: 'Kitabe',
   text: 'Kitabedeki yıl Doğu Arap rakamlarıyla ١١١٢, yani Hicri 1112\'dir. Hicri yıl ay yılıdır ve yaklaşık 354 gün sürer; bu yüzden bir Hicri yıl iki Miladi yıla yayılabilir. Hicri 1112, Miladi 1700–1701\'e denk gelir. Kitabe iki satırlık nesih yazıdır ve ağırlıklı olarak Kur\'an ayetleri içerir. Oyundaki yazı kıvrımları temsilîdir, okunabilir bir metin değildir.',
-  source: { title: 'Hakkâri Üniversitesi hakemli dergi makalesi — Meydan Medresesi', url: 'https://hjuoz.uoz.edu.krd/index.php/hum/article/download/1836/1306/7289' } };
+  source: { title: 'Humanities Journal of University of Zakho — Hakkâri Medreseleri', url: 'https://hjuoz.uoz.edu.krd/index.php/hum/article/view/1836' } };
 const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, step: 0, fly: null as null | [number, number, number] };
 const pause = { on: false };
 const keys = new Set<string>();

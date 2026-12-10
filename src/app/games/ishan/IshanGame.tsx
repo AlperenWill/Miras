@@ -39,7 +39,7 @@ const keys = new Set<string>();
 function climb(k: number) { const s = useAs.getState(), p = PEEKS[k]; back.yaw = live.view.yaw; back.pitch = live.view.pitch; live.view.yaw = p.yaw; live.view.pitch = p.pitch;
   s.set({ peek: k, peeked: s.peeked.includes(p.id) ? s.peeked : [...s.peeked, p.id] }); audio.step(400); }
 function climbDown() { const s = useAs.getState(); if (s.peek < 0) return; live.view.yaw = back.yaw; live.view.pitch = back.pitch; s.set({ peek: -1 }); }
-function peekInfo() { const s = useAs.getState(), p = PEEKS[s.peek]; if (!p) return; s.set({ card: { id: p.id, name: p.name, kicker: p.kicker, text: p.text, source: p.id === 'payeler' ? SRC.ht : SRC.tsu } }); audio.tone(true); audio.speak(`${p.name}. ${p.text}`); }
+function peekInfo() { const s = useAs.getState(), p = PEEKS[s.peek]; if (!p) return; s.set({ card: { id: p.id, name: p.name, kicker: p.kicker, text: p.text, source: p.id === 'payeler' ? SRC.ht : SRC.wiki } }); audio.tone(true); audio.speak(`${p.name}. ${p.text}`); }
 
 export default function IshanGame({ onExit }: { onExit: () => void }) {
   const [tier, setTier] = useState<Tier>(() => initialTier());

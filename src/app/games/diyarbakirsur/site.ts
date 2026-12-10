@@ -106,7 +106,6 @@ export interface Spot { id: string; name: string; kicker: string; at: V2; reach:
 const SRC = {
   unesco: { title: 'UNESCO — Diyarbakır Fortress and Hevsel Gardens Cultural Landscape', url: 'https://whc.unesco.org/en/list/1488' },
   kure: { title: 'Küre Ansiklopedisi — Diyarbakır Surları', url: 'https://kureansiklopedi.com/tr/detay/diyarbakir-surlari' },
-  columbia: { title: 'Columbia MCID — Diyarbakır City Walls, Gates & Towers', url: 'https://mcid.mcah.columbia.edu/node/87371' },
   yk: { title: 'Wikipedia — Yedi Kardeş Tower', url: 'https://en.wikipedia.org/wiki/Yedi_Karde%C5%9F_Tower' },
   kopru: { title: 'Kültür Envanteri — On Gözlü Köprü, Diyarbakır', url: 'https://kulturenvanteri.com/en/yer/on-gozlu-kopru-diyarbakir/' },
   hevsel: { title: 'Wikipedia — Hevsel Gardens', url: 'https://en.wikipedia.org/wiki/Hevsel_Gardens' },
@@ -121,7 +120,7 @@ export const SPOTS: Spot[] = [
   mk('yedikardes', 'Yedi Kardeş Burcu', 'Burç', [YK.x, YK.z + YK.r + 6], [YK.x, 8.2, YK.z + YK.r + 0.3],
     'Artuklu hükümdarı Melik Salih Mahmud\'un 1208–1209\'da yaptırdığı burç, çapı 27,8 m ile surların en büyüklerindendir. Kesme bazalt gövdesi yazı kuşaklarıyla ve kabartmalarla süslüdür; Selçuklu dönemi çift başlı kartal figürlerinin bilinen örneklerinden biri burada sayılır.', SRC.yk),
   mk('ulubeden', 'Ulu Beden (Evli Beden) Burcu', 'Burç', [UB.x, UB.z + UB.r + 6], [UB.x, 8, UB.z + UB.r + 0.3],
-    'Yedi Kardeş ile aynı yıllarda, aynı hükümdar için yapıldı; planı neredeyse tam bir dairedir ve Yedi Kardeş\'ten biraz küçüktür. İki burç da yazılı taş süslemeleriyle surların en gösterişli kesimidir. Gerçekte aralarında yaklaşık 400 m vardır; oyunda bu uzaklık kısaltıldı.', SRC.columbia),
+    'Yedi Kardeş ile aynı yıllarda, aynı hükümdar için yapıldı; planı neredeyse tam bir dairedir ve Yedi Kardeş\'ten biraz küçüktür. İki burç da yazılı taş süslemeleriyle surların en gösterişli kesimidir. Gerçekte aralarında yaklaşık 400 m vardır; oyunda bu uzaklık kısaltıldı.', SRC.kure),
   mk('burclar', 'Yüze yakın burç', 'Sur', [-62, 0], [-64, WALK_Y + 2.6, 2.4 + 2.6],
     'Surlar boyunca dizilen burçların sayısı kaynaklarda farklı verilir: kimi 82, kimi 101 der. Burçlar duvarı dışa taşar; böylece savunanlar duvar dibini yandan da görebilirdi. Sur üstündeki yoldan burçtan burca geçilir.', SRC.kure),
   mk('kitabe', '63 kitabe', 'Yazıt', [-10, 0], [-10, WALK_Y + 1.6, 0],
