@@ -2,7 +2,7 @@
 
 Bu belge sitedeki oyunların, bilgi kartlarının ve haritanın dayandığı kaynakları bir araya getirir. Bağlantılar projenin kodundan, oyun notlarından (`docs/`) ve zip ile gelen oyunların derlenmiş dosyalarından otomatik olarak toplandı, sonra elle ayıklandı.
 
-- Oyun ve yer kaynakları: **546** bağlantı, **90** oyun/yer
+- Oyun ve yer kaynakları: **545** bağlantı, **90** oyun/yer
 - Bilgi kartı fotoğrafları: 169 fotoğraf, hepsi Wikimedia Commons (yazar ve lisanslar: [`public/foto/KAYNAKLAR.md`](../public/foto/KAYNAKLAR.md))
 - Bağlantıların hâlâ açıldığı bu derlemede tek tek denetlenmedi.
 
@@ -337,7 +337,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 - [aphrodisias-excavations.com — anastylosis](https://aphrodisias-excavations.com/anastylosis/)
 - [Vikipedi (EN) — Adada, Pisidia](https://en.wikipedia.org/wiki/Adada,_Pisidia)
-- [Vikipedi (EN) — Adada (Pisidia](https://en.wikipedia.org/wiki/Adada_(Pisidia)
+- [Vikipedi (EN) — Adada (Pisidia)](https://en.wikipedia.org/wiki/Adada_(Pisidia))
 - [insantoplum.sdu.edu.tr — adada ancient city survey 14248s](https://insantoplum.sdu.edu.tr/arkeoloji/en/surveys/adada-ancient-city-survey-14248s.html)
 - [kureansiklopedi.com — adada antik kenti 798de](https://kureansiklopedi.com/tr/detay/adada-antik-kenti-798de)
 - [hurriyetdailynews.com — ancient city reveals traces of 17 centuries of uninterrupted life 221078](https://www.hurriyetdailynews.com/ancient-city-reveals-traces-of-17-centuries-of-uninterrupted-life-221078)
@@ -686,7 +686,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Malazgirt Meydan Muharebesi Tarihi Millî Parkı (Muş)
 
-- [Vikipedi (EN) — Andronikos Doukas (cousin of Michael VII](https://en.wikipedia.org/wiki/Andronikos_Doukas_(cousin_of_Michael_VII)
+- [Vikipedi (EN) — Andronikos Doukas (cousin of Michael VII)](https://en.wikipedia.org/wiki/Andronikos_Doukas_(cousin_of_Michael_VII))
 - [kureansiklopedi.com — malazgirt muharebesi d8b1c](https://kureansiklopedi.com/tr/detay/malazgirt-muharebesi-d8b1c)
 - [britannica.com — Battle of Manzikert](https://www.britannica.com/event/Battle-of-Manzikert)
 - [medievalists.net — betrayal or mistake rethinking the defeat at manzikert](https://www.medievalists.net/2026/03/betrayal-or-mistake-rethinking-the-defeat-at-manzikert/)
@@ -723,7 +723,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Solhan Yüzen Adalar (Bingöl)
 
-- [Vikipedi (EN) — Floating islands (Bingöl](https://en.wikipedia.org/wiki/Floating_islands_(Bing%C3%B6l)
+- [Vikipedi (EN) — Floating islands (Bingöl)](https://en.wikipedia.org/wiki/Floating_islands_(Bing%C3%B6l))
 - [dailysabah.com — news](https://www.dailysabah.com/turkiye/bingols-floating-islands-mesmerize-nature-lovers-in-eastern-turkiye/news)
 - [dha.com.tr — profesorden yuzen adalar icin kurallara uyulmazsa kaybederiz uyarisi 2108544](https://www.dha.com.tr/foto-galeri/profesorden-yuzen-adalar-icin-kurallara-uyulmazsa-kaybederiz-uyarisi-2108544)
 - [hurriyetdailynews.com — swimming islands to lure tourists 39538](https://www.hurriyetdailynews.com/swimming-islands-to-lure-tourists-39538)
@@ -768,7 +768,6 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Balıklıgöl (Şanlıurfa)
 
-- [Vikipedi (EN) — Linear interpolation](https://en.wikipedia.org/wiki/Linear_interpolation)
 - [Vikipedi (TR) — Balıklıgöl](https://tr.wikipedia.org/wiki/Bal%C4%B1kl%C4%B1g%C3%B6l)
 
 ### Cizre Kırmızı Medrese (Şırnak)
