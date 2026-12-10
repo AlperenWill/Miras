@@ -2,7 +2,7 @@
 
 Bu belge sitedeki oyunların, bilgi kartlarının ve haritanın dayandığı kaynakları bir araya getirir. Bağlantılar projenin kodundan, oyun notlarından (`docs/`) ve zip ile gelen oyunların derlenmiş dosyalarından otomatik olarak toplandı, sonra elle ayıklandı.
 
-- Oyun ve yer kaynakları: **545** bağlantı, **90** oyun/yer
+- Oyun ve yer kaynakları: **533** bağlantı, **90** oyun/yer
 - Bilgi kartı fotoğrafları: 169 fotoğraf, hepsi Wikimedia Commons (yazar ve lisanslar: [`public/foto/KAYNAKLAR.md`](../public/foto/KAYNAKLAR.md))
 - Bağlantıların hâlâ açıldığı bu derlemede tek tek denetlenmedi.
 
@@ -307,18 +307,6 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Uşak Atatürk ve Etnografya Müzesi (Uşak)
 
-- [Vikipedi (EN) — Anaglyph 3D](https://en.wikipedia.org/wiki/Anaglyph_3D)
-- [Vikipedi (EN) — Blinn-Phong shading model](https://en.wikipedia.org/wiki/Blinn-Phong_shading_model)
-- [Vikipedi (EN) — Euler angles](https://en.wikipedia.org/wiki/Euler_angles#Rotation_matrix)
-- [Vikipedi (EN) — Invertible matrix](https://en.wikipedia.org/wiki/Invertible_matrix#Analytic_solution)
-- [Vikipedi (EN) — Lambertian reflectance](https://en.wikipedia.org/wiki/Lambertian_reflectance)
-- [Vikipedi (EN) — Normalized loop](https://en.wikipedia.org/wiki/Normalized_loop)
-- [Vikipedi (EN) — Orthographic projection](https://en.wikipedia.org/wiki/Orthographic_projection)
-- [Vikipedi (EN) — Rotation matrix](https://en.wikipedia.org/wiki/Rotation_matrix#Quaternion)
-- [Vikipedi (EN) — Row- and column-major order](https://en.wikipedia.org/wiki/Row-_and_column-major_order#Column-major_order)
-- [Vikipedi (EN) — Universally unique identifier](https://en.wikipedia.org/wiki/Universally_unique_identifier)
-- [Vikipedi (EN) — X11 color names](https://en.wikipedia.org/wiki/X11_color_names#Color_name_chart)
-- [Vikipedi (EN) — parallax barrier](https://en.wikipedia.org/wiki/parallax_barrier)
 - [muze.gov.tr — muze detay](https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=USA01)
 - [usak.ktb.gov.tr — ataturk ve etnografya muzesi](https://usak.ktb.gov.tr/TR-347919/ataturk-ve-etnografya-muzesi.html)
 - [Vikipedi (TR) — Uşak Atatürk ve Etnografya Müzesi](https://tr.wikipedia.org/wiki/U%C5%9Fak_Atat%C3%BCrk_ve_Etnografya_M%C3%BCzesi)
