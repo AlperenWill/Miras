@@ -26,7 +26,7 @@ Sol üstteki **zaman şeridi** (ya da **1–4** tuşları) türbe bahçesini dö
 Oyuncu bahçedeyken bir dönemi ilk kez seçince o dönem sayılır ve kartı açılır. Hedef toplam 10: 6 ayrıntı ve 4 dönem.
 - **Kaynaklar:** Açık mezar ve ilk türbe taşları için [Küre Ansiklopedisi](https://kureansiklopedi.com/tr/detay/ertugrul-gazi-camii-ve-turbesi). Altıgen türbe ve 1970'lerde konan büstler için [TDV İslâm Ansiklopedisi](https://islamansiklopedisi.org.tr/ertugrul-gazi-camii-ve-turbesi). Büstlerin bir kısmının tartışmalar sonucu kaldırıldığı için [Diken](https://www.diken.com.tr/?p=832768). Diken'e yalnızca arama sonucu özetinden ulaşıldı, sayfa açılmadı.
 - **Temsilî:** Erken dönemlerin biçimi bilinmiyor. Höyük, çit, taş halka, alçak duvarlar, çadırlar, dönemler arası geçişlerin sırası ve nöbetçilerin hareketi temsilîdir. "Sonra" dönemi tek bir tarihe bağlanmadı, çünkü türbe birkaç kez yeniden yapıldı.
-- **Bilerek oyuna alınmayanlar:** Büstlerin kimleri gösterdiği ve "16 büyük Türk devleti" listesi. Kaynaklar büstlerin kimleri gösterdiğini söylemiyor. 16 devlet listesi de tarihçilerce tartışmalı ([Wikipedia — 16 Great Turkic Empires](https://en.wikipedia.com/wiki/16_Great_Turkic_Empires)). Bu yüzden büstler isimsiz kaldı.
+- **Bilerek oyuna alınmayanlar:** Büstlerin kimleri gösterdiği ve "16 büyük Türk devleti" listesi. Kaynaklar büstlerin kimleri gösterdiğini söylemiyor. 16 devlet listesi de tarihçilerce tartışmalı ([Wikipedia — 16 Great Turkic Empires](https://en.wikipedia.org/wiki/16_Great_Turkic_Empires)). Bu yüzden büstler isimsiz kaldı.
 
 ## Kaynaklarda bulunanlar
 - **Yer:** Söğüt, Osmanlı Beyliği'nin çıkış yeri olarak anılır. [Küre Ansiklopedisi — Söğüt](https://kureansiklopedi.com/tr/detay/sogut-2)

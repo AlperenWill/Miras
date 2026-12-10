@@ -1,0 +1,873 @@
+# Miras. — Kaynakça
+
+Bu belge sitedeki oyunların, bilgi kartlarının ve haritanın dayandığı kaynakları bir araya getirir. Bağlantılar projenin kodundan, oyun notlarından (`docs/`) ve zip ile gelen oyunların derlenmiş dosyalarından otomatik olarak toplandı, sonra elle ayıklandı.
+
+- Oyun ve yer kaynakları: **552** bağlantı, **90** oyun/yer
+- Bilgi kartı fotoğrafları: 169 fotoğraf, hepsi Wikimedia Commons (yazar ve lisanslar: [`public/foto/KAYNAKLAR.md`](../public/foto/KAYNAKLAR.md))
+- Bağlantıların hâlâ açıldığı bu derlemede tek tek denetlenmedi.
+
+## Genel kaynaklar
+
+Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar:
+
+- [T.C. Kültür ve Turizm Bakanlığı](https://www.ktb.gov.tr)
+- [Türkiye Kültür Portalı](https://www.kulturportali.gov.tr)
+- [UNESCO Dünya Mirası Merkezi — Türkiye](https://whc.unesco.org/en/statesparties/tr)
+- [UNESCO Somut Olmayan Kültürel Miras — Türkiye](https://ich.unesco.org/en/state/turkiye-TR)
+- [Müzeler ve Ören Yerleri (muze.gov.tr)](https://muze.gov.tr)
+- [OpenStreetMap](https://www.openstreetmap.org/copyright) — harita altlığı ve il sınırları (ODbL)
+- [Vikipedi (Türkçe)](https://tr.wikipedia.org) — haritadaki yer kartlarının özet metni ve görseli Vikipedi'den çekilir
+- [Pleiades](https://pleiades.stoa.org/) ve [ToposText](https://topostext.org/) — antik yer adları ve konumları
+- [Wikimedia Commons](https://commons.wikimedia.org) — bilgi kartı fotoğrafları
+
+## Marmara
+
+### Ayasofya (İstanbul)
+
+- [collections.lib.utah.edu — s62n8fht](https://collections.lib.utah.edu/ark:/87278/s62n8fht)
+- [whc.unesco.org — en/list/356](https://whc.unesco.org/en/list/356/)
+- [britannica.com — Architecture](https://www.britannica.com/topic/Hagia-Sophia/Architecture)
+- [hagiasophia.com — comnenus](https://www.hagiasophia.com/comnenus)
+- [hagiasophia.com — hagia sophia mosaics](https://www.hagiasophia.com/hagia-sophia-mosaics)
+- [livescience.com — 27574 hagia sophia](https://www.livescience.com/27574-hagia-sophia.html)
+- [worldhistory.org — Hagia Sophia](https://www.worldhistory.org/Hagia_Sophia/)
+- [Vikipedi (TR) — Ayasofya](https://tr.wikipedia.org/wiki/Ayasofya)
+
+### Cumalıkızık (Bursa)
+
+- [alanbaskanligi.bursa.bel.tr — ustun evrensel deger](https://alanbaskanligi.bursa.bel.tr/en/unesco/adaylik-dosyasi/ustun-evrensel-deger/)
+- [avesis.atauni.edu.tr](https://avesis.atauni.edu.tr/yayin/50904872-2896-430d-afda-b936dcd437b9/door-ring-knocker-and-mirrors-in-bursa-cumalikizik-houses-bursa-cumalikizik-evlerinde-kapi-halka-tokmak-ve-aynalari)
+- [avesis.metu.edu.tr — cumalikizik koyundeki geleneksel evlerin yapim teknikleri bursa turkiye](https://avesis.metu.edu.tr/yonetilen-tez/0aae4aad-7396-448f-9891-00609bcd6e33/cumalikizik-koyundeki-geleneksel-evlerin-yapim-teknikleri-bursa-turkiye)
+- [ktb.gov.tr — cumalikizik houses](https://ktb.gov.tr/EN-36102/cumalikizik-houses.html)
+- [whc.unesco.org — en/list/1452](https://whc.unesco.org/en/list/1452)
+- [dailysabah.com — cumalikizik a 700 year old ottoman village](https://www.dailysabah.com/travel/2019/03/09/cumalikizik-a-700-year-old-ottoman-village)
+- [ktb.gov.tr — cumalikizik](https://www.ktb.gov.tr/EN-36101/cumalikizik.html)
+- [trthaber.com — yedi asirlik osmanli koyu cumalikizik 762706](https://www.trthaber.com/haber/turkiye/yedi-asirlik-osmanli-koyu-cumalikizik-762706.html)
+- [Vikipedi (TR) — Cumalıkızık](https://tr.wikipedia.org/wiki/Cumal%C4%B1k%C4%B1z%C4%B1k)
+
+### Dolmabahçe Sarayı (İstanbul)
+
+- [archnet.org — sites/3475](https://archnet.org/sites/3475)
+- [Vikipedi (EN) — Dolmabahçe Palace](https://en.wikipedia.org/wiki/Dolmabah%C3%A7e_Palace)
+- [istanbul.com — dolmabahce palace guide](https://istanbul.com/dolmabahce-palace-guide)
+- [britannica.com — Dolmabahce Palace](https://www.britannica.com/topic/Dolmabahce-Palace)
+- [dailysabah.com — news](https://www.dailysabah.com/arts/silent-witness-of-166-years-of-history-dolmabahce-palace/news)
+- [Vikipedi (TR) — Dolmabahçe Sarayı](https://tr.wikipedia.org/wiki/Dolmabah%C3%A7e_Saray%C4%B1)
+
+### Ertuğrul Gazi Türbesi (Bilecik)
+
+- [Vikipedi (EN) — 16 Great Turkic Empires](https://en.wikipedia.org/wiki/16_Great_Turkic_Empires)
+- [Vikipedi (EN) — Ertuğrul](https://en.wikipedia.org/wiki/Ertu%C4%9Frul)
+- [islamansiklopedisi.org.tr — ertugrul gazi camii ve turbesi](https://islamansiklopedisi.org.tr/ertugrul-gazi-camii-ve-turbesi)
+- [kureansiklopedi.com — ertugrul gazi camii ve turbesi](https://kureansiklopedi.com/tr/detay/ertugrul-gazi-camii-ve-turbesi)
+- [kureansiklopedi.com — sogut 2](https://kureansiklopedi.com/tr/detay/sogut-2)
+- [bursahakimiyet.com.tr — ertugrul gazi turbesi ni yaklasik 3 milyon kisi ziyaret etti 1562197](https://www.bursahakimiyet.com.tr/yasam/ertugrul-gazi-turbesi-ni-yaklasik-3-milyon-kisi-ziyaret-etti-1562197)
+- [dailysabah.com — news](https://www.dailysabah.com/turkiye/ertugrul-ghazi-commemorated-at-ceremony-in-turkiyes-bilecik/news)
+- [diken.com.tr](https://www.diken.com.tr/?p=832768)
+- [Vikipedi (TR) — Ertuğrul Gazi Türbesi](https://tr.wikipedia.org/wiki/Ertu%C4%9Frul_Gazi_T%C3%BCrbesi)
+
+### Galata Kulesi (İstanbul)
+
+- [archnet.org — sites/8254](https://archnet.org/sites/8254)
+- [artsandculture.google.com — iQVBpoYAf5pRQw](https://artsandculture.google.com/story/iQVBpoYAf5pRQw)
+- [Vikipedi (EN) — Galata Tower](https://en.wikipedia.org/wiki/Galata_Tower)
+- [istanbul.ktb.gov.tr — galata kulesi](https://istanbul.ktb.gov.tr/EN-307578/galata-kulesi.html)
+- [kulturenvanteri.com — galata kulesi](https://kulturenvanteri.com/en/yer/galata-kulesi/)
+- [whc.unesco.org — en/list/356](https://whc.unesco.org/en/list/356/)
+- [Vikipedi (TR) — Galata Kulesi](https://tr.wikipedia.org/wiki/Galata_Kulesi)
+
+### Justinianus (Beşköprü) Köprüsü (Sakarya)
+
+- [Vikipedi (EN) — Sangarius Bridge](https://en.wikipedia.org/wiki/Sangarius_Bridge)
+- [structurae.net — sangarius bridge](https://structurae.net/en/structures/sangarius-bridge)
+- [dha.com.tr](https://www.dha.com.tr/foto-galeri/unesco-listesindeki-justinianus-koprusu-8-yillik-restorasyonun-ardindan-yeniden-ziyarete-acildi-2921582)
+- [ntv.com.tr — galeri justinianus koprusu bin bes yildir ayakta duruyor,42LnXDyqskaINd9nUeuPvg](https://www.ntv.com.tr/sanat/galeri-justinianus-koprusu-bin-bes-yildir-ayakta-duruyor,42LnXDyqskaINd9nUeuPvg)
+- [ntv.com.tr](https://www.ntv.com.tr/sanat/unesco-dunya-miras-gecici-listesine-girenjustinianus-koprusune-restorasyon-pro,S3gqtB9zgEGOyWq6gM94eA)
+- [sciencegate.app — document/10.2307/631526](https://www.sciencegate.app/document/10.2307/631526)
+- [wikiwand.com — Sangarius Bridge](https://www.wikiwand.com/en/articles/Sangarius_Bridge)
+- [Vikipedi (TR) — Justinianus Köprüsü](https://tr.wikipedia.org/wiki/Justinianus_K%C3%B6pr%C3%BCs%C3%BC)
+
+### Kapalıçarşı (İstanbul)
+
+- [archnet.org — sites/3472](https://archnet.org/sites/3472)
+- [Vikipedi (EN) — Grand Bazaar, Istanbul](https://en.wikipedia.org/wiki/Grand_Bazaar,_Istanbul)
+- [istanbul.com — must knows about the grand bazaar](https://istanbul.com/blog/historical-bazaars-markets/must-knows-about-the-grand-bazaar)
+- [kureansiklopedi.com — kapalicarsi 7d9f5461](https://kureansiklopedi.com/tr/detay/kapalicarsi-7d9f5461)
+- [hurriyet.com.tr — her sokagi farkli bir dunya 25927396](https://www.hurriyet.com.tr/seyahat/her-sokagi-farkli-bir-dunya-25927396)
+- [Vikipedi (TR) — Kapalıçarşı](https://tr.wikipedia.org/wiki/Kapal%C4%B1%C3%A7ar%C5%9F%C4%B1)
+
+### Kyzikos Antik Kenti (Balıkesir)
+
+- [dergipark.org.tr — en/pub/ataunigsed/issue/2584/33252](https://dergipark.org.tr/en/pub/ataunigsed/issue/2584/33252)
+- [Vikipedi (EN) — Kyzikos](https://en.wikipedia.org/wiki/Kyzikos)
+- [kureansiklopedi.com — kyzikos 3d75d](https://kureansiklopedi.com/tr/detay/kyzikos-3d75d)
+- [dailysabah.com — news](https://www.dailysabah.com/turkiye/cyzicus-worlds-largest-temple-column-capital/news)
+- [gazetebirlik.com](https://www.gazetebirlik.com/kultur-sanat/kyzikos-antik-kentinde-kazi-donemi-basladi/182015)
+- [turkeyfromtheinside.com](https://www.turkeyfromtheinside.com/?p=1753)
+- [Vikipedi (TR) — Kyzikos](https://tr.wikipedia.org/wiki/Kyzikos)
+
+### Kız Kulesi (İstanbul)
+
+- [Vikipedi (EN) — Maiden's Tower](https://en.wikipedia.org/wiki/Maiden%27s_Tower)
+- [goturkiye.com — istanbuls landmark maidens tower reopens](https://goturkiye.com/branding/press-releases/istanbuls-landmark-maidens-tower-reopens)
+- [haberturk.com — kiz kulesi aciliyor 3590728 magazin](https://www.haberturk.com/kiz-kulesi-aciliyor-3590728-magazin)
+- [iletisim.gov.tr — maidens tower in istanbul reopens in original outlook after 2 years of restoration](https://www.iletisim.gov.tr/ENGLISH/dis_basinda_turkiye/detay/maidens-tower-in-istanbul-reopens-in-original-outlook-after-2-years-of-restoration)
+- [oxfordbusinessgroup.com — turkeys history encapsulated istanbuls maidens tower](https://www.oxfordbusinessgroup.com/overview/turkeys-history-encapsulated-istanbuls-maidens-tower)
+- [uskudar.bel.tr — en/main/pages/maidens-tower/307](https://www.uskudar.bel.tr/en/main/pages/maidens-tower/307)
+- [Vikipedi (TR) — Kız Kulesi](https://tr.wikipedia.org/wiki/K%C4%B1z_Kulesi)
+
+### Rákóczi Müzesi (Tekirdağ)
+
+- [Vikipedi (EN) — Francis II Rákóczi](https://en.wikipedia.org/wiki/Francis_II_R%C3%A1k%C3%B3czi)
+- [Vikipedi (EN) — Rákóczi Museum, Tekirdağ](https://en.wikipedia.org/wiki/R%C3%A1k%C3%B3czi_Museum,_Tekirda%C4%9F)
+- [gutenberg.org — ebooks/43478](https://gutenberg.org/ebooks/43478)
+- [mnm.hu — en/node/1809](https://mnm.hu/en/node/1809)
+- [rodosto.hu — rodosto](https://rodosto.hu/en/rodosto.html)
+- [visitkosice.org — rodosto](https://visitkosice.org/en/vidiet-a-zazit/rodosto)
+- [dailysabah.com — rakoczi museum symbol of turkish hungarian friendship](https://www.dailysabah.com/arts-culture/2018/05/19/rakoczi-museum-symbol-of-turkish-hungarian-friendship)
+- [explorecarpathia.eu — cathedral of st elisabeth of hungary](https://www.explorecarpathia.eu/en/hungary/kassa-kosice/cathedral-of-st-elisabeth-of-hungary)
+- [mek.oszk.hu — 02000/02042/html/12.html](https://www.mek.oszk.hu/02000/02042/html/12.html)
+- [Vikipedi (TR) — Rakoczi Müzesi](https://tr.wikipedia.org/wiki/Rakoczi_M%C3%BCzesi)
+
+### SEKA Kâğıt Müzesi (Kocaeli)
+
+- [dergipark.org.tr — tr/download/article-file/1473662](https://dergipark.org.tr/tr/download/article-file/1473662)
+- [Vikipedi (EN) — Paper machine](https://en.wikipedia.org/wiki/Paper_machine)
+- [Vikipedi (EN) — SEKA Paper Museum](https://en.wikipedia.org/wiki/SEKA_Paper_Museum)
+- [kureansiklopedi.com — seka kagit muzesi bc9a2](https://kureansiklopedi.com/tr/detay/seka-kagit-muzesi-bc9a2)
+- [dailysabah.com — turkeys first paper museum ready to open](https://www.dailysabah.com/history/2016/11/04/turkeys-first-paper-museum-ready-to-open)
+- [erih.net — seka paper mill](https://www.erih.net/i-want-to-go-there/site/seka-paper-mill)
+- [Vikipedi (TR) — SEKA Kâğıt Müzesi](https://tr.wikipedia.org/wiki/SEKA_K%C3%A2%C4%9F%C4%B1t_M%C3%BCzesi)
+
+### Selimiye Camii ve Külliyesi (Edirne)
+
+- [Vikipedi (EN) — Selimiye Mosque, Edirne](https://en.wikipedia.org/wiki/Selimiye_Mosque,_Edirne)
+- [teda.ktb.gov.tr — 6590,selimiyepdf.pdf](https://teda.ktb.gov.tr/Eklenti/6590%2Cselimiyepdf.pdf)
+- [whc.unesco.org — document/152488](https://whc.unesco.org/document/152488)
+- [whc.unesco.org — en/decisions/4308](https://whc.unesco.org/en/decisions/4308)
+- [whc.unesco.org — en/list/1366](https://whc.unesco.org/en/list/1366)
+- [dailysabah.com — world heritage in turkey selimiye mosque makes grandeur of the ottomans eternal](https://www.dailysabah.com/life/history/world-heritage-in-turkey-selimiye-mosque-makes-grandeur-of-the-ottomans-eternal)
+- [ensonhaber.com — ikinci selimin yapilmasini istedigi ve acilisini goremedigi camii selimiye h11004286](https://www.ensonhaber.com/ikinci-selimin-yapilmasini-istedigi-ve-acilisini-goremedigi-camii-selimiye-h11004286)
+- [haberturk.com — turkiye nin dunya mirasi viii 2887897](https://www.haberturk.com/turkiye-nin-dunya-mirasi-viii-2887897)
+- [islamveihsan.com — mimar sinanin ustalik eseri selimiye](https://www.islamveihsan.com/mimar-sinanin-ustalik-eseri-selimiye.html)
+- [Vikipedi (TR) — Selimiye Camii](https://tr.wikipedia.org/wiki/Selimiye_Camii)
+
+### Topkapı Sarayı (İstanbul)
+
+- [Vikipedi (EN) — Spoonmaker's Diamond](https://en.wikipedia.org/wiki/Spoonmaker%27s_Diamond)
+- [Vikipedi (EN) — Topkapı Palace](https://en.wikipedia.org/wiki/Topkap%C4%B1_Palace)
+- [whc.unesco.org — en/list/356](https://whc.unesco.org/en/list/356/)
+- [britannica.com — Topkapi Palace Museum](https://www.britannica.com/topic/Topkapi-Palace-Museum)
+- [dailysabah.com — discovering ottoman treasures at topkapi palace](https://www.dailysabah.com/feature/2014/11/27/discovering-ottoman-treasures-at-topkapi-palace)
+- [Vikipedi (TR) — Topkapı Sarayı](https://tr.wikipedia.org/wiki/Topkap%C4%B1_Saray%C4%B1)
+
+### Troya (Çanakkale)
+
+- [Vikipedi (EN) — Troy](https://en.wikipedia.org/wiki/Troy)
+- [Vikipedi (TR) — Truva](https://tr.wikipedia.org/wiki/Truva)
+
+### Vize Küçük Ayasofya (Kırklareli)
+
+- [arthistory.columbia.edu — The Church of Hagia Sophia.pdf](https://arthistory.columbia.edu/sites/default/files/content/faculty/pdfs/klein/The-Church-of-Hagia-Sophia.pdf)
+- [belleten.gov.tr — tur](https://belleten.gov.tr/tam-metin/3333/tur)
+- [islamansiklopedisi.org.tr — ayasofya camii  vize](https://islamansiklopedisi.org.tr/ayasofya-camii--vize)
+- [islamansiklopedisi.org.tr — kible](https://islamansiklopedisi.org.tr/kible)
+- [kureansiklopedi.com — vize kucuk ayasofya camii gazi suleyman pasa camii](https://kureansiklopedi.com/tr/detay/vize-kucuk-ayasofya-camii-gazi-suleyman-pasa-camii)
+- [projects.mcah.columbia.edu — intro](https://projects.mcah.columbia.edu/vize/html/intro.htm)
+- [thebyzantinelegacy.com — hagia sophia bizye](https://www.thebyzantinelegacy.com/hagia-sophia-bizye)
+- [Vikipedi (TR) — Vize Ayasofya Camii](https://tr.wikipedia.org/wiki/Vize_Ayasofya_Camii)
+
+### Yalova Atatürk Köşkü (Yalova)
+
+- [cnnturk.com — ataturkun emriyle tasinmisti dal kesilmeyecek kosk yuruyecek 635043](https://cnnturk.com/yasam/ataturkun-emriyle-tasinmisti-dal-kesilmeyecek-kosk-yuruyecek-635043)
+- [Vikipedi (EN) — Yalova Atatürk Mansion](https://en.wikipedia.org/wiki/Yalova_Atat%C3%BCrk_Mansion)
+- [hurriyetdailynews.com — walking mansion now open to visitors 52898](https://hurriyetdailynews.com/walking-mansion-now-open-to-visitors-52898)
+- [cumhuriyet.com.tr — ataturkun dali kesilmesin diye kosku tasittigi cinar agaci 400 yasinda 1136954](https://www.cumhuriyet.com.tr/haber/ataturkun-dali-kesilmesin-diye-kosku-tasittigi-cinar-agaci-400-yasinda-1136954)
+- [ktb.gov.tr — yalova   ataturk pavilions](https://www.ktb.gov.tr/EN-103990/yalova---ataturk-pavilions.html)
+- [timeturk.com — haber 1677866](https://www.timeturk.com/kultur/ataturk-agac-icin-kosku-kaydirmis/haber-1677866)
+- [Vikipedi (TR) — Yalova Atatürk Köşkü](https://tr.wikipedia.org/wiki/Yalova_Atat%C3%BCrk_K%C3%B6%C5%9Fk%C3%BC)
+
+### Yerebatan Sarnıcı (İstanbul)
+
+- [archnet.org — sites/8249](https://archnet.org/sites/8249)
+- [ataturkkitapligi.ibb.gov.tr — en/Kitaplik/Muzelerimiz/Yerebatan-Cistern-Museum/11](https://ataturkkitapligi.ibb.gov.tr/en/Kitaplik/Muzelerimiz/Yerebatan-Cistern-Museum/11)
+- [istanbul.com — legend of basilica cistern](https://istanbul.com/en/city-life/legend-of-basilica-cistern)
+- [turkeytravelplanner.com — Yerebatan](https://turkeytravelplanner.com/go/Istanbul/Sights/Sultanahmet/Yerebatan.html)
+- [whc.unesco.org — en/list/356](https://whc.unesco.org/en/list/356/)
+- [amusingplanet.com — the incredible basilica cistern of](https://www.amusingplanet.com/2016/03/the-incredible-basilica-cistern-of.html)
+- [thenationalnews.com — basilica cistern reopens after restoration in pictures 2](https://www.thenationalnews.com/mena/2022/07/25/basilica-cistern-reopens-after-restoration-in-pictures-2)
+- [Vikipedi (TR) — Yerebatan Sarnıcı](https://tr.wikipedia.org/wiki/Yerebatan_Sarn%C4%B1c%C4%B1)
+
+## Ege
+
+### Afrodisias (Aydın)
+
+- [whc.unesco.org — en/list/1519](https://whc.unesco.org/en/list/1519/)
+- [Vikipedi (TR) — Afrodisias](https://tr.wikipedia.org/wiki/Afrodisias)
+
+### Afyonkarahisar Kalesi (Afyon)
+
+- [afyonkarahisar.gov.tr — afyonkarahisar kalesi](https://afyonkarahisar.gov.tr/afyonkarahisar-kalesi)
+- [kulturportali.gov.tr — afyonkarahisar kalesi](https://kulturportali.gov.tr/turkiye/afyonkarahisar/gezilecekyer/afyonkarahisar-kalesi)
+- [Vikipedi (TR) — Afyonkarahisar Kalesi](https://tr.wikipedia.org/wiki/Afyonkarahisar_Kalesi)
+
+### Aigai Antik Kenti (Manisa)
+
+- [kulturportali.gov.tr — aigai](https://kulturportali.gov.tr/turkiye/manisa/gezilecekyer/aigai)
+- [hoyuk.gov.tr — tur](https://www.hoyuk.gov.tr/tam-metin/67/tur)
+- [kulturportali.gov.tr — agora](https://www.kulturportali.gov.tr/turkiye/manisa/kulturenvanteri/agora)
+- [Vikipedi (TR) — Aigai (Aeolis)](https://tr.wikipedia.org/wiki/Aigai_%28Aeolis%29)
+
+### Alaçatı (İzmir)
+
+- [ci.turkpatent.gov.tr — cografi-isaretler/detay/38142](https://ci.turkpatent.gov.tr/cografi-isaretler/detay/38142)
+- [Vikipedi (EN) — Perspective (graphical](https://en.wikipedia.org/wiki/Perspective_(graphical)
+- [izmir.gov.tr — izmirin dusman isgalinden kurtulusunun 97 yildonumu mesaji](https://izmir.gov.tr/izmirin-dusman-isgalinden-kurtulusunun-97-yildonumu-mesaji)
+- [izmir.ticaret.gov.tr — izmir yoresel urunlerinin tespiti hakkinda duyuru](https://izmir.ticaret.gov.tr/haberler/izmir-yoresel-urunlerinin-tespiti-hakkinda-duyuru)
+- [cesme.gov.tr](https://www.cesme.gov.tr/15-eylul-alacatinin-dusman-isgalinden-kurtulusunun-100-yili-alacati-cumhuriyet-meydaninda-duzenlenen-torenle-kutlandi)
+- [ktb.gov.tr — fountains in ottoman istanbul](https://www.ktb.gov.tr/EN-113835/fountains-in-ottoman-istanbul.html)
+- [Vikipedi (TR) — Alaçatı](https://tr.wikipedia.org/wiki/Ala%C3%A7at%C4%B1)
+
+### Bergama (Pergamon) (İzmir)
+
+- [whc.unesco.org — document/152724](https://whc.unesco.org/document/152724)
+- [whc.unesco.org — en/list/1457](https://whc.unesco.org/en/list/1457)
+- [Vikipedi (TR) — Pergamon](https://tr.wikipedia.org/wiki/Pergamon)
+
+### Bodrum Kalesi ve Sualtı Arkeoloji Müzesi (Muğla)
+
+- [bodrumdenizmuzesi.org — bulten](https://bodrumdenizmuzesi.org/category/bulten/)
+- [bodrumdenizmuzesi.org — cevat sakir kabaagacli](https://bodrumdenizmuzesi.org/cevat-sakir-kabaagacli/)
+- [bodrumdenizmuzesi.org — hasan gulesci](https://bodrumdenizmuzesi.org/hasan-gulesci/)
+- [bodrumdenizmuzesi.org — hediyelik urun satisi](https://bodrumdenizmuzesi.org/hediyelik-urun-satisi/)
+- [bodrumdenizmuzesi.org — proje](https://bodrumdenizmuzesi.org/proje/)
+- [bodrumdenizmuzesi.org — tekne yapimciligi](https://bodrumdenizmuzesi.org/tekne-yapimciligi/)
+- [bodrumdenizmuzesi.org — HBEXB Catalog LOW SCREEN.pdf](https://bodrumdenizmuzesi.org/wp-content/uploads/2024/05/HBEXB_Catalog_LOW_SCREEN.pdf)
+- [bodrumdenizmuzesi.org — BDM 2023 GUZ 2024 BAHAR MUZE PROGRAMLARI DOSYA.pdf](https://bodrumdenizmuzesi.org/wp-content/uploads/2024/09/BDM-2023-GUZ-2024-BAHAR-MUZE-PROGRAMLARI-DOSYA.pdf)
+- [bodrumdenizmuzesi.org — ziyaret](https://bodrumdenizmuzesi.org/ziyaret/)
+- [bodrummaut.mu.edu.tr — 2025 bdmyo maut bolumtanıtım.pdf](https://bodrummaut.mu.edu.tr/Newfiles/1596/Content/2025_bdmyo_maut_bolumtan%C4%B1t%C4%B1m.pdf)
+- [dergipark.org.tr — tr/download/article-file/1684625](https://dergipark.org.tr/tr/download/article-file/1684625)
+- [dosim.ktb.gov.tr — bodrum sualti muzesi ziyaret saatleri](https://dosim.ktb.gov.tr/TR-347766/bodrum-sualti-muzesi-ziyaret-saatleri.html)
+- [ekitap.ktb.gov.tr — bodrum sualti arkeoloji muzesi](https://ekitap.ktb.gov.tr/TR-80397/bodrum-sualti-arkeoloji-muzesi.html)
+- [kvmgm.ktb.gov.tr — mugla bodrum sualti muze mudurlugu](https://kvmgm.ktb.gov.tr/TR-44072/mugla-bodrum-sualti-muze-mudurlugu.html)
+- [mugla.ktb.gov.tr — nereye gidilir](https://mugla.ktb.gov.tr/TR-296341/nereye-gidilir.html)
+- [mugla.ktb.gov.tr — bodrum kalesi](https://mugla.ktb.gov.tr/TR-296867/bodrum-kalesi.html)
+- [mugla.ktb.gov.tr — bodrum sualti arkeoloji muzesi](https://mugla.ktb.gov.tr/TR-397454/bodrum-sualti-arkeoloji-muzesi.html)
+- [whc.unesco.org — en/tentativelists/6121](https://whc.unesco.org/en/tentativelists/6121/)
+- [ktb.gov.tr — bodrum](https://www.ktb.gov.tr/EN-36087/bodrum.html)
+- [ktb.gov.tr — bilgi](https://www.ktb.gov.tr/genel/SanalMuzeler/bodrumsualti/eng/bilgi.htm)
+- [ktb.gov.tr — panorama noktalari](https://www.ktb.gov.tr/genel/SanalMuzeler/bodrumsualti/panorama_noktalari.htm)
+- [Vikipedi (TR) — Bodrum Kalesi](https://tr.wikipedia.org/wiki/Bodrum_Kalesi)
+
+### Didyma Apollon Tapınağı (Aydın)
+
+- [turkishmuseums.kprod.kultur.gov.tr — museum/detail/1984-aydin-didim-apollon-tapinagi/1984/1](https://turkishmuseums.kprod.kultur.gov.tr/museum/detail/1984-aydin-didim-apollon-tapinagi/1984/1)
+- [muze.gov.tr — muze detay](https://www.muze.gov.tr/muze-detay?DistId=DDM&SectionId=DDM01)
+- [Vikipedi (TR) — Didyma](https://tr.wikipedia.org/wiki/Didyma)
+
+### Efes Antik Kenti (İzmir)
+
+- [Vikipedi (EN) — Ephesus](https://en.wikipedia.org/wiki/Ephesus)
+- [Vikipedi (EN) — Great Theatre of Ephesus](https://en.wikipedia.org/wiki/Great_Theatre_of_Ephesus)
+- [Vikipedi (EN) — Library of Celsus](https://en.wikipedia.org/wiki/Library_of_Celsus)
+- [Vikipedi (EN) — Temple of Hadrian, Ephesus](https://en.wikipedia.org/wiki/Temple_of_Hadrian,_Ephesus)
+- [Vikipedi (EN) — Terrace Houses, Ephesus](https://en.wikipedia.org/wiki/Terrace_Houses,_Ephesus)
+- [Vikipedi (TR) — Efes](https://tr.wikipedia.org/wiki/Efes)
+
+### Germiyan Sokağı (Kütahya)
+
+- [kutahya.ktb.gov.tr — geleneksel sanatlar   zanaatlar](https://kutahya.ktb.gov.tr/TR-69390/geleneksel-sanatlar---zanaatlar.html)
+- [kutahya.ktb.gov.tr — kultur turizmi](https://kutahya.ktb.gov.tr/TR-69419/kultur-turizmi.html)
+- [okuldisiogrenme.eba.gov.tr — germiyan sokagi 6804](https://okuldisiogrenme.eba.gov.tr/mekan-detay/germiyan-sokagi-6804)
+- [kulturportali.gov.tr — germiyan sokagi konaklari](https://www.kulturportali.gov.tr/turkiye/kutahya/gezilecekyer/germiyan-sokagi-konaklari)
+- [kulturportali.gov.tr — kent tarh muzes](https://www.kulturportali.gov.tr/turkiye/kutahya/gezilecekyer/kent-tarh-muzes)
+- [kutahya.bel.tr — muzelerimiz.asp](https://www.kutahya.bel.tr/m/muzelerimiz.asp)
+- [Vikipedi (TR) — Germiyan Sokağı](https://tr.wikipedia.org/wiki/Germiyan_Soka%C4%9F%C4%B1)
+
+### Güvercinada ve Kuşadası Kıyısı (Aydın)
+
+- [dergipark.org.tr — tr/download/article-file/152422](https://dergipark.org.tr/tr/download/article-file/152422)
+- [kulturportali.gov.tr — guvercinada](https://kulturportali.gov.tr/turkiye/aydin/gezilecekyer/guvercinada)
+- [kulturportali.gov.tr — okuz mehmetpasa kervansarayi](https://www.kulturportali.gov.tr/turkiye/aydin/gezilecekyer/okuz-mehmetpasa-kervansarayi)
+- [Vikipedi (TR) — Güvercinada](https://tr.wikipedia.org/wiki/G%C3%BCvercinada)
+
+### Myndos Antik Kenti (Gümüşlük) (Muğla)
+
+- [arkeoloji.uludag.edu.tr — nekropolkitap.pdf](https://arkeoloji.uludag.edu.tr/documents/mustafa/nekropolkitap.pdf)
+- [arkeoloji.uludag.edu.tr — Antik limanlar ışığında Myndos Limanı ve liman yapıları.pdf](https://arkeoloji.uludag.edu.tr/sualti/Antik%20limanlar%20%C4%B1%C5%9F%C4%B1%C4%9F%C4%B1nda%20Myndos%20Liman%C4%B1%20ve%20liman%20yap%C4%B1lar%C4%B1.pdf)
+- [dergipark.org.tr — tr/download/article-file/2523843](https://dergipark.org.tr/tr/download/article-file/2523843)
+- [uludag.edu.tr — 2004 myndos yuzey arastirmasi 23 arastirma sonuclari toplantisi 1cilt.pdf](https://uludag.edu.tr/dosyalar/arkeoloji/mustafa/KST-AST%20pdf/2004_myndos_yuzey_arastirmasi_23_arastirma_sonuclari_toplantisi_1cilt.pdf)
+- [uludag.edu.tr — 2006 yili myndos kazisi 29 kazi sonuclari toplantisi 1cilt.pdf](https://uludag.edu.tr/dosyalar/arkeoloji/mustafa/KST-AST%20pdf/2006_yili_myndos_kazisi_29_kazi_sonuclari_toplantisi_1cilt.pdf)
+- [kulturportali.gov.tr — yeni myndos](https://www.kulturportali.gov.tr/turkiye/mugla/gezilecekyer/yeni-myndos)
+- [Vikipedi (TR) — Myndus](https://tr.wikipedia.org/wiki/Myndus)
+
+### Pamukkale ve Hierapolis (Denizli)
+
+- [Vikipedi (TR) — Hierapolis](https://tr.wikipedia.org/wiki/Hierapolis)
+- [Vikipedi (TR) — Pamukkale](https://tr.wikipedia.org/wiki/Pamukkale)
+
+### Uşak Atatürk ve Etnografya Müzesi (Uşak)
+
+- [Vikipedi (EN) — Smoothstep](http://en.wikipedia.org/wiki/Smoothstep)
+- [Vikipedi (EN) — Anaglyph 3D](https://en.wikipedia.org/wiki/Anaglyph_3D)
+- [Vikipedi (EN) — Blinn-Phong shading model](https://en.wikipedia.org/wiki/Blinn-Phong_shading_model)
+- [Vikipedi (EN) — Cylindrical coordinate system](https://en.wikipedia.org/wiki/Cylindrical_coordinate_system)
+- [Vikipedi (EN) — Euler angles](https://en.wikipedia.org/wiki/Euler_angles)
+- [Vikipedi (EN) — Euler angles](https://en.wikipedia.org/wiki/Euler_angles#Rotation_matrix)
+- [Vikipedi (EN) — Invertible matrix](https://en.wikipedia.org/wiki/Invertible_matrix#Analytic_solution)
+- [Vikipedi (EN) — Lambertian reflectance](https://en.wikipedia.org/wiki/Lambertian_reflectance)
+- [Vikipedi (EN) — Normalized loop](https://en.wikipedia.org/wiki/Normalized_loop)
+- [Vikipedi (EN) — Orthographic projection](https://en.wikipedia.org/wiki/Orthographic_projection)
+- [Vikipedi (EN) — Perspective (graphical](https://en.wikipedia.org/wiki/Perspective_(graphical)
+- [Vikipedi (EN) — Rotation matrix](https://en.wikipedia.org/wiki/Rotation_matrix#Quaternion)
+- [Vikipedi (EN) — Row- and column-major order](https://en.wikipedia.org/wiki/Row-_and_column-major_order#Column-major_order)
+- [Vikipedi (EN) — Smoothstep](https://en.wikipedia.org/wiki/Smoothstep#Variations)
+- [Vikipedi (EN) — Spherical coordinate system](https://en.wikipedia.org/wiki/Spherical_coordinate_system)
+- [Vikipedi (EN) — Universally unique identifier](https://en.wikipedia.org/wiki/Universally_unique_identifier)
+- [Vikipedi (EN) — X11 color names](https://en.wikipedia.org/wiki/X11_color_names#Color_name_chart)
+- [Vikipedi (EN) — parallax barrier](https://en.wikipedia.org/wiki/parallax_barrier)
+- [muze.gov.tr — muze detay](https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=USA01)
+- [usak.ktb.gov.tr — ataturk ve etnografya muzesi](https://usak.ktb.gov.tr/TR-347919/ataturk-ve-etnografya-muzesi.html)
+- [Vikipedi (TR) — Uşak Atatürk ve Etnografya Müzesi](https://tr.wikipedia.org/wiki/U%C5%9Fak_Atat%C3%BCrk_ve_Etnografya_M%C3%BCzesi)
+
+### İzmir Agorası (Smyrna) (İzmir)
+
+- [izmir.ktb.gov.tr — agora](https://izmir.ktb.gov.tr/EN-239225/agora.html)
+- [izmir.ktb.gov.tr — izmir   agora](https://izmir.ktb.gov.tr/TR-77098/izmir---agora.html)
+- [turkishmuseums.kprod.kultur.gov.tr — museum/detail/2090-izmir-agora-orenyeri/2090/1](https://turkishmuseums.kprod.kultur.gov.tr/museum/detail/2090-izmir-agora-orenyeri/2090/1)
+- [hoyuk.gov.tr — tur](https://www.hoyuk.gov.tr/tam-metin/145/tur)
+- [Vikipedi (TR) — İzmir Agorası](https://tr.wikipedia.org/wiki/%C4%B0zmir_Agoras%C4%B1)
+
+## Akdeniz
+
+### Adada Antik Kenti (Isparta)
+
+- [aphrodisias-excavations.com — anastylosis](https://aphrodisias-excavations.com/anastylosis/)
+- [Vikipedi (EN) — Adada, Pisidia](https://en.wikipedia.org/wiki/Adada,_Pisidia)
+- [Vikipedi (EN) — Adada (Pisidia](https://en.wikipedia.org/wiki/Adada_(Pisidia)
+- [insantoplum.sdu.edu.tr — adada ancient city survey 14248s](https://insantoplum.sdu.edu.tr/arkeoloji/en/surveys/adada-ancient-city-survey-14248s.html)
+- [kureansiklopedi.com — adada antik kenti 798de](https://kureansiklopedi.com/tr/detay/adada-antik-kenti-798de)
+- [hurriyetdailynews.com — ancient city reveals traces of 17 centuries of uninterrupted life 221078](https://www.hurriyetdailynews.com/ancient-city-reveals-traces-of-17-centuries-of-uninterrupted-life-221078)
+- [lonelyplanet.com](https://www.lonelyplanet.com/turkey/lake-district/attractions/adada/a/poi-sig/1543711/1319708)
+- [Vikipedi (TR) — Adada](https://tr.wikipedia.org/wiki/Adada)
+
+### Anavarza Antik Kenti (Adana)
+
+- [adana.ktb.gov.tr — varda koprusu](https://adana.ktb.gov.tr/TR-240587/varda-koprusu.html)
+- [adana.ktb.gov.tr — anavarza antik kenti kazisi](https://adana.ktb.gov.tr/TR-91679/anavarza-antik-kenti-kazisi.html)
+- [kulturportali.gov.tr — tepebag evleri](https://kulturportali.gov.tr/turkiye/adana/gezilecekyer/tepebag-evleri)
+- [Vikipedi (TR) — Anavarza](https://tr.wikipedia.org/wiki/Anavarza)
+
+### Cennet ve Cehennem Obrukları (Mersin)
+
+- [basin.ktb.gov.tr — soli pompeipolis antik kenti aciklamasi](https://basin.ktb.gov.tr/TR-246176/soli-pompeipolis-antik-kenti-aciklamasi.html)
+- [kulturportali.gov.tr — kizkalesi deniz kalesi](https://kulturportali.gov.tr/turkiye/mersin/gezilecekyer/kizkalesi-deniz-kalesi)
+- [mersin.ktb.gov.tr — magaralar](https://mersin.ktb.gov.tr/TR-73460/magaralar.html)
+- [Vikipedi (TR) — Cennet ve Cehennem](https://tr.wikipedia.org/wiki/Cennet_ve_Cehennem)
+
+### Germanicia Mozaikleri (Kahramanmaraş)
+
+- [kahramanmaras.ktb.gov.tr — eshab i kehf kulliyesi](https://kahramanmaras.ktb.gov.tr/TR-152519/eshab-i-kehf-kulliyesi.html)
+- [kahramanmaras.ktb.gov.tr — germanicia antik kenti mozaikleri](https://kahramanmaras.ktb.gov.tr/TR-152552/germanicia-antik-kenti-mozaikleri.html)
+- [kahramanmaras.ktb.gov.tr — kahramanmaras kalesi](https://kahramanmaras.ktb.gov.tr/TR-152588/kahramanmaras-kalesi.html)
+- [Vikipedi (TR) — Germanicia](https://tr.wikipedia.org/wiki/Germanicia)
+
+### Karatepe-Aslantaş (Osmaniye)
+
+- [osmaniye.ktb.gov.tr — muzeler ve orenyerleri](https://osmaniye.ktb.gov.tr/TR-60812/muzeler-ve-orenyerleri.html)
+- [osmaniye.ktb.gov.tr — kaleler](https://osmaniye.ktb.gov.tr/TR-60829/kaleler.html)
+- [kulturportali.gov.tr — karatepe  aslantas arkeolojk st alani](https://www.kulturportali.gov.tr/turkiye/osmaniye/kulturenvanteri/karatepe--aslantas-arkeolojk-st-alani)
+- [Vikipedi (TR) — Karatepe-Aslantaş](https://tr.wikipedia.org/wiki/Karatepe-Aslanta%C5%9F)
+
+### Kibyra Antik Kenti (Burdur)
+
+- [kulturportali.gov.tr — kremna](https://kulturportali.gov.tr/turkiye/burdur/gezilecekyer/kremna)
+- [kulturportali.gov.tr — kibyra antik kenti](https://www.kulturportali.gov.tr/turkiye/burdur/gezilecekyer/kibyra-antik-kenti)
+- [kulturportali.gov.tr — sagalassos antik kenti](https://www.kulturportali.gov.tr/turkiye/burdur/gezilecekyer/sagalassos-antik-kenti)
+- [Vikipedi (TR) — Kibyra](https://tr.wikipedia.org/wiki/Kibyra)
+
+### Perge Antik Kenti (Antalya)
+
+- [etd.lib.metu.edu.tr — index.pdf](https://etd.lib.metu.edu.tr/upload/12604724/index.pdf)
+- [kvmgm.ktb.gov.tr — 91304,antalya perge archaeological sitepdf.pdf](https://kvmgm.ktb.gov.tr/Eklenti/91304%2Cantalya-perge-archaeological-sitepdf.pdf?0=)
+- [turkishmuseums.kprod.kultur.gov.tr — 005fc55a 3cb4 4a27 8198 9c117b6afb71.pdf](https://turkishmuseums.kprod.kultur.gov.tr/Uploads/M%C3%BCze/Dosya/005fc55a-3cb4-4a27-8198-9c117b6afb71.pdf)
+- [whc.unesco.org — en/tentativelists/5411](https://whc.unesco.org/en/tentativelists/5411/)
+- [whc.unesco.org — en/tentativelists/6036](https://whc.unesco.org/en/tentativelists/6036/)
+- [Vikipedi (TR) — Perge](https://tr.wikipedia.org/wiki/Perge)
+
+### Pisidia Antiokheiası (Isparta)
+
+- [kulturportali.gov.tr — adada antik kenti](https://kulturportali.gov.tr/turkiye/isparta/gezilecekyer/adada-antik-kenti)
+- [kulturportali.gov.tr — pisidia antiokheia](https://kulturportali.gov.tr/turkiye/isparta/gezilecekyer/pisidia-antiokheia)
+- [kulturportali.gov.tr — egirdir kalesi](https://www.kulturportali.gov.tr/turkiye/isparta/gezilecekyer/egirdir-kalesi)
+- [Vikipedi (TR) — Pisidia Antiokheiası](https://tr.wikipedia.org/wiki/Pisidia_Antiokheias%C4%B1)
+
+### Sagalassos (Burdur)
+
+- [artsandculture.google.com — RAHc n pd Cfpw](https://artsandculture.google.com/asset/the-antonine-nymphaeum-sagalassos/RAHc-n_pd_Cfpw)
+- [Vikipedi (EN) — Sagalassos](https://en.wikipedia.org/wiki/Sagalassos)
+- [interactive.archaeology.org — urbanconcl](https://interactive.archaeology.org/sagalassos/field/urbanconcl.html)
+- [cirkwi.com — 180766 the bouleuterion](https://www.cirkwi.com/en/point-interet/180766-the-bouleuterion)
+- [dailysabah.com — news](https://www.dailysabah.com/arts/after-2-decades-sagalassos-shines-as-anatolias-roman-treasure/news)
+- [hurriyetdailynews.com — monumental fountain restored in sagalassos 202755](https://www.hurriyetdailynews.com/monumental-fountain-restored-in-sagalassos-202755)
+- [Vikipedi (TR) — Sagalassos](https://tr.wikipedia.org/wiki/Sagalassos)
+
+### St. Pierre Kilisesi (Hatay)
+
+- [gohatay.ktb.gov.tr — gor](https://gohatay.ktb.gov.tr/TR-321453/gor.html)
+- [hatay.ktb.gov.tr — muze ve orenyerleri](https://hatay.ktb.gov.tr/TR-60898/muze-ve-orenyerleri.html)
+- [Vikipedi (TR) — St. Pierre Kilisesi](https://tr.wikipedia.org/wiki/St._Pierre_Kilisesi)
+
+## İç Anadolu
+
+### Anıtkabir (Ankara)
+
+- [Vikipedi (TR) — Anıtkabir Komutanlığı](https://tr.wikipedia.org/wiki/An%C4%B1tkabir_Komutanl%C4%B1%C4%9F%C4%B1)
+- [Vikipedi (TR) — Atatürk ve Kurtuluş Savaşı Müzesi](https://tr.wikipedia.org/wiki/Atat%C3%BCrk_ve_Kurtulu%C5%9F_Sava%C5%9F%C4%B1_M%C3%BCzesi)
+- [anitkabir.tsk.tr — anit blok hakkinda](https://www.anitkabir.tsk.tr/02_insaasi/anit_blok_hakkinda.html)
+- [anitkabir.tsk.tr — muze hakkinda](https://www.anitkabir.tsk.tr/03_muzeler/muze_hakkinda.html)
+- [arkitera.com — anitkabirin mimari gercekleri](https://www.arkitera.com/haber/anitkabirin-mimari-gercekleri/)
+- [ktb.gov.tr — anitkabir](https://www.ktb.gov.tr/TR-96392/anitkabir.html)
+- [kulturportali.gov.tr — anitkabr ataturk ve kurtulus savasi muzes](https://www.kulturportali.gov.tr/turkiye/ankara/gezilecekyer/anitkabr-ataturk-ve-kurtulus-savasi-muzes)
+- [Vikipedi (TR) — Anıtkabir](https://tr.wikipedia.org/wiki/An%C4%B1tkabir)
+
+### Cacabey Medresesi (Kırşehir)
+
+- [archnet.org — sites/2047](https://archnet.org/sites/2047)
+- [Vikipedi (EN) — Cacabey Madrasa](https://en.wikipedia.org/wiki/Cacabey_Madrasa)
+- [islamansiklopedisi.org.tr — caca bey medresesi](https://islamansiklopedisi.org.tr/caca-bey-medresesi)
+- [kureansiklopedi.com — cacabey ve gokbilim medresesi 2581b](https://kureansiklopedi.com/tr/detay/cacabey-ve-gokbilim-medresesi-2581b)
+- [istiklal.com.tr — ilk astronomi mektebi kirsehir cacabey medresesinin sirri 1090605h](https://www.istiklal.com.tr/islam/ilk-astronomi-mektebi-kirsehir-cacabey-medresesinin-sirri-1090605h)
+- [Vikipedi (TR) — Cacabey Medresesi](https://tr.wikipedia.org/wiki/Cacabey_Medresesi)
+
+### Kapadokya (Göreme) (Nevşehir)
+
+- [Vikipedi (TR) — Kapadokya](https://tr.wikipedia.org/wiki/Kapadokya)
+
+### Kerkenes Dağı (Yozgat)
+
+- [Vikipedi (EN) — Kerkenes](https://en.wikipedia.org/wiki/Kerkenes)
+- [kerkenes.metu.edu.tr — en/node/55](https://kerkenes.metu.edu.tr/en/node/55)
+- [kureansiklopedi.com — kerkenes harabeleri 8ba67](https://kureansiklopedi.com/tr/detay/kerkenes-harabeleri-8ba67)
+- [neaf.sydney.edu.au](https://neaf.sydney.edu.au/?p=1216)
+- [sciences.ucf.edu — overview](https://sciences.ucf.edu/anthropology/kerkenes/overview/)
+- [sciences.ucf.edu — research activities](https://sciences.ucf.edu/anthropology/kerkenes/research-activities/)
+- [sciences.ucf.edu — KerkNews2016 2017.pdf](https://sciences.ucf.edu/anthropology/kerkenes/wp-content/uploads/sites/3/2018/11/KerkNews2016-2017.pdf)
+- [Vikipedi (TR) — Kerkenes](https://tr.wikipedia.org/wiki/Kerkenes)
+
+### Mevlana Müzesi (Konya)
+
+- [ich.unesco.org — mevlevi sema ceremony 00100](https://ich.unesco.org/en/RL/mevlevi-sema-ceremony-00100)
+- [kulturportali.gov.tr — karatay medresesi cini eserler muzesi](https://kulturportali.gov.tr/turkiye/konya/gezilecekyer/karatay-medresesi-cini-eserler-muzesi)
+- [muze.gov.tr — muze detay](https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KRT02)
+- [whc.unesco.org — en/list/1405](https://whc.unesco.org/en/list/1405/)
+- [kulturportali.gov.tr — catalhoyukneolitikkenti](https://www.kulturportali.gov.tr/portal/catalhoyukneolitikkenti)
+- [kulturportali.gov.tr — mevlna muzesi](https://www.kulturportali.gov.tr/turkiye/konya/gezilecekyer/mevlna-muzesi)
+- [Vikipedi (TR) — Mevlana Müzesi](https://tr.wikipedia.org/wiki/Mevlana_M%C3%BCzesi)
+
+### Odunpazarı Evleri (Eskişehir)
+
+- [archnet.org — sites/5151](https://archnet.org/sites/5151)
+- [kureansiklopedi.com — odunpazari houses 44305](https://kureansiklopedi.com/en/detay/odunpazari-houses-44305)
+- [kureansiklopedi.com — odunpazari evleri 88d0a](https://kureansiklopedi.com/tr/detay/odunpazari-evleri-88d0a)
+- [odunpazari.bel.tr — historical odunpazari houses](https://odunpazari.bel.tr/en-US/detay/historical-odunpazari-houses)
+- [whc.unesco.org — en/tentativelists/5733](https://whc.unesco.org/en/tentativelists/5733)
+- [Vikipedi (TR) — Odunpazarı](https://tr.wikipedia.org/wiki/Odunpazar%C4%B1)
+
+## Karadeniz
+
+### Amasra Kalesi (Bartın)
+
+- [dergipark.org.tr — en/download/article-file/861021](https://dergipark.org.tr/en/download/article-file/861021)
+- [Vikipedi (EN) — Amasra Fortress](https://en.wikipedia.org/wiki/Amasra_Fortress)
+- [kureansiklopedi.com — amasra kalesi 84c1d](https://kureansiklopedi.com/tr/detay/amasra-kalesi-84c1d)
+- [kureansiklopedi.com — kemere koprusu 8d24b](https://kureansiklopedi.com/tr/detay/kemere-koprusu-8d24b)
+- [jollytur.com — blog](https://www.jollytur.com/blog/?p=28932)
+- [Vikipedi (TR) — Amasra Kalesi](https://tr.wikipedia.org/wiki/Amasra_Kalesi)
+
+### Amasya Kral Kaya Mezarları (Amasya)
+
+- [amasya.ktb.gov.tr — hazeranlar mansion ethnography museum](https://amasya.ktb.gov.tr/EN-259003/hazeranlar-mansion-ethnography-museum.html)
+- [amasya.ktb.gov.tr — the kings39 rock tombs](https://amasya.ktb.gov.tr/EN-262598/the-kings39-rock-tombs.html)
+- [Vikipedi (EN) — Tombs of the kings of Pontus](https://en.wikipedia.org/wiki/Tombs_of_the_kings_of_Pontus)
+- [goturkiye.com — see](https://goturkiye.com/amasya/see)
+- [kulturenvanteri.com — amasya pontus kral mezarlari](https://kulturenvanteri.com/en/yer/amasya-pontus-kral-mezarlari/)
+- [kureansiklopedi.com — kral kaya mezarlari 2](https://kureansiklopedi.com/tr/detay/kral-kaya-mezarlari-2)
+- [lonelyplanet.fr — tombeaux des rois du pont](https://www.lonelyplanet.fr/poi/tombeaux-des-rois-du-pont)
+- [Vikipedi (TR) — Amasya Kral Kaya Mezarları](https://tr.wikipedia.org/wiki/Amasya_Kral_Kaya_Mezarlar%C4%B1)
+
+### Bandırma Vapuru Müzesi (Samsun)
+
+- [ataturkansiklopedisi.gov.tr — bandirma vapuru](https://ataturkansiklopedisi.gov.tr/bilgi/bandirma-vapuru/?pdf=3762)
+- [kureansiklopedi.com — bandirma gemi muzesi 77a8c](https://kureansiklopedi.com/tr/detay/bandirma-gemi-muzesi-77a8c)
+- [kureansiklopedi.com — bandirma vapuru ca5e3](https://kureansiklopedi.com/tr/detay/bandirma-vapuru-ca5e3)
+- [gazetevatan.com](https://www.gazetevatan.com/gundem/bandirma-vapurunda-kimler-vardi-bandirma-vapurunun-kaptani-kimdir-bandirma-vapurunda-kac-kisi-vardi-2146747)
+- [Vikipedi (TR) — Bandırma Vapuru](https://tr.wikipedia.org/wiki/Band%C4%B1rma_Vapuru)
+
+### Bayburt Kalesi (Bayburt)
+
+- [dailysabah.com — bayburt castle to regain old glory after restoration](https://dailysabah.com/history/2019/01/04/bayburt-castle-to-regain-old-glory-after-restoration)
+- [Vikipedi (EN) — Bayburt Castle](https://en.wikipedia.org/wiki/Bayburt_Castle)
+- [halktv.com.tr](https://halktv.com.tr/turkiye/turkiyenin-en-buyuk-3-kalesindeki-kazilar-ortaya-cikardi-tarihi-5-bin-yil-geriye-gidiyor-1045264h)
+- [islamansiklopedisi.org.tr — bayburt kalesi](https://islamansiklopedisi.org.tr/bayburt-kalesi)
+- [hurriyetdailynews.com — bayburt castle a key point on historic silk road 224979](https://www.hurriyetdailynews.com/bayburt-castle-a-key-point-on-historic-silk-road-224979)
+- [Vikipedi (TR) — Bayburt Kalesi](https://tr.wikipedia.org/wiki/Bayburt_Kalesi)
+
+### Giresun Adası (Giresun)
+
+- [dergipark.org.tr — tr/download/article-file/460302](https://dergipark.org.tr/tr/download/article-file/460302)
+- [Vikipedi (EN) — Giresun Island](https://en.wikipedia.org/wiki/Giresun_Island)
+- [Vikipedi (EN) — Hamza Stone](https://en.wikipedia.org/wiki/Hamza_Stone)
+- [hurriyetdailynews.com — excavations reveal religious history of giresun island 104830](https://hurriyetdailynews.com/excavations-reveal-religious-history-of-giresun-island-104830)
+- [kureansiklopedi.com — giresun adasi aa417](https://kureansiklopedi.com/tr/detay/giresun-adasi-aa417)
+- [gazetebirlik.com](https://www.gazetebirlik.com/kultur-sanat/3-bin-yillik-rituel-giresunda-yeniden-hayat-buldu-dereye-tas-attilar-dilek-dilediler/999961)
+- [Vikipedi (TR) — Giresun Island](https://tr.wikipedia.org/wiki/Giresun_Island)
+
+### Hattuşa (Çorum)
+
+- [Vikipedi (TR) — Hattuşaş](https://tr.wikipedia.org/wiki/Hattu%C5%9Fa%C5%9F)
+- [Vikipedi (TR) — Yazılıkaya](https://tr.wikipedia.org/wiki/Yaz%C4%B1l%C4%B1kaya)
+- [whc.unesco.org — en/list/377](https://whc.unesco.org/en/list/377)
+
+### Kasaba Köyü Mahmut Bey Camii (Kastamonu)
+
+- [acikbilim.yok.gov.tr — handle/20.500.12812/466539](https://acikbilim.yok.gov.tr/handle/20.500.12812/466539)
+- [kastamonu.ktb.gov.tr — 49682,kasaba camii brosurpdf.pdf](https://kastamonu.ktb.gov.tr/Eklenti/49682,kasaba-camii-brosurpdf.pdf)
+- [kureansiklopedi.com — mahmutbey camii civisiz camii 9bfbc](https://kureansiklopedi.com/tr/detay/mahmutbey-camii-civisiz-camii-9bfbc)
+- [whc.unesco.org — en/decisions/8427](https://whc.unesco.org/en/decisions/8427)
+- [timeturk.com — civisiz cami 650 yildir ayakta](https://www.timeturk.com/tr/2011/11/04/civisiz-cami-650-yildir-ayakta.html)
+- [Vikipedi (TR) — Mahmut Bey Camii](https://tr.wikipedia.org/wiki/Mahmut_Bey_Camii)
+
+### Mudurnu Tarihî Çarşısı (Bolu)
+
+- [dergipark.org.tr — tr/download/article-file/3366737](https://dergipark.org.tr/tr/download/article-file/3366737)
+- [whc.unesco.org — fr/listesindicatives/6038](https://whc.unesco.org/fr/listesindicatives/6038/)
+- [trthaber.com — mudurnuda hedef unesco dunya mirasi listesi 377611](https://www.trthaber.com/haber/yasam/mudurnuda-hedef-unesco-dunya-mirasi-listesi-377611.html)
+- [yolcu360.com — mudurnu tarihi ahi kenti](https://yolcu360.com/blog/mudurnu-tarihi-ahi-kenti/)
+- [Vikipedi (TR) — Mudurnu](https://tr.wikipedia.org/wiki/Mudurnu)
+
+### Prusias ad Hypium (Konuralp) (Düzce)
+
+- [arkeofili.substack.com — duzcedeki antik tiyatroda apollon](https://arkeofili.substack.com/p/duzcedeki-antik-tiyatroda-apollon)
+- [dergipark.org.tr — tr/download/article-file/2137036](https://dergipark.org.tr/tr/download/article-file/2137036)
+- [Vikipedi (EN) — Prusias ad Hypium](https://en.wikipedia.org/wiki/Prusias_ad_Hypium)
+- [hurriyetdailynews.com — excavations in prusias ad hypium reveal 10 000 seat theater 201828](https://hurriyetdailynews.com/excavations-in-prusias-ad-hypium-reveal-10-000-seat-theater-201828)
+- [aydinlik.com.tr](https://www.aydinlik.com.tr/fotogaleri/bati-karadenizin-gorkemli-gecmise-sahip-antik-kenti-prusias-ad-hypium-antik-kent-arkeoloji-haberleri-prusias-ad-hypium-antik-kenti-nerede-kazi-calismasi-339181)
+- [cumhuriyet.com.tr — duzcede kazi ekibini sasirtan olay 2 bin yillik tiyatro bileti 2274650](https://www.cumhuriyet.com.tr/yasam/duzcede-kazi-ekibini-sasirtan-olay-2-bin-yillik-tiyatro-bileti-2274650)
+- [ekonomim.com — bati karadenizin efesi konuralp haberi 882597](https://www.ekonomim.com/sektorler/turizm/bati-karadenizin-efesi-konuralp-haberi-882597)
+- [milliyet.com.tr](https://www.milliyet.com.tr/gundem/kazmayi-vurdukca-tarih-fiskirdi-gizemli-yapilar-tek-tek-ortaya-cikti-ne-oldugunu-zamanla-cozecegiz-7410762)
+- [Vikipedi (TR) — Prusias ad Hypium](https://tr.wikipedia.org/wiki/Prusias_ad_Hypium)
+
+### Safranbolu (Karabük)
+
+- [dergipark.org.tr — en/download/article-file/175466](https://dergipark.org.tr/en/download/article-file/175466)
+- [islamansiklopedisi.org.tr — cinci hani](https://islamansiklopedisi.org.tr/cinci-hani)
+- [ktb.gov.tr — safranbolu houses](https://ktb.gov.tr/EN-113772/safranbolu-houses.html)
+- [kureansiklopedi.com — safranbolu evleri a30ba](https://kureansiklopedi.com/tr/detay/safranbolu-evleri-a30ba)
+- [whc.unesco.org — en/list/614](https://whc.unesco.org/en/list/614)
+- [lonelyplanet.com](https://www.lonelyplanet.com/turkey/safranbolu/attractions/kaymakamlar-muze-evi/a/poi-sig/1263253/360884)
+- [Vikipedi (TR) — Safranbolu](https://tr.wikipedia.org/wiki/Safranbolu)
+
+### Santa Harabeleri (Gümüşhane)
+
+- [cnnturk.com — santa harabeleri kesin korunacak hassas alan olarak tescillendi 1577928](https://cnnturk.com/seyahat/santa-harabeleri-kesin-korunacak-hassas-alan-olarak-tescillendi-1577928)
+- [ensonhaber.com — gumushanedeki santa harabeleri dogasi ve tarihiyle gorenleri buyuluyor h1552571](https://www.ensonhaber.com/gumushanedeki-santa-harabeleri-dogasi-ve-tarihiyle-gorenleri-buyuluyor-h1552571)
+- [gazetevatan.com — sisler arasindaki masal kent santa harabeleri ziyaretcilerini buyuluyor 2391462](https://www.gazetevatan.com/galeri/sisler-arasindaki-masal-kent-santa-harabeleri-ziyaretcilerini-buyuluyor-2391462)
+- [haberler.com — rumlar tarafindan kuruldugu dusunulen santa osmanl 16402809 haberi](https://www.haberler.com/rumlar-tarafindan-kuruldugu-dusunulen-santa-osmanl-16402809-haberi/)
+- [Vikipedi (TR) — Santa Harabeleri](https://tr.wikipedia.org/wiki/Santa_Harabeleri)
+
+### Sinop Tarihi Cezaevi (Sinop)
+
+- [bianet.org — sinop tarihi cezaevi ve muzesi nin restorasyonuna baslaniyor 224870](https://bianet.org/haber/sinop-tarihi-cezaevi-ve-muzesi-nin-restorasyonuna-baslaniyor-224870)
+- [dergipark.org.tr — en/download/article-file/26910](https://dergipark.org.tr/en/download/article-file/26910)
+- [Vikipedi (EN) — Sinop Fortress Prison](https://en.wikipedia.org/wiki/Sinop_Fortress_Prison)
+- [kureansiklopedi.com — sinop tarihi cezaevi 4a0b8](https://kureansiklopedi.com/tr/detay/sinop-tarihi-cezaevi-4a0b8)
+- [gazetevatan.com](https://www.gazetevatan.com/galeri/sinop-tarihi-cezaevi-muzesi-kapilarini-aciyor-burada-yatan-unlu-isimlerin-hatiralari-yasatilacak-2282527)
+- [lonelyplanet.com — points-of-interest/tarihi-sinop-cezaevi/1060210](https://www.lonelyplanet.com/points-of-interest/tarihi-sinop-cezaevi/1060210)
+- [Vikipedi (TR) — Sinop Cezaevi](https://tr.wikipedia.org/wiki/Sinop_Cezaevi)
+
+### Sümela Manastırı (Trabzon)
+
+- [aa.com.tr](https://aa.com.tr/en/culture/turkey-reopens-sumela-monastery-after-5-year-massive-restoration/2291792)
+- [Vikipedi (EN) — Sumela Monastery](https://en.wikipedia.org/wiki/Sumela_Monastery)
+- [belleten.gov.tr — tur](https://www.belleten.gov.tr/tam-metin/3260/tur)
+- [dailysabah.com — news](https://www.dailysabah.com/turkey/sumela-monastery-in-turkeys-trabzon-reopened-after-5-year-restoration/news)
+- [ntv.com.tr](https://www.ntv.com.tr/n-life/gezi/galeri-sumela-manastirinin-freskleri-restorasyonla-gun-yuzune-cikariliyor,u9BwjydWNEObzCgb3F0CbA)
+- [trtworld.com — article/12757391](https://www.trtworld.com/article/12757391)
+- [Vikipedi (TR) — Sümela Manastırı](https://tr.wikipedia.org/wiki/S%C3%BCmela_Manast%C4%B1r%C4%B1)
+
+### Tios (Filyos) Antik Kenti (Zonguldak)
+
+- [acikerisim.trakya.edu.tr — 4868aa6e 2cd3 45fb 857f e8993d7978d1](https://acikerisim.trakya.edu.tr/items/4868aa6e-2cd3-45fb-857f-e8993d7978d1)
+- [belleten.gov.tr — tur](https://belleten.gov.tr/tam-metin/3656/tur)
+- [kureansiklopedi.com — filyos tios orenyeri](https://kureansiklopedi.com/tr/detay/filyos-tios-orenyeri)
+- [ancientportsantiques.com — Tios Sonmez2008.pdf](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Bosphorus-BlackSea/Tios-Sonmez2008.pdf)
+- [haberturk.com — 2700 yillik antik kentin kriptosu ortaya cikartildi 2730629](https://www.haberturk.com/2700-yillik-antik-kentin-kriptosu-ortaya-cikartildi-2730629)
+- [Vikipedi (TR) — Tios](https://tr.wikipedia.org/wiki/Tios)
+
+### Tokat Yazmacılığı (Tokat)
+
+- [dergipark.org.tr — en/download/article-file/4084582](https://dergipark.org.tr/en/download/article-file/4084582)
+- [dergipark.org.tr — tr/download/article-file/2091817](https://dergipark.org.tr/tr/download/article-file/2091817)
+- [haberkenti.com — tokat yazmasi ihlamur kaliplarla kusaktan kusaga aktariliyor](https://www.haberkenti.com/tokat-yazmasi-ihlamur-kaliplarla-kusaktan-kusaga-aktariliyor)
+- [Vikipedi (TR) — Tokat yazması](https://tr.wikipedia.org/wiki/Tokat_yazmas%C4%B1)
+
+### Trabzon Ayasofya (Trabzon)
+
+- [Vikipedi (EN) — Hagia Sophia, Trabzon](https://en.wikipedia.org/wiki/Hagia_Sophia,_Trabzon)
+- [islamansiklopedisi.org.tr — ayasofya camii  trabzon](https://islamansiklopedisi.org.tr/ayasofya-camii--trabzon)
+- [world4.eu — hagia sophia trebizond](https://world4.eu/hagia-sophia-trebizond/)
+- [ancient-history-sites.com — hagia sophia 2](https://www.ancient-history-sites.com/sites/hagia-sophia-2/)
+- [historyhit.com — hagia sophia trabzon](https://www.historyhit.com/locations/hagia-sophia-trabzon/)
+- [Vikipedi (TR) — Trabzon Ayasofya Camii](https://tr.wikipedia.org/wiki/Trabzon_Ayasofya_Camii)
+
+### Yason Burnu Kilisesi (Ordu)
+
+- [Vikipedi (EN) — Cape Jason](https://en.wikipedia.org/wiki/Cape_Jason)
+- [kureansiklopedi.com — yason burnu 749050](https://kureansiklopedi.com/tr/detay/yason-burnu-749050)
+- [kureansiklopedi.com — yason kilisesi hagios nikolaos kilisesi f7262](https://kureansiklopedi.com/tr/detay/yason-kilisesi-hagios-nikolaos-kilisesi-f7262)
+- [haberturk.com — 99362581 yason burnu yarimadasinda restorasyonu biten kilise ziyarete acildi](https://www.haberturk.com/ordu-haberleri/99362581-yason-burnu-yarimadasinda-restorasyonu-biten-kilise-ziyarete-acildi)
+- [Vikipedi (TR) — Yason Burnu](https://tr.wikipedia.org/wiki/Yason_Burnu)
+
+### Zil Kale (Rize)
+
+- [artofwayfaring.com — historic bridges of the storm valley](https://artofwayfaring.com/destinations/historic-bridges-of-the-storm-valley)
+- [Vikipedi (EN) — Fırtına River bridges](https://en.wikipedia.org/wiki/F%C4%B1rt%C4%B1na_River_bridges)
+- [Vikipedi (EN) — Zilkale](https://en.wikipedia.org/wiki/Zilkale)
+- [kulturenvanteri.com — zilkale](https://kulturenvanteri.com/en/yer/zilkale/)
+- [kureansiklopedi.com — kale hala koprusu 993cd](https://kureansiklopedi.com/tr/detay/kale-hala-koprusu-993cd)
+- [Vikipedi (TR) — Zilkale](https://tr.wikipedia.org/wiki/Zilkale)
+
+### İşhan Manastırı (Artvin)
+
+- [arthistory.tsu.ge — ishkhani cathedral of apostles](https://arthistory.tsu.ge/murals/architecture/ishkhani-cathedral-of-apostles)
+- [Vikipedi (EN) — Ishkhani](https://en.wikipedia.org/wiki/Ishkhani)
+- [hurriyetdailynews.com — artvin awaits tourism surge after restoration of church 57273](https://hurriyetdailynews.com/artvin-awaits-tourism-surge-after-restoration-of-church-57273)
+- [kureansiklopedi.com — ishan kilisesi 33e38](https://kureansiklopedi.com/tr/detay/ishan-kilisesi-33e38)
+- [haberturk.com — kapali kiliseye tas uzerinden ziyaret 3702056](https://www.haberturk.com/kapali-kiliseye-tas-uzerinden-ziyaret-3702056)
+- [Vikipedi (TR) — İşhan Kilisesi](https://tr.wikipedia.org/wiki/%C4%B0%C5%9Fhan_Kilisesi)
+
+## Doğu Anadolu
+
+### Ahlat Selçuklu Meydan Mezarlığı (Bitlis)
+
+- [artofwayfaring.com — the seljuk graves and tombs of ahlat](https://artofwayfaring.com/destinations/the-seljuk-graves-and-tombs-of-ahlat/)
+- [dergipark.org.tr — en/download/article-file/2694687](https://dergipark.org.tr/en/download/article-file/2694687)
+- [dergipark.org.tr — tr/download/article-file/2694652](https://dergipark.org.tr/tr/download/article-file/2694652)
+- [gcris.yyu.edu.tr — 45a2dd15 2ef6 4d54 b3bc 018d327c733b](https://gcris.yyu.edu.tr/items/45a2dd15-2ef6-4d54-b3bc-018d327c733b)
+- [goturkiye.com — ahlat](https://goturkiye.com/sustainable-destinations/ahlat)
+- [cumhuriyet.com.tr — selcuklu meydan mezarligindaki kazilarda 41 yeni mezar gun yuzune cikarildi 1970419](https://www.cumhuriyet.com.tr/turkiye/selcuklu-meydan-mezarligindaki-kazilarda-41-yeni-mezar-gun-yuzune-cikarildi-1970419)
+- [ntv.com.tr — galeri anadolunun orhun abideleri olarak biliniyor 8 binden fazla mezar tasi var 1708282](https://www.ntv.com.tr/yerel-haberler/galeri-anadolunun-orhun-abideleri-olarak-biliniyor-8-binden-fazla-mezar-tasi-var-1708282)
+- [worldheritagesite.org — tentative/id/1401](https://www.worldheritagesite.org/tentative/id/1401)
+- [Vikipedi (TR) — Ahlat Selçuklu Meydan Mezarlığı](https://tr.wikipedia.org/wiki/Ahlat_Sel%C3%A7uklu_Meydan_Mezarl%C4%B1%C4%9F%C4%B1)
+
+### Akdamar Kilisesi (Van)
+
+- [Vikipedi (TR) — Akdamar Kilisesi](https://tr.wikipedia.org/wiki/Akdamar_Kilisesi)
+
+### Ani Ören Yeri (Kars)
+
+- [Vikipedi (TR) — Ani](https://tr.wikipedia.org/wiki/Ani)
+- [whc.unesco.org — en/list/1518](https://whc.unesco.org/en/list/1518)
+
+### Arslantepe Höyüğü (Malatya)
+
+- [archaeology.org — 210908 arslantepe seals bureaucracy](https://archaeology.org/news/2021/09/07/210908-arslantepe-seals-bureaucracy/)
+- [arkeonews.net — forged 5000 years ago the worlds oldest swords discovered at arslantepe mound turkiye](https://arkeonews.net/forged-5000-years-ago-the-worlds-oldest-swords-discovered-at-arslantepe-mound-turkiye/)
+- [ktb.gov.tr — arslantepe open air museum](https://ktb.gov.tr/EN-327324/arslantepe-open-air-museum.html)
+- [whc.unesco.org — document/172312](https://whc.unesco.org/document/172312)
+- [whc.unesco.org — en/list/1622](https://whc.unesco.org/en/list/1622)
+- [dailysabah.com — news](https://www.dailysabah.com/arts/turkeys-eastern-site-of-arslantepe-on-unesco-list/news)
+- [worldheritagesite.org — list/id/1622](https://www.worldheritagesite.org/list/id/1622)
+- [Vikipedi (TR) — Arslantepe](https://tr.wikipedia.org/wiki/Arslantepe)
+
+### Harput Kalesi (Elazığ)
+
+- [Vikipedi (EN) — Harput Castle](https://en.wikipedia.org/wiki/Harput_Castle)
+- [fka.gov.tr — elazığ efsaneleri.pdf](https://fka.gov.tr/sharepoint/userfiles/Icerik_Dosya_Ekleri/Efsane_Kitaplari/elaz%C4%B1%C4%9F%20efsaneleri.pdf)
+- [kulturenvanteri.com — harput kalesi](https://kulturenvanteri.com/en/yer/harput-kalesi/)
+- [kureansiklopedi.com — harput ulu cami bbd8e](https://kureansiklopedi.com/tr/detay/harput-ulu-cami-bbd8e)
+- [milligazete.com.tr — belek ile ozdeslesen harput](https://www.milligazete.com.tr/belek-ile-ozdeslesen-harput)
+- [ntv.com.tr](https://www.ntv.com.tr/turkiye/elazigdaki-ulu-caminin-minaresi-864-yildir-depremlere-meydan-okuyor,g_-wI1-XrEWSTWsdeEjP8w)
+- [Vikipedi (TR) — Harput](https://tr.wikipedia.org/wiki/Harput)
+
+### Malazgirt Meydan Muharebesi Tarihi Millî Parkı (Muş)
+
+- [Vikipedi (EN) — Andronikos Doukas (cousin of Michael VII](https://en.wikipedia.org/wiki/Andronikos_Doukas_(cousin_of_Michael_VII)
+- [kureansiklopedi.com — malazgirt muharebesi d8b1c](https://kureansiklopedi.com/tr/detay/malazgirt-muharebesi-d8b1c)
+- [britannica.com — Battle of Manzikert](https://www.britannica.com/event/Battle-of-Manzikert)
+- [medievalists.net — betrayal or mistake rethinking the defeat at manzikert](https://www.medievalists.net/2026/03/betrayal-or-mistake-rethinking-the-defeat-at-manzikert/)
+- [tarimorman.gov.tr — Malazgirt Turk Milletinin Anadoludaki Varligini Tescilleyen Tarihi Bir Donum Noktasi](https://www.tarimorman.gov.tr/DKMP/Haber/416/Malazgirt-Turk-Milletinin-Anadoludaki-Varligini-Tescilleyen-Tarihi-Bir-Donum-Noktasi)
+- [trthaber.com — okcular vakfi malazgirt milli parkina okculuk alani kurdu 40413](https://www.trthaber.com/videolar/okcular-vakfi-malazgirt-milli-parkina-okculuk-alani-kurdu-40413.html)
+- [worldhistory.org — battle of manzikert](https://www.worldhistory.org/article/1189/battle-of-manzikert/)
+- [worldhistory.org — malazgirt muharebesi](https://www.worldhistory.org/trans/tr/2-1189/malazgirt-muharebesi/)
+- [Vikipedi (TR) — Malazgirt Meydan Muharebesi](https://tr.wikipedia.org/wiki/Malazgirt_Meydan_Muharebesi)
+
+### Mama Hatun Kümbeti (Erzincan)
+
+- [Vikipedi (EN) — Mama Hatun](https://en.wikipedia.org/wiki/Mama_Hatun)
+- [islamansiklopedisi.org.tr — mama hatun kulliyesi](https://islamansiklopedisi.org.tr/mama-hatun-kulliyesi)
+- [kureansiklopedi.com — mama hatun kulliyesi](https://kureansiklopedi.com/tr/detay/mama-hatun-kulliyesi)
+- [ntv.com.tr — galeri erzincandaki mama hatun kulliyesi restore edildi,5w2yNWNNI06CaTlGwF99OA](https://www.ntv.com.tr/seyahat/galeri-erzincandaki-mama-hatun-kulliyesi-restore-edildi,5w2yNWNNI06CaTlGwF99OA)
+- [Vikipedi (TR) — Mama Hatun Kümbeti](https://tr.wikipedia.org/wiki/Mama_Hatun_K%C3%BCmbeti)
+
+### Meydan Medresesi (Hakkari)
+
+- [hjuoz.uoz.edu.krd — index.php/hum/article/download/1836/1306/7289](https://hjuoz.uoz.edu.krd/index.php/hum/article/download/1836/1306/7289)
+- [dailysabah.com — history for posterity archive museum to be opened in hakkaris meydan madrasah](https://www.dailysabah.com/arts/events/history-for-posterity-archive-museum-to-be-opened-in-hakkaris-meydan-madrasah)
+- [haberturk.com — 35154819 hakkaride 464 yillik tarihi medrese yeniden ayaga kaldiriliyor](https://www.haberturk.com/hakkari-haberleri/35154819-hakkaride-464-yillik-tarihi-medrese-yeniden-ayaga-kaldiriliyor)
+- [trthaber.com — uc asirlik medrese yeni yuzuyle ziyaretcilerini agirliyor 425990](https://www.trthaber.com/haber/kultur-sanat/uc-asirlik-medrese-yeni-yuzuyle-ziyaretcilerini-agirliyor-425990.html)
+- [Vikipedi (TR) — Meydan Medresesi](https://tr.wikipedia.org/wiki/Meydan_Medresesi)
+
+### Munzur Vadisi ve Gözeleri (Tunceli)
+
+- [en.ara.cat](https://en.ara.cat/sunday/the-sacred-valley-of-dersim-where-cultural-resistance-and-ecological-reverence-coexist_130_5747100.html)
+- [Vikipedi (EN) — Munzur Valley National Park](https://en.wikipedia.org/wiki/Munzur_Valley_National_Park)
+- [kureansiklopedi.com — munzur vadisi milli parki 6de28](https://kureansiklopedi.com/tr/detay/munzur-vadisi-milli-parki-6de28)
+- [dha.com.tr — munzur vadisi milli parkina inen dag kecileri dron kamerasinda 2589179](https://www.dha.com.tr/foto-galeri/munzur-vadisi-milli-parkina-inen-dag-kecileri-dron-kamerasinda-2589179)
+- [duvarenglish.com](https://www.duvarenglish.com/locals-protest-government-decision-to-downgrade-protection-status-of-springs-sacred-for-alevi-faith-in-eastern-turkey-news-65193)
+- [Vikipedi (TR) — Munzur Gözeleri](https://tr.wikipedia.org/wiki/Munzur_G%C3%B6zeleri)
+
+### Solhan Yüzen Adalar (Bingöl)
+
+- [Vikipedi (EN) — Floating islands (Bingöl](https://en.wikipedia.org/wiki/Floating_islands_(Bing%C3%B6l)
+- [dailysabah.com — news](https://www.dailysabah.com/turkiye/bingols-floating-islands-mesmerize-nature-lovers-in-eastern-turkiye/news)
+- [dha.com.tr — profesorden yuzen adalar icin kurallara uyulmazsa kaybederiz uyarisi 2108544](https://www.dha.com.tr/foto-galeri/profesorden-yuzen-adalar-icin-kurallara-uyulmazsa-kaybederiz-uyarisi-2108544)
+- [hurriyetdailynews.com — swimming islands to lure tourists 39538](https://www.hurriyetdailynews.com/swimming-islands-to-lure-tourists-39538)
+- [posta.com.tr —  3020127](https://www.posta.com.tr/galeri/-3020127)
+- [tgrthaber.com — bingoldeki bu adalar yuzuyor turkiyenin her yerinden gormeye geliyorlar 2952244](https://www.tgrthaber.com/yasam/bingoldeki-bu-adalar-yuzuyor-turkiyenin-her-yerinden-gormeye-geliyorlar-2952244)
+- [Vikipedi (TR) — Yüzen Adalar](https://tr.wikipedia.org/wiki/Y%C3%BCzen_Adalar)
+
+### Tuzluca Tuz Mağaraları (Iğdır)
+
+- [dergipark.org.tr — en/download/article-file/715688](https://dergipark.org.tr/en/download/article-file/715688)
+- [Vikipedi (EN) — Tuzluca](https://en.wikipedia.org/wiki/Tuzluca)
+- [kureansiklopedi.com — tuzluca tuz magaralari 9c75e](https://kureansiklopedi.com/tr/detay/tuzluca-tuz-magaralari-9c75e)
+- [haberturk.com — 38702462 yerin altindaki igdir tuz magaralari sicaktan bunalanlari serinletiyor](https://www.haberturk.com/igdir-haberleri/38702462-yerin-altindaki-igdir-tuz-magaralari-sicaktan-bunalanlari-serinletiyor)
+- [trthaber.com — igdirdaki tuz terapi merkezi astima sifa sicaktan bunalana dogal klima oluyor 865962](https://www.trthaber.com/haber/guncel/igdirdaki-tuz-terapi-merkezi-astima-sifa-sicaktan-bunalana-dogal-klima-oluyor-865962.html)
+- [Vikipedi (TR) — Tuzluca](https://tr.wikipedia.org/wiki/Tuzluca)
+
+### Çifte Minareli Medrese ve Hatuniye Türbesi (Erzurum)
+
+- [acikbilim.yok.gov.tr — handle/20.500.12812/367748](https://acikbilim.yok.gov.tr/handle/20.500.12812/367748)
+- [dergipark.org.tr — en/download/article-file/32389](https://dergipark.org.tr/en/download/article-file/32389)
+- [Vikipedi (EN) — Çifte Minareli Medrese, Erzurum](https://en.wikipedia.org/wiki/%C3%87ifte_Minareli_Medrese,_Erzurum)
+- [islamansiklopedisi.org.tr — cifte minareli medrese  erzurum](https://islamansiklopedisi.org.tr/cifte-minareli-medrese--erzurum)
+- [sites.courtauld.ac.uk — cifte minare medrese](https://sites.courtauld.ac.uk/crossingfrontiers/crossing-frontiers/turkey/erzurum/cifte-minare-medrese/)
+- [ktb.gov.tr — cifte minareli medresse](https://www.ktb.gov.tr/EN-113797/cifte-minareli-medresse.html)
+- [ntv.com.tr](https://www.ntv.com.tr/sanat/tarihi-cifte-minareli-medreseye-ilgi-artiyor-unesco-dunya-miras-gecici-listesi,VoPthSuL1kGV17JLm7LcDA)
+- [Vikipedi (TR) — Çifte Minareli Medrese (Erzurum)](https://tr.wikipedia.org/wiki/%C3%87ifte_Minareli_Medrese_%28Erzurum%29)
+
+### İshak Paşa Sarayı (Ağrı)
+
+- [Vikipedi (TR) — İshak Paşa Sarayı](https://tr.wikipedia.org/wiki/%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1)
+- [kulturportali.gov.tr — ishak pasa sarayi](https://www.kulturportali.gov.tr/turkiye/agri/gezilecekyer/ishak-pasa-sarayi)
+
+### Şeytan Kalesi (Ardahan)
+
+- [Vikipedi (EN) — Şeytan Castle](https://en.wikipedia.org/wiki/%C5%9Eeytan_Castle)
+- [dailysabah.com — news](https://www.dailysabah.com/arts/iconic-devils-castle-atop-turkiyes-ardahan-set-for-restoration/news)
+- [lonelyplanet.com — points-of-interest/seytan-kalesi/1541632](https://www.lonelyplanet.com/points-of-interest/seytan-kalesi/1541632)
+- [ntv.com.tr](https://www.ntv.com.tr/n-life/kultur-ve-sanat/ardahandaki-seytan-kalesi-kultur-ve-turizm-bakanligina-devredilecek,dZC61JQZo0WIUosfcWbB7A)
+- [Vikipedi (TR) — Şeytan Kalesi](https://tr.wikipedia.org/wiki/%C5%9Eeytan_Kalesi)
+
+## Güneydoğu Anadolu
+
+### Balıklıgöl (Şanlıurfa)
+
+- [Vikipedi (EN) — Smoothstep](http://en.wikipedia.org/wiki/Smoothstep)
+- [Vikipedi (EN) — Cylindrical coordinate system](https://en.wikipedia.org/wiki/Cylindrical_coordinate_system)
+- [Vikipedi (EN) — Euler angles](https://en.wikipedia.org/wiki/Euler_angles)
+- [Vikipedi (EN) — Linear interpolation](https://en.wikipedia.org/wiki/Linear_interpolation)
+- [Vikipedi (EN) — Spherical coordinate system](https://en.wikipedia.org/wiki/Spherical_coordinate_system)
+- [Vikipedi (TR) — Balıklıgöl](https://tr.wikipedia.org/wiki/Bal%C4%B1kl%C4%B1g%C3%B6l)
+
+### Cizre Kırmızı Medrese (Şırnak)
+
+- [gcris.artuklu.edu.tr — 06f6d23a 4248 4f47 a7c6 95ee071710f7](https://gcris.artuklu.edu.tr/entities/publication/06f6d23a-4248-4f47-a7c6-95ee071710f7)
+- [kureansiklopedi.com — kirmizi medrese 8bfcc](https://kureansiklopedi.com/tr/detay/kirmizi-medrese-8bfcc)
+- [rudaw.net — turkish/middleeast/turkey/1211202314](https://rudaw.net/turkish/middleeast/turkey/1211202314)
+- [benguturk.com — cizre restore edilen tarihi yapilariyla ziyaretcilerini bekliyor 110855h](https://www.benguturk.com/kultur-sanat/cizre-restore-edilen-tarihi-yapilariyla-ziyaretcilerini-bekliyor-110855h)
+- [Vikipedi (TR) — Kırmızı Medrese](https://tr.wikipedia.org/wiki/K%C4%B1rm%C4%B1z%C4%B1_Medrese)
+
+### Diyarbakır Surları ve Hevsel Bahçeleri (Diyarbakır)
+
+- [dergipark.org.tr — en/download/article-file/28943](https://dergipark.org.tr/en/download/article-file/28943)
+- [Vikipedi (EN) — Hevsel Gardens](https://en.wikipedia.org/wiki/Hevsel_Gardens)
+- [Vikipedi (EN) — Yedi Kardeş Tower](https://en.wikipedia.org/wiki/Yedi_Karde%C5%9F_Tower)
+- [kulturenvanteri.com — on gozlu kopru diyarbakir](https://kulturenvanteri.com/en/yer/on-gozlu-kopru-diyarbakir/)
+- [kureansiklopedi.com — diyarbakir surlari](https://kureansiklopedi.com/tr/detay/diyarbakir-surlari)
+- [mcid.mcah.columbia.edu — node/87371](https://mcid.mcah.columbia.edu/node/87371)
+- [whc.unesco.org — en/list/1488](https://whc.unesco.org/en/list/1488)
+- [Vikipedi (TR) — Diyarbakır Surları](https://tr.wikipedia.org/wiki/Diyarbak%C4%B1r_Surlar%C4%B1)
+
+### Gaziantep Kalesi (Gaziantep)
+
+- [Vikipedi (EN) — Gaziantep Castle](https://en.wikipedia.org/wiki/Gaziantep_Castle)
+- [gaziantep.ktb.gov.tr — museum of gaziantep defense and heroism panoroma](https://gaziantep.ktb.gov.tr/EN-200810/museum-of-gaziantep-defense-and-heroism-panoroma.html)
+- [kureansiklopedi.com — gaziantep castle](https://kureansiklopedi.com/detay/gaziantep-castle)
+- [gazetevatan.com — gazianteplilere duyuruldu tarih belli oldu ekimde aciliyor 2289058](https://www.gazetevatan.com/galeri/gazianteplilere-duyuruldu-tarih-belli-oldu-ekimde-aciliyor-2289058)
+- [lonelyplanet.com — points-of-interest/gaziantep-castle/476422](https://www.lonelyplanet.com/points-of-interest/gaziantep-castle/476422)
+- [turkishmuseums.com — 421c7885 abd6 44c7 89f0 0c4f24fd1612.pdf](https://www.turkishmuseums.com/Uploads/Müze/Dosya/421c7885-abd6-44c7-89f0-0c4f24fd1612.pdf)
+- [Vikipedi (TR) — Gaziantep Kalesi](https://tr.wikipedia.org/wiki/Gaziantep_Kalesi)
+
+### Hasankeyf (Batman)
+
+- [cnnturk.com — bakandan hasankeyf tarihi eserleri hakkinda onemli aciklama 651734](https://cnnturk.com/turkiye/bakandan-hasankeyf-tarihi-eserleri-hakkinda-onemli-aciklama-651734)
+- [cnnturk.com — hasankeyfteki son eser er rizk camisi tasiniyor 1462068](https://cnnturk.com/turkiye/hasankeyfteki-son-eser-er-rizk-camisi-tasiniyor-1462068)
+- [cnnturk.com — tarihi turbe 2 kilometre tasinacak 595781](https://cnnturk.com/turkiye/tarihi-turbe-2-kilometre-tasinacak-595781)
+- [Vikipedi (EN) — Old Bridge, Hasankeyf](https://en.wikipedia.org/wiki/Old_Bridge,_Hasankeyf)
+- [mcid.mcah.columbia.edu — hasankeyf](https://mcid.mcah.columbia.edu/mapping-mesopotamian-monuments/hasankeyf)
+- [haberturk.com — hasankeyf te 552 yillik zeynel bey turbesi turistlerin ugrak noktalarindan 3837248](https://www.haberturk.com/hasankeyf-te-552-yillik-zeynel-bey-turbesi-turistlerin-ugrak-noktalarindan-3837248)
+- [nationalgeographic.com — turkey flooding dams displaced antiquities mesopotamia](https://www.nationalgeographic.com/magazine/article/turkey-flooding-dams-displaced-antiquities-mesopotamia)
+- [npr.org — turkish valley home to human settlements for millenia soon will be a lake](https://www.npr.org/2019/12/01/783932621/turkish-valley-home-to-human-settlements-for-millenia-soon-will-be-a-lake)
+- [Vikipedi (TR) — Hasankeyf](https://tr.wikipedia.org/wiki/Hasankeyf)
+
+### Nemrut Dağı (Adıyaman)
+
+- [iranicaonline.org — nemrud dagi](https://iranicaonline.org/articles/nemrud-dagi)
+- [whc.unesco.org — en/list/448](https://whc.unesco.org/en/list/448/)
+- [britannica.com — Nemrut Dag](https://www.britannica.com/place/Nemrut-Dag)
+- [lonelyplanet.com — pois/1285960](https://www.lonelyplanet.com/pois/1285960)
+- [worldhistory.org — article/1589](https://www.worldhistory.org/article/1589/)
+- [Vikipedi (TR) — Nemrut Dağı](https://tr.wikipedia.org/wiki/Nemrut_Da%C4%9F%C4%B1)
+
+### Oylum Höyük (Kilis)
+
+- [anatolianarchaeology.net — excavations started at oylum hoyuk one of the largest mounds in the middle east](https://anatolianarchaeology.net/excavations-started-at-oylum-hoyuk-one-of-the-largest-mounds-in-the-middle-east)
+- [kureansiklopedi.com — oylum hoyuk 48662](https://kureansiklopedi.com/en/detay/oylum-hoyuk-48662)
+- [dailysabah.com — news](https://www.dailysabah.com/arts/excavation-resumes-in-oylum-hoyuk-on-syrian-border/news)
+- [Vikipedi (TR) — Oylum Höyük](https://tr.wikipedia.org/wiki/Oylum_H%C3%B6y%C3%BCk)
+
+### Tillo ve Fakirullah Türbesi (Siirt)
+
+- [Vikipedi (EN) — Tomb of İsmail Fakirullah](https://en.wikipedia.org/wiki/Tomb_of_%C4%B0smail_Fakirullah)
+- [kureansiklopedi.com — ismail fakirullah turbesi isik hadisesi](https://kureansiklopedi.com/tr/detay/ismail-fakirullah-turbesi-isik-hadisesi)
+- [tubitak.gov.tr — uc asirlik tillo isik hadisesi izleyenleri buyuledi](https://tubitak.gov.tr/tr/haber/uc-asirlik-tillo-isik-hadisesi-izleyenleri-buyuledi)
+- [Vikipedi (TR) — Aydınlar, Siirt](https://tr.wikipedia.org/wiki/Ayd%C4%B1nlar%2C_Siirt)
+
+### Zeugma Mozaik Müzesi (Gaziantep)
+
+- [Vikipedi (EN) — Zeugma Mosaic Museum](https://en.wikipedia.org/wiki/Zeugma_Mosaic_Museum)
+- [gaziantep.ktb.gov.tr — zeugma mosaic museum](https://gaziantep.ktb.gov.tr/EN-200730/zeugma-mosaic-museum.html)
+- [dailysabah.com — iconic gypsy girl welcomes visitors with missing pieces retrieved decades later](https://www.dailysabah.com/turkey/2018/12/08/iconic-gypsy-girl-welcomes-visitors-with-missing-pieces-retrieved-decades-later)
+- [hurriyetdailynews.com — zeugma mosaic museum breaks visitor record 213468](https://www.hurriyetdailynews.com/zeugma-mosaic-museum-breaks-visitor-record-213468)
+- [Vikipedi (TR) — Zeugma Mozaik Müzesi](https://tr.wikipedia.org/wiki/Zeugma_Mozaik_M%C3%BCzesi)
+
+### Zinciriye Medresesi ve Mardin Evleri (Mardin)
+
+- [Vikipedi (EN) — Sultan Isa Medrese](https://en.wikipedia.org/wiki/Sultan_Isa_Medrese)
+- [kureansiklopedi.com — mardin tas evleri 55be6](https://kureansiklopedi.com/tr/detay/mardin-tas-evleri-55be6)
+- [kureansiklopedi.com — zinciriye medresesi 296e3](https://kureansiklopedi.com/tr/detay/zinciriye-medresesi-296e3)
+- [cnnturk.com — antik kent mardinin gizemli yapilari abbaralar](https://www.cnnturk.com/seyahat/antik-kent-mardinin-gizemli-yapilari-abbaralar)
+- [hurriyet.com.tr — mimari harikasi mardin evleri 41689947](https://www.hurriyet.com.tr/seyahat/mimari-harikasi-mardin-evleri-41689947)
+- [mardinlife.com — the perfect view of mesopotamia starts at zinciriye madrasa](https://www.mardinlife.com/mardin/the-perfect-view-of-mesopotamia-starts-at-zinciriye-madrasa)
+- [Vikipedi (TR) — Zinciriye Medresesi](https://tr.wikipedia.org/wiki/Zinciriye_Medresesi)
+
+## İnceleme notları
+
+Kaynakların çoğu resmî kurum (Kültür ve Turizm Bakanlığı ve il müdürlükleri, müze siteleri, UNESCO), akademik yayın (DergiPark, üniversite arşivleri, TDV İslâm Ansiklopedisi, Belleten) ve Vikipedi. Gözden geçirilmesi gerekenler:
+
+- **Düzeltildi:** Ertuğrul Gazi notlarında `en.wikipedia.com` yazım hatası `en.wikipedia.org` yapıldı; Oylum Höyük'teki Küre Ansiklopedisi bağlantısı deneme sunucusundan (`test.kureansiklopedi.com`) asıl siteye çevrildi.
+- **Haber ve gezi siteleri:** Bazı oyunlar gazete, haber sitesi ya da gezi bloglarına da dayanıyor. Bunlar resmî ya da akademik bir kaynakla desteklenirse daha güçlü olur. En çok bu tür bağlantı içerenler: Solhan Yüzen Adalar (Bingöl) (5), Prusias ad Hypium (Konuralp) (Düzce) (4), Santa Harabeleri (Gümüşhane) (4), Hasankeyf (Batman) (4), Yalova Atatürk Köşkü (Yalova) (4), Justinianus (Beşköprü) Köprüsü (Sakarya) (4), Selimiye Camii ve Külliyesi (Edirne) (4), Sümela Manastırı (Trabzon) (3).
+- **Kaynakça sayfası:** Sitedeki Kaynakça sayfasında yalnızca 6 genel kaynak listeleniyor; oyunlara özel kaynaklar oyunların içindeki bilgi kartlarında ve bu belgede.
