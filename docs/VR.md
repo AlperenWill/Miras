@@ -25,6 +25,7 @@ Bir Three.js oyununa bağlanır (`MirasVR.attach({...})`, seçenekler dosyanın 
 - **Performans (VR'a girince):** çerçeve ölçeği 0,8, sabit foveation 1, oyun `onStart` ile gölgeleri kapatır.
 - **Yürüme:** sol joystick, hız `walkSpeed` (varsayılan 2,2 m/s; sayı ya da fonksiyon).
 - **Panel modeli:** `modal()` HTML öğesi yerine doğrudan `{ tag, title, blocks, buttons }` da döndürebilir (React kartları için).
+- **Sadece gez (serbest gezinti):** görev paneli VR'da tamamen kalkar; geri getirmek için B/Y › "Göreve dön".
 - **Kaldırma:** tek sayfalı uygulamada rota değişince `vr.destroy()` (düğme, stil ve oturum kapanır).
 
 Yeni bir oyuna eklemek:
