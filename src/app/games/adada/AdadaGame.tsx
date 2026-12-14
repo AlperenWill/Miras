@@ -18,6 +18,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable } from './site';
 import { AGORA, AREA, BOUNDS, PIECES, SLOT, SLOT_REACH, SPOTS, START, STREET, TEMPLE, THEATRE, TOWER, canPlace, groundY, nearestPiece, nearestSpot, slide, type Piece, type Spot } from './site';
 import { Anastylosis, Grass, Mountains, Pines, Ruins, SUN_DIR, Stoas, Temple, Terrain, anaState, useMats } from './AdadaModels';
 
@@ -103,6 +106,7 @@ export default function AdadaGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#d4e6ef" sun="#fff1dc" ground="#7f8a62" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -220,4 +224,17 @@ function Kroki({ seen }: { seen: string[] }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} bulundu</p>
     </div>
   );
+}
+
+/** VR (ortak siteVR): yürüyüş, ayrıntılar ve sütun bulmacası (parçayı al, sütun yerine koy) başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useAda.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Adada', live, walkable: vrWalkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length + (st().placed >= PIECES.length ? 1 : 0), SPOTS.length + 1],
+    objective: () => { const s = st(); return s.toast ?? (s.carry ? 'Taşıyorsun: ' + s.carry.name + ' · sütun yerine götür' : 'Ayrıntıları bul, sütunu yeniden kur'); },
+    actions: () => { const s = st();
+      if (s.nearSlot && s.placed < PIECES.length) return [{ label: s.carry ? 'Sütun yerine koy: ' + s.carry.name : 'Sütun yeri', primary: true, run: placePiece }];
+      if (s.nearPiece) { const p = s.nearPiece; return [{ label: 'Al: ' + p.name, primary: true, run: () => pickPiece(p) }]; }
+      return []; },
+  });
 }
