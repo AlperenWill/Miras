@@ -1110,7 +1110,10 @@
         setPose: (x, z, yaw) => { player.x = x; player.z = z; player.yaw = targetYaw = yaw; player.pitch = targetPitch = 0; },
         ground: () => 0, walkable: (x, z) => !blocked(x, z), eyeHeight: player.eye,
         canMove: () => active && !isTalking,
-        modal: () => shown('#dialog') || shown('#level-select') || shown('#welcome'),
+        modal: () => shown('#dialog') || (shown('#level-select') ? {
+          tag: 'Kâşif haritası', title: 'Bölüm seç', blocks: [{ k: 'p', t: $('#level-message').textContent }, ...maps.map((m, i) => ({ k: 'n', t: (i + 1) + '. ' + m.name + ': ' + m.description }))],
+          buttons: [...maps.map((m, i) => ({ label: (i + 1) + '. ' + m.name + (levelDone(i) ? ' ✓' : ''), primary: i === 0, run: () => enterMap(i) })), { label: '← Ana menü', run: () => $('#level-back').click() }],
+        } : null) || shown('#welcome'),
         hud: () => active ? { tag: map.name, title: $('#quest-text').textContent, lines: ['Parıltıya ya da kişiye ışınla dokun, ya da yanına gidip A/X'], done: progress.tokens.length, total: map.items.length } : null,
         actions: () => {
           if (!active || isTalking) return [];
