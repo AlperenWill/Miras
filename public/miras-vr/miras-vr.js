@@ -111,7 +111,7 @@
 
     var root = new THREE.Group(); root.name = 'miras-vr';
     var rig = new THREE.Group(); root.add(rig);
-    var camera = null, session = null, active = false, eyeOffset = 0, recenter = 0, menuOpen = false;
+    var camera = null, session = null, active = false, eyeOffset = 0, recenter = 0, menuOpen = false, helpOpen = false;
     var v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), hp = new THREE.Vector3(), hdir = new THREE.Vector3();
     var raycaster = new THREE.Raycaster();
 
@@ -216,10 +216,20 @@
       (o.menu ? o.menu() : []).forEach(function (it) { items.push({ label: it.label, run: function () { menuOpen = false; it.run(); refresh(true); } }); });
       items.push({ label: 'VR’dan çık', run: function () { menuOpen = false; if (session) session.end(); } });
       items.push({ label: 'Haritaya dön', run: function () { var go = function () { location.href = home; }; if (session) session.end().then(go, go); else go(); } });
-      return { tag: 'Miras. · VR', title: 'Menü', buttons: items, blocks: [
-        { k: 'p', t: 'Tetik (ya da başparmak–işaret parmağı sıkıştırma): seç.' },
-        { k: 'p', t: 'Yere doğru tetiği basılı tut, bırakınca ışınlanırsın. Çubuğu ileri itmek de olur.' },
-        { k: 'p', t: 'Çubuğu sağa/sola it: 30° dön. A/X: incele. B/Y: bu menü.' },
+      items.splice(1, 0, { label: 'Tuşlar', run: function () { menuOpen = false; helpOpen = true; refresh(true); } });
+      return { tag: 'Miras. · VR', title: 'Menü', buttons: items, blocks: [] };
+    }
+    // ---- Girişte tuş bilgisi ----
+    function helpModel() {
+      return { tag: 'Miras. · VR', title: 'Tuşlar', buttons: [{ label: 'Anladım, başla', primary: true, run: function () { helpOpen = false; refresh(true); } }], blocks: [
+        { k: 'h', t: 'Sol kumanda' },
+        { k: 'p', t: 'Joystick: yürü (baktığın yöne göre).' },
+        { k: 'h', t: 'Sağ kumanda' },
+        { k: 'p', t: 'Joystick sağa/sola: 30° dön. İleri it, bırak: ışınlan.' },
+        { k: 'h', t: 'İki kumanda' },
+        { k: 'p', t: 'Tetik: seç. Yere doğru basılı tut, bırak: ışınlan.' },
+        { k: 'p', t: 'A / X: incele.   B / Y: menü.' },
+        { k: 'n', t: 'Bu ekrana menüdeki “Tuşlar”dan yeniden ulaşabilirsin.' },
       ] };
     }
     function openMenu() { menuOpen = true; refresh(true); }
@@ -242,6 +252,7 @@
     function refresh(force) {
       var mm = null;
       if (menuOpen) mm = menuModel();
+      else if (helpOpen) mm = helpModel();
       else { var el = o.modal && o.modal(); if (el) mm = readDom(el); }
       var k = modelKey(mm), wasOpen = !!modal.model;
       if (force || k !== modal.key) {
@@ -346,7 +357,7 @@
       var gp = st.src.gamepad, b = gp ? gp.buttons : [], ax = gp ? gp.axes : [];
       var pressed = function (i) { return !!(b[i] && b[i].pressed); }, edge = function (i) { var r = pressed(i) && !st.prev[i]; return r; };
       // düğmeler: B/Y (5) menü, A/X (4) ilk eylem
-      if (edge(5)) { if (menuOpen) { menuOpen = false; refresh(true); } else openMenu(); }
+      if (edge(5)) { if (helpOpen) { helpOpen = false; refresh(true); } else if (menuOpen) { menuOpen = false; refresh(true); } else openMenu(); }
       if (edge(4) && !modal.model && o.actions) { var a = o.actions()[0]; if (a) { a.run(); pollT = 1; } }
       for (var k = 0; k < b.length; k++) st.prev[k] = pressed(k);
       var sx = ax[2] || 0, sy = ax[3] || 0;
@@ -461,7 +472,7 @@
       });
     }
     function begin() {
-      active = true; menuOpen = false; btn.hidden = true;
+      active = true; menuOpen = false; helpOpen = true; btn.hidden = true;
       var pz = o.getPose ? o.getPose() : { x: 0, z: 0, yaw: 0 };
       rig.position.set(pz.x, ground(pz.x, pz.z) + eyeOffset, pz.z); rig.rotation.set(0, pz.yaw || 0, 0);
       mountCamera(); recenter = 3; pollT = 1;
