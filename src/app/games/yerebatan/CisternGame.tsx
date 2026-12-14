@@ -15,6 +15,8 @@ import { MAX_SPEED, createFP, headBob, look, useLookInput, walk, type FPState, t
 import { CisternFog, ColumnLights, Columns, HensEyeColumn, Vaults, Walkways, Walls, Water, FOG, type Tier } from './CisternScene';
 import { INSPECT_FOV, InfoPanel, Medusas, NORMAL_FOV, inspectPose } from './MedusaInteraction';
 import { cisternAudio } from './AudioManager';
+import { GameVR, useXr } from '../shared/xr/GameVR';
+import { walkable } from './cistern';
 import { Controls, GameMenu, HudTheme, Objective, StartSheet, TopRow } from '../shared/hud/Hud';
 import { useSettings } from '../shared/hud/settings';
 import { Footprints, MousePointer2, Move } from 'lucide-react';
@@ -54,7 +56,8 @@ interface Shared {
 }
 
 function Game({ onExit }: { onExit: () => void }) {
-  const dev = useDevice();
+  const dev0 = useDevice(), xr = useXr((s) => s.on);
+  const dev = xr ? { ...dev0, tier: 'low' as Tier, shadows: false } : dev0;
   const wrap = useRef<HTMLDivElement>(null);
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   const [started, setStarted] = useState(false), [locked, setLocked] = useState(false);
@@ -82,7 +85,7 @@ function Game({ onExit }: { onExit: () => void }) {
   const openPoi = useCallback((p: Poi) => {
     cisternAudio.chime(); cisternAudio.speak(p.text);
     setSeen((s) => (s.includes(p.id) ? s : [...s, p.id])); setCard(p);
-    if (p.kind === 'medusa') setInspect(p.id);
+    if (p.kind === 'medusa' && !useXr.getState().on) setInspect(p.id);
   }, []);
   const closeCard = useCallback(() => { setCard(null); setInspect(null); cisternAudio.hush(); }, []);
   const interact = useCallback(() => {
@@ -130,6 +133,21 @@ function Game({ onExit }: { onExit: () => void }) {
           <Medusas shadows={dev.shadows} />
           <Entrance shadows={dev.shadows} />
           <Player s={shared} onTarget={setTarget} card={card} onLeave={() => setCard(null)} />
+          <GameVR opts={{
+            accent: THEME.accent,
+            getPose: () => ({ x: shared.fp.current.x, z: shared.fp.current.z, yaw: shared.fp.current.yaw }),
+            setPose: (x, z, yaw) => { shared.fp.current = { ...shared.fp.current, x, z, yaw, pitch: 0, vx: 0, vz: 0 }; },
+            ground: () => DECK_Y,
+            walkable,
+            walkSpeed: 1.6,
+            canMove: () => started && !card,
+            modal: () => (card ? { tag: card.kind === 'medusa' ? 'Medusa başı' : 'Yerebatan Sarnıcı', title: card.name, blocks: [{ k: 'p', t: card.text }, { k: 'n', t: 'Kaynak: ' + card.source.title }], buttons: [{ label: 'Kapat', primary: true, run: closeCard }] } : null),
+            hud: () => (started ? { tag: 'Yerebatan Sarnıcı', title: target ? 'İncele: ' + target.name : `Medusa ${medusaSeen}/2`, lines: [target ? 'A / X: incele.' : 'Sütunlara ve Medusa başlarına ışınla işaret edip tetiğe bas.'], done: seen.length, total: POIS.length } : null),
+            actions: () => (target && !card ? [{ label: 'İncele', primary: true, run: () => openPoi(target) }] : []),
+            target: () => { const m = POIS.find((p) => p.kind === 'medusa' && !seen.includes(p.id)) ?? POIS.find((p) => !seen.includes(p.id)); return m ? { x: m.pos[0], z: m.pos[2] } : null; },
+            pickables: () => POIS.map((p) => ({ x: p.pos[0], y: p.pos[1], z: p.pos[2], r: Math.max(0.8, p.radius), run: () => openPoi(p) })),
+            onStart: () => { if (!started) enter(); },
+          }} />
         </Suspense>
       </Canvas>
 
@@ -171,7 +189,7 @@ function Game({ onExit }: { onExit: () => void }) {
 
 /* ---------- oyuncu: kamera, hareket, bakış, etkileşim algılama ---------- */
 function Player({ s, onTarget, card, onLeave }: { s: Shared; onTarget: (p: Poi | null) => void; card: Poi | null; onLeave: () => void }) {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const last = useRef<string | null>(null), lastInspect = useRef('medusa-ters');
   const fwd = useMemo(() => new THREE.Vector3(), []), euler = useMemo(() => new THREE.Euler(0, 0, 0, 'YXZ'), []);
   const blend = useRef(0);   // 0 = oyuncu gözü, 1 = inceleme bakış noktası
@@ -179,11 +197,11 @@ function Player({ s, onTarget, card, onLeave }: { s: Shared; onTarget: (p: Poi |
   const mtx = useMemo(() => new THREE.Matrix4(), []);
   useFrame((_, raw) => {
     // düşük kare hızında da hız düşmesin diye kare süresi 0,1 sn'ye kadar kabul edilir
-    const dt = Math.min(raw, 0.1), fp = s.fp, insp = s.inspecting.current;
+    const dt = Math.min(raw, 0.1), fp = s.fp, insp = s.inspecting.current, xr = gl.xr.isPresenting;
     // bakış
     const L = s.lookAcc.current; if (s.active.current && !insp) fp.current = look(fp.current, L.dyaw, L.dpitch); L.dyaw = L.dpitch = 0;
     // yürüme (incelemede durur)
-    const m = s.active.current && !insp ? s.move.current : { f: 0, r: 0 };
+    const m = s.active.current && !insp && !xr ? s.move.current : { f: 0, r: 0 };
     const r = walk(fp.current, m.f, m.r, dt); fp.current = r.state;
     if (r.step) cisternAudio.footstep();
     const speed01 = Math.min(1, Math.hypot(fp.current.vx, fp.current.vz) / MAX_SPEED), bob = headBob(fp.current, speed01);
@@ -195,16 +213,17 @@ function Player({ s, onTarget, card, onLeave }: { s: Shared; onTarget: (p: Poi |
     // inceleme: göz ile Medusa bakış noktası arasında yumuşak geçiş + yakınlaşma
     blend.current += ((insp ? 1 : 0) - blend.current) * (1 - Math.exp(-dt * 1.6));
     if (insp) lastInspect.current = insp;
-    if (blend.current > 0.001) {
+    if (xr) { /* VR: kamerayı başlık sürer */ } else if (blend.current > 0.001) {
       const pose = inspectPose(insp ?? lastInspect.current);   // çıkarken de aynı başın bakış noktasından geri süzül
       tmpPos.copy(eye).lerp(pose.eye, blend.current); mtx.lookAt(pose.eye, pose.target, new THREE.Vector3(0, 1, 0)); q2.setFromRotationMatrix(mtx);
       camera.position.copy(tmpPos); camera.quaternion.copy(q).slerp(q2, blend.current);
     } else { camera.position.copy(eye); camera.quaternion.copy(q); }
     const cam = camera as THREE.PerspectiveCamera, fov = THREE.MathUtils.lerp(NORMAL_FOV, INSPECT_FOV, blend.current);
-    if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    if (!xr && Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
 
     // nişangâh hedefi
     camera.getWorldDirection(fwd);
+    if (xr) camera.getWorldPosition(eye);
     const hit = insp ? null : lookingAt([eye.x, eye.y, eye.z], [fwd.x, fwd.y, fwd.z]);
     const id = hit?.id ?? null; if (id !== last.current) { last.current = id; onTarget(hit); }
     // Medusa dahil hiçbir inceleme kendiliğinden açılmaz: nişangâh parlar, oyuncu E'ye / İncele'ye basar

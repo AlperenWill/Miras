@@ -21,9 +21,9 @@ src/app/pages/YerebatanPage.tsx · tests/yerebatan.test.ts
 - **Rahat yürüyüş; koşma yok:** en yüksek hız 3,5 m/sn (1,1 ve 2,0 m/sn çok yavaş bulundu); ivmelenme ve durma yumuşak. Sarnıçta koşmak hem ruhuna aykırı
   hem de ışığın ve sesin yavaşça açılmasını bozar.
 - **Bakış ±45°:** tavanı ve suyu görmeye yeter; daha fazlası gerçek bir boyun hareketi değil ve mobilde yönelimi kaybettirir.
-- **Platformda yürüme:** bugünkü sarnıçta olduğu gibi ziyaretçi sudan yükseltilmiş ahşap yollarda yürür. Yollar sütun aralıklarındadır;
+- **Platformda yürüme:** bugünkü sarnıçta olduğu gibi ziyaretçi sudan yükseltilmiş çelik platform yollarda yürür. Yollar sütun aralıklarındadır;
   suya düşme ya da sütuna takılma olmaz. Kenarda eksen eksen kayarak ilerlenir.
-- **Baş sallanma:** adım uzunluğuna (0,72 m) bağlı dikey ±2,8 cm, yanal ±1,2 cm; her adımda ahşap ayak sesi. Dururken sönümlenir.
+- **Baş sallanma:** adım uzunluğuna (0,72 m) bağlı dikey ±2,8 cm, yanal ±1,2 cm; her adımda platform ayak sesi. Dururken sönümlenir.
 - **Sabit nişangâh:** etkileşim için ayrı bir imleç yok; bakılan yer = seçilen yer. Bir ilgi noktasına 4 m'den yakın bakınca nişangâh parlar.
 
 ## Bakış girdisi ve hassasiyet
@@ -67,7 +67,7 @@ Medusa'ya bakınca derin bas. 3,5 sn'lik sentetik yankı. Dinleyici her karede k
 | Birinci şahıs, fare / parmakla bakış | ✓ | ✓ (+ ±45° sınırı, ayarlanabilir hassasiyet) |
 | Mobil | sol joystick, sürükleyerek bakış, sağda el düğmesi | aynı yerleşim: sol joystick, sağda bakış, sağ altta İncele |
 | Etkileşim | E / el düğmesi | E / İncele; sabit nişangâh parlar |
-| Ayak sesi | yüzeye göre | ahşap platform + uzaktan yankılı adımlar |
+| Ayak sesi | yüzeye göre | çelik platform + uzaktan yankılı adımlar |
 | Ses konumlandırma | kalabalık mırıltısı (konumsal) | tüm damlalar ve uzak adımlar HRTF ile konumsal |
 | Yükleme | Three.js CDN'den | uygulama içinde, CDN yok |
 | Pil / WebGL'siz yedek | yok | var |

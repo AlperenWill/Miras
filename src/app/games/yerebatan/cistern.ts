@@ -2,7 +2,7 @@
  * Yerebatan Sarnıcı — yerleşim (saf; test edilir).
  * Kaynaklardaki ölçüler: ~138 × 64,6 m; 12 sıra × 28 = 336 sütun; sütunlar ~9 m; sütun aralığı ~4,8–4,9 m.
  * Koordinatlar (m): x uzun kenar (−x batı), z kısa kenar (−z kuzey); su yüzeyi y = 0.
- * Ziyaretçi yolu: sudan ~0,5 m yüksek ahşap platformlar; sütunların arasından geçer (bugünkü sarnıçtaki gibi
+ * Ziyaretçi yolu: sudan ~0,5 m yüksek çelik platformlar (2022 restorasyonu); sütunların arasından geçer (bugünkü sarnıçtaki gibi
  * platform üzerinde yürünür — oyuncunun suya girmesi ya da sütuna çarpması mümkün değildir).
  */
 export const SIZE = { len: 138, wid: 64.6 } as const;

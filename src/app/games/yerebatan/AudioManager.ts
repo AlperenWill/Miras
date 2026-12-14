@@ -3,7 +3,7 @@
  *  - Damlalar: sarnıçta sabit konumlu 10 kaynak, her biri HRTF PannerNode üzerinden. Sağdaki sütundan düşen damla sağ kulaktan duyulur;
  *    uzaklıkla ters orantılı söner (distanceModel 'inverse', refDistance 2 m).
  *  - Uzaktan yankılı ayak sesleri: oyuncudan 25–45 m uzakta rastgele konumlarda, uzun yankıyla (başka ziyaretçiler hissi).
- *  - Oyuncunun ayak sesi: konumsuz (kendi kulağımızın dibinde), ahşap platform tınısı + yankı.
+ *  - Oyuncunun ayak sesi: konumsuz (kendi kulağımızın dibinde), çelik platform tınısı + yankı.
  *  - Sütun uğultusu: bir ilgi noktasına yaklaştıkça yükselen hafif "hum" (yakınlıkla 0..1).
  *  - Medusa bas tonu: Medusa'ya bakıldığında derin, yavaş nabızlı bir bas.
  *  - Yankı: üstel sönen gürültüden üretilmiş 3,5 sn'lik dürtü yanıtı (taş + su, çok yankılı mekân).
@@ -72,7 +72,7 @@ class CisternAudio {
     const g = ctx.createGain(); g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
     s.connect(f).connect(g).connect(out); s.start(t, Math.random() * 0.5); s.stop(t + 0.16);
   }
-  /** Oyuncunun adımı (ahşap platform) */
+  /** Oyuncunun adımı (çelik platform) */
   footstep() { if (!this.ctx || !this.master) return; const g = this.ctx.createGain(); g.gain.value = 0.9; g.connect(this.master); g.connect(this.verb!); this.thud(g, this.ctx.currentTime, 0.7); }
   /** Bilgi kartı açılınca kısa tını */
   chime() {

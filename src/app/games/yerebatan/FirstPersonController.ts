@@ -6,7 +6,7 @@
  *   - ayrı koşma tuşu yok; tek hız, en çok 3,5 m/sn (çevik yürüyüş), ivmelenme ve yavaşlama yumuşak;
  *   - yukarı/aşağı bakış ±45° ile sınırlı (gerçekçi boyun hareketi; tavanı ve suyu görmek için yeter, takla atmak yok);
  *   - baş sallanma: adım uzunluğuna bağlı dikey ve yanal salınım, her adımda ayak sesi olayı;
- *   - yürüme yalnızca platformlarda (sütun aralığındaki ahşap yollar) — suya ya da sütuna girilmez.
+ *   - yürüme yalnızca platformlarda (sütun aralığındaki çelik yollar) — suya ya da sütuna girilmez.
  * Bakış: masaüstünde Pointer Lock API ile fare, mobilde ekranın sağ yarısında parmak sürükleme.
  * Hassasiyet: masaüstünde piksel başına 0,0022 rad × ayar; mobilde ekran genişliği boyunca sürükleme ≈ 120° × ayar
  * (ekran ne kadar küçükse piksel başına dönüş o kadar küçük olmaz, ama tam ekran kaydırma her cihazda aynı açıyı verir;
