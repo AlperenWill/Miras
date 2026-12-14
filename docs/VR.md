@@ -3,6 +3,9 @@
 İlk VR oyunu: **Perge Antik Kenti VR** (`public/perge-vr/`, haritada Perge'nin hemen yanında ayrı nokta).
 Normal Perge oyunu (`public/antalya-kayip-kayitlar/`) değiştirilmedi.
 
+İkinci: **Anıtkabir VR** (React Three Fiber, rota `anit/ankara-anitkabir-vr`, haritada Anıtkabir'in hemen doğusunda).
+Normal Anıtkabir ile aynı sahneyi kullanır; yalnızca `vr` kaydında `src/app/monuments/anitkabir/vrBridge.tsx` eklenir.
+
 ## Ortak modül: `public/miras-vr/miras-vr.js`
 
 Bir Three.js oyununa bağlanır (`MirasVR.attach({...})`, seçenekler dosyanın başında). Yaptıkları:
@@ -20,13 +23,24 @@ Bir Three.js oyununa bağlanır (`MirasVR.attach({...})`, seçenekler dosyanın 
 - **Menü:** B/Y düğmesi ya da paneldeki "Menü": Devam et · oyuna özel satırlar · VR'dan çık · Haritaya dön.
 - **El takibi:** başparmak–işaret parmağı sıkıştırma = tetik; eklemler küçük kürelerle çizilir.
 - **Performans (VR'a girince):** çerçeve ölçeği 0,8, sabit foveation 1, oyun `onStart` ile gölgeleri kapatır.
+- **Yürüme:** sol joystick, hız `walkSpeed` (varsayılan 2,2 m/s; sayı ya da fonksiyon).
+- **Panel modeli:** `modal()` HTML öğesi yerine doğrudan `{ tag, title, blocks, buttons }` da döndürebilir (React kartları için).
+- **Kaldırma:** tek sayfalı uygulamada rota değişince `vr.destroy()` (düğme, stil ve oturum kapanır).
 
 Yeni bir oyuna eklemek:
 1. `index.html`'e `<script defer src="../miras-vr/miras-vr.js"></script>` (oyun betiğinden önce).
 2. Döngüyü `renderer.setAnimationLoop(frame)` yap; her karede `vr?.update(dt)` çağır, sonra çiz.
 3. VR açıkken oyunun kendi kamera/klavye hareketini atla (`if (!vr?.active) {...}`).
 4. `MirasVR.attach` seçeneklerini doldur (örnek: `public/perge-vr/game.js` → `setupVR`).
-5. React (R3F) oyunlarında aynı modül `gl`, `scene`, `camera` ile kullanılabilir ya da `@react-three/xr` seçilir — henüz yapılmadı.
+5. React (R3F) oyunlarında aynı modül `gl`, `scene`, `camera` ile kullanılır (örnek: `anitkabir/vrBridge.tsx`):
+   betik `BASE_URL + 'miras-vr/miras-vr.js'` ile yüklenir, `useFrame` içinde `vr.update(dt)` çağrılır (öncelik 0;
+   R3F VR oturumunda kendi XR döngüsüne geçer). VR açıkken kuş bakışı kamera denetimi kaldırılır, Walker kamerayı yazmaz.
+
+### Anıtkabir VR ayrıntıları
+- Kapılar (Misak-ı Millî Kulesi → müze bölümleri) ve eserler ışınla işaret edilip tetikle seçilir; A/X yakındakini açar.
+- Eser kartı havada panel olur. HUD: bulunulan bölüm, yakındaki kapı/eser, incelenen eser sayısı.
+- "Sonraki hedef": bu bölümde henüz açılmamış en yakın eser. Menü: Mozole kapısı, Aslanlı Yol başı, günün saati.
+- VR'a girince kalite "düşük" (gölge, sis, partikül yok); çıkınca eski kalite.
 
 ## Test
 
@@ -34,5 +48,7 @@ Yeni bir oyuna eklemek:
   → sağ altta "VR'a Gir". (localhost güvenli sayılır.)
 - **Otomatik:** Playwright + `iwer` (eklentinin çekirdeği) ile panel tıklama, ışınlanma, B menüsü ve el modu denendi.
 - **Quest 2:** WebXR yalnızca HTTPS'te çalışır → Vercel adresi (ya da önizleme adresi) Quest Browser'da açılır.
+
+Anıtkabir VR testi: `http://localhost:4173/anit/ankara-anitkabir-vr` (önizleme) aynı yöntemle.
 
 Doğrulanmamış: Quest 2'de gerçek kare hızı (72 FPS hedefi) ölçülmedi. Emülatörde VR'da ~76 çizim çağrısı ve ~450 bin üçgen/kare (iki göz) görüldü.

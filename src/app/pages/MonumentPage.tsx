@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Controls as HudControls, GameMenu, HudTheme, Objective, TopRow } from '../games/shared/hud/Hud';
 import { autoTier, useSettings } from '../games/shared/hud/settings';
 import { useRef } from 'react';
-import { ExternalLink, Search, Landmark, DoorOpen, Footprints, Home, Lightbulb, Moon, Plane, RotateCw, Sun, Sunrise, Sunset, X } from 'lucide-react';
+import { ExternalLink, Glasses, Search, Landmark, DoorOpen, Footprints, Home, Lightbulb, Moon, Plane, RotateCw, Sun, Sunrise, Sunset, X } from 'lucide-react';
 import { walkInput } from '../monuments/walkInput';
 import { MONUMENTS } from '../monuments/registry';
 import { useMonumentStore } from '../monuments/store';
@@ -42,18 +42,19 @@ export default function MonumentPage() {
     <div className="relative h-[calc(100dvh-3.5rem)] w-full overflow-hidden bg-slate-200 lg:h-[100dvh]">
       {supportsWebGL ? (
         <Suspense fallback={<Skeleton name={data.metadata.name} />}>
-          {active === id && <Scene isActive cameraTarget={cameraTarget} onPointClick={() => {}} />}
+          {active === id && <Scene isActive cameraTarget={cameraTarget} onPointClick={() => {}} vr={entry.vr} />}
         </Suspense>
       ) : <StaticFallback data={data} />}
 
-      <TopBar data={data} />
+      <TopBar data={data} vr={!!entry.vr} />
+      {entry.vr && supportsWebGL && <VRNote />}
       {supportsWebGL && <Controls />}
       {supportsWebGL && <WalkPad />}
       <InfoPanel data={data} />
       {supportsWebGL && <WalkPrompt />}
       <ExhibitCard />
 
-      {isMobile && portrait && !hintClosed && (
+      {isMobile && portrait && !hintClosed && !entry.vr && (
         <div className="absolute inset-x-3 top-[68px] z-40 flex items-center gap-3 rounded-xl bg-[#f7f5f1]/95 px-3 py-2.5 text-sm text-[#1f1b17] shadow-lg ring-1 ring-black/5" role="status">
           <RotateCw size={18} className="shrink-0 text-brand" />
           <span className="flex-1">Daha geniş bir görüş için telefonunu yatay çevir.</span>
@@ -64,17 +65,18 @@ export default function MonumentPage() {
   );
 }
 
-function TopBar({ data }: { data: MonumentData }) {
+function TopBar({ data, vr }: { data: MonumentData; vr: boolean }) {
   const navigate = useNavigate(), G = useSettings();
   // ortak ayarlar (≡ Menü › Ayarlar) anıt görüntüleyicisinin kalite ve pil ayarına yansır
   useEffect(() => { const st = useMonumentStore.getState(); st.setBatterySaver(G.battery); st.setQuality(G.quality === 'auto' ? autoTier() : G.quality); }, [G.quality, G.battery]);
   return (
     <HudTheme theme={{ accent: '#f04448' }}>
-      <TopRow onExit={() => navigate('/harita')} objective={<Objective icon={<Landmark size={15} />} label={`${data.metadata.name} · ${data.metadata.city} · ${data.metadata.built}`} />}
+      <TopRow onExit={() => navigate('/harita')} objective={<Objective icon={<Landmark size={15} />} label={`${data.metadata.name}${vr ? ' VR' : ''} · ${data.metadata.city} · ${data.metadata.built}`} />}
         right={<GameMenu tts={false} look={false} help={<HudControls items={[
           { icon: <Plane size={16} />, text: <>Kuşbakışı: sürükle döndür, iki parmak ya da tekerlek yakınlaştır</> },
           { icon: <Footprints size={16} />, text: <>Yürü: joystick ya da <b>WASD</b>; bir şeyin yanında <b>E</b>: incele · Misak-ı Millî Kulesi'nden müzeye gir</> },
           { icon: <Sun size={16} />, text: <>Alttaki düğmeler: günün saati</> },
+          ...(vr ? [{ icon: <Glasses size={16} />, text: <>VR: Meta Quest tarayıcısında sağ alttaki <b>VR’a Gir</b>. Sol joystick yürür, sağ joystick döner/ışınlar, tetik seçer, A/X inceler, B/Y menü.</> }] : []),
         ]} />} onExit={() => navigate('/harita')} />} />
     </HudTheme>
   );
@@ -115,6 +117,24 @@ function Controls() {
           </button>
         </>
       )}
+    </div>
+  );
+}
+
+/** VR sürümü: gözlük yoksa ne yapılacağını kısaca söyler (VR'a Gir düğmesi yalnızca destek varsa çıkar) */
+function VRNote() {
+  const [state, setState] = useState<'checking' | 'ok' | 'no' | 'closed'>('checking');
+  useEffect(() => {
+    const xr = (navigator as Navigator & { xr?: { isSessionSupported(m: string): Promise<boolean> } }).xr;
+    if (!xr || window.isSecureContext === false) { setState('no'); return; }
+    xr.isSessionSupported('immersive-vr').then((ok) => setState((s) => (s === 'closed' ? s : ok ? 'ok' : 'no')), () => setState('no'));
+  }, []);
+  if (state === 'checking' || state === 'closed') return null;
+  return (
+    <div className="absolute inset-x-3 top-[68px] z-40 mx-auto flex max-w-md items-center gap-3 rounded-xl bg-white/95 px-3 py-2.5 text-sm text-ink shadow-lg ring-1 ring-black/5 sm:left-auto sm:right-3" role="status">
+      <Glasses size={18} className="shrink-0 text-brand" />
+      <span className="flex-1">{state === 'ok' ? 'Gözlüğü tak ve sağ alttaki “VR’a Gir”e bas.' : 'Bu sürüm VR gözlüğü (Meta Quest) için. Gözlüğün tarayıcısında açınca “VR’a Gir” çıkar; burada normal gezebilirsin.'}</span>
+      <button onClick={() => setState('closed')} className="grid h-8 w-8 place-items-center rounded-lg hover:bg-slate-100" aria-label="Kapat"><X size={16} /></button>
     </div>
   );
 }

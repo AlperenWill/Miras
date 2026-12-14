@@ -35,4 +35,6 @@ export interface MonumentSceneProps {
   /** Bir nokta id'si, 'overview' ya da 'entrance' */
   cameraTarget?: string;
   onPointClick?: (pointId: string) => void;
+  /** VR sürümü: "VR'a Gir" düğmesi (WebXR · Meta Quest) ve VR'da gezme araçları eklenir */
+  vr?: boolean;
 }

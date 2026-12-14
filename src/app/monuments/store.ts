@@ -24,6 +24,8 @@ interface MonumentState {
   /** Yakındaki kapı ya da incelenebilir nokta (E) ve açık bilgi kartı */
   prompt: { id: string; label: string } | null;
   exhibit: { id?: string; kicker: string; title: string; text: string; source?: { title: string; url: string } } | null;
+  /** VR gözlüğünde (WebXR oturumu açık) */
+  xr: boolean;
   set: (p: Partial<MonumentState>) => void;
   setActiveMonument: (id: string | null) => void;
   selectPoint: (id: string | null) => void;
@@ -44,7 +46,7 @@ export const useMonumentStore = create<MonumentState>((set) => ({
   batterySaver: false,
   mode: 'orbit',
   teleport: null,
-  level: 'out', prompt: null, exhibit: null,
+  level: 'out', prompt: null, exhibit: null, xr: false,
   set: (p) => set(p),
   setActiveMonument: (id) => set({ activeMonument: id, selectedPoint: null, cameraTarget: 'overview', mode: 'orbit', teleport: null, level: 'out', prompt: null, exhibit: null }),
   selectPoint: (id) => set((s) => ({ selectedPoint: id, cameraTarget: id ?? s.cameraTarget })),
