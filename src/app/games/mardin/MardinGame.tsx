@@ -20,6 +20,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { BOUNDS, BOUNDS_Z, BUMP, BUMPS, LEVELS, SPOTS, STAIRS, STAIR_LEN, STAIR_W, START, ZIN, boundaryZ, groundY, hazeFar, levelOf, nearestSpot, slide, type Spot } from './site';
 import { Citadel, FarHills, Haze, Plain, SUN_DIR, Skyline, Stairs, Terraces, Zinciriye, useMats } from './MardinModels';
 
@@ -93,6 +96,7 @@ export default function MardinGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#dfe6ea" sun="#fff0d6" ground="#b39a6c" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -204,4 +208,11 @@ function Kroki({ seen, levels }: { seen: string[]; levels: number[] }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} ayrıntı · {levels.length}/{DAMS} dam · merdivenler koyu</p>
     </div>
   );
+}
+
+/** VR: damdan dama yürüyüş; dam kademeleri Controller'da yer yüksekliğinden sayılır */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useMar.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Mardin · Zinciriye', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    objective: () => `Damdan dama · ${st().levels.length}/${DAMS} dam`, progress: () => [st().seen.length + st().levels.length, SPOTS.length + DAMS] });
 }

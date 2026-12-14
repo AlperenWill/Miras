@@ -19,6 +19,9 @@ import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { CARD_DONE, DIRS, PATCHES, SPOTS, START, groundY, nearestPatch, nearestSpot, patchSolved, slide, type Dir, type Patch, type Spot } from './site';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { Ground, Hills, Madrasa, Patches, Town, drawPatch, useMats } from './CizreModels';
 
 const THEME = { accent: '#a5482f' };
@@ -95,6 +98,7 @@ export default function CizreGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#dde6ec" sun="#fff0d6" ground="#a8936a" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -191,4 +195,24 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     easeFov(camera, FOV, dt);
   });
   return null;
+}
+
+/* ---------- VR (WebXR): pano bulmacası panelde; eksik tuğlalar sırayla, yön düğmeleriyle ---------- */
+const clear = (id: string) => { const s = useCiz.getState(); if (!s.solved.includes(id)) s.set({ picks: Object.fromEntries(Object.entries(s.picks).filter(([k]) => !k.startsWith(id + ':'))) }); };
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const C = () => useCiz.getState();
+  return siteVR({
+    accent: THEME.accent, tag: 'Cizre · Kırmızı Medrese', live, walkable, ground: () => groundY(), spots: SPOTS,
+    state: C, inspect, close, start: () => { audio.unlock(); C().set({ started: true }); },
+    objective: () => `Tuğla panoları onar · ${C().solved.length}/${PATCHES.length}`,
+    progress: () => [C().seen.length + C().solved.length, SPOTS.length + PATCHES.length],
+    canMove: () => !C().open,
+    modal: () => {
+      const s = C(); if (!s.open) return null; const p = PATCHES.find((q) => q.id === s.open)!;
+      const cell = p.missing.find(([c, r]) => !s.picks[`${p.id}:${c}:${r}`]) ?? p.missing[0], key = `${p.id}:${cell[0]}:${cell[1]}`, i = p.missing.indexOf(cell) + 1;
+      return { tag: 'Tuğla panosu', title: p.name, blocks: [{ k: 'p', t: `Eksik tuğla ${i}/${p.missing.length} (sütun ${cell[0] + 1}, sıra ${cell[1] + 1}). Panoya bak, örgü desenine uyan yönü seç.` }, { k: 'n', t: 'İpucu: ' + p.rule }],
+        buttons: [...DIRS.map((d) => ({ label: DIR_NAME[d], run: () => { pick(p, key, d); if (!C().solved.includes(p.id) && p.missing.every(([c, r]) => C().picks[`${p.id}:${c}:${r}`])) clear(p.id); } })), { label: 'Kapat', run: () => { clear(p.id); C().set({ open: null }); } }] };
+    },
+    actions: () => { const s = C(); if (s.open || !s.nearPatch || s.solved.includes(s.nearPatch.id)) return []; const id = s.nearPatch.id; return [{ label: 'Onar: ' + s.nearPatch.name, primary: true, run: () => C().set({ open: id }) }]; },
+  });
 }

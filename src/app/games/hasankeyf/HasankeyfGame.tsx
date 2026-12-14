@@ -21,6 +21,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { BOUNDS, BRIDGE, CARD_BARAJ, CARD_TASIMA, CLIFF, DRIVE_AT, LAKE_Y, MAX_SPEED, MINARET, PAD, PARK, PLATEAU_Y, RIVER, ROAD, ROAD_LEN, SPOTS, START, TOMB0, groundY, nearestOnRoad, nearestSpot, onRoad, safeSpeed, slide, terrainY, type Spot, type V2 } from './site';
 import { Bridge, Cliff, Grass, Ground, Hills, LowerTown, Park, Road, SUN_DIR, Tomb, Transporter, Trees, Water, useMats } from './HasankeyfModels';
 
@@ -119,6 +122,7 @@ export default function HasankeyfGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#d9e4ec" sun="#fff0d6" ground="#a8936a" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -281,4 +285,19 @@ function Kroki({ seen }: { seen: string[] }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} ayrıntı</p>
     </div>
   );
+}
+
+/** VR: taşıyıcı sürüşü başlıkta mide bulandırabileceği için atlanır; türbe doğrudan parka konur */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useHk.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Hasankeyf', live, walkable: (x, z) => walkable(x, z, live.water.y, live.tomb), ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    canMove: () => st().phase !== 'drive',
+    objective: () => st().phase === 'placed' ? 'Baraj gölünü doldur' : st().phase === 'walk' ? 'Gez, sonra türbeyi taşı' : 'Hasankeyf\'i gez',
+    progress: () => [st().seen.length, SPOTS.length],
+    actions: () => { const s = st(), out: { label: string; primary?: boolean; run: () => void }[] = [];
+      if (s.phase === 'walk' && s.atDrive) out.push({ label: 'Türbeyi Kültür Park\'a taşı', primary: true, run: () => { startDrive(); deliver(); } });
+      if (s.phase === 'placed') out.push({ label: 'Baraj gölünü doldur', primary: true, run: startFlood });
+      if (s.near && s.phase !== 'drive') { const n = s.near; out.push({ label: 'İncele: ' + n.name, primary: !out.length, run: () => inspect(n) }); }
+      return out; },
+  });
 }

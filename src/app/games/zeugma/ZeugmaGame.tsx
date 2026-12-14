@@ -20,6 +20,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { BOUNDS, BUILD, CASES, DARK_DOOR, PUZZLE_START, RESTORE, ROOMS, SPOTS, SQUARE, START, TABLE, groundY, movesLeft, nearestSpot, rotateTile, slide, solved, type Spot } from './site';
 import { Ground, Grass, Hills, Museum, Plaza, SUN_DIR, Trees, puzzleImage, puzzleState, useMats } from './ZeugmaModels';
 
@@ -99,6 +102,7 @@ export default function ZeugmaGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#d2e5f2" sun="#fff1dc" ground="#9a9270" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -224,4 +228,19 @@ function Kroki({ seen }: { seen: string[] }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} bulundu</p>
     </div>
   );
+}
+
+/** VR: mozaik bulmacası panelde düğmelerle (her parça kaç çeyrek dönük, yazıyla) */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useZeugma.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Zeugma', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    canMove: () => !st().puzzle,
+    objective: () => st().restored ? 'Müzeyi gez' : 'Mozaik panoyu onar',
+    progress: () => [st().seen.length + (st().restored ? 1 : 0), SPOTS.length + 1],
+    modal: () => st().puzzle && !st().restored ? { tag: 'Mozaik pano', title: 'Parçaları döndür', blocks: [{ k: 'p', t: `Her parçayı düz duruma (0°) getir. En az ${movesLeft(st().rot)} dokunuş kaldı. Parçalar 3×3, soldan sağa ve yukarıdan aşağı.` }],
+      buttons: [...st().rot.map((r, i) => ({ label: `${i + 1}: ${r * 90}°`, primary: r === 0, run: () => turnTile(i) })), { label: 'Kapat', run: () => st().set({ puzzle: false }) }] } : null,
+    actions: () => { const s = st();
+      if (s.nearTable && !s.restored) return [{ label: 'Panoyu onar', primary: true, run: () => s.set({ puzzle: true }) }];
+      return []; },
+  });
 }

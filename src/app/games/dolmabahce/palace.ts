@@ -26,9 +26,12 @@ export const ROOMS: Room[] = [
 export const DOME = { cx: 0, cz: -20, r: 16, springY: 14 } as const;           // Muayede kubbesi (gerçekte tepe ~36 m; burada ~30 m)
 export const CHANDELIER = { x: 0, y: 17, z: -20 } as const;                     // dev avizenin merkezi
 export const SUFERA_CHANDELIER = { x: 35, y: UPPER + 5.6, z: -41 } as const;
-/** Kristal Merdiven: merkez (35, −22), yarıçap 6; iki kol öndeki (z −16) tabandan arkadaki (z −28) sahanlığa yarım daire çizerek çıkar */
-export const STAIR = { cx: 35, cz: -22, r: 6, width: 2.2, steps: 30 } as const;
-export const stairPoint = (side: -1 | 1, u: number): V3 => { const th = u * Math.PI; return [STAIR.cx + side * STAIR.r * Math.sin(th), UPPER * u, STAIR.cz + STAIR.r * Math.cos(th)]; };
+/** Kristal Merdiven (çift kollu at nalı): merkez (35, −22), yarıçap 6. İki kol önde birbirinden ~10 m ayrık başlar (θ0 = 0,3π),
+ *  yay çizerek yükselir ve arkadaki (z −28) üst sahanlıkta birleşir. Ölçüler temsilîdir. */
+export const STAIR = { cx: 35, cz: -22, r: 6, width: 2.2, steps: 30, th0: 0.3 * Math.PI } as const;
+export const stairAngle = (u: number) => STAIR.th0 + u * (Math.PI - STAIR.th0);
+export const stairAt = (side: -1 | 1, u: number, rr: number = STAIR.r, dy = 0): V3 => { const th = stairAngle(u); return [STAIR.cx + side * rr * Math.sin(th), UPPER * u + dy, STAIR.cz + rr * Math.cos(th)]; };
+export const stairPoint = (side: -1 | 1, u: number): V3 => stairAt(side, u);
 
 /* ---------- rota (yay uzunluğuyla parametrelenmiş çoklu çizgi) ---------- */
 interface WP { p: V3; surface: Surface }
@@ -37,7 +40,7 @@ const STAIR_WPS: WP[] = Array.from({ length: 13 }, (_, i) => ({ p: stairPoint(-1
 export const WAYPOINTS: WP[] = [
   W(0, 0, 13, 'mermer'), W(0, 0, 7, 'mermer'), W(0, 0, 1, 'mermer'),
   W(0, 0, -6, 'mermer'), W(0, 0, -12, 'hali'), W(0, 0, -20, 'hali'), W(6, 0, -24, 'hali'), W(13, 0, -22, 'mermer'), W(19, 0, -20, 'mermer'),
-  W(23, 0, -20, 'parke'), W(28, 0, -17, 'mermer'), W(33, 0, -15.6, 'mermer'),
+  W(23, 0, -20, 'parke'), W(28, 0, -17, 'mermer'), W(31, 0, -17.3, 'mermer'),
   ...STAIR_WPS,
   W(35, UPPER, -30.5, 'mermer'), W(35, UPPER, -34, 'parke'), W(35, UPPER, -38, 'hali'), W(39, UPPER, -44, 'hali'), W(43, UPPER, -44, 'parke'), W(47.5, UPPER, -44, 'hali'),
 ];

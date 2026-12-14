@@ -10,7 +10,8 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
-import './safeBump';   // son işlem tek bir NaN pikseli tüm kareye yayar; kabartma gölgelendiricisi NaN üretmesin
+import './safeBump';
+import { useXr } from './xr/GameVR';   // son işlem tek bir NaN pikseli tüm kareye yayar; kabartma gölgelendiricisi NaN üretmesin
 
 export function SkyEnvironment({ sky = '#cfe3ee', sun = '#fff1d8', ground = '#b9a57c', sunDir = [1, 0.6, 0.4] as [number, number, number] }) {
   return (
@@ -26,7 +27,8 @@ export function SkyEnvironment({ sky = '#cfe3ee', sun = '#fff1d8', ground = '#b9
 export function Polish({ tier, saver = false, ao = 1.6 }: { tier: 'low' | 'medium' | 'high'; saver?: boolean; ao?: number }) {
   const scene = useThree((s) => s.scene);
   if (typeof location !== 'undefined' && location.search.includes('debug')) (window as unknown as { __scene?: unknown }).__scene = scene;   // denetim betikleri için
-  if (tier === 'low' || saver) return null;
+  const xr = useXr((x) => x.on);
+  if (tier === 'low' || saver || xr) return null;   // VR'da son işlem yok (kare bütçesi)
   return (
     <EffectComposer multisampling={0}>
       {tier === 'high' ? <N8AO halfRes aoRadius={2.2} distanceFalloff={1.2} intensity={ao} quality="performance" /> : <></>}

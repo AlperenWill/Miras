@@ -5,6 +5,7 @@
  */
 import { useRef } from 'react';
 import * as THREE from 'three';
+import { useXr } from './xr/GameVR';
 import { LOOK_PITCH, LOOK_YAW, onUi, useMouseLook } from './mouseLook';
 import { useSettings } from './hud/settings';
 
@@ -33,15 +34,18 @@ export function useFpLook(view: View | (() => View), enabled: () => boolean, onD
   };
 }
 
-const _e = new THREE.Euler(0, 0, 0, 'YXZ');
+const _e = new THREE.Euler(0, 0, 0, 'YXZ'), _d = new THREE.Vector3();
 /** Kamerayı göz konumuna ve bakışa yerleştirir (bob: yürürken hafif baş sallanması) */
 export function applyFp(camera: THREE.Camera, x: number, y: number, z: number, v: View, bob = 0) {
+  if (useXr.getState().on) {   // VR: kamera başlıkta; bakışı başlıktan oku (nişan/bakış kontrolleri aynen çalışsın)
+    camera.getWorldDirection(_d); v.yaw = Math.atan2(-_d.x, -_d.z); v.pitch = Math.asin(Math.max(-1, Math.min(1, _d.y))); return;
+  }
   camera.position.set(x, y + bob, z);
   _e.set(v.pitch, v.yaw, 0); camera.quaternion.setFromEuler(_e);
 }
 /** Yumuşak FOV değişimi */
 export function easeFov(camera: THREE.Camera, want: number, dt: number) {
-  const pc = camera as THREE.PerspectiveCamera;
+  const pc = camera as THREE.PerspectiveCamera; if (useXr.getState().on) return;
   if (Math.abs(pc.fov - want) > 0.05) { pc.fov += (want - pc.fov) * (1 - Math.exp(-dt * 5)); pc.updateProjectionMatrix(); }
 }
 /** Bakış yönü bir noktaya ne kadar yakın (rad) */

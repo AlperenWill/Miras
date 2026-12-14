@@ -32,6 +32,8 @@ import { Scatter, Terrain, type Tier } from './ProceduralTerrain';
 import { Monuments } from './Monuments';
 import { clock, wrapHour } from './time';
 import { nemrutAudio } from './AudioManager';
+import { GameVR, useXr, type GameVROpts, type VRBtn } from '../shared/xr/GameVR';
+import { walkable } from './site';
 
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 function detectTier(): Tier {
@@ -134,6 +136,7 @@ function Game({ onExit }: { onExit: () => void }) {
           <Scatter tier={t} />
           <Monuments restoreEast={live.restore} collected={S.frags} placed={S.placed} shadows={t !== 'low'} hi={t !== 'low'} />
           {S.started ? <Controller /> : <TitleCam />}
+          <GameVR opts={vrOpts(inspect, closeCard, place, pick)} />
         </Suspense>
       </Canvas>
 
@@ -261,9 +264,9 @@ function Atmos({ tier, volumetric }: { tier: Tier; volumetric: boolean }) {
   );
 }
 function Rays({ disc }: { disc: React.MutableRefObject<THREE.Mesh> }) {
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(false), xr = useXr((x) => x.on);
   useEffect(() => { setReady(true); }, []);
-  if (!ready || !disc.current) return null;
+  if (xr || !ready || !disc.current) return null;
   return (
     <EffectComposer multisampling={0}>
       <GodRays sun={disc.current} samples={40} density={0.94} decay={0.93} weight={0.5} exposure={0.34} clampMax={1} blur />
@@ -387,4 +390,33 @@ function Fallback({ onExit }: { onExit: () => void }) {
       </div>
     </div>
   );
+}
+
+/** VR: teraslarda yürüyüş; kart, yazıt parçası yerleştirme ve horoskop başlıktaki panelde */
+function vrOpts(inspect: (t: Thing) => void, close: () => void, place: (f: Persian, t: Thing) => void, pick: () => void): GameVROpts {
+  const st = () => useNem.getState(), p = live.player;
+  return {
+    accent: '#c0612b',
+    getPose: () => ({ x: p.x, z: p.z, yaw: live.cam.yaw }),
+    setPose: (x, z, yaw) => { p.x = x; p.z = z; live.cam.yaw = yaw; },
+    ground: (x, z) => Math.max(0, heightAt(x, z)), walkable, walkSpeed: 2,
+    canMove: () => { const s = st(); return s.started && !s.card && !s.puzzle; },
+    hud: () => { const s = st(); if (!s.started) return null; const d = QUESTS.filter((q) => q.done(progress(s))).length;
+      return { tag: 'Nemrut Dağı', title: s.prompt ? 'İncele: ' + s.prompt.name : `${clock(s.hourShown)} · ${AREA_LABEL[s.area]}`, lines: ['A / X: seç · ışınla işaret edip tetiğe bas'], done: d, total: QUESTS.length }; },
+    modal: () => { const s = st(), th = s.card; if (!th) return null;
+      if (s.puzzle) return { tag: 'Aslan Horoskobu', title: `Gezegenler · ${s.planets.length}/3`, blocks: [{ k: 'p', t: 'Kabartmadaki 19 yıldız arasında üç büyük, çok kollu yıldız gezegenleri gösterir; aslanın boynundaki hilal Ay\'dır.' }],
+        buttons: [...HOROSCOPE.planets.map((q) => ({ label: s.planets.includes(q.id) ? q.name : 'Çok kollu yıldız', primary: !s.planets.includes(q.id), run: () => { if (!st().planets.includes(q.id)) { st().set({ planets: [...st().planets, q.id] }); nemrutAudio.chime(true); } } })), { label: 'Geri', run: () => st().set({ puzzle: false }) }] };
+      const carried = FRAGMENTS.filter((f) => s.frags.includes(f.id) && !s.placed.includes(f.id));
+      const needs = th.kind === 'taht' && th.terrace === 'dogu' && th.god && FRAGMENTS.some((f) => f.god === th.god) && !FRAGMENTS.some((f) => f.god === th.god && s.placed.includes(f.id));
+      const btns: VRBtn[] = needs ? carried.map((f) => ({ label: 'Yerleştir: ' + f.word, run: () => place(f.id, th) })) : [];
+      if (th.kind === 'aslan') btns.push({ label: `Gezegenleri bul (${s.planets.length}/3)`, run: () => st().set({ puzzle: true }) });
+      btns.push({ label: 'Kapat', primary: true, run: close });
+      return { tag: th.terrace ? AREA_LABEL[th.terrace] : 'Nemrut Dağı', title: th.name, blocks: [{ k: 'p', t: th.text }, ...(needs && !carried.length ? [{ k: 'n' as const, t: 'Yazıtın Pers adı eksik. Kırılan parçalar zirvenin çevresine dağılmış.' }] : []), { k: 'n', t: 'Kaynak: ' + th.source.title }], buttons: btns }; },
+    actions: () => { const s = st(), out: VRBtn[] = []; if (!s.started || s.card) return out;
+      if (s.frag) out.push({ label: 'Al: yazıt parçası', primary: true, run: pick });
+      if (s.prompt) { const t = s.prompt; out.push({ label: 'İncele: ' + t.name, primary: !out.length, run: () => inspect(t) }); }
+      out.push({ label: s.speed === 20 ? 'Zaman: normal' : 'Zamanı hızlandır', run: () => s.set({ speed: s.speed === 1 ? 20 : 1 }) });
+      return out; },
+    onStart: () => { if (!st().started) st().set({ started: true }); },
+  };
 }

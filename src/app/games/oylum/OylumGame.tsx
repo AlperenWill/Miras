@@ -18,6 +18,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { CARD_ORDER, CUTS, PERIODS, SPOTS, START, canDig, groundY, nearestCut, nearestSpot, orderOk, slide, type Cut, type Period, type Spot } from './site';
 import { Camp, Finds, Grass, Ground, Hills, Olives, Trench } from './OylumModels';
 
@@ -92,6 +95,7 @@ export default function OylumGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#dde6ec" sun="#fff0d6" ground="#a8936a" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -193,4 +197,28 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     easeFov(camera, FOV, dt);
   });
   return null;
+}
+
+/** VR: kazı ve kesit panosu; pano her kesit için sırayla dönem sorar */
+const vrBoard: Record<number, Period> = {};
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useOy.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Oylum Höyük', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    canMove: () => !st().board && st().digging < 0,
+    objective: () => st().digging >= 0 ? 'Kazılıyor…' : st().dug.length < CUTS.length ? `Kesitleri kaz · ${st().dug.length}/${CUTS.length}` : st().ordered ? 'Höyüğü gez' : 'Kesit panosunda dönemleri sırala',
+    progress: () => [st().seen.length + st().dug.length + (st().ordered ? 1 : 0), SPOTS.length + CUTS.length + 1],
+    modal: () => { if (!st().board) return null;
+      const c = CUTS.find((q) => !vrBoard[q.k]);
+      if (!c) { const ok = orderOk(vrBoard); for (const k in vrBoard) delete vrBoard[k];
+        if (ok) { st().set({ ordered: true, board: false, card: CARD_ORDER }); audio.tone(true); audio.speak(`${CARD_ORDER.name}. ${CARD_ORDER.text}`); } else { audio.tone(false); say('Sıra tutmuyor: höyükte alttaki katman daha eskidir.'); }
+        return null; }
+      return { tag: 'Kesit panosu', title: `${c.k + 1}. kesit · ${c.k === 0 ? 'en üst' : c.k === 2 ? 'en alt' : 'orta'}`, blocks: [{ k: 'p', t: `Buluntu: ${c.find}. Bu katman hangi döneme ait? Alttaki katman daha eskidir.` }],
+        buttons: [...PERIODS.map((p) => ({ label: p.label, run: () => { vrBoard[c.k] = p.id; } })), { label: 'Kapat', run: () => { for (const k in vrBoard) delete vrBoard[k]; st().set({ board: false }); } }] }; },
+    actions: () => { const s = st(), out: { label: string; primary?: boolean; run: () => void }[] = [];
+      if (s.digging >= 0) return out;
+      if (s.nearCut && !s.dug.includes(s.nearCut.k)) { const c = s.nearCut; out.push({ label: `Kaz: ${c.k + 1}. kesit`, primary: true, run: () => startDig(c) }); }
+      else if (s.dug.length === CUTS.length && !s.ordered) out.push({ label: 'Kesit panosu', primary: true, run: () => s.set({ board: true }) });
+      else if (s.near) { const n = s.near; out.push({ label: 'İncele: ' + n.name, primary: true, run: () => inspect(n) }); }
+      return out; },
+  });
 }
