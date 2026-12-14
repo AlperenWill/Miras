@@ -27,7 +27,12 @@ import { EXHIBITS } from './exhibits';
 import { VIEWPOINTS, bearingOf } from './panorama';
 import { WINDOWS } from './StaircaseMechanic';
 import { clampPitch } from './firstPerson';
-import { Player, fp, move, type PlayerEvent } from './Player';
+import { Player, fp, move, TERRACE_AREA, type PlayerEvent } from './Player';
+import { GameVR, vrNow, type GameVROpts } from '../shared/xr/GameVR';
+import * as St from './StaircaseMechanic';
+import { DUNGEON_AREA, TOWER } from './dungeon';
+import { EXHIBIT_AREA, VITRINE_CIRCLES } from './exhibits';
+import { clampTo, type Area } from './firstPerson';
 import DungeonScene from './DungeonScene';
 import StaircaseScene from './StaircaseScene';
 import ExhibitScene from './ExhibitScene';
@@ -80,6 +85,9 @@ function Game({ onExit }: { onExit: () => void }) {
     if (g.chapter === 'sergi') galataAudio.speak('Salonda dolaş. Bir vitrine yaklaşıp ona bakınca İncele belirir.');
     if (g.chapter === 'teras') { setCard(null); galataAudio.speak(TERRACE_TEXT); }
   }, [g.chapter]);
+
+  // VR: bölüm değişince oyuncuyu yeni başlangıç noktasına ışınla (spawn, Player'ın efektinde önce çalışır)
+  useEffect(() => { const api = vrNow.api; if (api?.active && g.chapter !== 'giris') api.teleportTo(fp.x, fp.z, fp.x - Math.sin(fp.yaw), fp.z - Math.cos(fp.yaw)); }, [g.chapter]);
 
   // ---------- oyuncu olayları ----------
   /** Oyuncu E'ye / düğmeye basınca: bakılan hedefin kartı (bölüme göre arma, pencere, vitrin, manzara). Hiçbiri kendiliğinden açılmaz. */
@@ -168,6 +176,7 @@ function Game({ onExit }: { onExit: () => void }) {
           {g.chapter === 'merdiven' && <StaircaseScene />}
           {g.chapter === 'sergi' && <ExhibitScene seen={g.exhibits} near={near} open />}
           {(g.chapter === 'teras' || g.chapter === 'son') && <TerracePanorama shadows={device.shadows} blocks={device.cityBlocks} />}
+          <GameVR opts={vrOpts({ go, inspect, closeCard, nearRef, cardRef, start: () => start('zindan') })} />
           <Player chapter={g.chapter} done={{ crests: allCrests, windows, exhibits: g.exhibits, viewed: g.viewed, open: true }} onEvent={onEvent} />
         </Suspense>
       </Canvas>
@@ -248,3 +257,43 @@ const CONTROLS = [
   { icon: <Eye size={16} />, text: <>Sergi: vitrine yaklaşıp bak, <b>E</b> ile incele</> },
   { icon: <Binoculars size={16} />, text: <>Teras: noktayı bul, <b>Z</b> ile dürbün</> },
 ];
+
+// ---------- VR (WebXR) ----------
+const inArea = (a: Area, x: number, z: number) => { const [cx, cz] = clampTo(a, [x, z]); return Math.abs(cx - x) < 1e-6 && Math.abs(cz - z) < 1e-6; };
+type Card = { title: string; era?: string; text: string; source?: { title: string; url: string } } | null;
+function vrOpts(o: { go: (c: Chapter) => void; inspect: (id: string | null) => void; closeCard: () => void; nearRef: { current: string | null }; cardRef: { current: Card }; start: () => void }): GameVROpts {
+  const C = () => useGalata.getState().chapter;
+  return {
+    accent: '#c08a3a',
+    getPose: () => ({ x: fp.x, z: fp.z, yaw: fp.yaw }),
+    setPose: (x, z, yaw) => { fp.x = x; fp.z = z; fp.yaw = yaw; fp.pitch = 0; if (C() === 'merdiven') fp.theta = St.clampTheta(St.unwrap(fp.theta, x, z)); },
+    ground: (x, z) => {
+      const c = C();
+      if (c === 'merdiven') return St.floorAt(St.clampTheta(St.unwrap(fp.theta, x, z)));
+      if (c === 'teras' || c === 'son') return TOWER.terraceY;
+      return 0;
+    },
+    walkable: (x, z) => {
+      const c = C();
+      if (c === 'zindan') return inArea(DUNGEON_AREA, x, z);
+      if (c === 'merdiven') { const r = Math.hypot(x, z); if (r < St.WALK_MIN || r > St.WALK_MAX) return false; const t = St.unwrap(fp.theta, x, z); return t >= -0.2 && t <= St.TOP_THETA + 0.15 && Math.abs(t - fp.theta) < 1; }
+      if (c === 'sergi') return inArea(EXHIBIT_AREA, x, z) && VITRINE_CIRCLES.every((v) => Math.hypot(x - v.x, z - v.z) > v.r);
+      if (c === 'teras' || c === 'son') return inArea(TERRACE_AREA, x, z);
+      return false;
+    },
+    walkSpeed: () => (C() === 'merdiven' ? 1.2 : 1.6),
+    canMove: () => { const c = C(); return c !== 'giris' && c !== 'son' && !o.cardRef.current; },
+    modal: () => {
+      const k = o.cardRef.current;
+      if (k) return { tag: k.era, title: k.title, blocks: [{ k: 'p', t: k.text }, ...(k.source ? [{ k: 'n' as const, t: 'Kaynak: ' + k.source.title }] : [])], buttons: [{ label: 'Kapat', primary: true, run: o.closeCard }] };
+      return null;
+    },
+    hud: () => {
+      const g = useGalata.getState(), c = g.chapter; if (c === 'giris') return null;
+      return { tag: 'Galata Kulesi', title: CHAPTER_LABEL[c], lines: [o.nearRef.current ? 'A / X: incele' : c === 'merdiven' ? 'Sarmal merdivenden yukarı yürü; pencereye bakıp A / X' : 'Yürü ve etrafa bak'] };
+    },
+    actions: () => (o.nearRef.current && !o.cardRef.current ? [{ label: 'İncele', primary: true, run: () => o.inspect(o.nearRef.current) }] : []),
+    menu: () => CHAPTERS.filter((c) => c !== 'giris' && c !== 'son').map((c) => ({ label: 'Bölüm: ' + CHAPTER_LABEL[c], run: () => o.go(c) })),
+    onStart: () => { if (C() === 'giris') o.start(); },
+  };
+}
