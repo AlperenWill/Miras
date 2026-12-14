@@ -19,6 +19,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { BATH, BOUNDS, DAMAGE, MOSQUE, MUSEUM, RING, SPOTS, START, TOWERS, TOWER_R, WELL, groundY, nearestDamage, nearestSpot, slide, type Spot } from './site';
 import { City, Grass, Inside, Mountains, SUN_DIR, Terrain, Walls, repairState, useMats } from './GaziantepModels';
 
@@ -99,6 +102,7 @@ export default function GaziantepKaleGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#d8e6ee" sun="#fff1dc" ground="#9a9272" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -210,4 +214,14 @@ function Kroki({ seen, fixed }: { seen: string[]; fixed: string[] }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} ayrıntı · {fixed.length}/{DAMAGE.length} gedik</p>
     </div>
   );
+}
+
+/** VR: gedik onarımı ve ayrıntılar */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useAntep.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Gaziantep Kalesi', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    objective: () => `Gedikleri onar · ${st().fixed.length}/${DAMAGE.length}`,
+    progress: () => [st().seen.length + st().fixed.length, SPOTS.length + DAMAGE.length],
+    actions: () => { const s = st(); if (s.nearDmg) { const d = s.nearDmg; return [{ label: 'Gediği onar', primary: true, run: () => repair(d) }]; } return []; },
+  });
 }

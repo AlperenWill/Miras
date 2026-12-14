@@ -20,6 +20,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR, useXr } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { BOUNDS, BRIDGE, BRIDGE_X0, GATE, HEVSEL, HOUSES, LENS, RAMP, SPOTS, START, TARGETS, TOWERS, WALL, aimedTarget, groundY, nearestSpot, slide, type Spot } from './site';
 import { Bridge, City, Grass, Ground, Hills, Houses, Paving, River, SUN_DIR, Stairs, Towers, Trees, Walls, useMats } from './DiyarbakirModels';
 
@@ -104,6 +107,7 @@ export default function DiyarbakirSurGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#d9e4ec" sun="#fff0d6" ground="#9a8a68" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         {S.lens && <Scope aiming={!!S.aim} />}
@@ -208,7 +212,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     if (live.fly) applyFp(camera, live.fly[0], live.fly[1], live.fly[2], live.view, 0); else applyFp(camera, live.x, gy + EYE, live.z, live.view, sway);
     easeFov(camera, S.lens ? LENS.fov : FOV, dt);
     // dürbün: hedef ortada tutulursa okunur
-    if (S.lens && active && (camera as THREE.PerspectiveCamera).fov < LENS.fov + 6) {
+    if (S.lens && active && (useXr.getState().on || (camera as THREE.PerspectiveCamera).fov < LENS.fov + 6)) {
       camera.getWorldDirection(_dir);
       const t = aimedTarget([camera.position.x, camera.position.y, camera.position.z], [_dir.x, _dir.y, _dir.z], S.read);
       if ((t?.id ?? null) !== S.aim) { S.set({ aim: t?.id ?? null }); live.hold = 0; }
@@ -244,4 +248,17 @@ function Kroki({ seen, read }: { seen: string[]; read: string[] }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} ayrıntı · {read.length}/{TARGETS.length} kitabe</p>
     </div>
   );
+}
+
+/** VR: yürüyüş + parıltılı ayrıntılar; dürbün açıkken başını kitabeye çevirip tutarak okursun */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useDiy.getState();
+  return siteVR({
+    accent: THEME.accent, tag: 'Diyarbakır Surları', live, walkable, ground: groundY, spots: SPOTS,
+    state: () => st(), inspect, close, start: () => st().set({ started: true }),
+    objective: () => st().lens ? (st().aim ? 'Okunuyor: ' + TARGETS.find((t) => t.id === st().aim)?.name : 'Kitabeye bak ve başını sabit tut') : 'Ayrıntıları ve kitabeleri bul',
+    progress: () => [st().seen.length + st().read.length, SPOTS.length + TARGETS.length],
+    actions: () => { const s = st(), n = s.near, out = [{ label: s.lens ? 'Okumayı bitir' : 'Kitabe ara', primary: !n, run: toggleLens }];
+      if (n && !s.lens) out.unshift({ label: 'İncele: ' + n.name, primary: true, run: () => inspect(n) }); return out; },
+  });
 }

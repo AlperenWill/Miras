@@ -20,6 +20,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { CARD_LIGHT, CARD_WIN, OLD_WIN, ROOM, SAND, SPOTS, START, TRUE_WIN, WATCH, WINDOWS, WIN_AT, WIN_Y, beamZAt, dateLabel, dayOf, groundY, lightHits, nearestSpot, slide, sunriseAzimuth, throughNotch, type Spot } from './site';
 import { Beam, Ground, Hills, Houses, Tomb, useMats } from './TilloModels';
 
@@ -104,6 +107,7 @@ export default function TilloGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#dde6ec" sun="#fff0d6" ground="#a8936a" sunDir={[DAY_SUN.x, DAY_SUN.y, DAY_SUN.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close, choose)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -234,4 +238,22 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     easeFov(camera, FOV, dt);
   });
   return null;
+}
+
+/** VR: tarih ve pencere seçimi başlıktaki panelde; izleme sırasında yürüyüş durur */
+function vrOpts(inspect: (s: Spot) => void, close: () => void, choose: (i: number) => void) {
+  const st = () => useTil.getState();
+  const step = (d: number) => { const s = st(); if (!s.watching) s.set({ day: (((s.day - 1 + d) % 365) + 365) % 365 + 1 }); };
+  return siteVR({ accent: THEME.accent, tag: 'Tillo · Işık Hadisesi', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    canMove: () => !st().watching && !st().panel,
+    objective: () => st().watching ? 'Gün doğuyor… doğu penceresine bak' : st().lit ? 'Türbeyi gez' : st().winFixed ? 'Işığın gününü bul · ' + dateLabel(st().day) : 'Işık neden sandukaya ulaşmıyor?',
+    progress: () => [st().seen.length + (st().winFixed ? 1 : 0) + (st().lit ? 1 : 0), SPOTS.length + 2],
+    modal: () => st().panel ? { tag: 'Doğu duvarı', title: 'Pencereyi seç', blocks: [{ k: 'p', t: 'Ekinoks sabahı güneş tam doğudan gelir; ışık pencereden dümdüz içeri girer. Hangi pencereden giren ışık iki sandukanın ayak ucuna düşer? (Soldan sağa kuzeyden güneye)' }],
+      buttons: [...WINDOWS.map((_, i) => ({ label: `${i + 1}. pencere${i === OLD_WIN ? ' (1960\'lar)' : ''}`, primary: i === st().win, run: () => choose(i) })), { label: 'Kapat', run: () => st().set({ panel: false }) }] } : null,
+    actions: () => { const s = st(); if (s.watching) return [];
+      const out = [{ label: '−10 gün', run: () => step(-10) }, { label: '−1', run: () => step(-1) }, { label: '+1', run: () => step(1) }, { label: '+10 gün', run: () => step(10) }, { label: 'Gün doğumunu izle · ' + dateLabel(s.day), primary: true, run: watch }];
+      if (s.atWin) out.unshift({ label: 'Doğu duvarı: pencereyi seç', primary: true, run: () => s.set({ panel: true }) });
+      else if (s.near) { const n = s.near; out.unshift({ label: 'İncele: ' + n.name, primary: true, run: () => inspect(n) }); }
+      return out; },
+  });
 }
