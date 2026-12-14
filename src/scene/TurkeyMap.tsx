@@ -12,10 +12,9 @@ import { elevationToHeight, toWorld } from '../geo/projection';
 import { useStore } from '../state/store';
 import { PALETTE, provinceTint, shade } from './theme';
 import { loadRegionSites } from '../data/heritage';
-import { PLAYABLES, PLAYABLE_PROVINCES } from '../data/playables';
+import { useVisible } from '../state/vrMode';
 
 /** Oyunu olan bölgeler: diğerleri gri ve kilitli ("yakında") */
-const OPEN_REGIONS = new Set(PLAYABLES.map((p) => REGION_OF_PROVINCE[p.province]));
 
 /** Genel görünümde bölgelerin sade, eşit yüksekliği */
 const REGION_HEIGHT = 0.9;
@@ -70,6 +69,7 @@ export function TurkeyMap() {
       });
   }, [high, low, region]);
 
+  const { regions: OPEN_REGIONS, provinces: PLAYABLE_PROVINCES } = useVisible();
   if (!regionShapes) return null;
 
   return (

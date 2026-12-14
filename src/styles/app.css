@@ -265,6 +265,15 @@ h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacin
 .game-more summary { cursor: pointer; font-weight: 600; color: var(--ink); padding: 4px 0; }
 .game-more .dyk { background: #faf5ec; border-left: 3px solid var(--saffron); padding: 6px 10px; border-radius: 0 8px 8px 0; }
 
+.vr-toggle {
+  position: absolute; left: 16px; bottom: calc(16px + var(--safe-b)); z-index: 2;
+  padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12);
+  background: #fff; color: #222; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+}
+.vr-toggle.is-on { background: var(--brand); color: #fff; border-color: transparent; }
+@media (max-width: 640px) { .vr-toggle { left: 8px; } }
+
 /* ---------- Telefon: dikey ekran da desteklenir ---------- */
 @media (max-width: 640px) {
   .topbar { top: 8px; gap: 6px; }
