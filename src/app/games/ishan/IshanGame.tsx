@@ -20,6 +20,9 @@ import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { PEEKS, SPOTS, SRC, START, groundY, nearPeek, nearestSpot, slide, type Spot } from './site';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from './site';
 import { Church, Interior, Terrain, Village, useMats } from './IshanModels';
 
 const THEME = { accent: '#5d6b3a' };
@@ -90,6 +93,7 @@ export default function IshanGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#dbe7ee" sun="#fff0d6" ground="#5d6a45" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -183,4 +187,12 @@ function PeekPanel({ k }: { k: number }) {
     <button onClick={peekInfo} className="rounded-xl bg-[#5d6b3a] px-3 py-2 text-xs font-bold text-white">Bilgi</button>
     <button onClick={climbDown} className="rounded-xl bg-black/5 px-3 py-2 text-xs font-bold">İn</button>
   </div>;
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useAs.getState();
+  return siteVR({ accent: THEME.accent, tag: 'İşhan', live, walkable: vrWalkable, ground: vrGround, spots: VR_SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length, VR_SPOTS.length],
+  });
 }

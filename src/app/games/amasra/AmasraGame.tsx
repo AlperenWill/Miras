@@ -21,6 +21,9 @@ import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { CARD_VIEW, PEN, RELIEFS, SPOTS, SRC, START, atView, groundY, nearRelief, nearestSpot, reliefPos, slide, type Spot } from './site';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from './site';
 import { Bridge, Mountains, Reliefs, Terrain, Town, Viewpoint, Walls, useMats } from './AmasraModels';
 
 const THEME = { accent: '#2f5d6e' };
@@ -87,6 +90,7 @@ export default function AmasraGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#dbe7ee" sun="#fff0d6" ground="#5f6a50" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -173,4 +177,12 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     easeFov(camera, FOV, dt);
   });
   return null;
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useAs.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Amasra', live, walkable: vrWalkable, ground: vrGround, spots: VR_SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length, VR_SPOTS.length],
+  });
 }

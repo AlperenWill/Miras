@@ -465,25 +465,29 @@
     var btnHtml = btn.innerHTML;
     btn.addEventListener('click', start);
     document.body.appendChild(btn);
-    var destroyed = false;
-    function onDevice() { navigator.xr.isSessionSupported('immersive-vr').then(function (ok) { if (!destroyed) btn.hidden = !ok || !!session; }, noop); }
+    var destroyed = false, showBtn = o.button !== false, starting = false;
+    function onDevice() { navigator.xr.isSessionSupported('immersive-vr').then(function (ok) { if (!destroyed) btn.hidden = !showBtn || !ok || !!session; }, noop); }
+    // autoEnter: sayfa haritanın VR sürümünden açıldıysa ilk dokunuşta VR'a geç (tarayıcı kullanıcı hareketi ister)
+    function tapEnter() { if (!destroyed && !session && !starting && navigator.xr) start(); }
+    if (o.autoEnter) document.addEventListener('pointerup', tapEnter, true);
     if (navigator.xr && navigator.xr.isSessionSupported && window.isSecureContext !== false) {
-      navigator.xr.isSessionSupported('immersive-vr').then(function (ok) { if (!destroyed) btn.hidden = !ok; }, noop);
+      navigator.xr.isSessionSupported('immersive-vr').then(function (ok) { if (!destroyed) btn.hidden = !showBtn || !ok; }, noop);
       navigator.xr.addEventListener && navigator.xr.addEventListener('devicechange', onDevice);
     }
 
     function start() {
-      if (session) return;
+      if (session || starting) return;
+      starting = true;
       renderer.xr.setFramebufferScaleFactor(o.frameScale || 0.8);
       navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] }).then(function (s) {
         var feats = s.enabledFeatures, floor = !feats || feats.indexOf('local-floor') >= 0;
         renderer.xr.setReferenceSpaceType(floor ? 'local-floor' : 'local');
         eyeOffset = floor ? 0 : (o.eyeHeight || 1.6);
-        session = s;
+        session = s; starting = false;
         s.addEventListener('end', onEnd);
         return renderer.xr.setSession(s).then(function () { try { renderer.xr.setFoveation(1); } catch (e) {} begin(); });
       }).catch(function (e) {
-        console.error(e); session = null;
+        console.error(e); session = null; starting = false;
         btn.textContent = 'VR açılamadı'; setTimeout(function () { btn.innerHTML = btnHtml; }, 3000);
       });
     }
@@ -496,7 +500,7 @@
       if (o.onStart) o.onStart();
     }
     function onEnd() {
-      active = false; session = null; btn.hidden = false;
+      active = false; session = null; btn.hidden = !showBtn;
       if (camera) { rig.remove(camera); camera.remove(fadeMesh); }
       camera = null; fade.a = 0; fade.dir = 0; fadeMesh.visible = false;
       modal.mesh.visible = hud.mesh.visible = ring.visible = false;
@@ -548,7 +552,7 @@
         destroyed = true;
         if (session) session.end();
         if (root.parent) root.parent.remove(root);
-        btn.remove(); style.remove();
+        btn.remove(); style.remove(); document.removeEventListener('pointerup', tapEnter, true);
         if (navigator.xr && navigator.xr.removeEventListener) navigator.xr.removeEventListener('devicechange', onDevice);
       },
       teleportTo: teleportTo, teleportNear: teleportNear, openMenu: openMenu,

@@ -54,6 +54,9 @@ export const useXr = create<{ on: boolean }>(() => ({ on: false }));
 /** Son açılan köprü: oyun kodu kapıdan geçişte VR teçhizatını taşımak için kullanır */
 export const vrNow: { api: VRApi | null } = { api: null };
 
+/** Harita VR modundan açılan sürüm mü (?vr=1); normal oyunda VR düğmesi gösterilmez */
+export const isVrPage = () => new URLSearchParams(location.search).get('vr') === '1';
+
 export function GameVR({ opts }: { opts: GameVROpts }) {
   const gl = useThree((s) => s.gl), scene = useThree((s) => s.scene), camera = useThree((s) => s.camera);
   const o = useRef(opts); o.current = opts;
@@ -64,7 +67,7 @@ export function GameVR({ opts }: { opts: GameVROpts }) {
     loadMirasVR().then((M) => {
       if (dead) return;
       vr = M.attach({
-        THREE, renderer: gl, accent: o.current.accent ?? '#b07a2a', home: import.meta.env.BASE_URL + 'harita', frameScale: 0.8,
+        THREE, renderer: gl, accent: o.current.accent ?? '#b07a2a', home: import.meta.env.BASE_URL + 'harita', frameScale: 0.8, button: false, autoEnter: isVrPage(),
         getScene: () => scene, getCamera: () => camera,
         getPose: () => o.current.getPose(),
         setPose: (x: number, z: number, yaw: number) => o.current.setPose(x, z, yaw),

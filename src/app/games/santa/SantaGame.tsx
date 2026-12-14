@@ -19,6 +19,9 @@ import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { CARD_ALL, HAMLETS, SPOTS, START, churchFront, fogFar, groundY, nearChurch, nearestSpot, slide, type Spot } from './site';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from './site';
 import { Forest, Hamlets, Terrain, useMats } from './SantaModels';
 
 const THEME = { accent: '#4a5d4a' };
@@ -92,6 +95,7 @@ export default function SantaGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#dbe7ee" sun="#fff0d6" ground="#5f6a50" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -176,4 +180,14 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     easeFov(camera, FOV, dt);
   });
   return null;
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const VS = VR_SPOTS.map((p) => ({ ...p, mark: [p.at[0], vrGround(p.at[0], p.at[1]) + 1.4, p.at[1]] as [number, number, number] }));
+  const st0 = () => useAs.getState();
+  const st = () => { const s = st0(); return { ...s, near: (s.near && VS.find((v) => v.id === s.near!.id)) || null }; };
+  return siteVR({ accent: THEME.accent, tag: 'Santa', live, walkable: vrWalkable, ground: vrGround, spots: VS, state: st, inspect, close, start: () => st0().set({ started: true }),
+    progress: () => [st().seen.length, VR_SPOTS.length],
+  });
 }

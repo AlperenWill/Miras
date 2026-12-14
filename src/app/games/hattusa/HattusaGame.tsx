@@ -25,6 +25,8 @@ import { applyFp, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
 import { ArrowLeft, DoorOpen, Search, Shield } from 'lucide-react';
 import { Character, newRig, type Palette, type RigState } from '../kiz-kulesi/NPCController';
+import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
+import { closestS } from './site';
 import { GATES, ROUTE_LEN, WALL, YAZILIKAYA, YAZ_S, distToWall, heightAt, routeAt, type Gate, type GateId } from './site';
 import { SPEECH, begin, canPerform, doorOpen, guard, newRitual, nextGate, tick, type RitualState } from './GateRitualMechanic';
 import { CHUNKS, distantTerrain, streamPlan, type ChunkLevel, type Tier } from './OpenWorldStreamer';
@@ -119,7 +121,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high', powerPreference: 'high-performance' }} camera={{ fov: 60, near: 0.2, far: 4000, position: [-200, 90, 160] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.9; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} saver={saver} /><SkyEnvironment sky="#e8d9bd" sun="#ffd9a0" ground="#a88f62" sunDir={[SUN.x, SUN.y, SUN.z]} /><Polish tier={tier} saver={saver} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} saver={saver} /><SkyEnvironment sky="#e8d9bd" sun="#ffd9a0" ground="#a88f62" sunDir={[SUN.x, SUN.y, SUN.z]} /><Polish tier={tier} saver={saver} /><GameVR opts={vrOpts(perform, advance, inspect)} /></Suspense>
       </Canvas>
       <TopRow onExit={onExit} objective={S.started ? <Objective icon={<Shield size={15} />} label={nextG ? `Sıradaki: ${nextG.name}` : 'Yazılıkaya’ya ulaş'} done={S.ritual.passed.length} total={GATES.length} /> : undefined} right={<>{S.started && <IconButton label="Sıradaki kapıya git (N)" onClick={goNext}><ChevronsRight size={18} /></IconButton>}<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onExit={onExit} /></>} />
       {S.warn && <p className="pointer-events-none absolute left-1/2 top-[68px] z-40 sm:top-[72px] -translate-x-1/2 rounded-xl bg-[#f7f5f1]/95 px-4 py-2 text-center text-sm font-semibold text-[#b5452f] shadow-[0_10px_30px_rgba(31,27,23,0.18)] ring-1 ring-black/5">{S.warn}</p>}
@@ -322,11 +324,11 @@ function Controller() {
       _c.set(R.p[0] - 60, R.p[1] + 40, R.p[2] + 70); _l.set(GATES[0].at[0], R.p[1] + 8, GATES[0].at[1]);
       const k = 1 - Math.exp(-dt * 5), C = cam.current;
       if (C.p.distanceTo(_c) > 60) C.p.copy(_c); else C.p.lerp(_c, k); _q.setFromRotationMatrix(_m.lookAt(C.p, _l, THREE.Object3D.DEFAULT_UP)); C.q.slerp(_q, k);
-      camera.position.copy(C.p); camera.quaternion.copy(C.q);
+      if (!useXr.getState().on) { camera.position.copy(C.p); camera.quaternion.copy(C.q); }
     } else {   // birinci şahıs: göz hizası; ritüelde eğilince göz alçalır
       if (!live.aimed) { live.aimed = true; live.view.yaw = Math.atan2(-R.dir[0], -R.dir[1]); live.view.pitch = 0.05; }
       live.bob += Math.abs(moved) * 3.1; const eye = heightAt(P[0], P[2]) + (bowing ? 1.2 : 1.62) + (rg.speed > 0.1 ? Math.sin(live.bob) * 0.03 : 0);
-      applyFp(camera, P[0], Math.max(eye, heightAt(P[0], P[2]) + 1.1), P[2], live.view);
+      if (!useXr.getState().on) applyFp(camera, P[0], Math.max(eye, heightAt(P[0], P[2]) + 1.1), P[2], live.view);
       const pc = camera as THREE.PerspectiveCamera; if (Math.abs(pc.fov - 64) > 0.1) { pc.fov += (64 - pc.fov) * (1 - Math.exp(-dt * 5)); pc.updateProjectionMatrix(); }
     }
     st.current.au += dt; if (st.current.au > 0.2) { audio.update(Math.min(1, Math.max(0, (nearestWall - 6) / 30)), st.current.au); st.current.au = 0; }
@@ -373,4 +375,30 @@ function Fallback({ onExit }: { onExit: () => void }) {
       <div className="absolute inset-x-3 bottom-3 mx-auto max-w-2xl rounded-2xl bg-black/80 p-4"><p className="text-xs text-white/60">Bu cihazda 3D (WebGL2) desteklenmiyor · Fotoğraf: Vikipedi / Wikimedia Commons</p><h2 className="mt-1 text-lg font-bold">{r.name}</h2><p className="mt-1 text-sm">{r.text}</p></div>
     </div>
   );
+}
+
+/* ---------- VR: rota boyunca yürüyüş (yoldan en çok 3 m), kapı ritüeli ve kabartmalar panelde ---------- */
+const onRoute = (x: number, z: number) => { const s = closestS(x, z), R = routeAt(s); return { s, R, o: (x - R.p[0]) * -R.dir[1] + (z - R.p[2]) * R.dir[0] }; };
+function vrOpts(perform: () => void, advance: () => void, inspect: (id: string | null) => void): GameVROpts {
+  const st = () => useDb.getState();
+  return {
+    accent: THEME.accent,
+    getPose: () => { const P = freePos(routeAt, live.s, live.o); return { x: P[0], z: P[2], yaw: live.view.yaw }; },
+    setPose: (x, z, yaw) => { const r = onRoute(x, z), g = guard(st().ritual, live.s, r.s); live.s = Math.max(0, Math.min(ROUTE_LEN, g.s)); live.o = Math.max(-3, Math.min(3, r.o)); live.view.yaw = yaw;
+      if (g.warn && st().warn !== g.warn.text) st().set({ warn: g.warn.text }); },
+    ground: (x, z) => heightAt(x, z),
+    walkable: (x, z) => { const r = onRoute(x, z); return Math.abs(r.o) <= 3 && Math.hypot(x - r.R.p[0], z - r.R.p[2]) <= 3.2; },
+    walkSpeed: 1.6,
+    canMove: () => { const s = st(); return s.started && !s.dialog && !s.inspect; },
+    hud: () => { const s = st(); if (!s.started) return null; const g = nextGate(s.ritual);
+      return { tag: 'Hattuşa', title: g ? 'Sıradaki kapı: ' + g.name : 'Yazılıkaya', lines: [s.warn ?? 'A / X: seç · ışınla işaret edip tetiğe bas'], done: s.ritual.passed.length, total: GATES.length }; },
+    modal: () => { const s = st();
+      if (s.dialog) { const sp = SPEECH[s.dialog.gate]; return { tag: sp.who + ' · kurgusal söz', title: GATES.find((g) => g.id === s.dialog!.gate)?.name ?? '', blocks: [{ k: 'p', t: sp.lines[s.dialog.i] }], buttons: [{ label: 'Devam', primary: true, run: advance }] }; }
+      if (s.inspect) { const r = RELIEFS[s.inspect]; return { tag: 'Kabartma', title: r.name, blocks: [{ k: 'p', t: r.text }, { k: 'n', t: 'Kaynak: ' + r.source.title }], buttons: [{ label: 'Kapat', primary: true, run: () => inspect(null) }] }; }
+      return null; },
+    actions: () => { const s = st(); if (!s.started || s.dialog || s.inspect) return [];
+      const g = canPerform(s.ritual, live.s); if (g) return [{ label: 'Ritüeli yap: ' + g.name, primary: true, run: perform }];
+      return s.nearRelief ? [{ label: 'İncele: ' + RELIEFS[s.nearRelief].name, primary: true, run: () => inspect(s.nearRelief) }] : []; },
+    onStart: () => { if (!st().started) st().set({ started: true }); },
+  };
 }

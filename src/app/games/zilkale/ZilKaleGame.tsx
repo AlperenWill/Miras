@@ -16,6 +16,7 @@
  *   ile kademe düşürme, tr-TR sesli okuma, WebGL yoksa Vikipedi fotoğraflı yedek ekran; kartlarda kaynak bağlantısı.
  */
 import { freePos, walkFree } from '../shared/route';
+import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
 import '../shared/safeBump';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -29,7 +30,7 @@ import { useSettings } from '../shared/hud/settings';
 import { ChevronsRight, Footprints, MousePointer2 } from 'lucide-react';
 import { ArrowLeft, History, Mountain } from 'lucide-react';
 import { Character, newRig, type Palette } from '../kiz-kulesi/NPCController';
-import { LAYERS, REVEALS, ROUTE_LEN, SUMMIT_S, fallsFoot, heightAt, nextLayer, riverX, routeAt, waterY, type Layer, type V3 } from './valley';
+import { LAYERS, REVEALS, ROUTE_LEN, SUMMIT_S, closestS, fallsFoot, heightAt, nextLayer, riverX, routeAt, waterY, type Layer, type V3 } from './valley';
 import { BASE_DENSITY, density, fogPlan, fogSheetTexture, linearFogRange, revealWeight, shaftIntensity, stepOpen, summitClear, wind, type FogPlan, type Tier } from './VolumetricFogSystem';
 import { activated, makeMorphUniforms, morphTarget, stepMorph } from './HistoryLayerMorphing';
 import { alderGeometry, billboardGeometry, fernGeometry, fernTexture, fillInstances, makeWind, mossGeometry, rhodoGeometry, scatter, spruceCardTexture, spruceGeometry, windMaterial, type WindUniforms } from './ProceduralVegetation';
@@ -66,6 +67,7 @@ function Game({ onExit }: { onExit: () => void }) {
   const look = useMouseLook((dx, dy) => { live.yaw -= dx * LOOK_YAW; live.pitch = THREE.MathUtils.clamp(live.pitch - dy * LOOK_PITCH, -1, 0.9); }, () => { const s = useDb.getState(); return s.started && !s.card; });
   const plan = useMemo(() => fogPlan(tier, saver), [tier, saver]);
   const S = useDb();
+  const xrOn = useXr((x) => x.on);
   const keys = useRef(new Set<string>()), drag = useRef<{ id: number; x: number; y0: number; y: number; mouse: boolean } | null>(null), lastTap = useRef(0);
 
   useEffect(() => {
@@ -126,7 +128,8 @@ function Game({ onExit }: { onExit: () => void }) {
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
         <Suspense fallback={null}>
           <World plan={plan} />
-          {plan.bloom && (
+          <GameVR opts={vrOpts(openLayer, close)} />
+          {plan.bloom && !xrOn && (
             <EffectComposer multisampling={0}>
               <Bloom mipmapBlur luminanceThreshold={0.9} luminanceSmoothing={0.3} intensity={0.5} />
               <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
@@ -285,7 +288,7 @@ function Controller({ plan, wind: wu, sky, charRef }: { plan: FogPlan; wind: Win
     _e.set(live.pitch + st.current.grade, st.current.head + live.yaw, 0); _q.setFromEuler(_e); _p.set(P[0], P[1] + EYE + bob, P[2]);
     if (!S.started) { _p.set(riverX(34), waterY(34) + 5, 34); _q.setFromRotationMatrix(_m.lookAt(_p, _l.set(riverX(-50), waterY(-50) + 9, -50), THREE.Object3D.DEFAULT_UP)); }   // açılış: dere üstünden vadiye
     const sw = THREE.MathUtils.smoothstep(live.s, SUMMIT_S - 2, SUMMIT_S + 5);
-    camera.position.copy(_p); camera.quaternion.copy(_q);
+    if (!useXr.getState().on) { camera.position.copy(_p); camera.quaternion.copy(_q); }
     const summit = sw > 0.5; if (summit !== st.current.summit) { st.current.summit = summit; S.set({ summit }); }
     // oyuncu karakteri yalnız tepede görünür (birinci şahısta kendi gövdemizi görmeyiz)
     const r = live.rig; r.x = P[0]; r.y = P[1]; r.z = P[2]; r.speed = dt > 0 ? Math.abs(moved) / dt : 0; r.wind = w.speed;
@@ -331,4 +334,25 @@ function Fallback({ onExit }: { onExit: () => void }) {
       </div>
     </div>
   );
+}
+
+/* ---------- VR: dere yolu boyunca yürüyüş (yoldan en çok 3 m), tarih katmanları panelde ---------- */
+const onRoute = (x: number, z: number) => { const s = closestS([x, 0, z]), R = routeAt(s); return { s, R, o: (x - R.p[0]) * -R.dir[1] + (z - R.p[2]) * R.dir[0] }; };
+function vrOpts(openLayer: () => void, close: () => void): GameVROpts {
+  const st = () => useDb.getState();
+  return {
+    accent: THEME.accent,
+    getPose: () => { const P = freePos(routeAt, live.s, live.o); return { x: P[0], z: P[2], yaw: live.yaw }; },
+    setPose: (x, z) => { const r = onRoute(x, z); live.s = r.s; live.o = Math.max(-3, Math.min(3, r.o)); live.goal = null; },
+    ground: (x, z) => routeAt(closestS([x, 0, z])).p[1],
+    walkable: (x, z) => { const r = onRoute(x, z); return Math.abs(r.o) <= 3 && Math.hypot(x - r.R.p[0], z - r.R.p[2]) <= 3.2; },
+    walkSpeed: 1.6,
+    canMove: () => { const s = st(); return s.started && !s.card; },
+    hud: () => { const s = st(); if (!s.started) return null;
+      return { tag: 'Zil Kale', title: s.near ? 'Katmanı aç: ' + s.near.name : 'Kaleye yürü', lines: ['A / X: seç · ışınla işaret edip tetiğe bas'], done: s.seen.length, total: LAYERS.length }; },
+    modal: () => { const s = st(); if (!s.card) return null; const l = s.card;
+      return { tag: 'Tarih katmanı · ' + l.era, title: l.name, blocks: [{ k: 'h', t: 'Bugün' }, { k: 'p', t: l.ruinText }, { k: 'h', t: 'Geçmişte' }, { k: 'p', t: l.pastText }, { k: 'n', t: 'Kaynak: ' + l.source.title }], buttons: [{ label: 'Kapat', primary: true, run: close }] }; },
+    actions: () => { const s = st(); if (!s.started || s.card || !s.near) return []; return [{ label: 'Katmanı aç: ' + s.near.name, primary: true, run: openLayer }]; },
+    onStart: () => { if (!st().started) st().set({ started: true }); },
+  };
 }
