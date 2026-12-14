@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Gamepad2, Map, MapPin, Play } from 'lucide-react';
 import { Logo } from '../components/Logo';
-import { PLAYABLES, playableUrl, type Playable } from '../../data/playables';
+import { NORMAL_PLAYABLES as PLAYABLES, playableUrl, type Playable } from '../../data/playables';
 import { displayProvince } from '../../data/regions';
 
 /** Oyunun bağlantısı: uygulama içi oyunlar router ile, public/ altındakiler doğrudan */

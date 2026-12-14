@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { PLAYABLES, type Playable } from '../data/playables';
+import { NORMAL_PLAYABLES, PLAYABLES, type Playable } from '../data/playables';
 import { REGION_OF_PROVINCE } from '../data/regions';
 
 const KEY = 'miras-vr-mod';
@@ -31,7 +31,7 @@ const build = (list: Playable[]): Visible => ({
   inProvince: (prov) => list.filter((p) => p.province === prov),
 });
 
-const ALL = build(PLAYABLES);
+const ALL = build(NORMAL_PLAYABLES);   // VR'a özel sürümler normal haritada yok
 const VR = build(PLAYABLES.filter((p) => p.vr));
 
 export const visibleFor = (vr: boolean) => (vr ? VR : ALL);

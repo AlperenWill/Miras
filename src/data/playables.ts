@@ -33,6 +33,8 @@ export interface Playable {
   wiki?: string;
   /** Meta Quest / WebXR ile oynanabilir (haritadaki VR modunda görünür) */
   vr?: boolean;
+  /** Yalnızca VR sürümü: haritada sadece VR modunda görünür, ana sayfada ve sayımlarda yer almaz */
+  vrOnly?: boolean;
 }
 
 export const PLAYABLES: Playable[] = [
@@ -49,7 +51,7 @@ export const PLAYABLES: Playable[] = [
   { id: 'troya', name: 'Troya', province: 'Çanakkale', coord: [26.2389, 39.9575], title: 'Dokuz Kent', emoji: '🐴', blurb: 'Üst üste kurulmuş dokuz kenti gez; her yapının hangi katmana ait olduğunu bul.', kind: 'route', path: 'oyun/troya', depth: 'detayli', wiki: 'Truva' },
   // ---- Ankara ----
   { id: 'anitkabir', name: 'Anıtkabir', province: 'Ankara', coord: [32.8370, 39.9250], title: '3D Anıtkabir’i Keşfet', emoji: '🏛️', blurb: 'Aslanlı Yol’dan Şeref Holü’ne yürü.', kind: 'route', path: 'anit/ankara-anitkabir', depth: 'detayli', wiki: 'Anıtkabir' },
-  { id: 'anitkabir-vr', name: 'Anıtkabir VR', province: 'Ankara', coord: [32.8420, 39.9250], title: 'Anıtkabir VR', emoji: '🥽', blurb: 'Meta Quest gözlüğüyle Aslanlı Yol’dan Şeref Holü’ne ve müzeye yürü; eserleri havadaki panellerde oku.', kind: 'route', path: 'anit/ankara-anitkabir-vr', depth: 'detayli', wiki: 'Anıtkabir', vr: true },
+  { id: 'anitkabir-vr', vrOnly: true, name: 'Anıtkabir VR', province: 'Ankara', coord: [32.8420, 39.9250], title: 'Anıtkabir VR', emoji: '🥽', blurb: 'Meta Quest gözlüğüyle Aslanlı Yol’dan Şeref Holü’ne ve müzeye yürü; eserleri havadaki panellerde oku.', kind: 'route', path: 'anit/ankara-anitkabir-vr', depth: 'detayli', wiki: 'Anıtkabir', vr: true },
   // ---- Kapadokya ----
   { id: 'cacabey', name: 'Cacabey Medresesi', province: 'Kırşehir', coord: [34.1600, 39.1460], title: 'Göğe Açılan Kubbe', emoji: '🔭', blurb: 'Kubbesindeki açıklıktan göğün kuyuya düştüğü Selçuklu medresesini keşfet.', kind: 'route', path: 'oyun/cacabey', depth: 'kisa', wiki: 'Cacabey Medresesi' },
   { id: 'goreme', name: 'Kapadokya (Göreme)', province: 'Nevşehir', coord: [34.8450, 38.6400], title: 'Gün Doğumunda Balon', emoji: '🎈', blurb: 'Balonla peribacalarının üstünde uç; yönü rüzgâr katmanlarıyla seç.', kind: 'route', path: 'oyun/kapadokya', depth: 'detayli', wiki: 'Kapadokya' },
@@ -59,7 +61,7 @@ export const PLAYABLES: Playable[] = [
   { id: 'karatay', name: 'Karatay Medresesi', province: 'Konya', coord: [32.4950, 37.8747], title: 'Kayıp Miras: Karatay', emoji: '🔷', blurb: 'Taçkapı, çini sanatı ve kapalı avlulu medrese: 3 araştırma görevi.', kind: 'static', path: 'konya-kayip-miras/index.html?mekan=karatay', depth: 'detayli', wiki: 'Karatay Medresesi' },
   // ---- Antalya (zip ile gelen bağımsız oyun: public/antalya-kayip-kayitlar; üç kent = üç mini oyun) ----
   { id: 'perge', name: 'Perge Antik Kenti', province: 'Antalya', coord: [30.8540, 36.9612], title: 'Kayıp Kayıtlar: Perge', emoji: '🏛️', blurb: 'Yuvarlak kuleli kapıdan gir, kentin su kanalını izle, kayıtları tamamla.', kind: 'static', path: 'antalya-kayip-kayitlar/index.html?mekan=perge', depth: 'detayli', wiki: 'Perge' },
-  { id: 'perge-vr', name: 'Perge Antik Kenti VR', province: 'Antalya', coord: [30.8590, 36.9612], title: 'Kayıp Kayıtlar: Perge VR', emoji: '🥽', blurb: 'Meta Quest gözlüğüyle Perge’de dolaş; ışınlanarak gez, kayıtları havadaki panellerle tamamla.', kind: 'static', path: 'perge-vr/index.html?mekan=perge', depth: 'detayli', wiki: 'Perge', vr: true },
+  { id: 'perge-vr', vrOnly: true, name: 'Perge Antik Kenti VR', province: 'Antalya', coord: [30.8590, 36.9612], title: 'Kayıp Kayıtlar: Perge VR', emoji: '🥽', blurb: 'Meta Quest gözlüğüyle Perge’de dolaş; ışınlanarak gez, kayıtları havadaki panellerle tamamla.', kind: 'static', path: 'perge-vr/index.html?mekan=perge', depth: 'detayli', wiki: 'Perge', vr: true },
   { id: 'side', name: 'Side Antik Kenti', province: 'Antalya', coord: [31.3890, 36.7660], title: 'Kayıp Kayıtlar: Side', emoji: '⛵', blurb: 'Liman kentinde Rehber Deniz’le kanıtları incele.', kind: 'static', path: 'antalya-kayip-kayitlar/index.html?mekan=side', depth: 'detayli', wiki: 'Side' },
   { id: 'aspendos', name: 'Aspendos Tiyatrosu', province: 'Antalya', coord: [31.1720, 36.9390], title: 'Kayıp Kayıtlar: Aspendos', emoji: '🎭', blurb: 'Antik dünyanın en iyi korunmuş tiyatrolarından birinde kayıtların izini sür.', kind: 'static', path: 'antalya-kayip-kayitlar/index.html?mekan=aspendos', depth: 'detayli', wiki: 'Aspendos' },
   // ---- Şehir Atlası (zip ile gelen bağımsız oyunlar: public/sehir-atlasi-<il>; her il üç bölüm, her bölüm haritada ayrı nokta) ----
@@ -174,3 +176,6 @@ export const PLAYABLE_PROVINCES = new Set(PLAYABLES.map((p) => p.province));
 
 /** Oyunun tam adresi (uygulama tabanına göre) */
 export const playableUrl = (p: Playable, base = '/') => `${base}${p.path}`;
+
+/** Normal (VR'sız) oyun listesi: ana sayfa ve normal harita bunu kullanır */
+export const NORMAL_PLAYABLES = PLAYABLES.filter((p) => !p.vrOnly);
