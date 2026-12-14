@@ -143,6 +143,13 @@ const sites: HeritageSite[] = [
     coord: [30.8540, 36.9612], wiki: 'Perge',
     summary: 'Pamfilya’nın önemli kentlerinden; Helenistik kapı kuleleri, sütunlu caddesi ve stadyumuyla tanınır.',
     didYouKnow: 'Antalya Müzesi’ndeki heykellerin büyük bölümü Perge kazılarından çıkmıştır.',
+  },
+  {
+    // Aynı kentin sanal gerçeklik (Meta Quest / WebXR) oyunu için haritada ayrı nokta; konum Perge'nin hemen doğusu.
+    id: 'perge-vr', name: 'Perge Antik Kenti VR', province: 'Antalya', category: 'arkeoloji', period: 'antik',
+    coord: [30.8590, 36.9612], wiki: 'Perge',
+    summary: 'Perge’yi VR gözlüğüyle gez: kapı kuleleri, sütunlu cadde ve su kanalı başını çevirdiğin her yönde.',
+    didYouKnow: 'Antalya Müzesi’ndeki heykellerin büyük bölümü Perge kazılarından çıkmıştır.',
   },  {
     id: 'side', name: 'Side Antik Kenti', province: 'Antalya', category: 'arkeoloji', period: 'antik',
     coord: [31.3890, 36.7660], wiki: 'Side',
