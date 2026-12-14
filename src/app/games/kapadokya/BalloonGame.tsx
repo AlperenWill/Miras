@@ -12,6 +12,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { PHOTOS } from './photos';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
 import { PerformanceMonitor, Sky } from '@react-three/drei';
 import { create } from 'zustand';
 import { ArrowDown, ArrowLeft, ArrowUp, Flame, MapPin, Move, Search, Wind } from 'lucide-react';
@@ -51,7 +52,7 @@ const audio = new BalloonAudio();
 interface S { started: boolean; paused: boolean; seen: string[]; card: Spot | null; near: Spot | null; agl: number; layer: number; endShown: boolean; set: (p: Partial<S>) => void }
 const INITIAL = { started: false, paused: false, seen: [] as string[], card: null, near: null, agl: 0, layer: 0, endShown: false };
 const useDb = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
-const live = { b: { ...START } as Balloon, input: 0, t: 0, view: { yaw: 0, pitch: -0.15 }, burn: false };
+const live = { b: { ...START } as Balloon, input: 0, t: 0, view: { yaw: 0, pitch: -0.15 }, burn: false, vrIn: 0 };
 
 export default function BalloonGame({ onExit }: { onExit: () => void }) {
   if (!supportsWebGL) return <Fallback onExit={onExit} />;
@@ -69,7 +70,7 @@ function Game({ onExit }: { onExit: () => void }) {
     const down = (e: KeyboardEvent) => { keys.current.add(e.code); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); const s = useDb.getState(); if (e.repeat || !s.started) return; if ((e.code === 'Escape' || e.code === 'KeyE') && s.card) close(); else if (e.code === 'KeyE' && s.near) open(s.near); };
     const up = (e: KeyboardEvent) => keys.current.delete(e.code);
     addEventListener('keydown', down); addEventListener('keyup', up);
-    let raf = 0; const loop = () => { const k = keys.current, kb = (k.has('KeyW') || k.has('ArrowUp') || k.has('Space') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0); live.input = hold.current || kb; raf = requestAnimationFrame(loop); };   // kamera klavyeyle çevrilmez: sürükle ya da tekerlekle raf = requestAnimationFrame(loop);
+    let raf = 0; const loop = () => { const k = keys.current, kb = (k.has('KeyW') || k.has('ArrowUp') || k.has('Space') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0); live.input = hold.current || kb || live.vrIn; raf = requestAnimationFrame(loop); };   // kamera klavyeyle çevrilmez: sürükle ya da tekerlekle raf = requestAnimationFrame(loop);
     return () => { removeEventListener('keydown', down); removeEventListener('keyup', up); cancelAnimationFrame(raf); };
   }, [close, open]);
   useEffect(() => { if (location.search.includes('debug')) (window as unknown as { __balon: unknown }).__balon = { tp: (x: number, z: number, agl = 60) => { live.b = { x, z, y: heightAt(x, z) + agl, vy: 0 }; useDb.getState().set({ started: true }); }, cam: (y: number, p = -0.15) => { live.view.yaw = y; live.view.pitch = p; }, state: () => ({ ...useDb.getState(), b: { ...live.b } }), SPOTS }; }, []);
@@ -85,7 +86,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }} camera={{ fov: 55, near: 0.5, far: 2500, position: [60, 80, 220] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.95; }}>
         {adaptive(G) && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky={'#f3c9a0'} sun={'#ffc98a'} ground={'#d9b896'} sunDir={[0.8, 0.1, -0.6]} /><Polish tier={tier} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky={'#f3c9a0'} sun={'#ffc98a'} ground={'#d9b896'} sunDir={[0.8, 0.1, -0.6]} /><Polish tier={tier} /><GameVR opts={vrOpts(open, close)} /></Suspense>
       </Canvas>
       <Hud theme={THEME}>
         <TopBar onExit={onExit}
@@ -213,7 +214,7 @@ function OtherBalloons({ n }: { n: number }) {
 /* ---------- uçuş + kamera ---------- */
 const _c = new THREE.Vector3(), _t = new THREE.Vector3();
 function Controller() {
-  const { camera } = useThree(), cam = useRef(new THREE.Vector3(60, 80, 220)), st = useRef({ spot: '', agl: -1, layer: -1 });
+  const { camera } = useThree(), cam = useRef(new THREE.Vector3(60, 80, 220)), st = useRef({ spot: '', agl: -1, layer: -1, vr: null as null | [number, number, number] });
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState();
     if (S.started && !S.paused) { live.t += dt; live.burn = live.input > 0; audio.setBurner(live.burn); live.b = step(live.b, live.input, dt, live.t); } else audio.setBurner(false);   // menü açıkken oyun durur
@@ -223,7 +224,11 @@ function Controller() {
     if ((sp?.id ?? '') !== st.current.spot) { st.current.spot = sp?.id ?? ''; S.set({ near: sp }); }   // kart kendiliğinden açılmaz: "İncele" (E)
     // kamera: başlıkta dışarıdan; uçuşta sepetin içinden birinci şahıs
     if (!S.started) { _c.set(b.x + 30, b.y + 14, b.z + 40); cam.current.lerp(_c, 1 - Math.exp(-dt * 3)); camera.position.copy(cam.current); camera.lookAt(_t.set(b.x, b.y + 4, b.z)); }
-    else applyFp(camera, b.x + 0.25, b.y + 1.55, b.z + 0.2, live.view, Math.sin(live.t * 0.6) * 0.03);
+    else if (!useXr.getState().on) applyFp(camera, b.x + 0.25, b.y + 1.55, b.z + 0.2, live.view, Math.sin(live.t * 0.6) * 0.03);
+    // VR: gözlük sepetle birlikte gider (rig, balonun yer değiştirmesi kadar kaydırılır)
+    const rig = useXr.getState().on ? camera.parent : null;
+    if (rig && st.current.vr) rig.position.add(_d.set(b.x - st.current.vr[0], b.y - st.current.vr[1], b.z - st.current.vr[2]));
+    st.current.vr = rig ? [b.x, b.y, b.z] : null;
   });
   return null;
 }
@@ -252,4 +257,36 @@ function Fallback({ onExit }: { onExit: () => void }) {
       </div>
     </div>
   );
+}
+
+/** VR: sepette durulur (yürüme/ışınlanma yok); brülör ve kapak paneldeki düğmelerle, noktalar ışınla seçilir */
+const _d = new THREE.Vector3();
+function vrOpts(open: (s: Spot) => void, close: () => void): GameVROpts {
+  const st = () => useDb.getState();
+  const set = (v: number) => () => { live.vrIn = live.vrIn === v ? 0 : v; live.input = live.vrIn; };
+  return {
+    accent: THEME.accent,
+    getPose: () => ({ x: live.b.x + 0.25, z: live.b.z + 0.2, yaw: live.view.yaw }),
+    setPose: () => {},
+    ground: () => live.b.y,
+    walkable: () => false,
+    canMove: () => false,
+    modal: () => {
+      const s = st();
+      if (!s.started) return { tag: 'Nevşehir · Göreme', title: 'Gün Doğumunda Balon', blocks: [{ k: 'p', t: 'Dümen yok: yönü, rüzgârın farklı esdiği yüksekliği seçerek belirlersin. Brülörle yüksel, kapakla alçal.' }], buttons: [{ label: 'Havalan', primary: true, run: () => { audio.unlock(); s.set({ started: true }); } }] };
+      if (s.card) return { tag: 'Kapadokya', title: s.card.name, blocks: [{ k: 'p', t: s.card.text }, { k: 'n', t: 'Kaynak: ' + s.card.source.title }], buttons: [{ label: 'Kapat', primary: true, run: close }] };
+      return null;
+    },
+    hud: () => {
+      const s = st(); if (!s.started) return null;
+      return { tag: 'Kapadokya', title: `${Math.round(s.agl)} m · ${LAYERS[s.layer]?.name ?? ''}`, lines: [live.input > 0 ? 'Brülör açık: yükseliyorsun' : live.input < 0 ? 'Kapak açık: alçalıyorsun' : 'Süzülüyorsun'], done: s.seen.length, total: SPOTS.length };
+    },
+    actions: () => {
+      const s = st(); if (!s.started || s.card) return [];
+      const out = [{ label: live.input > 0 ? 'Brülörü kapat' : 'Brülör: yüksel', primary: live.input <= 0, run: set(1) }, { label: live.input < 0 ? 'Kapağı kapat' : 'Kapak: alçal', run: set(-1) }];
+      if (s.near) { const n = s.near; out.unshift({ label: 'İncele: ' + n.name, primary: true, run: () => open(n) }); }
+      return out;
+    },
+    onEnd: () => { live.vrIn = 0; live.input = 0; },
+  };
 }
