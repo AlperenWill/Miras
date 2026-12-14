@@ -15,13 +15,14 @@ import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
 import { PerformanceMonitor, Sky } from '@react-three/drei';
 import { create } from 'zustand';
 import { Controls, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, StartSheet, EndSheet, TopRow, Objective } from '../shared/hud/Hud';
 import { useSettings } from '../shared/hud/settings';
 import { ChevronsRight, Footprints, MousePointer2 } from 'lucide-react';
 import { ArrowLeft, Hourglass, Landmark } from 'lucide-react';
-import { ODEON, ROUTE_LEN, THEATRE, WINDOWS, nextUnseen, routeAt, type Window } from './site';
+import { ODEON, ROUTE_LEN, THEATRE, WINDOWS, closestS, nextUnseen, routeAt, type Window } from './site';
 import { Celsus, Colonnades, Ground, Hadrian, Harbor, Terrace, Theatre, Trajan, Trees, useMats, type U } from './EfesScene';
 import { activated, morphTarget, stepMorph } from '../zilkale/HistoryLayerMorphing';
 import { speakTr } from '../shared/voice';
@@ -120,7 +121,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high', powerPreference: 'high-performance' }} camera={{ fov: 62, near: 0.1, far: 900, position: [110, 20, 20] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.0; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} saver={saver} /><SkyEnvironment sky={'#cfe3ee'} sun={'#fff2dc'} ground={'#c9b88e'} sunDir={[0.8, 0.6, 0.4]} /><Polish tier={tier} saver={saver} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} saver={saver} /><SkyEnvironment sky={'#cfe3ee'} sun={'#fff2dc'} ground={'#c9b88e'} sunDir={[0.8, 0.6, 0.4]} /><Polish tier={tier} saver={saver} /><GameVR opts={vrOpts(openWin, close)} /></Suspense>
       </Canvas>
 
       <TopRow onExit={onExit} objective={S.started ? <Objective icon={<Hourglass size={15} />} label={nextW ? `Sıradaki: ${nextW.name}` : 'Bütün pencereler açıldı'} done={S.seen.length} total={WINDOWS.length} /> : undefined} right={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onExit={onExit} />} />
@@ -184,6 +185,7 @@ function Controller({ saver }: { saver: boolean }) {
     
     const grade = (routeAt(live.s + 2).p[1] - routeAt(live.s - 2).p[1]) / 4; st.current.grade += (Math.atan(grade) * 0.55 - st.current.grade) * (1 - Math.exp(-dt * 2));
     if (!S.started) { camera.position.set(118, 24, 26); camera.quaternion.copy(_q.setFromRotationMatrix(_m.lookAt(camera.position, _l.set(20, 2, -30), THREE.Object3D.DEFAULT_UP))); return; }
+    if (useXr.getState().on) return;   // VR: kamerayı gözlük sürer
     _e.set(live.pitch + st.current.grade, st.current.head + live.yaw, 0); camera.quaternion.setFromEuler(_e);
     camera.position.set(P[0], P[1] + EYE + Math.sin(st.current.bob) * 0.035 * Math.min(1, Math.abs(live.v) / 2), P[2]);
   });
@@ -222,4 +224,28 @@ function Fallback({ onExit }: { onExit: () => void }) {
       </div>
     </div>
   );
+}
+
+/** VR: cadde boyunca serbest yürüyüş (yoldan en çok 2,5 m), zaman pencereleri havadaki panelde */
+const onRoute = (x: number, z: number) => { const s = closestS(x, z), R = routeAt(s); return { s, R, o: (x - R.p[0]) * -R.dir[1] + (z - R.p[2]) * R.dir[0] }; };
+function vrOpts(openWin: () => void, close: () => void): GameVROpts {
+  const st = () => useDb.getState();
+  return {
+    accent: THEME.accent,
+    getPose: () => { const P = freePos(routeAt, live.s, live.o), d = routeAt(live.s).dir; return { x: P[0], z: P[2], yaw: Math.atan2(-d[0], -d[1]) }; },
+    setPose: (x, z) => { const r = onRoute(x, z); live.s = Math.max(0, Math.min(ROUTE_LEN, r.s)); live.o = Math.max(-2.5, Math.min(2.5, r.o)); live.goal = null; },
+    ground: (x, z) => { const r = onRoute(x, z); return freePos(routeAt, r.s, Math.max(-2.5, Math.min(2.5, r.o)))[1]; },
+    walkable: (x, z) => { const r = onRoute(x, z); return Math.abs(r.o) <= 2.5 && Math.hypot(x - r.R.p[0], z - r.R.p[2]) <= 2.7; },
+    walkSpeed: 1.6,
+    canMove: () => { const s = st(); return s.started && !s.card; },
+    modal: () => { const s = st();
+      if (!s.started) return { tag: 'İzmir · Selçuk · UNESCO Dünya Mirası', title: 'Efes: Zaman Pencereleri', blocks: [{ k: 'p', t: 'Kuretler Caddesi boyunca yürü. Bir yapının yanında zaman penceresini aç: yapı o dönemdeki hâline döner.' }], buttons: [{ label: 'Başla', primary: true, run: () => { audio.unlock(); s.set({ started: true }); } }] };
+      if (s.card) { const w = s.card; return { tag: 'Zaman penceresi · ' + w.era, title: w.name, blocks: [{ k: 'p', t: 'Bugün: ' + w.now }, { k: 'p', t: 'O zaman: ' + w.then }, { k: 'n', t: 'Kaynak: ' + w.source.title }], buttons: [{ label: 'Kapat', primary: true, run: close }] }; }
+      return null; },
+    hud: () => { const s = st(); if (!s.started) return null; const n = WINDOWS.find((w) => !s.seen.includes(w.id));
+      return { tag: 'Efes', title: n ? 'Sıradaki: ' + n.name : 'Bütün pencereler açıldı', lines: ['Sol çubuk: yürü · ışınla işaret edip tetik: ışınlan'], done: s.seen.length, total: WINDOWS.length }; },
+    actions: () => { const s = st(); if (!s.started || s.card || !s.near) return [];
+      return [{ label: (live.open.has(s.near.id) ? 'Bilgi: ' : 'Zaman penceresi: ') + s.near.name, primary: true, run: openWin }]; },
+    target: () => { const w = nextUnseen(live.s, st().seen); if (!w) return null; const p = routeAt(w.s).p; return { x: p[0], z: p[2] }; },
+  };
 }

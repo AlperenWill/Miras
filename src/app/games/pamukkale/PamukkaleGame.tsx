@@ -12,13 +12,14 @@ import { freePos, walkFree } from '../shared/route';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
 import { PerformanceMonitor, Sky } from '@react-three/drei';
 import { create } from 'zustand';
 import { Controls, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, StartSheet, EndSheet, TopRow, Objective } from '../shared/hud/Hud';
 import { useSettings } from '../shared/hud/settings';
 import { Info, MousePointer2 } from 'lucide-react';
 import { ArrowLeft, Droplets, Footprints, Search } from 'lucide-react';
-import { DRY, ROUTE_LEN, SPOTS, nearDry, nearSpot, routeAt, whiteness, type Pool, type Spot } from './terraces';
+import { DRY, ROUTE_LEN, SPOTS, nearDry, nearSpot, routeAt, whiteness, type Pool, type Spot, closestS } from './terraces';
 import { speakTr } from '../shared/voice';
 import { LOOK_PITCH, LOOK_YAW, LookCrosshair, useMouseLook } from '../shared/mouseLook';
 import { Sun, Clouds } from '../shared/scenery';
@@ -93,7 +94,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }} camera={{ fov: 62, near: 0.1, far: 1200, position: [30, 30, 190] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.72; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky={'#d6ecf3'} sun={'#fff6e6'} ground={'#f2f0ea'} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} /><Polish tier={tier} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky={'#d6ecf3'} sun={'#fff6e6'} ground={'#f2f0ea'} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} /><Polish tier={tier} /><GameVR opts={vrOpts(pour, inspect, close)} /></Suspense>
       </Canvas>
       <TopRow onExit={onExit} objective={S.started ? <Objective icon={<Droplets size={15} />} label={nextP ? 'Kuru havuzlara suyu yönlendir' : done ? 'Hepsi tamam' : 'Hierapolis: yapıları incele (E)'} done={nextP ? S.filled.length : S.seen.length} total={nextP ? DRY.length : SPOTS.length} /> : undefined} right={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onExit={onExit} />} />
       {S.started && !S.card && S.near && <InteractPrompt icon={<Droplets size={18} />} label="Suyu bu havuza yönlendir" onClick={pour} />}
@@ -169,6 +170,7 @@ function Controller() {
     
     const grade = (routeAt(live.s + 3).p[1] - routeAt(live.s - 3).p[1]) / 6; st.current.grade += (Math.atan(grade) * 0.5 - st.current.grade) * (1 - Math.exp(-dt * 2));
     if (!S.started) { camera.position.set(40, 22, 175); camera.quaternion.copy(_q.setFromRotationMatrix(_m.lookAt(camera.position, _l.set(0, 38, 40), THREE.Object3D.DEFAULT_UP))); return; }
+    if (useXr.getState().on) return;   // VR: kamerayı gözlük sürer
     _e.set(live.pitch + st.current.grade - 0.12, st.current.head + live.yaw, 0); camera.quaternion.setFromEuler(_e);
     camera.position.set(P[0], P[1] + EYE + Math.sin(st.current.bob) * 0.03 * Math.min(1, Math.abs(live.v) / 2), P[2]);
   });
@@ -206,4 +208,28 @@ function Fallback({ onExit }: { onExit: () => void }) {
       </div>
     </div>
   );
+}
+
+/** VR: traverten yolunda serbest yürüyüş (yoldan en çok 2 m); su yönlendirme ve inceleme havadaki panelde */
+const onRoute = (x: number, z: number) => { const s = closestS(x, z), R = routeAt(s); return { s, R, o: (x - R.p[0]) * -R.dir[1] + (z - R.p[2]) * R.dir[0] }; };
+function vrOpts(pour: () => void, inspect: () => void, close: () => void): GameVROpts {
+  const st = () => useDb.getState();
+  return {
+    accent: THEME.accent,
+    getPose: () => { const P = freePos(routeAt, live.s, live.o), d = routeAt(live.s).dir; return { x: P[0], z: P[2], yaw: Math.atan2(-d[0], -d[1]) }; },
+    setPose: (x, z) => { const r = onRoute(x, z); live.s = Math.max(0, Math.min(ROUTE_LEN, r.s)); live.o = Math.max(-2, Math.min(2, r.o)); },
+    ground: (x, z) => { const r = onRoute(x, z); return freePos(routeAt, r.s, Math.max(-2, Math.min(2, r.o)))[1]; },
+    walkable: (x, z) => { const r = onRoute(x, z); return Math.abs(r.o) <= 2 && Math.hypot(x - r.R.p[0], z - r.R.p[2]) <= 2.2; },
+    walkSpeed: 1.5,
+    canMove: () => { const s = st(); return s.started && !s.card; },
+    modal: () => { const s = st();
+      if (!s.started) return { tag: 'Denizli · UNESCO Dünya Mirası', title: 'Pamukkale ve Hierapolis', blocks: [{ k: 'p', t: 'Traverten yolunda yürü. Kurumuş havuzlara suyu yönlendir, Hierapolis yapılarını incele.' }], buttons: [{ label: 'Başla', primary: true, run: () => { audio.unlock(); s.set({ started: true }); } }] };
+      if (s.card) return { tag: 'Pamukkale · Hierapolis', title: s.card.name, blocks: [{ k: 'p', t: s.card.text }, { k: 'n', t: 'Kaynak: ' + s.card.source.title }], buttons: [{ label: 'Kapat', primary: true, run: close }] };
+      return null; },
+    hud: () => { const s = st(); if (!s.started) return null; const dry = s.filled.length < DRY.length;
+      return { tag: 'Pamukkale', title: dry ? 'Kuru havuzlara suyu yönlendir' : 'Hierapolis: yapıları incele', lines: ['Sol çubuk: yürü · ışınla işaret edip tetik: ışınlan'], done: dry ? s.filled.length : s.seen.length, total: dry ? DRY.length : SPOTS.length }; },
+    actions: () => { const s = st(); if (!s.started || s.card) return [];
+      if (s.near) return [{ label: 'Suyu bu havuza yönlendir', primary: true, run: pour }];
+      return s.spot ? [{ label: 'İncele: ' + s.spot.name, primary: true, run: inspect }] : []; },
+  };
 }
