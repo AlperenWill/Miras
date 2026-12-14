@@ -21,6 +21,9 @@ import { Water, type FoamRefs } from './Water';
 import { mouthOpen } from './dialogue';
 import { now, useKiz, type Phase } from './store';
 import { fpMove, view, walk } from './input';
+import { kizVr, vrScene } from './vr';
+import { vrNow } from '../shared/xr/GameVR';
+const tp = () => (vrNow.api?.active ? (x: number, z: number, fx: number, fz: number) => vrNow.api!.teleportTo(x, z, fx, fz) : undefined);
 
 type Dev = { shadows: boolean; water: number; blocks: number };
 const SPEED = 2.4;
@@ -39,10 +42,11 @@ function applyDialogue(c: RigState, pl: RigState, targets: Partial<Record<string
 
 /** Birinci şahıs kamera: oyuncunun göz hizası, bakış input.view'dan; ilk karede bakış başlangıç yönüne ayarlanır */
 function useEyeCamera(target: React.MutableRefObject<RigState>, startYaw: number, startPitch = 0) {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const st = useRef({ bob: 0, lx: target.current.x, lz: target.current.z });
   useEffect(() => { view.yaw = startYaw; view.pitch = startPitch; (camera as THREE.PerspectiveCamera).fov = 66; (camera as THREE.PerspectiveCamera).updateProjectionMatrix(); }, [camera, startYaw, startPitch]);
   useFrame(() => {
+    if (gl.xr.isPresenting) return;
     const r = target.current, S = st.current; S.bob += Math.hypot(r.x - S.lx, r.z - S.lz) * 3.1; S.lx = r.x; S.lz = r.z;
     applyFp(camera, r.x, r.y + 1.62, r.z, view, r.speed > 0.1 ? Math.sin(S.bob) * 0.03 : 0);
   });
@@ -84,9 +88,11 @@ export function DockScene({ phase, dev, onDoor, onBoard }: { phase: Extract<Phas
   const wp = useRef(1), gangDown = useRef(phase === 'yanasma' ? 0 : 1), done = useRef(false), t0 = useRef<number | null>(null);
   useEyeCamera(player, phase === 'yanasma' ? -Math.PI / 2 : Math.PI / 2, -0.05);
   useEffect(() => { scene.background = new THREE.Color('#bcd6e6'); scene.fog = new THREE.Fog('#cfe0ea', 300, 2600); return () => { scene.fog = null; }; }, [scene]);
+  useEffect(() => { vrScene(heightAt, (x, z) => areaAt(x, z, gangDown.current >= 1) !== null, { x: start.x, z: start.z, yaw: phase === 'yanasma' ? -Math.PI / 2 : Math.PI / 2 }, tp()); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  useFrame(({ clock }, raw) => {
+  useFrame(({ clock, gl }, raw) => {
     const dt = Math.min(raw, 0.05), pl = player.current, c = can.current;
+    if (gl.xr.isPresenting) { pl.speed = Math.hypot(kizVr.pose.x - pl.x, kizVr.pose.z - pl.z) / Math.max(dt, 1e-3); pl.x = kizVr.pose.x; pl.z = kizVr.pose.z; walk.x = walk.y = 0; }
     if (t0.current === null) t0.current = clock.elapsedTime;
     const el = clock.elapsedTime - t0.current;
     if (phase === 'yanasma') gangDown.current = Math.min(1, Math.max(0, (el - 0.5) / 2.5));
@@ -95,7 +101,7 @@ export function DockScene({ phase, dev, onDoor, onBoard }: { phase: Extract<Phas
     if (m) {
       const n = slide(pl, m.x * SPEED * dt, m.z * SPEED * dt, open);
       pl.speed = dt > 0 ? Math.hypot(n.x - pl.x, n.z - pl.z) / dt : 0; pl.x = n.x; pl.z = n.z;
-    } else pl.speed = 0;
+    } else if (!gl.xr.isPresenting) pl.speed = 0;
     pl.yaw = view.yaw;
     pl.y = heightAt(pl.x, pl.z); pl.wind = 0.6;
 
@@ -133,8 +139,10 @@ export function TerraceScene({ dev }: { dev: Dev }) {
   // bakış batıya: Galata (KB) ile Sarayburnu (BGB) karşıda
   useEyeCamera(player, Math.PI / 2, 0.02);
   useEffect(() => { scene.background = new THREE.Color('#bcd6e6'); scene.fog = new THREE.Fog('#cfe0ea', 400, 3200); return () => { scene.fog = null; }; }, [scene]);
-  useFrame((_, raw) => {
+  useEffect(() => { vrScene(() => ROOF_Y, terraceOk, { x: TERRACE_START.x, z: TERRACE_START.z, yaw: Math.PI / 2 }, tp()); }, []);
+  useFrame(({ gl }, raw) => {
     const dt = Math.min(raw, 0.05), pl = player.current, c = can.current;
+    if (gl.xr.isPresenting) { pl.x = kizVr.pose.x; pl.z = kizVr.pose.z; view.yaw = kizVr.pose.yaw; walk.x = walk.y = 0; }
     const m = fpMove();
     if (m) {
       const nx = pl.x + m.x * SPEED * dt, nz = pl.z + m.z * SPEED * dt;
@@ -199,8 +207,15 @@ export function TowerInterior({ onTop }: { onTop: () => void }) {
 
   const cam = useMemo(() => new THREE.Vector3(), []);
   useEffect(() => { view.yaw = stairAt(0.3).heading; view.pitch = 0.15; }, []);
-  useFrame(({ clock }, raw) => {
+  // VR: merdiven bir ray; baş konumu en yakın merdiven noktasına izdüşürülür
+  useEffect(() => {
+    const a0 = stairAt(0.3);
+    vrScene((x, z) => stairAt(nearestS(x, z, s.current)).y, (x, z) => { const n = nearestS(x, z, s.current), a = stairAt(n); return Math.hypot(a.x - x, a.z - z) < 0.75 && Math.abs(n - s.current) < 1.5; },
+      { x: a0.x, z: a0.z, yaw: a0.heading }, tp());
+  }, []);
+  useFrame(({ clock, gl }, raw) => {
     const dt = Math.min(raw, 0.05), pl = player.current, c = can.current;
+    if (gl.xr.isPresenting) { walk.x = walk.y = 0; s.current = Math.max(0.3, Math.min(STAIR_LEN, nearestS(kizVr.pose.x, kizVr.pose.z, s.current))); }
     // merdiven boyunca ileri/geri: joystick/W bakılan yöne göre (yukarı bakıp ilerle = çık)
     const h0 = stairAt(s.current).heading, facing = -Math.sin(view.yaw) * -Math.sin(h0) - Math.cos(view.yaw) * -Math.cos(h0) >= -0.15 ? 1 : -1;
     const v = -walk.y * facing; const ds = Math.abs(v) > 0.1 ? v * 1.6 * dt : 0;
@@ -223,6 +238,7 @@ export function TowerInterior({ onTop }: { onTop: () => void }) {
     glow.current.forEach((g, i) => { if (g) (g.material as THREE.MeshBasicMaterial).opacity = heardSpots.current.has(stones[i].spot) ? 0.15 : 0.35 + Math.sin(clock.elapsedTime * 3) * 0.2; });
     if (!done.current && s.current >= STAIR_LEN - 0.05 && !pb) { done.current = true; onTop(); }
 
+    if (gl.xr.isPresenting) return;
     // kamera: birinci şahıs, kuyunun içinde
     const lim = SHAFT_HALF - 0.2; cam.set(THREE.MathUtils.clamp(a.x, -lim, lim), a.y + 1.58, THREE.MathUtils.clamp(a.z, -lim, lim));
     applyFp(camera, cam.x, cam.y, cam.z, view);
@@ -248,3 +264,10 @@ export function TowerInterior({ onTop }: { onTop: () => void }) {
   );
 }
 const stoneDialogue = (spot: string) => ({ 'tas-1': 'tas-bizans', 'tas-2': 'tas-fener', 'tas-3': 'tas-restorasyon' } as Record<string, string>)[spot];
+
+/** (x,z)'ye en yakın merdiven yolu noktası; dönüşlerde komşu kollara atlamamak için önceki s'nin ±2 m'si aranır */
+function nearestS(x: number, z: number, around: number): number {
+  let best = around, bd = Infinity;
+  for (let d = Math.max(0, around - 2); d <= Math.min(STAIR_LEN, around + 2); d += 0.05) { const a = stairAt(d), e = Math.hypot(a.x - x, a.z - z); if (e < bd) { bd = e; best = d; } }
+  return best;
+}

@@ -16,6 +16,8 @@ import { Controls, EndSheet, GameMenu, Hint as HudHint, HudTheme, Objective, Sta
 import { useSettings } from '../shared/hud/settings';
 import { Footprints } from 'lucide-react';
 import { PHASE_LABEL, useKiz, type Phase } from './store';
+import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
+import { kizVr } from './vr';
 import { find, shuffle } from './dialogue';
 import { kizSound } from './sound';
 import { inputPause, keys, readKeys, view } from './input';
@@ -60,7 +62,8 @@ export default function MaidensTowerGame({ onExit }: { onExit: () => void }) {
 }
 
 function Game({ onExit }: { onExit: () => void }) {
-  const dev = useDevice();
+  const dev0 = useDevice(), xrOn = useXr((s) => s.on);
+  const dev = useMemo(() => (xrOn ? { ...dev0, shadows: false, dpr: 1 } : dev0), [dev0, xrOn]);   // VR: gölge yok, düşük çözünürlük
   const phase = useKiz((s) => s.phase), muted = useKiz((s) => s.muted), playing = useKiz((s) => !!s.playback);
   const pending = useKiz((s) => s.pending);
   const [fade, setFade] = useState(false);
@@ -152,6 +155,7 @@ function Game({ onExit }: { onExit: () => void }) {
           {(phase === 'yanasma' || phase === 'donus') && <DockScene key={phase} phase={phase} dev={dev} onDoor={() => go('kule')} onBoard={() => { useKiz.getState().complete(); go('son'); }} />}
           {phase === 'kule' && <TowerInterior onTop={() => go('teras')} />}
           {phase === 'teras' && <TerraceScene dev={dev} />}
+          <GameVR opts={vrOpts(() => interactRef.current(), start)} />
         </Suspense>
       </Canvas>
 
@@ -197,7 +201,7 @@ function TitleScene({ dev }: { dev: ReturnType<typeof useDevice> }) {
   const { camera, scene } = useThree();
   const foam: FoamRefs = { bow: useRef(new THREE.Vector3(9999, 0, 9999)), bowDir: useRef(new THREE.Vector2(0, 1)), bowAmount: useRef(0) };
   useEffect(() => { scene.background = new THREE.Color('#bcd6e6'); scene.fog = new THREE.Fog('#cfe0ea', 300, 2600); return () => { scene.fog = null; }; }, [scene]);
-  useFrame(({ clock }) => { const a = clock.elapsedTime * 0.05 + 0.6; camera.position.set(Math.cos(a) * 75, 18, Math.sin(a) * 75); camera.lookAt(0, 10, 0); });
+  useFrame(({ clock, gl }) => { if (gl.xr.isPresenting) return; const a = clock.elapsedTime * 0.05 + 0.6; camera.position.set(Math.cos(a) * 75, 18, Math.sin(a) * 75); camera.lookAt(0, 10, 0); });
   return (
     <group>
       <hemisphereLight args={['#eaf3fb', '#5b6e7a', 1]} />
@@ -265,4 +269,26 @@ function Fallback({ onExit }: { onExit: () => void }) {
       </div>
     </div>
   );
+}
+
+/* ---------- VR (WebXR) ---------- */
+function vrOpts(interact: () => void, start: () => void): GameVROpts {
+  const K = () => useKiz.getState();
+  return {
+    accent: THEME.accent,
+    getPose: () => kizVr.pose,
+    setPose: (x, z, yaw) => { kizVr.pose.x = x; kizVr.pose.z = z; kizVr.pose.yaw = yaw; },
+    ground: (x, z) => kizVr.ground(x, z),
+    walkable: (x, z) => kizVr.walkable(x, z),
+    walkSpeed: () => (K().phase === 'kule' ? 1.2 : 1.8),
+    canMove: () => ORDER.includes(K().phase),
+    modal: () => {
+      const pb = K().playback; if (!pb) return null;
+      const l = pb.dialogue.lines[pb.line];
+      return { tag: 'Rehber', title: 'Can', blocks: [{ k: 'p', t: l.text }], buttons: [{ label: pb.line + 1 < pb.dialogue.lines.length ? 'Devam' : 'Tamam', primary: true, run: interact }] };
+    },
+    hud: () => { const k = K(); if (!ORDER.includes(k.phase)) return null; return { tag: 'Kız Kulesi', title: PHASE_LABEL[k.phase], lines: [k.pending ? 'Can anlatmak istiyor · A / X' : 'Yürü; Can’la konuşmak için A / X'], done: ORDER.indexOf(k.phase), total: ORDER.length }; },
+    actions: () => (K().playback ? [] : [{ label: K().pending ? 'Dinle' : 'Can’la konuş', primary: true, run: interact }]),
+    onStart: () => { if (K().phase === 'baslangic' || K().phase === 'son') start(); },
+  };
 }
