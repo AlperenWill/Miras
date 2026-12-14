@@ -25,7 +25,8 @@ import { applyFp, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
 import { ArrowLeft, Gem, Search, Sparkles } from 'lucide-react';
 import { newRig } from '../kiz-kulesi/NPCController';
-import { ROUTE_LEN, routeAt, zoneAt, type Zone } from './palace';
+import { ROUTE_LEN, ZONE_LABEL, closestS, routeAt, zoneAt, type Zone } from './palace';
+import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
 import { SPARKLES, nearSparkle, nextUnfound, pulse, type Sparkle } from './SparkleHuntMechanic';
 import { reflectionPlan, reflectorRoom, type Plan, type Tier } from './ReflectionOptimizer';
 import { PalaceScene } from './PalaceScene';
@@ -54,7 +55,8 @@ export default function DolmabahceGame({ onExit }: { onExit: () => void }) {
 
 function Game({ onExit }: { onExit: () => void }) {
   const [tier, setTier] = useState<Tier>(detectTier), [saver, setSaver] = useState(false);
-  const plan = useMemo(() => reflectionPlan(tier, saver), [tier, saver]);
+  const xr = useXr((s) => s.on);
+  const plan = useMemo(() => { const p = reflectionPlan(xr ? 'low' : tier, saver); return xr ? { ...p, bloom: false } : p; }, [tier, saver, xr]);
   const S = useDb();
   const keys = useRef(new Set<string>()), stick = useRef({ x: 0, y: 0 });
 
@@ -98,6 +100,7 @@ function Game({ onExit }: { onExit: () => void }) {
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
         <Suspense fallback={null}>
           <World plan={plan} />
+          <GameVR opts={vrOpts(open, close, start)} />
           {plan.bloom && (
             <EffectComposer multisampling={0}>
               <Bloom mipmapBlur luminanceThreshold={0.95} luminanceSmoothing={0.25} intensity={plan.tier === 'high' ? 0.85 : 0.6} />
@@ -163,15 +166,15 @@ function Halos({ saver }: { saver: boolean }) {
 /* ---------- hareket + kendiliğinden en iyi açı ---------- */
 const _c = new THREE.Vector3(), _l = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
 function Controller() {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const st = useRef({ step: 0, near: '', zone: '' as Zone | '', chimed: new Set<string>(), fov: 55, last: 0, dir: null as [number, number] | null }), cam = useRef({ p: new THREE.Vector3(0, 2.6, 18), q: new THREE.Quaternion() });
   useFrame(({ clock }, raw) => {
-    const dt = Math.min(raw, 0.05), S = useDb.getState(), t = clock.elapsedTime;
+    const dt = Math.min(raw, 0.05), S = useDb.getState(), t = clock.elapsedTime, xr = gl.xr.isPresenting;
     // hız: girdi ya da otomatik hedef; yumuşak hızlanma (lüks mekânda ani hareket yok)
     // serbest yürüyüş: bakılan yöne W/S + A/D (joystick), rota koridorunda (en çok 1,2 m sapma); otomatik hedef rota boyunca
     const s0 = live.s, o0 = live.o;
     if (live.goal !== null && !S.card) { const d = live.goal - live.s; if (Math.abs(d) < 0.15) live.goal = null; else { live.s = Math.max(0, Math.min(ROUTE_LEN, live.s + Math.sign(d) * Math.min(5, Math.abs(d) * 1.4 + 0.8) * dt)); live.o *= Math.exp(-dt * 2); } }
-    const idir = S.started && !S.card && !pause.on && live.goal === null ? inputDir(live.view.yaw, live.input, live.strafe) : null; if (idir) st.current.dir = idir;
+    const idir = !xr && S.started && !S.card && !pause.on && live.goal === null ? inputDir(live.view.yaw, live.input, live.strafe) : null; if (idir) st.current.dir = idir;
     live.v += ((idir ? Math.min(1, Math.hypot(live.input, live.strafe)) * 3.2 : 0) - live.v) * (1 - Math.exp(-dt * 4));
     if (st.current.dir && live.v > 0.01) freeStep(routeAt, ROUTE_LEN, live, st.current.dir[0] * live.v * dt, st.current.dir[1] * live.v * dt, 1.2);
     const R = routeAt(live.s), P = freePos(routeAt, live.s, live.o), r = live.rig, moved = (live.s >= s0 ? 1 : -1) * Math.hypot(live.s - s0, live.o - o0);
@@ -182,7 +185,7 @@ function Controller() {
     const z = zoneAt(R.p); if (z !== st.current.zone) { st.current.zone = z; S.set({ zone: z }); }
     const n = nearSparkle(live.s); if ((n?.id ?? '') !== st.current.near) { st.current.near = n?.id ?? ''; S.set({ near: n }); if (n && !st.current.chimed.has(n.id) && (n.material === 'kristal' || n.material === 'altin')) { st.current.chimed.add(n.id); palaceAudio.chime(n.pos); } }
     // kamera: başlıkta süzülen görünüm; oyunda birinci şahıs (göz hizası), inceleme kamerayı oynatmaz
-    if (!S.started) {
+    if (xr) { /* VR: kamerayı başlık sürer */ } else if (!S.started) {
       _c.set(3, 2.4, 17); _l.set(0, 4, 0); const k = 1 - Math.exp(-dt * 2.6), C = cam.current;
       C.p.lerp(_c, k); _q.setFromRotationMatrix(_m.lookAt(C.p, _l, THREE.Object3D.DEFAULT_UP)); C.q.slerp(_q, k); camera.position.copy(C.p); camera.quaternion.copy(C.q);
     } else {
@@ -228,4 +231,30 @@ function Fallback({ onExit }: { onExit: () => void }) {
       </div>
     </div>
   );
+}
+
+/* ---------- VR (Meta Quest): rota koridoru, ortak köprü ---------- */
+/** Bir noktayı rota koridoruna izdüşür: rota konumu s, yanal sapma o, kat yüksekliği y */
+function project(x: number, z: number, yHint: number) {
+  const s = closestS([x, yHint, z]), R = routeAt(s), o = (x - R.p[0]) * -R.dir[1] + (z - R.p[2]) * R.dir[0];
+  const along = (x - R.p[0]) * R.dir[0] + (z - R.p[2]) * R.dir[1];
+  return { s, o, y: R.p[1], off: Math.abs(along) };
+}
+function vrOpts(open: (k: Sparkle) => void, close: () => void, start: () => void): GameVROpts {
+  const D = () => useDb.getState();
+  return {
+    accent: '#b8892f',
+    getPose: () => ({ x: live.rig.x, z: live.rig.z, yaw: live.view.yaw }),
+    setPose: (x, z, yaw) => { const q = project(x, z, live.rig.y); live.s = q.s; live.o = Math.max(-1.2, Math.min(1.2, q.o)); live.goal = null; live.view.yaw = yaw; live.view.pitch = 0; },
+    ground: (x, z) => project(x, z, live.rig.y).y,
+    walkable: (x, z) => { const q = project(x, z, live.rig.y); return Math.abs(q.o) <= 1.2 && q.off < 1.5 && Math.abs(q.y - live.rig.y) < 3.5; },
+    walkSpeed: 1.8,
+    canMove: () => { const d = D(); return d.started && !d.card; },
+    modal: () => { const k = D().card; return k ? { tag: k.matLabel, title: k.name, blocks: [{ k: 'p', t: k.text }, { k: 'n', t: 'Kaynak: ' + k.source.title }], buttons: [{ label: 'Kapat', primary: true, run: close }] } : null; },
+    hud: () => { const d = D(); if (!d.started) return null; return { tag: 'Dolmabahçe · ' + ZONE_LABEL[d.zone], title: d.near ? 'İncele: ' + d.near.name : 'Parıltı avı', lines: [d.near ? 'A / X: incele.' : 'Parlayan nesnelere ışınla işaret edip tetiğe bas.'], done: d.found.length, total: SPARKLES.length }; },
+    actions: () => { const n = D().near; return n ? [{ label: 'İncele', primary: true, run: () => open(n) }] : []; },
+    target: () => { const k = nextUnfound(live.s, D().found); if (!k) return null; const p = routeAt(k.sAnchor).p; return { x: p[0], z: p[2] }; },
+    pickables: () => SPARKLES.map((k) => ({ x: k.pos[0], y: k.pos[1], z: k.pos[2], r: k.id.includes('avize') || k.id === 'kubbe' ? 2.5 : 0.9, run: () => open(k) })),
+    onStart: () => { if (!D().started) start(); },
+  };
 }
