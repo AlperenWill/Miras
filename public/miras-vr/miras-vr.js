@@ -248,6 +248,9 @@
       p.mesh.updateMatrixWorld();
     }
 
+    // serbest gezinti (görev dışı): miras-ui ve Hud.tsx ile ortak durum
+    function freeGet() { try { return sessionStorage.getItem('miras-serbest') === '1'; } catch (e) { return false; } }
+    function freeSet(on) { try { if (on) sessionStorage.setItem('miras-serbest', '1'); else sessionStorage.removeItem('miras-serbest'); } catch (e) { /* */ } window.dispatchEvent(new CustomEvent('miras:serbest', { detail: !!on })); pollT = 1; }
     var pollT = 1;
     function refresh(force) {
       var mm = null;
@@ -264,9 +267,14 @@
       var hm = null;
       if (!mm && o.hud) {
         hm = o.hud();
-        if (hm) {
+        if (hm && freeGet()) {
+          hm = { tag: hm.tag, title: 'Serbest gezinti', lines: ['Görev gizlendi. İstediğin yere yürü.'], buttons: (o.actions ? o.actions() : []).slice(0, 1) };
+          hm.buttons.push({ label: 'Göreve dön', run: function () { freeSet(false); } });
+          hm.buttons.push({ label: 'Menü', run: openMenu });
+        } else if (hm) {
           hm.buttons = (o.actions ? o.actions() : []).slice(0, 1);
           if (o.target && o.target()) hm.buttons.push({ label: 'Sonraki hedef', run: goNext });
+          hm.buttons.push({ label: 'Sadece gez', run: function () { freeSet(true); } });
           hm.buttons.push({ label: 'Menü', run: openMenu });
         }
       }

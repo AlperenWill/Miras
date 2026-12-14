@@ -58,9 +58,37 @@ export function TopBar({ objective, right }: { onExit?: () => void; objective?: 
     </div>
   );
 }
-/** Görev rozeti: şimdiki hedef + ilerleme (8'e kadar bölmeli, daha fazlasında tek çubuk; telefonda dar ekrana sığsın) */
+/* ---------- serbest gezinti (görev dışı) ----------
+ * Görev rozetindeki "Sadece gez" düğmesi görevi gizler. Durum sekme boyunca kalır ve zip oyunları (miras-ui) ile VR katmanıyla ortaktır:
+ * sessionStorage "miras-serbest", değişince window olayı "miras:serbest" (detail: boolean). Oyunlar isterse useFreeRoam() ile okuyup işaretleri gizleyebilir. */
+const FREE_KEY = 'miras-serbest';
+export function getFreeRoam(): boolean { try { return sessionStorage.getItem(FREE_KEY) === '1'; } catch { return false; } }
+export function setFreeRoam(on: boolean) {
+  try { if (on) sessionStorage.setItem(FREE_KEY, '1'); else sessionStorage.removeItem(FREE_KEY); } catch { /* gizli sekme */ }
+  window.dispatchEvent(new CustomEvent('miras:serbest', { detail: on }));
+}
+export function useFreeRoam(): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(getFreeRoam);
+  useEffect(() => { const f = () => setOn(getFreeRoam()); addEventListener('miras:serbest', f); return () => removeEventListener('miras:serbest', f); }, []);
+  return [on, setFreeRoam];
+}
+
+/** Görev rozeti: şimdiki hedef + ilerleme (8'e kadar bölmeli, daha fazlasında tek çubuk; telefonda dar ekrana sığsın). Sağında "Sadece gez" düğmesi. */
 export function Objective({ label, done, total, icon }: { label: ReactNode; done?: number; total?: number; icon?: ReactNode }) {
-  const t = useTheme();
+  const t = useTheme(), [free, setFree] = useFreeRoam();
+  const toggle = (
+    <button type="button" onPointerDown={stop} onClick={(e) => { e.currentTarget.blur(); setFree(!free); }}
+      className="pointer-events-auto min-h-8 shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px] font-semibold ring-1 ring-black/10"
+      style={free ? { background: t.accent, color: t.accentInk ?? '#fff' } : { background: '#fff', color: '#1f1b17' }}>
+      {free ? 'Göreve dön' : 'Sadece gez'}
+    </button>
+  );
+  if (free) return (
+    <div className={`pointer-events-none flex max-w-full items-center gap-2.5 rounded-2xl px-3.5 py-2 ${GLASS}`} role="status">
+      <div className="min-w-0"><p className="truncate text-[13px] font-semibold leading-tight">Serbest gezinti</p><p className="truncate text-[11px] font-medium text-[#857b70]">Görev gizlendi</p></div>
+      {toggle}
+    </div>
+  );
   return (
     <div className={`pointer-events-none flex max-w-full items-center gap-2.5 rounded-2xl px-3.5 py-2 ${GLASS}`} role="status">
       {icon && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full" style={{ background: `${t.accent}22`, color: t.accent }}>{icon}</span>}
@@ -73,6 +101,7 @@ export function Objective({ label, done, total, icon }: { label: ReactNode; done
           <span className="text-[11px] font-semibold text-[#857b70]">{done}/{total}</span>
         </div>}
       </div>
+      {toggle}
     </div>
   );
 }

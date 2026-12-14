@@ -13,6 +13,7 @@ Zip'ten gelen bağımsız oyunlar (React dışında) aynı arayüzü saf CSS/JS 
 - Kullanan oyunlar: Konya, Antalya, Şanlıurfa, İzmir-Efes, Şehir Atlası (7 il), Saha Defteri (7 il).
 - Her oyunun kendi stil dosyasının sonunda "Miras. Haritası ortak arayüz kaplaması" bloğu vardır: oyunun kendi koyu/renkli panelleri, düğmeleri ve joystick'i açık temaya boyanır; oyunun kendi üst çubuğu (Duraklat, Menü, Ses, Harita düğmeleri, görev paneli) gizlenir ve yerini ortak ≡ ile görev rozeti alır.
 - Oyunun kendi kodu ile köprü: oyun kendi görev metnini DOM'a yazmaya devam eder; küçük bir `MutationObserver` bunu `MirasUI.objective()` ve `MirasUI.prompt()` çağrılarına çevirir. Duraklatma da oyunun kendi `pause()` işlevi yerine `MirasUI.menu.open()` çağırır.
+- Serbest gezinti (görev dışı): görev rozetinde her oyunda "Sadece gez / Göreve dön" düğmesi vardır (`Objective` ve `MirasUI.objective`, VR panelinde de). Açıkken rozet "Serbest gezinti" yazar. Durum sekme boyunca ortaktır: `sessionStorage["miras-serbest"]`, değişince `miras:serbest` olayı. Oyun kendi yön oklarını/hedef işaretlerini de gizlemek isterse `useFreeRoam()` (React) ya da `MirasUI.free.get()` (zip) ile okur; örnek: Perge (`public/antalya-kayip-kayitlar/game.js`, `freeRoam()`).
 - Yeni bir zip oyunu eklerken: `index.html`'e `../miras-ui/miras-ui.css` ve `miras-ui.js` ekle, oyunun kendi üst çubuğunu gizle, duraklatmayı `MirasUI.menu`'ya bağla, görevi `MirasUI.objective()`'a ver. Örnekler: `public/saha-defteri-*/game.js` (en küçük), `public/konya-kayip-miras/game.js`.
 
 ## Yerleşim (önce telefon, dikey ekran)

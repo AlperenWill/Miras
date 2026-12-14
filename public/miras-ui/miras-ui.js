@@ -1,7 +1,8 @@
 /* Miras. Haritası ortak oyun arayüzü (saf JS) — Hud.tsx'in zip oyunları için karşılığı. Stil: miras-ui.css.
  *
  *   MirasUI.init({ accent, home })                    sağ üstte ≡ ve üstte görev rozeti katmanını kurar
- *   MirasUI.objective({ label, sub, done, total })     görev rozeti (null: gizle)
+ *   MirasUI.objective({ label, sub, done, total })     görev rozeti (null: gizle); rozette "Sadece gez" düğmesi var
+ *   MirasUI.free.get() / set(bool) / on(fn)             serbest gezinti (görev gizli); sessionStorage "miras-serbest", olay "miras:serbest"
  *   MirasUI.topButton({ label, html, aria, run })       oyuna özel düğme (≡'in soluna)
  *   MirasUI.menu.configure({ help, extra, onOpen, onClose, onRestart, tts })   ≡ menü içeriği
  *   MirasUI.menu.open() / close() / toggle() / isOpen()
@@ -40,6 +41,15 @@
     on: function (f) { listeners.push(f); try { f(read()); } catch (e) { /* */ } },
   };
 
+  /* ---- serbest gezinti (görev dışı) — Hud.tsx ve miras-vr ile ortak ---- */
+  var FREE = 'miras-serbest';
+  var free = {
+    get: function () { try { return sessionStorage.getItem(FREE) === '1'; } catch (e) { return false; } },
+    set: function (on) { try { if (on) sessionStorage.setItem(FREE, '1'); else sessionStorage.removeItem(FREE); } catch (e) { /* */ } window.dispatchEvent(new CustomEvent('miras:serbest', { detail: !!on })); },
+    on: function (f) { window.addEventListener('miras:serbest', function (e) { f(!!e.detail); }); },
+  };
+  free.on(function () { if (S.obj) { S.objKey = null; objective(S.lastObj); } });
+
   var S = { accent: '#e8702a', ink: '#fff', home: '../harita', layer: null, right: null, obj: null, menuBtn: null, modal: null, view: null, cfg: { help: null, extra: [], onOpen: null, onClose: null, onRestart: null, tts: false }, sheet: null, toastEl: null, toastT: 0, prompt: null, startEl: null };
 
   function init(o) {
@@ -60,16 +70,23 @@
 
   function objective(o) {
     if (!S.obj) return;
-    var key = o ? JSON.stringify(o) : ''; if (key === S.objKey) return; S.objKey = key;   // kare kare çağrılabilir: değişmediyse dokunma
+    S.lastObj = o;
+    var fr = free.get(), key = o ? (fr ? 'F' : '') + JSON.stringify(o) : ''; if (key === S.objKey) return; S.objKey = key;   // kare kare çağrılabilir: değişmediyse dokunma
     if (!o) { S.obj.hidden = true; return; }
-    var h = '<div class="mu-obj-t"><p class="mu-obj-l">' + esc(o.label || '') + '</p>' + (o.sub ? '<p class="mu-obj-s">' + esc(o.sub) + '</p>' : '');
-    if (o.total != null && o.done != null) {
-      h += '<div class="mu-prog">';
-      if (o.total > 8) h += '<div class="mu-bar"><i style="width:' + (100 * Math.min(o.done, o.total) / o.total) + '%"></i></div>';
-      else for (var i = 0; i < o.total; i++) h += '<i class="' + (i < o.done ? 'on' : '') + '"></i>';
-      h += '<b>' + o.done + '/' + o.total + '</b></div>';
+    var h;
+    if (fr) h = '<div class="mu-obj-t"><p class="mu-obj-l">Serbest gezinti</p><p class="mu-obj-s">Görev gizlendi</p></div><button type="button" class="mu-free on">Göreve dön</button>';
+    else {
+      h = '<div class="mu-obj-t"><p class="mu-obj-l">' + esc(o.label || '') + '</p>' + (o.sub ? '<p class="mu-obj-s">' + esc(o.sub) + '</p>' : '');
+      if (o.total != null && o.done != null) {
+        h += '<div class="mu-prog">';
+        if (o.total > 8) h += '<div class="mu-bar"><i style="width:' + (100 * Math.min(o.done, o.total) / o.total) + '%"></i></div>';
+        else for (var i = 0; i < o.total; i++) h += '<i class="' + (i < o.done ? 'on' : '') + '"></i>';
+        h += '<b>' + o.done + '/' + o.total + '</b></div>';
+      }
+      h += '</div><button type="button" class="mu-free">Sadece gez</button>';
     }
-    S.obj.innerHTML = h + '</div>'; S.obj.hidden = false;
+    S.obj.innerHTML = h; S.obj.hidden = false;
+    S.obj.querySelector('.mu-free').addEventListener('click', function (e) { e.stopPropagation(); this.blur(); free.set(!fr); });
   }
   function topButton(o) {
     init();
@@ -182,5 +199,5 @@
   }
   setInterval(function () { if (S.layer) S.layer.classList.toggle('mu-hide', menu.isOpen() || panelOpen()); }, 200);
 
-  window.MirasUI = { init: init, objective: objective, topButton: topButton, menu: menu, sheet: sheet, closeSheet: closeSheet, start: start, closeStart: closeStart, toast: toast, prompt: prompt, settings: settings, icons: I };
+  window.MirasUI = { init: init, objective: objective, free: free, topButton: topButton, menu: menu, sheet: sheet, closeSheet: closeSheet, start: start, closeStart: closeStart, toast: toast, prompt: prompt, settings: settings, icons: I };
 })();
