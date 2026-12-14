@@ -225,6 +225,7 @@
       items.push({ label: 'VR’dan çık', run: function () { menuOpen = false; if (session) session.end(); } });
       items.push({ label: 'Haritaya dön', run: function () { var go = function () { location.href = home; }; if (session) session.end().then(go, go); else go(); } });
       items.splice(1, 0, { label: 'Tuşlar', run: function () { menuOpen = false; helpOpen = true; refresh(true); } });
+      if (freeGet()) items.splice(1, 0, { label: 'Göreve dön', run: function () { menuOpen = false; freeSet(false); refresh(true); } });
       return { tag: 'Miras. · VR', title: 'Menü', buttons: items, blocks: [] };
     }
     // ---- Girişte tuş bilgisi ----
@@ -237,6 +238,7 @@
         { k: 'h', t: 'İki kumanda' },
         { k: 'p', t: 'Tetik: seç. Yere doğru basılı tut, bırak: ışınlan.' },
         { k: 'p', t: 'A / X: incele.   B / Y: menü.' },
+        { k: 'p', t: '“Sadece gez”: görev paneli kalkar. Geri getirmek için B / Y › Göreve dön.' },
         { k: 'n', t: 'Bu ekrana menüdeki “Tuşlar”dan yeniden ulaşabilirsin.' },
       ] };
     }
@@ -275,11 +277,9 @@
       var hm = null;
       if (!mm && o.hud) {
         hm = o.hud();
-        if (hm && freeGet()) {
-          hm = { tag: hm.tag, title: 'Serbest gezinti', lines: ['Görev gizlendi. İstediğin yere yürü.'], buttons: (o.actions ? o.actions() : []).slice(0, 1) };
-          hm.buttons.push({ label: 'Göreve dön', run: function () { freeSet(false); } });
-          hm.buttons.push({ label: 'Menü', run: openMenu });
-        } else if (hm) {
+        // serbest gezinti: görev paneli tamamen kalkar (görüş açık kalsın); geri dönüş B/Y menüsünde
+        if (hm && freeGet()) hm = null;
+        else if (hm) {
           hm.buttons = (o.actions ? o.actions() : []).slice(0, 1);
           if (o.target && o.target()) hm.buttons.push({ label: 'Sonraki hedef', run: goNext });
           hm.buttons.push({ label: 'Sadece gez', run: function () { freeSet(true); } });
