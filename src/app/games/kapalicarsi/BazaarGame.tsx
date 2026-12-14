@@ -21,13 +21,14 @@ import { Controls, GameMenu, HudTheme, IconButton, StartSheet, EndSheet, TopRow,
 import { useSettings } from '../shared/hud/settings';
 import { Footprints, MousePointer2 } from 'lucide-react';
 import { ArrowLeft, BookOpen, Check, DoorOpen, LogOut, MessageCircle, Moon, RefreshCw, Search, Sun, X } from 'lucide-react';
-import { TRADE_LABEL, freshSeed, generate, nearestEsnaf, nearestShop, nodeSquares, shopAtDoor, slide, streetAt, type Layout, type V2 } from './ProceduralStreetGenerator';
+import { TRADE_LABEL, freshSeed, generate, nearestEsnaf, nearestShop, nodeSquares, shopAtDoor, slide, streetAt, walkable, type Layout, type V2 } from './ProceduralStreetGenerator';
 import { createCrowd, crowdMesh, stepCrowd, writeInstances, type Static } from './CrowdSystem';
 import { Architecture, FACADE_H, OPEN_H } from './Architecture';
 import { COUNTER, ShopInterior, toWorld } from './ShopInterior';
 import { counterItems } from './items';
 import { DialogueBox } from './DialogueSystem';
-import { esnafTitle, type Clue, type Question } from './clues';
+import { QUESTIONS, answer, esnafTitle, type Clue, type Question } from './clues';
+import { GameVR, useXr, vrNow, type GameVROpts } from '../shared/xr/GameVR';
 import { bazaarAudio } from './BazaarAudio';
 import { LOOK_PITCH, LOOK_YAW, LookCrosshair, useMouseLook } from '../shared/mouseLook';
 
@@ -73,7 +74,9 @@ export default function BazaarGame({ onExit }: { onExit: () => void }) {
 function Game({ onExit }: { onExit: () => void }) {
   const [tier, setTier] = useState<Tier>(detectTier), [saver, setSaver] = useState(false);
   const look = useMouseLook((dx, dy) => { live.yaw -= dx * LOOK_YAW; live.pitch = THREE.MathUtils.clamp(live.pitch - dy * LOOK_PITCH, -0.6, 0.9); live.autoYaw = null; }, () => { const s = useBz.getState(); return s.phase === 'street' && s.esnaf === null && !s.notebook; });
-  const prof = useMemo(() => profile(tier, saver), [tier, saver]);
+  const xrOn = useXr((s) => s.on);
+  const prof0 = useMemo(() => profile(tier, saver), [tier, saver]);
+  const prof = useMemo(() => (xrOn ? { ...prof0, bloom: false, dpr: 1, npc: Math.min(prof0.npc, 160) } : prof0), [prof0, xrOn]);   // VR: son işleme yok
   const S = useBz();
   const keys = useRef(new Set<string>());
 
@@ -101,6 +104,13 @@ function Game({ onExit }: { onExit: () => void }) {
   }, []);
   const newBazaar = (seed = freshSeed()) => { const f = fresh(seed); useBz.getState().set(f); placeAtStart(f.L); bazaarAudio.setInside(false); };
   const start = () => { bazaarAudio.unlock(); S.set({ phase: 'street', t0: performance.now() }); speakIf(`Kayıp: ${S.L.item.name}. ${S.L.item.desc}`); };
+
+  // VR: dükkâna girince tezgâhın önüne, çıkınca kapıya ışınla
+  useEffect(() => {
+    const api = vrNow.api; if (!api?.active) return;
+    if (S.phase === 'shop' && S.shop !== null) { const s = S.L.shops[S.shop], a = toWorld(s, 0, 0, 0.25), b = toWorld(s, 0, 0, COUNTER.z); api.teleportTo(a.x, a.z, b.x, b.z); }
+    else if (S.phase === 'street') api.teleportTo(live.x, live.z, live.x - Math.sin(live.yaw), live.z - Math.cos(live.yaw));
+  }, [S.phase, S.shop]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // klavye
   useEffect(() => {
@@ -150,6 +160,7 @@ function Game({ onExit }: { onExit: () => void }) {
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
         <Suspense fallback={null}>
           <World L={p} prof={prof} night={S.night} />
+          <GameVR opts={vrOpts({ talk, enterShop, exitShop, choose, start })} />
           {prof.bloom && (
             <EffectComposer multisampling={0}>
               <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.3} intensity={S.night ? 0.9 : 0.6} />
@@ -237,13 +248,15 @@ function Motes({ on }: { on: boolean }) {
 /* ---------- birinci şahıs kontrol + dükkân kamerası ---------- */
 const _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new THREE.Vector3(), _l = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
 function Controller({ L }: { L: Layout }) {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const st = useRef({ step: 0, bob: 0, key: '', last: 0 }), cam = useRef({ p: new THREE.Vector3(live.x, 1.62, live.z), q: new THREE.Quaternion() });
   useEffect(() => { cam.current.p.set(live.x, 1.62, live.z); }, [L]);
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), S = useBz.getState(), t = clock.elapsedTime;
+    const xr = gl.xr.isPresenting;
     if (S.phase === 'street' && S.esnaf === null && !pause.on) {
-      let fwd = live.fwd, strafe = live.strafe;
+      let fwd = xr ? 0 : live.fwd, strafe = xr ? 0 : live.strafe;
+      if (xr) live.auto = null;
       if (live.auto) {   // çift dokunuş: en yakın dükkânın kapısına yürü, sonra dükkâna dön
         const dx = live.auto[0] - live.x, dz = live.auto[1] - live.z, d = Math.hypot(dx, dz);
         if (d < 0.25 || fwd !== 0) { if (live.autoYaw !== null && d < 0.25) live.yaw = live.autoYaw; live.auto = null; } else { live.yaw += Math.atan2(Math.sin(Math.atan2(-dx, -dz) - live.yaw), Math.cos(Math.atan2(-dx, -dz) - live.yaw)) * Math.min(1, dt * 8); fwd = Math.min(1, d); strafe = 0; }
@@ -256,6 +269,7 @@ function Controller({ L }: { L: Layout }) {
       const e = nearestEsnaf(L, live.x, live.z), sh = e ? null : shopAtDoor(L, live.x, live.z, 1.5), k = `${e?.id ?? ''}|${sh?.id ?? ''}`;
       if (k !== st.current.key) { st.current.key = k; S.set({ prompt: { esnaf: e?.id ?? null, shop: sh?.id ?? null } }); }
     }
+    if (xr) { sound(); return; }
     // kamera hedefi
     let tp: THREE.Vector3, tq: THREE.Quaternion;
     if (S.phase === 'shop' && S.shop !== null) {
@@ -272,13 +286,14 @@ function Controller({ L }: { L: Layout }) {
     const k = 1 - Math.exp(-dt * (S.phase === 'shop' ? 3.5 : 14)), C = cam.current;
     if (C.p.distanceTo(tp) > 12) C.p.copy(tp); else C.p.lerp(tp, k); C.q.slerp(tq, k);
     camera.position.copy(C.p); camera.quaternion.copy(C.q);
+    sound();
     // ses: dinleyici + en yakın 4 dükkân
-    if (t - st.current.last > 0.25) {
+    function sound() { if (t - st.current.last > 0.25) {
       st.current.last = t;
       const near = L.shops.map((s) => [Math.hypot(s.door[0] - live.x, s.door[1] - live.z), s] as const).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, s]) => ({ at: s.center, trade: s.trade }));
       const insideShop = S.phase === 'shop' && S.shop !== null ? [{ at: L.shops[S.shop].center, trade: L.shops[S.shop].trade }] : [];
       bazaarAudio.update([live.x, live.z], [-Math.sin(live.yaw), -Math.cos(live.yaw)], insideShop.length ? insideShop : near, near[0]?.trade === 'halici');
-    }
+    } }
   });
   return null;
 }
@@ -393,4 +408,47 @@ function Fallback({ onExit }: { onExit: () => void }) {
       </div>
     </div>
   );
+}
+
+/* ---------- VR (WebXR) ---------- */
+const vrTalk = { last: null as Clue | null, esnaf: -1 };
+function vrOpts(o: { talk: (id: number) => void; enterShop: (id: number) => void; exitShop: () => void; choose: () => void; start: () => void }): GameVROpts {
+  const B = () => useBz.getState();
+  return {
+    accent: '#b5652a',
+    getPose: () => ({ x: live.x, z: live.z, yaw: live.yaw }),
+    setPose: (x, z, yaw) => { if (B().phase !== 'street') return; live.x = x; live.z = z; live.yaw = yaw; live.pitch = 0; },
+    ground: () => 0,
+    walkable: (x, z) => walkable(B().L, x, z),
+    walkSpeed: 1.8,
+    canMove: () => { const s = B(); return s.phase === 'street' && s.esnaf === null; },
+    modal: () => {
+      const s = B();
+      if (s.phase === 'street' && s.esnaf !== null) {
+        const e = s.L.esnaf[s.esnaf]; if (vrTalk.esnaf !== e.id) { vrTalk.esnaf = e.id; vrTalk.last = null; }
+        const ask = (q: (typeof QUESTIONS)[number]) => { const c = answer(s.L, e, q.id); vrTalk.last = c; speakIf(c.text);
+          const b = B(), a = b.asked[e.id] ?? []; b.set({ asked: { ...b.asked, [e.id]: a.includes(q.id) ? a : [...a, q.id] }, clues: b.clues.some((x) => x.esnaf === c.esnaf && x.q === c.q) ? b.clues : [...b.clues, { ...c, where: streetAt(b.L, live.x, live.z) }] }); };
+        return { tag: TRADE_LABEL[e.trade].esnaf, title: esnafTitle(e), blocks: [{ k: 'p', t: vrTalk.last ? vrTalk.last.text : `Ben ${esnafTitle(e)}. Ne sormak istersin?` }],
+          buttons: [...QUESTIONS.map((q) => ({ label: q.text, run: () => ask(q) })), { label: 'Teşekkürler', primary: true, run: () => { vrTalk.esnaf = -1; B().set({ esnaf: null }); bazaarAudio.hush(); } }] };
+      }
+      if (s.phase === 'shop' && s.shop !== null) {
+        const sh = s.L.shops[s.shop], items = counterItems(s.L, s.shop);
+        if (s.picked !== null) return { tag: sh.sign, title: 'İnceleniyor', blocks: [{ k: 'p', t: items[s.picked].label }], buttons: [{ label: 'Aradığım bu!', primary: true, run: o.choose }, { label: 'Geri koy', run: () => B().set({ picked: null }) }] };
+        return { tag: sh.sign, title: 'Tezgâh', blocks: [{ k: 'p', t: 'Tezgâhta beş nesne var. Birini seç. Tarif: ' + s.L.item.desc }], buttons: [...items.map((_, i) => ({ label: 'Nesne ' + (i + 1), run: () => B().set({ picked: i }) })), { label: 'Dükkândan çık', run: o.exitShop }] };
+      }
+      return null;
+    },
+    hud: () => {
+      const s = B(); if (s.phase !== 'street') return null;
+      return { tag: 'Kapalıçarşı · ' + streetAt(s.L, live.x, live.z), title: 'Kayıp: ' + s.L.item.name, lines: [s.L.item.desc, `${s.clues.length} ipucu · ${s.visited.length} dükkân`] };
+    },
+    actions: () => {
+      const s = B(); if (s.phase !== 'street' || s.esnaf !== null) return [];
+      const out: { label: string; run: () => void; primary?: boolean }[] = [];
+      if (s.prompt.esnaf !== null) { const id = s.prompt.esnaf; out.push({ label: 'Konuş: ' + esnafTitle(s.L.esnaf[id]), primary: true, run: () => o.talk(id) }); }
+      if (s.prompt.shop !== null) { const id = s.prompt.shop; out.push({ label: 'Dükkâna gir: ' + s.L.shops[id].sign, primary: !out.length, run: () => o.enterShop(id) }); }
+      return out;
+    },
+    onStart: () => { if (B().phase === 'title') o.start(); },
+  };
 }
