@@ -425,5 +425,7 @@ function journal(){
     if(enabled&&mode==='play'){if(time>nextMusic){const root=98*Math.pow(2,(Number(CITY.folder.slice(0,2))+current*2)/12),phrase=[0,7,12,5,9,7];chime(root*Math.pow(2,phrase[noteIndex++%6]/12),1.65,.013,'sine');nextMusic=time+2.8+(level.kind.length%4)*.37}wind.frequency.value=(world.indoor?190:world.waterScene?1150:580)+60*Math.sin(time*.6);if(time>nextCall){nextCall=time+3.2+current*.7;if(!world.indoor)chime(1500+current*240,.19,.032,'sine',2300);else chime(240,.40,.012,'sine',210);if(world.people.some(n=>Math.hypot(n.root.position.x-pos.x,n.root.position.z-pos.z)<6))chime(138,.29,.018,'triangle',101)}}
     $('menu').hidden=mode!=='play';renderer.render(scene,cam)
   }
+  // Miras. Haritası: VR katmanı (../miras-vr/auto.js) için bakış yönü ve açık pencere
+  window.MirasVRAdapter={setYaw:v=>{yaw=v;pitch=0},modal:()=>{const s=$("shade");if(!s.hidden)return s.querySelector("article");return mode==="cover"?document.querySelector("#cover .covertext"):null}};
   requestAnimationFrame(loop)
 })();
