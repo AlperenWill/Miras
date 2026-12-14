@@ -338,6 +338,7 @@
     }
     function doTeleport(st) { if (st.valid && st.target) teleportTo(st.target.x, st.target.z); st.valid = false; }
 
+    var dtNow = 0;
     var m4 = new THREE.Matrix4(), q1 = new THREE.Quaternion(), sc = new THREE.Vector3();
     function updateCtrl(st) {
       var line = st.line, pos = line.geometry.attributes.position.array;
@@ -349,6 +350,19 @@
       if (edge(4) && !modal.model && o.actions) { var a = o.actions()[0]; if (a) { a.run(); pollT = 1; } }
       for (var k = 0; k < b.length; k++) st.prev[k] = pressed(k);
       var sx = ax[2] || 0, sy = ax[3] || 0;
+      // sol kol: joystick ile serbest yürüme (bakılan yöne göre)
+      if (st.src.handedness === 'left') {
+        var mx = Math.abs(sx) > 0.15 ? sx : 0, mz = Math.abs(sy) > 0.15 ? sy : 0;
+        if ((mx || mz) && canMove() && !modal.model && !fade.dir) {
+          headWorld();
+          var sp = 2.2 * Math.min(dtNow, 0.05), fx = hdir.x, fz = hdir.z;
+          var nx = hp.x + (fx * -mz + -fz * mx) * sp, nz = hp.z + (fz * -mz + fx * mx) * sp;
+          if (walkable(nx, nz)) moveHeadTo(nx, nz);
+          else if (walkable(nx, hp.z)) moveHeadTo(nx, hp.z);
+          else if (walkable(hp.x, nz)) moveHeadTo(hp.x, nz);
+        }
+        sx = 0; sy = 0;
+      }
       if (Math.abs(sx) > 0.7 && Math.abs(sx) > Math.abs(sy)) { if (st.turnArmed && !modal.model) { turnBy(sx > 0 ? -Math.PI / 6 : Math.PI / 6); st.turnArmed = false; } }
       else if (Math.abs(sx) < 0.3) st.turnArmed = true;
       if (sy < -0.75 && Math.abs(sy) > Math.abs(sx) && canMove() && !modal.model) st.stickAim = true;
@@ -470,6 +484,7 @@
     }
 
     function update(dt) {
+      dtNow = dt || 0;
       var sc0 = getScene();
       if (!active) { if (root.parent) root.parent.remove(root); return; }
       if (sc0 && root.parent !== sc0) sc0.add(root);
