@@ -25,6 +25,8 @@ import { Clouds, Sun } from '../shared/scenery';
 import { speakTr } from '../shared/voice';
 import { LOOK_PITCH, LOOK_YAW, LookCrosshair, useMouseLook } from '../shared/mouseLook';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR, useXr, type GameVROpts, type VRBtn } from '../shared/xr/GameVR';
+import { closestS } from './site';
 
 type Tier = 'low' | 'medium' | 'high';
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
@@ -98,7 +100,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }} camera={{ fov: 62, near: 0.1, far: 1500, position: [120, 20, 110] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.85; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky={'#dfe7ec'} sun={'#fff2df'} ground={'#a99a6c'} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} /><Polish tier={tier} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky={'#dfe7ec'} sun={'#fff2df'} ground={'#a99a6c'} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} /><Polish tier={tier} /><GameVR opts={vrOpts(inspect, close, answer)} /></Suspense>
       </Canvas>
       <TopRow onExit={onExit} objective={S.started ? <Objective icon={<Layers size={15} />} label={nextQ ? `Sıradaki: ${nextQ.name}` : 'Katman cetveli tamam'} done={S.solved.filter((id) => quizzes.some((q) => q.id === id)).length} total={quizzes.length} /> : undefined} right={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onExit={onExit} />} />
       {S.started && !S.card && !S.quiz && <Hint>Dikey sürükle: yürü · yatay: bak<span className="hidden [@media(pointer:fine)]:inline"> · WASD · fareyle sürükle: bak · 1/2/3: cevap</span></Hint>}
@@ -149,6 +151,7 @@ function Controller() {
     const sp = S.started ? nearStop(live.s) : null;
     if ((sp?.id ?? '') !== st.current.stop) { st.current.stop = sp?.id ?? ''; S.set(sp ? { near: sp } : { near: null, quiz: null, wrong: null, card: null }); }   // yaklaşınca yalnızca "İncele" çıkar; uzaklaşınca açık kart/bilmece kapanır
     
+    if (useXr.getState().on) return;   // VR: kamerayı başlık sürer
     if (!S.started) { camera.position.set(110, 22, 100); camera.quaternion.copy(_q.setFromRotationMatrix(_m.lookAt(camera.position, _l.set(20, 4, 0), THREE.Object3D.DEFAULT_UP))); return; }
     _e.set(live.pitch - 0.05, st.current.head + live.yaw, 0); camera.quaternion.setFromEuler(_e);
     camera.position.set(P[0], P[1] + EYE + Math.sin(st.current.bob) * 0.03 * Math.min(1, Math.abs(live.v) / 2), P[2]);
@@ -199,4 +202,29 @@ function Fallback({ onExit }: { onExit: () => void }) {
       </div>
     </div>
   );
+}
+
+/** VR: rota çevresinde (±3 m) yürüyüş; bilmece ve bilgi kartı başlıktaki panelde */
+const onRoute = (x: number, z: number) => { const s = closestS(x, z), R = routeAt(s); return { s, R, o: (x - R.p[0]) * -R.dir[1] + (z - R.p[2]) * R.dir[0] }; };
+function vrOpts(inspect: () => void, close: () => void, answer: (p: string) => void): GameVROpts {
+  const st = () => useDb.getState();
+  return {
+    accent: THEME.accent,
+    getPose: () => { const P = freePos(routeAt, live.s, live.o); return { x: P[0], z: P[2], yaw: live.yaw }; },
+    setPose: (x, z) => { const r = onRoute(x, z); live.s = r.s; live.o = Math.max(-3, Math.min(3, r.o)); },
+    ground: (x, z) => routeAt(closestS(x, z)).p[1],
+    walkable: (x, z) => { const r = onRoute(x, z); return Math.abs(r.o) <= 3 && Math.hypot(x - r.R.p[0], z - r.R.p[2]) <= 3.2; },
+    walkSpeed: 1.6,
+    canMove: () => { const s = st(); return s.started && !s.card && !s.quiz; },
+    hud: () => { const s = st(); if (!s.started) return null; const q = STOPS.filter((x) => x.answer);
+      return { tag: 'Troya', title: s.near ? 'İncele: ' + s.near.name : 'Katmanları bul', lines: ['A / X: seç · ışınla işaret edip tetiğe bas'], done: s.solved.filter((id) => q.some((x) => x.id === id)).length, total: q.length }; },
+    modal: () => { const s = st();
+      if (s.quiz) { const q = s.quiz; return { tag: 'Katman bilmecesi', title: q.name + ': hangi Troya?', blocks: s.wrong ? [{ k: 'n', t: s.wrong }] : [{ k: 'p', t: 'Yapının malzemesine ve biçimine bak.' }],
+        buttons: [...q.options.map((o): VRBtn => ({ label: 'Troya ' + o + ' · ' + (LAYERS.find((l) => l.n === o)?.era ?? ''), run: () => answer(o) })), { label: 'Kapat', run: () => s.set({ quiz: null, wrong: null }) }] }; }
+      if (s.card) { const c = s.card; return { tag: 'Troya', title: c.name, blocks: [{ k: 'p', t: c.text }, { k: 'n', t: 'Kaynak: ' + c.source.title }], buttons: [{ label: 'Kapat', primary: true, run: close }] }; }
+      return null; },
+    actions: () => { const s = st(); if (!s.started || s.card || s.quiz || !s.near) return [];
+      return [{ label: (s.near.answer && !s.solved.includes(s.near.id) ? 'Bilmece: ' : 'İncele: ') + s.near.name, primary: true, run: inspect }]; },
+    onStart: () => { if (!st().started) st().set({ started: true }); },
+  };
 }

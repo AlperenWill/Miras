@@ -20,6 +20,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { AREA, BOUNDS, COLUMNS, COURT, DOOR, GATE, HALL, MINARETS, MINARET_R, PILLARS, PILLAR_R, POOL, SPOTS, START, groundY, nearestSpot, slide, type Spot } from './site';
 import { City, Court, Kulliye, Grass, Ground, Hills, Minarets, Mosque, SUN_DIR, Trees, useMats } from './SelimiyeModels';
 
@@ -90,6 +93,7 @@ export default function SelimiyeGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#d6e4ee" sun="#fff1dc" ground="#7f9068" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -203,4 +207,12 @@ function Kroki({ seen }: { seen: string[] }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} bulundu</p>
     </div>
   );
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar ve oyuna özgü düğmeler başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useSel.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Selimiye', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length, SPOTS.length],
+  });
 }
