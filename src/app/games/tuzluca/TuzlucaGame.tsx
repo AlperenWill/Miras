@@ -18,6 +18,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from './site';
 import { BREATH, CARD_NEFES, SEAT_AT, SPOTS, START, atSeat, breathPhase, cycleGood, groundY, isInside, nearestSpot, slide, temperature, type Spot } from './site';
 import { Furniture, Lamps, Mine, Mountains, Outside, useMats } from './TuzlucaModels';
 
@@ -91,7 +94,7 @@ export default function TuzlucaGame({ onExit }: { onExit: () => void }) {
             <World tier={tier} inside={S.inside} />
             <Controller stick={stick} />
             <SkyEnvironment sky="#dfe7ee" sun="#fff0d6" ground="#b39f78" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
-            <Polish tier={tier} />
+            <Polish tier={tier} /><GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -210,4 +213,12 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     easeFov(camera, FOV, dt);
   });
   return null;
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar ve oyunun kendi bulmaca penceresi başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useTuz.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Tuzluca', live, walkable: vrWalkable, ground: vrGround, spots: VR_SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length, VR_SPOTS.length],
+  });
 }

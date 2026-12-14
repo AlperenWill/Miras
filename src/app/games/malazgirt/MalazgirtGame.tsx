@@ -18,6 +18,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from './site';
 import { ARCH, ARCH_AT, ARROWS, BOARD_ORDER, CARD_ARCH, CARD_DONE, CARD_MAP, EVENTS, HITS_NEEDED, MAP_Q, MAP_STEPS, SPOTS, START, TABLE, TABLE_FRONT, TARGETS, TIMELINE_AT, groundY, nearBoard, nearestSpot, orderOk, slide, type Spot } from './site';
 import { Arrows, Boards, Grass, Ground, MapTable, Mountains, Path, Plaza, Range, arrows, useMats } from './MalazgirtModels';
 
@@ -101,7 +104,7 @@ export default function MalazgirtGame({ onExit }: { onExit: () => void }) {
             <World tier={tier} />
             <Controller stick={stick} />
             <SkyEnvironment sky="#dde6ec" sun="#fff0d6" ground="#a8936a" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
-            <Polish tier={tier} />
+            <Polish tier={tier} /><GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -245,4 +248,12 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     easeFov(camera, FOV, dt);
   });
   return null;
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar ve oyunun kendi bulmaca penceresi başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useMal.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Malazgirt', live, walkable: vrWalkable, ground: vrGround, spots: VR_SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length, VR_SPOTS.length],
+  });
 }

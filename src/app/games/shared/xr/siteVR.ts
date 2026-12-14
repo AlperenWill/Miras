@@ -38,11 +38,11 @@ export function siteVR<Sp extends SiteSpot>(c: SiteVRCfg<Sp>): GameVROpts {
     ground: c.ground,
     walkable: c.walkable,
     walkSpeed: c.speed ?? 1.6,
-    canMove: () => { const s = c.state(); return s.started && !s.card && (c.canMove ? c.canMove() : true); },
+    canMove: () => { const s = c.state(); return s.started && !s.card && !domModal() && (c.canMove ? c.canMove() : true); },
     modal: () => {
       const k = c.state().card;
       if (k) return { tag: k.kicker, title: k.name, blocks: [{ k: 'p', t: k.text }, ...(k.source ? [{ k: 'n' as const, t: 'Kaynak: ' + k.source.title }] : [])], buttons: [{ label: 'Kapat', primary: true, run: c.close }] };
-      return c.modal ? c.modal() : null;
+      return (c.modal ? c.modal() : null) ?? domModal();
     },
     hud: () => {
       const s = c.state(); if (!s.started) return null;
@@ -52,6 +52,7 @@ export function siteVR<Sp extends SiteSpot>(c: SiteVRCfg<Sp>): GameVROpts {
     actions: () => {
       const s = c.state(); if (!s.started || s.card) return [];
       const out = c.actions ? c.actions() : [];
+      const pb = domPrompt(); if (pb && !out.length) out.push({ label: pb.textContent?.replace(/\s*E$/, '').trim() || 'Seç', primary: true, run: () => pb.click() });
       if (s.near && !out.length) { const n = s.near; out.push({ label: 'İncele: ' + n.name, primary: true, run: () => c.inspect(n) }); }
       return out;
     },
@@ -64,3 +65,8 @@ export function siteVR<Sp extends SiteSpot>(c: SiteVRCfg<Sp>): GameVROpts {
     onStart: () => { if (!c.state().started) c.start(); },
   };
 }
+
+/** Ortak arayüzün açık bulmaca/okuma penceresi (Hud <Modal>): VR'da aynı düğmelerle panelde gösterilir */
+function domModal(): HTMLElement | null { const l = document.querySelectorAll<HTMLElement>('[data-vr-modal]'); return l.length ? l[l.length - 1] : null; }
+/** Ekrandaki etkileşim istemi (Hud <InteractPrompt>): A/X aynı işi yapar */
+function domPrompt(): HTMLButtonElement | null { return document.querySelector<HTMLButtonElement>('button[data-vr-prompt]'); }

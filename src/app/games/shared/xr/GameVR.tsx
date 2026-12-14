@@ -33,6 +33,8 @@ export interface GameVROpts {
   menu?: () => VRBtn[];
   target?: () => { x: number; z: number } | null;
   pickables?: () => VRPick[];
+  /** Taşıt (tekne vb.) üstündeyken başın taşınacağı yer: her karede baş buraya kaydırılır; null ise serbest */
+  follow?: () => { x: number; z: number } | null;
   onStart?: () => void;
   onEnd?: () => void;
 }
@@ -81,6 +83,7 @@ export function GameVR({ opts }: { opts: GameVROpts }) {
         menu: () => o.current.menu?.() ?? [],
         target: () => o.current.target?.() ?? null,
         pickables: () => o.current.pickables?.() ?? [],
+        follow: () => o.current.follow?.() ?? null,
         onStart: () => { useXr.setState({ on: true }); o.current.onStart?.(); },
         onEnd: () => { useXr.setState({ on: false }); o.current.onEnd?.(); },
       });

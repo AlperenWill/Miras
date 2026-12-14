@@ -24,6 +24,7 @@ export const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export { makeRoute, type V3 } from './route';
 import { freePos, freeStep, inputDir, type V3 } from './route';
+import { useXr } from './xr/GameVR';
 
 /* ---------- canvas dokuları ---------- */
 /** Kesme taş duvar dokusu (sıralı bloklar, derzler) */
@@ -100,6 +101,7 @@ export function stepWalk(camera: THREE.Camera, live: Live, cs: CamState, route: 
   const before = live.s, o0 = live.o; if (cs.dir && live.v > 0.01) freeStep(route.routeAt, route.ROUTE_LEN, live, cs.dir[0] * live.v * dt, cs.dir[1] * live.v * dt, width);
   const moved = Math.hypot(live.s - before, live.o - o0), P = freePos(route.routeAt, live.s, live.o);
   cs.step += moved; cs.bob += moved * 2.2; let stepped = false; if (cs.step > 0.78) { cs.step = 0; stepped = true; }
+  if (useXr.getState().on) return stepped;   // VR: kamerayı gözlük sürer (konum routeVR ile live.s/o'ya yazılır)
   _e.set(live.pitch - 0.05, yawW, 0); camera.quaternion.setFromEuler(_e);
   camera.position.set(P[0], P[1] + eye + Math.sin(cs.bob) * 0.03 * Math.min(1, Math.abs(live.v) / 2), P[2]);
   return stepped;

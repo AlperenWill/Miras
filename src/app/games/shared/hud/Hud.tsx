@@ -172,7 +172,7 @@ function MenuRow({ icon, label, value, onClick }: { icon: ReactNode; label: stri
 export function Modal({ title, onClose, children, wide }: { title?: string; onClose?: () => void; children: ReactNode; wide?: boolean }) {
   return (
     <div className="pointer-events-auto fixed inset-0 z-50 grid place-items-center bg-[#1f1b17]/30 p-4 backdrop-blur-[2px]" onPointerDown={stop} onClick={onClose}>
-      <div className={`w-full ${wide ? 'max-w-lg' : 'max-w-sm'} max-h-[86vh] overflow-y-auto rounded-3xl p-5 ${SOLID}`} onClick={(e) => e.stopPropagation()}>
+      <div data-vr-modal className={`w-full ${wide ? 'max-w-lg' : 'max-w-sm'} max-h-[86vh] overflow-y-auto rounded-3xl p-5 ${SOLID}`} onClick={(e) => e.stopPropagation()}>
         {(title || onClose) && <div className="mb-3 flex items-center gap-2">{title && <h2 className="text-lg font-bold">{title}</h2>}{onClose && <button onClick={onClose} className="ml-auto grid h-10 w-10 place-items-center rounded-full bg-black/5" aria-label="Kapat"><X size={18} /></button>}</div>}
         {children}
       </div>
@@ -199,7 +199,7 @@ export function InteractPrompt({ label, onClick, icon, keyLabel = 'E', muted }: 
   const t = useTheme();
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-[calc(max(16px,env(safe-area-inset-bottom))+92px)] z-40 flex justify-center px-4 sm:bottom-[calc(max(16px,env(safe-area-inset-bottom))+56px)] sm:px-20">
-      <button onPointerDown={stop} onClick={onClick} className={`pointer-events-auto flex h-12 max-w-full items-center gap-2 rounded-full pl-4 pr-2 text-sm font-semibold transition active:scale-95 ${muted ? GLASS : 'shadow-[0_10px_30px_rgba(31,27,23,0.3)]'}`} style={muted ? undefined : { background: t.accent, color: t.accentInk ?? '#fff' }}>
+      <button data-vr-prompt onPointerDown={stop} onClick={onClick} className={`pointer-events-auto flex h-12 max-w-full items-center gap-2 rounded-full pl-4 pr-2 text-sm font-semibold transition active:scale-95 ${muted ? GLASS : 'shadow-[0_10px_30px_rgba(31,27,23,0.3)]'}`} style={muted ? undefined : { background: t.accent, color: t.accentInk ?? '#fff' }}>
         {icon}<span className="truncate">{label}</span>
         <kbd className={`ml-1 grid h-8 min-w-8 place-items-center rounded-full px-2 font-sans text-xs font-bold ${muted ? 'bg-black/5' : 'bg-white/25'}`}>{keyLabel}</kbd>
       </button>

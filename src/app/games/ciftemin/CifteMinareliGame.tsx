@@ -19,6 +19,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from './site';
 import { CARD_PANO, CLAIMS, CLUES, MED, MINARETS, SPOTS, START, TURBE, ULU, groundY, matchOk, nearestClue, nearestSpot, slide, type Clue, type Spot } from './site';
 import { Ground, HalfPanel, Madrasa, Minarets, Mountains, Portal, Surroundings, Turbe, useMats } from './CifteModels';
 
@@ -91,7 +94,7 @@ export default function CifteMinareliGame({ onExit }: { onExit: () => void }) {
             <World tier={tier} />
             <Controller stick={stick} />
             <SkyEnvironment sky="#dde6ec" sun="#fff0d6" ground="#a8936a" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
-            <Polish tier={tier} />
+            <Polish tier={tier} /><GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -216,4 +219,12 @@ function Kroki({ seen, found }: { seen: string[]; found: string[] }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} ayrıntı · {found.length}/{CLUES.length} ipucu</p>
     </div>
   );
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar ve oyunun kendi bulmaca penceresi başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useCm.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Çifte Minareli', live, walkable: vrWalkable, ground: vrGround, spots: VR_SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length, VR_SPOTS.length],
+  });
 }

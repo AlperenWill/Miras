@@ -13,6 +13,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor, Sky } from '@react-three/drei';
 import { create } from 'zustand';
 import { Camera, ChevronRight, Footprints, MousePointer2 } from 'lucide-react';
+import { GameVR } from '../shared/xr/GameVR';
+import { routeVR } from '../shared/xr/routeVR';
 import { ROUTE_LEN, SHOTS, AIM_TOL, aimError, nearShot, routeAt, type Shot } from './site';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { Controls, EndCard, GameMenu, Hint, HudTheme, InfoCard, InteractPrompt, NavRail, Objective, StopList, TitleCard, TopBar, WalkAudio, useAudioSettings, WikiFallback, detectTier, dprFor, newLive, pinned, stepWalk, supportsWebGL, useWalkInput, wrapA, type CamState, type Tier } from '../shared/walkKit';
@@ -23,6 +25,8 @@ interface S { started: boolean; albumOpen: boolean; album: string[]; near: Shot 
 const INITIAL = { started: false, albumOpen: false, album: [] as string[], near: null, framed: false, vf: false, card: null, flash: 0, endShown: false };
 const useDb = create<S>((set) => ({ ...INITIAL, muted: false, set: (p) => set(p) }));
 const live = newLive();
+const _wp = new THREE.Vector3();
+const CS = { current: { step: 0, bob: 0, head: NaN } as CamState };   // kamera durumu (VR konumu için modül düzeyinde)
 const pause = { on: false };   // ≡ menü açıkken oyun durur
 
 /** Duraklar arası otomatik yürüyüş (önceki / sonraki / albümden git): hedef s */
@@ -55,7 +59,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }} camera={{ fov: 62, near: 0.1, far: 2200, position: [60, 30, -260] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.72; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky="#cfdde6" sun="#ffe9cc" ground="#a59a68" sunDir={[-0.84, 0.42, -0.2]} /><Polish tier={tier} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky="#cfdde6" sun="#ffe9cc" ground="#a59a68" sunDir={[-0.84, 0.42, -0.2]} /><Polish tier={tier} /><GameVR opts={vrOpts(shoot, close)} /></Suspense>
       </Canvas>
       <TopBar onExit={onExit} objective={S.started ? <Objective icon={<Camera size={15} />} label={nextShot ? `Sıradaki: ${nextShot.name}` : 'Albüm tamam'} done={S.album.length} total={SHOTS.length} /> : undefined} menu={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onRestart={restart} onExit={onExit} />} />
       {S.started && !S.albumOpen && <NavRail onNext={() => goTo(nI)} onPrev={() => goTo(pI)} onTurn={() => { nav.turn += Math.PI; }} onList={() => S.set({ albumOpen: true, card: null })} nextDisabled={nI < 0} prevDisabled={pI < 0} listLabel="Belge albümü" />}
@@ -126,7 +130,7 @@ const _f = new THREE.Vector3(), _m = new THREE.Matrix4(), _l = new THREE.Vector3
 function Controller() {
   const three = useThree(), { camera } = three;
   useEffect(() => { if (location.search.includes('debug')) (window as unknown as { __aniGl: unknown }).__aniGl = three; }, [three]);
-  const cs = useRef<CamState>({ step: 0, bob: 0, head: NaN });
+  const cs = CS;
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState();
     if (!S.started) { camera.position.set(70, 30, -270); camera.quaternion.copy(_q.setFromRotationMatrix(_m.lookAt(camera.position, _l.set(0, 4, -120), THREE.Object3D.DEFAULT_UP))); return; }
@@ -137,8 +141,18 @@ function Controller() {
     if (stepWalk(camera, live, cs.current, { ROUTE_LEN, routeAt }, dt, !S.card && !S.albumOpen && nav.to === null && !pause.on, 3.4, 1.65, 5)) audio.step(650);
     const n = nearShot(live.s);
     // bakış yukarı-aşağı tamamen oyuncunun: kamera hedefe kendiliğinden eğilmez
-    camera.getWorldDirection(_f); const framed = !!n && aimError([camera.position.x, camera.position.z], [_f.x, _f.z], [n.target[0], n.target[2]]) < AIM_TOL;
+    camera.getWorldDirection(_f); camera.getWorldPosition(_wp); const framed = !!n && aimError([_wp.x, _wp.z], [_f.x, _f.z], [n.target[0], n.target[2]]) < AIM_TOL;
     if ((n?.id ?? null) !== (S.near?.id ?? null) || framed !== S.framed) S.set({ near: n, framed, ...(n ? {} : { card: null }), ...((n?.id ?? null) !== (S.near?.id ?? null) ? { vf: false } : {}) });
   });
   return null;
+}
+
+/** VR (ortak routeVR): yol boyunca yürüyüş; fotoğraf için başını hedefe çevir, A/X ile çek */
+function vrOpts(shoot: () => void, close: () => void) {
+  const st = () => useDb.getState();
+  return routeVR({ accent: THEME.accent, tag: 'Ani', live, cs: CS, routeAt, len: ROUTE_LEN, width: 5, state: st, close, cardKicker: 'Ani · fotoğraf',
+    busy: () => st().albumOpen, progress: () => [st().album.length, SHOTS.length],
+    objective: () => { const s = st(); if (s.vf && s.near) return s.framed ? 'Kadraj tamam: A / X ile çek' : 'Başını ' + s.near.name + ' yönüne çevir'; const n = SHOTS.find((x) => !s.album.includes(x.id)); return n ? 'Sıradaki kare: ' + n.name : 'Albüm tamamlandı'; },
+    actions: () => { const s = st(); if (!s.vf || !s.near) return [];
+      return s.framed ? [{ label: 'Fotoğraf çek: ' + s.near.name, primary: true, run: shoot }] : [{ label: 'Vizörü kapat', run: () => s.set({ vf: false }) }]; } });
 }
