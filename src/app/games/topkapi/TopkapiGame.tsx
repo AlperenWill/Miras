@@ -20,6 +20,7 @@ import { Controls, EndSheet, GameMenu, Hint as HudHint, HudTheme, IconButton, In
 import { useSettings } from '../shared/hud/settings';
 import { ArrowLeft, DoorOpen, Footprints, Map as MapIcon, MessageCircle, Move, Search } from 'lucide-react';
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
+import { GameVR, useXr, vrNow, type GameVROpts } from '../shared/xr/GameVR';
 import { LookCrosshair } from '../shared/mouseLook';
 import { Character, newRig } from '../kiz-kulesi/NPCController';
 import { keys, readKeys, walk } from '../kiz-kulesi/input';
@@ -94,7 +95,8 @@ export default function TopkapiGame({ onExit }: { onExit: () => void }) {
 function Game({ onExit }: { onExit: () => void }) {
   const [tier, setTier] = useState<Tier>(detectTier);
   const [saver, setSaver] = useState(false);
-  const prof = useMemo(() => profile(saver ? 'low' : tier), [tier, saver]);
+  const xr = useXr((s) => s.on);
+  const prof = useMemo(() => { const b = profile(saver || xr ? 'low' : tier); return xr ? { ...b, bloom: false, ao: false } : b; }, [tier, saver, xr]);
   const S = useTop();
   const stick = useRef({ x: 0, y: 0 });
 
@@ -119,6 +121,7 @@ function Game({ onExit }: { onExit: () => void }) {
       g.x = ok[0]; g.z = ok[1]; g.yaw = d.yaw; g.speed = 0;
       live.cam.yaw = d.yaw; live.cam.pitch = 0;
       useTop.getState().set({ zone: d.to });
+      if (vrNow.api?.active) vrNow.api.teleportTo(p.x, p.z, p.x + fx, p.z + fz);
       setTimeout(() => useTop.getState().set({ fade: false }), 250);
     }, 450);
   }, []);
@@ -190,6 +193,7 @@ function Game({ onExit }: { onExit: () => void }) {
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
         <Suspense fallback={null}>
           <World prof={prof} />
+          <GameVR opts={vrOpts(enter, inspect, closeCard, talkGuide, start)} />
           {prof.bloom && (
             <EffectComposer multisampling={0} enableNormalPass={prof.ao}>
               {prof.ao ? <N8AO aoRadius={1.6} intensity={2.2} distanceFalloff={1} halfRes /> : <></>}
@@ -293,21 +297,21 @@ function GoalMarker() {
 const _look = new THREE.Vector3(), _pt = new THREE.Vector3();
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 function Controller({ playerXZ }: { playerXZ: React.MutableRefObject<{ x: number; z: number }> }) {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const promptKey = useRef(''), mixKey = useRef(''), audioT = useRef(0), bob = useRef(0);
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), S = useTop.getState(), zone = S.zone, p = live.player, g = live.guide, cam = live.cam, t = clock.elapsedTime;
-    const frozen = S.fade || !!S.card || pause.on;
+    const frozen = S.fade || !!S.card || pause.on, xr = gl.xr.isPresenting;
 
     /* oyuncu: kameraya göre yürü */
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
     const mx = fx * -walk.y + rx * walk.x, mz = fz * -walk.y + rz * walk.x, ml = Math.hypot(mx, mz);
     const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 5.2 : 3.5) * Math.min(1, ml);
-    if (!frozen && ml > 0.08) {
+    if (!xr && !frozen && ml > 0.08) {
       const [nx, nz] = slide(zone, [p.x, p.z], (mx / ml) * speed * dt, (mz / ml) * speed * dt);
       const moved = Math.hypot(nx - p.x, nz - p.z); p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz; bob.current += moved * 3.1;
     } else p.speed = 0;
-    p.yaw = cam.yaw;
+    if (!xr) p.yaw = cam.yaw;
     playerXZ.current.x = p.x; playerXZ.current.z = p.z;
 
     /* rehber: sıradaki durağa / kapıya yürür, oyuncu geride kalırsa bekler; tur bitince oyuncuyu izler */
@@ -346,7 +350,7 @@ function Controller({ playerXZ }: { playerXZ: React.MutableRefObject<{ x: number
 
     /* kamera: birinci şahıs, göz hizasında; inceleme kartı açılınca kamera kendiliğinden dönmez/yakınlaşmaz */
     const eyeY = Math.min(1.62, CEILING[zone] - 0.25), sway = p.speed > 0.1 ? Math.sin(bob.current) * 0.03 : 0;
-    applyFp(camera, p.x, eyeY, p.z, cam, sway); easeFov(camera, 66, dt);
+    if (!xr) { applyFp(camera, p.x, eyeY, p.z, cam, sway); easeFov(camera, 66, dt); }
 
     /* ses */
     const sz = subZone(zone, p.x); if (sz !== mixKey.current) { mixKey.current = sz; topkapiAudio.setMix(sz); }
@@ -463,4 +467,46 @@ function Fallback({ onExit }: { onExit: () => void }) {
       </div>
     </div>
   );
+}
+
+/* ---------- VR (Meta Quest): ortak köprü ---------- */
+function vrOpts(enter: (d: Door) => void, inspect: (t: Thing) => void, closeCard: () => void, talkGuide: () => void, start: () => void): GameVROpts {
+  const A = () => useTop.getState();
+  return {
+    accent: '#b0413e',
+    getPose: () => ({ x: live.player.x, z: live.player.z, yaw: live.cam.yaw }),
+    setPose: (x, z, yaw) => { const p = live.player; p.x = x; p.z = z; p.yaw = yaw; live.cam.yaw = yaw; live.cam.pitch = 0; },
+    ground: () => 0,
+    walkable: (x, z) => walkable(A().zone, x, z),
+    walkSpeed: () => (A().zone === 'avlu' ? 3 : 1.8),
+    canMove: () => { const a = A(); return a.started && !a.fade && !a.card && !a.talk; },
+    modal: () => {
+      const a = A();
+      if (a.talk) return { tag: GUIDE.name, title: GUIDE.role, blocks: [{ k: 'p', t: a.talk.lines[a.talk.i] }], buttons: [{ label: a.talk.i + 1 < a.talk.lines.length ? 'Devam' : 'Tamam', primary: true, run: advance }] };
+      if (a.card) return { tag: a.card.era, title: a.card.name, blocks: [{ k: 'p', t: a.card.text }, { k: 'n', t: 'Kaynak: ' + a.card.source.title }], buttons: [{ label: 'Kapat', primary: true, run: closeCard }] };
+      return null;
+    },
+    hud: () => {
+      const a = A(); if (!a.started) return null;
+      const pr = a.prompt;
+      const title = pr.guide ? `${GUIDE.name} ile konuş` : pr.door ? pr.door.label : pr.thing ? 'İncele: ' + pr.thing.name : ZONE_LABEL[a.zone];
+      return { tag: 'Topkapı · ' + ZONE_LABEL[a.zone], title, lines: [pr.guide || pr.door || pr.thing ? 'A / X: seç. Ya da ışınla işaret edip tetiğe bas.' : hintText(a)], done: a.seen.length, total: THINGS.length };
+    },
+    actions: () => {
+      const pr = A().prompt; const out: { label: string; run: () => void; primary?: boolean }[] = [];
+      if (pr.guide) out.push({ label: 'Konuş', primary: true, run: talkGuide });
+      if (pr.door) out.push({ label: 'Geç', primary: !pr.guide, run: () => enter(pr.door!) });
+      if (pr.thing) out.push({ label: 'İncele', primary: !out.length, run: () => inspect(pr.thing!) });
+      return out;
+    },
+    target: () => { const a = A(); if (a.done) return null; const g = guideGoal(a.zone, a.stop); return { x: g.at[0], z: g.at[1] }; },
+    pickables: () => {
+      const zone = A().zone;
+      const out = THINGS.filter((t) => t.zone === zone).map((t) => ({ x: t.pos[0], y: t.pos[1], z: t.pos[2], r: 1, run: () => inspect(t) }));
+      for (const d of DOORS) if (d.zone === zone) out.push({ x: d.at[0], y: 1.3, z: d.at[1], r: 1.2, run: () => enter(d) });
+      const g = live.guide; out.push({ x: g.x, y: 1.2, z: g.z, r: 0.7, run: () => { if (A().prompt.guide) talkGuide(); } });
+      return out;
+    },
+    onStart: () => { if (!A().started) start(); },
+  };
 }
