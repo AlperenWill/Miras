@@ -9,7 +9,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { MeshReflectorMaterial } from '@react-three/drei';
-import { CHANDELIER, DOME, ROOMS, STAIR, SUFERA_CHANDELIER, UPPER, stairPoint, type Room } from './palace';
+import { CHANDELIER, DOME, ROOMS, STAIR, SUFERA_CHANDELIER, UPPER, stairAngle, stairAt, type Room } from './palace';
 import { brass, crystal, domePaint, gold, goldPlain, hereke, mahogany, marble, velvet, wallPanel } from './LuxuryMaterialSystem';
 import { CrystalChandelier, GRAND, SALON } from './CrystalChandelier';
 import type { Plan } from './ReflectionOptimizer';
@@ -94,25 +94,38 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
   // dairesel delikli tavan halkası (kubbe oturur)
   const ring = useMemo(() => { const s = new THREE.Shape(); s.moveTo(mu.x0, mu.z0); s.lineTo(mu.x1, mu.z0); s.lineTo(mu.x1, mu.z1); s.lineTo(mu.x0, mu.z1); s.lineTo(mu.x0, mu.z0); const h = new THREE.Path(); h.absarc(DOME.cx, DOME.cz, DOME.r, 0, T, true); s.holes.push(h); return new THREE.ShapeGeometry(s, 64).rotateX(Math.PI / 2); }, [mu]);
   const domeMat = useMemo(() => new THREE.MeshStandardMaterial({ map: domePaint(), side: THREE.BackSide, roughness: 0.7 }), []);
-  // Kristal Merdiven: iki kol × 30 basamak, iki kenarda kristal korkuluk babaları, maun küpeşte
+  // Kristal Merdiven: iki kol × 30 basamak; kolların altında kavisli dolu taşıyıcı (alt yüz + yan yüzler), iki kenarda kristal babalar,
+  // maun küpeşte, pirinç alt küpeşte, kol başlarında baba (dikme)
   const stair = useMemo(() => {
-    const N = STAIR.steps, steps = new THREE.InstancedMesh(new THREE.BoxGeometry(STAIR.width, 0.4, Math.PI * STAIR.r / N + 0.04), marble('white', 1, 1, 0.12), N * 2), M4 = new THREE.Matrix4(), q = new THREE.Quaternion();
-    const balG = new THREE.LatheGeometry([[0, 0], [0.07, 0], [0.07, 0.06], [0.04, 0.14], [0.09, 0.42], [0.05, 0.7], [0.07, 0.78], [0.0, 0.82]].map(([x, y]) => new THREE.Vector2(x, y)), 8);
-    const bal = new THREE.InstancedMesh(balG, crystal(plan.transmission), N * 2 * 2 * 2); let k = 0, b = 0; const rails: THREE.Vector3[][] = [[], [], [], []], low: THREE.Vector3[][] = [[], [], [], []];
-    const runner = new THREE.InstancedMesh(new THREE.BoxGeometry(STAIR.width - 0.6, 0.02, Math.PI * STAIR.r / N + 0.05), new THREE.MeshStandardMaterial({ color: '#8e1f24', roughness: 0.9 }), N * 2);
+    const N = STAIR.steps, W2 = STAIR.width / 2, arc = (Math.PI - STAIR.th0) * STAIR.r / N, M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+    const steps = new THREE.InstancedMesh(new THREE.BoxGeometry(STAIR.width, 0.4, arc + 0.03), marble('white', 1, 1, 0.12), N * 2);
+    const runner = new THREE.InstancedMesh(new THREE.BoxGeometry(STAIR.width - 0.6, 0.02, arc + 0.04), new THREE.MeshStandardMaterial({ color: '#8e1f24', roughness: 0.9 }), N * 2);
+    const balG = new THREE.LatheGeometry([[0, 0], [0.06, 0], [0.06, 0.05], [0.035, 0.12], [0.075, 0.4], [0.045, 0.68], [0.06, 0.76], [0.0, 0.8]].map(([x, y]) => new THREE.Vector2(x, y)), 10);
+    const balMat = plan.transmission ? crystal(true) : new THREE.MeshPhysicalMaterial({ color: '#f4f9ff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.88, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 2.4, specularIntensity: 1, flatShading: true });
+    const BPS = 3, bal = new THREE.InstancedMesh(balG, balMat, N * 2 * 2 * BPS);
+    const rails: THREE.Vector3[][] = [[], [], [], []], low: THREE.Vector3[][] = [[], [], [], []];
+    let k = 0, b = 0;
     for (const side of [-1, 1] as const) for (let i = 0; i < N; i++) {
-      const u = (i + 0.5) / N, p = stairPoint(side, u), th = u * Math.PI, yaw = side * th - Math.PI / 2;   // basamağın eni (kutunun X'i) yarıçap yönünde, derinliği yay boyunca
-      steps.setMatrixAt(k, M4.compose(new THREE.Vector3(p[0], p[1] - 0.2, p[2]), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(1, 1, 1)));
-      runner.setMatrixAt(k++, M4.compose(new THREE.Vector3(p[0], p[1] + 0.01, p[2]), q, new THREE.Vector3(1, 1, 1)));
-      for (const edge of [-1, 1]) {   // iç ve dış kenar
-        const rr = STAIR.r + edge * (STAIR.width / 2 - 0.08);
-        for (const f of [0.25, 0.75]) { const uu = (i + f) / N, t2 = uu * Math.PI, x = STAIR.cx + side * rr * Math.sin(t2), z = STAIR.cz + rr * Math.cos(t2), y = UPPER * uu; bal.setMatrixAt(b++, M4.compose(new THREE.Vector3(x, y, z), q.identity(), new THREE.Vector3(1, 1, 1))); }
-        rails[(side > 0 ? 2 : 0) + (edge > 0 ? 1 : 0)].push(new THREE.Vector3(STAIR.cx + side * rr * Math.sin(th), UPPER * u + 0.9, STAIR.cz + rr * Math.cos(th)));
-        low[(side > 0 ? 2 : 0) + (edge > 0 ? 1 : 0)].push(new THREE.Vector3(STAIR.cx + side * rr * Math.sin(th), UPPER * u + 0.05, STAIR.cz + rr * Math.cos(th)));
-      }
+      const u = (i + 0.5) / N, p = stairAt(side, u), yaw = side * stairAngle(u) - Math.PI / 2;   // basamağın eni yarıçap yönünde
+      q.setFromAxisAngle(up, yaw);
+      steps.setMatrixAt(k, M4.compose(new THREE.Vector3(p[0], p[1] - 0.2, p[2]), q, one));
+      runner.setMatrixAt(k++, M4.compose(new THREE.Vector3(p[0], p[1] + 0.01, p[2]), q, one));
+      for (const edge of [-1, 1]) for (let f = 0; f < BPS; f++) { const v = stairAt(side, (i + (f + 0.5) / BPS) / N, STAIR.r + edge * (W2 - 0.1)); v[1] = p[1]; bal.setMatrixAt(b++, M4.makeTranslation(v[0], v[1], v[2])); }
     }
-    const tube = (pts: THREE.Vector3[], w: number) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, w, 6);
-    return { steps, bal, runner, rails: rails.map((pts) => tube(pts, 0.045)), low: low.map((pts) => tube(pts, 0.03)) };
+    // küpeşteler basamak ortalarından değil sürekli eğimden geçer (basamak burunlarının 0,9 m üstü)
+    for (const side of [-1, 1] as const) for (let j = 0; j <= 48; j++) { const u = j / 48;
+      for (const edge of [-1, 1]) { const rr = STAIR.r + edge * (W2 - 0.1), idx = (side > 0 ? 2 : 0) + (edge > 0 ? 1 : 0);
+        rails[idx].push(new THREE.Vector3(...stairAt(side, u, rr, 0.88 + 0.1))); low[idx].push(new THREE.Vector3(...stairAt(side, u, rr, 0.06 + 0.1))); } }
+    // kavisli taşıyıcı: üst kenarı basamak burnu çizgisinin 0,4 m altı, kalınlık 0,35 m
+    const pos: number[] = [], idx: number[] = [], S = 48;
+    for (const side of [-1, 1] as const) { const base = pos.length / 3;
+      for (let j = 0; j <= S; j++) { const u = j / S;
+        for (const [rr, dy] of [[STAIR.r + W2, -0.3], [STAIR.r + W2, -0.65], [STAIR.r - W2, -0.65], [STAIR.r - W2, -0.3]] as const) pos.push(...stairAt(side, u, rr, dy)); }
+      for (let j = 0; j < S; j++) for (let f = 0; f < 3; f++) { const a0 = base + j * 4 + f, a1 = a0 + 1, b0 = a0 + 4, b1 = a1 + 4; idx.push(a0, b0, a1, a1, b0, b1, a0, a1, b0, a1, b1, b0); } }
+    const soffitG = new THREE.BufferGeometry(); soffitG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); soffitG.setIndex(idx); soffitG.computeVertexNormals();
+    const newels = ([-1, 1] as const).flatMap((side) => [-1, 1].map((edge) => stairAt(side, 0, STAIR.r + edge * (W2 - 0.1))));
+    const tube = (pts: THREE.Vector3[], w: number) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, w, 8);
+    return { steps, bal, runner, soffitG, newels, rails: rails.map((pts) => tube(pts, 0.045)), low: low.map((pts) => tube(pts, 0.03)) };
   }, [plan.transmission]);
   const skylight = useMemo(() => { const n = 8, im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.12, st.z1 - st.z0), brass(), n * 2), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(); for (let i = 0; i < n; i++) { const x = st.x0 + ((i + 0.5) / n) * (st.x1 - st.x0); im.setMatrixAt(i, M4.makeTranslation(x, st.h - 0.05, (st.z0 + st.z1) / 2)); const z = st.z0 + ((i + 0.5) / n) * (st.z1 - st.z0); im.setMatrixAt(n + i, M4.compose(new THREE.Vector3((st.x0 + st.x1) / 2, st.h - 0.05, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), new THREE.Vector3(1, 1, (st.x1 - st.x0) / (st.z1 - st.z0)))); } return im; }, [st]);
   const clock = useMemo(() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d')!; g.fillStyle = '#f4efe2'; g.beginPath(); g.arc(128, 128, 120, 0, T); g.fill(); g.strokeStyle = '#3a2a1a'; g.lineWidth = 6; g.stroke(); g.fillStyle = '#2a1a10'; for (let i = 0; i < 12; i++) { const a = (i / 12) * T; g.fillRect(128 + Math.cos(a) * 100 - 3, 128 + Math.sin(a) * 100 - 3, 6, 6); }
@@ -160,6 +173,8 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
       <Coffers r={ko} y={ko.h} step={2} />
       {/* Kristal Merdiven: basamaklar, kristal babalar, maun küpeşte, pirinç alt küpeşte, üst sahanlık, cam tavan */}
       <primitive object={stair.steps} /><primitive object={stair.bal} /><primitive object={stair.runner} />
+      <mesh geometry={stair.soffitG} material={M.white} />
+      {stair.newels.map((n, i) => <group key={'n' + i} position={n}><mesh position={[0, 0.55, 0]} material={mahogany()}><cylinderGeometry args={[0.09, 0.11, 1.1, 12]} /></mesh><mesh position={[0, 1.14, 0]} material={brass()}><sphereGeometry args={[0.11, 12, 8]} /></mesh></group>)}
       {stair.low.map((g, i) => <mesh key={'b' + i} geometry={g} material={brass()} />)}
       {stair.rails.map((g, i) => <mesh key={i} geometry={g} material={mahogany()} />)}
       <mesh position={[STAIR.cx, UPPER - 0.15, st.z0 + 1.8]} material={marble('white', 3, 1, 0.12)}><boxGeometry args={[12, 0.3, 3.6]} /></mesh>

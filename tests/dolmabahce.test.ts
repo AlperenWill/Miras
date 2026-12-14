@@ -11,9 +11,9 @@ describe('Dolmabahçe rotası', () => {
     expect(seen).toEqual(['medhal', 'muayede', 'avize', 'muayede', 'koridor', 'merdiven', 'sufera', 'ataturk']);
     expect(routeAt(0).p[1]).toBe(0); expect(routeAt(ROUTE_LEN).p[1]).toBe(UPPER); expect(ROUTE_LEN).toBeGreaterThan(80);
   });
-  it('merdiven kolları tabanda birleşir, yarım daire çizip sahanlıkta buluşur (çift at nalı)', () => {
+  it('merdiven kolları tabanda ayrık başlar, kavis çizip sahanlıkta buluşur (çift kollu at nalı)', () => {
     const a0 = stairPoint(-1, 0), b0 = stairPoint(1, 0), a1 = stairPoint(-1, 1), b1 = stairPoint(1, 1);
-    expect(a0[0]).toBeCloseTo(b0[0]); expect(a1[0]).toBeCloseTo(b1[0]); expect(a1[1]).toBe(UPPER);
+    expect(b0[0] - a0[0]).toBeGreaterThan(8); expect(a0[1]).toBe(0); expect(a1[0]).toBeCloseTo(b1[0]); expect(a1[2]).toBeCloseTo(b1[2]); expect(a1[1]).toBe(UPPER);
     expect(Math.hypot(stairPoint(-1, 0.5)[0] - STAIR.cx, stairPoint(-1, 0.5)[2] - STAIR.cz)).toBeCloseTo(STAIR.r);
   });
   it('kamera kısıtlaması odanın içinde tutar', () => { const c = clampToRoom('medhal', [-50, 99, 30]); expect(inside(c)).toBe(true); });
