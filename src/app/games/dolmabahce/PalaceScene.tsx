@@ -96,13 +96,13 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
   const domeMat = useMemo(() => new THREE.MeshStandardMaterial({ map: domePaint(), side: THREE.BackSide, roughness: 0.7 }), []);
   // Kristal Merdiven: iki kol × 30 basamak, iki kenarda kristal korkuluk babaları, maun küpeşte
   const stair = useMemo(() => {
-    const N = STAIR.steps, steps = new THREE.InstancedMesh(new THREE.BoxGeometry(STAIR.width, 0.2, Math.PI * STAIR.r / N + 0.04), marble('white', 1, 1, 0.12), N * 2), M4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+    const N = STAIR.steps, steps = new THREE.InstancedMesh(new THREE.BoxGeometry(STAIR.width, 0.4, Math.PI * STAIR.r / N + 0.04), marble('white', 1, 1, 0.12), N * 2), M4 = new THREE.Matrix4(), q = new THREE.Quaternion();
     const balG = new THREE.LatheGeometry([[0, 0], [0.07, 0], [0.07, 0.06], [0.04, 0.14], [0.09, 0.42], [0.05, 0.7], [0.07, 0.78], [0.0, 0.82]].map(([x, y]) => new THREE.Vector2(x, y)), 8);
     const bal = new THREE.InstancedMesh(balG, crystal(plan.transmission), N * 2 * 2 * 2); let k = 0, b = 0; const rails: THREE.Vector3[][] = [[], [], [], []], low: THREE.Vector3[][] = [[], [], [], []];
     const runner = new THREE.InstancedMesh(new THREE.BoxGeometry(STAIR.width - 0.6, 0.02, Math.PI * STAIR.r / N + 0.05), new THREE.MeshStandardMaterial({ color: '#8e1f24', roughness: 0.9 }), N * 2);
     for (const side of [-1, 1] as const) for (let i = 0; i < N; i++) {
-      const u = (i + 0.5) / N, p = stairPoint(side, u), th = u * Math.PI, yaw = side > 0 ? th : -th;
-      steps.setMatrixAt(k, M4.compose(new THREE.Vector3(p[0], p[1] - 0.1, p[2]), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(1, 1, 1)));
+      const u = (i + 0.5) / N, p = stairPoint(side, u), th = u * Math.PI, yaw = side * th - Math.PI / 2;   // basamağın eni (kutunun X'i) yarıçap yönünde, derinliği yay boyunca
+      steps.setMatrixAt(k, M4.compose(new THREE.Vector3(p[0], p[1] - 0.2, p[2]), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(1, 1, 1)));
       runner.setMatrixAt(k++, M4.compose(new THREE.Vector3(p[0], p[1] + 0.01, p[2]), q, new THREE.Vector3(1, 1, 1)));
       for (const edge of [-1, 1]) {   // iç ve dış kenar
         const rr = STAIR.r + edge * (STAIR.width / 2 - 0.08);
