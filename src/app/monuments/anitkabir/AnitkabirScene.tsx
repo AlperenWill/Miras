@@ -16,6 +16,7 @@ import { applyNight, createMaterials, flagTexture, type Materials } from './mate
 import { HALL, allColliders, levelFloor, museumBlocked, nearestInteract, type Level } from './interior';
 import { HallInterior, HallShell, Museum, MuseumDoor } from './AnitkabirInterior';
 import { interact } from './interact';
+import { VRBridge, walker } from './vrBridge';
 
 /* =========================================================
    Ortak geometri ve InstancedMesh yardımcıları
@@ -466,6 +467,7 @@ function Walker() {
   const st = useRef({ x: WALK.spawn.x, z: WALK.spawn.z, yaw: WALK.spawn.yaw, pitch: 0, bob: 0, level: 'out' as Level, prompt: '' });
   const keys = useRef<Record<string, boolean>>({});
   if (location.search.includes('debug')) (window as unknown as { __walk: unknown }).__walk = st.current;
+  useEffect(() => { walker.cur = st.current; return () => { if (walker.cur === st.current) walker.cur = null; }; }, []);
 
   useEffect(() => { if (teleport) Object.assign(st.current, { x: teleport.x, z: teleport.z, yaw: teleport.yaw, pitch: 0, level: teleport.level ?? 'out' }); }, [teleport]);
 
@@ -493,6 +495,10 @@ function Walker() {
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05), s = st.current, k = keys.current;
+    // VR gözlüğünde: kamerayı WebXR sürer, konumu VR köprüsü yazar (vrBridge); burada yalnız istem hesaplanır
+    const xr = gl.xr.isPresenting, cam = camera as THREE.PerspectiveCamera, near = xr ? 0.1 : 0.25;
+    if (cam.near !== near) { cam.near = near; cam.updateProjectionMatrix(); }
+    if (xr) { updatePrompt(s); return; }
     let f = -walkInput.y, r = walkInput.x;
     if (k.KeyW || k.ArrowUp) f += 1; if (k.KeyS || k.ArrowDown) f -= 1; if (k.KeyD || k.ArrowRight) r += 1; if (k.KeyA || k.ArrowLeft) r -= 1;
     const len = Math.hypot(f, r);
@@ -506,12 +512,15 @@ function Walker() {
     }
     const floor = levelFloor(s.level) ?? groundHeight(s.x, s.z);
     camera.position.set(s.x, floor + WALK.eye + Math.sin(s.bob) * 0.04, s.z);
-    // yakındaki kapı / incelenebilir nokta → istem (kart kendiliğinden açılmaz)
-    const near = nearestInteract(s.level, s.x, s.z), pid = near ? (near.kind === 'door' ? 'door:' + near.door.id : 'ex:' + near.ex.id) : '';
-    if (pid !== s.prompt) { s.prompt = pid; useMonumentStore.getState().set({ prompt: near ? { id: pid, label: near.kind === 'door' ? near.door.label : 'İncele: ' + near.ex.title } : null }); }
+    updatePrompt(s);
     camera.rotation.set(s.pitch, s.yaw, 0, 'YXZ');
   });
   return null;
+}
+/** Yakındaki kapı / incelenebilir nokta → istem (kart kendiliğinden açılmaz) */
+function updatePrompt(s: { x: number; z: number; level: Level; prompt: string }) {
+  const near = nearestInteract(s.level, s.x, s.z), pid = near ? (near.kind === 'door' ? 'door:' + near.door.id : 'ex:' + near.ex.id) : '';
+  if (pid !== s.prompt) { s.prompt = pid; useMonumentStore.getState().set({ prompt: near ? { id: pid, label: near.kind === 'door' ? near.door.label : 'İncele: ' + near.ex.title } : null }); }
 }
 
 /* =========================================================
@@ -581,8 +590,9 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
  * <AnitkabirScene /> — harita sisteminden bağımsız çalışır.
  * isActive=false iken kare döngüsü durur (GPU ve pil harcanmaz).
  */
-export default function AnitkabirScene({ isActive, cameraTarget = 'overview', onPointClick }: MonumentSceneProps) {
+export default function AnitkabirScene({ isActive, cameraTarget = 'overview', onPointClick, vr = false }: MonumentSceneProps) {
   const quality = useMonumentStore((s) => s.quality);
+  const xr = useMonumentStore((s) => s.xr);
   const walking = useMonumentStore((s) => s.mode === 'walk');
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
   const toEntrance = () => { const s = useMonumentStore.getState(); if (s.mode !== 'orbit') return; s.selectPoint(null); s.setCameraTarget('entrance'); };
@@ -606,7 +616,9 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
         {/* FPS düşerse kalite bir kademe iner (yüksek → orta → düşük) */}
         {!pinnedQuality && <PerformanceMonitor onDecline={() => { const s = useMonumentStore.getState(); s.setQuality(s.quality === 'high' ? 'medium' : 'low'); }} />}
         <World onPointClick={onPointClick} />
-        <CameraRig target={cameraTarget} enabled={!walking} />
+        {/* VR'da kamerayı gözlük sürer: kuş bakışı denetimi kaldırılır */}
+        {!xr && <CameraRig target={cameraTarget} enabled={!walking} />}
+        {vr && <VRBridge blocked={blocked} />}
       </Canvas>
     </div>
   );

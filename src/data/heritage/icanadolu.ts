@@ -9,6 +9,13 @@ const sites: HeritageSite[] = [
     detail: 'Tavanlardaki kilim motifleri',
   },
   {
+    // Aynı anıtın sanal gerçeklik (Meta Quest / WebXR) sürümü için haritada ayrı nokta; konum Anıtkabir'in hemen doğusu.
+    id: 'anitkabir-vr', name: 'Anıtkabir VR', province: 'Ankara', category: 'mimari', period: 'cumhuriyet',
+    coord: [32.8420, 39.9250], wiki: 'Anıtkabir',
+    summary: 'Anıtkabir’i VR gözlüğüyle gez: Aslanlı Yol, Şeref Holü ve müze bölümleri başını çevirdiğin her yönde.',
+    didYouKnow: 'Yapıda Türkiye’nin farklı bölgelerinden getirilen renkli taşlar kullanıldı.',
+  },
+  {
     id: 'amm', name: 'Anadolu Medeniyetleri Müzesi', province: 'Ankara', category: 'muze', period: 'tunc',
     coord: [32.8620, 39.9385], wiki: 'Anadolu Medeniyetleri Müzesi',
     summary: 'Bir Osmanlı bedesteni ve hanında kurulan müze, Paleolitik’ten Osmanlı’ya Anadolu’yu kronolojik anlatır.',

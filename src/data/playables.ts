@@ -47,6 +47,7 @@ export const PLAYABLES: Playable[] = [
   { id: 'troya', name: 'Troya', province: 'Çanakkale', coord: [26.2389, 39.9575], title: 'Dokuz Kent', emoji: '🐴', blurb: 'Üst üste kurulmuş dokuz kenti gez; her yapının hangi katmana ait olduğunu bul.', kind: 'route', path: 'oyun/troya', depth: 'detayli', wiki: 'Truva' },
   // ---- Ankara ----
   { id: 'anitkabir', name: 'Anıtkabir', province: 'Ankara', coord: [32.8370, 39.9250], title: '3D Anıtkabir’i Keşfet', emoji: '🏛️', blurb: 'Aslanlı Yol’dan Şeref Holü’ne yürü.', kind: 'route', path: 'anit/ankara-anitkabir', depth: 'detayli', wiki: 'Anıtkabir' },
+  { id: 'anitkabir-vr', name: 'Anıtkabir VR', province: 'Ankara', coord: [32.8420, 39.9250], title: 'Anıtkabir VR', emoji: '🥽', blurb: 'Meta Quest gözlüğüyle Aslanlı Yol’dan Şeref Holü’ne ve müzeye yürü; eserleri havadaki panellerde oku.', kind: 'route', path: 'anit/ankara-anitkabir-vr', depth: 'detayli', wiki: 'Anıtkabir' },
   // ---- Kapadokya ----
   { id: 'cacabey', name: 'Cacabey Medresesi', province: 'Kırşehir', coord: [34.1600, 39.1460], title: 'Göğe Açılan Kubbe', emoji: '🔭', blurb: 'Kubbesindeki açıklıktan göğün kuyuya düştüğü Selçuklu medresesini keşfet.', kind: 'route', path: 'oyun/cacabey', depth: 'kisa', wiki: 'Cacabey Medresesi' },
   { id: 'goreme', name: 'Kapadokya (Göreme)', province: 'Nevşehir', coord: [34.8450, 38.6400], title: 'Gün Doğumunda Balon', emoji: '🎈', blurb: 'Balonla peribacalarının üstünde uç; yönü rüzgâr katmanlarıyla seç.', kind: 'route', path: 'oyun/kapadokya', depth: 'detayli', wiki: 'Kapadokya' },

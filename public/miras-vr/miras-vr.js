@@ -11,6 +11,7 @@
  *     ground: (x, z) => y, walkable: (x, z) => bool,      // ışınlanma: zemin yüksekliği ve yürünebilirlik
  *     canMove: () => bool,                                // oyun "oynanıyor" mu (menü açık değil)
  *     modal: () => HTMLElement | null,                    // açık HTML penceresi → havada 3D panel olarak kopyalanır
+ *                                                         // (ya da doğrudan model: { tag, title, blocks:[{k:'h'|'p'|'n',t}], buttons:[{label,run,primary}] })
  *     hud: () => ({ tag, title, lines: [], done, total }) | null,   // görev/puan bilgisi → elde taşınan küçük panel
  *     actions: () => [{ label, run, primary }],           // HUD düğmeleri (ör. "İncele")
  *     menu: () => [{ label, run }],                       // VR menüsüne oyuna özel satırlar
@@ -18,10 +19,12 @@
  *     pickables: () => [{ x, y, z, r, run }],             // ışınla işaret edilip tetikle seçilebilen nesneler
  *     onStart(), onEnd(),                                 // VR'a girerken/çıkarken (kaliteyi düşür/geri al)
  *     home: '../harita', accent: '#2f6f80', frameScale: 0.8, eyeHeight: 1.6,
+ *     walkSpeed: 2.2 | () => number,                      // sol joystick yürüme hızı (m/s)
  *   });
  *   // her karede, renderer.render'dan önce:   vr.update(dt)
  *   // oyun dünyayı silip yeniden kuracaksa önce: vr.unmount()
  *   vr.active · vr.teleportTo(x, z, faceX?, faceZ?) · vr.teleportNear(x, z) · vr.openMenu()
+ *   sayfa kapanmadan oyun kaldırılıyorsa (ör. React rotası değişti): vr.destroy()
  *
  * Döngü renderer.setAnimationLoop ile kurulmalı (requestAnimationFrame VR'da çalışmaz).
  * Ölçek: 1 birim = 1 metre. 'local-floor' alanında göz yüksekliği gerçek boydur; zemin bilgisi yoksa eyeHeight eklenir.
@@ -200,7 +203,12 @@
       ctx.font = '400 29px ' + FONT; ctx.fillStyle = SOFT;
       var ls = []; (m.lines || []).forEach(function (l) { if (l) ls = ls.concat(wrap(ctx, l, W - 2 * P)); });
       ls.slice(0, 3).forEach(function (l) { ctx.fillText(l, P, y + 29); y += 38; });
-      if (m.total) {
+      if (m.total > 12) {                 // çok parça: tek ilerleme çubuğu
+        var bw0 = W - 2 * P - 120;
+        roundRect(ctx, P, y + 10, bw0, 12, 6); ctx.fillStyle = LINE; ctx.fill();
+        if (m.done) { roundRect(ctx, P, y + 10, Math.max(12, bw0 * m.done / m.total), 12, 6); ctx.fillStyle = accent; ctx.fill(); }
+        ctx.font = '600 22px ' + FONT; ctx.fillStyle = SOFT; ctx.fillText(m.done + ' / ' + m.total, P + bw0 + 14, y + 24);
+      } else if (m.total) {
         var sw = Math.min(70, (W - 2 * P - (m.total - 1) * 8) / m.total);
         for (var i = 0; i < m.total; i++) { roundRect(ctx, P + i * (sw + 8), y + 10, sw, 12, 6); ctx.fillStyle = i < m.done ? accent : LINE; ctx.fill(); }
         ctx.font = '600 22px ' + FONT; ctx.fillStyle = SOFT; ctx.fillText(m.done + ' / ' + m.total, P + m.total * (sw + 8) + 6, y + 24);
@@ -256,7 +264,7 @@
       var mm = null;
       if (menuOpen) mm = menuModel();
       else if (helpOpen) mm = helpModel();
-      else { var el = o.modal && o.modal(); if (el) mm = readDom(el); }
+      else { var el = o.modal && o.modal(); if (el) mm = el.nodeType ? readDom(el) : { tag: el.tag || '', title: el.title || '', blocks: el.blocks || [], buttons: el.buttons || [] }; }
       var k = modelKey(mm), wasOpen = !!modal.model;
       if (force || k !== modal.key) {
         modal.key = k; modal.model = mm;
@@ -374,7 +382,7 @@
         var mx = Math.abs(sx) > 0.15 ? sx : 0, mz = Math.abs(sy) > 0.15 ? sy : 0;
         if ((mx || mz) && canMove() && !modal.model && !fade.dir) {
           headWorld();
-          var sp = 2.2 * Math.min(dtNow, 0.05), fx = hdir.x, fz = hdir.z;
+          var sp = (typeof o.walkSpeed === 'function' ? o.walkSpeed() : o.walkSpeed || 2.2) * Math.min(dtNow, 0.05), fx = hdir.x, fz = hdir.z;
           var nx = hp.x + (fx * -mz + -fz * mx) * sp, nz = hp.z + (fz * -mz + fx * mx) * sp;
           if (walkable(nx, nz)) moveHeadTo(nx, nz);
           else if (walkable(nx, hp.z)) moveHeadTo(nx, hp.z);
@@ -457,11 +465,11 @@
     var btnHtml = btn.innerHTML;
     btn.addEventListener('click', start);
     document.body.appendChild(btn);
+    var destroyed = false;
+    function onDevice() { navigator.xr.isSessionSupported('immersive-vr').then(function (ok) { if (!destroyed) btn.hidden = !ok || !!session; }, noop); }
     if (navigator.xr && navigator.xr.isSessionSupported && window.isSecureContext !== false) {
-      navigator.xr.isSessionSupported('immersive-vr').then(function (ok) { btn.hidden = !ok; }, noop);
-      navigator.xr.addEventListener && navigator.xr.addEventListener('devicechange', function () {
-        navigator.xr.isSessionSupported('immersive-vr').then(function (ok) { btn.hidden = !ok || !!session; }, noop);
-      });
+      navigator.xr.isSessionSupported('immersive-vr').then(function (ok) { if (!destroyed) btn.hidden = !ok; }, noop);
+      navigator.xr.addEventListener && navigator.xr.addEventListener('devicechange', onDevice);
     }
 
     function start() {
@@ -535,6 +543,14 @@
       get panels() { return { modal: modal.model && modal.model.title, hud: hud.model && hud.model.title, hudButtons: hud.model && hud.model.buttons.map(function (b) { return b.label; }) }; },
       update: update,
       unmount: function () { if (root.parent) root.parent.remove(root); },
+      /** düğmeyi ve stili kaldırır, VR oturumunu kapatır (tek sayfalı uygulamalarda rota değişince) */
+      destroy: function () {
+        destroyed = true;
+        if (session) session.end();
+        if (root.parent) root.parent.remove(root);
+        btn.remove(); style.remove();
+        if (navigator.xr && navigator.xr.removeEventListener) navigator.xr.removeEventListener('devicechange', onDevice);
+      },
       teleportTo: teleportTo, teleportNear: teleportNear, openMenu: openMenu,
       exit: function () { if (session) session.end(); },
     };
