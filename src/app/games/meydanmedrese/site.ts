@@ -70,7 +70,7 @@ export function slide(p: V2, dx: number, dz: number): V2 {
 export interface Source { title: string; url: string }
 export interface Spot { id: string; name: string; kicker: string; at: V2; reach: number; text: string; source: Source; mark: [number, number, number] }
 const SRC = {
-  hjuoz: { title: 'Hakkâri Üniversitesi hakemli dergi makalesi — Meydan Medresesi (hjuoz.uoz.edu.krd)', url: 'https://hjuoz.uoz.edu.krd/index.php/hum/article/download/1836/1306/7289' },
+  hjuoz: { title: 'Humanities Journal of University of Zakho — Hakkâri Medreseleri', url: 'https://hjuoz.uoz.edu.krd/index.php/hum/article/view/1836' },
   haber: { title: 'Habertürk — Hakkâri’de 464 yıllık tarihi medrese yeniden ayağa kaldırılıyor', url: 'https://www.haberturk.com/hakkari-haberleri/35154819-hakkaride-464-yillik-tarihi-medrese-yeniden-ayaga-kaldiriliyor' },
   trt: { title: 'TRT Haber — Üç asırlık medrese yeni yüzüyle ziyaretçilerini ağırlıyor', url: 'https://www.trthaber.com/haber/kultur-sanat/uc-asirlik-medrese-yeni-yuzuyle-ziyaretcilerini-agirliyor-425990.html' },
   sabah: { title: 'Daily Sabah — Archive museum to be opened in Hakkari’s Meydan Madrasah', url: 'https://www.dailysabah.com/arts/events/history-for-posterity-archive-museum-to-be-opened-in-hakkaris-meydan-madrasah' },

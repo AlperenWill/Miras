@@ -28,7 +28,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'mama-hatun', name: 'Mama Hatun Kümbeti', province: 'Erzincan', category: 'mimari', period: 'selcuklu',
-    coord: [40.3880, 39.7780], wiki: 'Mama Hatun Kümbeti',
+    coord: [40.3880, 39.7780], wiki: 'Mama Hatun',
     summary: 'Tercan’daki 13. yüzyıl başına ait, dairesel bir avlu duvarıyla çevrili özgün plandaki Saltuklu kümbeti.',
     didYouKnow: 'Anadolu’da çevre duvarı içine yerleştirilmiş tek kümbet örneği olarak kabul edilir.',
     detail: 'Dilimli kümbet gövdesi',
@@ -86,13 +86,13 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'munzur', name: 'Munzur Gözeleri', province: 'Tunceli', category: 'kultur-peyzaji', period: 'yasayan',
-    coord: [39.2400, 39.3500], wiki: 'Munzur Gözeleri',
+    coord: [39.2400, 39.3500], wiki: 'Munzur Vadisi Millî Parkı',
     summary: 'Dağın içinden fışkıran kaynaklar; yerel inanç ve ritüellerde kutsal kabul edilen bir doğa-kültür alanı.',
     didYouKnow: 'Ziyaretçiler kaynakların başında mum yakar, dilek tutar ve suyu kirletmemeye özen gösterir.',
   },
   {
     id: 'yuzen-adalar', name: 'Solhan Yüzen Adalar', province: 'Bingöl', category: 'kultur-peyzaji', period: 'yasayan',
-    coord: [41.0500, 38.9500], wiki: 'Yüzen Adalar',
+    coord: [41.0500, 38.9500], wiki: 'Yüzen Adalar Tabiat Anıtı',
     summary: 'Turbadan oluşan adacıkların göl yüzeyinde rüzgârla yer değiştirdiği nadir bir doğa olayı.',
     didYouKnow: 'Adaların üzerinde ağaçlar yetişir ve yerel halk bu adacıklara binerek gölde dolaşabilir.',
   },
@@ -110,7 +110,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'ahlat', name: 'Ahlat Selçuklu Meydan Mezarlığı', province: 'Bitlis', category: 'arkeoloji', period: 'selcuklu',
-    coord: [42.4630, 38.7570], wiki: 'Ahlat Selçuklu Meydan Mezarlığı',
+    coord: [42.4630, 38.7570], wiki: 'Ahlat Selçuklu Mezarlığı',
     summary: 'Van Gölü kıyısında binlerce işlemeli mezar taşından oluşan, dünyanın en büyük Türk-İslam mezarlıklarından biri.',
     didYouKnow: 'Bazı şahideler 4 m’yi aşar ve üzerlerindeki desenler bir dantel gibi işlenmiştir.',
     detail: 'Dantel işlemeli şahide',
@@ -142,7 +142,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'hakkari-medrese', name: 'Meydan Medresesi', province: 'Hakkari', category: 'mimari', period: 'osmanli',
-    coord: [43.7400, 37.5760], wiki: 'Meydan Medresesi',
+    coord: [43.7400, 37.5760], wiki: 'Hakkâri',
     summary: 'Hakkari’nin merkezinde, 18. yüzyıla tarihlenen ve restore edilen taş medrese.',
     didYouKnow: 'Medresenin renkli taş süslemeleri, bölgenin beylik mimarisinin izlerini taşır.',
   },

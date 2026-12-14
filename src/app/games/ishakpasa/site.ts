@@ -24,7 +24,7 @@ export const { ROUTE_LEN, routeAt, closestS } = makeRoute(WP, heightAt);
 /* ---------- motifler ve duraklar ---------- */
 export type Motif = 'yildiz' | 'rumi' | 'rozet' | 'lale' | 'mukarnas' | 'zincir';
 export interface Stop { id: string; name: string; stand: [number, number]; panel: { at: [number, number, number]; yaw: number; size: number }; motif: Motif; motifName: string; text: string; source: { title: string; url: string }; s: number }
-const W = { title: 'Wikipedia — İshak Paşa Sarayı', url: 'https://tr.wikipedia.org/wiki/%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1' }, KTB = { title: 'Kültür Portalı — İshak Paşa Sarayı', url: 'https://www.kulturportali.gov.tr/turkiye/agri/gezilecekyer/ishak-pasa-sarayi' };
+const W = { title: 'Wikipedia — İshak Paşa Sarayı', url: 'https://tr.wikipedia.org/wiki/%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1' }, KTB = { title: 'Kültür Portalı — İshak Paşa Sarayı', url: 'https://www.kulturportali.gov.tr/turkiye/agri/gezilecekyer/shak-pasa-sarayi' };
 const RAW: Omit<Stop, 's'>[] = [
   { id: 'tackapi', name: 'Taç Kapı', stand: [56, 0], panel: { at: [43.7, 6.5, -5.3], yaw: Math.PI / 2, size: 2.1 }, motif: 'rumi', motifName: 'Kıvrık dal (rumi) bordürü', source: W,
     text: 'Saray 1685’te Çolak Abdi Paşa tarafından başlatıldı, torunu İshak Paşa döneminde 1784’te tamamlandı. Girişteki yüksek taç kapı yoğun taş işçiliğiyle süslüdür. Kapının altın kaplamalı kanatlarının 19. yüzyıldaki Rus işgalinde götürüldüğü anlatılır.' },

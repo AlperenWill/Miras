@@ -94,6 +94,5 @@ Zindan geçidinin biçimi, armaların yeri ve merdivenin basamak sayısı **kurg
 - [Wikipedia — Galata Tower](https://en.wikipedia.org/wiki/Galata_Tower)
 - [Kültür Envanteri — Galata Kulesi](https://kulturenvanteri.com/en/yer/galata-kulesi/)
 - [Archnet — Galata Kulesi](https://archnet.org/sites/8254)
-- [T.C. Kültür ve Turizm Bakanlığı İstanbul — Galata Kulesi](https://istanbul.ktb.gov.tr/EN-307578/galata-kulesi.html)
 - [Google Arts & Culture — Galata Tower: A Timeless Icon of Istanbul (Kültür Varlıkları ve Müzeler Genel Müdürlüğü)](https://artsandculture.google.com/story/iQVBpoYAf5pRQw)
 - [UNESCO — Historic Areas of Istanbul](https://whc.unesco.org/en/list/356/)

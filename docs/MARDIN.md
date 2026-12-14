@@ -15,7 +15,7 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 - **Yapım:** Artuklu Melik Necmeddin İsa 1385'te yaptırdı; Sultan İsa Medresesi diye de anılır. [Wikipedia — Sultan Isa Medrese](https://en.wikipedia.org/wiki/Sultan_Isa_Medrese)
 - **Plan:** Doğu cephesinde anıtsal taç kapı, arkasında yıldız tonozlu hol, oradan avlu. Doğu ve batı uçlarında dilimli kubbeler var. [Küre Ansiklopedisi](https://kureansiklopedi.com/tr/detay/zinciriye-medresesi-296e3) · [Wikipedia](https://en.wikipedia.org/wiki/Sultan_Isa_Medrese)
 - **Mescit ve türbe:** Avlunun batısında süslü kubbeli küçük mescit, kakma işli mihrap ve taş minber, Sultan İsa'nın türbesi var. Timur'a karşı savaşan Melik İsa'nın bir süre burada tutsak kaldığı anlatılır. [Wikipedia](https://en.wikipedia.org/wiki/Sultan_Isa_Medrese)
-- **Manzara:** Damından Mezopotamya ovası görülür. [Mardin Life](https://www.mardinlife.com/mardin/the-perfect-view-of-mesopotamia-starts-at-zinciriye-madrasa)
+- **Manzara:** Damından Mezopotamya ovası görülür. [Küre Ansiklopedisi](https://kureansiklopedi.com/tr/detay/zinciriye-medresesi-296e3) (önceki Mardin Life sayfası kaldırılmış)
 - **Taş evler:** Evler kademeli dizilir; her evin çatısı bir üstteki evin terası işlevi görür. [Küre — Mardin Taş Evleri](https://kureansiklopedi.com/tr/detay/mardin-tas-evleri-55be6)
 - **Yamaç ve eyvan:** Evler kalenin eteğinden ovaya doğru teras teras yerleşir; her evde eyvan ve teras bulunur. [Hürriyet](https://www.hurriyet.com.tr/seyahat/mimari-harikasi-mardin-evleri-41689947)
 - **Abbara:** Mardin'deki tonozlu geçitlere abbara denir. [CNN Türk](https://www.cnnturk.com/seyahat/antik-kent-mardinin-gizemli-yapilari-abbaralar)

@@ -145,7 +145,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'germiyan-sokagi', name: 'Germiyan Sokağı', province: 'Kütahya', category: 'mimari', period: 'osmanli',
-    coord: [29.9830, 39.4190], wiki: 'Germiyan Sokağı',
+    coord: [29.9830, 39.4190], wiki: 'Kütahya',
     summary: 'Kütahya’nın tarihî konak dokusunu taşıyan sokak; çıkmalı üst katlar, geniş saçaklar ve ahşap payandalarla bilinir. (Haritadaki nokta yaklaşıktır.)',
     didYouKnow: 'Sokağın yakınındaki Kent Tarihi Müzesi, Kütahya tarihini tarih öncesinden Cumhuriyet’e belgelerle anlatır.',
   },
@@ -163,13 +163,13 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'aigai', name: 'Aigai Antik Kenti', province: 'Manisa', category: 'arkeoloji', period: 'antik',
-    coord: [27.1886, 38.8311], wiki: 'Aigai (Aeolis)',
+    coord: [27.1886, 38.8311], wiki: 'Aigai',
     summary: 'Yunt Dağı’nın yamaçlarına kurulmuş Aiol kenti; agora, bouleuterion ve tiyatro gibi yapıları kazılarla ortaya çıkarılmaktadır.',
     didYouKnow: 'Aigai, Aiol Birliği’ni oluşturan kentlerden biridir ve yüzyıllarca yamaçtaki konumuyla tanınmıştır.',
   },
   {
     id: 'myndos', name: 'Myndos Antik Kenti (Gümüşlük)', province: 'Muğla', category: 'arkeoloji', period: 'antik',
-    coord: [27.2333, 37.0531], wiki: 'Myndus',
+    coord: [27.2333, 37.0531], wiki: 'Myndos',
     summary: 'Bodrum Yarımadası’nın batı ucunda, bugünkü Gümüşlük’te yer alan antik Karia liman kenti; surları ve deniz altındaki kalıntılarıyla bilinir.',
     didYouKnow: 'Myndos, Büyük İskender’in Halikarnassos kuşatması sırasında anılan kentlerden biridir.',
   },

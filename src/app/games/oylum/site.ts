@@ -42,7 +42,7 @@ export interface Source { title: string; url: string }
 const SRC = {
   sabah: { title: 'Daily Sabah — Excavation resumes in Oylum Höyük on Syrian border', url: 'https://www.dailysabah.com/arts/excavation-resumes-in-oylum-hoyuk-on-syrian-border/news' },
   aa: { title: 'Anatolian Archaeology — Excavations started at Oylum Höyük, one of the largest mounds in the Middle East', url: 'https://anatolianarchaeology.net/excavations-started-at-oylum-hoyuk-one-of-the-largest-mounds-in-the-middle-east' },
-  kure: { title: 'Küre Ansiklopedisi — Oylum Höyük', url: 'https://test.kureansiklopedi.com/en/detay/oylum-hoyuk-48662' },
+  kure: { title: 'Küre Ansiklopedisi — Oylum Höyük', url: 'https://kureansiklopedi.com/en/detay/oylum-hoyuk-48662' },
 };
 export type Period = 'mo3' | 'mo2a' | 'mo2b';
 export const PERIODS: { id: Period; label: string }[] = [

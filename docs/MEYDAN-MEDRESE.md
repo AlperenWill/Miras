@@ -17,7 +17,7 @@ Oyuncu meydandan kitabeli taç kapıya yürür, avluya girer, havuzun çevresind
 
 ## Kitabeyi oku (mekanik)
 Taç kapının hemen önünde **E** ile kitabe paneli açılır. Kitabenin sonundaki yıl Doğu Arap rakamlarıyla yazılmıştır (١١١٢). Oyuncu önce dört işareti rakam tablosundan sırayla çözer, sonra Hicri 1112'nin Miladi karşılığını seçer. Yanlış seçimde ipucu çıkar: Hicri yıl ay yılıdır, ≈354 gün sürer; M ≈ H × 0,97 + 621,6. Doğru cevap **1700–1701**'dir; sonra kart açılır. Hedef toplam 6: 5 ayrıntı ve kitabe.
-- **Kaynak:** Kitabenin iki satırlık nesih yazı olduğu, H. 1112 (M. 1700–1701) tarihini verdiği ve ağırlıklı olarak Kur'an ayetleri içerdiği bilgisi [Hakkâri Üniversitesi hakemli dergi makalesi](https://hjuoz.uoz.edu.krd/index.php/hum/article/download/1836/1306/7289)nden alındı. Makale açılıp okunmadı; bilgi arama özetinden.
+- **Kaynak:** Kitabenin iki satırlık nesih yazı olduğu, H. 1112 (M. 1700–1701) tarihini verdiği ve ağırlıklı olarak Kur'an ayetleri içerdiği bilgisi [Humanities Journal of University of Zakho — Hakkâri Medreseleri](https://hjuoz.uoz.edu.krd/index.php/hum/article/view/1836) makalesinden alındı. Makale açılıp okunmadı; bilgi arama özetinden.
 - **Hesap:** Hicri–Miladi çevirme formülü yaklaşıktır. `tests/meydanmedrese.test.ts`, 1112 için 1700–1701 sonucunu doğrular.
 - **Temsilî:** Kitabedeki yazı kıvrımları okunabilir bir metin değildir; yalnızca Doğu Arap rakamlarıyla yazılmış yıl gerçek bilgiye dayanır. Kitabede yılın gerçekte hangi rakamlarla ya da sözcüklerle yazıldığı doğrulanmadı.
 
@@ -30,8 +30,8 @@ Taç kapının hemen önünde **E** ile kitabe paneli açılır. Kitabenin sonun
 - **Dağlar:** Kenti çevreleyen dağlar eklendi. İlk denemede gökyüzünü kapatacak kadar yakın ve yüksektiler; uzaklaştırılıp alçaltıldı.
 
 ## Kaynaklarda bulunanlar
-- **Kitabe ve tarih:** Giriş kapısı üzerindeki iki satırlık nesih kitabe, yapımı H. 1112 / M. 1700–1701 olarak verir; kitabede ağırlıklı olarak Kur'an ayetleri var. [Hakemli makale (hjuoz.uoz.edu.krd)](https://hjuoz.uoz.edu.krd/index.php/hum/article/download/1836/1306/7289)
-- **Plan:** Selçuklu döneminde başlayıp Beylikler ve Osmanlı döneminde gelişen avlulu medrese planının 18. yüzyıl başındaki bir yansıması. [Hakemli makale](https://hjuoz.uoz.edu.krd/index.php/hum/article/download/1836/1306/7289)
+- **Kitabe ve tarih:** Giriş kapısı üzerindeki iki satırlık nesih kitabe, yapımı H. 1112 / M. 1700–1701 olarak verir; kitabede ağırlıklı olarak Kur'an ayetleri var. [Hakemli makale (Univ. of Zakho)](https://hjuoz.uoz.edu.krd/index.php/hum/article/view/1836)
+- **Plan:** Selçuklu döneminde başlayıp Beylikler ve Osmanlı döneminde gelişen avlulu medrese planının 18. yüzyıl başındaki bir yansıması. [Hakemli makale](https://hjuoz.uoz.edu.krd/index.php/hum/article/view/1836)
 - **Yaptıran:** Bir habere göre İzzeddin oğlu İbrahim Bey; başka bir kaynağa göre Hakkâri Emiri İbrahim Han Bey. Kaynaklar tutarsız. [Habertürk](https://www.haberturk.com/hakkari-haberleri/35154819-hakkaride-464-yillik-tarihi-medrese-yeniden-ayaga-kaldiriliyor)
 - **Restorasyon:** 1984'te Vakıflar Genel Müdürlüğü onardı; 2014–2015'te üniversiteye tahsis edildi ve çevre düzenlemesiyle ziyarete açıldı. [TRT Haber](https://www.trthaber.com/haber/kultur-sanat/uc-asirlik-medrese-yeni-yuzuyle-ziyaretcilerini-agirliyor-425990.html)
 - **Gelecek kullanım:** Kent arşivi ve etnografya müzesine dönüştürülmesi planlanıyor. [Daily Sabah](https://www.dailysabah.com/arts/events/history-for-posterity-archive-museum-to-be-opened-in-hakkaris-meydan-madrasah)

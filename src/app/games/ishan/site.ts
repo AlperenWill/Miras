@@ -43,7 +43,6 @@ export interface Source { title: string; url: string }
 export interface Spot { id: string; name: string; kicker: string; at: V2; reach: number; text: string; source: Source; mark: [number, number, number] }
 export const SRC = {
   wiki: { title: 'Wikipedia — Ishkhani', url: 'https://en.wikipedia.org/wiki/Ishkhani' },
-  tsu: { title: 'TSU Art History — Ishkhani Cathedral of Apostles', url: 'https://arthistory.tsu.ge/murals/architecture/ishkhani-cathedral-of-apostles' },
   kure: { title: 'Küre Ansiklopedisi — İşhan Kilisesi', url: 'https://kureansiklopedi.com/tr/detay/ishan-kilisesi-33e38' },
   ht: { title: 'Habertürk — Kapalı kiliseye taş üzerinden ziyaret', url: 'https://www.haberturk.com/kapali-kiliseye-tas-uzerinden-ziyaret-3702056' },
   hdn: { title: 'Hürriyet Daily News — Artvin awaits tourism surge after restoration of church', url: 'https://hurriyetdailynews.com/artvin-awaits-tourism-surge-after-restoration-of-church-57273' },

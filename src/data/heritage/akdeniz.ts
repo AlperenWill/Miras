@@ -121,7 +121,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'karatepe', name: 'Karatepe-Aslantaş', province: 'Osmaniye', category: 'arkeoloji', period: 'demir',
-    coord: [36.2530, 37.2950], wiki: 'Karatepe-Aslantaş',
+    coord: [36.2530, 37.2950], wiki: 'Karatepe-Aslantaş Açık Hava Müzesi',
     summary: 'Geç Hitit beyi Azatiwada’nın kalesi; kapılarındaki kabartmalar açık hava müzesinde yerinde sergilenir.',
     didYouKnow: 'Burada bulunan iki dilli (Fenike-Luvice) yazıtlar Anadolu hiyerogliflerinin çözülmesini sağladı.',
     detail: 'Kapı aslanı kabartması',
@@ -142,6 +142,13 @@ const sites: HeritageSite[] = [
     id: 'perge', name: 'Perge Antik Kenti', province: 'Antalya', category: 'arkeoloji', period: 'antik',
     coord: [30.8540, 36.9612], wiki: 'Perge',
     summary: 'Pamfilya’nın önemli kentlerinden; Helenistik kapı kuleleri, sütunlu caddesi ve stadyumuyla tanınır.',
+    didYouKnow: 'Antalya Müzesi’ndeki heykellerin büyük bölümü Perge kazılarından çıkmıştır.',
+  },
+  {
+    // Aynı kentin sanal gerçeklik (Meta Quest / WebXR) oyunu için haritada ayrı nokta; konum Perge'nin hemen doğusu.
+    id: 'perge-vr', name: 'Perge Antik Kenti VR', province: 'Antalya', category: 'arkeoloji', period: 'antik',
+    coord: [30.8590, 36.9612], wiki: 'Perge',
+    summary: 'Perge’yi VR gözlüğüyle gez: kapı kuleleri, sütunlu cadde ve su kanalı başını çevirdiğin her yönde.',
     didYouKnow: 'Antalya Müzesi’ndeki heykellerin büyük bölümü Perge kazılarından çıkmıştır.',
   },  {
     id: 'side', name: 'Side Antik Kenti', province: 'Antalya', category: 'arkeoloji', period: 'antik',
@@ -173,7 +180,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'pisidia-antiokheia', name: 'Pisidia Antiokheiası', province: 'Isparta', category: 'arkeoloji', period: 'antik',
-    coord: [31.1884, 38.3048], wiki: 'Pisidia Antiokheiası',
+    coord: [31.1884, 38.3048], wiki: 'Antioheia (Pisidya)',
     summary: 'Yalvaç’ın hemen kuzeydoğusundaki antik kent; su kemeri, sütunlu yol ve tapınak terasıyla bilinir.',
     didYouKnow: 'Yeni Ahit’te Pavlus’un Antiokheia’ya geldiği anlatılır.',
   },
@@ -185,7 +192,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'cennet-cehennem', name: 'Cennet ve Cehennem Obrukları', province: 'Mersin', category: 'kultur-peyzaji', period: 'antik',
-    coord: [34.1056, 36.4525], wiki: 'Cennet ve Cehennem',
+    coord: [34.1056, 36.4525], wiki: 'Cennet ve Cehennem Çökükleri',
     summary: 'Narlıkuyu yakınında kireçtaşı arazinin çökmesiyle oluşmuş iki büyük çöküntü (obruk).',
     didYouKnow: 'Cennet Obruğu’nun dibine yüzlerce basamakla inilir.',
   },
