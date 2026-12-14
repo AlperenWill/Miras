@@ -8,6 +8,7 @@
  *     THREE, renderer,
  *     getScene: () => scene, getCamera: () => camera,    // oyun sahneyi/kamerayı yeniden kurabilir
  *     getPose: () => ({ x, z, yaw }), setPose: (x, z, yaw) => {},   // oyuncunun yer konumu (metre)
+ *     follow: () => ({ x, z }) | null,   // isteğe bağlı: taşıt üstünde her karede başın gideceği yer
  *     ground: (x, z) => y, walkable: (x, z) => bool,      // ışınlanma: zemin yüksekliği ve yürünebilirlik
  *     canMove: () => bool,                                // oyun "oynanıyor" mu (menü açık değil)
  *     modal: () => HTMLElement | null,                    // açık HTML penceresi → havada 3D panel olarak kopyalanır
@@ -522,6 +523,7 @@
       mountCamera();
       headWorld();
       if (recenter > 0 && --recenter === 0 && o.getPose) { var pz = o.getPose(); moveHeadTo(pz.x, pz.z); }
+      if (o.follow && !recenter) { var fw = o.follow(); if (fw) moveHeadTo(fw.x, fw.z); }   // taşıt üstünde: baş taşıtla gider
       pollT += dt; if (pollT > 0.25) { pollT = 0; refresh(false); }
       if (modal.mesh.visible) { place(modal, 1.5, -0.08, 0.9, dt, modal.placeNow); modal.placeNow = false; }
       if (hud.mesh.visible) { place(hud, 0.9, -0.42, 0.55, dt, hud.placeNow); hud.placeNow = false; }

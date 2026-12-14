@@ -12,6 +12,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor, Sky } from '@react-three/drei';
 import { create } from 'zustand';
 import { ChevronRight, Footprints, MousePointer2, Puzzle, Sparkles, X } from 'lucide-react';
+import { GameVR } from '../shared/xr/GameVR';
+import { routeVR } from '../shared/xr/routeVR';
 import { CENTER, GRID, ROUTE_LEN, STOPS, isSolved, nearStop, rotateTile, routeAt, scramble, type Stop } from './site';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { Clouds, Sun } from '../shared/scenery';
@@ -25,6 +27,7 @@ interface S { started: boolean; listOpen: boolean; done: string[]; near: Stop | 
 const INITIAL = { started: false, listOpen: false, done: [] as string[], near: null, puzzle: null, tiles: [] as number[], card: null, endShown: false };
 const useDb = create<S>((set) => ({ ...INITIAL, muted: false, set: (p) => set(p) }));
 const live = newLive();
+const CS = { current: { step: 0, bob: 0, head: NaN } as CamState };   // kamera durumu (VR konumu için modül düzeyinde)
 const pause = { on: false };   // ≡ menü açıkken oyun durur
 /** Duraklar arası otomatik yürüyüş (önceki / sonraki / listeden git) */
 const nav = { to: null as number | null, turn: 0, speed: 16 };
@@ -56,7 +59,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }} camera={{ fov: 62, near: 0.1, far: 6000, position: [120, 30, 90] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.72; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} done={S.done} /><SkyEnvironment sky="#d3e2ee" sun="#ffe6c6" ground="#a8956a" sunDir={[0.55, 0.5, 0.67]} /><Polish tier={tier} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} done={S.done} /><SkyEnvironment sky="#d3e2ee" sun="#ffe6c6" ground="#a8956a" sunDir={[0.55, 0.5, 0.67]} /><Polish tier={tier} /><GameVR opts={vrOpts(tap, close)} /></Suspense>
       </Canvas>
       <TopBar onExit={onExit} objective={S.started ? <Objective icon={<Sparkles size={15} />} label={nextStop ? `Sıradaki: ${nextStop.name}` : 'Bütün nakışlar onarıldı'} done={S.done.length} total={STOPS.length} /> : undefined} menu={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onRestart={restart} onExit={onExit} />} />
       {S.started && !S.listOpen && !S.puzzle && <NavRail onNext={() => goTo(nI)} onPrev={() => goTo(pI)} onTurn={() => { nav.turn += Math.PI; }} onList={() => S.set({ listOpen: true, card: null })} nextDisabled={nI < 0} prevDisabled={pI < 0} listLabel="Nakış listesi" />}
@@ -128,7 +131,7 @@ function World({ tier, done }: { tier: Tier; done: string[] }) {
 /* ---------- hareket + kamera ---------- */
 const _m = new THREE.Matrix4(), _l = new THREE.Vector3(), _q = new THREE.Quaternion();
 function Controller() {
-  const { camera } = useThree(), cs = useRef<CamState>({ step: 0, bob: 0, head: NaN }), last = useRef('');
+  const { camera } = useThree(), cs = CS, last = useRef('');
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState();
     if (!S.started) { camera.position.set(110, 26, 70); camera.quaternion.copy(_q.setFromRotationMatrix(_m.lookAt(camera.position, _l.set(0, 6, -6), THREE.Object3D.DEFAULT_UP))); return; }
@@ -144,4 +147,15 @@ function Controller() {
       else S.set({ near: n, ...(n ? {} : { card: null, puzzle: null }) }); }
   });
   return null;
+}
+
+/** VR (ortak routeVR): yol boyunca yürüyüş; nakış bulmacası panelde döndürme düğmeleriyle */
+function vrOpts(tap: (i: number) => void, close: () => void) {
+  const st = () => useDb.getState(), base = routeVR({ accent: THEME.accent, tag: 'İshak Paşa Sarayı', live, cs: CS, routeAt, len: ROUTE_LEN, width: 1.2, state: st, close,
+    busy: () => !!st().puzzle || st().listOpen, progress: () => [st().done.length, STOPS.length],
+    objective: () => { const n = STOPS.find((x) => !st().done.includes(x.id)); return n ? 'Sıradaki nakış: ' + n.name : 'Bütün nakışlar onarıldı'; } });
+  return { ...base, modal: () => { const s = st(), p = s.puzzle;
+    if (p && !s.card) return { tag: 'Nakış bulmacası · ' + p.name, title: p.motifName, blocks: [{ k: 'p' as const, t: 'Parçayı seç: 90° döner. Bütün parçalar 0°\'ye gelince motif tamamlanır (ortadaki parça sabit).' }],
+      buttons: [...s.tiles.map((r, i) => ({ label: i === CENTER ? `${i + 1} · sabit` : `${i + 1} · ${(r % 4) * 90}°`, run: () => tap(i) })), { label: 'Bulmacayı kapat', run: () => s.set({ puzzle: null }) }] };
+    return base.modal!(); } };
 }

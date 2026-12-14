@@ -16,6 +16,8 @@ import { create } from 'zustand';
 import { Anchor, ChevronRight, Move, Search, Ship } from 'lucide-react';
 import { ISLAND, LAKE_LIMIT, PIER, RELIEFS, START, TARGETS, arrived, autoRudder, reliefPos, stepBoat, type Boat, type Relief, type Scene } from './site';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
+import { CHURCH_R, islandHeight } from './site';
 import { Controls, EndCard, GameMenu, Hint, HudTheme, InfoCard, NavRail, Objective, StopList, TitleCard, TopBar, WalkAudio, useAudioSettings, WikiFallback, detectTier, dprFor, pinned, supportsWebGL, wrapA, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { AlmondTrees, BoatMesh, Church, Grass, Island, Khachkars, Lake, Pier, SUN_DIR, Shore, ShoreRocks, boatRef, useMats } from './AkdamarModels';
@@ -72,7 +74,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }} camera={{ fov: 58, near: 0.3, far: 6000, position: [-60, 20, 560] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.75; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} onPick={pick} /><SkyEnvironment sky="#cfe2ee" sun="#fff0dc" ground="#5e7a82" sunDir={[-0.5, 0.62, 0.6]} /><Polish tier={tier} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} onPick={pick} /><SkyEnvironment sky="#cfe2ee" sun="#fff0dc" ground="#5e7a82" sunDir={[-0.5, 0.62, 0.6]} /><Polish tier={tier} /><GameVR opts={vrOpts(pick, close)} /></Suspense>
       </Canvas>
       <TopBar onExit={onExit} objective={S.phase === 'title' ? undefined : <Objective icon={S.phase === 'boat' ? <Anchor size={15} /> : <Search size={15} />} label={S.phase === 'boat' ? `Adaya geç · iskeleye ${Math.max(0, Math.round(S.dist))} m` : next ? next.clue : 'Bütün sahneleri buldun'} done={S.found.length} total={TARGETS.length} />} menu={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onRestart={restart} onExit={onExit} />} />
       {S.phase === 'boat' && <Hint>Sağa-sola sürükle: dümen · rüzgâr tekneyi doğuya iter<span className="hidden [@media(pointer:fine)]:inline"> · A/D</span></Hint>}
@@ -143,8 +145,40 @@ function Controller() {
     if (S.phase === 'boat') { const fx = Math.sin(B.heading), fz = -Math.cos(B.heading); _p.set(B.x - fx * 16, 7, B.z - fz * 16); _l.set(B.x + fx * 30, 3, B.z + fz * 30); }
     else { if (live.orbitTo !== null) { live.orbit += (live.orbitTo - live.orbit) * (1 - Math.exp(-dt * 3)); if (Math.abs(live.orbitTo - live.orbit) < 0.01) live.orbitTo = null; } else if (S.card) { const want = reliefPos(S.card).orbit; live.orbit += wrapA(want - live.orbit) * k; }
       _p.set(Math.sin(live.orbit) * live.radius, BASE + 4.5 + (live.radius - 13) * 0.25, -Math.cos(live.orbit) * live.radius); _l.set(0, BASE + 6.2, 0); }
+    if (useXr.getState().on) return;   // VR: kamerayı gözlük sürer (teknede baş tekneyle gider)
     sm.current.pos.lerp(_p, S.phase === 'boat' ? k : 1 - Math.exp(-dt * 8)); sm.current.look.lerp(_l, k);
     camera.position.copy(sm.current.pos); camera.quaternion.copy(_q.setFromRotationMatrix(_m.lookAt(camera.position, sm.current.look, THREE.Object3D.DEFAULT_UP)));
   });
   return null;
+}
+
+/** VR: teknede otomatik dümenle iskeleye git (baş tekneyle taşınır); adada kilisenin çevresinde yürü, kabartmayı ışınla seç */
+const vrPhase = { last: '' };
+function vrOpts(pick: (id: Scene) => void, close: () => void): GameVROpts {
+  const st = () => useDb.getState(), onIsland = () => st().phase === 'island';
+  const ring = (x: number, z: number) => { const d = Math.hypot(x, z); return d > CHURCH_R + 1.5 && d < 26; };
+  return {
+    accent: THEME.accent,
+    getPose: () => { const B = live.boat; if (!onIsland()) return { x: B.x, z: B.z, yaw: Math.atan2(-Math.sin(B.heading), Math.cos(B.heading)) };
+      const x = Math.sin(live.orbit) * live.radius, z = -Math.cos(live.orbit) * live.radius; return { x, z, yaw: Math.atan2(x, z) }; },
+    setPose: (x, z) => { if (!onIsland()) return; live.orbit = Math.atan2(x, -z); live.radius = Math.hypot(x, z); },
+    ground: (x, z) => (onIsland() ? islandHeight(x, z) : 0.4),
+    walkable: (x, z) => onIsland() && ring(x, z),
+    walkSpeed: 1.6,
+    canMove: () => onIsland() && !st().card && !st().listOpen,
+    follow: () => { const ph = st().phase, first = ph !== vrPhase.last; vrPhase.last = ph;
+      if (ph === 'boat') return { x: live.boat.x, z: live.boat.z };
+      if (ph === 'island' && first) return { x: Math.sin(live.orbit) * live.radius, z: -Math.cos(live.orbit) * live.radius };   // karaya çıkınca kilisenin önüne
+      return null; },
+    modal: () => { const s = st();
+      if (s.phase === 'title') return { tag: 'Van · Gevaş · Van Gölü', title: 'Akdamar: Taştaki Hikâyeler', blocks: [{ k: 'p', t: 'Tekneyle Akdamar Adası\'na git, kilisenin duvarlarındaki kabartmaları bul.' }], buttons: [{ label: 'Tekneye bin', primary: true, run: () => { audio.unlock(); s.set({ phase: 'boat' }); } }] };
+      if (s.card) return { tag: 'Kabartma', title: s.card.name, blocks: [{ k: 'p', t: s.card.text }], buttons: [{ label: 'Kapat', primary: true, run: close }] };
+      return null; },
+    hud: () => { const s = st(); if (s.phase === 'title') return null; const n = TARGETS.find((t) => !s.found.includes(t.id));
+      if (s.phase === 'boat') return { tag: 'Akdamar', title: 'İskeleye ' + Math.round(s.dist) + ' m', lines: [live.auto ? 'Otomatik dümen açık' : 'A / X: otomatik dümeni aç'] };
+      return { tag: 'Akdamar', title: s.wrong ?? (n ? n.clue : 'Bütün kabartmalar bulundu'), lines: ['Kabartmayı ışınla işaret edip tetiğe bas'], done: s.found.length, total: TARGETS.length }; },
+    actions: () => { const s = st(); if (s.phase === 'boat') return [{ label: live.auto ? 'Otomatik dümeni kapat' : 'Otomatik dümen: iskeleye git', primary: true, run: () => { live.auto = !live.auto; } }]; return []; },
+    pickables: () => { if (!onIsland() || st().card) return []; return RELIEFS.map((r) => { const q = reliefPos(r); return { x: q.p[0], y: BASE + q.p[1], z: q.p[2], r: Math.max(r.w, r.h) * 0.6, run: () => pick(r.id) }; }); },
+    target: () => (st().phase === 'boat' ? { x: PIER[0], z: PIER[1] } : null),
+  };
 }

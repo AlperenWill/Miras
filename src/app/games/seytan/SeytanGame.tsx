@@ -19,6 +19,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from './site';
 import { BOUNDS, CHURCH, GATE, PATH_PTS, PATH_W, RUINS, SPOTS, START, TOWERS, groundY, nearestSpot, slide, wallPoint, type Spot } from './site';
 import { Church, CliffRocks, Gate, Grass, Mountains, Path, Ruins, Steps, Stream, SUN_DIR, Terrain, Towers, Village, Walls, useMats } from './SeytanModels';
 
@@ -88,7 +91,7 @@ export default function SeytanGame({ onExit }: { onExit: () => void }) {
             <World tier={tier} />
             <Controller stick={stick} />
             <SkyEnvironment sky="#d4e6f0" sun="#fff1dc" ground="#8f8a6a" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
-            <Polish tier={tier} />
+            <Polish tier={tier} /><GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -203,4 +206,12 @@ function Kroki({ seen }: { seen: string[] }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} bulundu</p>
     </div>
   );
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar ve oyunun kendi bulmaca penceresi başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useKale.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Şeytan Kalesi', live, walkable: vrWalkable, ground: vrGround, spots: VR_SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length, VR_SPOTS.length],
+  });
 }
