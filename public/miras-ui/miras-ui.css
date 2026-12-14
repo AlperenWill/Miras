@@ -18,6 +18,8 @@
 .mu-obj{display:flex;align-items:center;gap:10px;max-width:100%;border-radius:16px;padding:8px 14px;pointer-events:none}
 .mu-obj[hidden]{display:none}
 .mu-obj-t{min-width:0}
+.mu-free{pointer-events:auto;flex-shrink:0;border:1px solid rgba(31,27,23,.14);background:#fff;color:var(--mu-ink);border-radius:999px;padding:6px 10px;min-height:32px;font:600 12px var(--mu-font);cursor:pointer;white-space:nowrap}
+.mu-free.on{background:var(--mu-accent);color:var(--mu-accent-ink,#fff);border-color:transparent}
 .mu-obj-l{margin:0;font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mu-obj-s{margin:2px 0 0;font-size:11px;color:var(--mu-mut);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mu-prog{display:flex;align-items:center;gap:6px;margin-top:4px}

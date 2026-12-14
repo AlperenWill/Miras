@@ -773,7 +773,7 @@
     }
     $("prompt").hidden=!activeSite&&player.found.length<sites.length;
     $("prompt").textContent=activeSite?(touch?"": "E · ")+t("inspect")+" · "+label(activeSite):(touch?"":"E · ")+t("quiz");
-    const target=missionTarget();
+    const target=freeRoam()?null:missionTarget();   // serbest gezintide (görev dışı) yön işareti yok
     $("waypoint").hidden=!target;
     if(target){
       project.set(target.x,2.3+terrainY(target.x,target.z),target.z).project(camera);
@@ -1050,6 +1050,7 @@
     link.target="_blank";link.rel="noopener noreferrer";$("body").append(link);
   }
   function allObserved(site){return site.clues.every(clue=>player.observed.includes(clue.id));}
+  function freeRoam(){return !!(window.MirasUI&&MirasUI.free&&MirasUI.free.get());}
   function missionTarget(){
     const site=sites.find(s=>!player.found.includes(s.id));
     if(!site)return null;
@@ -1225,7 +1226,7 @@
     $("next-step").textContent=nextInstruction();
     $("reason").textContent=mission?"Amaç · "+mission.puzzle[0]:"Öğrendiklerini sınavda kullan ve sonraki kente geç.";
     $("interact").textContent="ARAŞTIR";
-    const target=missionTarget();
+    const target=freeRoam()?null:missionTarget();
     const canvas=$("map"),ctx=canvas.getContext("2d");
     ctx.clearRect(0,0,144,144);ctx.fillStyle="#18241f";ctx.fillRect(0,0,144,144);
     ctx.strokeStyle="#536552";ctx.strokeRect(10,10,124,124);
@@ -1239,7 +1240,7 @@
       const angle=Math.atan2(target.x-player.x,-(target.z-player.z))+player.yaw;
       const degrees=((angle*180/Math.PI+540)%360)-180;
       $("bearing").textContent=(Math.abs(degrees)<25?"↑ İleri":degrees>0?"→ Sağa dön":"← Sola dön")+" · "+Math.round(Math.hypot(target.x-player.x,target.z-player.z))+" m";
-    }else $("bearing").textContent="✓ Araştırma tamam";
+    }else $("bearing").textContent=freeRoam()?"Serbest gezinti":"✓ Araştırma tamam";
     const step=tutorialSteps.find(([id])=>!tutorial[id]);
     $("tutorial").hidden=!step;
     if(step)$("tutorial").textContent=step[1]+"  "+step[touch?3:2]+(step[0]==="route"?" · Anladım için dokun":"");
