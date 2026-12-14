@@ -21,6 +21,9 @@ import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { BOUNDS, CASTLE, CELL_DOORS, GUARD, HOUSES, ROUND, ROUND_CARD, SHORE, SPOTS, START, TOWERS, WALL, WARD, groundY, nearestDoor, nearestSpot, slide, type Spot } from './site';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from './site';
 import { Boats, Castle, Courtyard, Grass, Ground, Hills, Houses, Quay, SUN_DIR, Sea, Trees, WardBlock, doorState, useMats } from './SinopModels';
 
 const THEME = { accent: '#3f5f73' };
@@ -101,6 +104,7 @@ export default function SinopCezaeviGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#d2e5f2" sun="#fff1dc" ground="#8a8676" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -233,4 +237,12 @@ function Kroki({ seen, round }: { seen: string[]; round: S['round'] }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} bulundu</p>
     </div>
   );
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useSinop.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Sinop Cezaevi', live, walkable: vrWalkable, ground: vrGround, spots: VR_SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length, VR_SPOTS.length],
+  });
 }

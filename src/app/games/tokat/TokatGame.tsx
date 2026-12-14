@@ -18,6 +18,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { BENCH, CARD_YAZMA, COLORS, KALIPS, MAX_MISTAKES, ROOM, SPOTS, START, TARGET, apply, atBench, emptyCloth, nearestSpot, phaseOf, slide, type Cell, type ColorId, type KalipId, type Spot } from './site';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from './site';
 import { Bench, Hanging, Room, Tools, targetDataUrl, useMats } from './TokatModels';
 
 const THEME = { accent: '#9a2f28' };
@@ -99,6 +102,7 @@ export default function TokatGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#e8ecee" sun="#fff3df" ground="#8a7458" sunDir={[1, 0.6, 0.2]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -193,4 +197,12 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     easeFov(camera, S.printing && portrait ? 96 : FOV, dt);
   });
   return null;
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useTk.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Tokat', live, walkable: vrWalkable, ground: vrGround, spots: VR_SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length, VR_SPOTS.length],
+  });
 }

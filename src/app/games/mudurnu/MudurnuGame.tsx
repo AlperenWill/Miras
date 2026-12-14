@@ -21,6 +21,9 @@ import { Polish, SkyEnvironment } from '../shared/Polish';
 import { Character, newRig, type Palette, type RigState } from '../kiz-kulesi/NPCController';
 import { Crowd, type Walker } from '../shared/Crowd';
 import { ARASTA, CARD_DUA, GATHER, MASTERS, SPOTS, START, TREE, groundY, nearMaster, nearestSpot, slide, type Spot } from './site';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from './site';
 import { Ground, Town, Trees, useMats } from './MudurnuModels';
 
 const THEME = { accent: '#7a5a3a' };
@@ -102,6 +105,7 @@ export default function MudurnuGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#cfe1ee" sun="#fff0d6" ground="#6a6455" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -202,4 +206,12 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     easeFov(camera, FOV, dt);
   });
   return null;
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useAs.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Mudurnu', live, walkable: vrWalkable, ground: vrGround, spots: VR_SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length, VR_SPOTS.length],
+  });
 }

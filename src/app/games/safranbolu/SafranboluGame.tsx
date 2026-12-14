@@ -22,6 +22,9 @@ import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { CARD_DOLAP, DOLAP_AT, HOUSE_Y, ITEMS, KH, ROUNDS, SHELVES, SPOTS, START, atDolap, groundY, nearestSpot, slide, trayOk, type ItemId, type Spot } from './site';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS, levelAfter } from './site';
 import { Dolap, Ground, Han, Houses, Konak, Mountains, People, useMats } from './SafranboluModels';
 
 const THEME = { accent: '#7a4a2a' };
@@ -101,6 +104,7 @@ export default function SafranboluGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#dfe7ee" sun="#fff0d6" ground="#7d7a58" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -202,4 +206,12 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     easeFov(camera, FOV, dt);
   });
   return null;
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useSf.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Safranbolu', live, walkable: (x, z) => { const ok = vrWalkable(x, z, live.up); if (ok) live.up = levelAfter(x, z, live.up); return ok; }, ground: (x, z) => vrGround(x, z, live.up), spots: VR_SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length, VR_SPOTS.length],
+  });
 }

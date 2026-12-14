@@ -20,6 +20,9 @@ import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { CARD_FACADE, CH, MAX_WRONG, MISSING, SPOTS, START, atPuzzle, groundY, key, nearestSpot, slide, toneOf, type Spot, type Tone } from './site';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from './site';
 import { Church, Facade, Land, TONE_COL, useMats } from './YasonModels';
 
 const THEME = { accent: '#3d6a5a' };
@@ -94,6 +97,7 @@ export default function YasonGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#dbe7ee" sun="#fff0d6" ground="#5f6a50" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -186,4 +190,12 @@ function PuzzlePanel({ tone, placed, wrong }: { tone: Tone; placed: number; wron
     <div className="flex gap-2">{btn('acik', 'Açık taş')}{btn('koyu', 'Koyu taş')}</div>
     <div className="mt-1.5 text-[11px] text-[#5a524a]">Parlayan boşluğa dokun. Sıralar açık-koyu dönüşümlü; kapı kemerinin taşları da dönüşümlü.</div>
   </div>;
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useAs.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Yason', live, walkable: vrWalkable, ground: vrGround, spots: VR_SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length, VR_SPOTS.length],
+  });
 }
