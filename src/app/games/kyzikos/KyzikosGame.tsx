@@ -19,6 +19,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { AMPHI, AREA, BOUNDS, CAPITAL, LENS_TARGETS, PIERS, PODIUM, RAMP, SPOTS, START, TRENCHES, groundY, lensTargetsAt, nearestSpot, slide, type Spot } from './site';
 import { AmphiRuins, Backdrop, Excavation, Olives, Poplars, Reconstruction, Reeds, SUN_DIR, Temple, Terrain, useMats } from './KyzikosModels';
 
@@ -98,6 +101,7 @@ export default function KyzikosGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#d6e6ef" sun="#fff1dc" ground="#7f9068" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -215,4 +219,17 @@ function Kroki({ seen, lensSeen }: { seen: string[]; lensSeen: string[] }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} ayrıntı · {lensSeen.length}/{LENS_TARGETS.length} eski hâl</p>
     </div>
   );
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar ve oyuna özgü düğmeler başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useKyz.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Kyzikos', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    progress: () => [st().seen.length + st().lensSeen.length, SPOTS.length + LENS_TARGETS.length],
+    objective: () => st().lens ? 'Zaman merceği açık: kalıntıların yanında dolaş' : 'Ayrıntıları bul, zaman merceğiyle bak',
+    actions: () => { const s = st(), out: { label: string; primary?: boolean; run: () => void }[] = [];
+      if (s.near) { const n = s.near; out.push({ label: 'İncele: ' + n.name, primary: true, run: () => inspect(n) }); }
+      out.push({ label: s.lens ? 'Zaman merceğini kapat' : 'Zaman merceği', primary: !out.length, run: toggleLens });
+      return out; },
+  });
 }

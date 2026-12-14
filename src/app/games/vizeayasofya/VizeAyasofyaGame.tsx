@@ -19,6 +19,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { AREA, BOUNDS, CHURCH, COMPASS, MIHRAB, NARTHEX, NAVE, PIERS, PIER_R, QIBLA_DEG, QIBLA_TOL, SPOTS, mosqueBlock, START, groundY, headingDeg, nearestSpot, qiblaDiff, slide, type Spot } from './site';
 import { Church, Cypress, Grass, Hills, SUN_DIR, Terrain, Town, WallRuins, mosqueState, useMats } from './VizeModels';
 
@@ -104,6 +107,7 @@ export default function VizeAyasofyaGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#d6e4ee" sun="#fff1dc" ground="#7f9068" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -239,4 +243,16 @@ function Kroki({ seen, qibla }: { seen: string[]; qibla: boolean }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} bulundu</p>
     </div>
   );
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar ve oyuna özgü düğmeler başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useViz.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Vize Ayasofya', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    objective: () => st().aiming ? 'Başını kıbleye çevir, sonra onayla' : 'Ayrıntıları bul, kıbleyi bul',
+    actions: () => { const s = st(), out: { label: string; primary?: boolean; run: () => void }[] = [];
+      if (s.nearCompass && !s.qibla) out.push({ label: s.aiming ? 'Bu yön kıble' : 'Kıbleyi bul', primary: true, run: useCompass });
+      if (s.near && !out.length) { const n = s.near; out.push({ label: 'İncele: ' + n.name, primary: true, run: () => inspect(n) }); }
+      return out; },
+  });
 }

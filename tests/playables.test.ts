@@ -18,7 +18,7 @@ describe('oynanabilir yerler', () => {
   it('her kayıt miras verisindeki bir noktaya bağlı; il ve konum tutuyor; kimlikler tekil', () => {
     expect(new Set(PLAYABLES.map((p) => p.id)).size).toBe(PLAYABLES.length);
     for (const p of PLAYABLES) {
-      const s = sites.get(p.id); expect(s, p.id).toBeDefined();
+      const s = sites.get(p.id) ?? (p.vrOnly ? sites.get(p.id.replace(/-vr$/, '')) : undefined); expect(s, p.id).toBeDefined();   // VR sürümü ana oyunun noktasına bağlı
       expect(s!.province, p.id).toBe(p.province); expect(REGION_OF_PROVINCE[p.province], p.id).toBeDefined();
       expect(Math.abs(s!.coord[0] - p.coord[0]) + Math.abs(s!.coord[1] - p.coord[1]), p.id).toBeLessThan(0.01);
     }
@@ -27,7 +27,7 @@ describe('oynanabilir yerler', () => {
     for (const p of PLAYABLES) {
       if (p.kind === 'static') expect(existsSync(`public/${p.path.split('?')[0]}`), p.path).toBe(true);   // ?mekan= gibi parametreler dosya yolu değildir
       else if (p.path.startsWith('anit/')) expect(app).toContain('path="anit/:id"');
-      else expect(app, p.path).toContain(`path="${p.path}"`);
+      else expect(app, p.path).toContain(`path="${p.path.split('?')[0]}"`);
     }
   });
 });

@@ -19,6 +19,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { APSE, AREA, BOUNDS, DECK_X, FLOOD, GAUGE, HALF_W, PIER_X, PIER_W, RAMP_X, SPOTS, START, STREAM, floodDanger, floodLevel, groundY, nearestSpot, slide, type Spot } from './site';
 import { Bridge, FloodWater, Gauge, Hills, Pontoon, Poplars, Reeds, SUN_DIR, Stream, Terrain, floodState, useMats } from './JustinianusModels';
 
@@ -100,6 +103,7 @@ export default function JustinianusGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#d4e4ef" sun="#fff1dc" ground="#7f9068" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -222,4 +226,16 @@ function Kroki({ seen, level }: { seen: string[]; level: number }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} bulundu{level > 0.05 ? ` · su ${level.toFixed(1).replace('.', ',')} m` : ''}</p>
     </div>
   );
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar ve oyuna özgü düğmeler başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useJust.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Justinianus Köprüsü', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    objective: () => st().phase === 'run' ? 'Su yükseliyor: tabliyeye çık!' : 'Köprüyü gez',
+    actions: () => { const s = st(), out: { label: string; primary?: boolean; run: () => void }[] = [];
+      if (s.nearGauge && s.phase !== 'run') out.push({ label: s.survived ? 'Taşkını yeniden başlat' : 'Taşkını başlat', primary: true, run: startFlood });
+      if (s.near && !out.length) { const n = s.near; out.push({ label: 'İncele: ' + n.name, primary: true, run: () => inspect(n) }); }
+      return out; },
+  });
 }

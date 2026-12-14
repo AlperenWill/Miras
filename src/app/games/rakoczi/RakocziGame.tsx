@@ -19,6 +19,9 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { GameVR } from '../shared/xr/GameVR';
+import { siteVR } from '../shared/xr/siteVR';
+import { walkable } from './site';
 import { BOUNDS, CASES, DESK, ENTRY, FOUNTAIN, HOUSE, PARTITION_DOOR, PARTITION_X, PEDESTAL, SPOTS, START, STAIRS, TREES, DESK_AT, DESK_REACH, LETTERS, groundY, nearestLetter, nearestSpot, nextInOrder, slide, type Letter, type Spot } from './site';
 import { Backdrop, Garden, Grass, Ground, House, Letters, SUN_DIR, Town, Yard, letterState, useMats } from './RakocziModels';
 
@@ -107,6 +110,7 @@ export default function RakocziGame({ onExit }: { onExit: () => void }) {
             <Controller stick={stick} />
             <SkyEnvironment sky="#d6e4ee" sun="#fff1dc" ground="#7f9068" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
+            <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
@@ -239,4 +243,20 @@ function Kroki({ seen, letters }: { seen: string[]; letters: string[] }) {
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} ayrıntı · {letters.length}/{LETTERS.length} belge</p>
     </div>
   );
+}
+
+/** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar ve oyuna özgü düğmeler başlıktaki panelde */
+function vrOpts(inspect: (s: Spot) => void, close: () => void) {
+  const st = () => useRak.getState();
+  return siteVR({ accent: THEME.accent, tag: 'Rakoczi Müzesi', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+    canMove: () => !st().ordering,
+    modal: () => { const s = st(); if (!s.ordering) return null;
+      return { tag: 'Masa', title: 'Belgeleri tarih sırasına diz', blocks: [{ k: 'p', t: 'En erken olaydan başlayarak belgeleri sırayla seç.' }, ...(s.placed.length ? [{ k: 'n' as const, t: s.placed.map((id) => { const l = LETTERS.find((q) => q.id === id)!; return l.year + ' · ' + l.name; }).join('  →  ') }] : [])],
+        buttons: [...SHUFFLED.filter((id) => !s.placed.includes(id)).map((id) => ({ label: LETTERS.find((q) => q.id === id)!.name, run: () => placeLetter(id) })), { label: 'Kapat', run: () => s.set({ ordering: false }) }] }; },
+    actions: () => { const s = st(), out: { label: string; primary?: boolean; run: () => void }[] = [];
+      if (s.nearLetter) { const l = s.nearLetter; out.push({ label: 'Al: ' + l.name, primary: true, run: () => takeLetter(l) }); }
+      else if (s.nearDesk && !s.ordered && s.letters.length === LETTERS.length) out.push({ label: 'Belgeleri sırala', primary: true, run: () => s.set({ ordering: true }) });
+      if (s.near && !out.length) { const n = s.near; out.push({ label: 'İncele: ' + n.name, primary: true, run: () => inspect(n) }); }
+      return out; },
+  });
 }
