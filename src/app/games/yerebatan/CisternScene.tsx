@@ -181,8 +181,9 @@ export function Walls() {
 
 /** Ahşap ziyaretçi platformları + korkuluklar */
 export function Walkways() {
-  const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: '#4a3020', roughness: 0.7 }), []);
-  const rail = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2a1c14', roughness: 0.6, metalness: 0.3 }), []);
+  // 2022 restorasyonundan beri yollar modüler çelik platformdur (eski ahşap/beton yollar kaldırıldı)
+  const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: '#3a3d40', roughness: 0.45, metalness: 0.7 }), []);
+  const rail = useMemo(() => new THREE.MeshStandardMaterial({ color: '#1e2124', roughness: 0.35, metalness: 0.85 }), []);
   return (
     <group>
       {WALKWAYS.map((r, i) => {

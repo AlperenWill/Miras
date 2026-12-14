@@ -26,13 +26,14 @@ import { Joystick } from '../shared/Joystick';
 import { Crowd, type Walker } from '../shared/Crowd';
 import { EXPOSURE, POIS, adapt, sunVector, zoneAt, type Poi, type Zone } from './hagia';
 import {
-  EXTRAS, GUIDE, LEVEL_Y, START, STOP_RADIUS, TOUR, ceiling, eye3, guideGoal, guideStep, nearestDoor, nearestPoi, slide, walkable,
+  DOORS, EXTRAS, GUIDE, LEVEL_Y, START, STOP_RADIUS, TOUR, ceiling, eye3, guideGoal, guideStep, nearestDoor, nearestPoi, poiLevel, slide, walkable,
   type Door, type Level, type Role, type V2,
 } from './walk';
 import { Atmosphere, Columns, Furnishings, Galleries, GodRays, Lighting, Mosaics, Shell, Windows, type Tier } from './HagiaScene';
 import { Outside } from './Outside';
 import { setMarbleRes } from './materials';
 import { hagiaAudio } from './AudioManager';
+import { GameVR, useXr, vrNow, type GameVROpts } from '../shared/xr/GameVR';
 
 /* ---------- cihaz ve uyarlanabilir kalite ---------- */
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
@@ -103,7 +104,9 @@ export default function HagiaSophiaGame({ onExit }: { onExit: () => void }) {
 function Game({ onExit }: { onExit: () => void }) {
   const [tier, setTier] = useState<Tier>(detectTier);
   const [saver, setSaver] = useState(false);
-  const prof = useMemo(() => profile(tier, saver), [tier, saver]);
+  const xr = useXr((s) => s.on);
+  const prof0 = useMemo(() => profile(tier, saver), [tier, saver]);
+  const prof = useMemo(() => (xr ? { ...prof0, bloom: false, ao: false } : prof0), [prof0, xr]);
   useMemo(() => setMarbleRes(prof.tier === 'low' ? 512 : 1024), [prof.tier]);
   const [stage, setStage] = useState(0);            // aşamalı yükleme: 0 kabuk, 1 sütun/galeri, 2 ayrıntı
   const S = useAya();
@@ -132,6 +135,7 @@ function Game({ onExit }: { onExit: () => void }) {
       const ok = cand.find((c) => walkable(d.to, c[0], c[1])) ?? ([...d.spawn] as V2); g.x = ok[0]; g.z = ok[1]; g.yaw = d.yaw;
       Object.assign(live.cam, { yaw: d.yaw, pitch: 0 });
       useAya.getState().set({ level: d.to });
+      if (vrNow.api?.active) vrNow.api.teleportTo(p.x, p.z, p.x + fx, p.z + fz);
       setTimeout(() => useAya.getState().set({ fade: false }), 250);
     }, 450);
   }, []);
@@ -185,6 +189,7 @@ function Game({ onExit }: { onExit: () => void }) {
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
         <Suspense fallback={null}>
           <World prof={prof} stage={stage} exposure={exposure} />
+          <GameVR opts={vrOpts(enter, inspect, closeCard, talkGuide, start)} />
           {prof.bloom && (
             <EffectComposer multisampling={0} enableNormalPass={prof.ao}>
               {prof.ao ? <N8AO aoRadius={2.2} intensity={2.4} distanceFalloff={1.2} halfRes /> : <></>}
@@ -291,18 +296,19 @@ function Controller({ playerRef, exposure, composer }: { playerRef: React.Mutabl
   const st = useRef({ key: '', zone: '' as Zone | '', exp: EXPOSURE.avlu, step: 0, bob: 0 });
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), S = useAya.getState(), lv = S.level, p = live.player, g = live.guide, cam = live.cam, t = clock.elapsedTime, Y0 = LEVEL_Y[lv];
+    const xr = gl.xr.isPresenting;
     const frozen = S.fade || !!S.card || pause.on;
 
     /* oyuncu */
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
     const mx = fx * -walk.y + rx * walk.x, mz = fz * -walk.y + rz * walk.x, ml = Math.hypot(mx, mz);
     const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 5.2 : 3.5) * Math.min(1, ml);
-    if (!frozen && ml > 0.08) {
+    if (!xr && !frozen && ml > 0.08) {
       const [nx, nz] = slide(lv, [p.x, p.z], (mx / ml) * speed * dt, (mz / ml) * speed * dt), moved = Math.hypot(nx - p.x, nz - p.z);
       p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz;
       st.current.step += moved; st.current.bob += moved * 3.1; if (st.current.step > 0.75) { st.current.step = 0; hagiaAudio.footstep(); }
     } else p.speed = 0;
-    p.yaw = cam.yaw; p.y = g.y = Y0;
+    if (!xr) p.yaw = cam.yaw; p.y = g.y = Y0;
     playerRef.current.x = p.x; playerRef.current.y = Y0; playerRef.current.z = p.z;
 
     /* rehber */
@@ -333,7 +339,7 @@ function Controller({ playerRef, exposure, composer }: { playerRef: React.Mutabl
 
     /* kamera: birinci şahıs, göz hizasında (kart açılınca kamera kendiliğinden dönmez/yakınlaşmaz) */
     const eyeY = Math.min(Y0 + 1.62, Y0 + ceiling(lv, p.x, p.z) - 0.25), bob = p.speed > 0.1 ? Math.sin(st.current.bob) * 0.03 : 0;
-    applyFp(camera, p.x, eyeY, p.z, cam, bob); easeFov(camera, 66, dt);
+    if (!xr) { applyFp(camera, p.x, eyeY, p.z, cam, bob); easeFov(camera, 66, dt); }
 
     /* bölge + göz uyumu */
     const z = zoneAt(eye3(lv, p.x, p.z)); if (z !== st.current.zone) { st.current.zone = z; S.set({ zone: z }); }
@@ -429,4 +435,53 @@ function Fallback({ onExit }: { onExit: () => void }) {
       </div>
     </div>
   );
+}
+
+/* ---------- VR (Meta Quest): ortak köprü ---------- */
+function vrOpts(enter: (d: Door) => void, inspect: (p: Poi) => void, closeCard: () => void, talkGuide: () => void, start: () => void): GameVROpts {
+  const A = () => useAya.getState();
+  return {
+    accent: '#b07a2a',
+    getPose: () => ({ x: live.player.x, z: live.player.z, yaw: live.cam.yaw }),
+    setPose: (x, z, yaw) => { const p = live.player; p.x = x; p.z = z; p.yaw = yaw; live.cam.yaw = yaw; live.cam.pitch = 0; },
+    ground: () => LEVEL_Y[A().level],
+    walkable: (x, z) => walkable(A().level, x, z),
+    walkSpeed: () => (A().level === 'zemin' && A().zone === 'avlu' ? 3 : 2),
+    canMove: () => { const a = A(); return a.started && !a.fade && !a.card && !a.talk; },
+    modal: () => {
+      const a = A();
+      if (a.talk) return { tag: GUIDE.name, title: GUIDE.role, blocks: [{ k: 'p', t: a.talk.lines[a.talk.i] }], buttons: [{ label: a.talk.i + 1 < a.talk.lines.length ? 'Devam' : 'Tamam', primary: true, run: advance }] };
+      if (a.card) return { tag: a.card.era, title: a.card.name, blocks: [{ k: 'p', t: a.card.text }, { k: 'n', t: 'Kaynak: ' + a.card.source.title }], buttons: [{ label: 'Kapat', primary: true, run: closeCard }] };
+      return null;
+    },
+    hud: () => {
+      const a = A(); if (!a.started) return null;
+      const pr = a.prompt;
+      const title = pr.guide ? `${GUIDE.name} ile konuş` : pr.door ? pr.door.label : pr.poi ? 'İncele: ' + pr.poi.name : ZONE_LABEL[a.zone];
+      return { tag: 'Ayasofya · ' + ZONE_LABEL[a.zone], title, lines: [pr.guide || pr.door || pr.poi ? 'A / X: seç. Ya da ışınla işaret edip tetiğe bas.' : hintText(a)], done: a.seen.length, total: POIS.length };
+    },
+    actions: () => {
+      const a = A(), pr = a.prompt; const out: { label: string; run: () => void; primary?: boolean }[] = [];
+      if (pr.guide) out.push({ label: 'Konuş', primary: true, run: talkGuide });
+      if (pr.door) out.push({ label: 'Geç', primary: !pr.guide, run: () => enter(pr.door!) });
+      if (pr.poi) out.push({ label: 'İncele', primary: !out.length, run: () => inspect(pr.poi!) });
+      return out;
+    },
+    menu: () => {
+      const a = A();
+      return [{ label: 'Günün saati: ' + Math.floor(a.hour) + (a.hour % 1 ? ':30' : ':00'), run: () => a.set({ hour: a.hour >= 18 ? 7 : a.hour + 1.5 }) }];
+    },
+    target: () => {
+      const a = A(); if (a.done) return null;
+      const g = guideGoal(a.level, a.stop); return { x: g.at[0], z: g.at[1] };
+    },
+    pickables: () => {
+      const a = A(), lv = a.level, Y = LEVEL_Y[lv];
+      const out = POIS.filter((p) => poiLevel(p) === lv).map((p) => ({ x: p.pos[0], y: p.pos[1], z: p.pos[2], r: Math.max(1, p.radius), run: () => inspect(p) }));
+      for (const d of DOORS) if (d.level === lv) out.push({ x: d.at[0], y: Y + 1.3, z: d.at[1], r: 1.2, run: () => enter(d) });
+      const g = live.guide; out.push({ x: g.x, y: Y + 1.2, z: g.z, r: 0.7, run: () => { if (A().prompt.guide) talkGuide(); } });
+      return out;
+    },
+    onStart: () => { if (!A().started) start(); },
+  };
 }

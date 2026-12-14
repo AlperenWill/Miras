@@ -21,11 +21,14 @@ import { applyFp } from '../shared/fpLook';
 
 export { FerryModel } from './FerryModel';
 import { FerryModel } from './FerryModel';
+import { kizVr, rigOf, vrScene } from './vr';
+import { vrNow } from '../shared/xr/GameVR';
 
 const KULE_WORLD = new THREE.Vector3(0, 14, 0);
 
 export default function FerryScene({ device, onArrive }: { device: { shadows: boolean; water: number; blocks: number }; onArrive: () => void }) {
-  const { camera, scene } = useThree();
+  const { camera, scene, gl } = useThree();
+  const prevPose = useMemo(() => new THREE.Matrix4(), []), havePrev = useRef(false), dm = useMemo(() => new THREE.Matrix4(), []);
   const ferry = useRef<THREE.Group>(null!);
   const player = useRef<RigState>(newRig(-1.2, -9, 0));
   const can = useRef<RigState>(newRig(0.6, -8.4, 0));
@@ -41,6 +44,15 @@ export default function FerryScene({ device, onArrive }: { device: { shadows: bo
     (camera as THREE.PerspectiveCamera).fov = 66; (camera as THREE.PerspectiveCamera).far = 6000; (camera as THREE.PerspectiveCamera).updateProjectionMatrix();
     return () => { scene.fog = null; };
   }, [camera, scene]);
+  // VR: güverte, vapurun o anki konumuna göre yerelden dünyaya çevrilir
+  const live = useMemo(() => ({ inv: new THREE.Matrix4(), m: new THREE.Matrix4(), v: new THREE.Vector3() }), []);
+  useEffect(() => {
+    const toLocal = (x: number, z: number) => live.v.set(x, 0, z).applyMatrix4(live.inv);
+    const p0 = ferryPose(0); live.m.makeRotationY(p0.yaw).setPosition(p0.x, 0, p0.z); live.inv.copy(live.m).invert();
+    const st = live.v.set(-1.2, 0, -9).applyMatrix4(live.m).clone();
+    vrScene(() => DECK.y, (x, z) => { const l = toLocal(x, z), [cx, cz] = clampDeck(l.x, l.z); return Math.abs(cx - l.x) < 1e-4 && Math.abs(cz - l.z) < 1e-4; },
+      { x: st.x, z: st.z, yaw: p0.yaw }, vrNow.api?.active ? (x, z, fx, fz) => vrNow.api!.teleportTo(x, z, fx, fz) : undefined);
+  }, [live]);
 
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), t = clock.elapsedTime;
@@ -55,8 +67,18 @@ export default function FerryScene({ device, onArrive }: { device: { shadows: bo
     foam.bowDir.current.set(-Math.sin(p.yaw), -Math.cos(p.yaw)); foam.bowAmount.current = Math.min(1, p.speed * 0.9);
     if (u >= 1 && !arrived.current) { arrived.current = true; onArrive(); }
 
+    // VR: oyuncu kökünü vapurla birlikte taşı (yerel konum korunur)
+    const xr = gl.xr.isPresenting, rig = xr ? rigOf(camera) : null;
+    live.m.copy(pose.matrixWorld); live.inv.copy(pose.matrixWorld).invert();
+    if (rig && havePrev.current) {
+      dm.copy(pose.matrixWorld).multiply(prevPose.clone().invert());
+      rig.updateMatrix(); rig.matrix.premultiply(dm); rig.matrix.decompose(rig.position, rig.quaternion, rig.scale);
+    }
+    prevPose.copy(pose.matrixWorld); havePrev.current = true;
+
     // oyuncu: bakış yönüne göre, vapurun yerel düzleminde yürür
-    const pl = player.current, m = fpMove();
+    const pl = player.current, m = xr ? null : fpMove();
+    if (xr) { const l = live.v.set(kizVr.pose.x, 0, kizVr.pose.z).applyMatrix4(live.inv); pl.x = l.x; pl.z = l.z; }
     if (m) {
       const [nx, nz] = clampDeck(pl.x + m.x * 1.8 * dt, pl.z + m.z * 1.8 * dt);
       pl.speed = dt > 0 ? Math.hypot(nx - pl.x, nz - pl.z) / dt : 0; pl.x = nx; pl.z = nz;
@@ -82,6 +104,7 @@ export default function FerryScene({ device, onArrive }: { device: { shadows: bo
     else if (line) { const want = c.point ? face(towerLocal.x, towerLocal.z) : face(pl.x, pl.z); c.yaw += (((want - c.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * (1 - Math.exp(-dt * 4)); }
 
     // kamera: birinci şahıs, güvertede göz hizası; bakış vapurun yönüne göre (vapur dönünce bakış da onunla döner)
+    if (xr) return;
     camLocal.current.set(pl.x, DECK.y + 1.62, pl.z).applyMatrix4(pose.matrixWorld);
     applyFp(camera, camLocal.current.x, camLocal.current.y, camLocal.current.z, { yaw: view.yaw + p.yaw, pitch: view.pitch });
   });

@@ -4,6 +4,7 @@ import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
 import { Experience } from './scene/Experience';
 import { TopBar } from './ui/TopBar';
 import { Dock } from './ui/Dock';
+import { VrToggle } from './ui/VrToggle';
 import { GameCard } from './ui/GameCard';
 import { HoverTip, Intro, Toast } from './ui/Overlays';
 import { useStore } from './state/store';
@@ -42,6 +43,7 @@ export default function App() {
       <div className="ui" data-level={level}>
         <TopBar />
         <Dock />
+        <VrToggle />
         <GameCard />
         <Toast />
         <Intro />

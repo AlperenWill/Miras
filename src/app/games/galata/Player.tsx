@@ -45,7 +45,8 @@ export function spawn(c: Chapter) {
 const BASE_FOV: Record<Chapter, number> = { giris: 45, zindan: 64, merdiven: 72, sergi: 68, teras: 64, son: 64 };
 
 export function Player({ chapter, done, onEvent }: { chapter: Chapter; done: { crests: boolean; windows: string[]; exhibits: string[]; viewed: string[]; open: boolean }; onEvent: (e: PlayerEvent) => void }) {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
+  const tmp = useRef({ v: new THREE.Vector3(), d: new THREE.Vector3() });
   const st = useRef({ step: 0, dwell: {} as Record<string, number>, near: null as string | null, sent: new Set<string>(), breathT: 0, lastBreath: 1, holdSent: 0 });
   const d = useRef(done); d.current = done;
   const ev = useRef(onEvent); ev.current = onEvent;
@@ -55,7 +56,12 @@ export function Player({ chapter, done, onEvent }: { chapter: Chapter; done: { c
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = st.current, D = d.current;
     if (chapter === 'giris') return;
-    const moving = !fp.frozen && Math.hypot(move.fwd, move.strafe) > 0.05;
+    const xr = gl.xr.isPresenting;
+    if (xr) {   // VR: konum ve bakış başlıktan gelir; bölüm kuralları (olaylar, yakınlık) aynen işler
+      const t = tmp.current; camera.getWorldPosition(t.v); camera.getWorldDirection(t.d);
+      fp.x = t.v.x; fp.z = t.v.z; fp.yaw = Math.atan2(-t.d.x, -t.d.z); fp.pitch = Math.asin(THREE.MathUtils.clamp(t.d.y, -1, 1));
+    }
+    const moving = !xr && !fp.frozen && Math.hypot(move.fwd, move.strafe) > 0.05;
     const speed = WALK_SPEED * (chapter === 'merdiven' ? St.speedFactor(fp.breath) : 1) * (fp.zoom ? 0.4 : 1);
     let [x, z] = moving ? walk([fp.x, fp.z], fp.yaw, move.fwd, move.strafe, speed, dt) : [fp.x, fp.z];
     let y = EYE;
@@ -109,6 +115,7 @@ export function Player({ chapter, done, onEvent }: { chapter: Chapter; done: { c
     if (S.step > 0.72) { S.step = 0; galataAudio.footstep(chapter === 'merdiven'); }
     fp.x = x; fp.z = z; fp.y = y;
 
+    if (xr) return;
     const sway = moving ? Math.sin(fp.bob) * 0.035 : 0, heavy = chapter === 'merdiven' ? (1 - fp.breath) * 0.02 * Math.sin(performance.now() / 260) : 0;
     camera.position.set(x, y + sway + heavy, z);
     euler.current.set(fp.pitch, fp.yaw, 0); camera.quaternion.setFromEuler(euler.current);

@@ -9,6 +9,7 @@ import { useStore } from '../state/store';
 import { useRegionSites } from '../state/useRegionSites';
 import { PALETTE } from './theme';
 import { PLAYABLE_BY_ID } from '../data/playables';
+import { useVisible } from '../state/vrMode';
 
 /** Haritadaki kırmızı oyun noktaları kapalı. Oyunlar bölge → il → oyun listesinden (Dock) açılır. Geri açmak için true yap. */
 const SHOW_MARKERS = false;
@@ -26,7 +27,8 @@ export function SiteMarkers() {
   const level = useStore((s) => s.level);
   const all = useRegionSites(region);
   // Haritada yalnızca oyunu olan noktalar (src/data/playables.ts)
-  const sites = useMemo(() => all?.filter((s) => PLAYABLE_BY_ID.has(s.id)) ?? null, [all]);
+  const vis = useVisible();
+  const sites = useMemo(() => all?.filter((s) => vis.byId.has(s.id)) ?? null, [all, vis]);
   // Birbirine çok yakın noktalar (ör. İstanbul'un tarihi yarımadası) üst üste binmesin: küme merkezinin çevresine yelpaze gibi açılır
   const fans = useMemo(() => {
     const out = new Map<string, Fan>(); if (!sites) return out;

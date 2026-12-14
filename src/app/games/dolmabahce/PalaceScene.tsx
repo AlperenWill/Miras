@@ -98,17 +98,21 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
   const stair = useMemo(() => {
     const N = STAIR.steps, steps = new THREE.InstancedMesh(new THREE.BoxGeometry(STAIR.width, 0.2, Math.PI * STAIR.r / N + 0.04), marble('white', 1, 1, 0.12), N * 2), M4 = new THREE.Matrix4(), q = new THREE.Quaternion();
     const balG = new THREE.LatheGeometry([[0, 0], [0.07, 0], [0.07, 0.06], [0.04, 0.14], [0.09, 0.42], [0.05, 0.7], [0.07, 0.78], [0.0, 0.82]].map(([x, y]) => new THREE.Vector2(x, y)), 8);
-    const bal = new THREE.InstancedMesh(balG, crystal(plan.transmission), N * 2 * 2 * 2); let k = 0, b = 0; const rails: THREE.Vector3[][] = [[], [], [], []];
+    const bal = new THREE.InstancedMesh(balG, crystal(plan.transmission), N * 2 * 2 * 2); let k = 0, b = 0; const rails: THREE.Vector3[][] = [[], [], [], []], low: THREE.Vector3[][] = [[], [], [], []];
+    const runner = new THREE.InstancedMesh(new THREE.BoxGeometry(STAIR.width - 0.6, 0.02, Math.PI * STAIR.r / N + 0.05), new THREE.MeshStandardMaterial({ color: '#8e1f24', roughness: 0.9 }), N * 2);
     for (const side of [-1, 1] as const) for (let i = 0; i < N; i++) {
       const u = (i + 0.5) / N, p = stairPoint(side, u), th = u * Math.PI, yaw = side > 0 ? th : -th;
-      steps.setMatrixAt(k++, M4.compose(new THREE.Vector3(p[0], p[1] - 0.1, p[2]), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(1, 1, 1)));
+      steps.setMatrixAt(k, M4.compose(new THREE.Vector3(p[0], p[1] - 0.1, p[2]), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(1, 1, 1)));
+      runner.setMatrixAt(k++, M4.compose(new THREE.Vector3(p[0], p[1] + 0.01, p[2]), q, new THREE.Vector3(1, 1, 1)));
       for (const edge of [-1, 1]) {   // iç ve dış kenar
         const rr = STAIR.r + edge * (STAIR.width / 2 - 0.08);
         for (const f of [0.25, 0.75]) { const uu = (i + f) / N, t2 = uu * Math.PI, x = STAIR.cx + side * rr * Math.sin(t2), z = STAIR.cz + rr * Math.cos(t2), y = UPPER * uu; bal.setMatrixAt(b++, M4.compose(new THREE.Vector3(x, y, z), q.identity(), new THREE.Vector3(1, 1, 1))); }
         rails[(side > 0 ? 2 : 0) + (edge > 0 ? 1 : 0)].push(new THREE.Vector3(STAIR.cx + side * rr * Math.sin(th), UPPER * u + 0.9, STAIR.cz + rr * Math.cos(th)));
+        low[(side > 0 ? 2 : 0) + (edge > 0 ? 1 : 0)].push(new THREE.Vector3(STAIR.cx + side * rr * Math.sin(th), UPPER * u + 0.05, STAIR.cz + rr * Math.cos(th)));
       }
     }
-    return { steps, bal, rails: rails.map((pts) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.045, 6)) };
+    const tube = (pts: THREE.Vector3[], w: number) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, w, 6);
+    return { steps, bal, runner, rails: rails.map((pts) => tube(pts, 0.045)), low: low.map((pts) => tube(pts, 0.03)) };
   }, [plan.transmission]);
   const skylight = useMemo(() => { const n = 8, im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.12, st.z1 - st.z0), brass(), n * 2), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(); for (let i = 0; i < n; i++) { const x = st.x0 + ((i + 0.5) / n) * (st.x1 - st.x0); im.setMatrixAt(i, M4.makeTranslation(x, st.h - 0.05, (st.z0 + st.z1) / 2)); const z = st.z0 + ((i + 0.5) / n) * (st.z1 - st.z0); im.setMatrixAt(n + i, M4.compose(new THREE.Vector3((st.x0 + st.x1) / 2, st.h - 0.05, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), new THREE.Vector3(1, 1, (st.x1 - st.x0) / (st.z1 - st.z0)))); } return im; }, [st]);
   const clock = useMemo(() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d')!; g.fillStyle = '#f4efe2'; g.beginPath(); g.arc(128, 128, 120, 0, T); g.fill(); g.strokeStyle = '#3a2a1a'; g.lineWidth = 6; g.stroke(); g.fillStyle = '#2a1a10'; for (let i = 0; i < 12; i++) { const a = (i / 12) * T; g.fillRect(128 + Math.cos(a) * 100 - 3, 128 + Math.sin(a) * 100 - 3, 6, 6); }
@@ -155,7 +159,8 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
       {/* koridor */}
       <Coffers r={ko} y={ko.h} step={2} />
       {/* Kristal Merdiven: basamaklar, kristal babalar, maun küpeşte, pirinç alt küpeşte, üst sahanlık, cam tavan */}
-      <primitive object={stair.steps} /><primitive object={stair.bal} />
+      <primitive object={stair.steps} /><primitive object={stair.bal} /><primitive object={stair.runner} />
+      {stair.low.map((g, i) => <mesh key={'b' + i} geometry={g} material={brass()} />)}
       {stair.rails.map((g, i) => <mesh key={i} geometry={g} material={mahogany()} />)}
       <mesh position={[STAIR.cx, UPPER - 0.15, st.z0 + 1.8]} material={marble('white', 3, 1, 0.12)}><boxGeometry args={[12, 0.3, 3.6]} /></mesh>
       <mesh position={[STAIR.cx, st.h, (st.z0 + st.z1) / 2]} rotation-x={Math.PI / 2}><planeGeometry args={[st.x1 - st.x0, st.z1 - st.z0]} /><meshBasicMaterial color={new THREE.Color('#e4f0ff').multiplyScalar(1.4)} toneMapped={false} side={THREE.DoubleSide} /></mesh>

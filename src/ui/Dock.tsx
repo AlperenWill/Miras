@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useStore } from '../state/store';
 import { REGIONS, REGION_BY_ID, REGION_OF_PROVINCE, displayProvince } from '../data/regions';
-import { PLAYABLES, playablesIn } from '../data/playables';
+import { useVisible } from '../state/vrMode';
 import { loadRegionSites } from '../data/heritage';
 import { openPlayable } from './PlayButton';
 
-const countIn = (region: string) => PLAYABLES.filter((p) => REGION_OF_PROVINCE[p.province] === region).length;
 
 /**
  * Alt panel: ülke → bölge çipleri (oyunu olmayanlar "yakında"), bölge → oyunu olan iller, il → oyun kartları.
@@ -17,10 +16,14 @@ export function Dock() {
   const province = useStore((s) => s.province);
   const [open, setOpen] = useState(true);
   const st = useStore.getState();
+  const vis = useVisible();
+  const vrOn = vis.list.every((p) => p.vr);
+  const countIn = (rg: string) => vis.list.filter((p) => REGION_OF_PROVINCE[p.province] === rg).length;
+  const playablesIn = vis.inProvince;
 
   if (level === 'site') return null;
 
-  let title = `Bir bölge seç · ${PLAYABLES.length} oynanabilir yer`;
+  let title = vrOn ? `VR modu · ${vis.list.length} VR oyunu` : `Bir bölge seç · ${vis.list.length} oynanabilir yer`;
   let body: JSX.Element | null = null;
 
   if (level === 'country') {
