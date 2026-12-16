@@ -6,7 +6,7 @@ import { HALL } from './interior';
  * dünya koordinatına bağlı gürültü ve taş sırası derzleri eklenir; aynı malzeme InstancedMesh ile
  * binlerce parçada paylaşılır. Dünya koordinatı kullanıldığı için UV açmaya da gerek kalmaz.
  */
-type Variant = 'stone' | 'kilim' | 'grass' | 'paving' | 'hall' | 'mosaic' | 'tiger' | 'gallery';
+type Variant = 'stone' | 'kilim' | 'grass' | 'paving' | 'hall' | 'mosaic' | 'tiger' | 'gallery' | 'redmarble';
 
 const NOISE = /* glsl */ `
   varying vec3 vWPos;
@@ -23,6 +23,8 @@ const BODY: Record<Variant, string> = {
     float j = smoothstep(0.93, 1.0, abs(fract(vWPos.y / 1.2) * 2.0 - 1.0));
     float jv = smoothstep(0.96, 1.0, abs(fract((vWPos.x + vWPos.z + floor(vWPos.y / 1.2) * 1.1) / 2.4) * 2.0 - 1.0));
     diffuseColor.rgb *= 1.0 - 0.10 * max(j, jv);
+    // sahte ortam kapanması: zemine ve kaide tabanına yakın taş koyulaşır
+    diffuseColor.rgb *= mix(0.66, 1.0, smoothstep(0.0, 3.2, min(abs(vWPos.y + 0.2), abs(vWPos.y - FLOORY))));
     // gece projektörü: emissive ışık taş dokusunu korur ve yukarı doğru söner
     totalEmissiveRadiance *= (0.65 + 0.55 * n) * (1.0 - 0.3 * max(j, jv)) * mix(1.3, 0.55, clamp((vWPos.y - 6.7) / 17.0, 0.0, 1.0));
   `,
@@ -41,27 +43,33 @@ const BODY: Record<Variant, string> = {
     col = mix(col, vec3(0.62, 0.55, 0.45), step(0.0, border) * step(border, 1.2));
     diffuseColor.rgb = col * (0.9 + 0.16 * vnoise(vWPos * 1.7));
   `,
-  // Şeref Holü orta hol zemini: kırmızı ağırlıklı, siyah mermer kenar şeritleri; ortada koç boynuzu motifli kilim kuşağı.
-  // (orta hol z ±8; kenar kuşağı 6,6–7,6; orta kuşak |z| < 3,2, motif 3,2 m'de bir)
+  // Şeref Holü zemini (fotoğraflara göre): iri düzensiz levhalar halinde parlak kırmızı-kahve breş mermer, beyaz damar, gri lekeler;
+  // yan kenarlarda boyuna siyah / kırmızı şeritler, krem çizgiler. (orta hol z ±8)
   hall: /* glsl */ `
-    vec3 red = vec3(0.52, 0.13, 0.11), black = vec3(0.07, 0.07, 0.08), cream = vec3(0.88, 0.82, 0.70);
+    vec3 black = vec3(0.05, 0.05, 0.06), cream = vec3(0.86, 0.80, 0.68);
     float az = abs(vWPos.z);
-    vec3 col = red;
-    col = mix(col, black, step(6.6, az) * step(az, 7.6));
-    col = mix(col, cream, step(6.95, az) * step(az, 7.25));
-    // kenar kuşağında "yaba" (ok) dizisi: krem çizgi üstünde siyah oklar
-    float ax = fract(vWPos.x / 1.1) - 0.5;
-    col = mix(col, cream, step(6.7, az) * step(az, 6.9) * step(abs(ax), 0.3 - (az - 6.7) * 1.5));
-    // orta kuşak: siyah çerçeve, içinde krem baklava ve koç boynuzu kıvrımları
-    float band = step(az, 3.2);
-    col = mix(col, black, band * step(2.9, az));
-    vec2 c = vec2(fract(vWPos.x / 3.2) - 0.5, vWPos.z / 3.2);
-    float d = abs(c.x) + abs(c.y);
-    col = mix(col, cream, band * step(d, 0.42) * step(0.34, d));
-    col = mix(col, black, band * step(d, 0.24) * step(0.17, d));
-    float horn = step(abs(length(vec2(abs(c.x) - 0.2, abs(c.y) - 0.2)) - 0.09), 0.025);   // koç boynuzu kıvrımı
-    col = mix(col, cream, band * horn * step(0.42, d));
-    col *= 0.9 + 0.18 * vnoise(vWPos * 1.3) + 0.06 * vnoise(vWPos * 9.0);
+    vec2 sl = vec2(vWPos.x / 2.6, vWPos.z / 1.7); float row = floor(sl.y); sl.x += h3(vec3(row, 1.0, 2.0)) * 5.0;
+    vec2 sid = vec2(floor(sl.x), row); float pk = h3(vec3(sid, 3.0)), pk2 = h3(vec3(sid, 9.0));
+    vec3 col = mix(vec3(0.34, 0.10, 0.08), vec3(0.52, 0.20, 0.17), pk);
+    col = mix(col, vec3(0.40, 0.15, 0.14), step(0.7, pk2) * 0.7);
+    col = mix(col, vec3(0.30, 0.26, 0.26), step(0.95, pk) * 0.8);                 // seyrek gri levhalar
+    float cl = vnoise(vWPos * vec3(0.9, 0.9, 0.9)) * 0.6 + vnoise(vWPos * 3.1) * 0.4;
+    col *= 0.78 + 0.5 * cl;
+    float vein = smoothstep(0.02, 0.0, abs(vnoise(vWPos * vec3(0.7, 3.0, 0.7) + pk * 9.0) - 0.5));
+    col = mix(col, vec3(0.80, 0.70, 0.66), vein * 0.28);                          // beyaz damar
+    vec2 jf = abs(fract(sl) - 0.5); col *= 1.0 - 0.45 * smoothstep(0.485, 0.5, max(jf.x, jf.y * 0.99));  // levha derzi
+    // kenar şeritleri
+    float bz = az - 5.4, band = floor(bz / 0.62);
+    float inBand = step(0.0, bz) * step(az, 7.6);
+    vec3 bc = mod(band, 2.0) < 0.5 ? black : col * 0.9;
+    col = mix(col, bc, inBand);
+    col = mix(col, cream, inBand * step(0.57, fract(bz / 0.62)) * 0.9 * step(0.0, bz));
+    col = mix(col, black, step(7.6, az) * step(az, 8.1));
+    col *= 0.85;
+    // girişte siyah-krem küçük haç kakmalar (orta hol, her 16 m'de bir)
+    vec2 cx = vec2(mod(vWPos.x, 16.0) - 8.0, vWPos.z * 1.0); float cr = step(max(abs(cx.x), abs(cx.y)), 0.45) * step(min(abs(cx.x), abs(cx.y)), 0.14);
+    col = mix(col, black, cr * step(az, 3.0) * 0.9);
+    col = mix(col, cream, step(max(abs(cx.x), abs(cx.y)), 0.14) * step(az, 3.0) * 0.9);
     diffuseColor.rgb = col;
   `,
   // Yan galerilerin zemini: krem mermer, bölmeler arası siyah şerit ve koç boynuzu (bölme = 49,55 / 9 m)
@@ -79,29 +87,44 @@ const BODY: Record<Variant, string> = {
     col *= 0.9 + 0.16 * vnoise(vWPos * 1.1);
     diffuseColor.rgb = col;
   `,
-  // Yan duvar: kaplan postu beyaz mermer (damarlı krem), altta yeşil mermer kuşak (zeminden 1,3 m)
+  // Hol duvarı (fotoğraflara göre): koyu gri-yeşil, düzensiz boyda moloz örgü; derzler belirgin, taşlar parlatılmış
   tiger: /* glsl */ `
-    float v = vnoise(vWPos * vec3(0.7, 2.8, 0.7) + vnoise(vWPos * 0.5) * 2.0);
-    vec3 col = mix(vec3(0.91, 0.86, 0.76), vec3(0.62, 0.48, 0.32), smoothstep(0.58, 0.8, v) * 0.75);
     float y = vWPos.y - FLOORY;
-    float g = vnoise(vWPos * vec3(1.5, 4.0, 1.5));
-    vec3 green = mix(vec3(0.10, 0.22, 0.17), vec3(0.32, 0.45, 0.36), smoothstep(0.5, 0.85, g));
-    col = mix(col, green, step(y, 1.3) * step(-0.5, y));
-    col = mix(col, vec3(0.08, 0.08, 0.08), step(abs(y - 1.32), 0.04));
-    float j = step(0.985, abs(fract(vWPos.y / 1.6) * 2.0 - 1.0)) * step(1.4, y);
-    diffuseColor.rgb = col * (1.0 - 0.12 * j);
+    float ry = y / 0.42, rid = floor(ry + h3(vec3(floor(y / 1.7), 1.0, 5.0)) * 0.6);
+    float len = 0.7 + 1.3 * h3(vec3(rid, 3.0, 4.0));
+    float u = (vWPos.x + vWPos.z) / len + h3(vec3(rid, 5.0, 6.0)) * 17.0;
+    float tone = h3(vec3(floor(u), rid, 7.0));
+    vec3 col = mix(vec3(0.20, 0.27, 0.27), vec3(0.34, 0.41, 0.39), tone);
+    col = mix(col, vec3(0.30, 0.36, 0.38), step(0.82, tone) * 0.8);                  // mavimsi taşlar
+    col = mix(col, vec3(0.35, 0.30, 0.24), step(0.93, h3(vec3(floor(u), rid, 11.0))) * 0.6);   // seyrek kahve
+    col *= 0.82 + 0.3 * vnoise(vWPos * vec3(2.0, 5.0, 2.0)) + 0.12 * vnoise(vWPos * 14.0);
+    float jh = smoothstep(0.05, 0.0, fract(ry)), jv = smoothstep(0.03, 0.0, fract(u));
+    col *= 1.0 - 0.4 * max(jh, jv);
+    col = mix(col, vec3(0.80, 0.76, 0.66), step(y, 0.3) * step(-0.5, y));              // krem süpürgelik
+    diffuseColor.rgb = col;
   `,
   // Şeref Holü tavanı: kilim motifli altın mozaik
   mosaic: /* glsl */ `
-    vec2 c = vWPos.xz / 2.2, f = fract(c) - 0.5;
+    // kahve-altın kirişli tavan; kırmızı zemin üzerinde krem rozet ve baklava (16. yy. kilim motifi)
+    vec2 c = vWPos.xz / 2.4, f = fract(c) - 0.5;
     float d = abs(f.x) + abs(f.y);
-    vec3 gold = vec3(0.86, 0.66, 0.22);
-    vec3 col = mix(gold, vec3(0.55, 0.14, 0.12), step(d, 0.30) * step(0.20, d));
-    col = mix(col, vec3(0.12, 0.25, 0.30), step(d, 0.10));
-    col = mix(col, vec3(0.45, 0.32, 0.10), step(0.47, max(abs(f.x), abs(f.y))));
+    vec3 gold = vec3(0.78, 0.55, 0.16), brown = vec3(0.34, 0.20, 0.09), red = vec3(0.58, 0.13, 0.11);
+    vec3 col = mix(brown, gold, 0.55 + 0.4 * vnoise(vWPos * 0.8));
+    col = mix(col, red, step(d, 0.40) * step(0.14, d));
+    col = mix(col, vec3(0.88, 0.80, 0.62), step(abs(d - 0.28), 0.025));
+    col = mix(col, vec3(0.88, 0.80, 0.62), step(d, 0.09));
+    col = mix(col, brown, step(0.47, max(abs(f.x), abs(f.y))));
     float t = h3(vec3(floor(vWPos.xz * 6.0), 5.0));
-    diffuseColor.rgb = col * (0.8 + 0.35 * t);
-    totalEmissiveRadiance = diffuseColor.rgb * 0.35;
+    diffuseColor.rgb = col * (0.82 + 0.3 * t);
+    totalEmissiveRadiance = diffuseColor.rgb * 0.1;
+  `,
+  // sembolik lahit: tek parça kırmızı mermer — koyu şarap kırmızısı, kahve bulutlar, ince beyaz damar
+  redmarble: /* glsl */ `
+    float cl = vnoise(vWPos * 0.9) * 0.55 + vnoise(vWPos * 3.2) * 0.3 + vnoise(vWPos * 9.0) * 0.15;
+    vec3 col = mix(vec3(0.36, 0.09, 0.08), vec3(0.62, 0.22, 0.18), cl);
+    float vein = smoothstep(0.012, 0.0, abs(vnoise(vWPos * vec3(2.4, 5.5, 2.4) + vnoise(vWPos * 0.9) * 3.0) - 0.5));
+    col = mix(col, vec3(0.85, 0.74, 0.68), vein * 0.4);
+    diffuseColor.rgb = col;
   `,
   grass: /* glsl */ `
     float n = vnoise(vWPos * 0.05) * 0.55 + vnoise(vWPos * 0.6) * 0.3 + vnoise(vWPos * 4.0) * 0.15;
@@ -117,20 +140,68 @@ const BODY: Record<Variant, string> = {
 
 /** Gölgelendiricilere gömülen sabitler (hol zemini ve duvar kuşağı için) */
 export const SHADER_CONST = { FLOORY: HALL.floorY, BAY0: HALL.x0, BAYW: (HALL.x1 - HALL.x0) / HALL.bays };
+/** Gerçek fotoğraf dokuları (Poly Haven, CC0). Dünya koordinatından üç yönlü (triplanar) örneklenir: UV gerekmez. */
+// avg: renk dokusunun ölçülmüş lineer RGB ortalaması; bölününce yalnızca desen kalır, renk malzemeden gelir. bump: normal haritası gücü
+type Photo = { file: string; scale: number; avg: string; mix: number; bump: number };
+const PHOTO: Partial<Record<Variant, Photo>> = {
+  stone: { file: 'white_sandstone_bricks_03', scale: 0.09, avg: '0.463, 0.370, 0.251', mix: 0.75, bump: 1.2 },
+  paving: { file: 'rectangular_paving', scale: 0.14, avg: '0.218, 0.152, 0.092', mix: 0.7, bump: 1 },
+  grass: { file: 'leafy_grass', scale: 0.05, avg: '0.324, 0.237, 0.104', mix: 0.8, bump: 1 },
+};
+const texCache: Record<string, THREE.Texture> = {};
+function photoTexture(file: string, color = true) {
+  if (texCache[file]) return texCache[file];
+  const t = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}anitkabir/${file}`);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8;
+  return (texCache[file] = t);
+}
+const TRIPLANAR = /* glsl */ `
+  uniform sampler2D uPhoto, uNor, uRough; varying vec3 vWNrm;
+  vec3 triW(vec3 n){ vec3 w = pow(abs(n), vec3(4.0)); return w / (w.x + w.y + w.z); }
+  vec3 triTex(sampler2D t, vec3 p, vec3 n, float s){
+    vec3 w = triW(n);
+    return texture2D(t, p.zy * s).rgb * w.x + texture2D(t, p.xz * s).rgb * w.y + texture2D(t, p.xy * s).rgb * w.z;
+  }
+  // üç yönlü normal haritası (whiteout karışımı): dünya uzayında kabartmalı yüzey normali
+  vec3 triNor(vec3 p, vec3 n, float s, float k){
+    vec3 w = triW(n);
+    vec3 tx = texture2D(uNor, p.zy * s).xyz * 2.0 - 1.0, ty = texture2D(uNor, p.xz * s).xyz * 2.0 - 1.0, tz = texture2D(uNor, p.xy * s).xyz * 2.0 - 1.0;
+    tx = vec3(tx.xy * k + n.zy, abs(tx.z) * n.x); ty = vec3(ty.xy * k + n.xz, abs(ty.z) * n.y); tz = vec3(tz.xy * k + n.xy, abs(tz.z) * n.z);
+    return normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
+  }
+`;
 export function proceduralMaterial(variant: Variant, color: THREE.ColorRepresentation, opts: THREE.MeshStandardMaterialParameters = {}) {
   const m = new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0, ...opts });
+  const ph = PHOTO[variant];
   m.onBeforeCompile = (shader) => {
+    if (ph) Object.assign(shader.uniforms, {
+      uPhoto: { value: photoTexture(ph.file + '_Diffuse.jpg') },
+      uNor: { value: photoTexture(ph.file + '_nor_gl.jpg', false) },
+      uRough: { value: photoTexture(ph.file + '_Rough.jpg', false) },
+    });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;' + (ph ? '\nvarying vec3 vWNrm;' : ''))
       .replace('#include <project_vertex>', `#include <project_vertex>
+        ${ph ? `vec3 wn = objectNormal;
+        #ifdef USE_INSTANCING
+          wn = mat3(instanceMatrix) * wn;
+        #endif
+        vWNrm = normalize(mat3(modelMatrix) * wn);` : ''}
         vec4 wp = vec4(transformed, 1.0);
         #ifdef USE_INSTANCING
           wp = instanceMatrix * wp;
         #endif
         vWPos = (modelMatrix * wp).xyz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\n' + NOISE)
-      .replace('#include <color_fragment>', '#include <color_fragment>\n' + BODY[variant].replace(/FLOORY/g, SHADER_CONST.FLOORY.toFixed(3)).replace(/BAY0/g, SHADER_CONST.BAY0.toFixed(3)).replace(/BAYW/g, SHADER_CONST.BAYW.toFixed(3)));
+      .replace('#include <common>', '#include <common>\n' + NOISE + (ph ? TRIPLANAR : ''))
+            .replace('#include <color_fragment>', '#include <color_fragment>\n' + (ph ? `vec3 phc = triTex(uPhoto, vWPos, normalize(vWNrm), ${ph.scale.toFixed(3)});
+        diffuseColor.rgb *= mix(vec3(1.0), phc / vec3(${ph.avg}), ${ph.mix.toFixed(2)});
+        ` : '') + BODY[variant].replace(/FLOORY/g, SHADER_CONST.FLOORY.toFixed(3)).replace(/BAY0/g, SHADER_CONST.BAY0.toFixed(3)).replace(/BAYW/g, SHADER_CONST.BAYW.toFixed(3)));
+    if (ph) shader.fragmentShader = shader.fragmentShader
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor * (0.55 + 0.9 * triTex(uRough, vWPos, normalize(vWNrm), ${ph.scale.toFixed(3)}).g), 0.05, 1.0);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize((viewMatrix * vec4(triNor(vWPos, normalize(vWNrm), ${ph.scale.toFixed(3)}, ${ph.bump.toFixed(2)}), 0.0)).xyz);`);
   };
   m.customProgramCacheKey = () => 'anitkabir-' + variant;
   return m;
@@ -150,8 +221,12 @@ export function createMaterials() {
     gold: new THREE.MeshStandardMaterial({ color: '#c9a23f', roughness: 0.55, metalness: 0.15 }),
     dark: new THREE.MeshStandardMaterial({ color: '#2a2622', roughness: 1 }),
     marble: new THREE.MeshStandardMaterial({ color: '#f4f1ea', roughness: 0.5 }),
-    redMarble: new THREE.MeshStandardMaterial({ color: '#8f3b34', roughness: 0.45 }),
-    lion: proceduralMaterial('stone', '#d8ccb2'),
+    redMarble: proceduralMaterial('redmarble', '#ffffff', { roughness: 0.2 }),
+    granite: proceduralMaterial('stone', '#cdc9c3', { roughness: 0.35 }),
+    brass: new THREE.MeshStandardMaterial({ color: '#c8a24a', roughness: 0.3, metalness: 0.85 }),
+    rope: new THREE.MeshStandardMaterial({ color: '#7a1424', roughness: 0.8 }),
+    ironBlack: new THREE.MeshStandardMaterial({ color: '#15151a', roughness: 0.55, metalness: 0.6 }),
+    lion: proceduralMaterial('stone', '#faf7f0'),
     treeDark: new THREE.MeshStandardMaterial({ color: '#3e5c38', roughness: 1, flatShading: true }),
     treeLight: new THREE.MeshStandardMaterial({ color: '#6f8f4e', roughness: 1, flatShading: true }),
     trunk: new THREE.MeshStandardMaterial({ color: '#5a4634', roughness: 1 }),
@@ -159,10 +234,10 @@ export function createMaterials() {
     flame: new THREE.MeshBasicMaterial({ color: '#ffb347' }),
     roofMetal: new THREE.MeshStandardMaterial({ color: '#8d99a4', roughness: 0.55, metalness: 0.35 }),
     asphalt: new THREE.MeshStandardMaterial({ color: '#77777a', roughness: 1 }),
-    hallFloor: proceduralMaterial('hall', '#ffffff', { roughness: 0.35 }),
+    hallFloor: proceduralMaterial('hall', '#ffffff', { roughness: 0.14 }),
     mosaic: proceduralMaterial('mosaic', '#ffffff', { roughness: 0.5 }),
     hallWall: proceduralMaterial('stone', '#eee6d6', { roughness: 0.6 }),
-    tiger: proceduralMaterial('tiger', '#ffffff', { roughness: 0.4 }),
+    tiger: proceduralMaterial('tiger', '#ffffff', { roughness: 0.32 }),
     gallery: proceduralMaterial('gallery', '#ffffff', { roughness: 0.35 }),
     whiteMarble: new THREE.MeshStandardMaterial({ color: '#f1ede4', roughness: 0.3 }),
     glass: new THREE.MeshStandardMaterial({ color: '#cfe0e6', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.18, depthWrite: false }),
@@ -185,24 +260,27 @@ export function applyNight(m: Materials, night: boolean) {
   m.travertine.emissive.set(night ? '#ffb86a' : '#000000'); m.travertine.emissiveIntensity = night ? 0.12 : 0;
   m.kilim.emissive.set(night ? '#ffc98a' : '#000000'); m.kilim.emissiveIntensity = night ? 0.1 : 0;
   m.gold.emissive.set(night ? '#c98a2a' : '#000000'); m.gold.emissiveIntensity = night ? 0.6 : 0;
-  m.hallWall.emissive.set('#ffd9a0'); m.hallWall.emissiveIntensity = night ? 0.3 : 0.12;
+  m.hallWall.emissive.set('#ffd9a0'); m.hallWall.emissiveIntensity = night ? 0.3 : 0.03;
   m.bulb.color.set(night ? '#fff0c2' : '#b9b4a6');
   m.windowGlow.color.set(night ? '#ffc56e' : '#2a2622');
   m.hallWindow.color.set(night ? '#1b2440' : '#dfeaf2');
 }
 
 let _flag: THREE.CanvasTexture | null = null;
-/** Türk bayrağı (canvas ile çizilir; ay ve yıldız resmî oranlara yakın) */
+/** Türk bayrağı (canvas ile çizilir; ay ve yıldız resmî oranlara yakın; ince kumaş dokuması) */
 export function flagTexture() {
   if (_flag) return _flag;
-  const c = document.createElement('canvas'); c.width = 300; c.height = 200;
-  const g = c.getContext('2d')!; const G = 200;
-  g.fillStyle = '#E30A17'; g.fillRect(0, 0, 300, 200);
-  g.fillStyle = '#fff'; g.beginPath(); g.arc(0.5 * G, 100, 0.25 * G, 0, 7); g.fill();
-  g.fillStyle = '#E30A17'; g.beginPath(); g.arc(0.5625 * G, 100, 0.2 * G, 0, 7); g.fill();
+  const c = document.createElement('canvas'); c.width = 900; c.height = 600;
+  const g = c.getContext('2d')!; const G = 600;
+  g.fillStyle = '#E30A17'; g.fillRect(0, 0, 900, 600);
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(0.5 * G, 300, 0.25 * G, 0, 7); g.fill();
+  g.fillStyle = '#E30A17'; g.beginPath(); g.arc(0.5625 * G, 300, 0.2 * G, 0, 7); g.fill();
   g.fillStyle = '#fff'; g.beginPath();
   const cx = 0.8475 * G - 0.125 * G + 0.02 * G, r = 0.125 * G;
-  for (let i = 0; i < 10; i++) { const a = Math.PI + (i * Math.PI) / 5, rr = i % 2 ? r * 0.382 : r; g.lineTo(cx + Math.cos(a) * rr, 100 + Math.sin(a) * rr); }
+  for (let i = 0; i < 10; i++) { const a = Math.PI + (i * Math.PI) / 5, rr = i % 2 ? r * 0.382 : r; g.lineTo(cx + Math.cos(a) * rr, 300 + Math.sin(a) * rr); }
   g.closePath(); g.fill();
-  _flag = new THREE.CanvasTexture(c); _flag.colorSpace = THREE.SRGBColorSpace; return _flag;
+  g.globalAlpha = 0.07; g.fillStyle = '#000';
+  for (let y = 0; y < 600; y += 3) g.fillRect(0, y, 900, 1);
+  for (let x = 0; x < 900; x += 3) g.fillRect(x, 0, 1, 600);
+  _flag = new THREE.CanvasTexture(c); _flag.colorSpace = THREE.SRGBColorSpace; _flag.anisotropy = 8; return _flag;
 }

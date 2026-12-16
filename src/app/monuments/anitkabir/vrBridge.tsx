@@ -100,16 +100,19 @@ function useVRApi(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Cam
         hud: () => {
           const s = S();
           if (s.mode !== 'walk') return null;
-          const door = s.prompt?.id.startsWith('door:');
+          const door = s.prompt?.id.startsWith('door:'), quest = s.prompt?.id.startsWith('quest:');
+          // Şeref Holü görevi (bayrağı al → lahde ört): ekrandaki görev şeridinin VR karşılığı
+          const goal = s.level === 'out' && s.quest !== 'done' ? (s.quest === 'start' ? 'Görev: Şeref Holü’nün girişindeki sehpadan bayrağı al.' : 'Görev: bayrağı Atatürk’ün lahdinin üzerine ört.') : null;
           return {
             tag: LEVEL_NAME[s.level], title: s.prompt ? s.prompt.label : 'Anıtkabir',
-            lines: [s.prompt ? (door ? 'A / X: geç. Ya da kapıya ışınla işaret edip tetiğe bas.' : 'A / X: incele. Ya da esere ışınla işaret edip tetiğe bas.') : 'Sol joystick ile yürü. Kapılara ve eserlere ışınla işaret edip tetiğe bas.'],
+            lines: [s.prompt ? (quest ? 'A / X: ' + (s.prompt.id === 'quest:pick' ? 'bayrağı al.' : 'bayrağı ört.') : door ? 'A / X: geç. Ya da kapıya ışınla işaret edip tetiğe bas.' : 'A / X: incele. Ya da esere ışınla işaret edip tetiğe bas.') : 'Sol joystick ile yürü. Kapılara ve eserlere ışınla işaret edip tetiğe bas.', ...(goal ? [goal] : [])],
             done: EXHIBITS.filter((e) => visited.has(e.id)).length, total: EXHIBITS.length,
           };
         },
         actions: (): Btn[] => {
           const p = S().prompt;
-          return p ? [{ label: p.id.startsWith('door:') ? 'Geç' : 'İncele', primary: true, run: interact }] : [];
+          const label = p?.id === 'quest:pick' ? 'Bayrağı al' : p?.id === 'quest:drape' ? 'Bayrağı ört' : p?.id.startsWith('door:') ? 'Geç' : 'İncele';
+          return p ? [{ label, primary: true, run: interact }] : [];
         },
         menu: (): Btn[] => {
           const t = S().timeOfDay, i = TIMES.findIndex((x) => x.id === t);

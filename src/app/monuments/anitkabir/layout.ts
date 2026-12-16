@@ -49,6 +49,9 @@ export function stairSteps(): Box[] {
   return out;
 }
 
+/** Şeref Holü önünde, kapıyı çerçeveleyen sütun aralıklarının hizasında hazır olda duran iki nöbetçi */
+export const GUARDS: V3[] = [-1, 1].map((s) => [FRONT_X - 1.5, PODIUM_H, s * 5.66]);
+
 const B_DEPTH = 12;
 export const BUILDING_H = 8.5;
 const FAR_Z = -(PLAZA.d / 2 + B_DEPTH / 2), NEAR_Z = -FAR_Z, SIDE_X = -(PLAZA.w / 2 + B_DEPTH / 2);
@@ -97,14 +100,14 @@ export function lions(): { pos: V3; rotY: number }[] {
 
 export const FLAGPOLE = { pos: [0, 0, PLAZA.d / 2 - 4] as V3, h: 29.53 };
 /** İnönü'nün lahdi: meydanın batı kenarındaki binanın revakı altında, meydana bakar */
-export const INONU = { pos: [SIDE_X + B_DEPTH / 2 + 2, 0, 0] as V3 };
+export const INONU = { pos: [SIDE_X + B_DEPTH / 2 + 2, 0, 0] as V3, stoneX: SIDE_X + B_DEPTH / 2 + 3.5 };   // baş taşı revakın sütun hattında (fotoğraf: Commons "Mausoleum of Ismet Inonu.jpg")
 
 /** Gece yanan aydınlatma direkleri: yol boyunca ve meydanın çevresinde */
 export function lamps(): V3[] {
   const out: V3[] = [];
   for (let z = LION_ROAD.startZ - 10; z > LION_ROAD.startZ - LION_ROAD.length; z -= 21.8) for (const s of [-1, 1]) out.push([LION_ROAD.x + s * (LION_ROAD.width / 2 + 5.2), 0, z]);
   for (let x = -54; x <= 54; x += 21.6) out.push([x, 0, -PLAZA.d / 2 + 1.5], [x, 0, PLAZA.d / 2 - 1.5]);
-  for (const z of [-28, 0, 28]) out.push([-PLAZA.w / 2 + 1.5, 0, z]);
+  for (const z of [-28, -10, 10, 28]) out.push([-PLAZA.w / 2 + 1.5, 0, z]);   // z=0'da İnönü'nün kabri
   for (const z of [-24, 24]) out.push([TERRACE_X + 2.5, PODIUM_H, z], [BACK_X + 5, PODIUM_H, z]);
   return out;
 }
@@ -124,10 +127,11 @@ export function walkColliders(): Rect[] {
   for (const b of buildings()) add(b.pos[0], b.pos[2], b.size[0], b.size[2]);
   for (const t of towers()) add(t.pos[0], t.pos[2], TOWER.w, TOWER.d);
   for (const c of mausoleumColumns()) add(c[0], c[2], MAUSOLEUM.colSize + 0.3, MAUSOLEUM.colSize + 0.3);
-  for (const l of lions()) add(l.pos[0], l.pos[2], 3.6, 3.6);
+  for (const l of lions()) add(l.pos[0], l.pos[2], 2.9, 4.8);   // kaide yola paralel uzanır
   // Şeref Holü duvarları, payeler ve lahit: interior.ts → hallColliders (allColliders ikisini birleştirir)
+  for (const g of GUARDS) add(g[0], g[2], 0.9, 0.9);
   add(FLAGPOLE.pos[0], FLAGPOLE.pos[2], 4, 4);
-  add(INONU.pos[0], INONU.pos[2], 3.4, 5.4);
+  add(INONU.pos[0] + 0.2, INONU.pos[2], 3.8, 3);
   // merdivenin iki yanındaki kabartma duvarları
   for (const s of [-1, 1]) add(STAIR_X0 + STAIRS_DEPTH / 2, s * (STAIRS.width / 2 + 3), STAIRS_DEPTH, 6);
   return out;

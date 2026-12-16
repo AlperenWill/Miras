@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Quality, TimeOfDay } from './types';
+import type { Quest } from './anitkabir/interior';
 /** Yürüyüşte bulunulan yer (anitkabir/interior.ts ile aynı) */
 export type Level = 'out' | 'muze1' | 'muze2';
 
@@ -24,6 +25,8 @@ interface MonumentState {
   /** Yakındaki kapı ya da incelenebilir nokta (E) ve açık bilgi kartı */
   prompt: { id: string; label: string } | null;
   exhibit: { id?: string; kicker: string; title: string; text: string; source?: { title: string; url: string } } | null;
+  /** Şeref Holü görevi: bayrağı al → lahde ört */
+  quest: Quest;
   /** VR gözlüğünde (WebXR oturumu açık) */
   xr: boolean;
   set: (p: Partial<MonumentState>) => void;
@@ -46,9 +49,9 @@ export const useMonumentStore = create<MonumentState>((set) => ({
   batterySaver: false,
   mode: 'orbit',
   teleport: null,
-  level: 'out', prompt: null, exhibit: null, xr: false,
+  level: 'out', prompt: null, exhibit: null, xr: false, quest: 'start',
   set: (p) => set(p),
-  setActiveMonument: (id) => set({ activeMonument: id, selectedPoint: null, cameraTarget: 'overview', mode: 'orbit', teleport: null, level: 'out', prompt: null, exhibit: null }),
+  setActiveMonument: (id) => set({ activeMonument: id, selectedPoint: null, cameraTarget: 'overview', mode: 'orbit', teleport: null, level: 'out', prompt: null, exhibit: null, quest: 'start' }),
   selectPoint: (id) => set((s) => ({ selectedPoint: id, cameraTarget: id ?? s.cameraTarget })),
   setCameraTarget: (t) => set({ cameraTarget: t }),
   setTimeOfDay: (t) => set({ timeOfDay: t }),
