@@ -111,7 +111,7 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
     const steps = new THREE.InstancedMesh(new THREE.BoxGeometry(STAIR.width, 0.4, arc + 0.03), marble('white', 1, 1, 0.12), N * 2);
     const runner = new THREE.InstancedMesh(new THREE.BoxGeometry(STAIR.width - 0.6, 0.02, arc + 0.04), new THREE.MeshStandardMaterial({ color: '#8e1f24', roughness: 0.9 }), N * 2);
     const balG = new THREE.LatheGeometry([[0, 0], [0.06, 0], [0.06, 0.05], [0.035, 0.12], [0.075, 0.4], [0.045, 0.68], [0.06, 0.76], [0.0, 0.8]].map(([x, y]) => new THREE.Vector2(x, y)), 10);
-    const balMat = plan.transmission ? crystal(true) : new THREE.MeshPhysicalMaterial({ color: '#f4f9ff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.88, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 2.4, specularIntensity: 1, flatShading: true });
+    const balMat = new THREE.MeshPhysicalMaterial({ color: '#f4f9ff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.88, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 2.4, specularIntensity: 1, flatShading: true });
     const BPS = 3, bal = new THREE.InstancedMesh(balG, balMat, N * 2 * 2 * BPS);
     const rails: THREE.Vector3[][] = [[], [], [], []], low: THREE.Vector3[][] = [[], [], [], []];
     let k = 0, b = 0;
@@ -120,11 +120,12 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
       q.setFromAxisAngle(up, yaw);
       steps.setMatrixAt(k, M4.compose(new THREE.Vector3(p[0], p[1] - 0.2, p[2]), q, one));
       runner.setMatrixAt(k++, M4.compose(new THREE.Vector3(p[0], p[1] + 0.01, p[2]), q, one));
-      for (const edge of [-1, 1]) for (let f = 0; f < BPS; f++) { const v = stairAt(side, (i + (f + 0.5) / BPS) / N, STAIR.r + edge * (W2 - 0.1)); v[1] = p[1]; bal.setMatrixAt(b++, M4.makeTranslation(v[0], v[1], v[2])); }
+      for (const edge of [-1, 1]) for (let f = 0; f < BPS; f++) { const uf = (i + (f + 0.5) / BPS) / N; if (edge > 0 && uf > STAIR.top) continue; const v = stairAt(side, uf, STAIR.r + edge * (W2 - 0.1)); v[1] = p[1]; bal.setMatrixAt(b++, M4.makeTranslation(v[0], v[1], v[2])); }
     }
+    bal.count = b;
     // küpeşteler basamak ortalarından değil sürekli eğimden geçer (basamak burunlarının 0,9 m üstü)
     for (const side of [-1, 1] as const) for (let j = 0; j <= 48; j++) { const u = j / 48;
-      for (const edge of [-1, 1]) { const rr = STAIR.r + edge * (W2 - 0.1), idx = (side > 0 ? 2 : 0) + (edge > 0 ? 1 : 0);
+      for (const edge of [-1, 1]) { if (edge > 0 && u > STAIR.top + 0.001) continue;   /* dış korkuluk galeride biter: sahanlığa geçiş açık */ const rr = STAIR.r + edge * (W2 - 0.1), idx = (side > 0 ? 2 : 0) + (edge > 0 ? 1 : 0);
         rails[idx].push(new THREE.Vector3(...stairAt(side, u, rr, 0.88 + 0.1))); low[idx].push(new THREE.Vector3(...stairAt(side, u, rr, 0.06 + 0.1))); } }
     // kavisli taşıyıcı: üst kenarı basamak burnu çizgisinin 0,4 m altı, kalınlık 0,35 m
     const pos: number[] = [], idx: number[] = [], S = 48;
@@ -133,7 +134,7 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
         for (const [rr, dy] of [[STAIR.r + W2, -0.3], [STAIR.r + W2, -0.65], [STAIR.r - W2, -0.65], [STAIR.r - W2, -0.3]] as const) pos.push(...stairAt(side, u, rr, dy)); }
       for (let j = 0; j < S; j++) for (let f = 0; f < 3; f++) { const a0 = base + j * 4 + f, a1 = a0 + 1, b0 = a0 + 4, b1 = a1 + 4; idx.push(a0, b0, a1, a1, b0, b1, a0, a1, b0, a1, b1, b0); } }
     const soffitG = new THREE.BufferGeometry(); soffitG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); soffitG.setIndex(idx); soffitG.computeVertexNormals();
-    const newels = ([-1, 1] as const).flatMap((side) => [-1, 1].map((edge) => stairAt(side, 0, STAIR.r + edge * (W2 - 0.1))));
+    const newels = ([-1, 1] as const).flatMap((side) => [...[-1, 1].map((edge) => stairAt(side, 0, STAIR.r + edge * (W2 - 0.1))), stairAt(side, STAIR.top, STAIR.r + W2 - 0.1)]);
     const tube = (pts: THREE.Vector3[], w: number) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, w, 8);
     return { steps, bal, balG, balMat, runner, soffitG, newels, rails: rails.map((pts) => tube(pts, 0.045)), low: low.map((pts) => tube(pts, 0.03)) };
   }, [plan.transmission]);
