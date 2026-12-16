@@ -5,6 +5,7 @@ import { Experience } from './scene/Experience';
 import { TopBar } from './ui/TopBar';
 import { Dock } from './ui/Dock';
 import { VrToggle } from './ui/VrToggle';
+import { CategorySwitch } from './ui/CategorySwitch';
 import { GameCard } from './ui/GameCard';
 import { HoverTip, Intro, Toast } from './ui/Overlays';
 import { useStore } from './state/store';
@@ -44,6 +45,7 @@ export default function App() {
         <TopBar />
         <Dock />
         <VrToggle />
+        <CategorySwitch />
         <GameCard />
         <Toast />
         <Intro />
