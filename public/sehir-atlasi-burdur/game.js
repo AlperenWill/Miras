@@ -397,10 +397,10 @@ function journal(){
   canvas.onpointerup=e=>{if(drag?.id===e.pointerId&&drag.dist<7)interact();drag=null};canvas.onpointercancel=()=>drag=null;
   const pad=$('pad');const movePad=e=>{const r=pad.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/35,y=(e.clientY-r.top-r.height/2)/35,l=Math.max(1,Math.hypot(x,y));stick.x=x/l;stick.y=y/l;pad.firstElementChild.style.transform='translate('+stick.x*25+'px,'+stick.y*25+'px)'};
   pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);movePad(e)};pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))movePad(e)};pad.onpointerup=pad.onpointercancel=()=>{stick.x=stick.y=0;pad.firstElementChild.style.transform=''};
-  function free(x,z){return Math.abs(x)<(world.indoor?12.4:16.8)&&z<14&&z>(world.indoor?-14.4:-19.8)&&!world.solid.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)}
-  function walk(dt){const f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-stick.y,s=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0)+stick.x,l=Math.max(1,Math.hypot(f,s));
+  function free(x,z){return (world.indoor?Math.abs(x)<12.4&&z<14&&z>-14.4:world.waterScene?Math.abs(x)<18&&Math.abs(z)<21.5:Math.abs(x)<70&&Math.abs(z)<70)&&!world.solid.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)}
+  const RUN=()=>keys.has('ShiftLeft')||keys.has('ShiftRight')?7.2:3.6;function walk(dt){const f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-stick.y,s=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0)+stick.x,l=Math.max(1,Math.hypot(f,s));
     yaw+=((keys.has('ArrowLeft')?1:0)-(keys.has('ArrowRight')?1:0))*dt*1.8;
-    const gain=1-Math.exp(-12*dt);velocity.x+=((s*Math.cos(yaw)-f*Math.sin(yaw))*4/l-velocity.x)*gain;velocity.z+=((-f*Math.cos(yaw)-s*Math.sin(yaw))*4/l-velocity.z)*gain;
+    const gain=1-Math.exp(-12*dt);velocity.x+=((s*Math.cos(yaw)-f*Math.sin(yaw))*RUN()/l-velocity.x)*gain;velocity.z+=((-f*Math.cos(yaw)-s*Math.sin(yaw))*RUN()/l-velocity.z)*gain;
     const x=pos.x+velocity.x*dt,z=pos.z+velocity.z*dt;if(free(x,pos.z))pos.x=x;if(free(pos.x,z))pos.z=z;
     vertical-=dt*9.8;alt=Math.max(0,alt+vertical*dt);if(!alt)vertical=0;const speed=Math.hypot(velocity.x,velocity.z);step+=speed*dt;if(step>1.6&&!alt){step=0;chime(104,.07,.052,'triangle',44)}
     cam.position.set(pos.x,1.63+alt+.016*Math.sin(time*9)*Math.min(1,speed),pos.z);cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);nearby()

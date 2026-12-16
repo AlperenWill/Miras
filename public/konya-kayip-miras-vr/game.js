@@ -79,7 +79,7 @@ collision grid, renderer lifecycle, mission state, settings, save and journal fl
       if(z<=16){for(let hx=-15;hx<=15;hx+=6)for(let hz=13;hz>=-23;hz-=6)if(Math.abs(x-hx-1.6)<.96&&Math.abs(z-hz-1.35)<.98)return true;}
       return false;
     }
-    if(x< -25||x>25||z< -36||z>26)return true;
+    if(Math.hypot(x,z+10)>58)return true;
     for (let i=Math.floor((x-playerRadius)/cellSize); i<=Math.floor((x+playerRadius)/cellSize); i++) {
       for (let j=Math.floor((z-playerRadius)/cellSize); j<=Math.floor((z+playerRadius)/cellSize); j++) {
         for (const c of colliderGrid.get(i+","+j) ?? []) {
@@ -310,7 +310,7 @@ collision grid, renderer lifecycle, mission state, settings, save and journal fl
     let vertical=Number(keys.has("KeyS"))-Number(keys.has("KeyW"))+stick.y;
     const length=Math.max(1,Math.hypot(horizontal,vertical));
     horizontal/=length;vertical/=length;
-    const speed=(keys.has("ShiftLeft")||keys.has("ShiftRight")||sprintId!==null)?5.3:3.05;
+    const speed=(keys.has("ShiftLeft")||keys.has("ShiftRight")||sprintId!==null)?7.2:3.6;
     const dx=(horizontal*Math.cos(player.yaw)+vertical*Math.sin(player.yaw))*speed*dt;
     const dz=(-horizontal*Math.sin(player.yaw)+vertical*Math.cos(player.yaw))*speed*dt;
     // Small substeps prevent tunnelling through thin stone or channel edges.

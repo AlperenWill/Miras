@@ -15,7 +15,7 @@ export function createPlayer(spawn, world) {
     const down = (...codes) => codes.some(code => keys.has(code)) ? 1 : 0;
     const x = down('KeyD','ArrowRight') - down('KeyA','ArrowLeft') + stick.x;
     const z = down('KeyW','ArrowUp') - down('KeyS','ArrowDown') - stick.y;
-    const distance = seconds * (control.running || down('ShiftLeft','ShiftRight') ? 5.6 : 2.8)
+    const distance = seconds * (control.running || down('ShiftLeft','ShiftRight') ? 7.2 : 3.6)
       / Math.max(1, Math.hypot(x,z));
     const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
     const dx = (x*cos+z*sin)*distance, dz = (x*sin-z*cos)*distance;

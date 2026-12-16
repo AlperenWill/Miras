@@ -20,7 +20,7 @@
  *     pickables: () => [{ x, y, z, r, run }],             // ışınla işaret edilip tetikle seçilebilen nesneler
  *     onStart(), onEnd(),                                 // VR'a girerken/çıkarken (kaliteyi düşür/geri al)
  *     home: '../harita', accent: '#2f6f80', frameScale: 0.8, eyeHeight: 1.6,
- *     walkSpeed: 2.2 | () => number,                      // sol joystick yürüme hızı (m/s)
+ *     walkSpeed: 3.6 | () => number,                      // sol joystick yürüme hızı (m/s)
  *   });
  *   // her karede, renderer.render'dan önce:   vr.update(dt)
  *   // oyun dünyayı silip yeniden kuracaksa önce: vr.unmount()
@@ -383,7 +383,7 @@
         var mx = Math.abs(sx) > 0.15 ? sx : 0, mz = Math.abs(sy) > 0.15 ? sy : 0;
         if ((mx || mz) && canMove() && !modal.model && !fade.dir) {
           headWorld();
-          var sp = (typeof o.walkSpeed === 'function' ? o.walkSpeed() : o.walkSpeed || 2.2) * Math.min(dtNow, 0.05), fx = hdir.x, fz = hdir.z;
+          var sp = (typeof o.walkSpeed === 'function' ? o.walkSpeed() : o.walkSpeed || 3.6) * Math.min(dtNow, 0.05), fx = hdir.x, fz = hdir.z;
           var nx = hp.x + (fx * -mz + -fz * mx) * sp, nz = hp.z + (fz * -mz + fx * mx) * sp;
           if (walkable(nx, nz)) moveHeadTo(nx, nz);
           else if (walkable(nx, hp.z)) moveHeadTo(nx, hp.z);

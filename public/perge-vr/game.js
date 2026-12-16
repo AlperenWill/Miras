@@ -233,7 +233,7 @@
   }
 
   function blocked(x, z) {
-    if (x < -36 || x > 36 || z < -99 || z > 29) return true;
+    if (chapterIndex===0 ? (x < -44 || x > 44 || z < -110 || z > 42) : (x < -36 || x > 36 || z < -99 || z > 29)) return true;
     for (let i=Math.floor((x-playerRadius)/cellSize); i<=Math.floor((x+playerRadius)/cellSize); i++) {
       for (let j=Math.floor((z-playerRadius)/cellSize); j<=Math.floor((z+playerRadius)/cellSize); j++) {
         for (const c of colliderGrid.get(i+","+j) ?? []) {
@@ -751,7 +751,7 @@
     let vertical=Number(keys.has("KeyS"))-Number(keys.has("KeyW"))+stick.y;
     const length=Math.max(1,Math.hypot(horizontal,vertical));
     horizontal/=length;vertical/=length;
-    const speed=(keys.has("ShiftLeft")||keys.has("ShiftRight")||sprintId!==null)?5.3:3.05;
+    const speed=(keys.has("ShiftLeft")||keys.has("ShiftRight")||sprintId!==null)?7.2:3.6;
     const dx=(horizontal*Math.cos(player.yaw)+vertical*Math.sin(player.yaw))*speed*dt;
     const dz=(-horizontal*Math.sin(player.yaw)+vertical*Math.cos(player.yaw))*speed*dt;
     // Small substeps prevent tunnelling through thin stone or channel edges.
