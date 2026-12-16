@@ -28,9 +28,11 @@ export const CHANDELIER = { x: 0, y: 17, z: -20 } as const;                     
 export const SUFERA_CHANDELIER = { x: 35, y: UPPER + 5.6, z: -41 } as const;
 /** Kristal Merdiven (çift kollu at nalı): merkez (35, −22), yarıçap 6. İki kol önde birbirinden ~10 m ayrık başlar (θ0 = 0,3π),
  *  yay çizerek yükselir ve arkadaki (z −28) üst sahanlıkta birleşir. Ölçüler temsilîdir. */
-export const STAIR = { cx: 35, cz: -22, r: 6, width: 2.2, steps: 30, th0: 0.3 * Math.PI } as const;
+/** top: kolun bu oranında üst kata varılır; geri kalanı düz galeri (iki kol orada birleşir, dış korkuluk sahanlığa açılır) */
+export const STAIR = { cx: 35, cz: -22, r: 6, width: 2.2, steps: 30, th0: 0.3 * Math.PI, top: 0.84 } as const;
+export const stairRise = (u: number) => Math.min(1, Math.max(0, u) / STAIR.top);
 export const stairAngle = (u: number) => STAIR.th0 + u * (Math.PI - STAIR.th0);
-export const stairAt = (side: -1 | 1, u: number, rr: number = STAIR.r, dy = 0): V3 => { const th = stairAngle(u); return [STAIR.cx + side * rr * Math.sin(th), UPPER * u + dy, STAIR.cz + rr * Math.cos(th)]; };
+export const stairAt = (side: -1 | 1, u: number, rr: number = STAIR.r, dy = 0): V3 => { const th = stairAngle(u); return [STAIR.cx + side * rr * Math.sin(th), UPPER * stairRise(u) + dy, STAIR.cz + rr * Math.cos(th)]; };
 export const stairPoint = (side: -1 | 1, u: number): V3 => stairAt(side, u);
 
 /* ---------- rota (yay uzunluğuyla parametrelenmiş çoklu çizgi) ---------- */
@@ -92,7 +94,7 @@ export function stairHeight(x: number, z: number): number | null {
   const dx = Math.abs(x - STAIR.cx), dz = z - STAIR.cz, rho = Math.hypot(dx, dz);
   if (Math.abs(rho - STAIR.r) > STAIR.width / 2 - 0.15) return null;   // korkuluğun içi
   const th = Math.atan2(dx, dz); if (th < STAIR.th0 - 0.02) return null;
-  return UPPER * Math.min(1, Math.max(0, (th - STAIR.th0) / (Math.PI - STAIR.th0)));
+  return UPPER * stairRise((th - STAIR.th0) / (Math.PI - STAIR.th0));
 }
 const inRect = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, m: number) => x >= x0 + m && x <= x1 - m && z >= z0 + m && z <= z1 - m;
 /** (x, z) noktasındaki olası zemin yükseklikleri (oda zeminleri, kapı eşikleri, sahanlık, merdiven) */
