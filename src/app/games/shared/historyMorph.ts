@@ -1,5 +1,5 @@
 /**
- * Zil Kale — Tarih Katmanı: yaklaşınca yapı "harabe" ↔ "sağlam" hâl arasında dönüşür.
+ * Tarih katmanı (ortak; Efes kullanır, ilk sürüm Zil Kale'deydi): yaklaşınca yapı "harabe" ↔ "sağlam" hâl arasında dönüşür.
  *
  * NASIL: Her yapı iki parça kümesinden oluşur: yalnız-harabe (moloz, yıkık duvar uçları, çökmüş çatı) ve yalnız-sağlam (mazgallar,
  * tam yükseklikte duvar, kiremit/ahşap çatı, sağlam tahtalar). Ortak parçalar (temel, kemer) her iki hâlde de durur.
@@ -13,14 +13,12 @@
  * Pil tasarrufunda geçiş anlık yapılır (kenar ışıması ve gürültü yok; eşik 0,5'te parça doğrudan değişir).
  */
 import * as THREE from 'three';
-import { LAYERS, type Layer } from './valley';
 
 export type MorphUniforms = Record<string, { value: number }>;
-export const makeMorphUniforms = (): MorphUniforms => Object.fromEntries(LAYERS.map((l) => [l.id, { value: 0 }]));
 
 const smooth = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 /** Yakınlıktan hedef: tam reach içinde 1, 1,4·reach'te 0 (yumuşak) */
-export function morphTarget(s: number, l: Pick<Layer, 's' | 'reach'>): number { const d = Math.abs(s - l.s); return 1 - smooth((d - l.reach) / (l.reach * 0.4)); }
+export function morphTarget(s: number, l: { s: number; reach: number }): number { const d = Math.abs(s - l.s); return 1 - smooth((d - l.reach) / (l.reach * 0.4)); }
 /** Zamanla yaklaş: ~1,5 sn (oluşum) / ~2,5 sn (geri çözülme) */
 export function stepMorph(m: number, target: number, dt: number) { const tau = target > m ? 0.5 : 0.8; return m + (target - m) * (1 - Math.exp(-dt / tau)); }
 /** Etkinleşme olayı: m 0,5'i yukarı geçtiğinde (ses + kart) */
