@@ -58,7 +58,7 @@ Oyunda kullanımı: `const G = useSettings()`; kademe `initialTier(G)`, otomatik
   Ortak kod: `src/app/games/shared/mouseLook.tsx` (`useMouseLook`, `LookCrosshair`) ve `src/app/games/shared/fpLook.tsx`
   (`useFpLook`: fare kilidi + dokunmatik sürükleme, `applyFp`: kamerayı göz hizasına koyar).
 - W/S (ve oklar yukarı/aşağı) yürür; A/D serbest yürünen oyunlarda yana adımdır, Akdamar'da teknede dümendir.
-  Eski rotalı oyunlarda (Ani, İshak Paşa, Efes, Pamukkale, Troya, Zil Kale, Dolmabahçe, Hattuşa) da oyuncu raya bağlı değildir: WASD
+  Eski rotalı oyunlarda (Ani, İshak Paşa, Efes, Pamukkale, Troya, Dolmabahçe, Hattuşa) da oyuncu raya bağlı değildir: WASD
   bakılan yöne yürütür, yolun çevresindeki koridorda serbestçe dolaşılır (`shared/route.ts`: `walkFree`, `freeStep`, `freePos`; genişlik
   oyuna göre 1,2–5 m). Kamera rotayı kendiliğinden izlemez. Galata'da kapılar hep açıktır, menüden istenen kata geçilir.
 - Dokunmatik: sol alttaki joystick yürür (rotalı eski oyunlarda dikey sürükleme), ekranın geri kalanında sürükleme bakar.

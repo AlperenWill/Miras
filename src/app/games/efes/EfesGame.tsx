@@ -24,7 +24,7 @@ import { ChevronsRight, Footprints, MousePointer2 } from 'lucide-react';
 import { ArrowLeft, Hourglass, Landmark } from 'lucide-react';
 import { ODEON, ROUTE_LEN, THEATRE, WINDOWS, closestS, nextUnseen, routeAt, type Window } from './site';
 import { Celsus, Colonnades, Ground, Hadrian, Harbor, Terrace, Theatre, Trajan, Trees, useMats, type U } from './EfesScene';
-import { activated, morphTarget, stepMorph } from '../zilkale/HistoryLayerMorphing';
+import { activated, morphTarget, stepMorph } from '../shared/historyMorph';
 import { speakTr } from '../shared/voice';
 import { LOOK_PITCH, LOOK_YAW, LookCrosshair, useMouseLook } from '../shared/mouseLook';
 import { Polish, SkyEnvironment } from '../shared/Polish';

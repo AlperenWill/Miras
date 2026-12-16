@@ -2,12 +2,12 @@
  * Efes — sahne: zemin, caddeler, sütun dizileri, Celsus Kütüphanesi, Hadrian Tapınağı, Trajan Çeşmesi, Odeon, Büyük Tiyatro,
  * Yamaç Evler, Arkadiane ve antik liman. Hepsi prosedürel (dosya yok). Her yapı üç parça kümesinden oluşur:
  *   ortak (bugün de ayakta) · yalnız-sağlam (Zaman Penceresi açılınca belirir) · yalnız-harabe (pencere açılınca çözülür).
- * Geçiş, Zil Kale'deki çözülme gölgelendiricisidir (zilkale/HistoryLayerMorphing.morphMaterial).
+ * Geçiş, Zil Kale'deki çözülme gölgelendiricisidir (shared/historyMorph.morphMaterial).
  * Stilizedir: oranlar yaklaşık, ölçüler kısaltılmış; "sağlam hâl" bir canlandırmadır.
  */
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { morphMaterial } from '../zilkale/HistoryLayerMorphing';
+import { morphMaterial } from '../shared/historyMorph';
 import { normalFrom } from '../topkapi/kit';
 import { CELSUS, HADRIAN, HARBOR_X, ODEON, THEATRE, TERRACE, TRAJAN, colonnade, groundY, routeAt, ROUTE_LEN } from './site';
 
