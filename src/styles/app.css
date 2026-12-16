@@ -119,6 +119,7 @@ h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacin
 .marker-label { font-size: 12px; font-weight: 700; color: #2a241e; background: rgba(255, 255, 255, 0.92); padding: 2px 8px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); text-shadow: none; }
 .marker-label.is-hover { color: var(--brand); }
 .region-label.is-hover { transform: translateY(-6px) scale(1.06); }
+.map-far .map-label { opacity: 0; }
 .province-label { font-size: 12px; font-weight: 700; color: #2a241e; letter-spacing: 0.02em; }
 .province-label.is-hover { transform: scale(1.12); }
 .province-label.is-active { color: var(--brand); font-size: 14px; }

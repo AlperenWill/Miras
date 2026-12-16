@@ -64,7 +64,7 @@ export function CameraRig() {
       if (cancelled) return;
       if (level === 'country') {
         c.minDistance = 20;
-        c.maxDistance = 300;
+        c.maxDistance = 3600;   // en uzakta bütün dünya diski görünür
         c.maxPolarAngle = Math.PI * 0.42;
         const [a, b] = toWorld(25.66, 42.11);
         const [cc, d] = toWorld(44.83, 35.81);
@@ -117,6 +117,23 @@ export function CameraRig() {
   }, [level, region, province, site, size.width, size.height, reduced]);
 
   // Keşif modunda kullanıcı dokunmadığında yavaş yörünge
+  // Uzaklaştıkça sis ve yakın kesme düzlemi kamerayla birlikte açılır: yakın görünüm aynı kalır,
+  // uzakta bütün dünya sisin içinde kaybolmaz ve derinlik hassasiyeti (z-fighting) korunur
+  const fog = useThree((s) => s.scene.fog) as THREE.Fog | null;
+  const farRef = useRef(false);
+  useEffect(() => () => document.documentElement.classList.remove('map-far'), []);
+  useFrame(() => {
+    const c = ref.current;
+    if (!c) return;
+    const d = c.distance;
+    if (fog) { fog.near = Math.max(280, d + 150); fog.far = Math.max(520, d * 2 + 600); }
+    // dünya görünümünde bölge adları üst üste biner: gizle
+    const far = d > 420;
+    if (far !== farRef.current) { farRef.current = far; document.documentElement.classList.toggle('map-far', far); }
+    const near = Math.max(0.05, d * 0.02);
+    if (Math.abs(cam.near - near) > near * 0.05) { cam.near = near; cam.updateProjectionMatrix(); }
+  });
+
   useFrame((_, dt) => {
     const c = ref.current;
     if (!c || reduced || level !== 'site') return;

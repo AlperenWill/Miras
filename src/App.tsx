@@ -28,7 +28,7 @@ export default function App() {
         className="stage"
         dpr={dpr}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
-        camera={{ position: [0, 62, 52], fov: 38, near: 0.05, far: 700 }}
+        camera={{ position: [0, 62, 52], fov: 38, near: 0.05, far: 7000 }}
         onCreated={() => document.getElementById('boot')?.classList.add('is-done')}
         onPointerMissed={() => useStore.getState().setHovered(null)}
       >

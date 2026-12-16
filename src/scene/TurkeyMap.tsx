@@ -7,7 +7,7 @@ import type { MultiPolygon, Polygon } from 'geojson';
 import { REGIONS, REGION_OF_PROVINCE, ELEVATION, REGION_BY_ID, displayProvince } from '../data/regions';
 import type { RegionId } from '../data/types';
 import { loadTopology, provinceFeatures, regionGeometry, type ProvinceTopology } from '../geo/topology';
-import { geometryToShapes, shapeOutline } from '../geo/shapes';
+import { asWorld, geometryToShapes, shapeOutline } from '../geo/shapes';
 import { elevationToHeight, toWorld } from '../geo/projection';
 import { useStore } from '../state/store';
 import { PALETTE, provinceTint, shade } from './theme';
@@ -94,7 +94,7 @@ export function TurkeyMap() {
   );
 }
 
-/** Komşu ülkeler: düz gri, alçak; tıklama/üzerine gelme yok (ışın atışına katılmaz, deniz tıklaması alttan çalışır) */
+/** Dünya ülkeleri (veri dünya biriminde, bkz. scripts/build-neighbors.mjs): düz gri, alçak; tıklama/üzerine gelme yok (ışın atışına katılmaz, deniz tıklaması alttan çalışır) */
 const NEIGHBOR_HEIGHT = 0.22;
 let neighborsP: Promise<MultiPolygon> | null = null;
 function Neighbors() {
@@ -107,7 +107,7 @@ function Neighbors() {
   return <NeighborMesh geom={geom} />;
 }
 function NeighborMesh({ geom }: { geom: MultiPolygon }) {
-  const shapes = useMemo(() => geometryToShapes(geom), [geom]);
+  const shapes = useMemo(() => geometryToShapes(geom, 0, asWorld), [geom]);
   const geo = useExtrude(shapes, NEIGHBOR_HEIGHT);
   const mats = useMemo(() => [
     new THREE.MeshStandardMaterial({ color: PALETTE.neighbor, roughness: 1 }),

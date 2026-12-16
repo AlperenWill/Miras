@@ -10,11 +10,16 @@ function ringKm2(ring: Position[]): number {
   return Math.min(a, 4 * Math.PI - a) * EARTH_KM2;
 }
 
-function ringToPoints(ring: Position[]): THREE.Vector2[] {
+/** Koordinat dönüştürücü: varsayılan boylam/enlem → Mercator; önceden izdüşürülmüş veri için `asWorld`. */
+export type Projector = (a: number, b: number) => [number, number];
+/** Koordinatlar zaten dünya biriminde [x, z] (ör. public/data/neighbors.json) */
+export const asWorld: Projector = (x, z) => [x, z];
+
+function ringToPoints(ring: Position[], project: Projector = toWorld): THREE.Vector2[] {
   const pts: THREE.Vector2[] = [];
   const n = ring.length - (ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1] ? 1 : 0);
   for (let i = 0; i < n; i++) {
-    const [x, z] = toWorld(ring[i][0], ring[i][1]);
+    const [x, z] = project(ring[i][0], ring[i][1]);
     // Shape XY düzleminde; grup -90° X ekseninde döndürülünce (x, h, z) olur
     pts.push(new THREE.Vector2(x, -z));
   }
@@ -27,16 +32,16 @@ function ringToPoints(ring: Position[]): THREE.Vector2[] {
  * birleştirmede bunlar sahte "delik" olarak kalır. minHoleKm2 altındaki delikler atılır,
  * gerçek göller (ör. Van Gölü) korunur.
  */
-export function geometryToShapes(geom: Polygon | MultiPolygon, minHoleKm2 = 300): THREE.Shape[] {
+export function geometryToShapes(geom: Polygon | MultiPolygon, minHoleKm2 = 300, project: Projector = toWorld): THREE.Shape[] {
   const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
   const shapes: THREE.Shape[] = [];
   for (const rings of polys) {
-    const outer = ringToPoints(rings[0]);
+    const outer = ringToPoints(rings[0], project);
     if (outer.length < 3) continue;
     const shape = new THREE.Shape(outer);
     for (let i = 1; i < rings.length; i++) {
-      if (ringKm2(rings[i]) < minHoleKm2) continue;
-      const hole = ringToPoints(rings[i]);
+      if (minHoleKm2 > 0 && ringKm2(rings[i]) < minHoleKm2) continue;
+      const hole = ringToPoints(rings[i], project);
       if (hole.length >= 3) shape.holes.push(new THREE.Path(hole));
     }
     shapes.push(shape);
