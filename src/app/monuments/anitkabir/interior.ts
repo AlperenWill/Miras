@@ -15,9 +15,9 @@
  *    (Çanakkale 6×40 m, Sakarya 7×30 m, Büyük Taarruz 7×30 m); 3. bölüm panoramaları çevreleyen koridordaki 18 tonozda Millî Mücadele
  *    ve inkılaplar; 4. bölüm Atatürk'ün kitapları.
  * YAKLAŞIK olanlar: hol içi ölçüler yayımlanmamıştır; galeri/hol genişlikleri, niş ölçüsü ve müze plan düzeni dış ölçülerden (57,35 × 41,65 m,
- * 44 sütun) türetilmiş temsilî değerlerdir. Panoramaların resimleri ve maketleri canlandırmadır; sergi nesneleri temsilîdir.
+ * 44 sütun) türetilmiş temsilî değerlerdir. Panorama resimleri gerçek panoramanın fotoğraflarından (Commons, CC BY-SA 2.0) birleştirilir; maketler temsilîdir; sergi nesneleri temsilîdir.
  */
-import { MAUSOLEUM, PODIUM_H, buildings, towers, walkColliders, type Rect, type V3 } from './layout';
+import { INONU, MAUSOLEUM, PODIUM_H, buildings, towers, walkColliders, type Rect, type V3 } from './layout';
 
 const LEN = MAUSOLEUM.len, WID = MAUSOLEUM.wid;
 const FRONT_X = MAUSOLEUM.x - LEN / 2, BACK_X = MAUSOLEUM.x + LEN / 2;
@@ -65,6 +65,18 @@ export function hallColliders(): Rect[] {
   return out;
 }
 
+/* ---------- Görev: bayrağı al, Atatürk'ün sembolik lahdine ört ---------- */
+export type Quest = 'start' | 'carrying' | 'done';
+/** Bayrak sehpası: holün girişinde, sol yanda (orta holde, lahde giden yolun dışında) */
+export const FLAG_STAND: V3 = [HALL.x0 + 7, HALL.floorY, -5.2];
+export const QUEST_REACH = { pick: 2.4, drape: 6.5 };
+/** Görev adımına göre yakındaki etkileşim (saf; test edilir) */
+export function questInteract(q: Quest, x: number, z: number): { id: 'quest:pick' | 'quest:drape'; label: string } | null {
+  if (q === 'start' && Math.hypot(x - FLAG_STAND[0], z - FLAG_STAND[2]) < QUEST_REACH.pick) return { id: 'quest:pick', label: 'Bayrağı al' };
+  if (q === 'carrying' && Math.hypot(x - SARCOPHAGUS[0], z) < QUEST_REACH.drape) return { id: 'quest:drape', label: 'Bayrağı lahdin üzerine ört' };
+  return null;
+}
+
 /** Dış alanın bütün çarpışmaları: meydan, kuleler, sütunlar + hol */
 export const allColliders = (): Rect[] => [...walkColliders(), ...hallColliders()];
 
@@ -85,11 +97,11 @@ export const PANORAMAS: Panorama[] = (() => {
   const mk = (id: string, title: string, w: number, h: number, c: [number, number], r: number, facing: number, text: string): Panorama => ({ id, title, w, h, c, r, theta: facing, text });
   return [
     mk('canakkale', 'Çanakkale Kara ve Deniz Muharebeleri', 40, 6, [INNER.x0 + 12, 0], 13, Math.PI / 2,   // resim doğuda, açık yanı girişe bakar
-      'Panoramanın ölçüsü 6 × 40 m’dir. 1915 Çanakkale Muharebeleri’nin kara ve deniz cephelerini anlatır. Önündeki maket alanı resmi üç boyutlu gösterir. (Bu sahnedeki resim bir canlandırmadır.)'),
+      'Panoramanın ölçüsü 6 × 40 m’dir. 1915 Çanakkale Muharebeleri’nin kara ve deniz cephelerini anlatır. Önündeki maket alanı resmi üç boyutlu gösterir. (Sahnedeki resim, gerçek panoramanın fotoğraflarından birleştirildi; maket temsilîdir.)'),
     mk('sakarya', 'Sakarya Meydan Muharebesi', 30, 7, [INNER.x0 + 33, -9], 11, Math.PI,
-      'Panoramanın ölçüsü 7 × 30 m’dir. 1921 Sakarya Meydan Muharebesi’ni anlatır. (Bu sahnedeki resim bir canlandırmadır.)'),
+      'Panoramanın ölçüsü 7 × 30 m’dir. 1921 Sakarya Meydan Muharebesi’ni anlatır. (Sahnedeki resim, gerçek panoramanın fotoğraflarından birleştirildi; maket temsilîdir.)'),
     mk('taarruz', 'Büyük Taarruz ve Başkomutan Meydan Muharebesi', 30, 7, [INNER.x0 + 33, 9], 11, 0,
-      'Panoramanın ölçüsü 7 × 30 m’dir. 1922 Büyük Taarruz ve Başkomutan Meydan Muharebesi’ni anlatır. (Bu sahnedeki resim bir canlandırmadır.)'),
+      'Panoramanın ölçüsü 7 × 30 m’dir. 1922 Büyük Taarruz ve Başkomutan Meydan Muharebesi’ni anlatır. (Sahnedeki resim, gerçek panoramanın fotoğraflarından birleştirildi; maket temsilîdir.)'),
   ];
 })();
 /** Panoramanın yay açısı (rad): yay uzunluğu / yarıçap */
@@ -123,9 +135,9 @@ export const SHOWCASES: Showcase[] = (() => {
   const items: Omit<Showcase, 'at' | 'size'>[] = [
     { id: 'kiyafet', kind: 'kiyafet', title: 'Kıyafetleri', text: 'Atatürk’ün sivil ve resmî kıyafetleri bu bölümde sergilenir. (Vitrindeki nesneler temsilîdir.)' },
     { id: 'esya', kind: 'esya', title: 'Kişisel eşyaları', text: 'Günlük kullandığı kişisel eşyaları: kalem, saat, dürbün gibi nesneler. (Temsilî)' },
-    { id: 'baston', kind: 'baston', title: 'Bastonları', text: 'Atatürk’ün kullandığı bastonlardan bazıları. (Temsilî)' },
+    { id: 'baston', kind: 'baston', title: 'Bastonları', text: 'Atatürk’ün kullandığı bastonlardan bazıları. (Temsilî; karttaki fotoğraf Konya Atatürk Evi’ndeki bastonudur.)' },
     { id: 'fox', kind: 'fox', title: 'Köpeği Fox', text: 'Atatürk’ün köpeği Fox, tahnit edilmiş olarak müzede sergilenir. (Model temsilîdir.)' },
-    { id: 'hediye', kind: 'hediye', title: 'Kendisine verilen hediyeler', text: 'Yurt içinden ve dışından Atatürk’e sunulan hediyelerden örnekler. (Temsilî)' },
+    { id: 'hediye', kind: 'hediye', title: 'Kendisine verilen hediyeler', text: 'Yurt içinden ve dışından Atatürk’e sunulan hediyelerden örnekler; fotoğraftaki levha, Türk alfabesinin kabulünün (1 Kasım 1928) yıldönümü nedeniyle hediye edilmiştir. (Vitrindekiler temsilî)' },
     { id: 'sofra', kind: 'sofra', title: 'Sofra ve yazı takımları', text: 'Kullandığı sofra ve yazı takımlarından örnekler. (Temsilî)' },
   ];
   items.forEach((it, i) => out.push({ ...it, at: [x0 + 4 + i * step, i % 2 ? z1 - 1.6 : z0 + 1.6], size: [3.2, 2.2, 1.4] }));
@@ -188,6 +200,8 @@ export const EXHIBITS: Exhibit[] = [
     text: '27 kirişli tavan ve galeri tavanları 16. yüzyıl halı ve kilim desenli mozaiklerle bezelidir. Yan duvarlarda altışar, toplam 12 bronz meşale vardır.' },
   { id: 'galeri', level: 'out', at: [(HALL.x0 + HALL.x1) / 2, PODIUM_H + 1, 14], reach: 6, kicker: 'Şeref Holü', title: 'Yan galeriler', source: SRC_HALL,
     text: 'Holün iki yanında dikdörtgen planlı, mermer zeminli ve dokuzar çapraz tonozla örtülü galeriler vardır; bölmeler siyah mermer şeritlerle ayrılır.' },
+  { id: 'inonu', level: 'out', at: [INONU.stoneX, 1, INONU.pos[2]], reach: 5, kicker: 'Tören Meydanı · batı revakı', title: 'İsmet İnönü’nün kabri', source: { title: 'Vikipedi — İsmet İnönü', url: 'https://tr.wikipedia.org/wiki/%C4%B0smet_%C4%B0n%C3%B6n%C3%BC' },
+    text: 'Türkiye Cumhuriyeti’nin ikinci Cumhurbaşkanı İsmet İnönü (1884–1973), 28 Aralık 1973’te devlet töreniyle Anıtkabir’e defnedildi. Kabri, Tören Meydanı’nın batısındaki sütunlu revakta, Atatürk’ün mozolesinin tam karşısındadır. Gri granit sembolik lahdin iç yüzünde “İsmet İnönü 1884–1973” yazar; naaşı altındaki mezar odasındadır.' },
   ...PANORAMAS.map((p): Exhibit => ({ id: 'pano-' + p.id, level: 'muze2', at: [p.c[0] + Math.sin(p.theta) * 2, 1, p.c[1] + Math.cos(p.theta) * 2], reach: 4.5, kicker: `Müze · 2. bölüm · ${p.h} × ${p.w} m`, title: p.title, text: p.text, source: SRC_MUSE })),
   ...VAULTS.map((v): Exhibit => ({ id: 'tonoz-' + v.i, level: 'muze2', at: [v.c[0], 1, v.c[1]], reach: 2.6, kicker: `Müze · 3. bölüm · ${v.i + 1}. tonoz`, title: v.title,
     text: 'Panorama bölümünü çevreleyen koridorun 18 tonozunda Millî Mücadele ve inkılaplar konu konu anlatılır. (Bu sahnedeki pano başlıkları ve sırası temsilîdir.)', source: SRC_MUSE })),

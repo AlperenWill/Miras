@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Controls as HudControls, GameMenu, HudTheme, Objective, TopRow } from '../games/shared/hud/Hud';
 import { autoTier, useSettings } from '../games/shared/hud/settings';
 import { useRef } from 'react';
-import { ExternalLink, Glasses, Search, Landmark, DoorOpen, Footprints, Home, Lightbulb, Moon, Plane, RotateCw, Sun, Sunrise, Sunset, X } from 'lucide-react';
+import { Flag, ExternalLink, Glasses, Search, Landmark, DoorOpen, Footprints, Home, Lightbulb, Moon, Plane, RotateCw, Sun, Sunrise, Sunset, X } from 'lucide-react';
 import { walkInput } from '../monuments/walkInput';
 import { MONUMENTS } from '../monuments/registry';
 import { useMonumentStore } from '../monuments/store';
@@ -14,6 +14,7 @@ import type { MonumentData, TimeOfDay } from '../monuments/types';
 import { PLAZA, MAUSOLEUM, LION_ROAD, HOTSPOTS, STAIRS, STAIRS_DEPTH, STAIR_X0, WALK, buildings, towers } from '../monuments/anitkabir/layout';
 import NotFound from './NotFound';
 import { interact } from '../monuments/anitkabir/interact';
+import { DOORS } from '../monuments/anitkabir/interior';
 
 const TIMES: { id: TimeOfDay; label: string; icon: typeof Sun }[] = [
   { id: 'sabah', label: 'Sabah', icon: Sunrise }, { id: 'ogle', label: 'Öğle', icon: Sun },
@@ -52,6 +53,7 @@ export default function MonumentPage() {
       {supportsWebGL && <WalkPad />}
       <InfoPanel data={data} />
       {supportsWebGL && <WalkPrompt />}
+      {supportsWebGL && <QuestBanner />}
       <ExhibitCard />
 
       {isMobile && portrait && !hintClosed && !entry.vr && (
@@ -103,7 +105,10 @@ function Controls() {
             <Plane size={17} /> Kuş bakışı
           </button>
           <button onClick={() => st.teleportTo(WALK.door.x, WALK.door.z, WALK.door.yaw)} className="pointer-events-auto inline-flex h-[52px] items-center gap-2 rounded-xl bg-white/90 px-3 text-sm font-medium shadow-card backdrop-blur hover:bg-white">
-            <DoorOpen size={17} /> Mozole kapısına git
+            <DoorOpen size={17} /> <span className="sm:hidden">Mozole</span><span className="hidden sm:inline">Mozole kapısına git</span>
+          </button>
+          <button onClick={() => st.teleportTo(DOORS[0].at[0], DOORS[0].at[1] - 1.2, Math.PI)} className="pointer-events-auto inline-flex h-[52px] items-center gap-2 rounded-xl bg-white/90 px-3 text-sm font-medium shadow-card backdrop-blur hover:bg-white">
+            <Landmark size={17} /> <span className="sm:hidden">Müze</span><span className="hidden sm:inline">Müzeye git</span>
           </button>
         </>
       ) : (
@@ -139,13 +144,26 @@ function VRNote() {
   );
 }
 
+/** Şeref Holü görevi: yürüme modunda üstte kısa yönerge */
+function QuestBanner() {
+  const walking = useMonumentStore((s) => s.mode === 'walk'), quest = useMonumentStore((s) => s.quest), level = useMonumentStore((s) => s.level), open = useMonumentStore((s) => !!s.exhibit);
+  if (!walking || level !== 'out' || quest === 'done' || open) return null;
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-16 z-30 flex justify-center px-4">
+      <div className="flex max-w-full items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-ink shadow-lg">
+        <Flag size={16} className="shrink-0 text-brand" />
+        <span>{quest === 'start' ? 'Görev: Şeref Holü’nün girişindeki sehpadan bayrağı al' : 'Görev: bayrağı Atatürk’ün lahdinin üzerine ört'}</span>
+      </div>
+    </div>
+  );
+}
 /** Yürürken yakındaki kapı / incelenebilir nokta: kart yalnızca E'ye ya da düğmeye basınca açılır */
 function WalkPrompt() {
   const walking = useMonumentStore((s) => s.mode === 'walk'), prompt = useMonumentStore((s) => s.prompt), open = useMonumentStore((s) => !!s.exhibit);
   if (!walking || !prompt || open) return null;
-  const door = prompt.id.startsWith('door:');
+  const door = prompt.id.startsWith('door:') || prompt.id.startsWith('quest:');
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[132px] z-40 flex justify-center px-4 sm:bottom-24">
+    <div className="pointer-events-none absolute inset-x-0 bottom-[196px] z-40 flex justify-center px-4 sm:bottom-[140px]">
       <button onClick={interact} className={`pointer-events-auto flex h-12 max-w-full items-center gap-2 rounded-full pl-4 pr-2 text-sm font-semibold shadow-xl ${door ? 'bg-brand text-white' : 'bg-white/95 text-ink'}`}>
         {door ? <DoorOpen size={18} /> : <Search size={18} />}<span className="truncate">{prompt.label}</span>
         <kbd className={`ml-1 grid h-8 min-w-8 place-items-center rounded-full px-2 font-sans text-xs font-bold ${door ? 'bg-white/25' : 'bg-black/5'}`}>E</kbd>

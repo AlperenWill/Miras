@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import data from '../src/app/monuments/data/ankara-anitkabir.json';
-import { COL_Z, DOORS, EXHIBITS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, torchPositions } from '../src/app/monuments/anitkabir/interior';
+import { COL_Z, DOORS, EXHIBITS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
 import { FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIR_X0, TERRACE_X, WALK, groundHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
 
 describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
@@ -83,6 +83,20 @@ describe('Atatürk ve Kurtuluş Savaşı Müzesi', () => {
     }
   });
   it('lahit holün sonundaki nişte', () => { expect(SARCOPHAGUS[0]).toBeGreaterThan(HALL.x1 - HALL.niche.depth); });
+});
+
+describe('Görev: bayrağı lahde ört', () => {
+  it('sehpa ve lahit yürünebilir yerden erişilir; adımlar sırayla çıkar', () => {
+    expect(questInteract('start', FLAG_STAND[0], FLAG_STAND[2])?.id).toBe('quest:pick');
+    expect(questInteract('start', SARCOPHAGUS[0] - 3, 0)).toBeNull();
+    expect(questInteract('carrying', FLAG_STAND[0], FLAG_STAND[2])).toBeNull();
+    expect(questInteract('carrying', SARCOPHAGUS[0] - 3, 0)?.id).toBe('quest:drape');
+    expect(questInteract('done', SARCOPHAGUS[0] - 3, 0)).toBeNull();
+    const blocked = allColliders().some(([x0, z0, x1, z1]) => FLAG_STAND[0] > x0 - 0.5 && FLAG_STAND[0] < x1 + 0.5 && FLAG_STAND[2] > z0 - 0.5 && FLAG_STAND[2] < z1 + 0.5);
+    expect(blocked).toBe(false);
+    const sx = SARCOPHAGUS[0] - 1.9 - WALK.radius - 0.1;
+    expect(allColliders().some(([x0, z0, x1, z1]) => sx > x0 - WALK.radius && sx < x1 + WALK.radius && 0 > z0 - WALK.radius && 0 < z1 + WALK.radius)).toBe(false);
+  });
 });
 
 describe('Anıtkabir verisi (ortak şema)', () => {
