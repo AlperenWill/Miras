@@ -5,6 +5,7 @@
  * Mezarların ters U galerilerinde dolaşır, tünelle batıdaki mezarlara geçer. Terasın doğusundaki yarım bırakılmış nişte galeriyi
  * yukarıdan aşağıya oyarak mezar bloğunu ana kayadan ayırır (bloğa vurmak çatlak açar). 7 ayrıntı + oyma.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { SceneFog } from '../shared/SceneFog';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -28,7 +29,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Banks, Cliff, CliffPlants, Houses, Mountains, River, WORK_CELLS, WorkCells, useMats } from './AmasyaModels';
 
 const THEME = { accent: '#7a4e2d' };
-const EYE = 1.62, WALK = 1.6, RUN = 3.6, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(0.3, 0.62, 0.72).normalize();
 

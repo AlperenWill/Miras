@@ -5,6 +5,7 @@
  * doğuda şenlik alanını görür. 6 ayrıntı: Söğüt, türbe, mezarın tarihi, cami, nöbet ve büstler, anma ve şenlikler.
  * Yaklaşınca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { AREA, BOUNDS, BUSTS, ERAS, GARDEN, GATE, HILL, MOSQUE, POSTS, SPOTS, ST
 import { EraGroup, Garden, Grass, Hills, Landmarks, SUN_DIR, Terrain, Town, Trees, eraState, useMats } from './ErtugrulModels';
 
 const THEME = { accent: '#5d7a62' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

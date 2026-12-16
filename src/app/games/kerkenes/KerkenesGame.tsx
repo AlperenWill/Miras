@@ -5,6 +5,7 @@
  * 5 ayrıntı: taş surlu kent, yedi kapı, saray kompleksi, kazı alanı, yıkım ve son.
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { BOUNDS, GATE_ANGLES, NCELL, PALACE, PLOTS, PLOT_SIZE, RING, SPOTS, STAR
 import { Grass, Hills, Houses, Palace, SUN_DIR, Streets, Survey, Terrain, Trench, Wall, surveyState, useMats } from './KerkenesModels';
 
 const THEME = { accent: '#8a5a2a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

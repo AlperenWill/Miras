@@ -4,6 +4,7 @@
  * Oyuncu parkta karada duran gemi kopyasına iskele merdiveninden çıkar, güvertede dört ayrıntıyı inceler (E), salondaki harita masasında
  * 1919 yolculuğunun limanlarını sırayla işaretler (İstanbul → Sinop → Samsun). 4 ayrıntı + seyir defteri.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { SceneFog } from '../shared/SceneFog';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -26,7 +27,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { ChartOnTable, Park, Ship, chartCanvas, useMats } from './BandirmaModels';
 
 const THEME = { accent: '#26415c' };
-const EYE = 1.62, WALK = 1.5, RUN = 3.6, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 640, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(0.4, 0.66, 0.6).normalize();
 

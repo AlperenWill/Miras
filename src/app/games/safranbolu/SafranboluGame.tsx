@@ -5,6 +5,7 @@
  * kattaki sofaya, oradan harem ve selamlık odalarına geçer. Haremdeki dönme dolapta selamlıktaki misafirlerin istediği ikramı raflara
  * koyup dolabı çevirir (3 tur). 7 ayrıntı + dolap. Yürüme iki katlıdır (live.up).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { SceneFog } from '../shared/SceneFog';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -28,7 +29,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS, levelAf
 import { Dolap, Ground, Han, Houses, Konak, Mountains, People, useMats } from './SafranboluModels';
 
 const THEME = { accent: '#7a4a2a' };
-const EYE = 1.62, WALK = 1.5, RUN = 3.4, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 560, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(0.45, 0.68, 0.58).normalize();
 

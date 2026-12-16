@@ -6,6 +6,7 @@
  *    artar, dolunca platform durur; yoldan çıkılmaz. Kültür Park'taki temele varınca türbe yerine konur.
  * 3) Baraj: parkta E → göl yükselir; aşağı kent ve köprü ayakları su altında kalır.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -28,7 +29,7 @@ import { BOUNDS, BRIDGE, CARD_BARAJ, CARD_TASIMA, CLIFF, DRIVE_AT, LAKE_Y, MAX_S
 import { Bridge, Cliff, Grass, Ground, Hills, LowerTown, Park, Road, SUN_DIR, Tomb, Transporter, Trees, Water, useMats } from './HasankeyfModels';
 
 const THEME = { accent: '#2f6f7a' };
-const EYE = 1.62, WALK = 1.8, RUN = 4.2, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 560, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

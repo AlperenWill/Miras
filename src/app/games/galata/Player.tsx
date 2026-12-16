@@ -10,6 +10,7 @@
  *   teras    — balkon halkası; uzak tarihi noktaya bakınca (dürbünle daha kolay) "Tanı (E)" çıkar
  * Hiçbir kart kendiliğinden açılmaz: Player yalnızca bakılan hedefi 'near' olayıyla bildirir, kartı oyuncu E ile açar.
  */
+import { moveSpeed } from '../shared/speed';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -18,7 +19,7 @@ import { DOOR, DOOR_REACH, DUNGEON, DUNGEON_AREA, TOWER } from './dungeon';
 import { EXHIBITS, EXHIBIT_AREA, EXIT, EXIT_REACH, INSPECT_REACH, VITRINE_CIRCLES, vitrinePos } from './exhibits';
 import { VIEWPOINTS, toLocal } from './panorama';
 import * as St from './StaircaseMechanic';
-import { WALK_SPEED, clampTo, lookError, pushOut, walk, yawError, type Area } from './firstPerson';
+import { clampTo, lookError, pushOut, walk, yawError, type Area } from './firstPerson';
 import { BALCONY_R } from './TowerExterior';
 import { galataAudio } from './AudioManager';
 
@@ -62,7 +63,7 @@ export function Player({ chapter, done, onEvent }: { chapter: Chapter; done: { c
       fp.x = t.v.x; fp.z = t.v.z; fp.yaw = Math.atan2(-t.d.x, -t.d.z); fp.pitch = Math.asin(THREE.MathUtils.clamp(t.d.y, -1, 1));
     }
     const moving = !xr && !fp.frozen && Math.hypot(move.fwd, move.strafe) > 0.05;
-    const speed = WALK_SPEED * (chapter === 'merdiven' ? St.speedFactor(fp.breath) : 1) * (fp.zoom ? 0.4 : 1);
+    const speed = moveSpeed() * (chapter === 'merdiven' ? St.speedFactor(fp.breath) : 1) * (fp.zoom ? 0.4 : 1);
     let [x, z] = moving ? walk([fp.x, fp.z], fp.yaw, move.fwd, move.strafe, speed, dt) : [fp.x, fp.z];
     let y = EYE;
     const prevY = fp.y;

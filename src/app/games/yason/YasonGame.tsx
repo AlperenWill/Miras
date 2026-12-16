@@ -4,6 +4,7 @@
  * Oyuncu burunda yürür, kiliseye iki kapısından girip dolaşır, dört ayrıntıyı inceler (E). Batı cephesinin önünde bulmacaya geçer:
  * eksik taşları açık-koyu düzene göre (sıralar dönüşümlü, kemer taşları dönüşümlü) yerine koyar. 4 ayrıntı + cephe.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { SceneFog } from '../shared/SceneFog';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -26,7 +27,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Church, Facade, Land, TONE_COL, useMats } from './YasonModels';
 
 const THEME = { accent: '#3d6a5a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 640, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(-0.55, 0.62, 0.45).normalize();
 

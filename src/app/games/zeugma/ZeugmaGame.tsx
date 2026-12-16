@@ -5,6 +5,7 @@
  * müze binası, Zeugma kenti, mozaik zemin, "Çingene Kız" mozaiği, kaçırılan parçalar.
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -27,7 +28,7 @@ import { BOUNDS, BUILD, CASES, DARK_DOOR, PUZZLE_START, RESTORE, ROOMS, SPOTS, S
 import { Ground, Grass, Hills, Museum, Plaza, SUN_DIR, Trees, puzzleImage, puzzleState, useMats } from './ZeugmaModels';
 
 const THEME = { accent: '#9a5a2c' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

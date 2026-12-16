@@ -6,6 +6,7 @@
  * merdivende taşların yanında (reach) "Can anlatmak istiyor" çıkar; konuşma oyuncu E'ye / el düğmesine basınca başlar (dialogues.json).
  * Kamera birinci şahıstır (göz hizası); masaüstünde tıkla + fareyle, dokunmatikte sürükleyerek bakılır.
  */
+import { WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -280,7 +281,7 @@ function vrOpts(interact: () => void, start: () => void): GameVROpts {
     setPose: (x, z, yaw) => { kizVr.pose.x = x; kizVr.pose.z = z; kizVr.pose.yaw = yaw; },
     ground: (x, z) => kizVr.ground(x, z),
     walkable: (x, z) => kizVr.walkable(x, z),
-    walkSpeed: () => (K().phase === 'kule' ? 1.2 : 1.8),
+    walkSpeed: WALK_SPEED,
     canMove: () => ORDER.includes(K().phase),
     modal: () => {
       const pb = K().playback; if (!pb) return null;

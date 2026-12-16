@@ -5,6 +5,7 @@
  * Komnenosların kilisesi, güney sundurmasındaki Âdem-Havva frizi, apsisteki kartal, çan kulesi, kubbe altındaki freskler,
  * kilise-cami-müze dönüşümü, denize bakan tepe. Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { SceneFog } from '../shared/SceneFog';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -28,7 +29,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { BellTower, Church, City, GardenWorks, Grass, Mountains, Reliefs, Sea, SUN_DIR, Terrain, Trees, useMats } from './AyasofyaModels';
 
 const THEME = { accent: '#9a5a2e' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

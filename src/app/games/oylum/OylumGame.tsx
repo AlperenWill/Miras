@@ -4,6 +4,7 @@
  * Oyuncu ovadan höyüğe yürür, güney yamacındaki basamaklı açmaya iner. Üç kesitte E ile kazar: kazı yukarıdan aşağı ilerler (üstteki
  * kazılmadan alttakine geçilmez). Üç buluntudan sonra kesit panosunda katmanlara dönemleri yerleştir. 3 ayrıntı + 3 buluntu + kesit.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -25,7 +26,7 @@ import { CARD_ORDER, CUTS, PERIODS, SPOTS, START, canDig, groundY, nearestCut, n
 import { Camp, Finds, Grass, Ground, Hills, Olives, Trench } from './OylumModels';
 
 const THEME = { accent: '#8a6a3c' };
-const EYE = 1.62, WALK = 2.2, RUN = 4.6, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(-0.4, 0.7, 0.55).normalize();
 

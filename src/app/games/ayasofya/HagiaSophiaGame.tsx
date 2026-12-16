@@ -7,6 +7,7 @@
  * Yakındaki ilgi noktaları "İncele" ile kart açar (yalnızca oyuncu isteyince; kamera kendiliğinden dönmez).
  * Göz uyumu korunur: karanlık narteksten nefe geçince pozlama bir süre yüksek kalır → göz kamaşır, sonra uyum sağlar.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PHOTOS } from './photos';
 import * as THREE from 'three';
@@ -302,7 +303,7 @@ function Controller({ playerRef, exposure, composer }: { playerRef: React.Mutabl
     /* oyuncu */
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
     const mx = fx * -walk.y + rx * walk.x, mz = fz * -walk.y + rz * walk.x, ml = Math.hypot(mx, mz);
-    const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 5.2 : 3.5) * Math.min(1, ml);
+    const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN_SPEED : WALK_SPEED) * Math.min(1, ml);
     if (!xr && !frozen && ml > 0.08) {
       const [nx, nz] = slide(lv, [p.x, p.z], (mx / ml) * speed * dt, (mz / ml) * speed * dt), moved = Math.hypot(nx - p.x, nz - p.z);
       p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz;
@@ -446,7 +447,7 @@ function vrOpts(enter: (d: Door) => void, inspect: (p: Poi) => void, closeCard: 
     setPose: (x, z, yaw) => { const p = live.player; p.x = x; p.z = z; p.yaw = yaw; live.cam.yaw = yaw; live.cam.pitch = 0; },
     ground: () => LEVEL_Y[A().level],
     walkable: (x, z) => walkable(A().level, x, z),
-    walkSpeed: () => (A().level === 'zemin' && A().zone === 'avlu' ? 3 : 2),
+    walkSpeed: WALK_SPEED,
     canMove: () => { const a = A(); return a.started && !a.fade && !a.card && !a.talk; },
     modal: () => {
       const a = A();

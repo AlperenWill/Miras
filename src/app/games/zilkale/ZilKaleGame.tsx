@@ -5,6 +5,7 @@
  * Zil Kale'ye çıkar (~120 m). Dört iz var (serender, köprü, dış sur, ana burç); her iz E ile incelenince sis biraz açılır, dördünde vadi
  * açılır ve uzak sırtlar görünür. Hiçbir kart kendiliğinden açılmaz.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -25,7 +26,7 @@ import { SPOTS, START, fogFar, groundY, nearestSpot, slide, walkable, type Spot 
 import { Bridge, Castle, Forest, Ground, Mountains, River, Village, useMats } from './ZilModels';
 
 const THEME = { accent: '#3f8a5f' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.4, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const FOG = new THREE.Color('#cdd5d4'), CLEAR = new THREE.Color('#c9dbe6');
 const audio = new WalkAudio({ freq: 420, gain: 0.1 }, 'any');
 const SUN_DIR = new THREE.Vector3(0.5, 0.6, -0.6).normalize();

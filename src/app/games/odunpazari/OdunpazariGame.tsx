@@ -4,6 +4,7 @@
  * Oyuncu güney başından yokuşa çıkan dar sokakta yürür; cumbalı konakları, ahşap ve kerpiç yapımı, restorasyonu ve geçici listesi
  * anlatan 5 durağı keşfeder. Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -26,7 +27,7 @@ import { BOUNDS, BUILD_STEPS, LANE, LOT, LOT_AT, LOT_REACH, SPOTS, START, SQUARE
 import { BuildSite, Grass, Ground, Hills, Houses, Plane, SUN_DIR, SquareProps, Street, buildState, useMats } from './OdunpazariModels';
 
 const THEME = { accent: '#8a4a2a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

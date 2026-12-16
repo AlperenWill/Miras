@@ -5,6 +5,8 @@
  * (kendiliğinden açılmaz): 3×3 parçayı dokunarak çevir, motifi tamamla. Tamamlanan motif saraydaki panoya oturur ve bilgi kartı açılır.
  * KAMERA: birinci şahıs, rotaya kilitli (Troya, Ani ile aynı şema). Bulmaca açıkken yürüme durur.
  */
+import { CollideRoot } from '../shared/collide';
+import { moveSpeed } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -59,7 +61,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }} camera={{ fov: 62, near: 0.1, far: 6000, position: [120, 30, 90] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.72; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} done={S.done} /><SkyEnvironment sky="#d3e2ee" sun="#ffe6c6" ground="#a8956a" sunDir={[0.55, 0.5, 0.67]} /><Polish tier={tier} /><GameVR opts={vrOpts(tap, close)} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} done={S.done} /><SkyEnvironment sky="#d3e2ee" sun="#ffe6c6" ground="#a8956a" sunDir={[0.55, 0.5, 0.67]} /><Polish tier={tier} /><CollideRoot /><GameVR opts={vrOpts(tap, close)} /></Suspense>
       </Canvas>
       <TopBar onExit={onExit} objective={S.started ? <Objective icon={<Sparkles size={15} />} label={nextStop ? `Sıradaki: ${nextStop.name}` : 'Bütün nakışlar onarıldı'} done={S.done.length} total={STOPS.length} /> : undefined} menu={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onRestart={restart} onExit={onExit} />} />
       {S.started && !S.listOpen && !S.puzzle && <NavRail onNext={() => goTo(nI)} onPrev={() => goTo(pI)} onTurn={() => { nav.turn += Math.PI; }} onList={() => S.set({ listOpen: true, card: null })} nextDisabled={nI < 0} prevDisabled={pI < 0} listLabel="Nakış listesi" />}
@@ -137,7 +139,7 @@ function Controller() {
     if (!S.started) { camera.position.set(110, 26, 70); camera.quaternion.copy(_q.setFromRotationMatrix(_m.lookAt(camera.position, _l.set(0, 6, -6), THREE.Object3D.DEFAULT_UP))); return; }
     if (nav.to !== null) { const d = nav.to - live.s, st = Math.sign(d) * Math.min(Math.abs(d), nav.speed * dt); live.s += st; live.v = 0; if (st) audio.step(800); if (Math.abs(nav.to - live.s) < 0.01) nav.to = null; }
     if (nav.turn) { const k = Math.sign(nav.turn) * Math.min(Math.abs(nav.turn), dt * 4); live.yaw += k; nav.turn -= k; }
-    if (stepWalk(camera, live, cs.current, { ROUTE_LEN, routeAt }, dt, !S.card && !S.puzzle && !S.listOpen && nav.to === null && !pause.on, 3.2, 1.65, 1.2)) audio.step(800);
+    if (stepWalk(camera, live, cs.current, { ROUTE_LEN, routeAt }, dt, !S.card && !S.puzzle && !S.listOpen && nav.to === null && !pause.on, moveSpeed(), 1.65, 1.2)) audio.step(800);
     const n = nav.to === null ? nearStop(live.s) : null, id = n?.id ?? '';   // yolculuk sırasında aradaki duraklar bulmaca açmaz
     const focus = S.puzzle ?? S.card;   // bulmaca/kart açıkken kamera panoya döner: tamamlanan motif görünür
     if (focus) { const [px, py, pz] = focus.panel.at, dx = px - camera.position.x, dz = pz - camera.position.z, want = wrapA(Math.atan2(-dx, -dz) - cs.current.head);

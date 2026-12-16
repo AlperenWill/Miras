@@ -5,6 +5,7 @@
  * kuzeyindeki dört deponun kapısı kil mühürle kapalıdır: mühürdeki baskı bir mührün ayna görüntüsüdür ve dönmüş olabilir; altı mühürden
  * doğrusunu seç, kapı açılır. Son depoda kılıçlar. 6 ayrıntı + 4 depo. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -27,7 +28,7 @@ import { COR, GATE, LOCKS, PAL, ROOF, ROOMS, ROOM_CARDS, SEALS, SPOTS, START, TO
 import { Desk, Doors, Gate, Grass, Ground, Hills, Orchards, Palace, Roof, StoreContents, Tomb, useMats } from './ArslantepeModels';
 
 const THEME = { accent: '#9b5a34' };
-const EYE = 1.62, WALK = 2.0, RUN = 4.4, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(-0.45, 0.66, 0.6).normalize();
 

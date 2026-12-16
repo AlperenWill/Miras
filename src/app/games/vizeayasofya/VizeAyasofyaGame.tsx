@@ -5,6 +5,7 @@
  * Bizye'nin yamacı, bazilika planı, çokgen kasnaklı kubbe, tarihlendirme tartışması, cami olarak kullanım, yakın tarihli araştırma.
  * Yaklaşınca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { AREA, BOUNDS, CHURCH, COMPASS, MIHRAB, NARTHEX, NAVE, PIERS, PIER_R, QI
 import { Church, Cypress, Grass, Hills, SUN_DIR, Terrain, Town, WallRuins, mosqueState, useMats } from './VizeModels';
 
 const THEME = { accent: '#9a5a3a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

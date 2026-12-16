@@ -4,6 +4,7 @@
  * Akropolün kuzeybatısındaki gözcü kulesine çık; ortadaki nişangâhı limanın, tiyatronun, nehir ağzının, su kemerinin ve nekropolün
  * üzerine getirip E'ye bas. Tutmazsa hangi yöne bakılacağı söylenir. Yolda 5 ayrıntı. 5 ayrıntı + 5 yer.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -25,7 +26,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Land, Ruins, Surround, useMats } from './TiosModels';
 
 const THEME = { accent: '#2f6f80' };
-const WALK = 2, RUN = 4.2, FOV = 66, ZOOM_FOV = 38;
+const WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66, ZOOM_FOV = 38;
 const audio = new WalkAudio({ freq: 760, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(-0.3, 0.75, 0.55).normalize();
 

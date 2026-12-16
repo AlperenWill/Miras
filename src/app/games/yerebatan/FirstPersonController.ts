@@ -12,11 +12,12 @@
  * (ekran ne kadar küçükse piksel başına dönüş o kadar küçük olmaz, ama tam ekran kaydırma her cihazda aynı açıyı verir;
  * dokunmatikte bu, fareye göre otomatik olarak daha düşük hassasiyet demektir).
  */
+import { WALK_SPEED, moveSpeed } from '../shared/speed';
 import { useEffect, useRef } from 'react';
 import { walkable } from './cistern';
 
 export const PITCH_LIMIT = Math.PI / 4;          // ±45°
-export const MAX_SPEED = 3.5, ACCEL = 6, DAMP = 8;
+export const MAX_SPEED = WALK_SPEED, ACCEL = 6, DAMP = 8;
 export const STEP_LEN = 0.72;                    // m / adım
 export const BOB = { y: 0.028, x: 0.012 } as const;
 export const MOUSE_SENS = 0.0022;
@@ -44,7 +45,7 @@ export function walk(s: FPState, fwd: number, right: number, dt: number): { stat
   const len = Math.hypot(fwd, right), f = len > 1 ? fwd / len : fwd, r = len > 1 ? right / len : right;
   const sin = Math.sin(s.yaw), cos = Math.cos(s.yaw);
   // three.js: yaw 0 → -z ileri; sağ = (cos, -sin)
-  const tx = (-sin * f + cos * r) * MAX_SPEED, tz = (-cos * f - sin * r) * MAX_SPEED;
+  const V = moveSpeed(), tx = (-sin * f + cos * r) * V, tz = (-cos * f - sin * r) * V;
   const k = 1 - Math.exp(-(len > 0.05 ? ACCEL : DAMP) * dt);
   let vx = s.vx + (tx - s.vx) * k, vz = s.vz + (tz - s.vz) * k;
   let x = s.x, z = s.z;

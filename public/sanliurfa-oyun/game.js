@@ -1055,7 +1055,7 @@
         let forward = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y;
         let side = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
         const mag = Math.hypot(forward, side); if (mag > 1) { forward /= mag; side /= mag; }
-        const speed = 4.2;
+        const speed = (keys.ShiftLeft || keys.ShiftRight) ? 7.2 : 3.6;
         const dirX = -Math.sin(player.yaw), dirZ = -Math.cos(player.yaw);
         const rightX = Math.cos(player.yaw), rightZ = -Math.sin(player.yaw);
         const desiredX = (dirX * forward + rightX * side) * speed;

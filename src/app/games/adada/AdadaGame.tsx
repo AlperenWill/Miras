@@ -4,6 +4,7 @@
  * Oyuncu sütunlu caddenin başından yürür, agoraya geçer, Trajan Tapınağı kalıntısına çıkar, kuzeybatıdaki tiyatro çanağına iner. 5 ayrıntı:
  * dağ eteğindeki kent, sütunlu cadde, agora, Trajan Tapınağı, tiyatro. Yaklaşınca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -25,7 +26,7 @@ import { AGORA, AREA, BOUNDS, PIECES, SLOT, SLOT_REACH, SPOTS, START, STREET, TE
 import { Anastylosis, Grass, Mountains, Pines, Ruins, SUN_DIR, Stoas, Temple, Terrain, anaState, useMats } from './AdadaModels';
 
 const THEME = { accent: '#7d6a3a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

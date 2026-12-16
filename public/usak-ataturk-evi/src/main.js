@@ -150,7 +150,7 @@ function launch(){
     const dt=Math.min(.05,(now-previous)/1000);previous=now;
     if(mode==='play'){
       const m=controls.read(), normal=Math.max(1,Math.hypot(m.x,m.z));
-      const speed=(m.run?5.6:2.8)*dt/normal;
+      const speed=(m.run?7.2:3.6)*dt/normal;
       const dx=(m.x*Math.cos(p.yaw)-m.z*Math.sin(p.yaw))*speed;
       const dz=(-m.x*Math.sin(p.yaw)-m.z*Math.cos(p.yaw))*speed;
       const oldX=p.x,oldZ=p.z;

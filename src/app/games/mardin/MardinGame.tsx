@@ -5,6 +5,7 @@
  * tırmanır. Her yeni kademe (dam) sayılır; yükseldikçe Mezopotamya ovasının pusu açılır. Zinciriye'nin taç kapısından avluya girer,
  * en üst sokaktan medresenin damına çıkar. 8 ayrıntı (E ile kart) + 5 dam. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -27,7 +28,7 @@ import { BOUNDS, BOUNDS_Z, BUMP, BUMPS, LEVELS, SPOTS, STAIRS, STAIR_LEN, STAIR_
 import { Citadel, FarHills, Haze, Plain, SUN_DIR, Skyline, Stairs, Terraces, Zinciriye, useMats } from './MardinModels';
 
 const THEME = { accent: '#9a6b2f' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.8, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 640, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

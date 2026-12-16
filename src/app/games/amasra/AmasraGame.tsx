@@ -5,6 +5,7 @@
  * arması, kartal, öküzbaşı) bulup inceler (E), Kemere Köprüsü'nden Boztepe'ye geçer ve ucundaki seyir yerinden iki limana bakar.
  * 3 ayrıntı + 4 kabartma + seyir yeri.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { SceneFog } from '../shared/SceneFog';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -27,7 +28,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Bridge, Mountains, Reliefs, Terrain, Town, Viewpoint, Walls, useMats } from './AmasraModels';
 
 const THEME = { accent: '#2f5d6e' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 640, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(-0.35, 0.66, 0.66).normalize();
 

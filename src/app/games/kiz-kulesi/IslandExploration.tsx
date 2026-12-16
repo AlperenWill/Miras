@@ -7,6 +7,7 @@
  * Kamera her yerde birinci şahıstır (göz hizası); bakış serbest (fare kilidi / sürükleme). Taşlarda Can kendiliğinden anlatmaz:
  * "Can anlatmak istiyor" çıkar, oyuncu E'ye basınca başlar.
  */
+import { moveSpeed } from '../shared/speed';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { vrNow } from '../shared/xr/GameVR';
 const tp = () => (vrNow.api?.active ? (x: number, z: number, fx: number, fz: number) => vrNow.api!.teleportTo(x, z, fx, fz) : undefined);
 
 type Dev = { shadows: boolean; water: number; blocks: number };
-const SPEED = 2.4;
+const SPEED = () => moveSpeed();
 const wrap = (a: number) => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 const turn = (r: RigState, want: number, dt: number, k = 6) => { r.yaw += wrap(want - r.yaw) * (1 - Math.exp(-dt * k)); };
 const faceTo = (r: RigState, x: number, z: number) => Math.atan2(-(x - r.x), -(z - r.z));
@@ -99,7 +100,7 @@ export function DockScene({ phase, dev, onDoor, onBoard }: { phase: Extract<Phas
     const open = gangDown.current >= 1;
     const m = fpMove();
     if (m) {
-      const n = slide(pl, m.x * SPEED * dt, m.z * SPEED * dt, open);
+      const n = slide(pl, m.x * SPEED() * dt, m.z * SPEED() * dt, open);
       pl.speed = dt > 0 ? Math.hypot(n.x - pl.x, n.z - pl.z) / dt : 0; pl.x = n.x; pl.z = n.z;
     } else if (!gl.xr.isPresenting) pl.speed = 0;
     pl.yaw = view.yaw;
@@ -145,7 +146,7 @@ export function TerraceScene({ dev }: { dev: Dev }) {
     if (gl.xr.isPresenting) { pl.x = kizVr.pose.x; pl.z = kizVr.pose.z; view.yaw = kizVr.pose.yaw; walk.x = walk.y = 0; }
     const m = fpMove();
     if (m) {
-      const nx = pl.x + m.x * SPEED * dt, nz = pl.z + m.z * SPEED * dt;
+      const nx = pl.x + m.x * SPEED() * dt, nz = pl.z + m.z * SPEED() * dt;
       const ox = pl.x, oz = pl.z;
       if (terraceOk(nx, pl.z)) pl.x = nx; if (terraceOk(pl.x, nz)) pl.z = nz;
       pl.speed = dt > 0 ? Math.hypot(pl.x - ox, pl.z - oz) / dt : 0;

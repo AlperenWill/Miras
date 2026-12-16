@@ -9,8 +9,10 @@
  * Şanlıurfa ve öteki oyunlarla tutarlılık: aynı cihaz profili (?q=), ?debug (__hattusa), pil tasarrufu, tr-TR sesli okuma (erkek bekçi sesi),
  *   WebGL yoksa Vikipedi fotoğraflı yedek, kaynaklı kartlar.
  */
+import { CollideRoot } from '../shared/collide';
+import { WALK_SPEED, moveSpeed } from '../shared/speed';
 import { PHOTOS } from './photos';
-import { freePos, freeStep, inputDir } from '../shared/route';
+import { inputDir, roamGround, roamPlace, roamPos, roamStep, roamWalkable, type Roam } from '../shared/route';
 import { SceneFog } from '../shared/SceneFog';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -26,7 +28,6 @@ import { LookCrosshair } from '../shared/mouseLook';
 import { ArrowLeft, DoorOpen, Search, Shield } from 'lucide-react';
 import { Character, newRig, type Palette, type RigState } from '../kiz-kulesi/NPCController';
 import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
-import { closestS } from './site';
 import { GATES, ROUTE_LEN, WALL, YAZILIKAYA, YAZ_S, distToWall, heightAt, routeAt, type Gate, type GateId } from './site';
 import { SPEECH, begin, canPerform, doorOpen, guard, newRitual, nextGate, tick, type RitualState } from './GateRitualMechanic';
 import { CHUNKS, distantTerrain, streamPlan, type ChunkLevel, type Tier } from './OpenWorldStreamer';
@@ -39,7 +40,7 @@ const supportsWebGL = (() => { try { const c = document.createElement('canvas');
 const pinned = (() => { const q = new URLSearchParams(location.search).get('q'); return q === 'low' || q === 'medium' || q === 'high' ? (q as Tier) : null; })();
 function detectTier(): Tier { if (pinned) return pinned; const nav = navigator as Navigator & { deviceMemory?: number }; if ((nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4) return 'low'; return matchMedia('(pointer: coarse)').matches ? 'medium' : 'high'; }
 function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
-const WALK = 3.5, AUTO = 7, SUN = new THREE.Vector3(-0.55, 0.42, 0.72).normalize();
+const WALK = () => moveSpeed(), AUTO = 7, SUN = new THREE.Vector3(-0.55, 0.42, 0.72).normalize();
 const GUARD: Palette = { skin: '#b98a66', hair: '#1a120c', top: '#5d5a3e', pants: '#3e3a2a', shoes: '#3a2a1a', kaftan: '#6b5e3a', sash: '#8a3b26', hat: 'bork', hatColor: '#4a4632', beard: '#1a120c' };
 
 /* ---------- ses: kuru rüzgâr (açık alanda güçlü, sur dibinde boğuk), at nalları, boru, taş yontma, ahşap gıcırtısı. SU SESİ YOK. ---------- */
@@ -81,7 +82,7 @@ interface S { started: boolean; ritual: RitualState; dialog: { gate: GateId; i: 
 const INITIAL = { started: false, ritual: newRitual(), dialog: null, warn: null, inspect: null, seen: [] as string[], nearRelief: null, endShown: false };
 const useDb = create<S>((set) => ({ ...INITIAL, muted: false, tts: true, set: (p) => set(p) }));
 const pause = { on: false };   // ≡ menü açıkken oyun durur
-const live = { s: 0, v: 0, input: 0, o: 0, strafe: 0, auto: null as number | null, rig: newRig(0, 0, 0), speechDone: false, warnT: 0, view: { yaw: 0, pitch: 0 }, aimed: false, bob: 0 };
+const live = { s: 0, v: 0, input: 0, o: 0, strafe: 0, auto: null as number | null, rig: newRig(0, 0, 0), speechDone: false, warnT: 0, view: { yaw: 0, pitch: 0 }, aimed: false, bob: 0, ...({} as Omit<Roam, 's' | 'o'>) };
 
 export default function HattusaGame({ onExit }: { onExit: () => void }) {
   if (!supportsWebGL) return <Fallback onExit={onExit} />;
@@ -121,7 +122,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high', powerPreference: 'high-performance' }} camera={{ fov: 60, near: 0.2, far: 4000, position: [-200, 90, 160] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.9; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} saver={saver} /><SkyEnvironment sky="#e8d9bd" sun="#ffd9a0" ground="#a88f62" sunDir={[SUN.x, SUN.y, SUN.z]} /><Polish tier={tier} saver={saver} /><GameVR opts={vrOpts(perform, advance, inspect)} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} saver={saver} /><SkyEnvironment sky="#e8d9bd" sun="#ffd9a0" ground="#a88f62" sunDir={[SUN.x, SUN.y, SUN.z]} /><Polish tier={tier} saver={saver} /><CollideRoot /><GameVR opts={vrOpts(perform, advance, inspect)} /></Suspense>
       </Canvas>
       <TopRow onExit={onExit} objective={S.started ? <Objective icon={<Shield size={15} />} label={nextG ? `Sıradaki: ${nextG.name}` : 'Yazılıkaya’ya ulaş'} done={S.ritual.passed.length} total={GATES.length} /> : undefined} right={<>{S.started && <IconButton label="Sıradaki kapıya git (N)" onClick={goNext}><ChevronsRight size={18} /></IconButton>}<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onExit={onExit} /></>} />
       {S.warn && <p className="pointer-events-none absolute left-1/2 top-[68px] z-40 sm:top-[72px] -translate-x-1/2 rounded-xl bg-[#f7f5f1]/95 px-4 py-2 text-center text-sm font-semibold text-[#b5452f] shadow-[0_10px_30px_rgba(31,27,23,0.18)] ring-1 ring-black/5">{S.warn}</p>}
@@ -159,7 +160,7 @@ function World({ tier, saver }: { tier: Tier; saver: boolean }) {
   );
 }
 function Terrain({ tier }: { tier: Tier }) {
-  const geo = useMemo(() => { const S = tier === 'low' ? 1800 : 2800, N = tier === 'high' ? 220 : tier === 'medium' ? 170 : 110, g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2); g.translate(150, 0, -300);
+  const geo = useMemo(() => { const S = 2800, N = tier === 'high' ? 220 : tier === 'medium' ? 170 : 110, g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2); g.translate(150, 0, -300);
     const p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), steppe = new THREE.Color('#bfa96f'), green = new THREE.Color('#8f9256'), rock = new THREE.Color('#9b8c74'), r = rng(9);
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = heightAt(x, z); p.setY(i, y); c.copy(steppe).lerp(green, Math.max(0, Math.sin(x * 0.004) * Math.cos(z * 0.005)) * 0.6).lerp(rock, r() < 0.12 ? 0.6 : 0); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }, [tier]);
@@ -301,16 +302,16 @@ function Controller() {
     // hareket (ritüel/konuşma/inceleme sırasında durur)
     const busy = !!S.dialog || !!S.inspect || GATES.some((g) => ['bow', 'speech', 'opening'].includes(rit.phase[g.id]));
     // serbest yürüyüş: bakılan yöne W/S + A/D (joystick), rota koridorunda (en çok 4 m sapma); kapı ritüeli rota boyunca geçişi denetler
-    const tgt = { s: live.s, o: live.o }, s0 = live.s, o0 = live.o;
+    const tgt: Roam = { s: live.s, o: live.o, wx: live.wx, wy: live.wy, wz: live.wz, ws: live.ws }, s0 = live.s, P0 = roamPos(routeAt, live);
     if (live.auto !== null && !busy) { const d = live.auto - live.s; if (Math.abs(d) < 0.4) live.auto = null; else { tgt.s = live.s + Math.sign(d) * Math.min(AUTO, Math.abs(d) * 1.5 + 1) * dt; tgt.o *= Math.exp(-dt * 2); } }
     const idir = S.started && !busy && !pause.on && live.auto === null ? inputDir(live.view.yaw, live.input, live.strafe) : null; if (idir) st.current.dir = idir;
-    live.v += ((idir ? Math.min(1, Math.hypot(live.input, live.strafe)) * WALK : 0) - live.v) * (1 - Math.exp(-dt * 5));
-    if (st.current.dir && live.v > 0.01 && live.auto === null) freeStep(routeAt, ROUTE_LEN, tgt, st.current.dir[0] * live.v * dt, st.current.dir[1] * live.v * dt, 4);
-    const r = guard(rit, live.s, tgt.s); rit = r.st; const before = s0; live.s = Math.max(0, Math.min(ROUTE_LEN, r.s)); live.o = tgt.o; if (r.warn && Math.abs(live.v) > 0.3) { live.warnT = 2.5; if (S.warn !== r.warn.text) S.set({ warn: r.warn.text }); live.auto = null; }
+    live.v += ((idir ? Math.min(1, Math.hypot(live.input, live.strafe)) * WALK() : 0) - live.v) * (1 - Math.exp(-dt * 5));
+    if (st.current.dir && live.v > 0.01 && live.auto === null) roamStep(routeAt, ROUTE_LEN, tgt, st.current.dir[0] * live.v * dt, st.current.dir[1] * live.v * dt);
+    const r = guard(rit, live.s, tgt.s); rit = r.st; const before = s0; if (Math.abs(r.s - tgt.s) < 1e-6) Object.assign(live, { s: tgt.s, o: tgt.o, wx: tgt.wx, wy: tgt.wy, wz: tgt.wz, ws: tgt.ws }); else { live.s = Math.max(0, Math.min(ROUTE_LEN, r.s)); } if (r.warn && Math.abs(live.v) > 0.3) { live.warnT = 2.5; if (S.warn !== r.warn.text) S.set({ warn: r.warn.text }); live.auto = null; }
     live.warnT -= dt; if (live.warnT <= 0 && S.warn) S.set({ warn: null });
     const key = (x: RitualState) => GATES.map((g) => x.phase[g.id]).join() + '|' + x.passed.join();
     if (key(rit) !== key(S.ritual)) S.set({ ritual: rit }); else S.ritual.t = rit.t;   // süreler yerinde güncellenir (yeniden çizim yok)
-    const R = routeAt(live.s), P = freePos(routeAt, live.s, live.o), moved = (live.s >= before ? 1 : -1) * Math.hypot(live.s - before, live.o - o0), rg = live.rig;
+    const R = routeAt(live.s), P = roamPos(routeAt, live), moved = (live.s >= before ? 1 : -1) * Math.hypot(P[0] - P0[0], P[2] - P0[2]), rg = live.rig;
     rg.x = P[0]; rg.y = P[1]; rg.z = P[2]; rg.speed = dt > 0 ? Math.abs(moved) / dt : 0;
     if (Math.abs(moved) > 1e-4) { const yw = Math.atan2(-R.dir[0] * Math.sign(moved), -R.dir[1] * Math.sign(moved)); rg.yaw += Math.atan2(Math.sin(yw - rg.yaw), Math.cos(yw - rg.yaw)) * (1 - Math.exp(-dt * 8)); }
     const bowing = GATES.find((g) => rit.phase[g.id] === 'bow'); rg.point = bowing ? new THREE.Vector3(bowing.at[0], R.p[1] + 1.2, bowing.at[1]) : null;   // sunu jesti: el kapıya uzanır
@@ -378,17 +379,16 @@ function Fallback({ onExit }: { onExit: () => void }) {
 }
 
 /* ---------- VR: rota boyunca yürüyüş (yoldan en çok 3 m), kapı ritüeli ve kabartmalar panelde ---------- */
-const onRoute = (x: number, z: number) => { const s = closestS(x, z), R = routeAt(s); return { s, R, o: (x - R.p[0]) * -R.dir[1] + (z - R.p[2]) * R.dir[0] }; };
 function vrOpts(perform: () => void, advance: () => void, inspect: (id: string | null) => void): GameVROpts {
   const st = () => useDb.getState();
   return {
     accent: THEME.accent,
-    getPose: () => { const P = freePos(routeAt, live.s, live.o); return { x: P[0], z: P[2], yaw: live.view.yaw }; },
-    setPose: (x, z, yaw) => { const r = onRoute(x, z), g = guard(st().ritual, live.s, r.s); live.s = Math.max(0, Math.min(ROUTE_LEN, g.s)); live.o = Math.max(-3, Math.min(3, r.o)); live.view.yaw = yaw;
+    getPose: () => { const P = roamPos(routeAt, live); return { x: P[0], z: P[2], yaw: live.view.yaw }; },
+    setPose: (x, z, yaw) => { const t: Roam = { ...live }; roamPlace(routeAt, ROUTE_LEN, t, x, z); const g = guard(st().ritual, live.s, t.s); if (Math.abs(g.s - t.s) < 1e-6) Object.assign(live, { s: t.s, o: t.o, wx: t.wx, wy: t.wy, wz: t.wz, ws: t.ws }); live.view.yaw = yaw;
       if (g.warn && st().warn !== g.warn.text) st().set({ warn: g.warn.text }); },
-    ground: (x, z) => heightAt(x, z),
-    walkable: (x, z) => { const r = onRoute(x, z); return Math.abs(r.o) <= 3 && Math.hypot(x - r.R.p[0], z - r.R.p[2]) <= 3.2; },
-    walkSpeed: 1.6,
+    ground: (x, z) => roamGround(routeAt, ROUTE_LEN, live, x, z),
+    walkable: (x, z) => roamWalkable(routeAt, ROUTE_LEN, live, x, z),
+    walkSpeed: WALK_SPEED,
     canMove: () => { const s = st(); return s.started && !s.dialog && !s.inspect; },
     hud: () => { const s = st(); if (!s.started) return null; const g = nextGate(s.ritual);
       return { tag: 'Hattuşa', title: g ? 'Sıradaki kapı: ' + g.name : 'Yazılıkaya', lines: [s.warn ?? 'A / X: seç · ışınla işaret edip tetiğe bas'], done: s.ritual.passed.length, total: GATES.length }; },

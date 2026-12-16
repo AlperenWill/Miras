@@ -10,6 +10,7 @@
  * Masaüstü: WASD/oklar yürü, tıkla → fareyle bak (Esc imleci bırakır), E incele, Z dürbün.
  * Dokunmatik: sol joystick yürü, ekranın geri kalanında sürükle → bak. Kaybetme ve süre baskısı yok.
  */
+import { WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -281,7 +282,7 @@ function vrOpts(o: { go: (c: Chapter) => void; inspect: (id: string | null) => v
       if (c === 'teras' || c === 'son') return inArea(TERRACE_AREA, x, z);
       return false;
     },
-    walkSpeed: () => (C() === 'merdiven' ? 1.2 : 1.6),
+    walkSpeed: WALK_SPEED,
     canMove: () => { const c = C(); return c !== 'giris' && c !== 'son' && !o.cardRef.current; },
     modal: () => {
       const k = o.cardRef.current;

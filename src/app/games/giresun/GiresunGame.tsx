@@ -4,6 +4,7 @@
  * Oyuncu iskeleden adaya çıkar, kayalık yollarda dolaşır, Bizans katolikonuna girer ve altındaki Helenistik temel taşlarını görür.
  * 5 ayrıntı: ada adı, Amazon efsanesi, katolikon, tapınak temelleri, Argonotlar. Yaklaşınca "İncele: … E" istemi çıkar. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { SceneFog } from '../shared/SceneFog';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -26,7 +27,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Boats, Buoys, Church, Cistern, Forest, Hamza, Hills, Island, Jetty, PlayerBoat, SUN_DIR, Sea, Shrubs, boatState, lapState, useMats } from './GiresunModels';
 
 const THEME = { accent: '#2f6f86' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

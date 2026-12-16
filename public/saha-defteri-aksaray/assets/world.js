@@ -30,4 +30,4 @@ skyline();river(7.5);for(let i=0;i<15;i++){const z=16-i*2.5;rock(-10,3.8,z,3.8+r
 
 for(let i=0;i<60;i++){let x=3.5+random()*1.5,z=13-random()*29;if(i%3===0)x=-x;const stem=rock(x,.18,z,.14,.29+random()*.21,.1,['#7d895b','#667952','#999563'][i%3]);stem.rotation.z=(random()-.5)*.7}
 
-const marker=new T.Mesh(new T.TorusGeometry(.22,.045,8,24),new T.MeshBasicMaterial({color:0xffcb70}));scene.add(marker);return {marker,walk:(x,z)=>Math.abs(x)<(s.cave?5.4:9.2)&&z<12&&z> -15&&!walls.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d),animate:t=>{marker.rotation.y=t;for(const run of motions)run(t)}}}
+const marker=new T.Mesh(new T.TorusGeometry(.22,.045,8,24),new T.MeshBasicMaterial({color:0xffcb70}));scene.add(marker);return {marker,walk:(x,z)=>(s.cave?Math.abs(x)<5.4&&z<12&&z> -15:Math.abs(x)<53&&z<46&&z> -50)&&!walls.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d),animate:t=>{marker.rotation.y=t;for(const run of motions)run(t)}}}

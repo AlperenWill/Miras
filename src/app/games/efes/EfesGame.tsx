@@ -10,7 +10,9 @@
  * DOKUNMATİK: tek parmak sürükleme = yürü (dikey) + bak (yatay); çift dokunuş = henüz görülmemiş sıradaki pencereye git.
  * Öteki oyunlarla tutarlılık: ?q=low|medium|high, ?debug (__efes), pil tasarrufu, tr-TR sesli okuma, WebGL yoksa Vikipedi fotoğraflı yedek.
  */
-import { freePos, walkFree } from '../shared/route';
+import { CollideRoot } from '../shared/collide';
+import { WALK_SPEED, moveSpeed } from '../shared/speed';
+import { roamGround, roamPlace, roamPos, roamWalkable, walkFree, type Roam } from '../shared/route';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -22,7 +24,7 @@ import { Controls, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, StartShe
 import { useSettings } from '../shared/hud/settings';
 import { ChevronsRight, Footprints, MousePointer2 } from 'lucide-react';
 import { ArrowLeft, Hourglass, Landmark } from 'lucide-react';
-import { ODEON, ROUTE_LEN, THEATRE, WINDOWS, closestS, nextUnseen, routeAt, type Window } from './site';
+import { ODEON, ROUTE_LEN, THEATRE, WINDOWS, nextUnseen, routeAt, type Window } from './site';
 import { Celsus, Colonnades, Ground, Hadrian, Harbor, Terrace, Theatre, Trajan, Trees, useMats, type U } from './EfesScene';
 import { activated, morphTarget, stepMorph } from '../shared/historyMorph';
 import { speakTr } from '../shared/voice';
@@ -38,7 +40,7 @@ function detectTier(): Tier {
   if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4) return 'low';
   return matchMedia('(pointer: coarse)').matches ? 'medium' : 'high';
 }
-const WALK = 3.5, EYE = 1.65;
+const WALK = () => moveSpeed(), EYE = 1.65;
 
 /* ---------- ses (Web Audio, sentez): ağustos böcekleri, rüzgâr, mermerde ayak sesi, pencere tınısı ---------- */
 class EfesAudio {
@@ -69,7 +71,7 @@ interface S { started: boolean; seen: string[]; card: Window | null; near: Windo
 const INITIAL = { started: false, seen: [] as string[], card: null, near: null, endShown: false };
 const useDb = create<S>((set) => ({ ...INITIAL, muted: false, tts: true, set: (p) => set(p) }));
 const pause = { on: false };   // ≡ menü açıkken oyun durur
-const live = { s: 0, v: 0, input: 0, o: 0, strafe: 0, yaw: 0, pitch: -0.04, goal: null as number | null, morph: {} as Record<string, number>, open: new Set<string>() };
+const live = { s: 0, v: 0, input: 0, o: 0, strafe: 0, yaw: 0, pitch: -0.04, goal: null as number | null, morph: {} as Record<string, number>, open: new Set<string>(), ...({} as Omit<Roam, 's' | 'o'>) };
 const U: U = Object.fromEntries([...WINDOWS.map((w) => w.id), 'all'].map((k) => [k, { value: 0 }]));
 
 export default function EfesGame({ onExit }: { onExit: () => void }) {
@@ -121,7 +123,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high', powerPreference: 'high-performance' }} camera={{ fov: 62, near: 0.1, far: 900, position: [110, 20, 20] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.0; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} saver={saver} /><SkyEnvironment sky={'#cfe3ee'} sun={'#fff2dc'} ground={'#c9b88e'} sunDir={[0.8, 0.6, 0.4]} /><Polish tier={tier} saver={saver} /><GameVR opts={vrOpts(openWin, close)} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} saver={saver} /><SkyEnvironment sky={'#cfe3ee'} sun={'#fff2dc'} ground={'#c9b88e'} sunDir={[0.8, 0.6, 0.4]} /><Polish tier={tier} saver={saver} /><CollideRoot /><GameVR opts={vrOpts(openWin, close)} /></Suspense>
       </Canvas>
 
       <TopRow onExit={onExit} objective={S.started ? <Objective icon={<Hourglass size={15} />} label={nextW ? `Sıradaki: ${nextW.name}` : 'Bütün pencereler açıldı'} done={S.seen.length} total={WINDOWS.length} /> : undefined} right={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onExit={onExit} />} />
@@ -167,10 +169,10 @@ function Controller({ saver }: { saver: boolean }) {
   const st = useRef({ step: 0, bob: 0, grade: 0, head: NaN });
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState();
-    const s0 = live.s, o0 = live.o; if (Math.hypot(live.input, live.strafe) > 0.1) live.goal = null;
-    if (live.goal !== null) { const d = live.goal - live.s; if (Math.abs(d) < 0.3) live.goal = null; else { live.s = Math.max(0, Math.min(ROUTE_LEN, live.s + Math.sign(d) * Math.min(WALK * 1.4, Math.abs(d) * 1.5 + 0.8) * dt)); live.o *= Math.exp(-dt * 2); } }
-    walkFree(live, st.current, routeAt, ROUTE_LEN, dt, WALK, 2.5, S.started && !pause.on && live.goal === null);
-    const moved = Math.hypot(live.s - s0, live.o - o0), P = freePos(routeAt, live.s, live.o);
+    const P0 = roamPos(routeAt, live); if (Math.hypot(live.input, live.strafe) > 0.1) live.goal = null;
+    if (live.goal !== null) { const d = live.goal - live.s; if (Math.abs(d) < 0.3) live.goal = null; else { live.s = Math.max(0, Math.min(ROUTE_LEN, live.s + Math.sign(d) * Math.min(WALK() * 1.4, Math.abs(d) * 1.5 + 0.8) * dt)); live.o *= Math.exp(-dt * 2); } }
+    walkFree(live, st.current, routeAt, ROUTE_LEN, dt, WALK(), 2.5, S.started && !pause.on && live.goal === null);
+    const P = roamPos(routeAt, live), moved = Math.hypot(P[0] - P0[0], P[2] - P0[2]);
     st.current.step += Math.abs(moved); if (st.current.step > 0.8) { st.current.step = 0; audio.step(); } st.current.bob += Math.abs(moved) * 2.2;
     // zaman pencereleri
     let all = 0;
@@ -227,16 +229,15 @@ function Fallback({ onExit }: { onExit: () => void }) {
 }
 
 /** VR: cadde boyunca serbest yürüyüş (yoldan en çok 2,5 m), zaman pencereleri havadaki panelde */
-const onRoute = (x: number, z: number) => { const s = closestS(x, z), R = routeAt(s); return { s, R, o: (x - R.p[0]) * -R.dir[1] + (z - R.p[2]) * R.dir[0] }; };
 function vrOpts(openWin: () => void, close: () => void): GameVROpts {
   const st = () => useDb.getState();
   return {
     accent: THEME.accent,
-    getPose: () => { const P = freePos(routeAt, live.s, live.o), d = routeAt(live.s).dir; return { x: P[0], z: P[2], yaw: Math.atan2(-d[0], -d[1]) }; },
-    setPose: (x, z) => { const r = onRoute(x, z); live.s = Math.max(0, Math.min(ROUTE_LEN, r.s)); live.o = Math.max(-2.5, Math.min(2.5, r.o)); live.goal = null; },
-    ground: (x, z) => { const r = onRoute(x, z); return freePos(routeAt, r.s, Math.max(-2.5, Math.min(2.5, r.o)))[1]; },
-    walkable: (x, z) => { const r = onRoute(x, z); return Math.abs(r.o) <= 2.5 && Math.hypot(x - r.R.p[0], z - r.R.p[2]) <= 2.7; },
-    walkSpeed: 1.6,
+    getPose: () => { const P = roamPos(routeAt, live), d = routeAt(live.s).dir; return { x: P[0], z: P[2], yaw: Math.atan2(-d[0], -d[1]) }; },
+    setPose: (x, z) => { roamPlace(routeAt, ROUTE_LEN, live, x, z); live.goal = null; },
+    ground: (x, z) => roamGround(routeAt, ROUTE_LEN, live, x, z),
+    walkable: (x, z) => roamWalkable(routeAt, ROUTE_LEN, live, x, z),
+    walkSpeed: WALK_SPEED,
     canMove: () => { const s = st(); return s.started && !s.card; },
     modal: () => { const s = st();
       if (!s.started) return { tag: 'İzmir · Selçuk · UNESCO Dünya Mirası', title: 'Efes: Zaman Pencereleri', blocks: [{ k: 'p', t: 'Kuretler Caddesi boyunca yürü. Bir yapının yanında zaman penceresini aç: yapı o dönemdeki hâline döner.' }], buttons: [{ label: 'Başla', primary: true, run: () => { audio.unlock(); s.set({ started: true }); } }] };

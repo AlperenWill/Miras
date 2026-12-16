@@ -5,6 +5,7 @@
  * batıdaki amfiteatr çanağına iner. 6 ayrıntı: kıstaktaki liman kenti, Hadrian Tapınağı, deprem ve imparator, amfiteatr, çıpa taşı, kazı.
  * Yaklaşınca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { AMPHI, AREA, BOUNDS, CAPITAL, LENS_TARGETS, PIERS, PODIUM, RAMP, SPOTS,
 import { AmphiRuins, Backdrop, Excavation, Olives, Poplars, Reconstruction, Reeds, SUN_DIR, Temple, Terrain, useMats } from './KyzikosModels';
 
 const THEME = { accent: '#7a6a42' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

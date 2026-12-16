@@ -5,6 +5,7 @@
  * hücrelere bakar. 7 ayrıntı: Sinop Kalesi, "Anadolu'nun Alkatrazı", 1887, koğuşlar, hücreler, Sabahattin Ali, ünlü mahkûmlar ve müze.
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { SceneFog } from '../shared/SceneFog';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -27,7 +28,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Boats, Castle, Courtyard, Grass, Ground, Hills, Houses, Quay, SUN_DIR, Sea, Trees, WardBlock, doorState, useMats } from './SinopModels';
 
 const THEME = { accent: '#3f5f73' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

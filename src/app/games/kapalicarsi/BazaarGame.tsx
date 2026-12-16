@@ -10,6 +10,7 @@
  * KALİTE: düşük/orta/yüksek + pil tasarrufu (kalabalık 100 kişiye iner, ışık huzmeleri ve sis kapanır).
  * Şanlıurfa ve öteki İstanbul oyunlarıyla tutarlılık: aynı cihaz profili, alttaki diyalog kutusu, daktilo + sesli okuma, WebGL yoksa fotoğraf yedeği.
  */
+import { WALK_SPEED, moveSpeed } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -262,7 +263,7 @@ function Controller({ L }: { L: Layout }) {
         if (d < 0.25 || fwd !== 0) { if (live.autoYaw !== null && d < 0.25) live.yaw = live.autoYaw; live.auto = null; } else { live.yaw += Math.atan2(Math.sin(Math.atan2(-dx, -dz) - live.yaw), Math.cos(Math.atan2(-dx, -dz) - live.yaw)) * Math.min(1, dt * 8); fwd = Math.min(1, d); strafe = 0; }
       }
       live.yaw -= live.turn * dt * 1.8;
-      const sp = 2.6, fx = -Math.sin(live.yaw), fz = -Math.cos(live.yaw), rx = Math.cos(live.yaw), rz = -Math.sin(live.yaw);
+      const sp = moveSpeed(), fx = -Math.sin(live.yaw), fz = -Math.cos(live.yaw), rx = Math.cos(live.yaw), rz = -Math.sin(live.yaw);
       const mx = (fx * fwd + rx * strafe) * sp * dt, mz = (fz * fwd + rz * strafe) * sp * dt, [nx, nz] = slide(L, [live.x, live.z], mx, mz), moved = Math.hypot(nx - live.x, nz - live.z);
       live.x = nx; live.z = nz; st.current.bob += moved * 2.4; st.current.step += moved; if (st.current.step > 0.72) { st.current.step = 0; bazaarAudio.step(); }
       // yakındaki esnaf / dükkân kapısı → düğmeler
@@ -420,7 +421,7 @@ function vrOpts(o: { talk: (id: number) => void; enterShop: (id: number) => void
     setPose: (x, z, yaw) => { if (B().phase !== 'street') return; live.x = x; live.z = z; live.yaw = yaw; live.pitch = 0; },
     ground: () => 0,
     walkable: (x, z) => walkable(B().L, x, z),
-    walkSpeed: 1.8,
+    walkSpeed: WALK_SPEED,
     canMove: () => { const s = B(); return s.phase === 'street' && s.esnaf === null; },
     modal: () => {
       const s = B();

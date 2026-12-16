@@ -5,6 +5,7 @@
  * kaya oyuğuna girer ve 7 ayrıntıyı bulur: vadi, su kemeri, kuruluş rivayeti, kaya kilisesi, freskler, terk edilişi, restorasyon.
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart oyuncu E'ye basınca açılır. Kroki (M) bulunanları gösterir.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { SceneFog } from '../shared/SceneFog';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -28,7 +29,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Aqueduct, CliffFace, Ferns, Forest, Mist, Monastery, Mountains, Overhang, Path, SUN_DIR, Terrain, useMats } from './SumelaModels';
 
 const THEME = { accent: '#4d6a8a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

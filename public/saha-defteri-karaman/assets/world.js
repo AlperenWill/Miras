@@ -28,4 +28,4 @@ function plaque(x,z,c){
 
 cave();for(let j=0;j<3;j++){const z=4-j*7;const width=[1.5,3,2][j];arch(0,z-1.5,width,1.65,'#ab9179',1.5);for(let side of [-1,1]){box(side*4.7,1.45,z,1.6,2.9,5.8,'#b1987c');box(side*3.85,1.25,z,.08,1.5,j===2?2.1:1.1,j===2?'#caddce':'#655447');box(side*3.85,.43,z,.6,.18,1.35,'#917861')}lamp(3.3,z-1,0xffce9e)}for(const n of s.stops)plaque(n.x,n.z,'#9d8367');
 
-const marker=new T.Mesh(new T.TorusGeometry(.22,.045,8,24),new T.MeshBasicMaterial({color:0xffcb70}));scene.add(marker);return {marker,walk:(x,z)=>Math.abs(x)<(s.cave?5.4:9.2)&&z<12&&z> -15&&!walls.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d),animate:t=>{marker.rotation.y=t;for(const run of motions)run(t)}}}
+const marker=new T.Mesh(new T.TorusGeometry(.22,.045,8,24),new T.MeshBasicMaterial({color:0xffcb70}));scene.add(marker);return {marker,walk:(x,z)=>(s.cave?Math.abs(x)<5.4&&z<12&&z> -15:Math.abs(x)<53&&z<46&&z> -50)&&!walls.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d),animate:t=>{marker.rotation.y=t;for(const run of motions)run(t)}}}

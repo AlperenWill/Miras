@@ -4,6 +4,7 @@
  * Çarşıya ve sokaklara dağılmış beş ustayı bul, E ile cuma duasına davet et: usta işini bırakıp Orta Çarşı'daki çınarın altına yürür.
  * Hepsi toplanınca esnaf duası kartı açılır. 5 ayrıntı + 5 usta.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -27,7 +28,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Ground, Town, Trees, useMats } from './MudurnuModels';
 
 const THEME = { accent: '#7a5a3a' };
-const EYE = 1.62, WALK = 2, RUN = 4.2, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 820, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(-0.4, 0.8, 0.45).normalize();
 

@@ -5,6 +5,7 @@
  * gözeler, kutsal su, millî park, endemik bitkiler, yaban keçileri, Munzur Çayı, koruma. Yalnızca yol üzerinde yürünür.
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart oyuncu E'ye basınca açılır. Kroki (M) bulunanları gösterir.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { BOUNDS, RIVER_X0, SPOTS, SPRINGS, START, TRAILS, groundY, nearestSpot, 
 import { Bridges, Goats, Grass, Mountains, ParkSign, Rocks, SpringMouths, SUN_DIR, Terrain, Trails, Trees, Water } from './MunzurModels';
 
 const THEME = { accent: '#2f7d86' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 1400, gain: 0.07 }, 'any');   // rüzgâr yerine akan su uğultusu
 
 /* ---------- durum ---------- */
