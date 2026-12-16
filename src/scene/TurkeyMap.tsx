@@ -74,6 +74,7 @@ export function TurkeyMap() {
 
   return (
     <group>
+      <Neighbors />
       {regionShapes.map(({ def, shapes, center }) =>
         def.id === region ? null : (
           <RegionMesh key={def.id} id={def.id} color={OPEN_REGIONS.has(def.id) ? def.color : PALETTE.locked} name={def.name} shapes={shapes} center={center} locked={!OPEN_REGIONS.has(def.id)} />
@@ -90,6 +91,39 @@ export function TurkeyMap() {
         />
       ))}
     </group>
+  );
+}
+
+/** Komşu ülkeler: düz gri, alçak; tıklama/üzerine gelme yok (ışın atışına katılmaz, deniz tıklaması alttan çalışır) */
+const NEIGHBOR_HEIGHT = 0.22;
+let neighborsP: Promise<MultiPolygon> | null = null;
+function Neighbors() {
+  const [geom, setGeom] = useState<MultiPolygon | null>(null);
+  useEffect(() => {
+    neighborsP ??= fetch(`${import.meta.env.BASE_URL}data/neighbors.json`).then((r) => r.json()).then((f) => f.geometry as MultiPolygon);
+    neighborsP.then(setGeom).catch(() => {});
+  }, []);
+  if (!geom) return null;
+  return <NeighborMesh geom={geom} />;
+}
+function NeighborMesh({ geom }: { geom: MultiPolygon }) {
+  const shapes = useMemo(() => geometryToShapes(geom), [geom]);
+  const geo = useExtrude(shapes, NEIGHBOR_HEIGHT);
+  const mats = useMemo(() => [
+    new THREE.MeshStandardMaterial({ color: PALETTE.neighbor, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: shade(PALETTE.neighbor, 0.8), roughness: 1 }),
+  ], []);
+  const outline = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(shapeOutline(shapes, NEIGHBOR_HEIGHT + 0.004), 3));
+    return g;
+  }, [shapes]);
+  return (
+    <mesh geometry={geo} material={mats} rotation={ROT} raycast={() => null}>
+      <lineSegments geometry={outline} raycast={() => null}>
+        <lineBasicMaterial color="#ffffff" transparent opacity={0.7} />
+      </lineSegments>
+    </mesh>
   );
 }
 
