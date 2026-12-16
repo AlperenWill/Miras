@@ -5,6 +5,7 @@
  * Candaroğlu Mahmut Bey, "Çivisiz Cami", ahşap direkler, kalem işi tavan, Dünya Mirası, onarım.
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { SceneFog } from '../shared/SceneFog';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -27,7 +28,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Cemetery, Grass, Ground, Houses, Mosque, Mountains, PaintCells, SUN_DIR, Trees, paintState, useMats } from './MahmutbeyModels';
 
 const THEME = { accent: '#8a4a2a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

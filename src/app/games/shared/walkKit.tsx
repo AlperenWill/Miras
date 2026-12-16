@@ -23,7 +23,7 @@ export const dprFor = (t: Tier): [number, number] => (t === 'high' ? [1, 2] : t 
 export const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export { makeRoute, type V3 } from './route';
-import { freePos, freeStep, inputDir, type V3 } from './route';
+import { inputDir, roamPos, roamStep, type Roam, type V3 } from './route';
 import { useXr } from './xr/GameVR';
 
 /* ---------- canvas dokuları ---------- */
@@ -60,7 +60,7 @@ export class WalkAudio {
 }
 
 /* ---------- giriş: klavye + sürükleme ---------- */
-export interface Live { s: number; v: number; input: number; yaw: number; pitch: number; /** yanal sapma (rota koridoru) */ o: number; /** yana adım girişi (A/D) */ strafe: number }
+export interface Live extends Roam { s: number; v: number; input: number; yaw: number; pitch: number; /** yanal sapma (rota koridoru) */ o: number; /** yana adım girişi (A/D) */ strafe: number }
 export const newLive = (): Live => ({ s: 0, v: 0, input: 0, yaw: 0, pitch: 0, o: 0, strafe: 0 });
 /** Klavye döngüsü ve işaretçi işleyicileri. canMove false iken sürükleme yalnızca bakış içindir. */
 /** lookEnabled: fareyle bakış (imleç kilidi) ne zaman açık olsun; kart/bulmaca açıkken false ver ki düğmelere tıklanabilsin */
@@ -98,8 +98,8 @@ export function stepWalk(camera: THREE.Camera, live: Live, cs: CamState, route: 
   const yawW = cs.head + live.yaw, dir = canWalk ? inputDir(yawW, live.input, live.strafe) : null; if (dir) cs.dir = dir;
   const want = dir ? Math.min(1, Math.hypot(live.input, live.strafe)) * speed : 0;
   live.v += (want - live.v) * (1 - Math.exp(-dt * 5));
-  const before = live.s, o0 = live.o; if (cs.dir && live.v > 0.01) freeStep(route.routeAt, route.ROUTE_LEN, live, cs.dir[0] * live.v * dt, cs.dir[1] * live.v * dt, width);
-  const moved = Math.hypot(live.s - before, live.o - o0), P = freePos(route.routeAt, live.s, live.o);
+  void width;   // eski koridor genişliği: artık görünmez duvar yok, engel gerçek geometri ve düşme (roamStep)
+  const moved = cs.dir && live.v > 0.01 ? roamStep(route.routeAt, route.ROUTE_LEN, live, cs.dir[0] * live.v * dt, cs.dir[1] * live.v * dt) : 0, P = roamPos(route.routeAt, live);
   cs.step += moved; cs.bob += moved * 2.2; let stepped = false; if (cs.step > 0.78) { cs.step = 0; stepped = true; }
   if (useXr.getState().on) return stepped;   // VR: kamerayı gözlük sürer (konum routeVR ile live.s/o'ya yazılır)
   _e.set(live.pitch - 0.05, yawW, 0); camera.quaternion.setFromEuler(_e);

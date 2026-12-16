@@ -4,6 +4,7 @@
  * Oyuncu çayırdan mezarlığa girer, şahidelerin arasında yürür. Dört süslü şahidede E ile motifi kâğıda çıkarır (motif defteri). Dört motif
  * toplanınca defterdeki usta imzalarını karşılaştırıp aynı ustanın iki taşını bulur. 6 ayrıntı + 4 motif + usta. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -26,7 +27,7 @@ import { BAYINDIR, CARD_USTA, FIELD, MOTIF_CARD, SPOTS, STELES, START, ULU, grav
 import { Grass, Graves, Ground, Kumbets, Lake, Mountains, SpecialSteles, drawMotif, drawUsta } from './AhlatModels';
 
 const THEME = { accent: '#8a4a36' };
-const EYE = 1.62, WALK = 2.0, RUN = 4.4, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(-0.5, 0.55, 0.65).normalize();
 

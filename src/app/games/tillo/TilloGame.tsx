@@ -6,6 +6,7 @@
  * ışık pencereden girer; ama pencere 1960'lardaki onarımda yer değiştirmiştir — doğu duvarında doğru pencereyi açmak gerekir (2011).
  * 3 ayrıntı + pencere + ışık. Kroki yok (tek yapı).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -27,7 +28,7 @@ import { CARD_LIGHT, CARD_WIN, OLD_WIN, ROOM, SAND, SPOTS, START, TRUE_WIN, WATC
 import { Beam, Ground, Hills, Houses, Tomb, useMats } from './TilloModels';
 
 const THEME = { accent: '#b0702a' };
-const EYE = 1.62, WALK = 1.6, RUN = 3.4, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 const DAY_SUN = new THREE.Vector3(-0.3, 0.75, 0.55).normalize();
 

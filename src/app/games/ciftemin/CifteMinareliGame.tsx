@@ -4,6 +4,7 @@
  * Oyuncu meydandan taç kapıya yürür, iki katlı revaklı avluya girer, güney eyvandan türbeye geçer. Yapıyı kimin ne zaman yaptırdığı
  * kaynaklarda farklıdır: üç ipucunu bul (E), sonra panoda her iddiayı dayanağıyla eşleştir. 5 ayrıntı + 3 ipucu + pano. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -26,7 +27,7 @@ import { CARD_PANO, CLAIMS, CLUES, MED, MINARETS, SPOTS, START, TURBE, ULU, grou
 import { Ground, HalfPanel, Madrasa, Minarets, Mountains, Portal, Surroundings, Turbe, useMats } from './CifteModels';
 
 const THEME = { accent: '#2f5f86' };
-const EYE = 1.62, WALK = 2.0, RUN = 4.4, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(-0.4, 0.62, -0.62).normalize();
 

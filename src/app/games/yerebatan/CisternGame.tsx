@@ -6,6 +6,7 @@
  * Yürüme: WASD / sol joystick; koşma yok. Nişangâh ortada sabit; bir ilgi noktasına bakınca parlar → E / "İncele".
  * Medusa başlarında da inceleme yalnızca E / İncele ile açılır (MedusaInteraction.tsx).
  */
+import { WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -139,7 +140,7 @@ function Game({ onExit }: { onExit: () => void }) {
             setPose: (x, z, yaw) => { shared.fp.current = { ...shared.fp.current, x, z, yaw, pitch: 0, vx: 0, vz: 0 }; },
             ground: () => DECK_Y,
             walkable,
-            walkSpeed: 1.6,
+            walkSpeed: WALK_SPEED,
             canMove: () => started && !card,
             modal: () => (card ? { tag: card.kind === 'medusa' ? 'Medusa başı' : 'Yerebatan Sarnıcı', title: card.name, blocks: [{ k: 'p', t: card.text }, { k: 'n', t: 'Kaynak: ' + card.source.title }], buttons: [{ label: 'Kapat', primary: true, run: closeCard }] } : null),
             hud: () => (started ? { tag: 'Yerebatan Sarnıcı', title: target ? 'İncele: ' + target.name : `Medusa ${medusaSeen}/2`, lines: [target ? 'A / X: incele.' : 'Sütunlara ve Medusa başlarına ışınla işaret edip tetiğe bas.'], done: seen.length, total: POIS.length } : null),

@@ -5,6 +5,7 @@
  * 6 ayrıntı: Sinan'ın ustalık eseri, dört minare, avlu, tek büyük mekân, sekiz ayaklı kubbe, İznik çinileri.
  * Yaklaşınca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -27,7 +28,7 @@ import { AREA, BOUNDS, COLUMNS, COURT, DOOR, GATE, HALL, MINARETS, MINARET_R, PI
 import { City, Court, Kulliye, Grass, Ground, Hills, Minarets, Mosque, SUN_DIR, Trees, useMats } from './SelimiyeModels';
 
 const THEME = { accent: '#2f5f8a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

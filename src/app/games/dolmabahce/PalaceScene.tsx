@@ -9,7 +9,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { MeshReflectorMaterial } from '@react-three/drei';
-import { CHANDELIER, DOME, ROOMS, STAIR, SUFERA_CHANDELIER, UPPER, stairAngle, stairAt, type Room } from './palace';
+import { CHANDELIER, COLUMNS, DOME, DOORS, LANDING, ROOMS, STAIR, SUFERA_CHANDELIER, UPPER, stairAngle, stairAt, type Door, type Room } from './palace';
 import { brass, crystal, domePaint, gold, goldPlain, hereke, mahogany, marble, velvet, wallPanel } from './LuxuryMaterialSystem';
 import { CrystalChandelier, GRAND, SALON } from './CrystalChandelier';
 import type { Plan } from './ReflectionOptimizer';
@@ -17,29 +17,39 @@ import { flagTex } from '../kiz-kulesi/FerryModel';
 
 const T = Math.PI * 2;
 const room = (id: string) => ROOMS.find((r) => r.id === id)!;
-type Door = { side: 'n' | 's' | 'e' | 'w'; a: number; b: number; h: number };
-const DOORS: Record<string, Door[]> = {
-  medhal: [{ side: 'n', a: -2, b: 2, h: 5 }, { side: 's', a: -2, b: 2, h: 5 }],
-  muayede: [{ side: 's', a: -2, b: 2, h: 5 }, { side: 'e', a: -23, b: -17, h: 5 }],
-  koridor: [{ side: 'w', a: -23, b: -17, h: 5 }, { side: 'e', a: -23, b: -17, h: 5 }],
-  merdiven: [{ side: 'w', a: -23, b: -17, h: 5 }],
-  sufera: [{ side: 'e', a: -47, b: -41, h: 4.5 }],
-  ataturk: [{ side: 'w', a: -47, b: -41, h: 4.5 }],
-};
+const PANEL = 3;   // tek duvar dokusu: her 3 m'de bir pano (dünya ölçüsünde UV; her duvarda aynı boyut, gerilme yok)
+/** Dünya ölçülü UV'li düzlem: doku her yüzeyde aynı boyda tekrarlanır */
+function panelPlane(w: number, h: number, v0 = 0) {
+  const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * w) / PANEL, (uv.getY(i) * h + v0) / PANEL);
+  return g;
+}
 
-/** İçe bakan duvarlar (kapı açıklıklı); duvar başına alt panel + üst sıva bandı */
-function Walls({ r, doors, mat, top }: { r: Room; doors: Door[]; mat: THREE.Material; top: THREE.Material }) {
+/** İçe bakan duvarlar: tek doku (pano), kapı açıklıkları kesilir; açıklığa kalın kasa (söve + lento) konur ki duvar kenarı kâğıt gibi görünmesin.
+ *  Komşu odaların duvarları aynı çizgide ama ters yüzlüdür (tek yüz) → üst üste binme (z-fighting) olmaz. */
+function Walls({ r, doors, mat, frame, leaf }: { r: Room; doors: Door[]; mat: THREE.Material; frame: THREE.Material; leaf: THREE.Material }) {
   const parts: JSX.Element[] = [];
   const sides: [Door['side'], number, number, number, number][] = [['n', r.x0, r.x1, r.z0, 0], ['s', r.x0, r.x1, r.z1, Math.PI], ['w', r.z0, r.z1, r.x0, Math.PI / 2], ['e', r.z0, r.z1, r.x1, -Math.PI / 2]];
   for (const [side, a0, a1, at, rot] of sides) {
-    const ds = doors.filter((d) => d.side === side).sort((p, q) => p.a - q.a), cuts: [number, number, number][] = [];   // [a, b, alt yükseklik]
-    let a = a0; for (const d of ds) { if (d.a > a) cuts.push([a, d.a, 0]); cuts.push([d.a, d.b, d.h]); a = d.b; } if (a < a1) cuts.push([a, a1, 0]);
-    cuts.forEach(([p, q, y0], i) => {
-      const len = q - p, mid = (p + q) / 2, h = r.h - y0, pos: [number, number, number] = side === 'n' || side === 's' ? [mid, r.y + y0 + h / 2, at] : [at, r.y + y0 + h / 2, mid];
-      const lower = Math.min(h, 3.2 - y0);
-      parts.push(<mesh key={`${side}${i}`} position={pos} rotation-y={rot} material={y0 > 0 ? top : mat}><planeGeometry args={[len, h]} /></mesh>);
-      if (y0 === 0 && lower > 0) parts.push(<mesh key={`${side}${i}b`} position={side === 'n' || side === 's' ? [mid, r.y + 3.25, at + (side === 'n' ? 0.03 : -0.03)] : [at + (side === 'w' ? 0.03 : -0.03), r.y + 3.25, mid]} rotation-y={rot} material={goldPlain()}><planeGeometry args={[len, 0.1]} /></mesh>);
-    });
+    const ns = side === 'n' || side === 's', P = (along: number, y: number, off = 0): [number, number, number] => ns ? [along, y, at + off] : [at + off, y, along];
+    const ds = doors.filter((d) => d.side === side).sort((p, q) => p.a - q.a), cuts: [number, number, number, number][] = [];   // [a, b, alt, üst]
+    let a = a0;
+    for (const d of ds) {
+      if (d.a > a) cuts.push([a, d.a, 0, r.h]);
+      const y0 = d.y ?? 0; if (y0 > 0) cuts.push([d.a, d.b, 0, y0]); cuts.push([d.a, d.b, y0 + d.h, r.h]); a = d.b;
+    }
+    if (a < a1) cuts.push([a, a1, 0, r.h]);
+    cuts.forEach(([p, q, y0, y1], i) => { const len = q - p, h = y1 - y0; if (len < 0.01 || h < 0.01) return;
+      // u: duvar boyunca dünya koordinatı (yön ters yüzlerde de aynı desen)
+      const g = panelPlane(len, h, y0); parts.push(<mesh key={`${side}${i}`} geometry={g} position={P((p + q) / 2, r.y + y0 + h / 2)} rotation-y={rot} material={mat} />); });
+    // kapı kasası: iki söve + lento (0,5 m derin, duvar çizgisinin iki yanına taşar); kapalı kapıya iki kanat
+    for (const d of ds) {
+      const y0 = r.y + (d.y ?? 0), mid = (d.a + d.b) / 2, w = d.b - d.a, D = 0.5;
+      for (const e of [d.a, d.b]) parts.push(<mesh key={`${side}j${e}`} position={P(e, y0 + d.h / 2)} rotation-y={ns ? 0 : Math.PI / 2} material={frame}><boxGeometry args={[0.24, d.h, D]} /></mesh>);
+      parts.push(<mesh key={`${side}l${d.a}`} position={P(mid, y0 + d.h + 0.15)} rotation-y={ns ? 0 : Math.PI / 2} material={frame}><boxGeometry args={[w + 0.48, 0.3, D]} /></mesh>);
+      if (d.y) parts.push(<mesh key={`${side}e${d.a}`} position={P(mid, y0 - 0.15)} rotation-y={ns ? 0 : Math.PI / 2} material={frame}><boxGeometry args={[w + 0.48, 0.3, D]} /></mesh>);
+      if (d.shut) for (const s2 of [-1, 1]) parts.push(<mesh key={`${side}k${s2}`} position={P(mid + (s2 * w) / 4, y0 + d.h / 2)} rotation-y={ns ? 0 : Math.PI / 2} material={leaf}><boxGeometry args={[w / 2 - 0.02, d.h, 0.12]} /></mesh>);
+    }
   }
   return <>{parts}</>;
 }
@@ -58,7 +68,7 @@ function Floor({ r, reflect, plan, mat }: { r: Room; reflect: boolean; plan: Pla
 /** Uzun pencereler: soğuk gün ışığı yayan cam + kadife perdeler (yüz: içeri) */
 function Windows({ side, r, at, count, y0 = 1, h = 6, skip }: { side: 'e' | 'w'; r: Room; at: number; count: number; y0?: number; h?: number; skip?: [number, number] }) {
   const glass = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color('#dcecff').multiplyScalar(1.5), toneMapped: false }), []), curtain = useMemo(() => velvet('#7a1420'), []);
-  const zs = Array.from({ length: count }, (_, i) => r.z0 + ((i + 0.5) / count) * (r.z1 - r.z0)).filter((z) => !skip || z < skip[0] - 1.6 || z > skip[1] + 1.6), rot = side === 'e' ? -Math.PI / 2 : Math.PI / 2, d = side === 'e' ? -0.03 : 0.03;
+  const zs = Array.from({ length: count }, (_, i) => r.z0 + ((i + 0.5) / count) * (r.z1 - r.z0)).filter((z) => !skip || z < skip[0] - 1.6 || z > skip[1] + 1.6), rot = side === 'e' ? -Math.PI / 2 : Math.PI / 2, d = side === 'e' ? -0.06 : 0.06;
   return (
     <>
       {zs.map((z) => (
@@ -81,12 +91,12 @@ function Coffers({ r, step = 2.4, y }: { r: Room; step?: number; y: number }) {
 }
 
 export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medhal' | 'muayede' | 'sufera' | null }) {
-  const M = useMemo(() => ({ floor: marble('floor', 8, 8, 0.08), white: marble('white', 1, 3, 0.15), panel: wallPanel(6, 2), top: new THREE.MeshStandardMaterial({ color: '#f0e3cc', roughness: 0.8 }), scag: new THREE.MeshPhysicalMaterial({ color: '#d9a7a0', roughness: 0.15, clearcoat: 0.8 }), parquet: new THREE.MeshStandardMaterial({ color: '#7a4a2a', roughness: 0.45 }) }), []);
+  const M = useMemo(() => ({ floor: marble('floor', 8, 8, 0.08), white: marble('white', 1, 3, 0.15), panel: wallPanel(1, 1), frame: marble('white', 1, 1, 0.15), scag: new THREE.MeshPhysicalMaterial({ color: '#d9a7a0', roughness: 0.15, clearcoat: 0.8 }), parquet: new THREE.MeshStandardMaterial({ color: '#7a4a2a', roughness: 0.45 }) }), []);
   const carpet = useMemo(() => hereke(plan.tier === 'high'), [plan.tier]), carpetS = useMemo(() => hereke(false), []);
   const mu = room('muayede'), me = room('medhal'), st = room('merdiven'), su = room('sufera'), at = room('ataturk'), ko = room('koridor');
   // Muayede: 56 sütun (her kenarda 14), duvarlardan 3 m içeride; sütun + yaldızlı başlık + kaide
   const cols = useMemo(() => {
-    const pts: [number, number][] = []; for (let i = 0; i < 14; i++) { const t = -17 + (i / 13) * 34; pts.push([t, mu.z0 + 3], [t, mu.z1 - 3]); } for (let i = 1; i < 13; i++) { const t = mu.z0 + 3 + (i / 13) * 34; pts.push([mu.x0 + 3, t], [mu.x1 - 3, t]); }
+    const pts = COLUMNS;
     const shaft = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.42, 0.46, 10.6, 18), M.scag, pts.length), cap = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.62, 0.42, 0.7, 18), gold(), pts.length * 2), M4 = new THREE.Matrix4();
     pts.forEach(([x, z], i) => { shaft.setMatrixAt(i, M4.makeTranslation(x, 0.5 + 5.3, z)); cap.setMatrixAt(i * 2, M4.makeTranslation(x, 11.15, z)); cap.setMatrixAt(i * 2 + 1, M4.makeTranslation(x, 0.25, z)); });
     return { shaft, cap, n: pts.length };
@@ -125,7 +135,7 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
     const soffitG = new THREE.BufferGeometry(); soffitG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); soffitG.setIndex(idx); soffitG.computeVertexNormals();
     const newels = ([-1, 1] as const).flatMap((side) => [-1, 1].map((edge) => stairAt(side, 0, STAIR.r + edge * (W2 - 0.1))));
     const tube = (pts: THREE.Vector3[], w: number) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, w, 8);
-    return { steps, bal, runner, soffitG, newels, rails: rails.map((pts) => tube(pts, 0.045)), low: low.map((pts) => tube(pts, 0.03)) };
+    return { steps, bal, balG, balMat, runner, soffitG, newels, rails: rails.map((pts) => tube(pts, 0.045)), low: low.map((pts) => tube(pts, 0.03)) };
   }, [plan.transmission]);
   const skylight = useMemo(() => { const n = 8, im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.12, st.z1 - st.z0), brass(), n * 2), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(); for (let i = 0; i < n; i++) { const x = st.x0 + ((i + 0.5) / n) * (st.x1 - st.x0); im.setMatrixAt(i, M4.makeTranslation(x, st.h - 0.05, (st.z0 + st.z1) / 2)); const z = st.z0 + ((i + 0.5) / n) * (st.z1 - st.z0); im.setMatrixAt(n + i, M4.compose(new THREE.Vector3((st.x0 + st.x1) / 2, st.h - 0.05, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), new THREE.Vector3(1, 1, (st.x1 - st.x0) / (st.z1 - st.z0)))); } return im; }, [st]);
   const clock = useMemo(() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d')!; g.fillStyle = '#f4efe2'; g.beginPath(); g.arc(128, 128, 120, 0, T); g.fill(); g.strokeStyle = '#3a2a1a'; g.lineWidth = 6; g.stroke(); g.fillStyle = '#2a1a10'; for (let i = 0; i < 12; i++) { const a = (i / 12) * T; g.fillRect(128 + Math.cos(a) * 100 - 3, 128 + Math.sin(a) * 100 - 3, 6, 6); }
@@ -142,7 +152,7 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
       <Floor r={su} reflect={reflector === 'sufera' && plan.reflect === 'planar'} plan={plan} mat={M.parquet} />
       <Floor r={at} reflect={false} plan={plan} mat={M.parquet} />
       {/* duvarlar */}
-      {ROOMS.map((r) => <Walls key={r.id} r={r} doors={DOORS[r.id]} mat={M.panel} top={M.top} />)}
+      {ROOMS.map((r) => <Walls key={r.id} r={r} doors={DOORS[r.id as keyof typeof DOORS]} mat={M.panel} frame={M.frame} leaf={mahogany()} />)}
       {/* Medhal: kasetli tavan, ayna + konsol, şamdan, pencereler */}
       <Coffers r={me} y={me.h} />
       <Windows side="w" r={me} at={me.x0} count={3} h={5} skip={[5.5, 8.5]} /><Windows side="e" r={me} at={me.x1} count={3} h={5} skip={[3.5, 6.5]} />
@@ -177,7 +187,13 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
       {stair.newels.map((n, i) => <group key={'n' + i} position={n}><mesh position={[0, 0.55, 0]} material={mahogany()}><cylinderGeometry args={[0.09, 0.11, 1.1, 12]} /></mesh><mesh position={[0, 1.14, 0]} material={brass()}><sphereGeometry args={[0.11, 12, 8]} /></mesh></group>)}
       {stair.low.map((g, i) => <mesh key={'b' + i} geometry={g} material={brass()} />)}
       {stair.rails.map((g, i) => <mesh key={i} geometry={g} material={mahogany()} />)}
-      <mesh position={[STAIR.cx, UPPER - 0.15, st.z0 + 1.8]} material={marble('white', 3, 1, 0.12)}><boxGeometry args={[12, 0.3, 3.6]} /></mesh>
+      <mesh position={[(LANDING.x0 + LANDING.x1) / 2, UPPER - 0.15, (LANDING.z0 + LANDING.z1) / 2]} material={marble('white', 3, 1, 0.12)}><boxGeometry args={[LANDING.x1 - LANDING.x0, 0.3, LANDING.z1 - LANDING.z0]} /></mesh>
+      {/* sahanlık korkuluğu (merdiven boşluğuna bakan kenar; kolların bağlandığı orta kısım açık) */}
+      {([[LANDING.x0, 32.6], [37.4, LANDING.x1]] as const).map(([a, b]) => <group key={a}>
+        <mesh position={[(a + b) / 2, UPPER + 0.95, LANDING.z1 - 0.06]} material={mahogany()}><boxGeometry args={[b - a, 0.09, 0.12]} /></mesh>
+        <mesh position={[(a + b) / 2, UPPER + 0.08, LANDING.z1 - 0.06]} material={brass()}><boxGeometry args={[b - a, 0.06, 0.08]} /></mesh>
+        {Array.from({ length: Math.round((b - a) / 0.35) }, (_, i) => <mesh key={i} position={[a + 0.17 + i * 0.35, UPPER + 0.1, LANDING.z1 - 0.06]} geometry={stair.balG} material={stair.balMat} />)}
+      </group>)}
       <mesh position={[STAIR.cx, st.h, (st.z0 + st.z1) / 2]} rotation-x={Math.PI / 2}><planeGeometry args={[st.x1 - st.x0, st.z1 - st.z0]} /><meshBasicMaterial color={new THREE.Color('#e4f0ff').multiplyScalar(1.4)} toneMapped={false} side={THREE.DoubleSide} /></mesh>
       <primitive object={skylight} />
       <Windows side="e" r={st} at={st.x1} count={3} h={7} y0={4} />

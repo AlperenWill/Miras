@@ -4,6 +4,7 @@
  * Küçük atölyede üç ayrıntı (E) ve baskı tezgâhı: örnek yazmaya bakarak önce kalıplarla motiflerin çizgisini basar, sonra içlerini
  * fırçayla boyarsın (kalıp-kalem). Yanlış kalıp ya da renk hata sayılır; 3 hatada bez yenilenir. 3 ayrıntı + yazma.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -24,7 +25,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Bench, Hanging, Room, Tools, targetDataUrl, useMats } from './TokatModels';
 
 const THEME = { accent: '#9a2f28' };
-const EYE = 1.62, WALK = 1.3, RUN = 2.6, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 480, gain: 0.07 }, 'any');
 
 type Card = Pick<Spot, 'id' | 'name' | 'kicker' | 'text' | 'source'>;

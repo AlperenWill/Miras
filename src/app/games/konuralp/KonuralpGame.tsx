@@ -4,6 +4,7 @@
  * Roma tiyatrosunda ve çevresinde beş kazı açması var. Açmaya yaklaş, E ile toprağı katman katman kaldır (4 katman); buluntu ortaya
  * çıkınca bilgi kartı açılır. Beşi bitince kazı sezonu kartı. 4 ayrıntı + 5 açma.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Surround, Terrain, Theatre, at, canvasTex, useMats, type Mats } from './KonuralpModels';
 
 const THEME = { accent: '#8a5a3a' };
-const EYE = 1.62, WALK = 2, RUN = 4.2, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 700, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(0.35, 0.8, 0.5).normalize();
 

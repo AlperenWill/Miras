@@ -5,6 +5,7 @@
  * 5 ayrıntı: Yürüyen Köşk, çınar ağacı, raylarla kaydırma, restorasyon ve ziyaret, Termal'deki köşkün ayrı olduğu.
  * Yaklaşınca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { AREA, BEDS, BOUNDS, GARDEN, GATE, KOSK, OLD_KOSK, POND, RAILS, SHIFT, S
 import { Backdrop, Garden, Grass, Ground, Kosk, PlaneTree, Rails, SUN_DIR, Town, Winch, useMats } from './YalovaKoskModels';
 
 const THEME = { accent: '#5d7a4a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

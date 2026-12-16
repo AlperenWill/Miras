@@ -7,6 +7,7 @@
  *   kabartmayı bul ve dokun. Doğru sahne bilgi kartını açar; yanlışta hangi sahneye dokunduğun söylenir.
  * Öteki oyunlarla tutarlılık: ?q=, ?debug (__akdamar), tr-TR sesli okuma (rehber kadın sesi), WebGL yoksa Vikipedi yedeği.
  */
+import { WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -164,7 +165,7 @@ function vrOpts(pick: (id: Scene) => void, close: () => void): GameVROpts {
     setPose: (x, z) => { if (!onIsland()) return; live.orbit = Math.atan2(x, -z); live.radius = Math.hypot(x, z); },
     ground: (x, z) => (onIsland() ? islandHeight(x, z) : 0.4),
     walkable: (x, z) => onIsland() && ring(x, z),
-    walkSpeed: 1.6,
+    walkSpeed: WALK_SPEED,
     canMove: () => onIsland() && !st().card && !st().listOpen,
     follow: () => { const ph = st().phase, first = ph !== vrPhase.last; vrPhase.last = ph;
       if (ph === 'boat') return { x: live.boat.x, z: live.boat.z };

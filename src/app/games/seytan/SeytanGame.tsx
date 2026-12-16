@@ -5,6 +5,7 @@
  * boyundaki kapı, Karaçay Kanyonu, adın kökeni, Aziz Stefanos Kilisesi, dereye inen basamaklar, kalenin tarihi, koruma çalışmaları.
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart oyuncu E'ye basınca açılır. Kroki (M) bulunanları gösterir.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { BOUNDS, CHURCH, GATE, PATH_PTS, PATH_W, RUINS, SPOTS, START, TOWERS, gr
 import { Church, CliffRocks, Gate, Grass, Mountains, Path, Ruins, Steps, Stream, SUN_DIR, Terrain, Towers, Village, Walls, useMats } from './SeytanModels';
 
 const THEME = { accent: '#6b4a7a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 420, gain: 0.08 }, 'any');
 
 /* ---------- durum ---------- */

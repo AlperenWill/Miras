@@ -5,6 +5,7 @@
  * tabiat anıtı, kırılgan denge. Büyük ada iki iskele arasında gidip gelir: iskelede beklerken "Adaya bin" (E) ile üstüne çıkılır, ada
  * öbür iskeleye yanaşınca "İskeleye in" (E) ile inilir. Adadayken oyuncu adayla birlikte hareket eder, adanın üstünde yürüyebilir.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { BOUNDS, ISLANDS, ISLAND_Y, LAKE_R, PIERS, RING_R, SPOTS, SPUR, START, d
 import { Grass, Islands, Lake, Mountains, Paths, Piers, Reeds, SUN_DIR, Terrain, Trees, islandBob, sim } from './YuzenModels';
 
 const THEME = { accent: '#3f7f5a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 520, gain: 0.06 }, 'any');
 
 /* ---------- durum ---------- */

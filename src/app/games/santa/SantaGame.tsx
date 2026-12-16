@@ -4,6 +4,7 @@
  * Sisli, ladin ormanlı vadide yedi mahallenin kiliselerini bul (kilisenin kapısına yaklaşmak yeter). Her kilisede sis biraz açılır.
  * Pusula en yakın bulunmamış kilisenin yönünü birkaç saniye gösterir. 4 ayrıntı + 7 kilise.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -25,7 +26,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Forest, Hamlets, Terrain, useMats } from './SantaModels';
 
 const THEME = { accent: '#4a5d4a' };
-const EYE = 1.62, WALK = 2, RUN = 4.2, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 640, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(-0.3, 0.75, 0.5).normalize();
 

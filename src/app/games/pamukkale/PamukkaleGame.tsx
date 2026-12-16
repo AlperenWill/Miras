@@ -7,8 +7,10 @@
  * KAMERA: birinci şahıs, rotaya kilitli (W/S ya da dikey sürükleme), bakış serbest (Efes ve Zil Kale ile aynı şema).
  * Öteki oyunlarla tutarlılık: ?q=, ?debug (__pamuk), tr-TR sesli okuma, WebGL yoksa Vikipedi fotoğraflı yedek.
  */
+import { CollideRoot } from '../shared/collide';
+import { WALK_SPEED, moveSpeed } from '../shared/speed';
 import { PHOTOS } from './photos';
-import { freePos, walkFree } from '../shared/route';
+import { roamGround, roamPlace, roamPos, roamWalkable, walkFree, type Roam } from '../shared/route';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -19,7 +21,7 @@ import { Controls, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, StartShe
 import { useSettings } from '../shared/hud/settings';
 import { Info, MousePointer2 } from 'lucide-react';
 import { ArrowLeft, Droplets, Footprints, Search } from 'lucide-react';
-import { DRY, ROUTE_LEN, SPOTS, nearDry, nearSpot, routeAt, whiteness, type Pool, type Spot, closestS } from './terraces';
+import { DRY, ROUTE_LEN, SPOTS, nearDry, nearSpot, routeAt, whiteness, type Pool, type Spot } from './terraces';
 import { speakTr } from '../shared/voice';
 import { LOOK_PITCH, LOOK_YAW, LookCrosshair, useMouseLook } from '../shared/mouseLook';
 import { Sun, Clouds } from '../shared/scenery';
@@ -30,7 +32,7 @@ type Tier = 'low' | 'medium' | 'high';
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 const pinned = (() => { const q = new URLSearchParams(location.search).get('q'); return q === 'low' || q === 'medium' || q === 'high' ? (q as Tier) : null; })();
 function detectTier(): Tier { if (pinned) return pinned; const nav = navigator as Navigator & { deviceMemory?: number }; if ((nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4) return 'low'; return matchMedia('(pointer: coarse)').matches ? 'medium' : 'high'; }
-const WALK = 3.2, EYE = 1.6, WATER = '#7fd3dc';
+const WALK = () => moveSpeed(), EYE = 1.6, WATER = '#7fd3dc';
 
 /* ---------- ses: akan su, çıplak ayak (ıslak) / taş adım, havuz dolarken şırıltı ---------- */
 class PamukAudio {
@@ -55,7 +57,7 @@ interface S { started: boolean; filled: string[]; seen: string[]; card: Spot | n
 const INITIAL = { started: false, filled: [] as string[], seen: [] as string[], card: null, near: null, spot: null, endShown: false };
 const useDb = create<S>((set) => ({ ...INITIAL, muted: false, tts: true, set: (p) => set(p) }));
 const pause = { on: false };   // ≡ menü açıkken oyun durur
-const live = { s: 0, v: 0, input: 0, o: 0, strafe: 0, yaw: 0, pitch: 0.12, fill: {} as Record<string, number> };
+const live = { s: 0, v: 0, input: 0, o: 0, strafe: 0, yaw: 0, pitch: 0.12, fill: {} as Record<string, number>, ...({} as Omit<Roam, 's' | 'o'>) };
 
 export default function PamukkaleGame({ onExit }: { onExit: () => void }) {
   if (!supportsWebGL) return <Fallback onExit={onExit} />;
@@ -94,7 +96,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }} camera={{ fov: 62, near: 0.1, far: 1200, position: [30, 30, 190] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.72; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky={'#d6ecf3'} sun={'#fff6e6'} ground={'#f2f0ea'} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} /><Polish tier={tier} /><GameVR opts={vrOpts(pour, inspect, close)} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky={'#d6ecf3'} sun={'#fff6e6'} ground={'#f2f0ea'} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} /><Polish tier={tier} /><CollideRoot /><GameVR opts={vrOpts(pour, inspect, close)} /></Suspense>
       </Canvas>
       <TopRow onExit={onExit} objective={S.started ? <Objective icon={<Droplets size={15} />} label={nextP ? 'Kuru havuzlara suyu yönlendir' : done ? 'Hepsi tamam' : 'Hierapolis: yapıları incele (E)'} done={nextP ? S.filled.length : S.seen.length} total={nextP ? DRY.length : SPOTS.length} /> : undefined} right={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onExit={onExit} />} />
       {S.started && !S.card && S.near && <InteractPrompt icon={<Droplets size={18} />} label="Suyu bu havuza yönlendir" onClick={pour} />}
@@ -163,7 +165,7 @@ function Controller() {
   const { camera } = useThree(), st = useRef({ step: 0, bob: 0, grade: 0, head: NaN, near: '', spot: '' });
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState();
-    const moved = walkFree(live, st.current, routeAt, ROUTE_LEN, dt, WALK, 2, S.started && !S.card && !pause.on), R = routeAt(live.s), P = freePos(routeAt, live.s, live.o);
+    const moved = walkFree(live, st.current, routeAt, ROUTE_LEN, dt, WALK(), 2, S.started && !S.card && !pause.on), R = routeAt(live.s), P = roamPos(routeAt, live);
     st.current.step += Math.abs(moved); if (st.current.step > 0.75) { st.current.step = 0; audio.step(R.barefoot); } st.current.bob += Math.abs(moved) * 2.2;
     const np = S.started ? nearDry(live.s, S.filled) : null; if ((np?.id ?? '') !== st.current.near) { st.current.near = np?.id ?? ''; S.set({ near: np }); }
     const sp = S.started ? nearSpot(live.s) : null; if ((sp?.id ?? '') !== st.current.spot) { st.current.spot = sp?.id ?? ''; S.set({ spot: sp }); }   // kart kendiliğinden açılmaz: "İncele" (E)
@@ -211,16 +213,15 @@ function Fallback({ onExit }: { onExit: () => void }) {
 }
 
 /** VR: traverten yolunda serbest yürüyüş (yoldan en çok 2 m); su yönlendirme ve inceleme havadaki panelde */
-const onRoute = (x: number, z: number) => { const s = closestS(x, z), R = routeAt(s); return { s, R, o: (x - R.p[0]) * -R.dir[1] + (z - R.p[2]) * R.dir[0] }; };
 function vrOpts(pour: () => void, inspect: () => void, close: () => void): GameVROpts {
   const st = () => useDb.getState();
   return {
     accent: THEME.accent,
-    getPose: () => { const P = freePos(routeAt, live.s, live.o), d = routeAt(live.s).dir; return { x: P[0], z: P[2], yaw: Math.atan2(-d[0], -d[1]) }; },
-    setPose: (x, z) => { const r = onRoute(x, z); live.s = Math.max(0, Math.min(ROUTE_LEN, r.s)); live.o = Math.max(-2, Math.min(2, r.o)); },
-    ground: (x, z) => { const r = onRoute(x, z); return freePos(routeAt, r.s, Math.max(-2, Math.min(2, r.o)))[1]; },
-    walkable: (x, z) => { const r = onRoute(x, z); return Math.abs(r.o) <= 2 && Math.hypot(x - r.R.p[0], z - r.R.p[2]) <= 2.2; },
-    walkSpeed: 1.5,
+    getPose: () => { const P = roamPos(routeAt, live), d = routeAt(live.s).dir; return { x: P[0], z: P[2], yaw: Math.atan2(-d[0], -d[1]) }; },
+    setPose: (x, z) => roamPlace(routeAt, ROUTE_LEN, live, x, z),
+    ground: (x, z) => roamGround(routeAt, ROUTE_LEN, live, x, z),
+    walkable: (x, z) => roamWalkable(routeAt, ROUTE_LEN, live, x, z),
+    walkSpeed: WALK_SPEED,
     canMove: () => { const s = st(); return s.started && !s.card; },
     modal: () => { const s = st();
       if (!s.started) return { tag: 'Denizli · UNESCO Dünya Mirası', title: 'Pamukkale ve Hierapolis', blocks: [{ k: 'p', t: 'Traverten yolunda yürü. Kurumuş havuzlara suyu yönlendir, Hierapolis yapılarını incele.' }], buttons: [{ label: 'Başla', primary: true, run: () => { audio.unlock(); s.set({ started: true }); } }] };

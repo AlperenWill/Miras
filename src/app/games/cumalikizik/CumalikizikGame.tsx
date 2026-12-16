@@ -6,6 +6,7 @@
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart oyuncu E'ye (dokunmatikte düğmeye) basınca açılır. Kroki (M) bulunanları gösterir.
  * Masaüstü: WASD (A/D yana adım, Shift koş), tıkla ve fareyle bak. Dokunmatik: sol alttaki joystick yürür, ekranı sürükle bak.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -28,7 +29,7 @@ import { BOUNDS, HAMAM, HOUSES, MOSQUE, SPOTS, SQUARE, START, STREETS, heightAt,
 import { CourtGate, Fountain, Grass, Hamam, Houses, Knockers, Mosque, Mountains, PlaneTree, SUN_DIR, Streets, Terrain, Trees, Walls, useMats } from './CumalikizikModels';
 
 const THEME = { accent: '#b4532a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 650, gain: 0.05 }, 'any');
 
 /* ---------- durum ---------- */

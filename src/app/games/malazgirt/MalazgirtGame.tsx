@@ -4,6 +4,7 @@
  * Savaş sahnesi yoktur. Oyuncu yürüyüş yolunda kuzeye ilerler; yol boyunca karışık sırayla duran beş panodaki olayları toplar (E),
  * yolun ucundaki merasim alanında çizelgeyi açıp olayları tarih sırasına dizer. 2 ayrıntı + 5 pano + çizelge.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -25,7 +26,7 @@ import { ARCH, ARCH_AT, ARROWS, BOARD_ORDER, CARD_ARCH, CARD_DONE, CARD_MAP, EVE
 import { Arrows, Boards, Grass, Ground, MapTable, Mountains, Path, Plaza, Range, arrows, useMats } from './MalazgirtModels';
 
 const THEME = { accent: '#2f4a5c' };
-const EYE = 1.62, WALK = 1.6, RUN = 3.4, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(-0.4, 0.7, 0.55).normalize();
 

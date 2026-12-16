@@ -4,6 +4,7 @@
  * Oyuncu batıdaki kapıdan yuvarlak duvarın içine girer, kümbetin çevresindeki halka koridorda dolaşır: 13 nişin önünden geçtikçe sayılır.
  * Kümbet gövdesindeki aşınmış üç dilimde E ile doğru taş biçimini seçip onarır. 5 ayrıntı + nişler + dilimler.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -25,7 +26,7 @@ import { CARD_LOBE, CARD_NICHE, CORRECT_PROFILE, ERODED, NICHES, PROFILES, SPOTS
 import { Ground, Kervansaray, Kumbet, Mountains, RingWall, useMats } from './MamaModels';
 
 const THEME = { accent: '#7a6340' };
-const EYE = 1.62, WALK = 1.6, RUN = 3.4, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(-0.4, 0.7, 0.55).normalize();
 

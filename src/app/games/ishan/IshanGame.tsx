@@ -4,6 +4,7 @@
  * Kilise kazı buluntuları yüzünden kapalıdır. Oyuncu köyde kilisenin çevresinde dolaşır, dört ayrıntıyı inceler (E) ve pencere
  * altlarındaki üç taşa çıkıp içeri bakar (payeler ve kazı, apsis, kubbe freski). 4 ayrıntı + 3 pencere.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { SceneFog } from '../shared/SceneFog';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -26,7 +27,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { Church, Interior, Terrain, Village, useMats } from './IshanModels';
 
 const THEME = { accent: '#5d6b3a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 640, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(0.35, 0.7, 0.62).normalize();
 

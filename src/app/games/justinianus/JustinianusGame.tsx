@@ -5,6 +5,7 @@
  * Justinianus'un köprüsü, on iki kemer, taş köprüden önceki dubalı köprü, Çark Deresi, UNESCO geçici listesi.
  * Yaklaşınca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { APSE, AREA, BOUNDS, DECK_X, FLOOD, GAUGE, HALF_W, PIER_X, PIER_W, RAMP_
 import { Bridge, FloodWater, Gauge, Hills, Pontoon, Poplars, Reeds, SUN_DIR, Stream, Terrain, floodState, useMats } from './JustinianusModels';
 
 const THEME = { accent: '#7a6a4a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

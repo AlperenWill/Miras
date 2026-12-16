@@ -5,6 +5,7 @@
  * 7 ayrıntıyı bulur: kapı ve onarım yazıtı, burçlar, Selçuklu tahkimatı, Çoruh'a bakış, kazı alanı, İpek Yolu, "Çinimaçin" adı.
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart oyuncu E'ye (dokunmatikte düğmeye) basınca açılır. Kroki (M) bulunanları gösterir.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { SceneFog } from '../shared/SceneFog';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -28,7 +29,7 @@ import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from '
 import { City, Dig, Gate, Grass, Inscription, Mountains, Poplars, River, Road, Ruins, SUN_DIR, Terrain, Towers, Walls, useMats } from './BayburtModels';
 
 const THEME = { accent: '#8a5a2b' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 420, gain: 0.08 }, 'any');
 
 /* ---------- durum ---------- */

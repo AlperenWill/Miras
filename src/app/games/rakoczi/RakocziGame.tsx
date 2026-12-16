@@ -5,6 +5,7 @@
  * 6 ayrıntı: II. Ferenc Rákóczi, ahşap konak, bronz büst, Kelemen Mikes, üst katın koleksiyonu, Macar–Türk dostluğu.
  * Yaklaşınca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { BOUNDS, CASES, DESK, ENTRY, FOUNTAIN, HOUSE, PARTITION_DOOR, PARTITION_
 import { Backdrop, Garden, Grass, Ground, House, Letters, SUN_DIR, Town, Yard, letterState, useMats } from './RakocziModels';
 
 const THEME = { accent: '#8a5a32' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

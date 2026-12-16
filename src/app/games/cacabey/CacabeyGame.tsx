@@ -5,6 +5,7 @@
  * taçkapı ve yazıt, iki dilli vakfiye, aydınlık feneri, kuyu ve havuz, eyvan ve odalar, köşedeki kule, cephanelikten camiye.
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -26,7 +27,7 @@ import { BOUNDS, BUILDING, MINARET, OBS, OBSERVE, SPOTS, SQUARE, START, WELL, ZO
 import { Grass, Ground, Madrasa, Minaret, Mountains, Portal, SUN_DIR, Town, Trees, Well, useMats } from './CacabeyModels';
 
 const THEME = { accent: '#2f6f8a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

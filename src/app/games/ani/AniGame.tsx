@@ -6,6 +6,8 @@
  * MEKANİK: her noktada "Vizörü aç (E)" çıkar (kendiliğinden açılmaz); vizörde yapıyı ekranın ortasına (yatay yön) alınca deklanşör yanar, çekince albüme girer ve kart açılır.
  * KAMERA: birinci şahıs, rotaya kilitli (Troya, Efes ile aynı şema).
  */
+import { CollideRoot } from '../shared/collide';
+import { moveSpeed } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -59,7 +61,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }} camera={{ fov: 62, near: 0.1, far: 2200, position: [60, 30, -260] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.72; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
-        <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky="#cfdde6" sun="#ffe9cc" ground="#a59a68" sunDir={[-0.84, 0.42, -0.2]} /><Polish tier={tier} /><GameVR opts={vrOpts(shoot, close)} /></Suspense>
+        <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky="#cfdde6" sun="#ffe9cc" ground="#a59a68" sunDir={[-0.84, 0.42, -0.2]} /><Polish tier={tier} /><CollideRoot /><GameVR opts={vrOpts(shoot, close)} /></Suspense>
       </Canvas>
       <TopBar onExit={onExit} objective={S.started ? <Objective icon={<Camera size={15} />} label={nextShot ? `Sıradaki: ${nextShot.name}` : 'Albüm tamam'} done={S.album.length} total={SHOTS.length} /> : undefined} menu={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onRestart={restart} onExit={onExit} />} />
       {S.started && !S.albumOpen && <NavRail onNext={() => goTo(nI)} onPrev={() => goTo(pI)} onTurn={() => { nav.turn += Math.PI; }} onList={() => S.set({ albumOpen: true, card: null })} nextDisabled={nI < 0} prevDisabled={pI < 0} listLabel="Belge albümü" />}
@@ -138,7 +140,7 @@ function Controller() {
       if (Math.abs(nav.to - live.s) < 0.01) { const sh = nearShot(live.s), R = routeAt(live.s), hd = Math.atan2(-R.dir[0], -R.dir[1]); cs.current.head = hd; nav.to = null;
         if (sh) { live.yaw = wrapA(Math.atan2(-(sh.target[0] - R.p[0]), -(sh.target[2] - R.p[2])) - hd); } } }   // varınca yapıya dön (dar dikey ekranda da kadrajda kalsın)
     if (nav.turn) { const k = Math.sign(nav.turn) * Math.min(Math.abs(nav.turn), dt * 4); live.yaw += k; nav.turn -= k; }
-    if (stepWalk(camera, live, cs.current, { ROUTE_LEN, routeAt }, dt, !S.card && !S.albumOpen && nav.to === null && !pause.on, 3.4, 1.65, 5)) audio.step(650);
+    if (stepWalk(camera, live, cs.current, { ROUTE_LEN, routeAt }, dt, !S.card && !S.albumOpen && nav.to === null && !pause.on, moveSpeed(), 1.65, 5)) audio.step(650);
     const n = nearShot(live.s);
     // bakış yukarı-aşağı tamamen oyuncunun: kamera hedefe kendiliğinden eğilmez
     camera.getWorldDirection(_f); camera.getWorldPosition(_wp); const framed = !!n && aimError([_wp.x, _wp.z], [_f.x, _f.z], [n.target[0], n.target[2]]) < AIM_TOL;

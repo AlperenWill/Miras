@@ -5,6 +5,7 @@
  * Hevsel Bahçeleri'ne ve Dicle kıyısına iner. 8 ayrıntı (E ile kart) ve dürbünle bulunacak 6 kitabe/kabartma: dürbünü aç (B ya da düğme),
  * hedefi artı işaretinin ortasında kısa bir süre tut. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -27,7 +28,7 @@ import { BOUNDS, BRIDGE, BRIDGE_X0, GATE, HEVSEL, HOUSES, LENS, RAMP, SPOTS, STA
 import { Bridge, City, Grass, Ground, Hills, Houses, Paving, River, SUN_DIR, Stairs, Towers, Trees, Walls, useMats } from './DiyarbakirModels';
 
 const THEME = { accent: '#4a5560' };
-const EYE = 1.62, WALK = 1.8, RUN = 4.2, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 520, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

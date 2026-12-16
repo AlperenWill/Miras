@@ -3,6 +3,7 @@
  * Oyun yalnızca kendine özgü bulmaca panelini (modal), düğmelerini (actions) ve işaretlenebilir nesnelerini (pickables) ekler.
  * Konum `live.x/z`'ye yazılır; bakış `applyFp` tarafından başlıktan okunur (shared/fpLook.tsx).
  */
+import { WALK_SPEED } from '../speed';
 import type { GameVROpts, VRBtn, VRModal, VRPick } from './GameVR';
 
 type V3 = [number, number, number];
@@ -37,7 +38,7 @@ export function siteVR<Sp extends SiteSpot>(c: SiteVRCfg<Sp>): GameVROpts {
     setPose: (x, z, yaw) => { c.live.x = x; c.live.z = z; c.live.view.yaw = yaw; },
     ground: c.ground,
     walkable: c.walkable,
-    walkSpeed: c.speed ?? 1.6,
+    walkSpeed: WALK_SPEED,
     canMove: () => { const s = c.state(); return s.started && !s.card && !domModal() && (c.canMove ? c.canMove() : true); },
     modal: () => {
       const k = c.state().card;

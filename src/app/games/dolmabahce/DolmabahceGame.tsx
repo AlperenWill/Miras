@@ -8,8 +8,9 @@
  * Kalite: ReflectionOptimizer.reflectionPlan (düzlemsel yansıma / ortam küpü, transmission, kristal sayısı, LOD); kare hızı düşerse kademe iner.
  * Şanlıurfa ve öteki oyunlarla tutarlılık: aynı cihaz profili, ?q= / ?debug, pil tasarrufu, sesli okuma, WebGL yoksa fotoğraf yedeği.
  */
+import { RUN_SPEED, WALK_SPEED, moveSpeed } from '../shared/speed';
 import { PHOTOS } from './photos';
-import { freePos, freeStep, inputDir } from '../shared/route';
+import { inputDir } from '../shared/route';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -25,9 +26,9 @@ import { applyFp, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
 import { ArrowLeft, Gem, Search, Sparkles } from 'lucide-react';
 import { newRig } from '../kiz-kulesi/NPCController';
-import { ROUTE_LEN, ZONE_LABEL, closestS, routeAt, zoneAt, type Zone } from './palace';
+import { START, ZONE_LABEL, closestS, routeAt, slideWalk, supportAt, zoneAt, type Zone } from './palace';
 import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
-import { SPARKLES, nearSparkle, nextUnfound, pulse, type Sparkle } from './SparkleHuntMechanic';
+import { SPARKLES, nearSparkleAt, nextUnfound, pulse, type Sparkle } from './SparkleHuntMechanic';
 import { reflectionPlan, reflectorRoom, type Plan, type Tier } from './ReflectionOptimizer';
 import { PalaceScene } from './PalaceScene';
 import { palaceAudio } from './DolmabahceAudio';
@@ -46,7 +47,8 @@ interface S { started: boolean; zone: Zone; found: string[]; card: Sparkle | nul
 const INITIAL = { started: false, zone: 'medhal' as Zone, found: [] as string[], card: null, near: null, endShown: false };
 const useDb = create<S>((set) => ({ ...INITIAL, muted: false, tts: true, set: (p) => set(p) }));
 const pause = { on: false };   // ≡ menü açıkken oyun durur
-const live = { s: 0, v: 0, input: 0, o: 0, strafe: 0, goal: null as number | null, rig: newRig(0, 13, 0), view: { yaw: 0, pitch: 0 }, aimed: false, bob: 0 };
+const live = { x: START.x, y: START.y, z: START.z, input: 0, strafe: 0, goal: null as number | null, rig: newRig(START.x, START.z, 0), view: { yaw: START.yaw, pitch: 0 }, aimed: false, bob: 0 };
+const here = (): [number, number, number] => [live.x, live.y, live.z];
 
 export default function DolmabahceGame({ onExit }: { onExit: () => void }) {
   if (!supportsWebGL) return <Fallback onExit={onExit} />;
@@ -67,11 +69,11 @@ function Game({ onExit }: { onExit: () => void }) {
   }, []);
   const G = useSettings(); useEffect(() => { palaceAudio.setMuted(G.muted); }, [G.muted]);
   useEffect(() => { palaceAudio.setZone(S.zone); }, [S.zone]);
-  useEffect(() => () => { palaceAudio.dispose(); useDb.setState(INITIAL); Object.assign(live, { s: 0, v: 0, input: 0, goal: null, aimed: false }); }, []);
+  useEffect(() => () => { palaceAudio.dispose(); useDb.setState(INITIAL); Object.assign(live, { x: START.x, y: START.y, z: START.z, input: 0, goal: null, aimed: false }); }, []);
 
   const open = useCallback((k: Sparkle) => { const s = useDb.getState(); s.set({ card: k, found: s.found.includes(k.id) ? s.found : [...s.found, k.id] }); if (useSettings.getState().tts) palaceAudio.speak(`${k.name}. ${k.text}`); }, []);
   const close = useCallback(() => { useDb.getState().set({ card: null }); palaceAudio.hush(); }, []);
-  const goNext = useCallback(() => { const k = nextUnfound(live.s, useDb.getState().found); if (k) live.goal = k.sAnchor; }, []);
+  const goNext = useCallback(() => { const k = nextUnfound(closestS(here()), useDb.getState().found); if (k) live.goal = k.sAnchor; }, []);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -86,7 +88,7 @@ function Game({ onExit }: { onExit: () => void }) {
   }, [open, close, goNext]);
   useEffect(() => {
     if (!location.search.includes('debug')) return;
-    (window as unknown as { __dolma: unknown }).__dolma = { go: (s: number) => { live.s = s; live.goal = null; useDb.getState().set({ started: true }); }, open: (id: string) => open(SPARKLES.find((k) => k.id === id)!), close, state: () => ({ ...useDb.getState(), s: live.s }) };
+    (window as unknown as { __dolma: unknown }).__dolma = { go: (s: number) => { const p = routeAt(s).p; Object.assign(live, { x: p[0], y: p[1], z: p[2], goal: null }); useDb.getState().set({ started: true }); }, pos: () => here(), look: (yaw: number, pitch = 0) => { live.view.yaw = yaw; live.view.pitch = pitch; live.aimed = true; }, at: (x: number, y: number, z: number) => Object.assign(live, { x, y, z, goal: null }), open: (id: string) => open(SPARKLES.find((k) => k.id === id)!), close, state: () => ({ ...useDb.getState(), p: here() }) };
   }, [open, close]);
 
   const fpl = useFpLook(live.view, () => { const a = useDb.getState(); return a.started && !a.card && !pause.on; }, () => palaceAudio.unlock());
@@ -167,29 +169,32 @@ function Halos({ saver }: { saver: boolean }) {
 const _c = new THREE.Vector3(), _l = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
 function Controller() {
   const { camera, gl } = useThree();
-  const st = useRef({ step: 0, near: '', zone: '' as Zone | '', chimed: new Set<string>(), fov: 55, last: 0, dir: null as [number, number] | null }), cam = useRef({ p: new THREE.Vector3(0, 2.6, 18), q: new THREE.Quaternion() });
+  const st = useRef({ step: 0, near: '', zone: '' as Zone | '', chimed: new Set<string>(), fov: 55, last: 0 }), cam = useRef({ p: new THREE.Vector3(0, 2.6, 18), q: new THREE.Quaternion() });
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState(), t = clock.elapsedTime, xr = gl.xr.isPresenting;
-    // hız: girdi ya da otomatik hedef; yumuşak hızlanma (lüks mekânda ani hareket yok)
-    // serbest yürüyüş: bakılan yöne W/S + A/D (joystick), rota koridorunda (en çok 1,2 m sapma); otomatik hedef rota boyunca
-    const s0 = live.s, o0 = live.o;
-    if (live.goal !== null && !S.card) { const d = live.goal - live.s; if (Math.abs(d) < 0.15) live.goal = null; else { live.s = Math.max(0, Math.min(ROUTE_LEN, live.s + Math.sign(d) * Math.min(5, Math.abs(d) * 1.4 + 0.8) * dt)); live.o *= Math.exp(-dt * 2); } }
-    const idir = !xr && S.started && !S.card && !pause.on && live.goal === null ? inputDir(live.view.yaw, live.input, live.strafe) : null; if (idir) st.current.dir = idir;
-    live.v += ((idir ? Math.min(1, Math.hypot(live.input, live.strafe)) * 3.2 : 0) - live.v) * (1 - Math.exp(-dt * 4));
-    if (st.current.dir && live.v > 0.01) freeStep(routeAt, ROUTE_LEN, live, st.current.dir[0] * live.v * dt, st.current.dir[1] * live.v * dt, 1.2);
-    const R = routeAt(live.s), P = freePos(routeAt, live.s, live.o), r = live.rig, moved = (live.s >= s0 ? 1 : -1) * Math.hypot(live.s - s0, live.o - o0);
-    r.x = P[0]; r.y = P[1]; r.z = P[2]; r.speed = dt > 0 ? Math.abs(moved) / dt : 0;   // ilk karede dt = 0 olabilir: NaN animasyonu kalıcı bozar
-    if (Math.abs(moved) > 1e-4) { const want2 = Math.atan2(-R.dir[0] * Math.sign(moved), -R.dir[1] * Math.sign(moved)); r.yaw += Math.atan2(Math.sin(want2 - r.yaw), Math.cos(want2 - r.yaw)) * (1 - Math.exp(-dt * 8)); }
-    st.current.step += Math.abs(moved); if (st.current.step > 0.75) { st.current.step = 0; palaceAudio.step(R.surface); }
+    // serbest yürüyüş: bakılan yöne W/S + A/D (joystick); Shift: koş. Yalnızca duvar, sütun, eşya ve düşme engeller (palace.supportAt).
+    // ≫ / N: rota boyunca sıradaki parıltıya yürür (rota kapılardan geçer)
+    const x0 = live.x, z0 = live.z;
+    if (live.goal !== null && !S.card && !xr) {
+      const sNow = closestS(here()), d = live.goal - sNow;
+      if (Math.abs(d) < 0.5) live.goal = null;
+      else { const tg = routeAt(sNow + Math.sign(d) * Math.min(Math.abs(d), 2)).p, dx = tg[0] - live.x, dz = tg[2] - live.z, l = Math.hypot(dx, dz) || 1, stp = Math.min(l, RUN_SPEED * 0.8 * dt);
+        if (!slideWalk(live, (dx / l) * stp, (dz / l) * stp)) { live.x += (dx / l) * stp; live.z += (dz / l) * stp; live.y = supportAt(live.x, live.z, live.y) ?? tg[1]; } }
+    }
+    const idir = !xr && S.started && !S.card && !pause.on && live.goal === null ? inputDir(live.view.yaw, live.input, live.strafe) : null;
+    if (idir) { const sp = moveSpeed() * Math.min(1, Math.hypot(live.input, live.strafe)) * dt; slideWalk(live, idir[0] * sp, idir[1] * sp); }
+    const P = here(), r = live.rig, moved = Math.hypot(live.x - x0, live.z - z0);
+    r.x = P[0]; r.y = P[1]; r.z = P[2]; r.speed = dt > 0 ? moved / dt : 0;   // ilk karede dt = 0 olabilir: NaN animasyonu kalıcı bozar
+    st.current.step += moved; if (st.current.step > 0.75) { st.current.step = 0; palaceAudio.step(routeAt(closestS(P)).surface); }
     // bölge, yakın nesne, kristal tınısı
-    const z = zoneAt(R.p); if (z !== st.current.zone) { st.current.zone = z; S.set({ zone: z }); }
-    const n = nearSparkle(live.s); if ((n?.id ?? '') !== st.current.near) { st.current.near = n?.id ?? ''; S.set({ near: n }); if (n && !st.current.chimed.has(n.id) && (n.material === 'kristal' || n.material === 'altin')) { st.current.chimed.add(n.id); palaceAudio.chime(n.pos); } }
+    const z = zoneAt(P); if (z !== st.current.zone) { st.current.zone = z; S.set({ zone: z }); }
+    const n = nearSparkleAt(P); if ((n?.id ?? '') !== st.current.near) { st.current.near = n?.id ?? ''; S.set({ near: n }); if (n && !st.current.chimed.has(n.id) && (n.material === 'kristal' || n.material === 'altin')) { st.current.chimed.add(n.id); palaceAudio.chime(n.pos); } }
     // kamera: başlıkta süzülen görünüm; oyunda birinci şahıs (göz hizası), inceleme kamerayı oynatmaz
     if (xr) { /* VR: kamerayı başlık sürer */ } else if (!S.started) {
       _c.set(3, 2.4, 17); _l.set(0, 4, 0); const k = 1 - Math.exp(-dt * 2.6), C = cam.current;
       C.p.lerp(_c, k); _q.setFromRotationMatrix(_m.lookAt(C.p, _l, THREE.Object3D.DEFAULT_UP)); C.q.slerp(_q, k); camera.position.copy(C.p); camera.quaternion.copy(C.q);
     } else {
-      if (!live.aimed) { live.aimed = true; live.view.yaw = Math.atan2(-R.dir[0], -R.dir[1]); live.view.pitch = 0.08; }
+      if (!live.aimed) { live.aimed = true; live.view.yaw = START.yaw; live.view.pitch = 0.08; }
       live.bob += Math.abs(moved) * 3.1;
       applyFp(camera, P[0], P[1] + 1.62, P[2], live.view, r.speed > 0.1 ? Math.sin(live.bob) * 0.025 : 0);
       const want = z === 'muayede' || z === 'avize' ? 68 : 62, pc = camera as THREE.PerspectiveCamera; st.current.fov += (want - st.current.fov) * (1 - Math.exp(-dt * 3)); if (Math.abs(pc.fov - st.current.fov) > 0.05) { pc.fov = st.current.fov; pc.updateProjectionMatrix(); }
@@ -205,7 +210,7 @@ function Card({ k, onClose }: { k: Sparkle; onClose: () => void }) {
 }
 const THEME = { accent: '#b98b2e' };
 const CONTROLS = [
-  { icon: <Footprints size={16} />, text: <>Joystick ya da WASD: bakılan yöne yürü (yolun çevresinde serbest)</> },
+  { icon: <Footprints size={16} />, text: <>Joystick ya da WASD: bakılan yöne yürü · Shift: koş</> },
   { icon: <Move size={16} />, text: <>Bilgisayarda fareyle basılı tutup sürükle · telefonda ekranı sürükle</> },
   { icon: <Info size={16} />, text: <>E: parlayan nesneyi incele</> },
   { icon: <ChevronsRight size={16} />, text: <>≫ ya da N: sıradaki parıltıya yürü</> },
@@ -233,27 +238,21 @@ function Fallback({ onExit }: { onExit: () => void }) {
   );
 }
 
-/* ---------- VR (Meta Quest): rota koridoru, ortak köprü ---------- */
-/** Bir noktayı rota koridoruna izdüşür: rota konumu s, yanal sapma o, kat yüksekliği y */
-function project(x: number, z: number, yHint: number) {
-  const s = closestS([x, yHint, z]), R = routeAt(s), o = (x - R.p[0]) * -R.dir[1] + (z - R.p[2]) * R.dir[0];
-  const along = (x - R.p[0]) * R.dir[0] + (z - R.p[2]) * R.dir[1];
-  return { s, o, y: R.p[1], off: Math.abs(along) };
-}
+/* ---------- VR (Meta Quest): serbest yürüyüş, aynı çarpışma (palace.supportAt), ortak köprü ---------- */
 function vrOpts(open: (k: Sparkle) => void, close: () => void, start: () => void): GameVROpts {
   const D = () => useDb.getState();
   return {
     accent: '#b8892f',
-    getPose: () => ({ x: live.rig.x, z: live.rig.z, yaw: live.view.yaw }),
-    setPose: (x, z, yaw) => { const q = project(x, z, live.rig.y); live.s = q.s; live.o = Math.max(-1.2, Math.min(1.2, q.o)); live.goal = null; live.view.yaw = yaw; live.view.pitch = 0; },
-    ground: (x, z) => project(x, z, live.rig.y).y,
-    walkable: (x, z) => { const q = project(x, z, live.rig.y); return Math.abs(q.o) <= 1.2 && q.off < 1.5 && Math.abs(q.y - live.rig.y) < 3.5; },
-    walkSpeed: 1.8,
+    getPose: () => ({ x: live.x, z: live.z, yaw: live.view.yaw }),
+    setPose: (x, z, yaw) => { live.y = supportAt(x, z, live.y) ?? live.y; live.x = x; live.z = z; live.goal = null; live.view.yaw = yaw; live.view.pitch = 0; },
+    ground: (x, z) => supportAt(x, z, live.y) ?? live.y,
+    walkable: (x, z) => supportAt(x, z, live.y) !== null,
+    walkSpeed: WALK_SPEED,
     canMove: () => { const d = D(); return d.started && !d.card; },
     modal: () => { const k = D().card; return k ? { tag: k.matLabel, title: k.name, blocks: [{ k: 'p', t: k.text }, { k: 'n', t: 'Kaynak: ' + k.source.title }], buttons: [{ label: 'Kapat', primary: true, run: close }] } : null; },
     hud: () => { const d = D(); if (!d.started) return null; return { tag: 'Dolmabahçe · ' + ZONE_LABEL[d.zone], title: d.near ? 'İncele: ' + d.near.name : 'Parıltı avı', lines: [d.near ? 'A / X: incele.' : 'Parlayan nesnelere ışınla işaret edip tetiğe bas.'], done: d.found.length, total: SPARKLES.length }; },
     actions: () => { const n = D().near; return n ? [{ label: 'İncele', primary: true, run: () => open(n) }] : []; },
-    target: () => { const k = nextUnfound(live.s, D().found); if (!k) return null; const p = routeAt(k.sAnchor).p; return { x: p[0], z: p[2] }; },
+    target: () => { const k = nextUnfound(closestS(here()), D().found); return k ? { x: k.anchor[0], z: k.anchor[2] } : null; },
     pickables: () => SPARKLES.map((k) => ({ x: k.pos[0], y: k.pos[1], z: k.pos[2], r: k.id.includes('avize') || k.id === 'kubbe' ? 2.5 : 0.9, run: () => open(k) })),
     onStart: () => { if (!D().started) start(); },
   };

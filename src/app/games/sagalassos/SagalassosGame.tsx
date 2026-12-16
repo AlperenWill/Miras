@@ -5,6 +5,7 @@
  * dağdaki kent, Hadrian Çeşmesi, Antoninler Çeşmesi, Heroon, dans eden kızlar frizi, Bouleuterion, kazı ve koruma.
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -27,7 +28,7 @@ import { BOULE, BOUNDS, BT, HADRIAN, HEROON, LA, NYMPH, SPOTS, STAIR, START, UA,
 import { Blocks, Bouleuterion, Grass, Heroon, HonorColumns, Junipers, Mountains, Nymphaea, Pavements, SUN_DIR, Terrain, TerraceWalls, Theatre, useMats } from './SagalassosModels';
 
 const THEME = { accent: '#7a6a3a' };
-const EYE = 1.62, WALK = 1.7, RUN = 3.6;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */

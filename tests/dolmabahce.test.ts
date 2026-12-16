@@ -1,7 +1,7 @@
 /** Dolmabahçe: rota, bölgeler, parıltı avı, nabız, avize kristal matematiği. */
 import { describe, expect, it } from 'vitest';
-import { ROUTE_LEN, ROOMS, STAIR, UPPER, clampToRoom, closestS, routeAt, stairPoint, zoneAt } from '../src/app/games/dolmabahce/palace';
-import { SPARKLES, nearSparkle, nextUnfound, pulse } from '../src/app/games/dolmabahce/SparkleHuntMechanic';
+import { LANDING, ROUTE_LEN, ROOMS, START, STAIR, UPPER, clampToRoom, closestS, routeAt, slideWalk, stairPoint, supportAt, zoneAt } from '../src/app/games/dolmabahce/palace';
+import { SPARKLES, nearSparkle, nearSparkleAt, nextUnfound, pulse } from '../src/app/games/dolmabahce/SparkleHuntMechanic';
 
 const inside = (p: [number, number, number]) => ROOMS.some((r) => p[0] >= r.x0 - 0.01 && p[0] <= r.x1 + 0.01 && p[2] >= r.z0 - 0.01 && p[2] <= r.z1 + 0.01 && p[1] >= r.y - 0.01 && p[1] <= r.y + r.h);
 describe('Dolmabahçe rotası', () => {
@@ -56,5 +56,31 @@ describe('Kristal avize ve optimizasyon', () => {
   it('avize LOD histerezisi sınırda titremez', () => {
     const p = reflectionPlan('medium', false); let l = chandelierLod(p.lodNear - 1, 'siluet', p); expect(l).toBe('detay');
     l = chandelierLod(p.lodNear + 1, l, p); expect(l).toBe('detay'); l = chandelierLod(p.lodNear * 1.2, l, p); expect(l).toBe('siluet');
+  });
+});
+
+describe('Dolmabahçe serbest yürüyüş', () => {
+  it('rota baştan sona yürünür: kapılardan geçilir, merdivenle 2. kata çıkılır, Süfera kapısından Atatürk odasına varılır', () => {
+    const p = { x: START.x, y: START.y, z: START.z };
+    for (let s = 0; s <= ROUTE_LEN; s += 0.1) {
+      const t = routeAt(s).p, dx = t[0] - p.x, dz = t[2] - p.z;
+      expect(slideWalk(p, dx, dz) || Math.hypot(dx, dz) < 1e-6, `s=${s.toFixed(1)} ${t}`).toBe(true);
+      expect(Math.hypot(p.x - t[0], p.z - t[2]), `s=${s}`).toBeLessThan(0.05);
+    }
+    expect(p.y).toBe(UPPER); expect(zoneAt([p.x, p.y, p.z])).toBe('ataturk');
+  });
+  it('görünmez duvar yok: salonların köşelerine kadar yürünür; duvar, sütun ve düşme engeller', () => {
+    expect(supportAt(-19.5, -39.5, 0)).toBe(0);   // Muayede köşesi
+    expect(supportAt(8.6, 0.5, 0)).toBe(0);       // Medhal köşesi
+    expect(supportAt(43.6, -49.6, UPPER)).toBe(UPPER);   // Süfera köşesi
+    expect(supportAt(10, -0.02, 0)).toBeNull();   // Medhal–Muayede duvarı (kapı dışında)
+    expect(supportAt(0, 14, 0)).toBeNull();       // kapalı giriş kapısı
+    expect(supportAt(-17, -37, 0)).toBeNull();    // sütun
+    expect(supportAt(35, (LANDING.z1 + 1.5), UPPER)).toBeNull();   // sahanlıktan merdiven boşluğuna düşme
+    expect(supportAt(35, -32, UPPER)).toBe(UPPER);   // Süfera kapısı (2. kat)
+    expect(supportAt(35, -32, 0)).toBeNull();        // alt katta aynı yer duvar
+  });
+  it('her parıltının önünde "İncele" çıkar', () => {
+    for (const k of SPARKLES) expect(nearSparkleAt(k.anchor)?.id, k.id).toBe(k.id);
   });
 });

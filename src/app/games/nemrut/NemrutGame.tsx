@@ -7,6 +7,7 @@
  * steli ve batı terasında gün batımı. Zaman akar (1 gerçek saniye = 1 dakika; ×20 hızlandırılabilir); güneş, sis, yıldızlar ve tanrı
  * ışınları DynamicLightingSystem.atmosphere(saat) çıktısından beslenir.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { photoFor } from './photos';
 import { PhotoFigure } from '../shared/hud/Hud';
@@ -191,7 +192,7 @@ function Controller() {
     const frozen = !!S.card || S.puzzle || pause.on;
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
     const mx = fx * -walk.y + rx * walk.x, mz = fz * -walk.y + rz * walk.x, ml = Math.hypot(mx, mz);
-    const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 5.4 : 3.5) * Math.min(1, ml);
+    const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN_SPEED : WALK_SPEED) * Math.min(1, ml);
     if (!frozen && ml > 0.08) {
       const [nx, nz] = slide([p.x, p.z], (mx / ml) * speed * dt, (mz / ml) * speed * dt), moved = Math.hypot(nx - p.x, nz - p.z);
       p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz; st.current.bob += moved * 3.1;
@@ -399,7 +400,7 @@ function vrOpts(inspect: (t: Thing) => void, close: () => void, place: (f: Persi
     accent: '#c0612b',
     getPose: () => ({ x: p.x, z: p.z, yaw: live.cam.yaw }),
     setPose: (x, z, yaw) => { p.x = x; p.z = z; live.cam.yaw = yaw; },
-    ground: (x, z) => Math.max(0, heightAt(x, z)), walkable, walkSpeed: 2,
+    ground: (x, z) => Math.max(0, heightAt(x, z)), walkable, walkSpeed: WALK_SPEED,
     canMove: () => { const s = st(); return s.started && !s.card && !s.puzzle; },
     hud: () => { const s = st(); if (!s.started) return null; const d = QUESTS.filter((q) => q.done(progress(s))).length;
       return { tag: 'Nemrut Dağı', title: s.prompt ? 'İncele: ' + s.prompt.name : `${clock(s.hourShown)} · ${AREA_LABEL[s.area]}`, lines: ['A / X: seç · ışınla işaret edip tetiğe bas'], done: d, total: QUESTS.length }; },

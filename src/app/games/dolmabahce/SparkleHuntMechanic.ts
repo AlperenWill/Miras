@@ -13,7 +13,7 @@ import { CHANDELIER, STAIR, SUFERA_CHANDELIER, UPPER, closestS, stairPoint, type
 export type Material = 'kristal' | 'altin' | 'hali' | 'mermer' | 'saat';
 export interface Sparkle {
   id: string; name: string; material: Material; matLabel: string; pos: V3; reach: number; text: string; source: { title: string; url: string };
-  cam: { from: V3; look: V3; fov: number }; sAnchor: number; phase: number;
+  cam: { from: V3; look: V3; fov: number }; sAnchor: number; anchor: V3; phase: number;
 }
 const SRC = {
   wiki: { title: 'Wikipedia — Dolmabahçe Palace', url: 'https://en.wikipedia.org/wiki/Dolmabah%C3%A7e_Palace' },
@@ -21,7 +21,7 @@ const SRC = {
   sabah: { title: 'Daily Sabah — Silent witness of 166 years of history', url: 'https://www.dailysabah.com/arts/silent-witness-of-166-years-of-history-dolmabahce-palace/news' },
   archnet: { title: 'Archnet — Dolmabahçe Sarayı', url: 'https://archnet.org/sites/3475' },
 };
-type Raw = Omit<Sparkle, 'sAnchor' | 'phase'>;
+type Raw = Omit<Sparkle, 'sAnchor' | 'anchor' | 'phase'>;
 const RAW: Raw[] = [
   { id: 'aynali-konsol', name: 'Yaldızlı ayna ve konsol', material: 'altin', matLabel: 'Altın varak, ayna camı · 19. yüzyıl', pos: [-8.6, 2.4, 7], reach: 3.2,
     text: 'Girişteki salonda yaldızlı çerçeveli büyük aynalar mekânı olduğundan geniş gösterir. Sarayın tavan ve süslemelerinde kullanılan altın varağın toplamı kaynaklarda sıkça 14 ton olarak anılır.', source: SRC.wiki, cam: { from: [-5.2, 2.2, 7.4], look: [-8.6, 2.3, 7], fov: 38 } },
@@ -49,7 +49,7 @@ const ANCHOR: Record<string, V3> = {
   'aynali-konsol': [0, 0, 7], samdan: [0, 0, 5], 'muayede-avize': [0, 0, -20], hereke: [6, 0, -24], kubbe: [0, 0, -8], 'kristal-korkuluk': stairPoint(-1, 0.45),
   'cam-tavan': [35, UPPER, -30.5], 'sufera-avize': [35, UPPER, -38], 'yaldiz-tavan': [38, UPPER, -42.5], saat: [47.5, UPPER, -44],
 };
-export const SPARKLES: Sparkle[] = RAW.map((r, i) => ({ ...r, sAnchor: closestS(ANCHOR[r.id]), phase: i * 1.37 }));
+export const SPARKLES: Sparkle[] = RAW.map((r, i) => ({ ...r, sAnchor: closestS(ANCHOR[r.id]), anchor: ANCHOR[r.id], phase: i * 1.37 }));
 
 /** Nabız: taban + genlik·((1+sin)/2)²; bulunduysa genlik düşer; pil tasarrufunda sabit */
 export function pulse(t: number, s: Sparkle, found: boolean, saver: boolean, base = 0.35, amp = 1.4, f = 0.45): number {
@@ -68,5 +68,11 @@ export function nearSparkle(s: number): Sparkle | null {
 export function nextUnfound(s: number, found: string[]): Sparkle | null {
   let best: Sparkle | null = null, bd = Infinity;
   for (const k of SPARKLES) { if (found.includes(k.id)) continue; const d = Math.abs(s - k.sAnchor); if (d < bd) { bd = d; best = k; } }
+  return best;
+}
+/** Serbest yürüyüşte yakındaki nesne: önünde durulan noktaya yatay uzaklık < reach + 1,5 m ve aynı kat (|Δy| < 2 m) */
+export function nearSparkleAt(p: V3): Sparkle | null {
+  let best: Sparkle | null = null, bd = Infinity;
+  for (const k of SPARKLES) { const d = Math.hypot(p[0] - k.anchor[0], p[2] - k.anchor[2]); if (Math.abs(p[1] - k.anchor[1]) < 2 && d < k.reach + 1.5 && d < bd) { bd = d; best = k; } }
   return best;
 }

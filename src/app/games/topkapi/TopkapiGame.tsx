@@ -8,6 +8,7 @@
  * Kapılar: yaklaşınca "gir" düğmesi; ekran kararır, bölge değişir. Aynı anda yalnızca bir bölge çizilir.
  * Kalite: düşük/orta/yüksek (cihaz + ?q=), kare hızı düşerse bir kademe iner; düşük pilde tasarruf kipi.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -306,7 +307,7 @@ function Controller({ playerXZ }: { playerXZ: React.MutableRefObject<{ x: number
     /* oyuncu: kameraya göre yürü */
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
     const mx = fx * -walk.y + rx * walk.x, mz = fz * -walk.y + rz * walk.x, ml = Math.hypot(mx, mz);
-    const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 5.2 : 3.5) * Math.min(1, ml);
+    const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN_SPEED : WALK_SPEED) * Math.min(1, ml);
     if (!xr && !frozen && ml > 0.08) {
       const [nx, nz] = slide(zone, [p.x, p.z], (mx / ml) * speed * dt, (mz / ml) * speed * dt);
       const moved = Math.hypot(nx - p.x, nz - p.z); p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz; bob.current += moved * 3.1;
@@ -478,7 +479,7 @@ function vrOpts(enter: (d: Door) => void, inspect: (t: Thing) => void, closeCard
     setPose: (x, z, yaw) => { const p = live.player; p.x = x; p.z = z; p.yaw = yaw; live.cam.yaw = yaw; live.cam.pitch = 0; },
     ground: () => 0,
     walkable: (x, z) => walkable(A().zone, x, z),
-    walkSpeed: () => (A().zone === 'avlu' ? 3 : 1.8),
+    walkSpeed: WALK_SPEED,
     canMove: () => { const a = A(); return a.started && !a.fade && !a.card && !a.talk; },
     modal: () => {
       const a = A();

@@ -4,6 +4,7 @@
  * Oyuncu meydandan taç kapıdan avluya girer. 4 ayrıntı (E ile kart) ve avlu duvarlarındaki 3 tuğla pano: panoya yaklaşıp E ile aç,
  * eksik tuğlayı seç ve yönünü (yatay, dikey, sağa eğik, sola eğik) panonun örgü desenine göre ver. Üç pano tamamlanınca onarım kartı.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -25,7 +26,7 @@ import { walkable } from './site';
 import { Ground, Hills, Madrasa, Patches, Town, drawPatch, useMats } from './CizreModels';
 
 const THEME = { accent: '#a5482f' };
-const EYE = 1.62, WALK = 1.6, RUN = 3.4, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(-0.4, 0.7, 0.55).normalize();
 const DIR_NAME: Record<Dir, string> = { '—': 'Yatay', '|': 'Dikey', '/': 'Sağa eğik', '\\': 'Sola eğik' };

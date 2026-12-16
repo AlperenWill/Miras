@@ -7,7 +7,7 @@
  */
 export type XZ = [number, number];
 export const PITCH_LIMIT = 1.35;
-export const WALK_SPEED = 2.1;
+export { WALK_SPEED } from '../shared/speed';
 
 /** Yaw için yatay ileri ve sağ birim vektörler */
 export const forwardOf = (yaw: number): XZ => [-Math.sin(yaw), -Math.cos(yaw)];

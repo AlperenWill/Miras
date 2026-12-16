@@ -4,6 +4,7 @@
  * Oyuncu sıcak ovadan tünelle tuz galerilerine iner; termometre içeri girdikçe düşer. Dört ayrıntı (E) ve en dipteki terapi
  * salonunda nefes ritmi: halka büyürken basılı tut (nefes al), küçülürken bırak (nefes ver). 4 ayrıntı + nefes.
  */
+import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -25,7 +26,7 @@ import { BREATH, CARD_NEFES, SEAT_AT, SPOTS, START, atSeat, breathPhase, cycleGo
 import { Furniture, Lamps, Mine, Mountains, Outside, useMats } from './TuzlucaModels';
 
 const THEME = { accent: '#8a5a3c' };
-const EYE = 1.62, SIT = 1.12, WALK = 1.6, RUN = 3.4, FOV = 66;
+const EYE = 1.62, SIT = 1.12, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
 const audio = new WalkAudio({ freq: 520, gain: 0.07 }, 'any');
 const SUN_DIR = new THREE.Vector3(0.35, 0.75, 0.55).normalize();
 
