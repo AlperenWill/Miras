@@ -1,3 +1,4 @@
+import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { useStore } from '../state/store';
 import { REGION_BY_ID, displayProvince } from '../data/regions';
 
@@ -13,12 +14,9 @@ export function TopBar() {
 
   return (
     <header className="topbar">
-      <div className="brand glass" aria-label="Miras.">
-        <span className="logo-red">M</span><span className="logo-white">iras</span><span className="logo-red">.</span>
-      </div>
       <nav className="crumbs glass" aria-label="Konum">
         {level !== 'country' && (
-          <button className="icon-btn" onClick={st.back} aria-label="Bir üst seviyeye dön (Esc)">←</button>
+          <button className="icon-btn" onClick={st.back} aria-label="Bir üst seviyeye dön (Esc)"><ArrowLeft size={18} strokeWidth={1.75} /></button>
         )}
         <ol>
           {crumbs.map((c, i) => (
@@ -30,7 +28,7 @@ export function TopBar() {
       </nav>
       <div className="actions">
         <button className="icon-btn glass" onClick={st.toggleMute} aria-pressed={!muted} aria-label={muted ? 'Ambiyans sesini aç' : 'Ambiyans sesini kapat'}>
-          {muted ? '🔇' : '🔊'}
+          {muted ? <VolumeX size={18} strokeWidth={1.75} /> : <Volume2 size={18} strokeWidth={1.75} />}
         </button>
       </div>
     </header>

@@ -40,11 +40,11 @@ export function AssistantWidget() {
     <>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-5 right-5 z-[1100] grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg shadow-brand/30 transition hover:bg-brand-600 active:scale-95"
+        className="fixed bottom-5 right-5 z-[1100] grid h-14 w-14 place-items-center rounded-full border border-line bg-white text-ink shadow-card transition-[background-color,transform] hover:bg-slate-50 active:scale-95"
         aria-label={open ? 'Asistanı kapat' : 'AI asistanı aç'}
         aria-expanded={open}
       >
-        {open ? <X size={24} /> : <Bot size={26} />}
+        {open ? <X size={22} strokeWidth={1.75} /> : <Bot size={22} strokeWidth={1.75} />}
       </button>
 
       {open && (

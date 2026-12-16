@@ -13,7 +13,7 @@ export default function SourcesPage() {
   return (
     <div className="animate-fade-up">
       <header className="mb-6">
-        <h1 className="text-3xl font-extrabold tracking-tight">Kaynakça</h1>
+        <h1 className="text-3xl font-semibold">Kaynakça</h1>
         <p className="mt-2 text-ink-muted">Uygulamadaki bilgiler aşağıdaki resmî ve açık kaynaklardaki genel kabul görmüş verilere dayanır.</p>
       </header>
       <ul className="grid gap-3 sm:grid-cols-2">

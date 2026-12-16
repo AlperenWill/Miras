@@ -49,7 +49,6 @@ export function Intro() {
       <h2>Haritadaki her nokta bir oyun</h2>
       <ul>
         <li>Renkli bölgeye dokun, sonra ile, sonra <b>kırmızı noktaya</b>.</li>
-        <li>Gri yerlerin oyunları henüz hazır değil; yenileri eklendikçe açılır.</li>
         <li><b>Döndür:</b> sürükle · <b>Yakınlaş:</b> tekerlek ya da iki parmak</li>
       </ul>
       <button className="pill-btn primary" onClick={() => useStore.getState().dismissIntro()}>Başla</button>
