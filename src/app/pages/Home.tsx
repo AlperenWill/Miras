@@ -23,6 +23,10 @@ function GameLink({ p }: { p: Playable }) {
     : <a href={playableUrl(p, import.meta.env.BASE_URL)} className={cls} aria-label={`${p.name}: ${p.title} — oyna`}>{inner}</a>;
 }
 
+/** Ana sayfada önerilen oyunlar. Şimdilik yalnızca en güçlü örnek: Anıtkabir. */
+const RECOMMENDED_IDS = ['anitkabir'];
+const RECOMMENDED = RECOMMENDED_IDS.map((id) => PLAYABLES.find((p) => p.id === id)).filter((p): p is Playable => !!p);
+
 export default function Home() {
   const provinces = new Set(PLAYABLES.map((p) => p.province)).size;
   return (
@@ -36,13 +40,10 @@ export default function Home() {
         </Link>
       </section>
 
-      <section aria-labelledby="oyunlar">
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <h2 id="oyunlar" className="text-xl font-bold">Oynanabilir yerler</h2>
-          <span className="text-sm text-ink-muted">Yeni yerler eklendikçe haritada açılır</span>
-        </div>
+      <section aria-labelledby="tavsiye">
+        <h2 id="tavsiye" className="mb-3 text-xl font-bold">Tavsiye edilen</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {PLAYABLES.map((p) => <li key={p.id}><GameLink p={p} /></li>)}
+          {RECOMMENDED.map((p) => <li key={p.id}><GameLink p={p} /></li>)}
         </ul>
       </section>
 

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 
 export const PALETTE = {
   bg: '#f7f5f1',      // açık tema: sıcak beyaz
-  sea: '#dbe8ec',     // açık deniz mavisi
+  sea: '#a9d2ea',     // deniz: harita mavisi
+  neighbor: '#d6d3ce', // komşu ülkeler: yalnızca görsel, etkileşimsiz gri
   locked: '#dcd8d1',  // oyunu olmayan bölge/il (henüz yapılmadı)
   marker: '#f04448',  // oynanabilir nokta (logo kırmızısı)
   outline: '#ffffff',
