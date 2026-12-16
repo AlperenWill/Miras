@@ -1,62 +1,84 @@
 import { Link } from 'react-router-dom';
-import { Gamepad2, Map, MapPin, Play } from 'lucide-react';
-import { Logo } from '../components/Logo';
+import { Map, MapPin, Play } from 'lucide-react';
+import { PHOTOS } from '../monuments/anitkabir/photos';
+import type { Photo } from '../games/shared/photo';
 import { NORMAL_PLAYABLES as PLAYABLES, playableUrl, type Playable } from '../../data/playables';
 import { displayProvince } from '../../data/regions';
 
 /** Oyunun bağlantısı: uygulama içi oyunlar router ile, public/ altındakiler doğrudan */
-function GameLink({ p }: { p: Playable }) {
-  const cls = 'group flex items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-card transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-md';
+function playHref(p: Playable) {
+  return p.kind === 'route' ? `/${p.path}` : playableUrl(p, import.meta.env.BASE_URL);
+}
+
+/** Tavsiye edilen oyun: projedeki yerel fotoğrafla büyük kart (Wikimedia Commons; künye kartın altında). */
+function FeaturedGame({ p, photo }: { p: Playable; photo?: Photo }) {
+  const img = photo && `${import.meta.env.BASE_URL}foto/${photo.file}`;
   const inner = (
     <>
-      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-canvas text-2xl" aria-hidden>{p.emoji}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{p.name}</span>
-        <span className="block truncate text-sm text-ink-muted">{p.title}</span>
-        <span className="mt-0.5 flex items-center gap-1 text-xs text-ink-muted"><MapPin size={12} /> {displayProvince(p.province)}{p.depth === 'kisa' && <span className="chip ml-1 bg-teal-50 text-teal-700">kısa</span>}</span>
-      </span>
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand text-white transition group-hover:scale-105" aria-hidden><Play size={16} fill="currentColor" /></span>
+      <div className="relative aspect-[4/3] bg-slate-100">
+        {img ? <img src={img} alt={`${p.name} — gerçek fotoğraf`} className="absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async" />
+          : <span className="absolute inset-0 grid place-items-center text-ink-muted"><MapPin size={40} strokeWidth={1.5} aria-hidden /></span>}
+      </div>
+      <div className="flex items-center gap-4 p-5">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-ink-muted">Tavsiye edilen</p>
+          <p className="mt-1 text-xl font-semibold">{p.name}</p>
+          <p className="mt-1 flex items-center gap-1 text-sm text-ink-muted"><MapPin size={14} strokeWidth={1.75} aria-hidden /> {displayProvince(p.province)} · {p.blurb}</p>
+        </div>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink text-white transition-colors group-hover:bg-black" aria-hidden><Play size={18} fill="currentColor" /></span>
+      </div>
     </>
   );
-  return p.kind === 'route'
-    ? <Link to={`/${p.path}`} className={cls} aria-label={`${p.name}: ${p.title} — oyna`}>{inner}</Link>
-    : <a href={playableUrl(p, import.meta.env.BASE_URL)} className={cls} aria-label={`${p.name}: ${p.title} — oyna`}>{inner}</a>;
+  const cls = 'group block overflow-hidden rounded-2xl border border-line bg-white shadow-card transition-colors hover:border-ink/20';
+  return (
+    <>
+      {p.kind === 'route'
+        ? <Link to={playHref(p)} className={cls} aria-label={`${p.name}: ${p.title} — oyna`}>{inner}</Link>
+        : <a href={playHref(p)} className={cls} aria-label={`${p.name}: ${p.title} — oyna`}>{inner}</a>}
+      {photo && (
+        <p className="mt-2 text-xs text-ink-muted">
+          Fotoğraf: <a className="underline-offset-2 hover:underline" href={photo.page} target="_blank" rel="noreferrer">{photo.author}, {photo.license}</a> · Wikimedia Commons
+        </p>
+      )}
+    </>
+  );
 }
 
 /** Ana sayfada önerilen oyunlar. Şimdilik yalnızca en güçlü örnek: Anıtkabir. */
-const RECOMMENDED_IDS = ['anitkabir'];
-const RECOMMENDED = RECOMMENDED_IDS.map((id) => PLAYABLES.find((p) => p.id === id)).filter((p): p is Playable => !!p);
+const RECOMMENDED_IDS: { id: string; photo?: Photo }[] = [{ id: 'anitkabir', photo: PHOTOS.mozole }];
+const RECOMMENDED = RECOMMENDED_IDS.flatMap(({ id, photo }) => {
+  const p = PLAYABLES.find((x) => x.id === id);
+  return p ? [{ p, photo }] : [];
+});
 
 export default function Home() {
   const provinces = new Set(PLAYABLES.map((p) => p.province)).size;
   return (
     <div className="animate-fade-up">
-      <section className="flex flex-col items-center px-2 pb-10 pt-6 text-center sm:pt-12">
-        <span className="chip mb-5 border border-brand-100 bg-brand-50 px-3 py-1 text-sm text-brand"><Gamepad2 size={14} /> {PLAYABLES.length} oynanabilir yer · {provinces} il</span>
-        <h1 className="rounded-3xl bg-ink px-8 py-4 text-5xl sm:text-7xl"><Logo /></h1>
-        <p className="mt-6 max-w-xl text-lg text-ink-muted">Türkiye’nin tarihi yerlerini haritada bul, her birini kısa bir 3D oyunla gez.</p>
-        <Link to="/harita" className="btn-primary mt-8 h-14 w-full max-w-xs px-8 text-lg shadow-lg shadow-brand/25 sm:w-auto">
-          <Map size={22} /> Haritayı Aç
-        </Link>
-      </section>
-
-      <section aria-labelledby="tavsiye">
-        <h2 id="tavsiye" className="mb-3 text-xl font-bold">Tavsiye edilen</h2>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {RECOMMENDED.map((p) => <li key={p.id}><GameLink p={p} /></li>)}
-        </ul>
+      <section className="grid items-center gap-8 pb-12 pt-4 sm:pt-10 lg:grid-cols-2 lg:gap-12" aria-labelledby="tavsiye">
+        <div>
+          <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">Türkiye’nin tarihi yerlerini haritada bul, 3D oyunla gez</h1>
+          <p className="mt-4 max-w-xl text-lg text-ink-muted">{PLAYABLES.length} oynanabilir yer, {provinces} il. Haritada bir bölge seç, ile yaklaş, kırmızı noktaya dokun.</p>
+          <Link to="/harita" className="btn-primary mt-8 h-12 w-full px-6 text-base sm:w-auto">
+            <Map size={20} strokeWidth={1.75} /> Haritayı Aç
+          </Link>
+        </div>
+        <div>
+          <h2 id="tavsiye" className="sr-only">Tavsiye edilen</h2>
+          {RECOMMENDED.map(({ p, photo }) => <FeaturedGame key={p.id} p={p} photo={photo} />)}
+        </div>
       </section>
 
       <section className="card mt-8 p-5 sm:p-7">
-        <h2 className="text-lg font-bold">Nasıl oynanır?</h2>
+        <h2 className="text-lg font-semibold">Nasıl oynanır?</h2>
         <ol className="mt-4 grid gap-3 sm:grid-cols-3">
           {[
-            { t: 'Bölgeyi seç', d: 'Haritada renkli bir bölgeye dokun. Gri bölgelerin oyunları henüz hazır değil.' },
+            { t: 'Bölgeyi seç', d: 'Haritada renkli bir bölgeye dokun.' },
             { t: 'İli ve yeri seç', d: 'İle yaklaş, kırmızı noktaya ya da alttaki listeden bir yere dokun.' },
             { t: 'Oyna', d: 'Karttaki “Oyna” ile oyunu aç. Oyundan çıkınca haritaya dönersin.' },
           ].map(({ t, d }, i) => (
             <li key={t} className="rounded-xl border border-line bg-canvas p-4">
-              <span className="text-sm font-semibold text-brand">{i + 1}. adım</span>
+              <span className="text-sm text-ink-muted">{i + 1}. adım</span>
               <p className="mt-1 font-semibold">{t}</p>
               <p className="mt-1 text-sm text-ink-muted">{d}</p>
             </li>

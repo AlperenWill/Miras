@@ -16,14 +16,14 @@ export default function SettingsPage() {
   return (
     <div className="animate-fade-up">
       <header className="mb-6">
-        <h1 className="text-3xl font-extrabold tracking-tight">Ayarlar</h1>
+        <h1 className="text-3xl font-semibold">Ayarlar</h1>
         <p className="mt-2 text-ink-muted">Tercihlerin ve ilerlemen yalnızca bu tarayıcıda saklanır.</p>
       </header>
       <div className="card divide-y divide-line">
         <Row icon={Sparkles} title="Animasyonları azalt" desc="Geçiş ve hareket efektlerini kapatır.">
           <button role="switch" aria-checked={reduce} onClick={toggleReduce}
-            className={`relative h-7 w-12 rounded-full transition ${reduce ? 'bg-brand' : 'bg-slate-200'}`}>
-            <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${reduce ? 'left-6' : 'left-1'}`} />
+            className={`relative h-7 w-12 rounded-full transition-colors ${reduce ? 'bg-brand' : 'bg-slate-200'}`}>
+            <span className={`absolute top-1 h-5 w-5 left-1 rounded-full bg-white shadow transition-transform ${reduce ? 'translate-x-5' : ''}`} />
           </button>
         </Row>
         <Row icon={MessageSquareX} title="Sohbet geçmişini temizle" desc="AI asistan konuşmalarını siler (sayfa yenilenince uygulanır).">

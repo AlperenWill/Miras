@@ -1,3 +1,4 @@
+import { MapPin, Play, X } from 'lucide-react';
 import { useStore } from '../state/store';
 import { displayProvince } from '../data/regions';
 import { PLAYABLE_BY_ID } from '../data/playables';
@@ -16,16 +17,16 @@ export function GameCard() {
   return (
     <article className="game-card glass" aria-live="polite">
       <div className="game-media">
-        {wiki?.thumb ? <img src={wiki.thumb} alt={site.name} loading="lazy" decoding="async" /> : <span className="game-media-emoji" aria-hidden="true">{p.emoji}</span>}
+        {wiki?.thumb ? <img src={wiki.thumb} alt={site.name} loading="lazy" decoding="async" /> : <MapPin className="game-media-icon" size={40} strokeWidth={1.5} aria-hidden />}
         <span className={`depth-chip${p.depth === 'kisa' ? ' is-short' : ''}`}>{p.depth === 'kisa' ? 'Kısa oyun' : 'Detaylı oyun'}</span>
-        <button className="icon-btn card-close" onClick={() => useStore.getState().back()} aria-label="Kartı kapat">✕</button>
+        <button className="icon-btn card-close" onClick={() => useStore.getState().back()} aria-label="Kartı kapat"><X size={18} strokeWidth={1.75} /></button>
       </div>
       <div className="game-body">
         <p className="eyebrow">{displayProvince(site.province)}</p>
         <h2>{site.name}</h2>
-        <p className="game-title">{p.emoji} {p.title}</p>
+        <p className="game-title">{p.title}</p>
         <p className="game-blurb">{p.blurb}</p>
-        <button className="pill-btn primary big-play" onClick={() => openPlayable(p)}>▶ Oyna</button>
+        <button className="pill-btn primary big-play" onClick={() => openPlayable(p)}><Play size={16} fill="currentColor" aria-hidden /> Oyna</button>
         <details className="game-more">
           <summary>Bu yer hakkında</summary>
           <p>{site.summary}</p>

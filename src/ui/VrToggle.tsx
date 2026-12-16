@@ -1,3 +1,4 @@
+import { Glasses } from 'lucide-react';
 import { useStore } from '../state/store';
 import { useVrMode } from '../state/vrMode';
 import { useDockLift } from './useDockLift';
@@ -16,7 +17,7 @@ export function VrToggle() {
       title={on ? 'VR modunu kapat: tüm oyunlar' : 'VR modu: yalnızca VR oyunları'}
       onClick={() => { toggle(); useStore.getState().goHome(); }}
     >
-      🥽 {on ? 'VR modu açık' : 'VR modu'}
+      <Glasses size={18} strokeWidth={1.75} aria-hidden /> {on ? 'VR modu açık' : 'VR modu'}
     </button>
   );
 }
