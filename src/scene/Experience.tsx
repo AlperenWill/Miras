@@ -4,6 +4,7 @@ import { CameraRig } from './CameraRig';
 import { TurkeyMap } from './TurkeyMap';
 import { SiteMarkers } from './SiteMarkers';
 import { PALETTE } from './theme';
+import { Globe } from './Globe';
 
 // Keşif modu (modeller, partiküller, ses, bilgi kartı) ilk ekran paketinde yer almaz.
 const ExploreMode = lazy(() => import('./explore/ExploreMode'));
@@ -18,11 +19,8 @@ export function Experience() {
       <directionalLight position={[-30, 60, 25]} intensity={1.5} color="#fffaf0" />
       <directionalLight position={[40, 20, -30]} intensity={0.4} color="#d6e8ee" />
 
-      {/* Deniz: haritanın altındaki açık mavi düzlem (açık tema) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} onClick={(e) => e.delta < 6 && level === 'region' && useStore.getState().back()}>
-        <planeGeometry args={[400, 400]} />
-        <meshStandardMaterial color={PALETTE.sea} roughness={1} />
-      </mesh>
+      {/* Deniz: üstü düz, kenarları kıvrık yuvarlak dünya (normal bakışta düz görünür) */}
+      <Globe />
 
       <TurkeyMap />
       <SiteMarkers />
