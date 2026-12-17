@@ -95,34 +95,31 @@ const BODY: Record<Variant, string> = {
   // Şeref Holü zemini (fotoğraflara göre): iri düzensiz levhalar halinde parlak kırmızı-kahve breş mermer, beyaz damar, gri lekeler;
   // yan kenarlarda boyuna siyah / kırmızı şeritler, krem çizgiler. (orta hol z ±8)
   hall: /* glsl */ `
-    vec3 black = vec3(0.05, 0.05, 0.06), cream = vec3(0.86, 0.80, 0.68);
+    // fotoğraf 2: cilalı gül-kırmızı mermer, düzensiz koyu/açık lekeler, belirgin ızgara yok; üç sıra siyah-beyaz haç,
+    // yan duvar boyunca mavimsi gri desenli şerit
+    vec3 black = vec3(0.04, 0.04, 0.05), white = vec3(0.92, 0.90, 0.88);
     float az = abs(vWPos.z);
-    vec2 sl = vec2(vWPos.x / 2.6, vWPos.z / 1.7); float row = floor(sl.y); sl.x += h3(vec3(row, 1.0, 2.0)) * 5.0;
-    vec2 sid = vec2(floor(sl.x), row); float pk = h3(vec3(sid, 3.0)), pk2 = h3(vec3(sid, 9.0));
-    vec3 col = mix(vec3(0.42, 0.10, 0.08), vec3(0.62, 0.22, 0.17), pk);
-    col = mix(col, vec3(0.40, 0.15, 0.14), step(0.7, pk2) * 0.7);
-        float cl = vnoise(vWPos * vec3(0.9, 0.9, 0.9)) * 0.6 + vnoise(vWPos * 3.1) * 0.4;
-    col *= 0.78 + 0.5 * cl;
-    float vein = smoothstep(0.02, 0.0, abs(vnoise(vWPos * vec3(0.7, 3.0, 0.7) + pk * 9.0) - 0.5));
-    col = mix(col, vec3(0.80, 0.70, 0.66), vein * 0.28);                          // beyaz damar
-    vec2 jf = abs(fract(sl) - 0.5); col *= 1.0 - 0.45 * smoothstep(0.485, 0.5, max(jf.x, jf.y * 0.99));  // levha derzi
-    // kenar şeritleri
-    float bz = az - 5.4, band = floor(bz / 0.62);
-    float inBand = step(0.0, bz) * step(az, 7.6);
-    vec3 bc = mod(band, 2.0) < 0.5 ? black : col * 0.9;
-    col = mix(col, bc, inBand);
-    col = mix(col, cream, inBand * step(0.57, fract(bz / 0.62)) * 0.9 * step(0.0, bz));
-    col = mix(col, black, step(7.6, az) * step(az, 8.1));
-    col *= 0.85;
-    // fotoğraf 2: üç sıra halinde siyah-krem haç kakmalar (her 5 m'de bir; yan sıralar yarım adım kaymış)
+    float m1 = vnoise(vWPos * 0.35), m2 = vnoise(vWPos * 1.2 + 4.0), m3 = vnoise(vWPos * 4.5);
+    vec3 col = mix(vec3(0.30, 0.06, 0.05), vec3(0.50, 0.17, 0.14), m1);
+    col = mix(col, vec3(0.22, 0.04, 0.04), smoothstep(0.55, 0.8, m2) * 0.6);
+    col = mix(col, vec3(0.58, 0.28, 0.24), smoothstep(0.62, 0.85, m3) * 0.3);
+    col = mix(col, vec3(0.86, 0.66, 0.60), smoothstep(0.012, 0.0, abs(vnoise(vWPos * vec3(0.5, 1.0, 0.5) + 2.0) - 0.5)) * 0.25);
+    vec2 jf = abs(fract(vec2(vWPos.x / 3.0, vWPos.z / 3.0)) - 0.5); col *= 1.0 - 0.12 * smoothstep(0.494, 0.5, max(jf.x, jf.y));
+    // yan şerit: mavimsi gri, baklava desenli
+    float sb = step(6.9, az);
+    vec2 dq = abs(fract(vec2(vWPos.x / 0.9, (az - 6.9) / 0.9)) - 0.5);
+    vec3 sc = mix(vec3(0.30, 0.34, 0.42), vec3(0.52, 0.56, 0.64), step(dq.x + dq.y, 0.35));
+    sc = mix(sc, vec3(0.12, 0.13, 0.17), step(abs(dq.x + dq.y - 0.42), 0.04));
+    col = mix(col, sc * (0.9 + 0.15 * m3), sb);
+    col = mix(col, black, step(abs(az - 6.9), 0.06));
+    // üç sıra haç kakma (her 5 m'de bir; yan sıralar yarım adım kaymış)
     float zr = vWPos.z - clamp(floor(vWPos.z / 3.4 + 0.5), -1.0, 1.0) * 3.4;
-    float sh = abs(vWPos.z) > 1.7 ? 2.5 : 0.0;
+    float sh = az > 1.7 ? 2.5 : 0.0;
     vec2 cx = vec2(mod(vWPos.x + sh, 5.0) - 2.5, zr); vec2 ax = abs(cx);
-    float cr = step(max(ax.x, ax.y), 0.55) * step(min(ax.x, ax.y), 0.17);
-    float inn = step(az, 5.0);
-    col = mix(col, black, cr * inn * 0.95);
-    col = mix(col, cream, step(max(ax.x, ax.y), 0.17) * inn * 0.9);
-    col = mix(col, black, step(max(ax.x, ax.y), 0.07) * inn);
+    float inn = step(az, 5.2);
+    col = mix(col, black, step(max(ax.x, ax.y), 0.6) * step(min(ax.x, ax.y), 0.2) * inn);
+    col = mix(col, white, step(max(ax.x, ax.y), 0.2) * inn);
+    col = mix(col, black, step(max(ax.x, ax.y), 0.08) * inn);
     diffuseColor.rgb = col;
   `,
   // Yan galerilerin zemini: krem mermer, bölmeler arası siyah şerit ve koç boynuzu (bölme = 49,55 / 9 m)
@@ -140,34 +137,39 @@ const BODY: Record<Variant, string> = {
     col *= 0.9 + 0.16 * vnoise(vWPos * 1.1);
     diffuseColor.rgb = col;
   `,
-  // Hol duvarı: iri, parlatılmış koyu gri-yeşil mermer levhalar; bulutlu zemin, ağ gibi beyaz damarlar, ince derz
+  // Hol duvarı (fotoğraf 2): iri levhalar halinde mavimsi koyu gri mermer, sık ve ince beyaz çatlak damarlar, belli belirsiz derz
   tiger: /* glsl */ `
     float y = vWPos.y - FLOORY, u = vWPos.x + vWPos.z;
-    vec2 sl = vec2(u / 1.3, y / 2.2), sid = floor(sl);
+    vec2 sl = vec2(u / 2.4, y / 3.6), sid = floor(sl);
     float tone = h3(vec3(sid, 7.0));
-    vec3 col = mix(vec3(0.08, 0.085, 0.10), vec3(0.17, 0.18, 0.21), tone);   // fotoğraf 2: mavimsi siyah mermer
-    col *= 0.8 + 0.35 * (vnoise(vWPos * 0.9 + tone * 7.0) * 0.6 + vnoise(vWPos * 3.5) * 0.4);
-    float v1 = abs(vnoise(vec3(u * 1.4, y * 1.1, tone * 13.0) + vnoise(vWPos * 1.7) * 1.6) - 0.5);
-    float v2 = abs(vnoise(vec3(u * 3.2, y * 2.6, tone * 5.0 + 3.0)) - 0.5);
-    col = mix(col, vec3(0.78, 0.79, 0.80), clamp(smoothstep(0.016, 0.0, v1) * 0.75 + smoothstep(0.008, 0.0, v2) * 0.45, 0.0, 1.0));
-    vec2 jf = abs(fract(sl) - 0.5); col *= 1.0 - 0.35 * smoothstep(0.492, 0.5, max(jf.x, jf.y));
-    diffuseColor.rgb = col * diffuse;   // renk tonu: beyaz = mavimsi siyah (hol), yeşil = koyu yeşil mermer (geçit pilastrları)
+    float cl = vnoise(vWPos * 0.6 + tone * 7.0) * 0.6 + vnoise(vWPos * 2.2) * 0.4;
+    vec3 col = mix(vec3(0.09, 0.10, 0.13), vec3(0.20, 0.22, 0.28), cl * 0.8 + tone * 0.2);
+    vec3 q = vec3(u, y, 0.0);
+    float w = vnoise(vWPos * 1.3) * 1.2;
+    float v1 = abs(vnoise(q * vec3(1.1, 0.8, 1.0) + vec3(w, w, tone * 11.0)) - 0.5);
+    float v2 = abs(vnoise(q * vec3(2.6, 2.0, 1.0) + vec3(w * 0.5, 0.0, tone * 5.0 + 3.0)) - 0.5);
+    float v3 = abs(vnoise(q * vec3(6.0, 4.5, 1.0) + vec3(0.0, w, 9.0)) - 0.5);
+    float vn = smoothstep(0.007, 0.0, v1) * 0.75 + smoothstep(0.005, 0.0, v2) * 0.55 + smoothstep(0.004, 0.0, v3) * 0.4;
+    col = mix(col, vec3(0.85, 0.87, 0.90), clamp(vn, 0.0, 1.0));
+    vec2 jf = abs(fract(sl) - 0.5); col *= 1.0 - 0.18 * smoothstep(0.495, 0.5, max(jf.x, jf.y));
+    diffuseColor.rgb = col * diffuse;   // renk tonu: beyaz = mavimsi gri (hol), yeşil = koyu yeşil mermer (geçit pilastrları)
   `,
-  // Şeref Holü tavanı (fotoğraf 2): holü enine kesen kırmızı kirişler arasında ince beyaz ve açık kırmızı çizgiler;
-  // iki uzun kenarda mavi-yeşil kilim kuşağı
+  // Şeref Holü tavanı (fotoğraf 2): düz; holü enine kesen koyu bordo şeritler arasında ince beyaz çizgiler,
+  // ortaya yakın iki boyuna mavi-yeşil-mor kuşak ve kenarlarda ince kuşak
   mosaic: /* glsl */ `
-    float k = fract(vWPos.x / 1.2), az = abs(vWPos.z);
-    vec3 red = vec3(0.60, 0.16, 0.14), red2 = vec3(0.74, 0.34, 0.30), white = vec3(0.90, 0.86, 0.80);
-    vec3 col = mix(red, red2, step(0.62, k));
-    col = mix(col, white, step(abs(k - 0.60), 0.035) + step(abs(k - 0.94), 0.02));
-    col = mix(col, vec3(0.42, 0.10, 0.10), step(k, 0.08));                       // kiriş gölgesi
-    float eb = az - 6.2;                                                         // kenar kuşağı
-    vec3 bb = mix(vec3(0.18, 0.36, 0.52), vec3(0.22, 0.48, 0.42), step(0.5, fract(vWPos.x / 0.6)));
-    col = mix(col, bb, step(0.0, eb) * step(eb, 0.9));
-    col = mix(col, white, step(abs(eb - 0.45), 0.06) * step(0.5, fract(vWPos.x / 0.3)));
+    float k = fract(vWPos.x / 0.9), az = abs(vWPos.z);
+    vec3 red = vec3(0.36, 0.05, 0.07), red2 = vec3(0.46, 0.10, 0.12), white = vec3(0.92, 0.88, 0.84);
+    vec3 col = mix(red, red2, step(0.55, k));
+    col = mix(col, white, step(abs(k - 0.52), 0.03) + step(abs(k - 0.96), 0.015));
+    float kb = fract(vWPos.x / 0.45);
+    vec3 bb = mix(vec3(0.20, 0.38, 0.62), vec3(0.22, 0.52, 0.42), step(0.33, kb));
+    bb = mix(bb, vec3(0.42, 0.26, 0.52), step(0.66, kb));
+    float b1 = step(abs(az - 4.3), 0.45), b2 = step(abs(az - 7.6), 0.25);
+    col = mix(col, bb, max(b1, b2));
+    col = mix(col, white, (step(abs(abs(az - 4.3) - 0.45), 0.04)) );
     float t = h3(vec3(floor(vWPos.xz * 6.0), 5.0));
-    diffuseColor.rgb = col * (0.88 + 0.18 * t);
-    totalEmissiveRadiance = diffuseColor.rgb * 0.12;
+    diffuseColor.rgb = col * (0.9 + 0.14 * t);
+    totalEmissiveRadiance = diffuseColor.rgb * 0.18;
   `,
   // sembolik lahit: tek parça kırmızı mermer — koyu şarap kırmızısı, kahve bulutlar, ince beyaz damar
   redmarble: /* glsl */ `
@@ -313,7 +315,7 @@ export function createMaterials() {
     hallFloor: proceduralMaterial('hall', '#ffffff', { roughness: 0.14 }),
     mosaic: proceduralMaterial('mosaic', '#ffffff', { roughness: 0.5 }),
     hallWall: proceduralMaterial('stone', '#eee6d6', { roughness: 0.6 }),
-    tiger: proceduralMaterial('tiger', '#ffffff', { roughness: 0.18 }),
+    tiger: proceduralMaterial('tiger', '#ffffff', { roughness: 0.42 }),
     verde: proceduralMaterial('tiger', '#9ad6b4', { roughness: 0.15 }),                                         // fotoğraf 9-10: koyu yeşil damarlı pilastr
     ashlar: proceduralMaterial('stone', '#ecc888', { roughness: 0.88, emissive: '#8a6a3c', emissiveIntensity: 0.75 }),   // fotoğraf 9-10: sarı kesme traverten
     gallery: proceduralMaterial('gallery', '#ffffff', { roughness: 0.35 }),

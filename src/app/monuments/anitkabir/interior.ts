@@ -40,13 +40,18 @@ export const HALL = {
   /** ortadaki büyük geçit ve iki yanındaki dar geçitler (fotoğrafa göre; ölçüler temsilî). Yazılar yan geçitlerin dış duvarındadır. */
   door: { w: 5.4, h: 11.5 }, sideDoor: { w: 2.6, h: 9, z: 6.4 },
   /** fotoğraf 2: arka duvarda beyaz çerçeveli derin niş, içinde kemerli kafesli pencere */
-  niche: { depth: 4.2, halfW: 4.2, h: 12.6 },
-  window: { halfW: 2.4, y0: 1.2, y1: 11.4 },
+  niche: { depth: 2, halfW: 2.45, h: 13 },
+  window: { halfW: 1.5, y0: 1.0, y1: 11.8 },
+  /** fotoğraf 2: yan duvarlarda yerden az yukarıda başlayan, içi gün ışığıyla aydınlık oyuk pencereler */
+  sideNiche: { w: 3.0, y0: 0.3, h: 3.0, depth: 0.9 },
   beams: 27,
 } as const;
-export const SARCOPHAGUS: V3 = [HALL.x1 - 3.4, PODIUM_H, 0];
-/** 40 t ≈ 14,8 m³ kırmızı mermer (yoğunluk ~2,7 t/m³): 1,6 × 1,45 × 6,4 m (x, y, z) — ölçü yaklaşıktır */
-export const SARC_SIZE: V3 = [1.6, 1.45, 6.4];
+/** fotoğraf 2: lahit holün ekseninde düz durur (uzun kenarı hol boyunca); girişten dar yüzü görünür */
+export const SARCOPHAGUS: V3 = [HALL.x1 - 1.2, PODIUM_H, 0];
+/** lahdin oturduğu geniş beyaz kaide: arka duvardan `len` m öne taşar */
+export const SARC_PLINTH = { len: 6.5, halfW: 4, h: 0.35 };
+/** fotoğraf 2: pencerenin dibinde, kaide üstünde duran küçük kırmızı mermer blok (ölçü fotoğraftan göz kararı) */
+export const SARC_SIZE: V3 = [1.2, 0.95, 1.15];
 /** Paye sıraları: her yanda 10 paye, aralarında 9 galeri bölmesi (çapraz tonoz) */
 export const pierXs = () => Array.from({ length: HALL.bays + 1 }, (_, i) => HALL.x0 + (i * (HALL.x1 - HALL.x0)) / HALL.bays);
 /** 12 meşale: payelerin ortaya bakan yüzünde, her yanda 6 */
@@ -63,7 +68,7 @@ export function hallColliders(): Rect[] {
   // fotoğraf 2: tek nefli hol; yan duvarlar paye hattında dolu (alçak ışıklı pencere nişleri duvar yüzünde)
   for (const s of [-1, 1]) out.push([x0, s * pierZ - pier / 2, x1, s * pierZ + pier / 2]);
   for (const s of [-1, 1]) out.push([x1 - niche.depth, s > 0 ? niche.halfW : -pierZ, x1, s > 0 ? pierZ : -niche.halfW]);  // niş yanındaki arka duvar
-  out.push([SARCOPHAGUS[0] - 1.9, -4.4, SARCOPHAGUS[0] + 1.9, 4.4]);                                        // lahit ve basamakları
+  out.push([x1 - SARC_PLINTH.len, -SARC_PLINTH.halfW, x1, SARC_PLINTH.halfW]);                                // lahit ve kaidesi
   return out;
 }
 

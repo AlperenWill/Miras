@@ -7,11 +7,11 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useMonumentStore } from '../store';
-import { FLAG_STAND, HALL, SARCOPHAGUS, SARC_SIZE } from './interior';
+import { FLAG_STAND, HALL, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE } from './interior';
 import { flagTexture } from './materials';
 
-const SARC_TOP = HALL.floorY + 0.6 + SARC_SIZE[1];
-const FLAG_W = 3.6, FLAG_L = 5.4;           // 3:2 bayrak: boyu lahit boyunca, eni lahdin üstünden iki yana sarkar
+const SARC_TOP = HALL.floorY + SARC_PLINTH.h + SARC_SIZE[1];
+const FLAG_W = 2.4, FLAG_L = 1.6;           // 3:2 bayrak: boyu lahit boyunca, eni lahdin üstünden iki yana sarkar
 
 /** Katlı bayrak: kırmızı kumaş blok, üstünde ay-yıldızlı yüz */
 function FoldedFlag({ scale = 1 }: { scale?: number }) {
@@ -55,7 +55,7 @@ function DrapedFlag() {
   const t0 = useRef<number | null>(null);
   const base = useMemo(() => { const g = new THREE.PlaneGeometry(1, 1, 48, 24); return Float32Array.from(g.attributes.uv.array); }, []);
   const tex = useMemo(() => flagTexture(), []);
-  const hw = SARC_SIZE[0] / 2 + 0.14;                // üst kapağın (silmenin) dışından sarkar
+  const hw = SARC_SIZE[2] / 2 + 0.14;                // üst kapağın (silmenin) dışından sarkar; bayrak lahdin boyunca (hol ekseni) serilir
   useFrame(({ clock }) => {
     const g = geo.current; if (!g) return;
     t0.current ??= clock.elapsedTime;
@@ -76,7 +76,7 @@ function DrapedFlag() {
     pos.needsUpdate = true; g.computeVertexNormals();
   });
   return (
-    <mesh position={[SARCOPHAGUS[0], 0, 0]} receiveShadow castShadow>
+    <mesh position={[SARCOPHAGUS[0], 0, 0]} rotation-y={Math.PI / 2} receiveShadow castShadow>
       <planeGeometry ref={geo} args={[1, 1, 48, 24]} />
       <meshPhysicalMaterial map={tex} side={THREE.DoubleSide} roughness={0.85} sheen={1} sheenRoughness={0.5} sheenColor={new THREE.Color('#ffb0a8')} />
     </mesh>
@@ -95,7 +95,7 @@ export function QuestVisuals() {
       <mesh position={[sx, sy + 0.45, sz]} material={stand} castShadow receiveShadow><boxGeometry args={[1.25, 0.9, 0.9]} /></mesh>
       <mesh position={[sx, sy + 0.92, sz]} material={stand}><boxGeometry args={[1.4, 0.05, 1.05]} /></mesh>
       {quest === 'start' && <><group position={[sx, sy + 1.0, sz]}><FoldedFlag /></group><Beacon position={[sx, sy + 0.05, sz]} radius={1.3} /></>}
-      {quest === 'carrying' && walking && <><CarriedFlag /><Beacon position={[SARCOPHAGUS[0] - 3.4, HALL.floorY + 0.05, 0]} radius={1.5} /></>}
+      {quest === 'carrying' && walking && <><CarriedFlag /><Beacon position={[HALL.x1 - SARC_PLINTH.len - 1.2, HALL.floorY + 0.05, 0]} radius={1.5} /></>}
       {quest === 'done' && <DrapedFlag />}
     </group>
   );

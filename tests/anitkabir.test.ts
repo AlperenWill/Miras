@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import data from '../src/app/monuments/data/ankara-anitkabir.json';
-import { COL_Z, DOORS, EXHIBITS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
+import { COL_Z, DOORS, EXHIBITS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
 import { FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIR_X0, TERRACE_X, WALK, groundHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
 
 describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
@@ -34,7 +34,7 @@ describe('yürüme modu', () => {
     expect(groundHeight(TERRACE_X + 2, 40)).toBe(0);      // kaidenin dışı
   });
   it('meydandan kapıdan geçip lahde kadar engelsiz yürünür; duvarlar ve lahit engeldir', () => {
-    for (let x = WALK.spawn.x; x < SARCOPHAGUS[0] - 4; x += 0.5) expect(hit(x, 0), `x=${x}`).toBe(false);
+    for (let x = WALK.spawn.x; x < HALL.x1 - SARC_PLINTH.len - 0.5; x += 0.5) expect(hit(x, 0), `x=${x}`).toBe(false);
     expect(hit(HALL.front + 0.5, 4)).toBe(true);           // geçitler arasındaki paye
     expect(hit(SARCOPHAGUS[0], 0)).toBe(true);
     expect(hit(FRONT_X + 1, MAUSOLEUM.wid / 2 - 1)).toBe(true);   // köşe sütunu
@@ -47,7 +47,7 @@ describe('Şeref Holü (v2)', () => {
     expect(pierXs()).toHaveLength(HALL.bays + 1); expect(HALL.bays).toBe(9);
     expect(torchPositions()).toHaveLength(12);
     expect(HALL.beams).toBe(27);
-    const t = SARC_SIZE[0] * SARC_SIZE[1] * SARC_SIZE[2] * 2.7; expect(t).toBeGreaterThan(36); expect(t).toBeLessThan(44);
+    expect(SARC_SIZE[2] / 2).toBeLessThan(HALL.window.halfW);   // fotoğraf 2: lahit pencerenin dibinde, pencereden dar
   });
   it('sütunlarla hol arasında koridor yok: galeriler sütun hattına kadar uzanır, yan cephe sütun aralarında kapalıdır', () => {
     expect(HALL.halfW).toBeGreaterThan(COL_Z - 0.5);
@@ -94,7 +94,8 @@ describe('Görev: bayrağı lahde ört', () => {
     expect(questInteract('done', SARCOPHAGUS[0] - 3, 0)).toBeNull();
     const blocked = allColliders().some(([x0, z0, x1, z1]) => FLAG_STAND[0] > x0 - 0.5 && FLAG_STAND[0] < x1 + 0.5 && FLAG_STAND[2] > z0 - 0.5 && FLAG_STAND[2] < z1 + 0.5);
     expect(blocked).toBe(false);
-    const sx = SARCOPHAGUS[0] - 1.9 - WALK.radius - 0.1;
+    const sx = HALL.x1 - SARC_PLINTH.len - WALK.radius - 0.1;   // kaidenin önü
+    expect(questInteract('carrying', sx, 0)?.id).toBe('quest:drape');
     expect(allColliders().some(([x0, z0, x1, z1]) => sx > x0 - WALK.radius && sx < x1 + WALK.radius && 0 > z0 - WALK.radius && 0 < z1 + WALK.radius)).toBe(false);
   });
 });
