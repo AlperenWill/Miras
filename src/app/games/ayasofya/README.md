@@ -173,17 +173,22 @@ Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`In
 - **Model:** "Hagia Sophia (Ayasofya-i Kebir Camii) 3D Model", mikaillbayramm18, **CC BY 4.0**:
   https://sketchfab.com/3d-models/04b270ff57b34b10a787eadb7081366e
   Lisans gereği bu atıf korunmalı (oyunda da `Outside.tsx` başında yazılı).
-- **Dosya:** `public/ayasofya/ayasofya-dis.glb`. Özgün 76 MB / ~440 bin üçgen → 2,9 MB / ~139 bin üçgen
+- **Dosya:** `public/ayasofya/ayasofya-dis.glb`. Özgün 76 MB / ~440 bin üçgen → 2,3 MB / ~139 bin üçgen
   (gltf-transform: dedup, weld, simplify %30, doku 1024 px WebP, meshopt sıkıştırma). Yükleme `useGLTF(url, false, true)`.
 - Model oyunun koordinatlarına zaten uyuyor (kubbe merkezi 0,0; apsis +x). Döndürme / ölçek yok.
 - Model yalnızca dışarıdayken görünür. İçerideyken kod ile yapılan iç mekân kullanılır.
 - Model yüklenemezse eski kodla yapılmış dış kabuk (`CodeShell`) yedek olarak çıkar.
 - **Avlu 15 m batıya kaydı:** batı cephesi modelde x = −57,5. Avlu `x −123..−58`.
 - **İki narteks:** dış narteks (`NARTHEX.x0 = −57` … `mid = −50`) ve iç narteks (`mid` … `x1 = −33`). Arada kapılı duvar var.
-- **Giriş kapısı z = −1,6'da:** modelin payandası z 0,8–2,4'te. O yüzden kapı biraz kuzeye alındı. Payandalar yürüyüşte engel.
+- **Giriş kapısı binanın ana ekseninde (z = 0):** modelin kubbesi ve narteksi eksende, ama cephenin üç kapısı ve dört payandası
+  1,6 m kuzeye kaymıştı. Cephenin orta bölümü modelde 1,6 m güneye kaydırıldı. Kenarlarda 2,5–3 m'lik bir geçişle duvara bağlandı.
+  Artık cephe kapısı, ara kapı ve İmparator Kapısı aynı hizada. Gerçek yapıda da böyle.
+- **Modelde gerçek geçit:** modelin kapıları duvara yapışık düz yüzeylerdi. Orta kapıda cephe, dış narteksin iç duvarı ve
+  gövdenin batı duvarı kapı dikdörtgeninin çevresinden kırpıldı. Narteksin içindeki görünmeyen yatay set yüzeyleri silindi.
+  Cephe geçidi ±1,3 m genişlikte, 4 m yüksekliktedir (`walk.ts` → `FACADE_DOOR`). Payandalar yürüyüşte engel.
 - **Atıf oyunda da var:** ☀ panelinin altında model sahibine ve CC BY 4.0 lisansına bağlantı.
 - **Narteksten gök görünür:** narteks bölgesinde de gökyüzü ve açık arka plan çizilir (önceden kapıdan bakınca gök siyahtı).
 - **Şadırvan:** modeldeki sekiz sütunlu, kubbeli sekizgen yapı güneybatı avluda. Kaynaklardaki tarifle uyumlu
   (1740, I. Mahmud; Bizans Patrikhanesi'nin yerinde: https://www.worldhistory.org/image/22373/ablution-fountain-of-hagia-sophia/). Kesin konumu ölçülmedi.
-- **Doğrulanmayanlar:** modelin her ayrıntıda gerçeğe uygunluğu, kapı kayması. Performans ölçülmedi.
-  Telefonda 2,9 MB ek indirme olur.
+- **Doğrulanmayanlar:** modelin her ayrıntıda gerçeğe uygunluğu. Performans ölçülmedi. Dosya artık 2,3 MB.
+  Telefonda 2,3 MB ek indirme olur.

@@ -2,7 +2,7 @@
  * Ayasofya — dış mekân. Yapının dışı hazır bir 3B modelden gelir:
  *   "Hagia Sophia (Ayasofya-i Kebir Camii) 3D Model", mikaillbayramm18, CC BY 4.0
  *   https://sketchfab.com/3d-models/04b270ff57b34b10a787eadb7081366e
- * Model sadeleştirildi (440 bin → 139 bin üçgen), dokular 1024 px WebP, meshopt ile sıkıştırıldı (76 MB → 2,9 MB).
+ * Model sadeleştirildi (440 bin → 139 bin üçgen), dokular 1024 px WebP, meshopt ile sıkıştırıldı (76 MB → 2,3 MB). Cephenin orta bölümü eksene kaydırıldı, orta kapıda gerçek geçit açıldı (README: Dış cephe v9).
  * Model yalnızca avludayken çizilir; içeride batı cephesinin iç yüzü koddan gelir. Model yüklenemezse eski kod kabuğu görünür:
  * avlu, batı cephesi, payandalı ana kütle, pencereli timpanon duvarları,
  * 40 pencereli kasnak + kurşun kubbe + alem, yarım kubbeler, şerefeli dört minare, şadırvan, bahçe.
@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { Alem, WindowRow, cobble, grass, makeMats, pointedWindow, sbox, scyl, uvScale, withRepeat, type Mats } from '../topkapi/kit';
 import { Birds } from '../topkapi/Courtyards';
 import { AISLE_Z, ARCH_Y, DOME_RISE, DOME_WINDOWS, NARTHEX, R, RING_Y, APEX_Y } from './hagia';
-import { DOOR_HALF, FACADE_DOOR_Z, FACADE_X, SADIRVAN, YARD, yardTrees } from './walk';
+import { DOOR_HALF, FACADE_DOOR, FACADE_DOOR_Z, FACADE_X, SADIRVAN, YARD, yardTrees } from './walk';
 
 const Y = new THREE.Vector3(0, 1, 0);
 /** Ayasofya'nın dış sıvası: sıcak toprak/pembe tonu, ince kat silmeleri, hafif lekeler (4 m'de bir tekrar) */
@@ -187,12 +187,12 @@ class Fallback extends Component<{ fallback: ReactNode; children: ReactNode }, {
 /** İçeriden görülen batı cephesi: kapı açıklığı (FACADE_DOOR_Z) dışında dolu duvar */
 function FacadeInside() {
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: facadeTex(), roughness: 0.9 }), []);
-  const z0 = FACADE_DOOR_Z - DOOR_HALF, z1 = FACADE_DOOR_Z + DOOR_HALF, Z = AISLE_Z;
+  const z0 = FACADE_DOOR_Z - FACADE_DOOR.half, z1 = FACADE_DOOR_Z + FACADE_DOOR.half, Z = AISLE_Z, top = 13 - FACADE_DOOR.h;
   return (
     <group>
       <mesh geometry={sbox(1, 13, z0 + Z)} material={mat} position={[FACADE_X, 6.5, (z0 - Z) / 2]} />
       <mesh geometry={sbox(1, 13, Z - z1)} material={mat} position={[FACADE_X, 6.5, (z1 + Z) / 2]} />
-      <mesh geometry={sbox(1, 5.6, z1 - z0)} material={mat} position={[FACADE_X, 13 - 2.8, FACADE_DOOR_Z]} />
+      <mesh geometry={sbox(1, top, z1 - z0)} material={mat} position={[FACADE_X, 13 - top / 2, FACADE_DOOR_Z]} />
     </group>
   );
 }

@@ -19,10 +19,12 @@ const BODY = 0.35;
 export const YARD = { x0: -123, x1: -58, z: 56 } as const;              // avlu sınırı
 export const FACADE_X = NARTHEX.x0 - 0.5;                             // batı cephesi duvar ekseni (kalınlık 1)
 export const DOOR_HALF = 1.9;                                        // cephe ve İmparator Kapısı açıklığı yarı genişliği
-/** Dış modelin cephe kapısı (payandalar arasındaki orta açıklık) z ekseninde biraz kuzeyde */
-export const FACADE_DOOR_Z = -1.6;
+/** Cephe kapısı binanın ana ekseninde (İmparator Kapısı ile aynı hizada). Modelde 1,6 m kuzeydeydi, model düzeltildi */
+export const FACADE_DOOR_Z = 0;
+/** Modeldeki cephe geçidi: z ±1,3, yükseklik 4 m (model bu ölçüde delindi) */
+export const FACADE_DOOR = { half: 1.3, h: 4 } as const;
 /** Dış modelin cephe önündeki dört payandası: x aralığı ve z aralıkları */
-export const FACADE_BUTTRESS = { x0: -61.5, x1: -57.4, z: [[-11.8, -10.2], [-5.6, -4], [0.8, 2.4], [7.4, 9]] as [number, number][] };
+export const FACADE_BUTTRESS = { x0: -61.5, x1: -57.4, z: [[-10.2, -8.6], [-4, -2.4], [2.4, 4], [9, 10.6]] as [number, number][] };
 /** Şadırvan: dış modeldeki sekizgen köşk (avlunun güneybatısı) */
 export const SADIRVAN = { x: -63, z: 46, r: 5 } as const;
 export interface Tree { x: number; z: number; kind: 'servi' | 'cinar'; s: number }
@@ -51,7 +53,7 @@ const MINBAR_SEG: [V2, V2] = [[MINBAR[0] - MINBAR_DIR[0] * 3.3, MINBAR[2] - MINB
 export function structural(level: Level, x: number, z: number, pad: number): boolean {
   if (level === 'galeri') return z > R + 0.55 + pad && z < AISLE_Z - 0.5 - pad && Math.abs(x) < NAVE_X - 0.5 - pad;   // yalnızca güney galeri
   // kapılı iki duvar: batı cephesi (x −43…−42) ve narteks–nef duvarı (x −33,05…−30,95); kalınlık + pad içinde yalnızca kapı açıklığı
-  if (Math.abs(x - FACADE_X) < 0.5 + pad) return Math.abs(z - FACADE_DOOR_Z) < DOOR_HALF - pad;
+  if (Math.abs(x - FACADE_X) < 0.5 + pad) return Math.abs(z - FACADE_DOOR_Z) < FACADE_DOOR.half - pad;
   if (Math.abs(x - NARTHEX.mid) < 0.5 + pad || Math.abs(x - (NARTHEX.x1 + 1)) < 1.05 + pad) return Math.abs(z) < DOOR_HALF - pad;
   if (x < FACADE_X) return x > YARD.x0 + pad && Math.abs(z) < YARD.z - pad;                                         // avlu
   if (x < NARTHEX.x1 + 1) return Math.abs(z) < 27.6 - pad;                                                         // narteks
@@ -106,7 +108,7 @@ export const DOORS: Door[] = [
   { id: 'rampa-in', level: 'galeri', at: [-30, 22.5], r: 1.3, to: 'zemin', spawn: [-38.4, 22.4], yaw: 0, label: 'Rampadan zemine in', wait: [-27.6, 20.6] },
 ];
 export const nearestDoor = (l: Level, x: number, z: number) => DOORS.find((d) => d.level === l && Math.hypot(d.at[0] - x, d.at[1] - z) < d.r) ?? null;
-export const START: { level: Level; at: V2; yaw: number } = { level: 'zemin', at: [-112, -0.8], yaw: -Math.PI / 2 };   // düz yürüyünce cephe, ara duvar ve İmparator Kapısı açıklıklarından takılmadan geçilir
+export const START: { level: Level; at: V2; yaw: number } = { level: 'zemin', at: [-112, 0], yaw: -Math.PI / 2 };   // düz yürüyünce cephe kapısı, ara duvar ve İmparator Kapısı tek eksende
 
 /* ---------- incelenebilir noktalar (hagia.ts POIS) ---------- */
 export const poiLevel = (p: Poi): Level => (p.rail === 'galeri' ? 'galeri' : 'zemin');
