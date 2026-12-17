@@ -6,7 +6,7 @@ import { HALL } from './interior';
  * dünya koordinatına bağlı gürültü ve taş sırası derzleri eklenir; aynı malzeme InstancedMesh ile
  * binlerce parçada paylaşılır. Dünya koordinatı kullanıldığı için UV açmaya da gerek kalmaz.
  */
-type Variant = 'stone' | 'kilim' | 'grass' | 'paving' | 'hall' | 'mosaic' | 'tiger' | 'gallery' | 'redmarble';
+type Variant = 'stone' | 'kilim' | 'grass' | 'paving' | 'hall' | 'mosaic' | 'tiger' | 'gallery' | 'redmarble' | 'pgranite';
 
 const NOISE = /* glsl */ `
   varying vec3 vWPos;
@@ -22,10 +22,10 @@ const BODY: Record<Variant, string> = {
     float rowH = 0.9, row = floor(vWPos.y / rowH), u = vWPos.x + vWPos.z;
     float off = h3(vec3(row, 7.0, 1.0)) * 3.0, bl = 2.0 + h3(vec3(row, 3.0, 5.0)) * 1.4;
     float bid = floor((u + off) / bl), tone = h3(vec3(bid, row, 11.0));
-    diffuseColor.rgb *= (0.9 + 0.14 * tone) * mix(vec3(1.0), vec3(1.035, 1.0, 0.94), step(0.6, tone));
-    float n = vnoise(vec3(u * 0.3, vWPos.y * 10.0, tone * 20.0)) * 0.7 + vnoise(vWPos * 1.3) * 0.3;
-    diffuseColor.rgb *= 0.92 + 0.12 * smoothstep(0.3, 0.8, n);
-    diffuseColor.rgb *= 1.0 - 0.1 * smoothstep(0.8, 0.92, vnoise(vWPos * 7.0));
+    diffuseColor.rgb *= (0.94 + 0.08 * tone) * mix(vec3(1.0), vec3(1.02, 1.0, 0.96), step(0.6, tone));
+    float n = vnoise(vec3(u * 0.7, vWPos.y * 3.0, tone * 20.0)) * 0.5 + vnoise(vWPos * 1.3) * 0.5;
+    diffuseColor.rgb *= 0.95 + 0.07 * smoothstep(0.3, 0.8, n);
+    diffuseColor.rgb *= 1.0 - 0.14 * smoothstep(0.74, 0.86, vnoise(vWPos * 9.0)) - 0.08 * smoothstep(0.8, 0.9, vnoise(vWPos * 23.0));   // traverten gözenekleri
     float j = max(smoothstep(0.97, 1.0, abs(fract(vWPos.y / rowH) * 2.0 - 1.0)), smoothstep(0.988, 1.0, abs(fract((u + off) / bl) * 2.0 - 1.0)));
     diffuseColor.rgb *= 1.0 - 0.16 * j;
     // sahte ortam kapanması: zemine ve kaide tabanına yakın taş koyulaşır
@@ -33,20 +33,31 @@ const BODY: Record<Variant, string> = {
     // gece projektörü: emissive ışık taş dokusunu korur ve yukarı doğru söner
     totalEmissiveRadiance *= (0.65 + 0.55 * n) * (1.0 - 0.3 * j) * mix(1.3, 0.55, clamp((vWPos.y - 6.7) / 17.0, 0.0, 1.0));
   `,
+  // İnönü'nün mezar taşı: cilalı pembe granit (koyu ve açık benekler)
+  pgranite: /* glsl */ `
+    float a = vnoise(vWPos * 90.0), b = vnoise(vWPos * 140.0 + 5.0), c = vnoise(vWPos * 4.0);
+    vec3 col = mix(vec3(0.84, 0.56, 0.50), vec3(0.93, 0.68, 0.62), c);
+    col = mix(col, vec3(0.22, 0.16, 0.15), smoothstep(0.76, 0.84, a) * 0.7);
+    col = mix(col, vec3(0.95, 0.90, 0.86), smoothstep(0.78, 0.86, b) * 0.6);
+    diffuseColor.rgb = col;
+  `,
   // Tören Meydanı: açık traverten zemin, içte dikdörtgen bordür ve soluk kilim desenleri
   kilim: /* glsl */ `
-    vec2 c = vWPos.xz / 6.0, id = floor(c), f = fract(c) - 0.5;
-    float d = abs(f.x) + abs(f.y);
+    // fotoğraflardaki gibi: açık krem-gri küçük kare taşlar (1,2 m), ince gri derz; her 4 taşta bir koyu küçük haç/X kakma
+    vec2 c = vWPos.xz / 1.2, id = floor(c), f = fract(c) - 0.5;
     float pick = h3(vec3(id, 1.0));
-    vec3 cream = vec3(0.87, 0.81, 0.69), red = vec3(0.70, 0.45, 0.38), black = vec3(0.45, 0.42, 0.40);
-    vec3 col = cream;
+    vec3 cream = vec3(0.88, 0.85, 0.79), black = vec3(0.30, 0.29, 0.28);
+    vec3 col = cream * (0.94 + 0.1 * pick);
     float inside = step(abs(vWPos.x), 52.0) * step(abs(vWPos.z), 30.0);
-    col = mix(col, pick > 0.5 ? red : black, inside * step(d, 0.30) * step(0.22, d) * 0.6);
-    col = mix(col, pick > 0.5 ? black : red, inside * step(d, 0.10) * 0.6);
-    col = mix(col, vec3(0.74, 0.68, 0.57), step(0.485, max(abs(f.x), abs(f.y))) * 0.6);
+    col *= 1.0 - 0.28 * step(0.47, max(abs(f.x), abs(f.y)));                    // derz
+    vec2 cc = vWPos.xz / 4.8 - 0.5, cf = fract(cc) - 0.5;                        // taş köşelerine oturan motifler
+    vec2 ca = abs(cf) * 4.8;
+    float xm = step(abs(ca.x - ca.y), 0.09) * step(ca.x + ca.y, 0.9);            // küçük X
+    float pl = step(min(ca.x, ca.y), 0.07) * step(max(ca.x, ca.y), 0.42);         // küçük haç
+    col = mix(col, black, inside * clamp(mod(floor(cc.x) + floor(cc.y), 2.0) < 0.5 ? xm : pl, 0.0, 1.0) * 0.75);
     // meydan ortasında büyük kilim madalyonu: çift çerçeve, iç içe baklavalar, kilim kancaları
     vec2 q = abs(vWPos.xz); float med = max(q.x, q.y), dm = q.x + q.y;
-    vec3 mr = vec3(0.60, 0.20, 0.16), mb = vec3(0.20, 0.18, 0.18);
+    vec3 mr = vec3(0.48, 0.11, 0.09), mb = vec3(0.12, 0.11, 0.11);
     col = mix(col, cream, step(med, 9.0));
     col = mix(col, mr, step(abs(med - 8.6), 0.35));
     col = mix(col, mb, step(abs(med - 7.7), 0.14));
@@ -58,7 +69,7 @@ const BODY: Record<Variant, string> = {
     col = mix(col, mb, step(abs(q.x - 6.6), 0.25) * step(abs(q.y - 6.6), 0.25));   // köşe motifleri
     float border = max(abs(vWPos.x) - 54.0, abs(vWPos.z) - 32.0);
     col = mix(col, vec3(0.62, 0.55, 0.45), step(0.0, border) * step(border, 1.2));
-    diffuseColor.rgb = col * (0.9 + 0.16 * vnoise(vWPos * 1.7));
+    diffuseColor.rgb = col * (0.93 + 0.1 * vnoise(vWPos * 1.7));
   `,
   // Şeref Holü zemini (fotoğraflara göre): iri düzensiz levhalar halinde parlak kırmızı-kahve breş mermer, beyaz damar, gri lekeler;
   // yan kenarlarda boyuna siyah / kırmızı şeritler, krem çizgiler. (orta hol z ±8)
@@ -229,20 +240,24 @@ export function createMaterials() {
     travertine: proceduralMaterial('stone', '#dcc8a8', { roughness: 0.78 }),
     travertineLight: proceduralMaterial('stone', '#eadcc4', { roughness: 0.75 }),
     travertineDark: proceduralMaterial('stone', '#c4ad8a', { roughness: 0.8 }),
+    // sütunların arkasındaki gölgeli revak duvarı (fotoğraflardaki derin koyu aralıklar)
+    portico: proceduralMaterial('stone', '#8a765c', { roughness: 0.85 }),
     kilim: proceduralMaterial('kilim', '#ffffff', { roughness: 0.8 }),
     paving: proceduralMaterial('paving', '#d9ccb0'),
     grass: proceduralMaterial('grass', '#6f8a4a', { roughness: 1 }),
     roof: new THREE.MeshStandardMaterial({ color: '#b9a888', roughness: 0.85 }),
-    bronze: new THREE.MeshStandardMaterial({ color: '#5a4430', roughness: 0.42, metalness: 0.75 }),
+    bronze: new THREE.MeshStandardMaterial({ color: '#2e2620', roughness: 0.38, metalness: 0.7 }),
     gold: new THREE.MeshStandardMaterial({ color: '#c9a23f', roughness: 0.55, metalness: 0.15 }),
     dark: new THREE.MeshStandardMaterial({ color: '#2a2622', roughness: 1 }),
     marble: new THREE.MeshStandardMaterial({ color: '#f4f1ea', roughness: 0.5 }),
     redMarble: proceduralMaterial('redmarble', '#ffffff', { roughness: 0.2 }),
     granite: proceduralMaterial('stone', '#cdc9c3', { roughness: 0.35 }),
+    pinkGranite: proceduralMaterial('pgranite', '#ffffff', { roughness: 0.3 }),
+    tombWhite: new THREE.MeshStandardMaterial({ color: '#f7f4ee', roughness: 0.6, emissive: '#fff8ee', emissiveIntensity: 0.12 }),
     brass: new THREE.MeshStandardMaterial({ color: '#c8a24a', roughness: 0.3, metalness: 0.85 }),
     rope: new THREE.MeshStandardMaterial({ color: '#7a1424', roughness: 0.8 }),
     ironBlack: new THREE.MeshStandardMaterial({ color: '#15151a', roughness: 0.55, metalness: 0.6 }),
-    lion: proceduralMaterial('stone', '#faf7f0'),
+    lion: new THREE.MeshStandardMaterial({ color: '#f1ece2', roughness: 0.72 }),
     treeDark: new THREE.MeshStandardMaterial({ color: '#3e5c38', roughness: 1, flatShading: true }),
     treeLight: new THREE.MeshStandardMaterial({ color: '#6f8f4e', roughness: 1, flatShading: true }),
     trunk: new THREE.MeshStandardMaterial({ color: '#5a4634', roughness: 1 }),

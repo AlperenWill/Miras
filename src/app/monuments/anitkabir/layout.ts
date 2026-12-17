@@ -50,7 +50,6 @@ export function stairSteps(): Box[] {
 }
 
 /** Şeref Holü önünde, kapıyı çerçeveleyen sütun aralıklarının hizasında hazır olda duran iki nöbetçi */
-export const GUARDS: V3[] = [-1, 1].map((s) => [FRONT_X - 1.5, PODIUM_H, s * 5.66]);
 
 const B_DEPTH = 12;
 export const BUILDING_H = 8.5;
@@ -88,19 +87,21 @@ export function towers(): { name: string; pos: V3 }[] {
   ];
 }
 
-/** 24 aslan: yolun iki yanında 12 çift, yola dönük */
-export function lions(): { pos: V3; rotY: number }[] {
-  const out: { pos: V3; rotY: number }[] = [], pairs = LION_ROAD.lions / 2, gap = LION_ROAD.length / (pairs + 1), off = LION_ROAD.width / 2 + 2.2;
-  for (let i = 1; i <= pairs; i++) {
-    const z = LION_ROAD.startZ - i * gap;
-    out.push({ pos: [LION_ROAD.x - off, 0, z], rotY: Math.PI / 2 }, { pos: [LION_ROAD.x + off, 0, z], rotY: -Math.PI / 2 });
-  }
+/** 24 aslan (örnek modele göre): yolun iki yanında 6'şar ortak kaide, her kaidede başı yola dönük iki aslan */
+export const LION_PED = { across: 4.8, along: 8.2 };
+export function lionPedestals(): V3[] {
+  const out: V3[] = [], n = LION_ROAD.lions / 4, gap = LION_ROAD.length / (n + 1), off = LION_ROAD.width / 2 + 3.4;
+  for (let i = 1; i <= n; i++) for (const s of [-1, 1]) out.push([LION_ROAD.x + s * off, 0, LION_ROAD.startZ - i * gap]);
   return out;
+}
+export function lions(): { pos: V3; rotY: number }[] {
+  // yerel +x başın yönü: sol sıradakiler +x'e (yola), sağdakiler -x'e bakar
+  return lionPedestals().flatMap((p) => [-1.9, 1.9].map((d) => ({ pos: [p[0], 0.9, p[2] + d] as V3, rotY: p[0] < LION_ROAD.x ? 0 : Math.PI })));
 }
 
 export const FLAGPOLE = { pos: [0, 0, PLAZA.d / 2 - 4] as V3, h: 29.53 };
 /** İnönü'nün lahdi: meydanın batı kenarındaki binanın revakı altında, meydana bakar */
-export const INONU = { pos: [SIDE_X + B_DEPTH / 2 + 2, 0, 0] as V3, stoneX: SIDE_X + B_DEPTH / 2 + 3.5 };   // baş taşı revakın sütun hattında (fotoğraf: Commons "Mausoleum of Ismet Inonu.jpg")
+export const INONU = { pos: [SIDE_X + B_DEPTH / 2 + 8, 0, 0] as V3, stoneX: SIDE_X + B_DEPTH / 2 + 3.5 };   // baş taşı revakın sütun hattında (fotoğraf: Commons "Mausoleum of Ismet Inonu.jpg")
 
 /** Gece yanan aydınlatma direkleri: yol boyunca ve meydanın çevresinde */
 export function lamps(): V3[] {
@@ -127,11 +128,10 @@ export function walkColliders(): Rect[] {
   for (const b of buildings()) add(b.pos[0], b.pos[2], b.size[0], b.size[2]);
   for (const t of towers()) add(t.pos[0], t.pos[2], TOWER.w, TOWER.d);
   for (const c of mausoleumColumns()) add(c[0], c[2], MAUSOLEUM.colSize + 0.3, MAUSOLEUM.colSize + 0.3);
-  for (const l of lions()) add(l.pos[0], l.pos[2], 2.9, 4.8);   // kaide yola paralel uzanır
+  for (const p of lionPedestals()) add(p[0], p[2], LION_PED.across, LION_PED.along);   // aslan kaideleri
   // Şeref Holü duvarları, payeler ve lahit: interior.ts → hallColliders (allColliders ikisini birleştirir)
-  for (const g of GUARDS) add(g[0], g[2], 0.9, 0.9);
   add(FLAGPOLE.pos[0], FLAGPOLE.pos[2], 4, 4);
-  add(INONU.pos[0] + 0.2, INONU.pos[2], 3.8, 3);
+  add(INONU.pos[0], INONU.pos[2], 5.2, 5.8);
   // merdivenin iki yanındaki kabartma duvarları
   for (const s of [-1, 1]) add(STAIR_X0 + STAIRS_DEPTH / 2, s * (STAIRS.width / 2 + 3), STAIRS_DEPTH, 6);
   return out;

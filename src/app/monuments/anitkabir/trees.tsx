@@ -9,12 +9,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
  * Dokular canvas ile üretilir: indirme yok.
  */
 export type TreeItem = { x: number; z: number; h: number; rot: number; tone: number };
-export type TreeKind = 'leafy' | 'pine';
+export type TreeKind = 'leafy' | 'pine' | 'cypress';
 
 function rng(seed: number) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 const texCache: Record<string, THREE.CanvasTexture> = {};
-function foliageTexture(kind: TreeKind) {
+function foliageTexture(k: TreeKind) {
+  const kind = k === 'cypress' ? 'pine' : k;
   if (texCache[kind]) return texCache[kind];
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d')!, R = rng(kind === 'leafy' ? 11 : 12);
@@ -50,7 +51,7 @@ function foliageTexture(kind: TreeKind) {
 
 /** Birim ağaç (yükseklik = 1): gövde ve yaprak geometrisi ayrı, çünkü malzemeleri farklı */
 function buildTree(kind: TreeKind, cards: number) {
-  const R = rng(kind === 'leafy' ? 5 : 6), trunkParts: THREE.BufferGeometry[] = [], leafParts: THREE.BufferGeometry[] = [];
+  const R = rng(kind === 'leafy' ? 5 : kind === 'pine' ? 6 : 7), trunkParts: THREE.BufferGeometry[] = [], leafParts: THREE.BufferGeometry[] = [];
   const cyl = (r0: number, r1: number, len: number, from: THREE.Vector3, dir: THREE.Vector3) => {
     const g = new THREE.CylinderGeometry(r1, r0, len, 6, 1, true); g.translate(0, len / 2, 0);
     g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize())); g.translate(from.x, from.y, from.z); return g;
@@ -74,6 +75,18 @@ function buildTree(kind: TreeKind, cards: number) {
       const p = new THREE.Vector3(Math.sin(v) * Math.cos(u) * rx * r, Math.cos(v) * ry * r, Math.sin(v) * Math.sin(u) * rx * r);
       const nrm = p.clone().normalize().multiplyScalar(0.8).add(new THREE.Vector3(0, 0.25, 0)).normalize();
       card(p.add(new THREE.Vector3(cx, cy, 0)), 0.26 + R() * 0.12, nrm, new THREE.Euler((R() - 0.5) * 1.6, R() * 6.28, (R() - 0.5) * 1.6), 0.55 + 0.5 * (p.y / ry * 0.5 + 0.5) * r);
+    }
+  } else if (kind === 'cypress') {
+    // servi: dar, sütun gibi koyu yeşil kütle (Aslanlı Yol'un iki yanındaki sıralar)
+    trunkParts.push(cyl(0.014, 0.004, 0.95, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)));
+    const tiers = 18;
+    for (let t = 0; t < tiers; t++) {
+      const f = t / (tiers - 1), y = 0.05 + f * 0.92, rad = 0.115 * Math.pow(Math.sin(Math.PI * Math.min(0.98, 0.12 + f * 0.86)), 0.6) * (1 - f * 0.3) + 0.012;
+      const per = Math.max(5, Math.round((cards * 1.3) / tiers));
+      for (let k = 0; k < per; k++) {
+        const a = (k / per) * 6.28 + t * 0.9 + R() * 0.5, r = rad * (0.55 + R() * 0.45), nrm = new THREE.Vector3(Math.cos(a) * 0.7, 0.45, Math.sin(a) * 0.7).normalize();
+        card(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r), 0.13 + rad * 0.5, nrm, new THREE.Euler(-0.3 + R() * 0.6, -a + Math.PI / 2, (R() - 0.5) * 0.8), 0.55 + 0.45 * (0.6 + 0.4 * f) * (0.75 + R() * 0.25));
+      }
     }
   } else {
     trunkParts.push(cyl(0.02, 0.004, 0.97, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)));
@@ -112,7 +125,7 @@ function useTreeMaterials(kind: TreeKind) {
     };
     const leaf = new THREE.MeshStandardMaterial({ map: foliageTexture(kind), alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, metalness: 0 });
     const trunk = new THREE.MeshStandardMaterial({ color: kind === 'leafy' ? '#5b4a3a' : '#4a3a2c', roughness: 1 });
-    sway(leaf, kind === 'leafy' ? 0.02 : 0.012); sway(trunk, kind === 'leafy' ? 0.012 : 0.006);
+    sway(leaf, kind === 'leafy' ? 0.02 : kind === 'pine' ? 0.012 : 0.007); sway(trunk, kind === 'leafy' ? 0.012 : kind === 'pine' ? 0.006 : 0.004);
     return { leaf, trunk };
   }, [kind]);
   useEffect(() => () => { mats.leaf.dispose(); mats.trunk.dispose(); }, [mats]);
@@ -129,7 +142,7 @@ export function Trees({ kind, items, cards }: { kind: TreeKind; items: TreeItem[
     items.forEach((it, i) => {
       o.position.set(it.x, -0.25, it.z); o.rotation.set(0, it.rot, 0); o.scale.setScalar(it.h); o.updateMatrix();
       leaf.setMatrixAt(i, o.matrix); trunk.setMatrixAt(i, o.matrix);
-      leaf.setColorAt(i, col.setHSL(0.24 + it.tone * 0.06, 0.45 + it.tone * 0.2, 0.7 + it.tone * 0.4));
+      leaf.setColorAt(i, kind === 'cypress' ? col.setHSL(0.31 + it.tone * 0.03, 0.3, 0.4 + it.tone * 0.1) : col.setHSL(0.24 + it.tone * 0.06, 0.45 + it.tone * 0.2, 0.7 + it.tone * 0.4));
     });
     for (const m of [leaf, trunk]) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); m.castShadow = false; m.receiveShadow = false; }
     return [leaf, trunk];
