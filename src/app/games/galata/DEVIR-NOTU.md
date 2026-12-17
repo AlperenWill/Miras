@@ -14,7 +14,8 @@ yanıtlar Türkçe, açık tema, telefonda dikey ekranda da çalışmalı, kontr
   - Eski görevler (fener, nefes, vitrin) katlarda yok. Eşyalar yalnızca E ile inceleniyor; görev yok, kullanıcı görev verecek.
   - Eski zindan / merdiven / sergi bölümleri kodda duruyor ama akışta ve menüde yok.
   - Oda yuvarlak ve yarıçapı 5,6 m varsayıldı (ölçülmedi). Eşya yerleşimi temsilî. -1, 0 ve 6. katların fotoğrafı yok, tahmin.
-  - Kalan: moloz duvar dokusu fotoğraflardakinden koyu; 8. katta hedef sayacı 0/0 gösteriyor; telefonda denenmedi; FPS ölçülmedi.
+  - İkinci geçiş: derin tuğla tonozlu pencere nişleri, siyah çelik merdiven, spot rayı, gravürlü asansör duvarı, açık renkli kireç harçlı taş.
+  - Kalan: 8. katta hedef sayacı 0/0 gösteriyor; telefonda denenmedi; FPS ölçülmedi.
 - **Main birleştirmesi:** Main dalı bu dala birleştirildi. Main'de adım sesi kaldırılmıştı.
 
 ## Kat kat iç mekân: fotoğraf tarifleri (katlar yapıldı, ayrıntı için)
