@@ -271,7 +271,8 @@ function Intro({ blocks }: { blocks: number }) {
 
 /* ================= Arayüz parçaları ================= */
 function IntroCard({ reached, completed, onStart }: { reached: Chapter; completed: boolean; onStart: (c: Chapter) => void }) {
-  const i = CHAPTERS.indexOf(reached), resume = i > CHAPTERS.indexOf('meydan') && i < CHAPTERS.indexOf('son') ? reached : null;   // meydan başlangıçtır; zindan → teras kaldığı yerden
+  const i = CHAPTERS.indexOf(reached), last = i > CHAPTERS.indexOf('meydan') && i < CHAPTERS.indexOf('son') ? reached : null;   // meydan başlangıçtır
+  const resume = last === 'zindan' || last === 'merdiven' || last === 'sergi' ? 'kat' : last;   // eski kayıtlar akıştan çıkan bölümlere değil katlara döner
   return <StartSheet kicker="İstanbul · Beyoğlu · 1348" title="Galata Kulesi: Zamanın Nefesi" intro={INTRO_TEXT} controls={CONTROLS}
     cta={completed ? 'Yeniden başla' : 'Başla'} ctaIcon={<Play size={18} />} onStart={() => onStart('meydan')}
     secondary={resume ? <button onClick={() => onStart(resume)} className="h-12 flex-1 rounded-2xl px-3 text-sm font-semibold ring-1 ring-black/10">Devam: {CHAPTER_LABEL[resume]}</button> : undefined} />;
