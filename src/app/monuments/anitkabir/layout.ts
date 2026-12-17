@@ -69,6 +69,31 @@ export function buildings(): { name: string; pos: V3; size: V3; portico: '+z' | 
   ];
 }
 
+/** Açık revak: önde ve içte üç sıra kare paye, dışta büyük açıklıklı arka duvar (gün ışığı içeri girer) */
+export const GALLERY = { porch: 4, pillar: 0.9, wall: 0.8, sill: 0.9, lintel: 2.3, slab: 0.8 };
+export type GalleryPart = { kind: 'pillar' | 'wall' | 'floor' | 'ceiling'; pos: V3; scale: V3 };
+export function gallery(b: ReturnType<typeof buildings>[number]): GalleryPart[] {
+  const G = GALLERY, [w, h, d] = b.size, [x, , z] = b.pos, alongX = b.portico !== '+x', sgn = b.portico === '-z' ? -1 : 1;
+  const L = alongX ? w : d, D = alongX ? d : w, n = Math.round(L / 5), out: GalleryPart[] = [];
+  // yerel (a: bina boyunca, e: derinlik, revak yüzüne doğru +) → dünya
+  const put = (kind: GalleryPart['kind'], a: number, y: number, e: number, sa: number, sy: number, se: number) =>
+    out.push({ kind, pos: alongX ? [x + a, y, z + sgn * e] : [x + e, y, z + a], scale: alongX ? [sa, sy, se] : [se, sy, sa] });
+  const e0 = -D / 2, e1 = D / 2 + G.porch, ec = (e0 + e1) / 2, depth = e1 - e0;
+  put('floor', 0, 0.07, ec, L, 0.14, depth);
+  put('ceiling', 0, h - G.slab / 2, ec, L + 0.4, G.slab, depth + 0.4);
+  const ph = h - G.slab;
+  for (const e of [e1 - 0.5, D / 2 - 1.5, -D / 2 + 4.6])           // ön sıra, iki iç sıra
+    for (let i = 0; i <= n; i++) put('pillar', -L / 2 + (L * i) / n, ph / 2, e, G.pillar, ph, G.pillar);
+  // arka duvar: paye + denizlik + lento; aralar boş
+  const ew = e0 + G.wall / 2;
+  for (let i = 0; i <= n; i++) put('wall', -L / 2 + (L * i) / n, ph / 2, ew, 1.4, ph, G.wall);
+  put('wall', 0, G.sill / 2, ew, L, G.sill, G.wall);
+  put('wall', 0, ph - G.lintel / 2, ew, L, G.lintel, G.wall);
+  // uç duvarları (kuleye bitişik), revak yüzü açık
+  for (const s of [-1, 1]) put('wall', s * (L / 2 - 0.3), ph / 2, (e0 + D / 2 - 1.5) / 2, 0.6, ph, D / 2 - 1.5 - e0);
+  return out;
+}
+
 export const TOWER = { w: 12, d: 12, h: 11.5, roofH: 4.6 };
 /** 10 kule */
 export function towers(): { name: string; pos: V3 }[] {
@@ -107,8 +132,9 @@ export const INONU = { pos: [SIDE_X + B_DEPTH / 2 + 8, 0, 0] as V3, stoneX: SIDE
 export function lamps(): V3[] {
   const out: V3[] = [];
   for (let z = LION_ROAD.startZ - 10; z > LION_ROAD.startZ - LION_ROAD.length; z -= 21.8) for (const s of [-1, 1]) out.push([LION_ROAD.x + s * (LION_ROAD.width / 2 + 5.2), 0, z]);
-  for (let x = -54; x <= 54; x += 21.6) out.push([x, 0, -PLAZA.d / 2 + 1.5], [x, 0, PLAZA.d / 2 - 1.5]);
-  for (const z of [-28, -10, 10, 28]) out.push([-PLAZA.w / 2 + 1.5, 0, z]);   // z=0'da İnönü'nün kabri
+  const e = GALLERY.porch + 1.5;   // revak ön sırasının meydan tarafında
+  for (let x = -54; x <= 54; x += 21.6) out.push([x, 0, -PLAZA.d / 2 + e], [x, 0, PLAZA.d / 2 - e]);
+  for (const z of [-28, -10, 10, 28]) out.push([-PLAZA.w / 2 + e, 0, z]);   // z=0'da İnönü'nün kabri
   for (const z of [-24, 24]) out.push([TERRACE_X + 2.5, PODIUM_H, z], [BACK_X + 5, PODIUM_H, z]);
   return out;
 }
@@ -125,7 +151,8 @@ export function groundHeight(x: number, z: number): number {
 export function walkColliders(): Rect[] {
   const out: Rect[] = [];
   const add = (cx: number, cz: number, w: number, d: number) => out.push([cx - w / 2, cz - d / 2, cx + w / 2, cz + d / 2]);
-  for (const b of buildings()) add(b.pos[0], b.pos[2], b.size[0], b.size[2]);
+  // revaklar içinden yürünebilir: yalnız payeler, arka duvarın alt kısmı ve uç duvarları engeller
+  for (const b of buildings()) for (const g of gallery(b)) if ((g.kind === 'pillar' || g.kind === 'wall') && g.pos[1] - g.scale[1] / 2 < 1.5) add(g.pos[0], g.pos[2], g.scale[0], g.scale[2]);
   for (const t of towers()) add(t.pos[0], t.pos[2], TOWER.w, TOWER.d);
   for (const c of mausoleumColumns()) add(c[0], c[2], MAUSOLEUM.colSize + 0.3, MAUSOLEUM.colSize + 0.3);
   for (const p of lionPedestals()) add(p[0], p[2], LION_PED.across, LION_PED.along);   // aslan kaideleri

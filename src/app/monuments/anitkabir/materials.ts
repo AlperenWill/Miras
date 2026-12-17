@@ -242,6 +242,8 @@ export function createMaterials() {
     travertineDark: proceduralMaterial('stone', '#c4ad8a', { roughness: 0.8 }),
     // sütunların arkasındaki gölgeli revak duvarı (fotoğraflardaki derin koyu aralıklar)
     portico: proceduralMaterial('stone', '#8a765c', { roughness: 0.85 }),
+    // açık revak taşı: gölgede kalan iç yüzlere zeminden yansıyan sıcak ışık (sabit hafif öz ışık)
+    revak: proceduralMaterial('stone', '#ecdfc8', { roughness: 0.75, emissive: '#5a4630', emissiveIntensity: 0.55 }),
     kilim: proceduralMaterial('kilim', '#ffffff', { roughness: 0.8 }),
     paving: proceduralMaterial('paving', '#d9ccb0'),
     grass: proceduralMaterial('grass', '#6f8a4a', { roughness: 1 }),
@@ -291,6 +293,7 @@ export function applyNight(m: Materials, night: boolean) {
   m.travertine.emissive.set(night ? '#ffb86a' : '#000000'); m.travertine.emissiveIntensity = night ? 0.12 : 0;
   m.kilim.emissive.set(night ? '#ffc98a' : '#000000'); m.kilim.emissiveIntensity = night ? 0.1 : 0;
   m.gold.emissive.set(night ? '#c98a2a' : '#000000'); m.gold.emissiveIntensity = night ? 0.6 : 0;
+  m.revak.emissive.set(night ? '#ffcf8a' : '#5a4630'); m.revak.emissiveIntensity = night ? 0.3 : 0.55;
   m.hallWall.emissive.set('#ffd9a0'); m.hallWall.emissiveIntensity = night ? 0.3 : 0.03;
   m.bulb.color.set(night ? '#fff0c2' : '#b9b4a6');
   m.windowGlow.color.set(night ? '#ffc56e' : '#2a2622');

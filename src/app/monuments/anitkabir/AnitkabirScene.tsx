@@ -13,8 +13,8 @@ import { pinnedQuality } from '../useDeviceProfile';
 import data from '../data/ankara-anitkabir.json';
 import { walkInput } from '../walkInput';
 import {
-  FLAGPOLE, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
-  STAIR_X0, TOWER, WALK, buildings, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
+  FLAGPOLE, GALLERY, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
+  STAIR_X0, TOWER, WALK, buildings, gallery, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
 } from './layout';
 import { applyNight, createMaterials, flagTexture, type Materials } from './materials';
 import { HALL, allColliders, levelFloor, museumBlocked, nearestInteract, questInteract, type Level } from './interior';
@@ -196,20 +196,13 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
   const lvl = useLod([0, 0, 0], 300 * lodScale(quality), 1000, lodCap(quality));
   const bl = useMemo(() => buildings(), []);
   const tw = useMemo(() => towers(), []);
-  const PORCH = 4;
+  const PORCH = GALLERY.porch;
   const { items, roofs } = useMemo(() => {
-    const bodies: Item[] = [], porch: Item[] = [], pillars: Item[] = [], recess: Item[] = [], windows: Item[] = [];
+    const bodies: Item[] = [], floors: Item[] = [], ceilings: Item[] = [], pillars: Item[] = [], walls: Item[] = [];
     const roofs = bl.map((b) => {
       const [w, h, d] = b.size, [x, , z] = b.pos, alongX = b.portico !== '+x', sgn = b.portico === '-z' ? -1 : 1;
-      bodies.push({ pos: [x, h / 2, z], scale: [w, h, d] });
-      const L = alongX ? w : d, n = Math.round(L / 5);
-      for (let i = 0; i <= n; i++) {
-        const t = -L / 2 + (L * i) / n;
-        pillars.push({ pos: alongX ? [x + t, (h - 0.8) / 2, z + sgn * (d / 2 + PORCH - 0.5)] : [x + w / 2 + PORCH - 0.5, (h - 0.8) / 2, z + t], scale: [0.9, h - 0.8, 0.9] });
-        if (i < n) windows.push({ pos: alongX ? [x + t + L / n / 2, h * 0.55, z - sgn * (d / 2 + 0.03)] : [x - w / 2 - 0.03, h * 0.55, z + t + L / n / 2], scale: alongX ? [1.4, 2.4, 0.08] : [0.08, 2.4, 1.4] });
-      }
-      porch.push({ pos: alongX ? [x, h - 0.4, z + sgn * (d / 2 + PORCH / 2)] : [x + w / 2 + PORCH / 2, h - 0.4, z], scale: alongX ? [w, 0.8, PORCH] : [PORCH, 0.8, d] });   // '+x' revakında binanın x derinliği w'dir (d meydan boyunca uzunluk)
-      recess.push({ pos: alongX ? [x, (h - 0.8) / 2, z + sgn * (d / 2 + 0.06)] : [x + w / 2 + 0.06, (h - 0.8) / 2, z], scale: alongX ? [w - 1, h - 1.4, 0.12] : [0.12, h - 1.4, d - 1] });
+      bodies.push({ pos: [x, h / 2, z], scale: [w, h, d] });   // yalnız uzak görünüm
+      for (const g of gallery(b)) (g.kind === 'pillar' ? pillars : g.kind === 'wall' ? walls : g.kind === 'floor' ? floors : ceilings).push({ pos: g.pos, scale: g.scale });
       // çatı: x ve z boyunca ölçüler (revak dahil)
       const sx = alongX ? w + 1 : w + PORCH + 1, sz = alongX ? d + PORCH + 1 : d + 1;
       return { geo: hipRoof(sx, sz, 3.4), pos: (alongX ? [x, h, z + (sgn * PORCH) / 2] : [x + PORCH / 2, h, z]) as V3 };
@@ -217,7 +210,7 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
     return {
       roofs,
       items: {
-        bodies, porch, pillars, recess, windows,
+        bodies, floors, ceilings, pillars, walls,
         tBodies: tw.map((t) => ({ pos: [t.pos[0], TOWER.h / 2, t.pos[2]] as V3, scale: [TOWER.w, TOWER.h, TOWER.d] as V3 })),
         tRoofs: tw.map((t) => ({ pos: [t.pos[0], TOWER.h + TOWER.roofH / 2, t.pos[2]] as V3, scale: [(TOWER.w / Math.SQRT2) * 1.12, TOWER.roofH, (TOWER.d / Math.SQRT2) * 1.12] as V3 })),
         spears: tw.map((t) => ({ pos: [t.pos[0], TOWER.h + TOWER.roofH + 0.9, t.pos[2]] as V3, scale: [0.18, 1.8, 0.18] as V3 })),
@@ -246,9 +239,14 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
     <group>
       <Block pos={[2, -0.16, 0]} size={[PLAZA.w + 40, 0.3, PLAZA.d + 44]} mat={m.travertine} />
       <mesh geometry={BOX} material={m.kilim} position={[0, -0.1, 0]} scale={[PLAZA.w, 0.3, PLAZA.d]} receiveShadow />
-      <Instances mat={m.travertine} items={items.bodies} cast />
+      {lvl === 2 && <Instances mat={m.travertine} items={items.bodies} cast />}
       {roofs.map((r, i) => <mesh key={i} geometry={r.geo} material={m.roofMetal} position={r.pos} castShadow />)}
-      {lvl < 2 && <><Instances mat={m.travertine} items={items.porch} /><Instances mat={m.travertineLight} items={items.pillars} /><Instances mat={m.travertineDark} items={items.recess} /></>}
+      {lvl < 2 && <>
+        <Instances mat={m.revak} items={items.ceilings} cast />
+        <Instances mat={m.revak} items={items.pillars} cast />
+        <Instances mat={m.revak} items={items.walls} cast />
+        <Instances mat={m.travertineLight} items={items.floors} />
+      </>}
       <Instances mat={m.travertine} items={items.tBodies} cast />
       <Instances geo={PYRAMID} mat={m.roofMetal} items={items.tRoofs} cast />
       {lvl === 0 && (
@@ -257,7 +255,7 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
           <Instances mat={m.travertineLight} items={items.cornices} />
         </>
       )}
-      {lvl < 2 && <><Instances mat={m.windowGlow} items={items.windows} receive={false} /><Instances mat={m.windowGlow} items={items.tWindows} receive={false} /></>}
+      {lvl < 2 && <Instances mat={m.windowGlow} items={items.tWindows} receive={false} />}
 
       <InonuTomb m={m} />
 
