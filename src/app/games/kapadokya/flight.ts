@@ -17,7 +17,8 @@ export const TOWN = { x: 40, z: 40, r: 60, y: 12 } as const;
 export const LANDING = { x: -40, z: 200, r: 45, y: 20 } as const;
 /** Tüf platosu + vadiler (Güvercinlik, Kızılçukur/Güllüdere) + Uçhisar kayası */
 export function heightAt(x: number, z: number): number {
-  let h = 26 + (noise(x * 0.012, z * 0.012) - 0.5) * 16 + (noise(x * 0.05, z * 0.05) - 0.5) * 4;
+  let h = 26 + (noise(x * 0.012, z * 0.012) - 0.5) * 18 + (noise(x * 0.05, z * 0.05) - 0.5) * 5;
+  h += 9 * Math.pow(1 - Math.abs(noise(x * 0.03, z * 0.03) * 2 - 1), 3) * noise(x * 0.008 + 3, z * 0.008);   // ridged gürültü: keskin sırtlar   // sırt sırt aşınmış tüf (Güllüdere/Kızılçukur gibi)
   const v1 = Math.abs(z - 40 - 25 * Math.sin(x * 0.012)), v2 = Math.abs(x - 90 - 30 * Math.sin(z * 0.015));   // iki vadi kanalı
   h -= 22 * Math.exp(-((v1 / 38) ** 2)) + 20 * Math.exp(-((v2 / 34) ** 2));
   const td = Math.hypot(x - TOWN.x, z - TOWN.z); if (td < TOWN.r + 30) { const k = Math.max(0, Math.min(1, (TOWN.r + 30 - td) / 30)); h += (TOWN.y - h) * k * 0.85; }   // Göreme kasabası: vadi tabanında düzlük
