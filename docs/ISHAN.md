@@ -26,6 +26,16 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 - **Katedral kullanımı:** 17. yüzyıla kadar katedral olarak kullanıldığı tek kaynağa dayanıyor.
 - **Pencereler ve kasnak:** Pencerelerin yeri ve sayısı ile kasnağın düzeni bulunamadı.
 
+## Görsel düzenleme (kullanıcının fotoğrafları)
+Kullanıcının paylaştığı fotoğraflara göre görünüm bugünkü (restorasyon sonrası) hâle yaklaştırıldı. Fotoğrafların kaynağı ve tarihi bilinmiyor.
+- Kırmızı kiremit çatılar; koyu yeşilimsi taş pullu külah.
+- Sıcak krem-okr kesme taş; saçağa kadar uzanan, çift sütunceli kör kemerler.
+- Kasnakta pencereler arasında sütunceler.
+- Giriş yapılarında ahşap kapı ve kemerli alınlık.
+- İçeride gri-bej duvar, tuğla yamaları, paye kemerleri, apsiste sütunlar arası kemerler ve ışıklı pencereler.
+- Köyde beyaz duvarlı, kırmızı çatılı evler; vadide kayalık, tepeleri karlı yamaçlar.
+Bunların ölçü ve sayıları ölçülmedi; temsilîdir.
+
 ## Temsilî olanlar
 - **Cephe:** Kör kemerler ve pencereler.
 - **Çatı ve kubbe:** Çatıların, kasnağın ve külahın biçimi.
