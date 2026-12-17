@@ -14,13 +14,22 @@ export interface Box { pos: V3; size: V3 }
 export type Rect = [number, number, number, number];
 
 export const PLAZA = { w: 129, d: 84.25 };
-export const STAIRS = { steps: 42, rise: 0.16, tread: 0.4, width: 40 };
+export const STAIRS = { steps: 42, rise: 0.16, tread: 0.28, width: 40 };
+/** Fotoğraf 5, 6, 11: 42 basamak 14'erli üç kolda; aralarında iki sahanlık (ikincisinde hitabet kürsüsü); üst kollar daralır */
+export const FLIGHTS = { n: 14, halfW: [20, 18, 16], landings: [2, 3.04] };
 export const PODIUM_H = STAIRS.steps * STAIRS.rise;                  // 6,72 m
-export const STAIRS_DEPTH = STAIRS.steps * STAIRS.tread;             // 16,8 m
+const FLIGHT_D = FLIGHTS.n * STAIRS.tread, FLIGHT_H = FLIGHTS.n * STAIRS.rise;
+export const STAIRS_DEPTH = 3 * FLIGHT_D + FLIGHTS.landings[0] + FLIGHTS.landings[1];   // 16,8 m
 export const STAIR_X0 = PLAZA.w / 2;                                 // merdivenin başladığı yer
 export const TERRACE_X = STAIR_X0 + STAIRS_DEPTH;                    // merdivenin bittiği, terasın başladığı yer
-/** Fotoğraf 1/7/11: merdivenin iki yanında meydan köşesine uzanan alçak traverten duvar; üstünde cepheye paralel beş mangal */
-export const BRAZIER_WALL = { x0: STAIR_X0 - 0.6, x1: STAIR_X0 + 7, z0: STAIRS.width / 2 + 0.2, z1: PLAZA.d / 2 - 2.5, h: 3.4 };
+/** k. kolun başladığı x (k = 0, 1, 2) */
+export const flightX0 = (k: number) => STAIR_X0 + k * FLIGHT_D + (k > 0 ? FLIGHTS.landings[0] : 0) + (k > 1 ? FLIGHTS.landings[1] : 0);
+/** k. sahanlığın yüksekliği (k = 1, 2) */
+export const landingY = (k: number) => k * FLIGHT_H;
+/** Hitabet kürsüsü: ikinci sahanlığın arkasında, üst kolun önünde (fotoğraf 6) */
+export const KURSU = { x0: flightX0(2) - 2.5, x1: flightX0(2), y: landingY(2), h: 1.6, halfW: 6.5 };
+/** Fotoğraf 5/11: merdivenin iki yanında meydan köşesine uzanan yüksek traverten teras; üstü ikinci sahanlık hizasında, üstünde beşer mangal */
+export const BRAZIER_WALL = { x0: STAIR_X0 - 0.6, x1: STAIR_X0 + 7, z0: STAIRS.width / 2 + 0.2, z1: PLAZA.d / 2 - 2.5, h: landingY(2) };
 
 const LEN = 57.35, WID = 41.65;
 export const MAUSOLEUM = {
@@ -41,14 +50,25 @@ export function mausoleumColumns(): V3[] {
   return out;
 }
 
-/** 42 basamak: meydandan mozole terasına (+X yönünde yükselir) */
+/** 42 basamak: meydandan mozole terasına (+X yönünde yükselir); her basamak terasa kadar uzanan, kolun genişliğinde bir levha */
 export function stairSteps(): Box[] {
   const out: Box[] = [];
-  for (let i = 0; i < STAIRS.steps; i++) {
-    const depth = STAIRS_DEPTH - i * STAIRS.tread;               // her basamak terasa kadar uzanan bir levha
-    out.push({ pos: [STAIR_X0 + i * STAIRS.tread + depth / 2, i * STAIRS.rise + STAIRS.rise / 2, 0], size: [depth, STAIRS.rise, STAIRS.width] });
+  for (let k = 0; k < 3; k++) for (let i = 0; i < FLIGHTS.n; i++) {
+    const x = flightX0(k) + i * STAIRS.tread, depth = TERRACE_X - x, y = (k * FLIGHTS.n + i) * STAIRS.rise;
+    out.push({ pos: [x + depth / 2, y + STAIRS.rise / 2, 0], size: [depth, STAIRS.rise, FLIGHTS.halfW[k] * 2] });
   }
   return out;
+}
+/** Merdivenin ortasında (z=0) x noktasındaki yükseklik: kollarda rampa, sahanlıkta düz */
+function stairProfile(x: number): number {
+  let h = 0;
+  for (let k = 0; k < 3; k++) {
+    const x0 = flightX0(k);
+    if (x < x0) return h;
+    if (x < x0 + FLIGHT_D) return h + ((x - x0) / FLIGHT_D) * FLIGHT_H;
+    h += FLIGHT_H;
+  }
+  return h;
 }
 
 /** Şeref Holü önünde, kapıyı çerçeveleyen sütun aralıklarının hizasında hazır olda duran iki nöbetçi */
@@ -154,9 +174,21 @@ export function lamps(): V3[] {
 const P = MAUSOLEUM.podium;
 /** (x, z) noktasında yürünen zeminin yüksekliği: meydan 0, merdiven rampa, teras ve hol kaide yüksekliğinde */
 export function groundHeight(x: number, z: number): number {
-  if (Math.abs(z) <= STAIRS.width / 2 && x >= STAIR_X0 && x < TERRACE_X) return ((x - STAIR_X0) / STAIRS_DEPTH) * PODIUM_H;
-  if (x >= P.x0 && x <= P.x1 && Math.abs(z) <= P.halfW) return PODIUM_H;
-  return 0;
+  const az = Math.abs(z);
+  if (az <= STAIRS.width / 2 && x >= STAIR_X0 && x < TERRACE_X) {
+    const cap = az <= FLIGHTS.halfW[2] ? PODIUM_H : az <= FLIGHTS.halfW[1] ? landingY(2) : landingY(1);   // daralan kolların yanı sahanlık hizasında kalır
+    return Math.min(stairProfile(x), cap);
+  }
+  if (x >= P.x0 && x <= P.x1 && az <= P.halfW) return PODIUM_H;
+  return terrainHeight(x, z);
+}
+const smooth = (a: number, b: number, t: number) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+/** Kaidenin yanları ve arkası Rasattepe'nin sırtı: çimenli toprak kaideye doğru yükselir, kaidenin üst bandı açıkta kalır (fotoğraf 5) */
+export const MOUND = { h: 3.2, flat: 4, slope: 34 };
+export function terrainHeight(x: number, z: number): number {
+  const dx = Math.max(P.x0 - x, 0, x - P.x1), dz = Math.max(Math.abs(z) - P.halfW, 0), d = Math.hypot(dx, dz);
+  const front = smooth(STAIR_X0 + 9, STAIR_X0 + 22, x);   // meydan ve mangal terasları önünde düz
+  return MOUND.h * front * (1 - smooth(MOUND.flat, MOUND.flat + MOUND.slope, d));
 }
 /** Yürürken geçilemeyen dikdörtgenler */
 export function walkColliders(): Rect[] {
@@ -174,6 +206,7 @@ export function walkColliders(): Rect[] {
   // Şeref Holü duvarları, payeler ve lahit: interior.ts → hallColliders (allColliders ikisini birleştirir)
   add(FLAGPOLE.pos[0], FLAGPOLE.pos[2], 4, 4);
   add(INONU.pos[0], INONU.pos[2], 5.2, 5.8);
+  add((KURSU.x0 + KURSU.x1) / 2, 0, KURSU.x1 - KURSU.x0, KURSU.halfW * 2);   // hitabet kürsüsü
   // merdivenin iki yanındaki kabartma duvarları
   for (const s of [-1, 1]) add(STAIR_X0 + STAIRS_DEPTH / 2, s * (STAIRS.width / 2 + 3), STAIRS_DEPTH, 6);
   return out;

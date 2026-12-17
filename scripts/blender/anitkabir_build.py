@@ -25,8 +25,8 @@ sc = bpy.context.scene
 # ad: (doku, döşeme boyu m | None=tekil UV, renk çarpanı, pürüz, metal, normal gücü, ışıyan)
 MATS = {
     'tas':          ('tas', SIZES['tas'], None, 0.85, 0, 1.0, None),
-    'cati_acik':    ('cati', SIZES['cati'], (1.25, 1.25, 1.27), 0.5, 0.5, 0.6, None),
-    'tas_golge':    ('tas', SIZES['tas'], (0.34, 0.31, 0.28), 0.85, 0, 1.0, None),   # revak içi: gölgede kalan cella cephesi
+    'cati_acik':    ('cati', SIZES['cati'], (1.7, 1.72, 1.78), 0.5, 0.5, 0.6, None),
+    'tas_golge':    ('tas', SIZES['tas'], (0.55, 0.5, 0.45), 0.85, 0, 1.0, None),   # revak içi: gölgede kalan cella cephesi
     'tas_koyu':     ('tas', SIZES['tas'], (0.86, 0.84, 0.8), 0.85, 0, 1.0, None),
     'paye':         ('paye', 4.2, None, 0.82, 0, 1.0, None),                # mozole payeleri: iri sıralar
     'revak_paye':   ('paye', SIZES['paye'], None, 0.82, 0, 1.0, None),
@@ -107,6 +107,13 @@ class Part:
         if np.dot(np.cross(b - a, c - a), normal) < 0:
             pts = pts[::-1]; uv = uv[::-1] if uv else None
         self.poly(mat, pts, uv)
+    def poly_n(self, mat, pts, normal):
+        # Newell yöntemiyle içbükey çokgenin de yönünü bulur
+        n = np.zeros(3)
+        for i in range(len(pts)):
+            a, b = np.array(pts[i], float), np.array(pts[(i + 1) % len(pts)], float)
+            n += np.array([(a[1] - b[1]) * (a[2] + b[2]), (a[2] - b[2]) * (a[0] + b[0]), (a[0] - b[0]) * (a[1] + b[1])])
+        self.poly(mat, pts if np.dot(n, normal) >= 0 else pts[::-1])
     def box(self, mat, x0, x1, y0, y1, z0, z1, skip=(), mats=None):
         """Eksen hizalı kutu; skip: atlanacak yüzler ('-x','+x','-y','+y','-z','+z'); mats: yüz başına malzeme"""
         if x1 - x0 < 1e-5 or y1 - y0 < 1e-5 or z1 - z0 < 1e-5: return
@@ -266,35 +273,57 @@ mz.poly('tas_golge', [(ax0, TOP - 0.001, -az), (ax0, TOP - 0.001, az), (fr, TOP 
 
 # ------------------------------------------------------------------ 2) MERDİVEN, KÜRSÜ, MANGAL DUVARLARI (fotoğraf 6, 11)
 mr = Part('merdiven')
+FLT = D['FLIGHTS']; FX = D['flightX0']; LY = D['landingY']; NF = FLT['n']; T_ = ST['tread']; R_ = ST['rise']
 hw = ST['width'] / 2
-for i in range(ST['steps']):
-    xa = X0S + i * ST['tread']; y0, y1 = i * ST['rise'], (i + 1) * ST['rise']
-    mr.box('basamak', xa, xa + ST['tread'], y0, y1, -hw, hw, skip=('-y', '+x', '-z', '+z') if i < ST['steps'] - 1 else ('-y', '-z', '+z'))
-    # basamak burnu: hafif taşma ve gölge çizgisi
-    mr.box('basamak', xa - 0.03, xa + 0.02, y1 - 0.035, y1, -hw, hw, skip=('+x',))
-# merdivenin altını kapat (yanlardan görünmesin)
+# üç kol, iki sahanlık (fotoğraf 5, 6, 11): her basamak terasa kadar uzanan levha gibi; üst kollar daralır, yanlarında sahanlık hizasında şerit kalır
+for k in range(3):
+    w = FLT['halfW'][k]
+    for i in range(NF):
+        xa = FX[k] + i * T_; y0, y1 = (k * NF + i) * R_, (k * NF + i + 1) * R_
+        last = (i == NF - 1)
+        xe = TX if (k == 2 and last) else (FX[k + 1] if last else xa + T_)
+        # basamak: alın + üst yüz (sahanlıkta üst yüz bir sonraki kola kadar uzar)
+        mr.quad_n('basamak', [(xa, y0, -w), (xa, y1, -w), (xa, y1, w), (xa, y0, w)], (-1, 0, 0))
+        mr.quad_n('basamak', [(xa, y1, -w), (xe, y1, -w), (xe, y1, w), (xa, y1, w)], (0, 1, 0))
+        # basamak burnu: hafif taşma ve gölge çizgisi
+        mr.box('basamak', xa - 0.03, xa + 0.02, y1 - 0.035, y1, -w, w, skip=('+x',))
+    if k < 2:
+        # daralan kolun iki yanında sahanlık şeridi terasa kadar uzanır
+        w2 = FLT['halfW'][k + 1]; yL = LY[k + 1]
+        for s_ in (-1, 1):
+            za, zb = sorted((s_ * w2, s_ * w))
+            mr.quad_n('basamak', [(FX[k + 1], yL, za), (TX, yL, za), (TX, yL, zb), (FX[k + 1], yL, zb)], (0, 1, 0))
+            # üst kolun yan yüzü (şeritten yukarı)
+            z = s_ * w2
+            pts = [(FX[k + 1], yL, z)]
+            for kk in range(k + 1, 3):
+                for i in range(NF):
+                    xa = FX[kk] + i * T_; yy = (kk * NF + i + 1) * R_
+                    pts += [(xa, yy, z), ((FX[kk + 1] if (i == NF - 1 and kk < 2) else xa + T_), yy, z)]
+            pts[-1] = (TX, P, z)
+            pts.append((TX, yL, z))
+            mr.poly_n('basamak', pts, (0, 0, s_))
+# en dış yan yüz: yanaklara bitişik (yanlardan görünmesin)
 for s in (-1, 1):
     z = s * hw
-    pts = [(X0S, 0, z)] + [(X0S + i * ST['tread'], (i + 1) * ST['rise'], z) for i in range(ST['steps'])] + [(TX, P, z), (TX, 0, z)]
-    mr.poly('tas', pts if s > 0 else pts[::-1])
-# yan yanaklar: kaideyle merdiven arasında, üstü merdivenle birlikte eğimli kesme taş kütle (fotoğraf 5)
+    pts = [(X0S, 0, z)] + [p_ for i in range(NF) for p_ in ((X0S + i * T_, (i + 1) * R_, z), (X0S + (i + 1) * T_, (i + 1) * R_, z))]
+    pts[-1] = (TX, LY[1], z)
+    pts.append((TX, 0, z))
+    mr.poly_n('tas', pts, (0, 0, s))
+# yan yanaklar: kaideyle merdiven arasında, üstü önde teras, arkada kaide hizasına eğimli kesme taş kütle (fotoğraf 5)
 for s in (-1, 1):
     za, zb = sorted((s * hw, s * pod['halfW']))
     BW = D['BRAZIER_WALL']; h0 = BW['h']
-    # gövde (önde mangal duvarı yüksekliğinde, arkada kaide yüksekliğinde)
     pts_side = lambda z: [(X0S, 0, z), (TX, 0, z), (TX, P, z), (X0S, h0, z)]
-    mr.poly('tas', pts_side(zb) if s > 0 else pts_side(za)[::-1])
-    mr.poly('tas', pts_side(za) if s > 0 else pts_side(zb)[::-1])
+    mr.poly_n('tas', pts_side(zb), (0, 0, 1)); mr.poly_n('tas', pts_side(za), (0, 0, -1))
     mr.quad_n('tas', [(X0S, 0, za), (X0S, h0, za), (X0S, h0, zb), (X0S, 0, zb)], (-1, 0, 0))
-    # eğimli üst: traverten kaplama
     mr.quad_n('traverten', [(X0S, h0, za), (TX, P, za), (TX, P, zb), (X0S, h0, zb)], (0, 1, 0))
-    # kaplama kenarında taşan silme
     mr.quad_n('traverten', [(X0S - 0.15, h0 - 0.3, za), (X0S - 0.15, h0, za), (X0S - 0.15, h0, zb), (X0S - 0.15, h0 - 0.3, zb)], (-1, 0, 0))
-# hitabet kürsüsü (fotoğraf 6): merdiven ortasında uzun alçak traverten blok + ince taşan üst levha
-kx = X0S + SD * 0.5
-mr.box('traverten', kx - 1.2, kx + 1.2, P * 0.5 - 1.2, P * 0.5 + 1.4, -6.5, 6.5, skip=('-y',))
-mr.box('traverten', kx - 1.35, kx + 1.35, P * 0.5 + 1.38, P * 0.5 + 1.54, -6.65, 6.65)
-mr.box('traverten', kx - 1.3, kx + 1.3, P * 0.5 - 1.2, P * 0.5 - 1.0, -6.6, 6.6, skip=('-y',))
+# hitabet kürsüsü (fotoğraf 6): ikinci sahanlıkta, üst kolun önünde uzun alçak traverten blok + ince taşan üst levha + taban silmesi
+KU = D['KURSU']; ky = KU['y']; kw = KU['halfW']
+mr.box('traverten', KU['x0'], KU['x1'], ky, ky + KU['h'], -kw, kw, skip=('-y', '+x'))
+mr.box('traverten', KU['x0'] - 0.15, KU['x1'], ky + KU['h'], ky + KU['h'] + 0.16, -kw - 0.15, kw + 0.15)
+mr.box('traverten', KU['x0'] - 0.08, KU['x1'], ky, ky + 0.22, -kw - 0.08, kw + 0.08, skip=('-y', '+x'))
 # mangal duvarları: merdivenin iki yanında meydan köşesine uzanan alçak kesme taş duvar; üstünde beşer koyu bronz çanak
 BW = D['BRAZIER_WALL']
 BOWL = [(0, 0), (0.55, 0), (0.55, 0.12), (0.32, 0.2), (0.28, 0.75), (0.45, 0.85), (0.9, 0.95), (1.5, 1.2), (1.95, 1.6), (2.02, 1.72), (1.9, 1.72), (1.4, 1.32), (0, 1.22)]

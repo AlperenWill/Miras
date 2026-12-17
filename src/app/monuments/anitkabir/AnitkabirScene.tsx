@@ -13,7 +13,7 @@ import data from '../data/ankara-anitkabir.json';
 import { walkInput } from '../walkInput';
 import {
   BRAZIER_WALL, FLAGPOLE, GALLERY, type GalleryPart, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
-  STAIR_X0, TOWER, WALK, buildings, gallery, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
+  KURSU, MOUND, STAIR_X0, TOWER, WALK, buildings, terrainHeight, gallery, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
 } from './layout';
 import { applyNight, createMaterials, flagTexture, type Materials } from './materials';
 import { HALL, allColliders, levelFloor, museumBlocked, nearestInteract, questInteract, type Level } from './interior';
@@ -22,7 +22,8 @@ import { interact } from './interact';
 import { VRBridge, walker } from './vrBridge';
 import { Trees, type TreeItem } from './trees';
 import { QuestVisuals } from './AnitkabirQuest';
-import { BlenderAnitkabir } from './BlenderModel';
+import { BlenderAnitkabir, BlenderLion } from './BlenderModel';
+import { Grade } from './Grade';
 
 /* =========================================================
    Ortak geometri ve InstancedMesh yardımcıları
@@ -129,7 +130,7 @@ function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality;
   const hx0 = HALL.front, dw = HALL.door.w, dh = HALL.door.h;
 
   const kursu = (
-    <mesh position={[STAIR_X0 + STAIRS_DEPTH * 0.5 - 1.215, PODIUM_H * 0.5 + 0.78, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
+    <mesh position={[KURSU.x0 - 0.015, KURSU.y + 1.0, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
       <planeGeometry args={[11.6, 0.8]} />
     </mesh>
   );
@@ -165,8 +166,8 @@ function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality;
           {/* 42 basamak tek draw call: düşük kalitede de basamak çizgileri görünür (fotoğraf 6) */}
           <Instances mat={m.travertineLight} items={items.steps} />
           {/* hitabet kürsüsü: merdivenin ortasında uzun alçak traverten taş; önünde kazınmış yazı */}
-          <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 0.1, 0]} size={[2.4, 2.6, 13]} mat={m.travertineLight} cast />
-          <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 1.46, 0]} size={[2.7, 0.16, 13.3]} mat={m.travertine} />
+          <Block pos={[(KURSU.x0 + KURSU.x1) / 2, KURSU.y + KURSU.h / 2 - 0.1, 0]} size={[KURSU.x1 - KURSU.x0, KURSU.h + 0.2, KURSU.halfW * 2]} mat={m.travertineLight} cast />
+          <Block pos={[(KURSU.x0 + KURSU.x1) / 2, KURSU.y + KURSU.h + 0.08, 0]} size={[KURSU.x1 - KURSU.x0 + 0.3, 0.16, KURSU.halfW * 2 + 0.3]} mat={m.travertine} />
           {kursu}
         </>
       )}
@@ -375,6 +376,10 @@ const LION_NEAR = (q: Quality) => (q === 'high' ? Infinity : q === 'medium' ? 70
 function LionRoad({ m, quality, glb }: { m: Materials; quality: Quality; glb: boolean }) {
   // aslan başına ayrıntı: kameraya yakın olanlar tam model, diğerleri hafif sürüm (saniyede ~3 kontrol)
   const geo = useLionGeo();
+  const [glbLion, setGlbLion] = useState<THREE.BufferGeometry | null>(null);
+  // Blender aslanı dokusuz (UV yok): taş rengi + pişmiş ortam kapanması
+  const smoothMat = useMemo(() => { const c = (m.lion as THREE.MeshStandardMaterial).clone(); c.map = null; c.bumpMap = null; c.emissiveIntensity = 0.12; c.color.set('#e9dfcc'); c.needsUpdate = true; return c; }, [m.lion]);
+  const allLions = useMemo(() => LIONS.map((l) => ({ pos: l.pos, rotY: l.rotY })), []);
   const [near, setNear] = useState('');
   const acc = useRef(1);
   useFrame(({ camera }, dt) => {
@@ -407,7 +412,9 @@ function LionRoad({ m, quality, glb }: { m: Materials; quality: Quality; glb: bo
       <Instances mat={m.travertineLight} items={items.ped2} cast={quality === 'high'} />
       <Instances mat={m.travertineLight} items={items.slab} />
       </>}
-      {([[geo.hi ?? geo.lo, split.hi], [geo.lo ?? geo.hi, split.lo]] as const).map(([g, it], k) => g && it.length > 0 && (
+      <BlenderLion onGeo={setGlbLion} />
+      {glbLion && <group position={[0, 0.12, 0]}><Instances geo={glbLion} mat={smoothMat} items={allLions} cast={quality !== 'low'} /></group>}
+      {!glbLion && ([[geo.hi ?? geo.lo, split.hi], [geo.lo ?? geo.hi, split.lo]] as const).map(([g, it], k) => g && it.length > 0 && (
         <group key={k} position={[0, 0.12, 0]}>
           <Instances geo={g.stone} mat={m.lion} items={it} cast={quality !== 'low'} />
           <Instances geo={g.mane} mat={m.lionMane} items={it} cast={quality !== 'low'} />
@@ -442,6 +449,7 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, -0.32, -60]} material={m.grass} receiveShadow>
         <circleGeometry args={[950, 48]} />
       </mesh>
+      <Mound m={m} />
       {/* çevre yolu ve Çankaya girişindeki otopark */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[30, -0.26, -20]} material={m.asphalt}>
         <ringGeometry args={[176, 184, 72]} />
@@ -452,6 +460,22 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
       <Trees kind="cypress" items={items.cypress} cards={quality === 'high' ? 110 : quality === 'medium' ? 70 : 36} />
     </group>
   );
+}
+
+/** Kaidenin yanlarında ve arkasında yükselen çimenli sırt (layout.terrainHeight ile aynı yükseklik: yürürken üstünde kalınır) */
+function Mound({ m }: { m: Materials }) {
+  const geo = useMemo(() => {
+    const x0 = STAIR_X0, x1 = MAUSOLEUM.podium.x1 + MOUND.flat + MOUND.slope + 2, zr = MAUSOLEUM.podium.halfW + MOUND.flat + MOUND.slope + 2;
+    const g = new THREE.PlaneGeometry(x1 - x0, zr * 2, Math.ceil((x1 - x0) / 1.5), Math.ceil(zr / 0.75)).rotateX(-Math.PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) + (x0 + x1) / 2, z = p.getZ(i), h = terrainHeight(x, z);
+      p.setXYZ(i, x, h > 0.02 ? h - 0.05 : -0.36, z);   // düz kısım meydan çimeninin altında kalır
+    }
+    g.computeVertexNormals();
+    return g;
+  }, []);
+  return <mesh geometry={geo} material={m.grass} receiveShadow />;
 }
 
 /* =========================================================
@@ -831,6 +855,7 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
 export default function AnitkabirScene({ isActive, cameraTarget = 'overview', onPointClick, vr = false }: MonumentSceneProps) {
   const quality = useMonumentStore((s) => s.quality);
   const xr = useMonumentStore((s) => s.xr);
+  const time = useMonumentStore((s) => s.timeOfDay);
   const walking = useMonumentStore((s) => s.mode === 'walk');
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
   const toEntrance = () => { const s = useMonumentStore.getState(); if (s.mode !== 'orbit') return; s.selectPoint(null); s.setCameraTarget('entrance'); };
@@ -861,6 +886,8 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
             <Bloom intensity={0.2} luminanceThreshold={1.0} luminanceSmoothing={0.3} mipmapBlur />
             <Vignette offset={0.3} darkness={0.5} />
             <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+            {/* ReShade benzeri: LumaSharpen + vibrance + hafif S eğrisi (Grade.tsx) */}
+            <Grade sharp={quality === 'high' ? 0.9 : 0.6} split={time === 'gece' ? 0.3 : 1} />
           </EffectComposer>
         )}
         {/* VR'da kamerayı gözlük sürer: kuş bakışı denetimi kaldırılır */}

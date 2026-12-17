@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from '../src/app/monuments/data/ankara-anitkabir.json';
 import { COL_Z, DOORS, EXHIBITS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
-import { FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIR_X0, TERRACE_X, WALK, groundHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
+import { FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, FLIGHTS, KURSU, STAIR_X0, TERRACE_X, WALK, flightX0, groundHeight, landingY, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
 
 describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
   it('bilinen ölçü ve sayılar', () => {
@@ -28,13 +28,29 @@ describe('yürüme modu', () => {
   const hit = (x: number, z: number) => allColliders().some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
   it('zemin: meydan 0, merdiven rampa, teras ve hol kaide yüksekliğinde', () => {
     expect(groundHeight(0, 0)).toBe(0);
-    expect(groundHeight((STAIR_X0 + TERRACE_X) / 2, 0)).toBeCloseTo(PODIUM_H / 2, 5);
+    expect(groundHeight(STAIR_X0 + 0.1, 0)).toBeGreaterThan(0);
+    expect(groundHeight(flightX0(1) - 0.5, 0)).toBeCloseTo(landingY(1), 5);   // birinci sahanlık
+    expect(groundHeight(flightX0(2) - 0.5, 10)).toBeCloseTo(landingY(2), 5);  // ikinci sahanlık
+    expect(groundHeight(TERRACE_X - 0.5, FLIGHTS.halfW[2] + 1)).toBeCloseTo(landingY(2), 5);   // daralan kolun yanı
+    expect(groundHeight(TERRACE_X - 0.5, FLIGHTS.halfW[1] + 1)).toBeCloseTo(landingY(1), 5);
     expect(groundHeight(TERRACE_X + 2, 0)).toBe(PODIUM_H);
     expect(groundHeight(SARCOPHAGUS[0] - 8, 0)).toBe(PODIUM_H);
-    expect(groundHeight(TERRACE_X + 2, 40)).toBe(0);      // kaidenin dışı
+    // kaidenin dışı: yanlarda yükselen sırt, kaide üst bandının altında kalır; meydan düz
+    expect(groundHeight(TERRACE_X + 30, 30)).toBeCloseTo(terrainHeight(TERRACE_X + 30, 30), 6);
+    expect(terrainHeight(TERRACE_X + 30, 30)).toBeGreaterThan(2.5);
+    expect(terrainHeight(TERRACE_X + 30, 30)).toBeLessThan(PODIUM_H - 1.5);
+    expect(terrainHeight(STAIR_X0 - 1, 30)).toBe(0);
+    expect(terrainHeight(0, -60)).toBe(0);
+  });
+  it('merdiven 42 basamak; sahanlıklar dahil rampa yürünebilir eğimde', () => {
+    let prev = 0;
+    for (let x = STAIR_X0; x < TERRACE_X; x += 0.1) { const h = groundHeight(x, 0); expect(h).toBeGreaterThanOrEqual(prev - 1e-9); expect(h - prev).toBeLessThan(0.6); prev = h; }
+    expect(prev).toBeCloseTo(PODIUM_H, 1);
   });
   it('meydandan kapıdan geçip lahde kadar engelsiz yürünür; duvarlar ve lahit engeldir', () => {
-    for (let x = WALK.spawn.x; x < HALL.x1 - SARC_PLINTH.len - 0.5; x += 0.5) expect(hit(x, 0), `x=${x}`).toBe(false);
+    // hitabet kürsüsü merdivenin ortasında: yanından dolaşılır
+    expect(hit((KURSU.x0 + KURSU.x1) / 2, 0)).toBe(true);
+    for (let x = WALK.spawn.x; x < HALL.x1 - SARC_PLINTH.len - 0.5; x += 0.5) { const z = x > KURSU.x0 - 1 && x < KURSU.x1 + 1 ? KURSU.halfW + 1.5 : 0; expect(hit(x, z), `x=${x}`).toBe(false); }
     expect(hit(HALL.front + 0.5, 4)).toBe(true);           // geçitler arasındaki paye
     expect(hit(SARCOPHAGUS[0], 0)).toBe(true);
     expect(hit(FRONT_X + 1, MAUSOLEUM.wid / 2 - 1)).toBe(true);   // köşe sütunu

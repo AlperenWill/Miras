@@ -57,3 +57,32 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
 export function BlenderAnitkabir({ night, onReady }: { night: boolean; onReady: () => void }) {
   return <Boundary><Suspense fallback={null}><Model night={night} onReady={onReady} /></Suspense></Boundary>;
 }
+
+/* Aslanlı Yol aslanı: Blender'da yontulmuş tek parça yatan aslan (scripts/blender/lion_build.py), köşe renginde pişmiş ortam kapanması */
+const LION_URL = `${BASE}anitkabir/aslan.glb`;
+function LionModel({ onGeo }: { onGeo: (g: THREE.BufferGeometry) => void }) {
+  const { scene } = useGLTF(LION_URL, false, true);
+  useEffect(() => {
+    // meshopt nicemlemesi ölçek ve kaydırmayı düğüme yazar: ağı float'a açıp düğüm matrisini uygula
+    let mesh: THREE.Mesh | null = null;
+    scene.updateMatrixWorld(true);
+    scene.traverse((o) => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
+    if (!mesh) return;
+    const src = (mesh as THREE.Mesh).geometry, g = new THREE.BufferGeometry();
+    for (const name of ['position', 'normal', 'color'] as const) {
+      const a = src.getAttribute(name); if (!a) continue;
+      const out = new Float32Array(a.count * a.itemSize);
+      for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) out[i * a.itemSize + k] = a.getComponent(i, k);
+      g.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize));
+    }
+    if (src.index) g.setIndex(src.index.clone());
+    g.applyMatrix4((mesh as THREE.Mesh).matrixWorld);
+    g.computeBoundingSphere();
+    onGeo(g);
+  }, [scene, onGeo]);
+  return null;
+}
+/** Yüklenince onGeo ile ağı verir; yüklenemezse hiçbir şey yapmaz (kod aslanı kalır) */
+export function BlenderLion({ onGeo }: { onGeo: (g: THREE.BufferGeometry) => void }) {
+  return <Boundary><Suspense fallback={null}><LionModel onGeo={onGeo} /></Suspense></Boundary>;
+}
