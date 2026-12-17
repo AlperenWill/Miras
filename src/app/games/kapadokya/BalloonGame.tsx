@@ -134,7 +134,9 @@ function World({ tier }: { tier: Tier }) {
     <group>
       <Sunrise shadows={tier !== 'low'} hi={tier === 'high'} />
       <Terrain tier={tier} />
-      <Chimneys n={tier === 'low' ? 260 : tier === 'medium' ? 520 : 800} />
+      <Chimneys n={tier === 'low' ? 160 : tier === 'medium' ? 300 : 420} />
+      <ConeRocks n={tier === 'low' ? 160 : tier === 'medium' ? 320 : 520} />
+      <Bushes n={tier === 'low' ? 600 : tier === 'medium' ? 1800 : 3200} />
       <Uchisar />
       <Town n={tier === 'low' ? 90 : 190} />
       <Mountains />
@@ -148,13 +150,14 @@ function World({ tier }: { tier: Tier }) {
 function Terrain({ tier }: { tier: Tier }) {
   const geo = useMemo(() => {
     const N = tier === 'high' ? 320 : tier === 'medium' ? 220 : 120, g = new THREE.PlaneGeometry(1600, 1600, N, N); g.rotateX(-Math.PI / 2);
-    const p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), tuff = new THREE.Color('#e8d3b0'), rose = new THREE.Color('#d9a38c'), vine = new THREE.Color('#8f9a58'), white = new THREE.Color('#f6f1e8'), street = new THREE.Color('#9d9286'), r = rng(3);
+    const p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), tuff = new THREE.Color('#ebe1d0'), rose = new THREE.Color('#d9a38c'), vine = new THREE.Color('#7f9150'), white = new THREE.Color('#f6f1e8'), street = new THREE.Color('#9d9286'), r = rng(3);
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = heightAt(x, z); p.setY(i, y);
       c.copy(tuff).lerp(rose, Math.max(0, Math.sin(x * 0.01 + z * 0.006)) * 0.45);
       c.lerp(rose, Math.exp(-(((x - 150) ** 2 + (z - 60) ** 2) / 5000)) * 0.8);   // Kızılçukur: pembe/kızıl kayalar
       c.lerp(white, Math.max(0, Math.sin(x * 0.35 + Math.sin(z * 0.08) * 3)) * Math.max(0, Math.min(1, (20 - y) / 10)) * 0.7);   // vadi tabanında beyaz, dalgalı tüf sırtları
       const tw = Math.hypot(x - TOWN.x, z - TOWN.z); if (tw < TOWN.r + 5) c.lerp(street, 0.75 * Math.min(1, (TOWN.r + 5 - tw) / 12));   // kasaba: gri taş sokak zemini
-      else if (y < 14 && r() < 0.7) c.lerp(vine, 0.5); c.multiplyScalar(0.92 + r() * 0.1); col.set([c.r, c.g, c.b], i * 3); }
+      else { const f = Math.max(0, Math.min(1, (30 - y) / 4)), n = noiseLike(x * 0.35, z * 0.35), m = noiseLike(x * 0.12 + 7, z * 0.12); c.lerp(vine, f * Math.max(0, Math.min(1, (n - 0.45) * 4)) * 0.85); if (f > 0.5 && m > 0.68) c.lerp(new THREE.Color('#a9835a'), 0.55); }   // vadi tabanı: bağ, bahçe, sürülmüş tarla   // vadi tabanı: bağ, bahçe, tarla
+      c.multiplyScalar(0.92 + r() * 0.1); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
   }, [tier]);
   const tex = useMemo(() => { const t = rockTex(false).clone(); t.repeat.set(36, 36); t.needsUpdate = true; return t; }, []);
@@ -173,8 +176,8 @@ function Chimneys({ n }: { n: number }) {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
   }, []);
   const cap = useMemo(() => { const g = new THREE.SphereGeometry(1.25, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.55); g.scale(1.25, 0.75, 1.15); g.translate(0, 0.1, 0); return g; }, []);
-  useEffect(() => { const r = rng(11), o = new THREE.Object3D(), centers = [...SPOTS.filter((s) => s.id !== 'kasaba').map((s) => s.at), [-20, -120], [200, -20], [120, 140], [-120, -40], [260, 80]] as [number, number][]; let k = 0;
-    for (let i = 0; i < n * 3 && k < n; i++) { const c = centers[Math.floor(r() * centers.length)], ang = r() * 6.28, d = 6 + Math.pow(r(), 1.6) * 130, x = c[0] + Math.cos(ang) * d, z = c[1] + Math.sin(ang) * d;
+  useEffect(() => { const r = rng(11), o = new THREE.Object3D(), centers = SPOTS.filter((s) => ['pasabag', 'askvadisi', 'cavusin', 'goreme'].includes(s.id)).map((s) => s.at) as [number, number][]; let k = 0;
+    for (let i = 0; i < n * 3 && k < n; i++) { const c = centers[Math.floor(r() * centers.length)], ang = r() * 6.28, d = 4 + Math.pow(r(), 1.4) * 70, x = c[0] + Math.cos(ang) * d, z = c[1] + Math.sin(ang) * d;
       if (Math.hypot(x - UCHISAR.x, z - UCHISAR.z) < UCHISAR.r * 0.9 || Math.hypot(x - START.x, z - START.z) < 18 || Math.hypot(x - TOWN.x, z - TOWN.z) < TOWN.r * 0.8 || Math.hypot(x - LANDING.x, z - LANDING.z) < LANDING.r + 10) continue;
       const tall = r() < 0.25, h = tall ? 16 + r() * 18 : 4 + r() * 12, w = tall ? 0.55 + r() * 0.3 : 0.7 + r() * 0.9, y = heightAt(x, z) - 0.5; o.position.set(x, y, z); o.rotation.set(0, r() * 6, 0); o.scale.set(w, h, w); o.updateMatrix(); a.current?.setMatrixAt(k, o.matrix);
       o.position.set(x, y + h - 0.15, z); o.scale.set(w * 0.9, w * (0.8 + r() * 0.5), w * 0.9); o.updateMatrix(); b.current?.setMatrixAt(k, o.matrix); k++; }
@@ -198,21 +201,38 @@ function envelopeGeo() {   // ağız (dar) → konik alt → küresel üst; ger�
   for (let i = 1; i <= 6; i++) { const t = i / 6, ex = R0 * Math.cos(a0), ey = yc + R0 * Math.sin(a0); pts.push(new THREE.Vector2(1.1 + (ex - 1.1) * t, ey * t - 0.4 * Math.sin(t * Math.PI))); }
   for (let i = 1; i <= 22; i++) { const a = a0 + (Math.PI / 2 - a0) * (i / 22); pts.push(new THREE.Vector2(Math.max(0.01, R0 * Math.cos(a)), yc + R0 * Math.sin(a))); }
   return new THREE.LatheGeometry(pts, 32); }
-function stripeTex(colors: string[]) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d')!; colors.forEach((col, i) => { g.fillStyle = col; g.fillRect((i * 256) / colors.length, 0, 256 / colors.length + 1, 64); }); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 26, 256, 8); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(3, 1); return t; }
 const ENV = envelopeGeo(), BOX = new THREE.BoxGeometry(1, 1, 1), BASKET = new THREE.BoxGeometry(1.5, 1.1, 1.5).translate(0, -1.0, 0);
+/** Hasır örgü dokusu (sepet) */
+function wickerTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!; g.fillStyle = '#5a3d1f'; g.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 128; y += 8) for (let x = 0; x < 128; x += 16) { const o = (y / 8) % 2 ? 8 : 0, gr = g.createLinearGradient(0, y, 0, y + 8); gr.addColorStop(0, '#c89a5c'); gr.addColorStop(0.5, '#a77a40'); gr.addColorStop(1, '#6e4c26');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x + o + 7, y + 4, 7.5, 3.6, 0, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = 'rgba(60,35,15,.8)'; g.lineWidth = 2; for (let x = 0; x < 128; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, 7); t.anisotropy = 8; return t;
+}
+/** Oyuncunun balonu: hasır sepet, deri kenar, paslanmaz brülör çerçevesi, halatlar; yukarı bakınca gövdenin içi görünür */
 function PlayerBalloon() {
-  const g = useRef<THREE.Group>(null), flame = useRef<THREE.Mesh>(null), tex = useMemo(() => stripeTex(['#e8483f', '#f2c230', '#2e7d8f', '#f2efe6']), []);
-  useFrame(({ clock }) => { const b = live.b; if (!g.current) return; g.current.position.set(b.x, b.y, b.z); g.current.rotation.z = Math.sin(clock.elapsedTime * 0.6) * 0.015;
-    if (flame.current) { flame.current.visible = live.burn; flame.current.scale.setScalar(0.8 + Math.random() * 0.5); } });
+  const g = useRef<THREE.Group>(null), flame = useRef<THREE.Mesh>(null), glow = useRef<THREE.PointLight>(null), tex = useMemo(() => balloonTex(['v', ['#d6332b', '#f2c230', '#1f6f8b', '#f7f3ea']]), []), wick = useMemo(() => wickerTex(), []);
+  useFrame(({ clock }) => { const b = live.b; if (!g.current) return; g.current.position.set(b.x, b.y, b.z); g.current.rotation.z = Math.sin(clock.elapsedTime * 0.6) * 0.012;
+    const f = 0.8 + Math.random() * 0.5; if (flame.current) { flame.current.visible = live.burn; flame.current.scale.set(f, f * 1.3, f); } if (glow.current) glow.current.intensity = live.burn ? 40 * f : 0; });
+  const W = 1.8, H = 1.1, wall = (p: [number, number, number], r: number) => <mesh position={p} rotation-y={r}><boxGeometry args={[W, H, 0.08]} /><meshStandardMaterial map={wick} bumpMap={wick} bumpScale={2} roughness={1} /></mesh>;
   return (
     <group ref={g}>
-      <mesh geometry={ENV} position={[0, 4.2, 0]}><meshStandardMaterial map={tex} roughness={0.7} side={THREE.DoubleSide} /></mesh>
-      {[0, 1, 2, 3].map((i) => { const a = (i / 4) * Math.PI * 2 + 0.78; return <mesh key={i} position={[Math.cos(a) * 1.3, 3.1, Math.sin(a) * 1.3]} rotation={[Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25]}><cylinderGeometry args={[0.03, 0.03, 2.6, 4]} /><meshStandardMaterial color="#3a2a1a" /></mesh>; })}
-      {/* sepet: açık üst (içinden bakılır), dört hasır duvar + taban + deri kenar */}
-      {[[0, 0.55, 0.88, 1.8, 0.06], [0, 0.55, -0.88, 1.8, 0.06], [0.88, 0.55, 0, 0.06, 1.8], [-0.88, 0.55, 0, 0.06, 1.8]].map(([x, y, z, w, d], i) => <mesh key={i} position={[x, y, z]}><boxGeometry args={[w, 1.1, d]} /><meshStandardMaterial color="#8a6a3e" roughness={1} /></mesh>)}
-      <mesh position={[0, 0.04, 0]}><boxGeometry args={[1.8, 0.08, 1.8]} /><meshStandardMaterial color="#6e5230" roughness={1} /></mesh>
-      {[[0, 1.12, 0.9, 1.9, 0.1], [0, 1.12, -0.9, 1.9, 0.1], [0.9, 1.12, 0, 0.1, 1.9], [-0.9, 1.12, 0, 0.1, 1.9]].map(([x, y, z, w, d], i) => <mesh key={`r${i}`} position={[x, y, z]}><boxGeometry args={[w, 0.08, d]} /><meshStandardMaterial color="#4a3020" roughness={0.8} /></mesh>)}
-      <mesh ref={flame} position={[0, 3.6, 0]}><coneGeometry args={[0.35, 1.6, 8]} /><meshBasicMaterial color="#ffb347" toneMapped={false} /></mesh>
+      <mesh geometry={ENV} position={[0, 4.6, 0]} scale={[1.05, 1.05, 1.05]} castShadow><meshStandardMaterial map={tex} roughness={0.55} side={THREE.DoubleSide} /></mesh>
+      {/* halatlar: sepet köşesinden gövde ağzına */}
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i / 8) * Math.PI * 2, top = new THREE.Vector3(Math.cos(a) * 1.25, 4.7, Math.sin(a) * 1.25), bot = new THREE.Vector3(Math.sign(Math.cos(a)) * 0.85, 1.6, Math.sign(Math.sin(a) || 1) * 0.85), mid = top.clone().add(bot).multiplyScalar(0.5), len = top.distanceTo(bot);
+        return <mesh key={i} position={mid} quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(bot).normalize())}><cylinderGeometry args={[0.012, 0.012, len, 4]} /><meshStandardMaterial color="#d8cfc0" /></mesh>; })}
+      {/* brülör çerçevesi: dört dikme + çelik çerçeve + çift brülör */}
+            <mesh position={[0, 2.8, 0]}><boxGeometry args={[0.7, 0.06, 0.7]} /><meshStandardMaterial color="#9ea2a6" metalness={0.85} roughness={0.25} /></mesh>
+      {[-0.17, 0.17].map((x) => <mesh key={x} position={[x, 2.95, 0]}><cylinderGeometry args={[0.12, 0.09, 0.3, 12]} /><meshStandardMaterial color="#cfd2d6" metalness={0.9} roughness={0.2} /></mesh>)}
+      {/* sepet */}
+      {wall([0, H / 2, 0.9], 0)}{wall([0, H / 2, -0.9], 0)}{wall([0.9, H / 2, 0], Math.PI / 2)}{wall([-0.9, H / 2, 0], Math.PI / 2)}
+      <mesh position={[0, 0.03, 0]}><boxGeometry args={[1.8, 0.06, 1.8]} /><meshStandardMaterial color="#4a3420" roughness={1} /></mesh>
+      {[[0, 0.9, 0], [0, -0.9, 0], [0.9, 0, 1], [-0.9, 0, 1]].map(([x, z, r], i) => <mesh key={`r${i}`} position={[x, H + 0.02, z]} rotation={[0, r ? Math.PI / 2 : 0, Math.PI / 2]}><capsuleGeometry args={[0.07, 1.8, 4, 10]} /><meshStandardMaterial color="#3b2416" roughness={0.55} /></mesh>)}
+      {/* gaz tüpü */}
+      <mesh position={[0.55, 0.45, -0.55]}><cylinderGeometry args={[0.18, 0.18, 0.85, 16]} /><meshStandardMaterial color="#c8ccd0" metalness={0.7} roughness={0.35} /></mesh>
+      <mesh ref={flame} position={[0, 3.6, 0]}><coneGeometry args={[0.28, 1.4, 12]} /><meshBasicMaterial color="#ffb347" toneMapped={false} transparent opacity={0.9} /></mesh>
+      <pointLight ref={glow} position={[0, 3.8, 0]} color="#ffa040" distance={14} decay={2} intensity={0} />
     </group>
   );
 }
@@ -310,18 +330,53 @@ function Town({ n }: { n: number }) {
   </group>);
 }
 
-/** Ufuk: karlı Erciyes ve çevredeki sıradağlar; uzak olduğundan sisten etkilenmez, pus rengiyle boyanır */
+/** Konik tüf kayaları: Göreme manzarasının çoğu şapkasız, yuvarlak tepeli koni ve sırt kayalarıdır; vadi kenarlarına dizilir */
+function ConeRocks({ n }: { n: number }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const geo = useMemo(() => { const prof: [number, number][] = [[1, 0], [0.97, 0.06], [0.86, 0.18], [0.7, 0.35], [0.52, 0.55], [0.36, 0.72], [0.22, 0.86], [0.1, 0.95], [0.02, 1]];
+    const g = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 28), q = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(q.count * 3), c = new THREE.Color();
+    const bands = ['#f4ead8', '#ecd8bb', '#f7efe1', '#e6c9a8', '#f1e1c6'].map((x) => new THREE.Color(x));
+    for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), a = Math.atan2(z, x), k = 1 + 0.12 * Math.sin(a * 4 + y * 5) + 0.06 * Math.sin(a * 9 - y * 13); q.setX(i, x * k); q.setZ(i, z * k);
+      c.copy(bands[Math.floor(y * 7 + Math.sin(a * 2) * 0.6 + 7) % bands.length]); col.set([c.r, c.g, c.b], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }, []);
+  const tex = useMemo(() => { const t = rockTex().clone(); t.repeat.set(4, 3); t.needsUpdate = true; return t; }, []);
+  useEffect(() => { const r = rng(31), o = new THREE.Object3D(); let k = 0;
+    for (let i = 0; i < n * 20 && k < n; i++) { const x = (r() - 0.5) * 700, z = (r() - 0.5) * 700, y = heightAt(x, z);
+      if (y > 20 || y < 2 || Math.hypot(x - TOWN.x, z - TOWN.z) < TOWN.r + 8 || Math.hypot(x - LANDING.x, z - LANDING.z) < LANDING.r + 15 || Math.hypot(x - START.x, z - START.z) < 25) continue;   // yalnız vadi yamaçlarında
+      const w = 4 + r() * 9, h = w * (1.3 + r() * 1.4); o.position.set(x, y - 1, z); o.rotation.set((r() - 0.5) * 0.08, r() * 6.3, (r() - 0.5) * 0.08); o.scale.set(w, h, w * (0.8 + r() * 0.4)); o.updateMatrix(); ref.current?.setMatrixAt(k++, o.matrix); }
+    if (ref.current) { ref.current.count = k; ref.current.instanceMatrix.needsUpdate = true; ref.current.computeBoundingSphere(); } }, [n]);
+  return <instancedMesh ref={ref} args={[geo, undefined, n]} castShadow receiveShadow><meshStandardMaterial vertexColors map={tex} bumpMap={tex} bumpScale={1.4} roughness={0.9} /></instancedMesh>;
+}
+/** Bitki örtüsü: vadi tabanında çalı, kayısı/elma bahçesi ve bağ kümeleri */
+function Bushes({ n }: { n: number }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useEffect(() => { const r = rng(41), o = new THREE.Object3D(), c = new THREE.Color(), cols = ['#5d6e35', '#6f7d3c', '#4e5f2e', '#7d8a45', '#8a8f4e']; let k = 0;
+    for (let i = 0; i < n * 10 && k < n; i++) { const x = (r() - 0.5) * 760, z = (r() - 0.5) * 760, y = heightAt(x, z); if (y > 16 || Math.hypot(x - LANDING.x, z - LANDING.z) < LANDING.r + 5) continue;
+      const cl = noiseLike(x, z); if (r() > cl) continue;   // kümeler hâlinde
+      const s = 0.8 + r() * 2.2; o.position.set(x, y + s * 0.4, z); o.rotation.set(0, r() * 6, 0); o.scale.set(s, s * (0.7 + r() * 0.5), s); o.updateMatrix(); ref.current?.setMatrixAt(k, o.matrix); ref.current?.setColorAt(k, c.set(cols[Math.floor(r() * cols.length)])); k++; }
+    if (ref.current) { ref.current.count = k; ref.current.instanceMatrix.needsUpdate = true; if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true; ref.current.computeBoundingSphere(); } }, [n]);
+  return <instancedMesh ref={ref} args={[undefined, undefined, n]} castShadow receiveShadow><icosahedronGeometry args={[1, 1]} /><meshStandardMaterial roughness={1} /></instancedMesh>;
+}
+const noiseLike = (x: number, z: number) => 0.5 + 0.5 * Math.sin(x * 0.031 + Math.sin(z * 0.023) * 2) * Math.cos(z * 0.027 + Math.sin(x * 0.019) * 2);
+
+/** Ufuk: iki kat sıradağ (yakın daha koyu, uzak daha soluk — hava perspektifi) ve karlı Erciyes; güneşle gölgelenir */
+function ridgeRing(r0: number, r1: number, base: number, amp: number, seed: number, near: string, far: string) {
+  const g = new THREE.CylinderGeometry(r0, r1, 1, 220, 6, true), p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), a0 = new THREE.Color(near), a1 = new THREE.Color(far);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), t = p.getY(i) + 0.5, a = Math.atan2(z, x);
+    const top = base + amp * (0.55 * Math.abs(Math.sin(a * 3.1 + seed)) * Math.abs(Math.sin(a * 7.3 + seed * 2)) + 0.3 * Math.abs(Math.sin(a * 17 + seed)) + 0.15 * Math.abs(Math.sin(a * 41)));
+    p.setY(i, -60 + (top + 60) * t); c.copy(a0).lerp(a1, t * 0.8); col.set([c.r, c.g, c.b], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+}
 function Mountains() {
-  const geo = useMemo(() => {
-    const g = new THREE.CylinderGeometry(900, 1250, 1, 160, 1, true).toNonIndexed() as THREE.BufferGeometry, p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (y > 0) { const a = Math.atan2(z, x); p.setY(i, 30 + 80 * Math.abs(Math.sin(a * 3.1)) * Math.abs(Math.sin(a * 7.3 + 1)) + 40 * Math.abs(Math.sin(a * 13))); } else p.setY(i, -40); }
-    g.computeVertexNormals(); return g; }, []);
-  const erc = useMemo(() => { const g = new THREE.ConeGeometry(560, 420, 64, 8), p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), rock = new THREE.Color('#ad98ae'), snow = new THREE.Color('#f8f2f4');
-    for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)); const k = (y + 210) / 420; c.copy(rock).lerp(snow, Math.max(0, Math.min(1, (k - 0.6) * 5 + 0.12 * Math.sin(a * 5)))); col.set([c.r, c.g, c.b], i * 3); }
+  const nearR = useMemo(() => ridgeRing(820, 1000, 25, 90, 1, '#c4ab9c', '#e3d0c8'), []), farR = useMemo(() => ridgeRing(1350, 1600, 60, 160, 4, '#d3c0c6', '#ead9dc'), []);
+  const erc = useMemo(() => { const g = new THREE.ConeGeometry(620, 470, 96, 12), p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), rock = new THREE.Color('#a8929f'), snow = new THREE.Color('#fbf6f6');
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), k = (y + 235) / 470; const rr = 1 + 0.07 * Math.sin(a * 7) * (1 - k); p.setX(i, p.getX(i) * rr); p.setZ(i, p.getZ(i) * rr);
+      c.copy(rock).lerp(snow, Math.max(0, Math.min(1, (k - 0.55) * 4 + 0.15 * Math.sin(a * 13) * (k > 0.4 ? 1 : 0)))); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }, []);
   return (<group>
-    <mesh geometry={geo}><meshBasicMaterial color="#c8afb6" fog={false} side={THREE.DoubleSide} /></mesh>
-    <mesh geometry={erc} position={[1500, 160, 800]}><meshBasicMaterial vertexColors fog={false} /></mesh>
+    <mesh geometry={farR}><meshBasicMaterial vertexColors side={THREE.DoubleSide} /></mesh>
+    <mesh geometry={nearR}><meshBasicMaterial vertexColors side={THREE.DoubleSide} /></mesh>
+    <mesh geometry={erc} position={[1750, 175, 900]}><meshBasicMaterial vertexColors /></mesh>
   </group>);
 }
 
