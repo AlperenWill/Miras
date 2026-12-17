@@ -195,7 +195,7 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
     <group>
       {/* zemin: içeride turkuaz halı; narteks mermer */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.5, 0, 0]} material={M.carpet} receiveShadow><planeGeometry args={[2 * NAVE_X + 9, 2 * AISLE_Z]} /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-38, 0, 0]} material={M.floor}><planeGeometry args={[10, 2 * AISLE_Z]} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(NARTHEX.x0 - 1 + NARTHEX.x1) / 2, 0, 0]} material={M.floor}><planeGeometry args={[NARTHEX.x1 - NARTHEX.x0 + 1, 2 * AISLE_Z]} /></mesh>
       {/* duvarlar: malzeme başına tek geometri */}
       {G.rev && <mesh geometry={G.rev} material={M.rev} receiveShadow />}
       {G.och && <mesh geometry={G.och} material={M.och} />}
@@ -226,6 +226,9 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
       <mesh position={[(NARTHEX.x0 + NARTHEX.x1) / 2, NARTHEX.h / 2, 0]} material={M.narthex}><boxGeometry args={[NARTHEX.x1 - NARTHEX.x0, NARTHEX.h, 56]} /></mesh>
       {[-1, 1].map((s) => <mesh key={s} material={M.rev} position={[-32, NARTHEX.h / 2, s * 15.1]}><boxGeometry args={[2.1, NARTHEX.h, 26.2]} /></mesh>)}
       <mesh material={M.rev} position={[-32, 8.35, 0]}><boxGeometry args={[2.1, 2.3, 4]} /></mesh>
+      {/* dış ve iç narteks arasındaki duvar: ortada kapı */}
+      {[-1, 1].map((s) => <mesh key={`m${s}`} material={M.rev} position={[NARTHEX.mid, NARTHEX.h / 2, s * 15]}><boxGeometry args={[1, NARTHEX.h, 26.2]} /></mesh>)}
+      <mesh material={M.rev} position={[NARTHEX.mid, 8.1, 0]}><boxGeometry args={[1, 2.8, 3.9]} /></mesh>
     </group>
   );
 }

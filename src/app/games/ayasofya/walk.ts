@@ -16,22 +16,25 @@ export const LEVEL_Y: Record<Level, number> = { zemin: 0, galeri: GALLERY_Y };
 const BODY = 0.35;
 
 /* ---------- dış mekân ---------- */
-export const YARD = { x0: -108, x1: -43, z: 56 } as const;              // avlu sınırı
+export const YARD = { x0: -123, x1: -58, z: 56 } as const;              // avlu sınırı
 export const FACADE_X = NARTHEX.x0 - 0.5;                             // batı cephesi duvar ekseni (kalınlık 1)
 export const DOOR_HALF = 1.9;                                        // cephe ve İmparator Kapısı açıklığı yarı genişliği
-export const PORTICO_X = -46.3;                                      // dış narteks revakı sütun hattı
-export const PORTICO_COLS: number[] = Array.from({ length: 14 }, (_, i) => -26 + i * 4);
-export const SADIRVAN = { x: -62, z: -18, r: 4.4 } as const;
+/** Dış modelin cephe kapısı (payandalar arasındaki orta açıklık) z ekseninde biraz kuzeyde */
+export const FACADE_DOOR_Z = -1.6;
+/** Dış modelin cephe önündeki dört payandası: x aralığı ve z aralıkları */
+export const FACADE_BUTTRESS = { x0: -61.5, x1: -57.4, z: [[-11.8, -10.2], [-5.6, -4], [0.8, 2.4], [7.4, 9]] as [number, number][] };
+/** Şadırvan: dış modeldeki sekizgen köşk (avlunun güneybatısı) */
+export const SADIRVAN = { x: -63, z: 46, r: 5 } as const;
 export interface Tree { x: number; z: number; kind: 'servi' | 'cinar'; s: number }
 let TREES_CACHE: Tree[] | null = null;
 export function yardTrees(): Tree[] {
   if (TREES_CACHE) return TREES_CACHE;
   let sd = 31; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); const out: Tree[] = [];
-  for (let x = -100; x <= -54; x += 7.5) for (const z of [-9, 9]) out.push({ x, z, kind: 'servi', s: 0.9 + r() * 0.25 });   // yolun iki yanında servi sırası
+  for (let x = -115; x <= -69; x += 7.5) for (const z of [-9, 9]) out.push({ x, z, kind: 'servi', s: 0.9 + r() * 0.25 });   // yolun iki yanında servi sırası
   let g = 0;
   while (out.length < 40 && g++ < 3000) {
-    const x = -104 + r() * 54, z = (r() < 0.5 ? -1 : 1) * (14 + r() * 40), kind = r() < 0.5 ? 'servi' : 'cinar';
-    if (Math.hypot(x - SADIRVAN.x, z - SADIRVAN.z) < 9 || x > -52 || out.some((t) => Math.hypot(t.x - x, t.z - z) < (kind === 'cinar' ? 7 : 3.5))) continue;
+    const x = -119 + r() * 54, z = (r() < 0.5 ? -1 : 1) * (14 + r() * 40), kind = r() < 0.5 ? 'servi' : 'cinar';
+    if (Math.hypot(x - SADIRVAN.x, z - SADIRVAN.z) < 9 || x > -67 || out.some((t) => Math.hypot(t.x - x, t.z - z) < (kind === 'cinar' ? 7 : 3.5))) continue;
     out.push({ x, z, kind, s: kind === 'cinar' ? 0.85 + r() * 0.4 : 0.85 + r() * 0.35 });
   }
   return (TREES_CACHE = out);
@@ -48,7 +51,8 @@ const MINBAR_SEG: [V2, V2] = [[MINBAR[0] - MINBAR_DIR[0] * 3.3, MINBAR[2] - MINB
 export function structural(level: Level, x: number, z: number, pad: number): boolean {
   if (level === 'galeri') return z > R + 0.55 + pad && z < AISLE_Z - 0.5 - pad && Math.abs(x) < NAVE_X - 0.5 - pad;   // yalnızca güney galeri
   // kapılı iki duvar: batı cephesi (x −43…−42) ve narteks–nef duvarı (x −33,05…−30,95); kalınlık + pad içinde yalnızca kapı açıklığı
-  if (Math.abs(x - FACADE_X) < 0.5 + pad || Math.abs(x - (NARTHEX.x1 + 1)) < 1.05 + pad) return Math.abs(z) < DOOR_HALF - pad;
+  if (Math.abs(x - FACADE_X) < 0.5 + pad) return Math.abs(z - FACADE_DOOR_Z) < DOOR_HALF - pad;
+  if (Math.abs(x - NARTHEX.mid) < 0.5 + pad || Math.abs(x - (NARTHEX.x1 + 1)) < 1.05 + pad) return Math.abs(z) < DOOR_HALF - pad;
   if (x < FACADE_X) return x > YARD.x0 + pad && Math.abs(z) < YARD.z - pad;                                         // avlu
   if (x < NARTHEX.x1 + 1) return Math.abs(z) < 27.6 - pad;                                                         // narteks
   // ana mekân: dış dikdörtgen + apsis
@@ -73,7 +77,7 @@ export function walkable(level: Level, x: number, z: number): boolean {
   if (level === 'galeri') return !GALLERY_COLS.some((c) => Math.hypot(x - c.pos[0], z - c.pos[2]) < c.r + BODY);
   if (x < FACADE_X - 0.5) {
     if (Math.hypot(x - SADIRVAN.x, z - SADIRVAN.z) < SADIRVAN.r + BODY) return false;
-    if (Math.abs(x - PORTICO_X) < 0.4 + BODY && PORTICO_COLS.some((c) => Math.abs(z - c) < 0.4 + BODY)) return false;
+    if (x > FACADE_BUTTRESS.x0 - BODY && FACADE_BUTTRESS.z.some(([a, b]) => z > a - BODY && z < b + BODY)) return false;
     return !yardTrees().some((t) => Math.hypot(x - t.x, z - t.z) < (t.kind === 'cinar' ? 0.7 : 0.45) + BODY);
   }
   if (GROUND_COLS.some((c) => Math.hypot(x - c.pos[0], z - c.pos[2]) < c.r + BODY)) return false;
@@ -102,7 +106,7 @@ export const DOORS: Door[] = [
   { id: 'rampa-in', level: 'galeri', at: [-30, 22.5], r: 1.3, to: 'zemin', spawn: [-38.4, 22.4], yaw: 0, label: 'Rampadan zemine in', wait: [-27.6, 20.6] },
 ];
 export const nearestDoor = (l: Level, x: number, z: number) => DOORS.find((d) => d.level === l && Math.hypot(d.at[0] - x, d.at[1] - z) < d.r) ?? null;
-export const START: { level: Level; at: V2; yaw: number } = { level: 'zemin', at: [-97, 0], yaw: -Math.PI / 2 };   // kapı ekseninde: düz yürüyünce revak sütununa takılmadan girilir
+export const START: { level: Level; at: V2; yaw: number } = { level: 'zemin', at: [-112, -0.8], yaw: -Math.PI / 2 };   // düz yürüyünce cephe, ara duvar ve İmparator Kapısı açıklıklarından takılmadan geçilir
 
 /* ---------- incelenebilir noktalar (hagia.ts POIS) ---------- */
 export const poiLevel = (p: Poi): Level => (p.rail === 'galeri' ? 'galeri' : 'zemin');
@@ -119,7 +123,7 @@ export const GUIDE = { name: 'Elif Hoca', role: 'sanat tarihçisi (kurgusal rehb
 /** skipOn: oyuncu zaten bu kattaysa durak atlanır (geçiş durakları için) */
 export interface Stop { id: string; level: Level; at: V2; look: V3; lines: string[]; skipOn?: Level }
 export const TOUR: Stop[] = [
-  { id: 'avlu', level: 'zemin', at: [-93, 3], look: [-42, 30, 0], lines: ['Hoş geldin! Ben Elif, sanat tarihçisiyim. Bugün Ayasofya’yı birlikte gezeceğiz.', 'Yapı 537’de, Bizans imparatoru I. Justinianus döneminde tamamlandı. Önce cepheye yürüyelim; giriş batıdan.'] },
+  { id: 'avlu', level: 'zemin', at: [-108, 3], look: [-57, 30, 0], lines: ['Hoş geldin! Ben Elif, sanat tarihçisiyim. Bugün Ayasofya’yı birlikte gezeceğiz.', 'Yapı 537’de, Bizans imparatoru I. Justinianus döneminde tamamlandı. Önce cepheye yürüyelim; giriş batıdan.'] },
   { id: 'narteks', level: 'zemin', at: [-38, 3], look: [-31.5, 4.2, 0], lines: ['Burası narteks: alçak tavanlı, loş bir giriş holü. Karşıdaki orta kapı İmparator Kapısı; yalnızca imparatora ayrılmıştı.', 'İçeri girince gözlerin bir an kamaşabilir, ışık birden artar. Gel.'] },
   { id: 'kubbe', level: 'zemin', at: [-3, 3.5], look: [0, 48, 0], lines: ['Yukarı bak! Kubbenin tepesi yerden yaklaşık 55 metre yüksekte; çapı 31 metreyi aşıyor.', 'Eteğindeki 40 pencere kubbeyi havada asılıymış gibi gösterir. İlk kubbe 558’deki depremden sonra çöktü; yenisi 562’de daha dik yapıldı.'] },
   { id: 'ayak', level: 'zemin', at: [6, -10.5], look: [10.5, 33, -10.5], lines: ['Kubbe dört büyük ayağa oturur. Köşelerdeki küresel üçgenlere pandantif denir.', 'Pandantifler yuvarlak kubbeyi kare plana bağlar; bu ölçekte ilk kez burada kullanıldı.'] },
@@ -142,11 +146,11 @@ export function guideGoal(l: Level, i: number): { at: V2; door: Door | null } {
 export type Role = 'ziyaretci' | 'gorevli' | 'imam';
 export interface Extra { id: string; level: Level; role: Role; at: V2; yaw: number; path?: V2[]; talk?: boolean; minTier?: 'medium' }
 export const EXTRAS: Extra[] = [
-  { id: 'a1', level: 'zemin', role: 'ziyaretci', at: [-80, -2], yaw: -Math.PI / 2, path: [[-104, -2.2], [-50, -2.2], [-50, 2.2], [-104, 2.2]] },
-  { id: 'a2', level: 'zemin', role: 'ziyaretci', at: [-70, -24], yaw: 0.5, talk: true },
-  { id: 'a3', level: 'zemin', role: 'ziyaretci', at: [-71.2, -22.8], yaw: -2.4, minTier: 'medium' },
-  { id: 'a4', level: 'zemin', role: 'ziyaretci', at: [-56, 14], yaw: -2.6, talk: true, minTier: 'medium' },
-  { id: 'a5', level: 'zemin', role: 'gorevli', at: [-45, -3.2], yaw: Math.PI / 2 },
+  { id: 'a1', level: 'zemin', role: 'ziyaretci', at: [-95, -2], yaw: -Math.PI / 2, path: [[-119, -2.2], [-65, -2.2], [-65, 2.2], [-119, 2.2]] },
+  { id: 'a2', level: 'zemin', role: 'ziyaretci', at: [-85, -24], yaw: 0.5, talk: true },
+  { id: 'a3', level: 'zemin', role: 'ziyaretci', at: [-86.2, -22.8], yaw: -2.4, minTier: 'medium' },
+  { id: 'a4', level: 'zemin', role: 'ziyaretci', at: [-71, 14], yaw: -2.6, talk: true, minTier: 'medium' },
+  { id: 'a5', level: 'zemin', role: 'gorevli', at: [-53, -3.2], yaw: Math.PI / 2 },
   { id: 'n1', level: 'zemin', role: 'ziyaretci', at: [-37, -12], yaw: Math.PI, path: [[-37, -20], [-37, -6], [-35.5, -6], [-35.5, -20]], minTier: 'medium' },
   { id: 'i1', level: 'zemin', role: 'ziyaretci', at: [-12, -5], yaw: 0, path: [[-20, -5], [12, -5], [12, -1], [-20, -1]] },
   { id: 'i2', level: 'zemin', role: 'ziyaretci', at: [3, 8], yaw: 2.8, talk: true },

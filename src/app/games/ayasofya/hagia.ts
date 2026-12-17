@@ -13,7 +13,8 @@ export const PEND_R = R * Math.SQRT2;         // pandantif küresinin yarıçap�
 export const GALLERY_Y = 13;                  // galeri döşemesi
 export const AISLE_Z = 30;                    // dış duvar
 export const NAVE_X = 2 * R;                  // yarım kubbelerle birlikte nef yarı uzunluğu (31 m)
-export const NARTHEX = { x0: -42, x1: -33, h: 9.5 } as const;
+// iki narteks: dış (x0…mid) ve iç (mid…x1); batı cephesi dış modelin (Sketchfab, CC BY) cephesiyle aynı hizada
+export const NARTHEX = { x0: -57, mid: -50, x1: -33, h: 9.5 } as const;
 export const DOME_WINDOWS = 40;
 /** Yapının ekseni: apsis güneydoğuya bakar (pusula ~123°) */
 export const AXIS_BEARING = 123;

@@ -260,7 +260,7 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
       <group visible={outside}><Sky sunPosition={new THREE.Vector3(...sunVector(hour)).multiplyScalar(1000).toArray()} turbidity={5} rayleigh={1.5} mieCoefficient={0.004} mieDirectionalG={0.82} distance={800} /></group>
       <Lighting hour={hour} shadows={prof.shadows} focus={zone === 'apsis' ? 1 : 0.15} outside={outside} />
       <OutdoorSun hour={hour} shadows={prof.shadows} outside={outside} />
-      <Outside hi={prof.tier === 'high'} low={prof.low} />
+      <Outside hi={prof.tier === 'high'} low={prof.low} outside={outside} />
       <Shell tier={prof.tier} detail={prof.tesserae} />
       <Windows hour={hour} />
       {stage >= 1 && <><Columns tier={prof.tier} /><Galleries /></>}

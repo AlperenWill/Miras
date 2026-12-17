@@ -256,6 +256,7 @@ export function Lighting({ hour, shadows, focus, outside }: { hour: number; shad
         castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0006} />
       <spotLight ref={mih} position={[MIHRAB[0] - 9, 14, MIHRAB[2] - 1]} angle={0.3} penumbra={0.7} intensity={focus * 900} distance={30} decay={2} color="#ffe0b0" />
       <pointLight position={[-37.5, 6.5, 0]} intensity={14} distance={16} decay={2} color="#ffb877" />
+      <pointLight position={[-53.5, 6.5, 0]} intensity={10} distance={14} decay={2} color="#ffb877" />
     </group>
   );
 }

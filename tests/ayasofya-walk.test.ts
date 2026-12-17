@@ -10,8 +10,9 @@ describe('Ayasofya yürüyüş', () => {
     for (const d of DOORS) { expect(walkable(d.to, ...d.spawn), `${d.id} spawn`).toBe(true); expect(walkable(d.level, ...d.wait), `${d.id} wait`).toBe(true); expect(nearestDoor(d.to, ...d.spawn), d.id).toBeNull(); }
   });
   it('avludan apsise kesintisiz yürünebilir; duvarlar kapı dışında geçilmez', () => {
-    let p: V2 = [-50, 10]; for (let i = 0; i < 200; i++) p = slide('zemin', p, 0.1, 0);
-    expect(p[0]).toBeLessThan(-43.4);   // cephe duvarı, kapı açıklığının dışında
+    let p: V2 = [-65, 10]; for (let i = 0; i < 200; i++) p = slide('zemin', p, 0.1, 0);
+    expect(p[0]).toBeLessThan(-58.3);   // cephe duvarı, kapı açıklığının dışında
+    expect(walkable('zemin', -57.5, -1.6)).toBe(true); expect(walkable('zemin', -50, 0)).toBe(true); expect(walkable('zemin', -50, 6)).toBe(false);
     expect(walkable('zemin', -42.5, 0)).toBe(true); expect(walkable('zemin', -32, 0)).toBe(true); expect(walkable('zemin', -32, 6)).toBe(false);
     expect(walkable('zemin', 33, 0)).toBe(true);
   });

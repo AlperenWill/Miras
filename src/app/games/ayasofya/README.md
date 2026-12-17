@@ -168,3 +168,18 @@ Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`In
   Yürüyüşte engel (`walk.ts`). Konumları fotoğraflardan kestirildi, **doğrulanmadı**.
 - **Apsis vitrayları** (`stainedGlassTexture`): beyaz alçı kafeste kırmızı, lacivert, yeşil, sarı camlar. Desen stilizedir.
 - **Lacivert yazı kuşağı** (`blueBandTexture`): alt ve üst pencereler arasında. Yazı "Besmele", sade yazı tipiyle; özgün kuşağın metni ve hattı kopyalanmadı.
+
+## Dış cephe v9: hazır 3D model
+- **Model:** "Hagia Sophia (Ayasofya-i Kebir Camii) 3D Model", mikaillbayramm18, **CC BY 4.0**:
+  https://sketchfab.com/3d-models/04b270ff57b34b10a787eadb7081366e
+  Lisans gereği bu atıf korunmalı (oyunda da `Outside.tsx` başında yazılı).
+- **Dosya:** `public/ayasofya/ayasofya-dis.glb`. Özgün 76 MB / ~440 bin üçgen → 2,9 MB / ~139 bin üçgen
+  (gltf-transform: dedup, weld, simplify %30, doku 1024 px WebP, meshopt sıkıştırma). Yükleme `useGLTF(url, false, true)`.
+- Model oyunun koordinatlarına zaten uyuyor (kubbe merkezi 0,0; apsis +x). Döndürme / ölçek yok.
+- Model yalnızca dışarıdayken görünür. İçerideyken kod ile yapılan iç mekân kullanılır.
+- Model yüklenemezse eski kodla yapılmış dış kabuk (`CodeShell`) yedek olarak çıkar.
+- **Avlu 15 m batıya kaydı:** batı cephesi modelde x = −57,5. Avlu `x −123..−58`.
+- **İki narteks:** dış narteks (`NARTHEX.x0 = −57` … `mid = −50`) ve iç narteks (`mid` … `x1 = −33`). Arada kapılı duvar var.
+- **Giriş kapısı z = −1,6'da:** modelin payandası z 0,8–2,4'te. O yüzden kapı biraz kuzeye alındı. Payandalar yürüyüşte engel.
+- **Doğrulanmayanlar:** modelin gerçeğe uygunluğu, kuzeybatıdaki sekizgen yapının şadırvan olduğu, kapı kayması. Performans ölçülmedi.
+  Telefonda 2,9 MB ek indirme olur.
