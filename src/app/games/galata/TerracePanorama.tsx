@@ -1,19 +1,15 @@
 /**
- * Galata Kulesi — 4. bölüm: teras (ödül). Gün batımında 360° İstanbul.
+ * Galata Kulesi — teras (8. kattan çıkılır; kule modelinin balkonu). 360° İstanbul.
  *
  * Tırmanışın ödülü manzaradır. Oyuncu balkonda kulenin çevresinde birinci şahıs yürür, serbestçe bakar ve
  * dört tarihi noktayı kendisi bulur; dürbünle (yakınlaştırma) bakıp tanır. Yönler gerçek koordinatlardan hesaplanır.
- * Işık: prosedürel gün batımı gökyüzü (drei Sky) + yerelde üretilen ortam haritası (drei Environment +
- * Lightformer; HDRI dosyası indirilmez). Gölgeler yalnızca bu bölümde açıktır (cihaz izin verirse).
+ * Yakın çevre oyunun başladığı meydan sahnesinin aynısıdır (aynı gündüz ışığı ve gökyüzü); ötesi uzak şehir katmanlarıdır.
  */
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, Sky } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
 import { isWater, toLocal } from './panorama';
 import { cityMapTexture } from './cityMap';
-import { TOWER } from './dungeon';
-import { TowerExterior } from './TowerExterior';
 import { Skyline, Terrain, landHeight } from './Skyline';
 import SquareScene, { MEYDAN_CITY_R } from './SquareScene';
 
@@ -83,37 +79,18 @@ function Ships() {
 }
 
 export default function TerracePanorama({ shadows, blocks }: { shadows: boolean; blocks: number }) {
-  const { scene, gl } = useThree();
   const ground = useMemo(() => cityMapTexture(EXTENT, blocks >= 1100 ? 2048 : 1024), [blocks]);
-  const sun = useRef<THREE.DirectionalLight>(null!);
-  useEffect(() => {
-    scene.fog = new THREE.Fog('#dcc9b8', 200, 4300);   // ufka doğru pus: uzak kıyılar soluklaşır scene.background = null;
-    const prev = gl.toneMappingExposure; gl.toneMappingExposure = 0.85;
-    const c = sun.current.shadow.camera; c.left = -14; c.right = 14; c.top = 14; c.bottom = -14; c.near = 1; c.far = 200; c.updateProjectionMatrix();
-    sun.current.target.position.set(0, TOWER.terraceY, 0); sun.current.target.updateMatrixWorld();
-    return () => { scene.fog = null; gl.toneMappingExposure = prev; };
-  }, [scene, gl]);
   return (
     <group>
-      <Sky sunPosition={SUN_DIR.clone().multiplyScalar(1000).toArray()} turbidity={10} rayleigh={3} mieCoefficient={0.006} mieDirectionalG={0.85} distance={20000} />
-      {/* gün batımı ortam haritası: dosya yerine sahnede üretilir */}
-      <Environment resolution={64} frames={1}>
-        <color attach="background" args={['#3b3f5c']} />
-        <Lightformer form="rect" intensity={3} color="#ff9a52" position={SUN_DIR.clone().multiplyScalar(10).toArray()} scale={[14, 3, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={0.8} color="#8fa6d8" position={[0, 10, 0]} rotation-x={Math.PI / 2} scale={[20, 20, 1]} />
-      </Environment>
-      <hemisphereLight args={['#ffd9b5', '#8a7f8f', 1.1]} />
-      <directionalLight ref={sun} position={SUN_DIR.clone().multiplyScalar(90).add(new THREE.Vector3(0, TOWER.terraceY, 0)).toArray()} intensity={2.4} color="#ffb070"
-        castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} />
+      {/* Yakın çevre: oyunun başladığı meydan sahnesinin aynısı (gökyüzü, güneş, sokaklar, dükkânlar, kalabalık, kule modeli).
+          Sis terastan uzağı görecek kadar açılır. */}
+      <SquareScene shadows={shadows} fog={[350, 4300]} />
+      {/* Meydanın ötesi: kıyıya göre şehir dokusu, binalar, tarihi yapılar, deniz, gemiler */}
       <Terrain texture={ground} extent={EXTENT} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]}><planeGeometry args={[60000, 60000]} /><meshStandardMaterial color="#4f7f97" roughness={0.22} metalness={0.35} /></mesh>
-      {/* binalar küçüldü (3–6 kat): sayısı kademeye göre 4 katı */}
       <City count={Math.round(blocks * 4)} clearR={MEYDAN_CITY_R + 12} />
-      {/* kulenin dibindeki sokaklar ve binalar (yalnızca binalar/çatılar; kalabalık ve eşya yok) */}
-      <SquareScene lite />
       <Skyline />
       <Ships />
-      <TowerExterior shadows={shadows} />
     </group>
   );
 }

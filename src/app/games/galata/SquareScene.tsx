@@ -16,7 +16,7 @@ import { PLAZA_R, BUILDING_DEPTH, SHOPS, STREETS, TOWER_BASE_R, dirOf, fromStree
 import { cobbleTextures, fillerFacadeTexture, meydanAtlas, plasterTexture, tileRoofTexture, type AtlasRect, type MeydanAtlas } from './textures';
 import { isWater } from './panorama';
 
-export interface SquareSceneProps { shadows?: boolean; lite?: boolean; near?: string | null; seen?: string[] }
+export interface SquareSceneProps { shadows?: boolean; lite?: boolean; near?: string | null; seen?: string[]; fog?: [number, number] }
 
 /** Güneş: öğleden sonra, güneybatıdan (yaklaşık; fotoğraflardaki ışığa göre seçildi) */
 const SUN_BEARING = 235, SUN_ELEV = 38;
@@ -640,7 +640,8 @@ function Highlights({ near, seen, atlas, A }: { near?: string | null; seen?: str
 }
 
 /* ======================= bileşen ======================= */
-export default function SquareScene({ shadows = false, lite = false, near = null, seen = [] }: SquareSceneProps) {
+export default function SquareScene({ shadows = false, lite = false, near = null, seen = [], fog = [70, 560] }: SquareSceneProps) {
+  const [fogNear, fogFar] = fog;
   const { scene } = useThree();
   const city = useMemo(() => buildCity(lite), [lite]);
   const mats = useMemo(() => {
@@ -660,10 +661,10 @@ export default function SquareScene({ shadows = false, lite = false, near = null
   const sun = useRef<THREE.DirectionalLight>(null);
   useEffect(() => {
     if (lite) return;
-    const prevFog = scene.fog; scene.fog = new THREE.Fog('#d3dbe4', 70, 560);
+    const prevFog = scene.fog; scene.fog = new THREE.Fog('#d3dbe4', fogNear, fogFar);
     const l = sun.current; if (l) { const c = l.shadow.camera; c.left = -95; c.right = 95; c.top = 95; c.bottom = -95; c.near = 10; c.far = 400; c.updateProjectionMatrix(); l.target.position.set(0, 0, 0); l.target.updateMatrixWorld(); }
     return () => { scene.fog = prevFog ?? null; };
-  }, [scene, lite]);
+  }, [scene, lite, fogNear, fogFar]);
   const g = city.geo;
   return (
     <group>

@@ -53,7 +53,7 @@ const INTRO_TEXT = 'Galata Kulesi 1348’de Cenevizliler tarafından yapıldı. 
 const SQUARE_TEXT = 'Kuledibi’ndesin. Sokaklar kalabalık; müzik aletçileri, simitçi, kahvehane. Bir dükkâna yaklaşıp vitrinine bakınca E ile incele. Hazır olunca kulenin kapısından içeri gir.';
 const shopStreet = (id: string) => STREETS.find((x) => x.id === id)?.name ?? 'Kuledibi meydanı';
 const STAIR_TEXT = 'Dar sarmal merdiveni yürüyerek çık. Yükseldikçe nefesin azalır; durunca, en çok da bir pencerenin önünde dinlenince yeniden dolar. Bir pencereye bakıp E’ye basarak dışarı bak.';
-const TERRACE_TEXT = 'Terasa ulaştın. Gün batıyor. Balkonda kulenin çevresinde yürü ve dört tarihi noktayı bul; birine bakınca E ile tanı. Dürbünle daha kolay seçersin.';
+const TERRACE_TEXT = 'Terasa ulaştın. Aşağıda başladığın meydan. Balkonda kulenin çevresinde yürü ve dört tarihi noktayı bul; birine bakınca E ile tanı. Dürbünle daha kolay seçersin.';
 const DIRS = ['kuzey', 'kuzeydoğu', 'doğu', 'güneydoğu', 'güney', 'güneybatı', 'batı', 'kuzeybatı'];
 const dirName = (b: number) => DIRS[Math.round(b / 45) % 8];
 
