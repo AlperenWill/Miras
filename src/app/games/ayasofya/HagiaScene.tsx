@@ -321,9 +321,8 @@ export function Lighting({ hour, shadows, focus, outside }: { hour: number; shad
       </Environment>
       <hemisphereLight args={['#E0F7FA', '#5a4a1e', 0.18 + day * 0.4]} />
       <ambientLight intensity={0.22} color="#FFD700" />
-      {/* dış mekân güneşi: yalnızca avludayken (gölgesiz olduğu için içeride duvarlardan geçerdi) */}
-      {outside && <directionalLight position={[s[0] * 100, Math.max(20, s[1] * 100), s[2] * 100]} intensity={1.6 + day * 1.6} color={color} />}
-      <spotLight ref={sun} angle={0.42} penumbra={0.8} intensity={day * 3800} distance={170} decay={2} color="#E0F7FA"
+      {/* dış mekân güneşi OutdoorSun'da. Kubbe demetinin gölgesi avludayken çizilmez; ışık ve castShadow sabit kalır (shader yeniden derlenmesin) */}
+      <spotLight ref={sun} shadow-autoUpdate={!outside} angle={0.42} penumbra={0.8} intensity={day * 3800} distance={170} decay={2} color="#E0F7FA"
         castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0006} />
       <spotLight ref={mih} position={[MIHRAB[0] - 9, 14, MIHRAB[2] - 1]} angle={0.3} penumbra={0.7} intensity={focus * 900} distance={30} decay={2} color="#ffe0b0" />
       <pointLight position={[-37.5, 6.5, 0]} intensity={14} distance={16} decay={2} color="#ffb877" />
@@ -334,11 +333,13 @@ export function Lighting({ hour, shadows, focus, outside }: { hour: number; shad
 /** İç–dış geçiş: bölge değişince arka plan ve sis yoğunluğu anında değişir */
 export function Atmosphere({ outside }: { outside: boolean }) {
   const { scene } = useThree();
+  // tek bir sis nesnesi: değiştirmek yerine rengi/yoğunluğu güncellenir (yeni nesne shader'ları yeniden derletebilir)
+  const fog = useMemo(() => new THREE.FogExp2('#c4d8ea', 0.0045), []);
+  useEffect(() => { scene.fog = fog; return () => { scene.fog = null; }; }, [scene, fog]);
   useEffect(() => {
     scene.background = new THREE.Color(outside ? '#a9c9e8' : '#0d0906');
-    scene.fog = new THREE.FogExp2(outside ? '#c4d8ea' : '#1a120b', outside ? 0.0045 : 0.0012);
-    return () => { scene.fog = null; };
-  }, [scene, outside]);
+    fog.color.set(outside ? '#c4d8ea' : '#1a120b'); fog.density = outside ? 0.0045 : 0.0012;
+  }, [scene, fog, outside]);
   return null;
 }
 export { APEX_Y };

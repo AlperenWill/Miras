@@ -100,7 +100,7 @@ export const DOORS: Door[] = [
   { id: 'rampa-in', level: 'galeri', at: [-30, 22.5], r: 1.3, to: 'zemin', spawn: [-38.4, 22.4], yaw: 0, label: 'Rampadan zemine in', wait: [-27.6, 20.6] },
 ];
 export const nearestDoor = (l: Level, x: number, z: number) => DOORS.find((d) => d.level === l && Math.hypot(d.at[0] - x, d.at[1] - z) < d.r) ?? null;
-export const START: { level: Level; at: V2; yaw: number } = { level: 'zemin', at: [-97, 1.4], yaw: -Math.PI / 2 };
+export const START: { level: Level; at: V2; yaw: number } = { level: 'zemin', at: [-97, 0], yaw: -Math.PI / 2 };   // kapı ekseninde: düz yürüyünce revak sütununa takılmadan girilir
 
 /* ---------- incelenebilir noktalar (hagia.ts POIS) ---------- */
 export const poiLevel = (p: Poi): Level => (p.rail === 'galeri' ? 'galeri' : 'zemin');
