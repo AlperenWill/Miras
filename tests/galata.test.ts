@@ -165,8 +165,8 @@ describe('Galata: meydan (kuledibi sokakları)', () => {
 });
 
 describe('Galata: bölüm sırası', () => {
-  it('oyun dışarıda başlar: giriş → meydan → zindan → … → son', () => {
-    expect(CHAPTERS).toEqual(['giris', 'meydan', 'zindan', 'merdiven', 'sergi', 'teras', 'son']);
+  it('oyun dışarıda başlar: giriş → meydan → kat → … → son', () => {
+    expect(CHAPTERS).toEqual(['giris', 'meydan', 'kat', 'zindan', 'merdiven', 'sergi', 'teras', 'son']);
     for (const c of CHAPTERS) expect(CHAPTER_LABEL[c]).toBeTruthy();
   });
   it('dükkânlar sayılır, tekrar sayılmaz; baştan başlayınca sıfırlanır', () => {
@@ -187,5 +187,34 @@ describe('Galata: bölüm başlangıcı (spawn)', () => {
       expect(Math.hypot(fp.x - M.TOWER_DOOR[0], fp.z - M.TOWER_DOOR[1])).toBeGreaterThan(M.TOWER_DOOR_REACH * 5);
       expect(fp.x).toBeCloseTo(M.MEYDAN_SPAWN.x); expect(fp.z).toBeCloseTo(M.MEYDAN_SPAWN.z);
     }
+  });
+});
+
+describe('Galata: kule katları', () => {
+  it('-1 … 8 her kat bir kez; kimlikler benzersiz; 0. kattan meydana, 8. kattan terasa kapı var', async () => {
+    const F = await import('../src/app/games/galata/floors');
+    expect(F.FLOORS.map((f) => f.n)).toEqual([-1, 0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    const ids = F.FLOORS.flatMap((f) => f.items.map((i) => i.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(F.floorDef(0).items.some((i) => i.kind === 'kapi' && i.to === 'meydan')).toBe(true);
+    expect(F.floorDef(8).items.some((i) => i.kind === 'kapi' && i.to === 'teras')).toBe(true);
+    for (const f of F.FLOORS) for (const it of f.items) {
+      expect(it.angle !== undefined || it.at !== undefined).toBe(true);
+      const [x, z] = F.itemPos(it); expect(Math.hypot(x, z)).toBeLessThan(F.ROOM_R);
+      if (it.kind !== 'kapi') expect(it.text).toBeTruthy();
+    }
+  });
+  it('asansör önündeki başlangıç noktası yürünebilir ve eşyaların içinde değil', async () => {
+    const F = await import('../src/app/games/galata/floors');
+    const { fp, spawn } = await import('../src/app/games/galata/Player');
+    spawn('kat');
+    expect(Math.hypot(fp.x, fp.z)).toBeLessThan(F.ROOM_R - 0.5);
+    for (const f of F.FLOORS) for (const c of F.itemCircles(f)) expect(Math.hypot(fp.x - c.x, fp.z - c.z)).toBeGreaterThan(c.r);
+  });
+  it('kat ve görülen eşyalar tutulur, baştan başlayınca sıfırlanır', () => {
+    const s = useGalata.getState();
+    s.restart(); s.setFloor(4); s.seeFloorItem('x'); s.seeFloorItem('x');
+    expect(useGalata.getState().floor).toBe(4); expect(useGalata.getState().floorSeen).toEqual(['x']);
+    s.restart(); expect(useGalata.getState().floor).toBe(0); expect(useGalata.getState().floorSeen).toEqual([]);
   });
 });

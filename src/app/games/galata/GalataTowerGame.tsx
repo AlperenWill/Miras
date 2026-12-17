@@ -16,7 +16,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
-import { Binoculars, Eye, Flashlight, Footprints, MousePointer2, Play, Search, Store, Wind } from 'lucide-react';
+import { ArrowUpDown, Binoculars, Eye, Flashlight, Footprints, Landmark, MousePointer2, Play, Search, Store, Wind } from 'lucide-react';
 import { ActionDock, Controls, EndSheet, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, Objective, RoundAction, StartSheet, TopRow } from '../shared/hud/Hud';
 import { useSettings } from '../shared/hud/settings';
 import { LOOK_PITCH, LOOK_YAW, LookCrosshair, useMouseLook } from '../shared/mouseLook';
@@ -43,8 +43,10 @@ import SquareScene from './SquareScene';
 import { SHOPS, SHOPS_TO_SEE, STREETS, clampMeydan } from './meydan';
 import { TowerExterior } from './TowerExterior';
 import Fallback from './Fallback';
+import { FloorScene } from './FloorScene';
+import { FLOORS, FLOOR_SOURCE, ROOM_R, floorDef, itemCircles } from './floors';
 
-const FLOOR: Record<Chapter, Floor> = { giris: 'giris', meydan: 'meydan', zindan: 'zindan', merdiven: 'merdiven', sergi: 'sergi', teras: 'teras', son: 'teras' };
+const FLOOR: Record<Chapter, Floor> = { giris: 'giris', meydan: 'meydan', kat: 'sergi', zindan: 'zindan', merdiven: 'merdiven', sergi: 'sergi', teras: 'teras', son: 'teras' };
 const isTouch = typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const SRC = { title: 'Wikipedia — Galata Tower', url: 'https://en.wikipedia.org/wiki/Galata_Tower' };
 const INTRO_TEXT = 'Galata Kulesi 1348’de Cenevizliler tarafından yapıldı. Yüzyıllar boyunca gözetleme kulesi, zindan ve yangın kulesi oldu. Önce kulenin dibindeki kalabalık meydanda dolaşıp dükkânlara bakacak, sonra kapıdan girip kendi gözlerinle aşağıdan yukarıya tırmanacaksın.';
@@ -65,7 +67,7 @@ function Game({ onExit }: { onExit: () => void }) {
   const g = useGalata();
   const [fade, setFade] = useState(false), [paused, setPaused] = useState(false);
   const [card, setCard] = useState<{ title: string; era?: string; text: string; source?: { title: string; url: string } } | null>(null);
-  const [windows, setWindows] = useState<string[]>([]), [near, setNear] = useState<string | null>(null), [breath, setBreath] = useState(1), [zoom, setZoom] = useState(false);
+  const [windows, setWindows] = useState<string[]>([]), [near, setNear] = useState<string | null>(null), [breath, setBreath] = useState(1), [zoom, setZoom] = useState(false), [lift, setLift] = useState(false);
 
   // ---------- ses ----------
   const G = useSettings(); useEffect(() => { galataAudio.setMuted(G.muted); }, [G.muted]);
@@ -87,6 +89,8 @@ function Game({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     setNear(null); setZoom(false); fp.zoom = false;
     if (g.chapter === 'meydan') galataAudio.speak(SQUARE_TEXT);
+    setLift(false);
+    if (g.chapter === 'kat') galataAudio.speak('Kulenin içindesin. Katta dolaş, bir şeye yaklaşıp bakınca E ile incele. Kat değiştirmek için asansöre bak.');
     if (g.chapter === 'zindan') galataAudio.speak('Karanlıkta yalnızca fenerin var; baktığın yere düşer. Duvarları tara; fener bir armayı aydınlatınca E ile incele.');
     if (g.chapter === 'merdiven') { setWindows([]); setBreath(1); galataAudio.speak(STAIR_TEXT); }
     if (g.chapter === 'sergi') galataAudio.speak('Salonda dolaş. Bir vitrine yaklaşıp ona bakınca İncele belirir.');
@@ -101,14 +105,25 @@ function Game({ onExit }: { onExit: () => void }) {
   const inspect = useCallback((id: string | null) => {
     if (!id) return; const c = useGalata.getState().chapter;
     if (c === 'meydan') { const sh = SHOPS.find((x) => x.id === id); if (!sh) return; useGalata.getState().seeShop(sh.id); galataAudio.chime(); narrate(sh.name, sh.text, { era: `${sh.sign} · ${shopStreet(sh.street)}`, source: sh.source }); return; }
+    if (c === 'kat') {
+      if (id === 'asansor') { setLift(true); return; }
+      const f = floorDef(useGalata.getState().floor), it = f.items.find((x) => x.id === id); if (!it) return;
+      if (it.kind === 'kapi') { go(it.to === 'teras' ? 'teras' : 'meydan'); return; }
+      useGalata.getState().seeFloorItem(it.id); galataAudio.chime(); narrate(it.name, it.text ?? '', { era: `${f.n}. kat · ${f.name}`, source: FLOOR_SOURCE }); return;
+    }
     if (c === 'zindan') { onFindRef.current(id); setNear(null); return; }
     if (c === 'merdiven') { const w = WINDOWS.find((x) => x.id === id); if (!w) return; setWindows((ws) => ws.includes(w.id) ? ws : [...ws, w.id]); setNear(null); galataAudio.chime(); narrate(w.title, w.text, { era: w.era, source: w.source }); return; }
     if (c === 'teras') { const i = VIEWPOINTS.findIndex((x) => x.id === id); if (i < 0) return; const v = VIEWPOINTS[i]; useGalata.getState().setViewpoint(i, v.id); setNear(null); galataAudio.chime(); narrate(v.name, v.text, { era: v.era, source: v.source }); return; }
     const e = EXHIBITS.find((x) => x.id === id); if (!e) return;
     useGalata.getState().seeExhibit(e.id); galataAudio.chime(); narrate(e.name, e.text, { era: e.era, source: e.source });
-  }, [narrate]);
+  }, [go, narrate]);
+  const ride = useCallback((n: number) => {
+    setLift(false); setNear(null); if (n === useGalata.getState().floor) return;
+    setFade(true); setCard(null); galataAudio.hush();
+    setTimeout(() => { useGalata.getState().setFloor(n); setTimeout(() => setFade(false), 120); }, 550);
+  }, []);
   const onEvent = useCallback((e: PlayerEvent) => {
-    if (e.type === 'tower-door') go('zindan');
+    if (e.type === 'tower-door') { useGalata.getState().setFloor(0); go('kat'); }
     if (e.type === 'dungeon-door') go('merdiven');
     if (e.type === 'stairs-top') { galataAudio.chime(); go('sergi'); }
     if (e.type === 'exhibit-exit') go('teras');
@@ -130,7 +145,7 @@ function Game({ onExit }: { onExit: () => void }) {
   const look = useMouseLook((dx, dy) => { const k = fp.zoom ? 0.35 : 1; fp.yaw -= dx * LOOK_YAW * k; fp.pitch = clampPitch(fp.pitch - dy * LOOK_PITCH * k); }, () => active);
   const toggleZoom = useCallback(() => { fp.zoom = !fp.zoom; setZoom(fp.zoom); }, []);
   const stick = useRef({ x: 0, y: 0 }), keys = useRef(new Set<string>());
-  const nearRef = useRef(near); nearRef.current = near; const cardRef = useRef(card); cardRef.current = card;
+  const nearRef = useRef(near); nearRef.current = near; const liftRef = useRef(lift); liftRef.current = lift; const cardRef = useRef(card); cardRef.current = card;
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       keys.current.add(e.code); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); if (e.repeat) return;
@@ -160,13 +175,14 @@ function Game({ onExit }: { onExit: () => void }) {
   const onPointerUp = (e: React.PointerEvent) => { if (drag.current?.id === e.pointerId) drag.current = null; };
 
   // test/inceleme: ?debug
-  useEffect(() => { if (location.search.includes('debug')) (window as unknown as { __galata: unknown }).__galata = { setChapter: go, fp, look: (yaw: number, pitch = 0) => { fp.yaw = yaw; fp.pitch = pitch; }, tp: (x: number, z: number, theta?: number) => { fp.x = x; fp.z = z; if (theta !== undefined) fp.theta = theta; }, state: () => ({ ...useGalata.getState(), windows, near, breath }) }; }, [go, windows, near, breath]);
+  useEffect(() => { if (location.search.includes('debug')) (window as unknown as { __galata: unknown }).__galata = { setChapter: go, setFloor: (n: number) => useGalata.getState().setFloor(n), fp, look: (yaw: number, pitch = 0) => { fp.yaw = yaw; fp.pitch = pitch; }, tp: (x: number, z: number, theta?: number) => { fp.x = x; fp.z = z; if (theta !== undefined) fp.theta = theta; }, state: () => ({ ...useGalata.getState(), windows, near, breath }) }; }, [go, windows, near, breath]);
 
   const start = (c: Chapter) => { galataAudio.unlock(); go(c); };
   const allCrests = g.crests.length >= CRESTS.length, allExhibits = g.exhibits.length >= EXHIBITS.length, allViews = g.viewed.length >= VIEWPOINTS.length;
   const nextView = VIEWPOINTS.find((v) => !g.viewed.includes(v.id));
   const objective = (() => {
     if (g.chapter === 'meydan') return { icon: <Store size={15} />, label: g.shops.length >= SHOPS_TO_SEE ? 'Dükkânlar tamam · kule kapısından gir' : 'Dükkânlara bak · kule kapısından gir', done: Math.min(g.shops.length, SHOPS_TO_SEE), total: SHOPS_TO_SEE };
+    if (g.chapter === 'kat') { const f = floorDef(g.floor), its = f.items.filter((x) => x.kind !== 'kapi'); return { icon: <Landmark size={15} />, label: `${f.n}. kat · ${f.name}`, done: its.filter((x) => g.floorSeen.includes(x.id)).length, total: its.length }; }
     if (g.chapter === 'zindan') return { icon: <Flashlight size={15} />, label: allCrests ? 'Armalar tamam · ışıklı kapıya yürü' : 'Fenerle gizli armaları bul · kapı hep açık', done: g.crests.length, total: CRESTS.length };
     if (g.chapter === 'merdiven') return { icon: <Footprints size={15} />, label: 'Kulenin tepesine çık · pencerelerden bak', done: windows.length, total: WINDOWS.length };
     if (g.chapter === 'sergi') return { icon: <Search size={15} />, label: allExhibits ? 'Vitrinler tamam · ışıklı kapıdan terasa çık' : 'Vitrinleri incele · teras kapısı hep açık', done: g.exhibits.length, total: EXHIBITS.length };
@@ -183,18 +199,19 @@ function Game({ onExit }: { onExit: () => void }) {
         <Suspense fallback={null}>
           {g.chapter === 'giris' && <Intro blocks={Math.round(device.cityBlocks / 2)} />}
           {g.chapter === 'meydan' && <SquareScene shadows={device.shadows} near={near} seen={g.shops} />}
+          {g.chapter === 'kat' && <FloorScene floor={g.floor} near={near} />}
           {g.chapter === 'zindan' && <DungeonScene found={g.crests} open onAim={setNear} />}
           {g.chapter === 'merdiven' && <StaircaseScene />}
           {g.chapter === 'sergi' && <ExhibitScene seen={g.exhibits} near={near} open />}
           {(g.chapter === 'teras' || g.chapter === 'son') && <TerracePanorama shadows={device.shadows} blocks={device.cityBlocks} />}
-          <GameVR opts={vrOpts({ go, inspect, closeCard, nearRef, cardRef, start: () => start('meydan') })} />
-          <Player chapter={g.chapter} done={{ crests: allCrests, windows, exhibits: g.exhibits, viewed: g.viewed, open: true }} onEvent={onEvent} />
+          <GameVR opts={vrOpts({ go, inspect, closeCard, nearRef, cardRef, start: () => start('meydan'), liftRef, ride })} />
+          <Player chapter={g.chapter} floor={g.floor} done={{ crests: allCrests, windows, exhibits: g.exhibits, viewed: g.viewed, open: true }} onEvent={onEvent} />
         </Suspense>
       </Canvas>
 
       <TopRow onExit={onExit} objective={objective ? <Objective icon={objective.icon} label={objective.label} done={objective.done} total={objective.total} /> : undefined}
         right={<GameMenu onPause={setPaused} help={<Controls items={CONTROLS} />} onRestart={() => { g.restart(); go('meydan'); }} onExit={onExit}
-          extra={(close) => <div className="grid grid-cols-2 gap-2" data-ui>{([['meydan', 'Meydan'], ['zindan', 'Zindan'], ['merdiven', 'Merdiven'], ['sergi', 'Sergi'], ['teras', 'Teras']] as [Chapter, string][]).map(([c, l]) => <button key={c} onClick={() => { close(); go(c); }} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${g.chapter === c ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{l}</button>)}<a href="https://sketchfab.com/3d-models/f8cf2b1df2764cabb1ae0f4a744515fc" target="_blank" rel="noreferrer" className="col-span-2 text-center text-[11px] text-black/50 underline">Kule modeli: mikaillbayramm18 · CC BY 4.0</a></div>} />} />
+          extra={(close) => <div className="grid grid-cols-2 gap-2" data-ui>{([['meydan', 'Meydan'], ['kat', 'Katlar'], ['teras', 'Teras']] as [Chapter, string][]).map(([c, l]) => <button key={c} onClick={() => { close(); go(c); }} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${g.chapter === c ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{l}</button>)}<a href="https://sketchfab.com/3d-models/f8cf2b1df2764cabb1ae0f4a744515fc" target="_blank" rel="noreferrer" className="col-span-2 text-center text-[11px] text-black/50 underline">Kule modeli: mikaillbayramm18 · CC BY 4.0</a></div>} />} />
       {g.chapter !== 'giris' && <LookCrosshair locked={look.locked} />}
 
       {/* merdiven: nefes göstergesi */}
@@ -202,8 +219,8 @@ function Game({ onExit }: { onExit: () => void }) {
         <div className="flex items-center gap-1.5"><Wind size={12} /> Nefes<div className="ml-1 h-1.5 flex-1 overflow-hidden rounded-full bg-black/10"><div className="h-full rounded-full transition-[width] duration-200" style={{ width: `${Math.round(breath * 100)}%`, background: breath < 0.3 ? '#c2453a' : THEME.accent }} /></div></div>
       </div>}
       {/* zindan: armanın üzerinde tutma ilerlemesi */}
-      {near && !card && (g.chapter === 'meydan' || g.chapter === 'zindan' || g.chapter === 'merdiven' || g.chapter === 'teras' || (g.chapter === 'sergi' && !g.exhibits.includes(near))) && (
-        <InteractPrompt icon={<Eye size={18} />} label={g.chapter === 'meydan' ? `Dükkâna bak: ${SHOPS.find((x) => x.id === near)?.name ?? ''}` : g.chapter === 'zindan' ? 'Armayı incele' : g.chapter === 'merdiven' ? 'Pencereden bak' : g.chapter === 'teras' ? 'Bu yapıyı tanı' : `İncele: ${EXHIBITS.find((x) => x.id === near)?.name ?? ''}`} onClick={() => inspect(near)} />
+      {near && !card && !lift && (g.chapter === 'meydan' || g.chapter === 'kat' || g.chapter === 'zindan' || g.chapter === 'merdiven' || g.chapter === 'teras' || (g.chapter === 'sergi' && !g.exhibits.includes(near))) && (
+        <InteractPrompt icon={<Eye size={18} />} label={g.chapter === 'kat' ? katLabel(g.floor, near) : g.chapter === 'meydan' ? `Dükkâna bak: ${SHOPS.find((x) => x.id === near)?.name ?? ''}` : g.chapter === 'zindan' ? 'Armayı incele' : g.chapter === 'merdiven' ? 'Pencereden bak' : g.chapter === 'teras' ? 'Bu yapıyı tanı' : `İncele: ${EXHIBITS.find((x) => x.id === near)?.name ?? ''}`} onClick={() => inspect(near)} />
       )}
 
       {g.chapter !== 'giris' && g.chapter !== 'son' && isTouch && <Joystick stick={stick} color="bg-[#b5582f]" />}
@@ -213,6 +230,13 @@ function Game({ onExit }: { onExit: () => void }) {
       </ActionDock>}
       {g.chapter !== 'giris' && g.chapter !== 'son' && !card && <Hint>{hint}{g.chapter === 'teras' ? ' · E: tanı · Z: dürbün' : g.chapter === 'meydan' ? ' · E: dükkâna bak' : ' · E: incele'}</Hint>}
 
+      {g.chapter === 'kat' && lift && <div className="absolute inset-x-0 bottom-0 z-40 p-3 sm:bottom-6 sm:left-1/2 sm:w-[380px] sm:-translate-x-1/2" data-ui>
+        <div className="rounded-3xl bg-[#f7f5f1]/95 p-4 shadow-xl ring-1 ring-black/10 backdrop-blur-md">
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1f1b17]"><ArrowUpDown size={16} />Asansör · kat seç<button onClick={() => setLift(false)} className="ml-auto h-9 rounded-full px-3 text-xs ring-1 ring-black/10">Kapat</button></div>
+          <div className="grid grid-cols-5 gap-2">{[...FLOORS].reverse().map((f) => <button key={f.n} onClick={() => ride(f.n)} title={f.name} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${g.floor === f.n ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{f.n}</button>)}</div>
+          <p className="mt-2 text-[11px] text-black/50">{floorDef(g.floor).name}</p>
+        </div>
+      </div>}
       {g.chapter === 'giris' && <IntroCard reached={g.reached} completed={!!g.completedAt} onStart={start} />}
       {g.chapter === 'son' && <EndCard shops={g.shops.length} crests={g.crests.length} exhibits={g.exhibits.length} views={g.viewed.length} onReplay={() => { g.restart(); go('meydan'); }} onExit={onExit} />}
       {card && g.chapter !== 'giris' && g.chapter !== 'son' && <StoryCard {...card} onClose={closeCard} />}
@@ -266,16 +290,15 @@ const CONTROLS = [
   { icon: <Footprints size={16} />, text: <><b>WASD</b> ya da oklar: yürü · telefonda sol joystick</> },
   { icon: <MousePointer2 size={16} />, text: <>Fareyle basılı tutup sürükle: 360° bak · telefonda ekranı sürükle</> },
   { icon: <Store size={16} />, text: <>Meydan: dükkâna yaklaşıp vitrine bak, <b>E</b> ile incele; kule kapısından içeri gir</> },
-  { icon: <Flashlight size={16} />, text: <>Zindan: fener baktığın yere düşer; armaya kısa süre tut</> },
-  { icon: <Wind size={16} />, text: <>Merdiven: yürüyerek çık; nefes azalınca dur, pencere önünde dinlen</> },
-  { icon: <Eye size={16} />, text: <>Sergi: vitrine yaklaşıp bak, <b>E</b> ile incele</> },
+  { icon: <ArrowUpDown size={16} />, text: <>Katlar: eşyaya yaklaşıp bak, <b>E</b> ile incele; asansöre bakıp kat seç</> },
   { icon: <Binoculars size={16} />, text: <>Teras: noktayı bul, <b>Z</b> ile dürbün</> },
 ];
 
 // ---------- VR (WebXR) ----------
 const inArea = (a: Area, x: number, z: number) => { const [cx, cz] = clampTo(a, [x, z]); return Math.abs(cx - x) < 1e-6 && Math.abs(cz - z) < 1e-6; };
 type Card = { title: string; era?: string; text: string; source?: { title: string; url: string } } | null;
-function vrOpts(o: { go: (c: Chapter) => void; inspect: (id: string | null) => void; closeCard: () => void; nearRef: { current: string | null }; cardRef: { current: Card }; start: () => void }): GameVROpts {
+const katLabel = (n: number, id: string) => { if (id === 'asansor') return 'Asansör: kat seç'; const it = floorDef(n).items.find((x) => x.id === id); return it?.kind === 'kapi' ? (it.to === 'teras' ? 'Terasa çık' : 'Meydana çık') : `İncele: ${it?.name ?? ''}`; };
+function vrOpts(o: { liftRef: { current: boolean }; ride: (n: number) => void; go: (c: Chapter) => void; inspect: (id: string | null) => void; closeCard: () => void; nearRef: { current: string | null }; cardRef: { current: Card }; start: () => void }): GameVROpts {
   const C = () => useGalata.getState().chapter;
   return {
     accent: '#c08a3a',
@@ -290,6 +313,7 @@ function vrOpts(o: { go: (c: Chapter) => void; inspect: (id: string | null) => v
     walkable: (x, z) => {
       const c = C();
       if (c === 'meydan') { const [cx, cz] = clampMeydan([x, z]); return Math.hypot(cx - x, cz - z) < 1e-6; }
+      if (c === 'kat') return Math.hypot(x, z) < ROOM_R - 0.5 && itemCircles(floorDef(useGalata.getState().floor)).every((v) => Math.hypot(x - v.x, z - v.z) > v.r);
       if (c === 'zindan') return inArea(DUNGEON_AREA, x, z);
       if (c === 'merdiven') { const r = Math.hypot(x, z); if (r < St.WALK_MIN || r > St.WALK_MAX) return false; const t = St.unwrap(fp.theta, x, z); return t >= -0.2 && t <= St.TOP_THETA + 0.15 && Math.abs(t - fp.theta) < 1; }
       if (c === 'sergi') return inArea(EXHIBIT_AREA, x, z) && VITRINE_CIRCLES.every((v) => Math.hypot(x - v.x, z - v.z) > v.r);
@@ -300,6 +324,7 @@ function vrOpts(o: { go: (c: Chapter) => void; inspect: (id: string | null) => v
     canMove: () => { const c = C(); return c !== 'giris' && c !== 'son' && !o.cardRef.current; },
     modal: () => {
       const k = o.cardRef.current;
+      if (!k && o.liftRef.current && C() === 'kat') return { tag: 'Asansör', title: 'Kat seç', blocks: [], buttons: [...FLOORS].reverse().map((f) => ({ label: `${f.n}. kat`, run: () => o.ride(f.n) })) };
       if (k) return { tag: k.era, title: k.title, blocks: [{ k: 'p', t: k.text }, ...(k.source ? [{ k: 'n' as const, t: 'Kaynak: ' + k.source.title }] : [])], buttons: [{ label: 'Kapat', primary: true, run: o.closeCard }] };
       return null;
     },
@@ -308,7 +333,7 @@ function vrOpts(o: { go: (c: Chapter) => void; inspect: (id: string | null) => v
       return { tag: 'Galata Kulesi', title: CHAPTER_LABEL[c], lines: [o.nearRef.current ? 'A / X: incele' : c === 'meydan' ? 'Dükkânlara bak; kule kapısından içeri gir' : c === 'merdiven' ? 'Sarmal merdivenden yukarı yürü; pencereye bakıp A / X' : 'Yürü ve etrafa bak'] };
     },
     actions: () => (o.nearRef.current && !o.cardRef.current ? [{ label: 'İncele', primary: true, run: () => o.inspect(o.nearRef.current) }] : []),
-    menu: () => CHAPTERS.filter((c) => c !== 'giris' && c !== 'son').map((c) => ({ label: 'Bölüm: ' + CHAPTER_LABEL[c], run: () => o.go(c) })),
+    menu: () => (['meydan', 'kat', 'teras'] as Chapter[]).map((c) => ({ label: 'Bölüm: ' + CHAPTER_LABEL[c], run: () => o.go(c) })),
     onStart: () => { if (C() === 'giris') o.start(); },
   };
 }

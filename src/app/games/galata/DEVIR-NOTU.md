@@ -9,9 +9,15 @@ yanıtlar Türkçe, açık tema, telefonda dikey ekranda da çalışmalı, kontr
   - Model `TowerExterior.tsx` içinde yükleniyor; yüklenemezse prosedürel kule gösteriliyor.
   - Atıf menüde ve README'de var.
 - **Teras yüksekliği:** Modele uysun diye 45,0 m yapıldı (`dungeon.ts` içinde `TOWER.terraceY`). Kaynaklarda 51,65 m yazıyor; bu fark hâlâ çözülmedi.
+- **Kule katları (-1…8) yapıldı:** `floors.ts` (kat ve eşya verisi), `FloorScene.tsx` (sahne), yeni bölüm `kat` (`store.ts`).
+  - Kule kapısı artık 0. kata açılıyor. Asansöre bakıp E'ye basınca kat seçme paneli açılıyor; 0. kattaki kapı meydana, 8. kattaki kapı terasa çıkarıyor.
+  - Eski görevler (fener, nefes, vitrin) katlarda yok. Eşyalar yalnızca E ile inceleniyor; görev yok, kullanıcı görev verecek.
+  - Eski zindan / merdiven / sergi bölümleri kodda duruyor ama akışta ve menüde yok.
+  - Oda yuvarlak ve yarıçapı 5,6 m varsayıldı (ölçülmedi). Eşya yerleşimi temsilî. -1, 0 ve 6. katların fotoğrafı yok, tahmin.
+  - Kalan: moloz duvar dokusu fotoğraflardakinden koyu; 8. katta hedef sayacı 0/0 gösteriyor; telefonda denenmedi; FPS ölçülmedi.
 - **Main birleştirmesi:** Main dalı bu dala birleştirildi. Main'de adım sesi kaldırılmıştı.
 
-## Sıradaki iş: kat kat iç mekân (fotoğraflara göre)
+## Kat kat iç mekân: fotoğraf tarifleri (katlar yapıldı, ayrıntı için)
 Kullanıcı Google Street View'dan (Nisan 2023) iç mekân fotoğrafları gönderdi. Bu fotoğraflar önceki oturumda kaldı;
 tarifleri aşağıda. Kulenin içinde -1'den 8'e kadar 10 kat var. Kat bilgileri her kattaki kat panosundan (totem) alındı.
 

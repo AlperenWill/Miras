@@ -146,3 +146,9 @@ Zindan, merdiven ve sergi katı `interiorTextures.ts`teki ortak prosedürel doku
 - Sergi katının tuğla basık kubbesi, açık renk taş döşemesi, tavandaki spot rayı, LED'li silme, vitrin ve pano tasarımı tahmindir; mermer kitabelerin yazısı okunmaz temsilî çizgilerdir. Gerçek müzedeki asansör çekirdeği, oda ortası yürünebilir kaldığı için çizilmedi.
 - Pencere sayısı/yeri, niş yerleri ve tüm ölçüler oyun düzenine göre seçildi, ölçülmedi.
 - Telefonda performans **ölçülmedi** (statik parçalar malzeme başına tek mesh; merdivende oyuncuyu izleyen tek LED ışığı + 3 pencere + kapı ışığı; sergide 4 spot + 2 nokta ışığı). Yalnızca ekran kartsız tarayıcıda (swiftshader) görsel olarak denendi, 390×844 dikey ekran dahil.
+
+## Kule katları (-1 … 8)
+Kule kapısından girince 0. katta başlanır. Asansöre bakıp **E** ile kat seçilir; 0. kattaki kapı meydana, 8. kattaki kapı terasa çıkar.
+Katlarda görev yoktur; eşyalar E ile incelenir. Kat adları Google Street View'daki (Nisan 2023) kat panolarından okundu.
+Odanın yuvarlak olduğu ve yarıçapının 5,6 m olduğu varsayıldı; ölçülmedi. Eşya yerleşimi temsilîdir. -1, 0 ve 6. katların fotoğrafı yoktu, tahmindir.
+Telefonda denenmedi; FPS ölçülmedi. Kaynak: [Wikipedia — Galata Tower](https://en.wikipedia.org/wiki/Galata_Tower).
