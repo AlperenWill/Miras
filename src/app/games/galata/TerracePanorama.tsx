@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, Sky } from '@react-three/drei';
 import { isWater, toLocal } from './panorama';
+import { cityMapTexture } from './cityMap';
 import { TOWER } from './dungeon';
 import { TowerExterior } from './TowerExterior';
 import { Skyline, Terrain, landHeight } from './Skyline';
@@ -20,16 +21,6 @@ const SUN_BEARING = 250, SUN_ELEV = 4;   // ekim–kasım gün batımına yakın
 const deg = Math.PI / 180;
 export const SUN_DIR = new THREE.Vector3(Math.sin(SUN_BEARING * deg) * Math.cos(SUN_ELEV * deg), Math.sin(SUN_ELEV * deg), -Math.cos(SUN_BEARING * deg) * Math.cos(SUN_ELEV * deg));
 const EXTENT = 9000;
-
-function groundTexture() {
-  const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d')!, img = g.createImageData(n, n);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = (i / n - 0.5) * EXTENT, z = (j / n - 0.5) * EXTENT, w = isWater(x, z), k = (j * n + i) * 4, v = (Math.sin(i * 0.7) + Math.cos(j * 1.3)) * 3;
-    img.data[k] = w ? 46 : 176 + v; img.data[k + 1] = w ? 86 : 156 + v; img.data[k + 2] = w ? 112 : 128 + v; img.data[k + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; return t;
-}
 
 /** Cephe dokusu: 4 sütun × 5 kat pencere, zemin katı koyu bant (beyaz; örnek rengiyle çarpılır) */
 function facadeTexture() {
@@ -50,7 +41,7 @@ export function City({ count, clearR = 0 }: { count: number; clearR?: number }) 
     const roof = new THREE.InstancedMesh(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.8 }), count);
     let s = 3; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     const tones = ['#f1e7d6', '#e9d6b8', '#e3c7a1', '#d9b28e', '#efe3cf', '#cfc3b3', '#e8c9b0'].map((c) => new THREE.Color(c));
-    const tiles = ['#a4553f', '#b4644a', '#9a4e3a', '#b97355'].map((c) => new THREE.Color(c));
+    const tiles = ['#b06a50', '#bd7757', '#a65f48', '#c4866a', '#9c6a58'].map((c) => new THREE.Color(c));
     const mat = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0); let k = 0, rk = 0, guard = 0;
     while (k < count && guard++ < count * 25) {
       const d = 70 + Math.pow(r(), 0.75) * 3600, a = r() * Math.PI * 2, x = Math.cos(a) * d, z = Math.sin(a) * d;
@@ -60,7 +51,7 @@ export function City({ count, clearR = 0 }: { count: number; clearR?: number }) 
       const w = 9 + r() * 10, dd = 8 + r() * 8, h = 9 + r() * 10 + (d < 500 ? 4 : 0), y = landHeight(x, z) - 1;
       q.setFromAxisAngle(up, Math.round(r() * 4) * (Math.PI / 2) + (r() - 0.5) * 0.4);
       body.setMatrixAt(k, mat.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(w, h, dd))); body.setColorAt(k, tones[Math.floor(r() * tones.length)]); k++;
-      if (r() < 0.68) { roof.setMatrixAt(rk, mat.compose(new THREE.Vector3(x, y + h, z), q, new THREE.Vector3(w * 1.06, 2.2 + r() * 1.6, dd * 1.06))); roof.setColorAt(rk, tiles[Math.floor(r() * tiles.length)]); rk++; }
+      if (r() < 0.55) { roof.setMatrixAt(rk, mat.compose(new THREE.Vector3(x, y + h, z), q, new THREE.Vector3(w * 1.06, 2.2 + r() * 1.6, dd * 1.06))); roof.setColorAt(rk, tiles[Math.floor(r() * tiles.length)]); rk++; }
     }
     for (const [m, n] of [[body, k], [roof, rk]] as const) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }
     return { body, roof };
@@ -93,10 +84,10 @@ function Ships() {
 
 export default function TerracePanorama({ shadows, blocks }: { shadows: boolean; blocks: number }) {
   const { scene, gl } = useThree();
-  const ground = useMemo(groundTexture, []);
+  const ground = useMemo(() => cityMapTexture(EXTENT, blocks >= 1100 ? 2048 : 1024), [blocks]);
   const sun = useRef<THREE.DirectionalLight>(null!);
   useEffect(() => {
-    scene.fog = new THREE.Fog('#e7b48e', 700, 7000); scene.background = null;
+    scene.fog = new THREE.Fog('#dcc9b8', 200, 4300);   // ufka doğru pus: uzak kıyılar soluklaşır scene.background = null;
     const prev = gl.toneMappingExposure; gl.toneMappingExposure = 0.85;
     const c = sun.current.shadow.camera; c.left = -14; c.right = 14; c.top = 14; c.bottom = -14; c.near = 1; c.far = 200; c.updateProjectionMatrix();
     sun.current.target.position.set(0, TOWER.terraceY, 0); sun.current.target.updateMatrixWorld();
