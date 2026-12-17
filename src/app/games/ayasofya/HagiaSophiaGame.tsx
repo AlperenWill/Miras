@@ -300,7 +300,7 @@ const _look = new THREE.Vector3(), _pt = new THREE.Vector3();
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 function Controller({ playerRef, exposure, composer }: { playerRef: React.MutableRefObject<{ x: number; y: number; z: number }>; exposure: ExposureEffect; composer: boolean }) {
   const { camera, gl } = useThree();
-  const st = useRef({ key: '', zone: '' as Zone | '', exp: EXPOSURE.avlu, step: 0, bob: 0 });
+  const st = useRef({ key: '', zone: '' as Zone | '', exp: EXPOSURE.avlu, bob: 0 });
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), S = useAya.getState(), lv = S.level, p = live.player, g = live.guide, cam = live.cam, t = clock.elapsedTime, Y0 = LEVEL_Y[lv];
     const xr = gl.xr.isPresenting;
@@ -313,7 +313,7 @@ function Controller({ playerRef, exposure, composer }: { playerRef: React.Mutabl
     if (!xr && !frozen && ml > 0.08) {
       const [nx, nz] = slide(lv, [p.x, p.z], (mx / ml) * speed * dt, (mz / ml) * speed * dt), moved = Math.hypot(nx - p.x, nz - p.z);
       p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz;
-      st.current.step += moved; st.current.bob += moved * 3.1; if (st.current.step > 0.75) { st.current.step = 0; hagiaAudio.footstep(); }
+      st.current.bob += moved * 3.1;
     } else p.speed = 0;
     if (!xr) p.yaw = cam.yaw; p.y = g.y = Y0;
     playerRef.current.x = p.x; playerRef.current.y = Y0; playerRef.current.z = p.z;

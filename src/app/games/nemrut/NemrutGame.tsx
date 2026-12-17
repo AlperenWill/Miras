@@ -182,7 +182,7 @@ function TitleCam() {
 const _f = new THREE.Vector3();
 function Controller() {
   const { camera } = useThree();
-  const st = useRef({ key: '', fkey: '', area: '', step: 0, shown: 0, watchT: 0, bob: 0 });
+  const st = useRef({ key: '', fkey: '', area: '', shown: 0, watchT: 0, bob: 0 });
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useNem.getState(), p = live.player, cam = live.cam;
     // zaman
@@ -196,7 +196,6 @@ function Controller() {
     if (!frozen && ml > 0.08) {
       const [nx, nz] = slide([p.x, p.z], (mx / ml) * speed * dt, (mz / ml) * speed * dt), moved = Math.hypot(nx - p.x, nz - p.z);
       p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz; st.current.bob += moved * 3.1;
-      st.current.step += moved; if (st.current.step > 0.8) { st.current.step = 0; nemrutAudio.step(); }
     } else p.speed = 0;
     p.yaw = cam.yaw; p.y = Math.max(0, heightAt(p.x, p.z));
     p.wind = atmosphere(live.hour).wind;

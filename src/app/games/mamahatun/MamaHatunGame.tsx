@@ -34,7 +34,7 @@ type Card = Pick<Spot, 'id' | 'name' | 'kicker' | 'text' | 'source'>;
 interface S { started: boolean; card: Card | null; seen: string[]; near: Spot | null; niches: number[]; lobe: number; panel: number; fixed: number[]; endShown: boolean; toast: string | null; set: (p: Partial<S>) => void }
 const INITIAL = { started: false, card: null, seen: [] as string[], near: null, niches: [] as number[], lobe: -1, panel: -1, fixed: [] as number[], endShown: false, toast: null as string | null };
 const useMama = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.04 }, speed: 0, bob: 0, step: 0, fly: null as null | [number, number, number] };
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.04 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
 const pause = { on: false };
 const keys = new Set<string>();
 let toastT: ReturnType<typeof setTimeout> | undefined;
@@ -177,7 +177,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, len), y = live.view.yaw, f = -wy, s = wx;
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
     const [nx, nz] = slide([live.x, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
-    live.step += moved; if (live.step > 0.7) { live.step = 0; audio.step(900); } live.bob += moved * 2.4;
+    live.bob += moved * 2.4;
     const near = S.started ? nearestSpot(live.x, live.z) : null; if ((near?.id ?? '') !== nearId.current) { nearId.current = near?.id ?? ''; S.set({ near }); }
     const lb = S.started ? nearLobe(live.x, live.z, S.fixed) : -1; if (lb !== lobeId.current) { lobeId.current = lb; S.set({ lobe: lb }); }
     if (S.started) { const ni = nearNiche(live.x, live.z); if (ni >= 0 && !S.niches.includes(ni)) { const niches = [...S.niches, ni]; S.set({ niches }); audio.step(1300); if (niches.length === NICHES.length) { S.set({ card: CARD_NICHE }); audio.tone(true); audio.speak(`${CARD_NICHE.name}. ${CARD_NICHE.text}`); } else say(`Niş ${niches.length}/${NICHES.length}`, 1400); } }

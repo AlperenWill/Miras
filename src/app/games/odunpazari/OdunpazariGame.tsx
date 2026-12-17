@@ -43,7 +43,7 @@ let toastTimer = 0;
 function buildNext() { const s = useOdun.getState(); if (s.step >= BUILD_STEPS.length) return; const step = s.step + 1; buildState.step = step; audio.step(260); audio.tone(true);
   if (step === BUILD_STEPS.length) { s.set({ step, card: BUILT_CARD, toast: null }); audio.speak(`${BUILT_CARD.name}. ${BUILT_CARD.text}`); }
   else { s.set({ step, toast: `${step}/${BUILD_STEPS.length} · ${BUILD_STEPS[step - 1]}: ${STEP_NOTES[step - 1]}` }); clearTimeout(toastTimer); toastTimer = window.setTimeout(() => useOdun.getState().set({ toast: null }), 3600); } }
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, step: 0, fly: null as null | [number, number, number] };
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
 const pause = { on: false };
 const keys = new Set<string>();
 
@@ -185,7 +185,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, len), y = live.view.yaw, f = -wy, s = wx;
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
     const [nx, nz] = slide([live.x, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
-    live.step += moved; if (live.step > 0.72) { live.step = 0; audio.step(1000); } live.bob += moved * 2.4;
+    live.bob += moved * 2.4;
     const nl = S.started && Math.hypot(live.x - LOT_AT[0], live.z - LOT_AT[1]) < LOT_REACH; if (nl !== S.nearLot) S.set({ nearLot: nl });
     const near = S.started ? nearestSpot(live.x, live.z) : null; if ((near?.id ?? '') !== nearId.current) { nearId.current = near?.id ?? ''; S.set({ near }); }
     const gy = groundY(live.x, live.z), sway = live.speed > 0.2 ? Math.sin(live.bob) * 0.035 : 0;

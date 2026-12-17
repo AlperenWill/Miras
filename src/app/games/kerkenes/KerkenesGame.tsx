@@ -42,7 +42,7 @@ const surveyCard = (k: number): Card => k < PLOTS.length
   : { id: `tarama-${k}`, name: 'Kent haritalandı', kicker: 'Manyetik tarama', source: SURVEY_SRC,
       text: 'Kaynaklara göre manyetik tarama 2002\'de tamamlandı ve kentin 271 hektarının %90\'ından fazlasında gömülü duvarları, yapıları ve kent adalarını ortaya çıkardı. Sonradan özdirenç ve elektromanyetik ölçümlerle ayrıntı artırıldı; kazı açmalar bu haritaya göre yerleştirildi.' };
 function coverage(id: string) { const c = surveyState.cells[id]; let n = 0; for (let i = 0; i < c.length; i++) n += c[i]; return n / c.length; }
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, step: 0, fly: null as null | [number, number, number] };
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
 const pause = { on: false };
 const keys = new Set<string>();
 
@@ -184,7 +184,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, len), y = live.view.yaw, f = -wy, s = wx;
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
     const [nx, nz] = slide([live.x, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
-    live.step += moved; if (live.step > 0.72) { live.step = 0; audio.step(1000); } live.bob += moved * 2.4;
+    live.bob += moved * 2.4;
     // manyetik tarama: alanın içinde geçilen hücreler işaretlenir
     const pl = S.started ? plotAt(live.x, live.z) : null;
     if (pl) { const c = surveyState.cells[pl.id]; let added = 0; for (const k of cellsNear(pl, live.x, live.z)) if (!c[k]) { c[k] = 1; added++; }

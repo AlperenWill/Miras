@@ -204,7 +204,6 @@ function Player({ s, onTarget, card, onLeave }: { s: Shared; onTarget: (p: Poi |
     // yürüme (incelemede durur)
     const m = s.active.current && !insp && !xr ? s.move.current : { f: 0, r: 0 };
     const r = walk(fp.current, m.f, m.r, dt); fp.current = r.state;
-    if (r.step) cisternAudio.footstep();
     const speed01 = Math.min(1, Math.hypot(fp.current.vx, fp.current.vz) / MAX_SPEED), bob = headBob(fp.current, speed01);
     // göz
     euler.set(fp.current.pitch, fp.current.yaw, 0);

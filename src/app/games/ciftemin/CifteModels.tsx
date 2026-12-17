@@ -159,7 +159,7 @@ export function Ground() {
   pave.repeat.set(30, 30);
   return <group userData={{ noCast: true }}>
     <mesh geometry={geo} receiveShadow><meshStandardMaterial color="#b9ae96" map={tex.map} bumpMap={tex.bump} bumpScale={0.2} roughness={1} /></mesh>
-    <mesh rotation-x={-Math.PI / 2} position={[10, 0.01, -10]} receiveShadow><planeGeometry args={[100, 110]} /><meshStandardMaterial map={pave} roughness={0.95} /></mesh>
+    <mesh rotation-x={-Math.PI / 2} position={[10, 0.02, -10]} receiveShadow><planeGeometry args={[100, 110]} /><meshStandardMaterial map={pave} roughness={0.95} /></mesh>
   </group>;
 }
 export function Mountains() {

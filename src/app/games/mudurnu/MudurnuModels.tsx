@@ -60,7 +60,7 @@ export function Ground({ m }: { m: Mats }) {
     { p: [0, -8, -380] as [number, number, number], g: mountainGeo(260, 190, 7, 0, '#4a663a') }, { p: [-280, -8, 260] as [number, number, number], g: mountainGeo(220, 130, 9, 0, '#56703f') }, { p: [300, -8, 240] as [number, number, number], g: mountainGeo(220, 140, 11, 0, '#56703f') },
   ], []);
   return <group userData={{ noCast: true }}>
-    <mesh geometry={g.pave} material={m.cobble} position={[0, 0.005, 0]} receiveShadow />
+    <mesh geometry={g.pave} material={m.cobble} position={[0, 0.02, 0]} receiveShadow />
     <mesh geometry={g.grass} material={m.grass} receiveShadow />
     {mts.map((mm, i) => <mesh key={i} geometry={mm.g} position={mm.p}><meshStandardMaterial vertexColors roughness={1} /></mesh>)}
   </group>;

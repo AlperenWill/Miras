@@ -217,7 +217,7 @@ export function Ground({ tier }: { tier: Tier }) {
 /** Sur içi sokak döşemesi (bazalt parke) */
 export function Paving() {
   const tex = useMemo(() => { const t = canvasTex(256, 256, (g, r) => { g.fillStyle = '#2c2a28'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 32) for (let x = 0; x < 256; x += 42) { const v = 0.8 + r() * 0.35, o = ((y / 32) % 2) * 21; g.fillStyle = `rgb(${(78 * v) | 0},${(75 * v) | 0},${(70 * v) | 0})`; g.fillRect(x + o + 2, y + 2, 38, 28); g.fillRect(x + o - 256 + 2, y + 2, 38, 28); } }); t.repeat.set((INSIDE.x1 - INSIDE.x0) / 3, (WALL.zIn - INSIDE.z0) / 3); return t; }, []);
-  return <mesh rotation-x={-Math.PI / 2} position={[(INSIDE.x0 + WALL.eastX) / 2, 0.01, (INSIDE.z0 + WALL.zIn) / 2]} receiveShadow><planeGeometry args={[WALL.eastX - INSIDE.x0, WALL.zIn - INSIDE.z0]} /><meshStandardMaterial map={tex} roughness={0.9} /></mesh>;
+  return <mesh rotation-x={-Math.PI / 2} position={[(INSIDE.x0 + WALL.eastX) / 2, 0.02, (INSIDE.z0 + WALL.zIn) / 2]} receiveShadow><planeGeometry args={[WALL.eastX - INSIDE.x0, WALL.zIn - INSIDE.z0]} /><meshStandardMaterial map={tex} roughness={0.9} /></mesh>;
 }
 export function River() {
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#4d6f6a', roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.93 }), []), ref = useRef<THREE.Mesh>(null);

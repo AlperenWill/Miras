@@ -192,7 +192,7 @@ function RestoreTable({ tex, wood }: { tex: THREE.Texture; wood: THREE.Material 
 
 /* ===================== meydan ve çevre ===================== */
 export function Plaza({ m }: { m: Mats }) {
-  return <mesh rotation-x={-Math.PI / 2} position={[0, 0.01, (SQUARE.z0 + SQUARE.z1) / 2]} receiveShadow>
+  return <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, (SQUARE.z0 + SQUARE.z1) / 2]} receiveShadow>
     <planeGeometry args={[SQUARE.x1 - SQUARE.x0, SQUARE.z1 - SQUARE.z0]} /><primitive object={m.paving} attach="material" />
   </mesh>;
 }
