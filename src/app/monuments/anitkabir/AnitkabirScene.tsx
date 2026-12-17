@@ -5,16 +5,15 @@ import { CameraControls, Environment, Html, PerformanceMonitor } from '@react-th
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import CameraControlsImpl from 'camera-controls';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { sculptLion, toGeometry, type RawLion } from './lionSculpt';
 import type { MonumentSceneProps, Quality, TimeOfDay } from '../types';
 import { useMonumentStore } from '../store';
 import { pinnedQuality } from '../useDeviceProfile';
 import data from '../data/ankara-anitkabir.json';
 import { walkInput } from '../walkInput';
 import {
-  FLAGPOLE, GUARDS, HOTSPOTS, INONU, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
-  STAIR_X0, TOWER, WALK, buildings, groundHeight, isClear, lamps, lions, mausoleumColumns, stairSteps, towers, type V3,
+  FLAGPOLE, GALLERY, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
+  STAIR_X0, TOWER, WALK, buildings, gallery, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
 } from './layout';
 import { applyNight, createMaterials, flagTexture, type Materials } from './materials';
 import { HALL, allColliders, levelFloor, museumBlocked, nearestInteract, questInteract, type Level } from './interior';
@@ -32,8 +31,24 @@ const PYRAMID = new THREE.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4);
 const CONE = new THREE.ConeGeometry(1, 1, 6);
 const BLOB = new THREE.IcosahedronGeometry(1, 0);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 10);
-const SPHERE = new THREE.SphereGeometry(0.5, 16, 12);
-const ROUNDED = new RoundedBoxGeometry(1, 1, 1, 2, 0.18);
+/** Anıtkabir'in geniş, sığ bronz mangal çanağı: ayak + kaide + çanak (dönel profil) */
+/** Hitabet kürsüsü yazısı: taşa kazınmış koyu harfler (alt kenarda ışık, üstte gölge). Saydam canvas dokusu. */
+let kursuMat: THREE.MeshStandardMaterial | null = null;
+function KURSU_MAT() {
+  if (kursuMat) return kursuMat;
+  const W = 2048, H = 140, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d')!, text = 'HÂKİMİYET KAYITSIZ ŞARTSIZ MİLLETİNDİR';
+  g.font = `600 ${H * 0.62}px "Times New Roman", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const sx = Math.min(1, (W * 0.96) / g.measureText(text).width);
+  g.save(); g.translate(W / 2, H / 2); g.scale(sx, 1);
+  g.fillStyle = 'rgba(255,248,232,0.55)'; g.fillText(text, 0, 3);   // kazının alt kenarındaki ışık
+  g.fillStyle = 'rgba(52,40,28,0.95)'; g.fillText(text, 0, 0);
+  g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  kursuMat = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
+  return kursuMat;
+}
+const BOWL = new THREE.LatheGeometry([[0, 0], [0.55, 0], [0.55, 0.12], [0.32, 0.2], [0.28, 0.75], [0.45, 0.85], [0.9, 0.95], [1.5, 1.2], [1.95, 1.6], [2.02, 1.72], [1.9, 1.72], [1.4, 1.32], [0, 1.22]].map(([x, y]) => new THREE.Vector2(x, y)), 40);
 
 interface Item { pos: V3; scale?: V3; rotY?: number }
 const _o = new THREE.Object3D();
@@ -59,7 +74,6 @@ const Block = ({ pos, size, mat, cast = false }: { pos: V3; size: V3; mat: THREE
   <mesh geometry={BOX} material={mat} position={pos} scale={size} castShadow={cast} receiveShadow />
 );
 /** Yerel ofseti rotY ile döndürüp dünya konumuna ekler (aslan parçaları için) */
-const offset = (p: V3, rotY: number, o: V3): V3 => [p[0] + o[0] * Math.cos(rotY) + o[2] * Math.sin(rotY), p[1] + o[1], p[2] - o[0] * Math.sin(rotY) + o[2] * Math.cos(rotY)];
 function seeded(seed: number) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /** Kırma çatı: uzun eksen boyunca mahyası olan dört yüzlü çatı (fotoğraftaki gri metal çatılar) */
@@ -140,135 +154,34 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
           {/* LOD0: sütun başlık ve kaideleri, kapı kasası, yazıt panoları, hitabet kürsüsü, saçak */}
           <Instances mat={m.travertine} items={items.capitals} />
           <Instances mat={m.travertine} items={items.bases} />
-          <Block pos={[x, top + (h - colH) + 0.3, 0]} size={[len + 1.6, 0.4, wid + 1.6]} mat={m.travertine} />
+          {/* kademeli ağır saçak: sütun üstü arşitrav çizgisi, frizin üstünde iki basamaklı taşma */}
+          <Block pos={[x, top + 0.18, 0]} size={[len + 0.7, 0.36, wid + 0.7]} mat={m.travertine} cast />
+          <Block pos={[x, top + (h - colH) - 0.2, 0]} size={[len + 0.8, 0.4, wid + 0.8]} mat={m.travertineLight} cast />
+          <Block pos={[x, top + (h - colH) + 0.3, 0]} size={[len + 1.8, 0.6, wid + 1.8]} mat={m.travertine} cast />
           {[-1, 1].map((s) => <Block key={'k' + s} pos={[hx0 - 0.15, PODIUM_H + dh / 2, s * (dw / 2 + 0.3)]} size={[0.5, dh, 0.6]} mat={m.bronze} />)}
           <Block pos={[hx0 - 0.15, PODIUM_H + dh + 0.3, 0]} size={[0.5, 0.6, dw + 1.2]} mat={m.bronze} />
           {/* yazılar artık yan geçitlerin içinde (HallShell); cephede altın levha yok */}
-          <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 0.9, 0]} size={[2, 1.8, 3.2]} mat={m.marble} />
+          {/* hitabet kürsüsü: merdivenin ortasında uzun alçak traverten taş; önünde kazınmış yazı */}
+          <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 0.1, 0]} size={[2.4, 2.6, 13]} mat={m.travertineLight} cast />
+          <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 1.46, 0]} size={[2.7, 0.16, 13.3]} mat={m.travertine} />
+          <mesh position={[STAIR_X0 + STAIRS_DEPTH * 0.5 - 1.215, PODIUM_H * 0.5 + 0.78, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
+            <planeGeometry args={[11.6, 0.8]} />
+          </mesh>
           {[-1, 1].map((s) => <Block key={'r' + s} pos={[STAIR_X0 - 0.07, PODIUM_H * 0.5, s * (STAIRS.width / 2 + 3)]} size={[0.14, PODIUM_H * 0.7, 5]} mat={m.travertineLight} />)}
         </>
       )}
 
-      {/* meşaleler: gece modunda ışık saçar */}
+      {/* mangal çanakları (bronz): merdiven başında iki büyük, yan duvarların üstünde sıra halinde küçükler; gece büyükler yanar */}
       {[-1, 1].map((s) => (
         <group key={'t' + s} position={[STAIR_X0 + 2, PODIUM_H, s * (STAIRS.width / 2 + 3)]}>
-          <mesh geometry={CYL} material={m.bronze} position={[0, 1.1, 0]} scale={[0.5, 2.2, 0.5]} />
-          <mesh geometry={CYL} material={m.bronze} position={[0, 2.4, 0]} scale={[1.1, 0.4, 1.1]} />
-          {night && <mesh geometry={BLOB} material={m.flame} position={[0, 3.1, 0]} scale={[0.7, 1.1, 0.7]} />}
+          <mesh geometry={BOWL} material={m.bronze} scale={1.15} castShadow />
+          {night && <mesh geometry={BLOB} material={m.flame} position={[0, 2.2, 0]} scale={[0.8, 1.1, 0.8]} />}
           {night && quality !== 'low' && <pointLight position={[0, 4, 0]} color="#ffa64a" intensity={900} distance={70} decay={2} />}
         </group>
       ))}
+      {lvl < 2 && [-1, 1].flatMap((s) => [0.4, 0.65, 0.9].map((f) => <mesh key={'b' + s + f} geometry={BOWL} material={m.bronze} position={[STAIR_X0 + STAIRS_DEPTH * f, PODIUM_H, s * (STAIRS.width / 2 + 3)]} scale={0.7} castShadow />))}
     </group>
   );
-}
-
-/** Nöbetçi asker: hazır olda, tüfek sağ yanda dipçik yerde (üniforma renkleri temsilîdir). Bacaklar ve sol kol yürüyüş için ayrı döner. */
-const GUARD_MAT = {
-  cloth: new THREE.MeshStandardMaterial({ color: '#4a5236', roughness: 0.85 }),
-  helmet: new THREE.MeshStandardMaterial({ color: '#434a31', roughness: 0.45, metalness: 0.2 }),
-  white: new THREE.MeshStandardMaterial({ color: '#f2f0ea', roughness: 0.6 }),
-  skin: new THREE.MeshStandardMaterial({ color: '#c99a78', roughness: 0.7 }),
-  black: new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.3, metalness: 0.3 }),
-  wood: new THREE.MeshStandardMaterial({ color: '#5a3a22', roughness: 0.6 }),
-  steel: new THREE.MeshStandardMaterial({ color: '#c9ccd0', roughness: 0.25, metalness: 0.9 }),
-};
-const capsule = (r: number, len: number) => new THREE.CapsuleGeometry(r, len, 4, 12);
-const GG = {
-  thigh: capsule(0.08, 0.36), shin: capsule(0.068, 0.3), bootLeg: new THREE.CylinderGeometry(0.072, 0.068, 0.26, 14),
-  foot: new RoundedBoxGeometry(0.11, 0.09, 0.27, 2, 0.04), upperArm: capsule(0.056, 0.22), forearm: capsule(0.05, 0.2),
-  hand: new THREE.SphereGeometry(0.048, 12, 10), torso: new RoundedBoxGeometry(0.4, 0.52, 0.23, 3, 0.08),
-  skirt: new THREE.CylinderGeometry(0.2, 0.225, 0.2, 18), belt: new RoundedBoxGeometry(0.43, 0.06, 0.255, 2, 0.03),
-  sash: new RoundedBoxGeometry(0.05, 0.64, 0.02, 1, 0.008), epaulet: new RoundedBoxGeometry(0.13, 0.03, 0.12, 2, 0.012),
-  collar: new THREE.CylinderGeometry(0.072, 0.09, 0.07, 16), neck: new THREE.CylinderGeometry(0.055, 0.06, 0.1, 12),
-  head: new THREE.SphereGeometry(0.105, 20, 16), nose: new RoundedBoxGeometry(0.03, 0.05, 0.04, 1, 0.012),
-  helmet: new THREE.SphereGeometry(0.148, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2), brim: new THREE.CylinderGeometry(0.16, 0.165, 0.018, 24),
-  button: new THREE.SphereGeometry(0.012, 8, 6),
-  stock: new RoundedBoxGeometry(0.05, 0.34, 0.1, 2, 0.02), receiver: new RoundedBoxGeometry(0.045, 0.5, 0.06, 2, 0.015),
-  barrel: new THREE.CylinderGeometry(0.011, 0.012, 0.34, 8), bayonet: new THREE.BoxGeometry(0.008, 0.22, 0.022),
-};
-type GuardPart = [keyof typeof GUARD_MAT, THREE.BufferGeometry, V3, V3?, number?];   // malzeme, geometri, konum, ölçek, z dönüşü
-const HIP = 0.95, SHOULDER = 1.45;
-const LEG: GuardPart[] = [
-  ['cloth', GG.thigh, [0, -0.25, 0]], ['cloth', GG.shin, [0, -0.6, 0]],
-  ['black', GG.bootLeg, [0, -0.77, 0]], ['black', GG.foot, [0, -0.905, 0.045]],
-];
-const ARM: GuardPart[] = [['cloth', GG.upperArm, [0, -0.15, 0]], ['cloth', GG.forearm, [0, -0.44, 0.01]], ['white', GG.hand, [0, -0.6, 0.015], [1, 1.25, 1.1]]];
-const GUARD_BODY: GuardPart[] = [
-  ['cloth', GG.torso, [0, 1.22, 0]],
-  ['cloth', GG.skirt, [0, 0.94, 0], [1, 1, 0.62]],
-  ['white', GG.belt, [0, 1.0, 0]],
-  ['white', GG.sash, [0, 1.24, 0.118], undefined, 0.5],
-  ['cloth', GG.epaulet, [0.17, 1.485, 0]], ['cloth', GG.epaulet, [-0.17, 1.485, 0]],
-  ...[1.36, 1.24, 1.12].map((y): GuardPart => ['steel', GG.button, [0.05, y, 0.117]]),
-  ['cloth', GG.collar, [0, 1.5, 0], [1, 1, 0.9]],
-  ['skin', GG.neck, [0, 1.55, 0]],
-  ['skin', GG.head, [0, 1.665, 0.005], [1, 1.15, 1.05]],
-  ['skin', GG.nose, [0, 1.655, 0.11]],
-  ['helmet', GG.helmet, [0, 1.71, 0], [1, 0.92, 1.06]],
-  ['helmet', GG.brim, [0, 1.71, 0], [1, 1, 1.06]],
-  ['wood', GG.stock, [-0.33, 0.19, 0.05]],
-  ['wood', GG.receiver, [-0.33, 0.6, 0.05]],
-  ['black', GG.barrel, [-0.33, 1.0, 0.05]],
-  ['steel', GG.bayonet, [-0.33, 1.27, 0.05]],
-];
-const parts = (list: GuardPart[]) => list.map(([mat, geo, pos, scale, rz], i) => <mesh key={i} geometry={geo} material={GUARD_MAT[mat]} position={pos} scale={scale ?? 1} rotation-z={rz ?? 0} castShadow />);
-
-/** Nöbet değişimi (temsilî): yeni nöbetçi yan revaktan gelir, eskisinin karşısında durur, ikisi yer değiştirir, eski nöbetçi çıkar. */
-type GKey = { t: number; x: number; z: number; yaw: number; vis: boolean };
-const angDiff = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
-function script(start: GKey) {
-  const k = [start], last = () => k[k.length - 1];
-  const add = (dt: number, p: Partial<GKey>) => { k.push({ ...last(), ...p, t: last().t + dt }); };
-  return {
-    k, at: () => last().t, wait: (dt: number) => add(dt, {}), set: (p: Partial<GKey>) => add(0, p), turn: (yaw: number) => add(0.8, { yaw }),
-    go(x: number, z: number) {
-      const l = last(), yaw = Math.atan2(x - l.x, z - l.z);
-      if (Math.abs(angDiff(yaw, l.yaw)) > 0.01) add(0.6, { yaw });
-      add(Math.hypot(x - l.x, z - l.z) / 1.3, { x, z });
-    },
-  };
-}
-const GUARD_IDLE = 20;
-const GUARD_TRACKS = GUARDS.flatMap(([X, , Z]) => {
-  const s = Math.sign(Z), xf = X - 2.5, xm = X - 1.25, F = -Math.PI / 2;
-  const r = script({ t: 0, x: X + 8, z: s * 22, yaw: F, vis: false });
-  r.wait(GUARD_IDLE); r.set({ vis: true }); r.go(xf, s * 22); r.go(xf, Z); r.turn(Math.PI / 2); r.wait(3);
-  const meet = r.at();
-  r.go(xm, Z - s * 0.8); r.go(X, Z); r.turn(F);
-  const o = script({ t: 0, x: X, z: Z, yaw: F, vis: true });
-  o.wait(meet); o.go(xm, Z + s * 0.8); o.go(xf, Z); o.go(xf, s * 22); o.go(X + 8, s * 22); o.set({ vis: false });
-  return [o.k, r.k];
-});
-const GUARD_PERIOD = Math.max(...GUARD_TRACKS.map((k) => k[k.length - 1].t)) + 40;
-function sampleTrack(k: GKey[], t: number) {
-  let i = 0;
-  while (i < k.length - 1 && k[i + 1].t <= t) i++;
-  const a = k[i], b = k[i + 1];
-  if (!b) return { ...a, moving: false };
-  const f = (t - a.t) / (b.t - a.t);
-  return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, yaw: a.yaw + angDiff(b.yaw, a.yaw) * f, vis: a.vis, moving: a.x !== b.x || a.z !== b.z };
-}
-function Guards() {
-  const figs = useRef<{ root: THREE.Group; legL: THREE.Group; legR: THREE.Group; arm: THREE.Group }[]>([]);
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime % GUARD_PERIOD, sw = Math.sin(clock.elapsedTime * Math.PI * 1.8);
-    GUARD_TRACKS.forEach((k, i) => {
-      const f = figs.current[i], p = sampleTrack(k, t);
-      if (!f) return;
-      f.root.visible = p.vis; f.root.position.set(p.x, PODIUM_H, p.z); f.root.rotation.y = p.yaw;
-      const a = p.moving ? sw * 0.45 : 0;
-      f.legL.rotation.x = a; f.legR.rotation.x = -a; f.arm.rotation.x = -a;
-    });
-  });
-  return <>{GUARD_TRACKS.map((_, i) => (
-    <group key={i} ref={(root) => { if (root) figs.current[i] = { root, legL: root.children[0] as THREE.Group, legR: root.children[1] as THREE.Group, arm: root.children[2] as THREE.Group }; }}>
-      <group position={[0.1, HIP, 0]}>{parts(LEG)}</group>
-      <group position={[-0.1, HIP, 0]}>{parts(LEG)}</group>
-      <group position={[0.25, SHOULDER, 0]}>{parts(ARM)}</group>
-      <group position={[-0.25, SHOULDER, 0]} rotation-z={-0.1}>{parts(ARM)}</group>
-      {parts(GUARD_BODY)}
-    </group>
-  ))}</>;
 }
 
 /* Şeref Holü içi ve müze: AnitkabirInterior.tsx */
@@ -280,20 +193,13 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
   const lvl = useLod([0, 0, 0], 300 * lodScale(quality), 1000, lodCap(quality));
   const bl = useMemo(() => buildings(), []);
   const tw = useMemo(() => towers(), []);
-  const PORCH = 4;
+  const PORCH = GALLERY.porch;
   const { items, roofs } = useMemo(() => {
-    const bodies: Item[] = [], porch: Item[] = [], pillars: Item[] = [], recess: Item[] = [], windows: Item[] = [];
+    const bodies: Item[] = [], floors: Item[] = [], ceilings: Item[] = [], pillars: Item[] = [], walls: Item[] = [];
     const roofs = bl.map((b) => {
       const [w, h, d] = b.size, [x, , z] = b.pos, alongX = b.portico !== '+x', sgn = b.portico === '-z' ? -1 : 1;
-      bodies.push({ pos: [x, h / 2, z], scale: [w, h, d] });
-      const L = alongX ? w : d, n = Math.round(L / 5);
-      for (let i = 0; i <= n; i++) {
-        const t = -L / 2 + (L * i) / n;
-        pillars.push({ pos: alongX ? [x + t, (h - 0.8) / 2, z + sgn * (d / 2 + PORCH - 0.5)] : [x + w / 2 + PORCH - 0.5, (h - 0.8) / 2, z + t], scale: [0.9, h - 0.8, 0.9] });
-        if (i < n) windows.push({ pos: alongX ? [x + t + L / n / 2, h * 0.55, z - sgn * (d / 2 + 0.03)] : [x - w / 2 - 0.03, h * 0.55, z + t + L / n / 2], scale: alongX ? [1.4, 2.4, 0.08] : [0.08, 2.4, 1.4] });
-      }
-      porch.push({ pos: alongX ? [x, h - 0.4, z + sgn * (d / 2 + PORCH / 2)] : [x + w / 2 + PORCH / 2, h - 0.4, z], scale: alongX ? [w, 0.8, PORCH] : [PORCH, 0.8, d] });   // '+x' revakında binanın x derinliği w'dir (d meydan boyunca uzunluk)
-      recess.push({ pos: alongX ? [x, (h - 0.8) / 2, z + sgn * (d / 2 + 0.06)] : [x + w / 2 + 0.06, (h - 0.8) / 2, z], scale: alongX ? [w - 1, h - 1.4, 0.12] : [0.12, h - 1.4, d - 1] });
+      bodies.push({ pos: [x, h / 2, z], scale: [w, h, d] });   // yalnız uzak görünüm
+      for (const g of gallery(b)) (g.kind === 'pillar' ? pillars : g.kind === 'wall' ? walls : g.kind === 'floor' ? floors : ceilings).push({ pos: g.pos, scale: g.scale });
       // çatı: x ve z boyunca ölçüler (revak dahil)
       const sx = alongX ? w + 1 : w + PORCH + 1, sz = alongX ? d + PORCH + 1 : d + 1;
       return { geo: hipRoof(sx, sz, 3.4), pos: (alongX ? [x, h, z + (sgn * PORCH) / 2] : [x + PORCH / 2, h, z]) as V3 };
@@ -301,7 +207,7 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
     return {
       roofs,
       items: {
-        bodies, porch, pillars, recess, windows,
+        bodies, floors, ceilings, pillars, walls,
         tBodies: tw.map((t) => ({ pos: [t.pos[0], TOWER.h / 2, t.pos[2]] as V3, scale: [TOWER.w, TOWER.h, TOWER.d] as V3 })),
         tRoofs: tw.map((t) => ({ pos: [t.pos[0], TOWER.h + TOWER.roofH / 2, t.pos[2]] as V3, scale: [(TOWER.w / Math.SQRT2) * 1.12, TOWER.roofH, (TOWER.d / Math.SQRT2) * 1.12] as V3 })),
         spears: tw.map((t) => ({ pos: [t.pos[0], TOWER.h + TOWER.roofH + 0.9, t.pos[2]] as V3, scale: [0.18, 1.8, 0.18] as V3 })),
@@ -330,9 +236,14 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
     <group>
       <Block pos={[2, -0.16, 0]} size={[PLAZA.w + 40, 0.3, PLAZA.d + 44]} mat={m.travertine} />
       <mesh geometry={BOX} material={m.kilim} position={[0, -0.1, 0]} scale={[PLAZA.w, 0.3, PLAZA.d]} receiveShadow />
-      <Instances mat={m.travertine} items={items.bodies} cast />
+      {lvl === 2 && <Instances mat={m.travertine} items={items.bodies} cast />}
       {roofs.map((r, i) => <mesh key={i} geometry={r.geo} material={m.roofMetal} position={r.pos} castShadow />)}
-      {lvl < 2 && <><Instances mat={m.travertine} items={items.porch} /><Instances mat={m.travertineLight} items={items.pillars} /><Instances mat={m.travertineDark} items={items.recess} /></>}
+      {lvl < 2 && <>
+        <Instances mat={m.revak} items={items.ceilings} cast />
+        <Instances mat={m.revak} items={items.pillars} cast />
+        <Instances mat={m.revak} items={items.walls} cast />
+        <Instances mat={m.travertineLight} items={items.floors} />
+      </>}
       <Instances mat={m.travertine} items={items.tBodies} cast />
       <Instances geo={PYRAMID} mat={m.roofMetal} items={items.tRoofs} cast />
       {lvl === 0 && (
@@ -341,7 +252,7 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
           <Instances mat={m.travertineLight} items={items.cornices} />
         </>
       )}
-      {lvl < 2 && <><Instances mat={m.windowGlow} items={items.windows} receive={false} /><Instances mat={m.windowGlow} items={items.tWindows} receive={false} /></>}
+      {lvl < 2 && <Instances mat={m.windowGlow} items={items.tWindows} receive={false} />}
 
       <InonuTomb m={m} />
 
@@ -359,22 +270,32 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
   );
 }
 
-/* İsmet İnönü'nün kabri (Commons fotoğraflarına göre): revakın iki sütunu arasında gri granit baş taşı (üçgen tepeli,
-   iç yüzünde "İSMET İNÖNÜ 1884–1973"), önünde kenar taşlı granit mezar yatağı; sütunda bilgi levhası. Ölçüler temsilî. */
-const HEADSTONE = (() => {
-  const s = new THREE.Shape([new THREE.Vector2(-0.75, 0), new THREE.Vector2(0.75, 0), new THREE.Vector2(0.75, 1.12), new THREE.Vector2(0, 1.45), new THREE.Vector2(-0.75, 1.12)]);
-  return new THREE.ExtrudeGeometry(s, { depth: 0.7, bevelEnabled: false }).rotateY(Math.PI / 2).translate(-0.35, 0, 0);
+/* İsmet İnönü'nün kabri (kullanıcının verdiği 2. örnek modele göre): batı revakının önünde, meydanda; önü rampalı geniş beyaz
+   mermer platform, üstünde beşik çatı biçimli iri pembe granit blok; meydana bakan yüzünde kazınmış yazı. Ölçüler temsilîdir. */
+const TOMB_BLOCK = (() => {
+  const w = 0.8, s = new THREE.Shape([new THREE.Vector2(-w, 0), new THREE.Vector2(w, 0), new THREE.Vector2(w, 1.15), new THREE.Vector2(0, 1.62), new THREE.Vector2(-w, 1.15)]);
+  return new THREE.ExtrudeGeometry(s, { depth: 3.2, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }).translate(0, 0, -1.6);
+})();
+const TOMB_RAMP = (() => {
+  const s = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(1.9, 0), new THREE.Vector2(0, 0.5)]);
+  return new THREE.ExtrudeGeometry(s, { depth: 3.4, bevelEnabled: false }).translate(0, 0, -1.7);
 })();
 function textTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')!);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 function InonuTomb({ m }: { m: Materials }) {
-  const [x, , z] = INONU.pos, sx = INONU.stoneX, bed0 = x - 1.8, bedL = sx - 0.35 - bed0;
+  const [x, , z] = INONU.pos, top = 0.5, bx = x - 0.4;
   const tex = useMemo(() => ({
-    stone: textTex(512, 256, (g) => {
-      g.strokeStyle = '#3a3631'; g.lineWidth = 6; g.strokeRect(40, 40, 432, 176);
-      g.fillStyle = '#2e2a26'; g.textAlign = 'center'; g.font = 'bold 64px serif'; g.fillText('İSMET İNÖNÜ', 256, 130); g.font = '44px serif'; g.fillText('1884 – 1973', 256, 192);
+    stone: textTex(1024, 320, (g) => {
+      const cut = (txt: string, cx: number, y: number, size: number, align: CanvasTextAlign = 'center') => {
+        g.textAlign = align; g.font = `600 ${size}px "Times New Roman", Georgia, serif`;
+        g.fillStyle = 'rgba(255,236,228,0.45)'; g.fillText(txt, cx, y + 2);    // kazı kenarındaki ışık
+        g.fillStyle = 'rgba(58,30,26,0.92)'; g.fillText(txt, cx, y);
+      };
+      g.textBaseline = 'middle';
+      cut('İSMET İNÖNÜ', 800, 130, 58); cut('1884 – 1973', 800, 200, 44);
+      cut('TÜRKİYE CUMHURİYETİ’NİN İKİNCİ', 90, 130, 26, 'left'); cut('CUMHURBAŞKANI', 90, 168, 26, 'left');
     }),
     plaque: textTex(512, 420, (g) => {
       g.fillStyle = '#b08d3c'; g.fillRect(0, 0, 512, 420); g.strokeStyle = '#5c4515'; g.lineWidth = 10; g.strokeRect(12, 12, 488, 396);
@@ -385,16 +306,18 @@ function InonuTomb({ m }: { m: Materials }) {
   useEffect(() => () => { tex.stone.dispose(); tex.plaque.dispose(); }, [tex]);
   return (
     <group>
-      {/* mezar yatağı ve kenar taşları */}
-      <Block pos={[bed0 + bedL / 2, 0.06, z]} size={[bedL, 0.12, 2.3]} mat={m.granite} />
-      {[-1, 1].map((s) => <Block key={s} pos={[bed0 + bedL / 2, 0.14, z + s * 1.22]} size={[bedL, 0.28, 0.16]} mat={m.granite} />)}
-      <Block pos={[bed0 + 0.08, 0.14, z]} size={[0.16, 0.28, 2.6]} mat={m.granite} />
-      {/* baş taşı */}
-      <Block pos={[sx, 0.08, z]} size={[0.95, 0.16, 1.9]} mat={m.granite} />
-      <mesh geometry={HEADSTONE} material={m.granite} position={[sx, 0.16, z]} castShadow receiveShadow />
-      <mesh position={[sx - 0.352, 0.85, z]} rotation-y={-Math.PI / 2}><planeGeometry args={[1.2, 0.6]} /><meshStandardMaterial map={tex.stone} transparent roughness={0.5} /></mesh>
-      {/* sütundaki bilgi levhası (mezara bakar) */}
-      <mesh position={[sx, 1.7, z + 2.02]} rotation-y={Math.PI}><planeGeometry args={[0.8, 0.66]} /><meshStandardMaterial map={tex.plaque} metalness={0.5} roughness={0.45} /></mesh>
+      {/* geniş beyaz mermer platform ve meydana inen rampa */}
+      <Block pos={[x, top / 2, z]} size={[5.2, top, 5.8]} mat={m.tombWhite} cast />
+      <mesh geometry={TOMB_RAMP} material={m.tombWhite} position={[x + 2.6, 0, z]} castShadow receiveShadow />
+      {/* pembe granit blok ve ince kaidesi */}
+      <Block pos={[bx, top + 0.06, z]} size={[1.9, 0.12, 3.6]} mat={m.pinkGranite} cast />
+      <mesh geometry={TOMB_BLOCK} material={m.pinkGranite} position={[bx, top + 0.12, z]} castShadow receiveShadow />
+      <mesh position={[bx + 0.85, top + 0.72, z]} rotation-y={Math.PI / 2}>
+        <planeGeometry args={[3.0, 0.94]} />
+        <meshStandardMaterial map={tex.stone} transparent roughness={0.5} depthWrite={false} polygonOffset polygonOffsetFactor={-2} />
+      </mesh>
+      {/* revak sütunundaki bilgi levhası */}
+      <mesh position={[INONU.stoneX, 1.7, z + 2.02]} rotation-y={Math.PI}><planeGeometry args={[0.8, 0.66]} /><meshStandardMaterial map={tex.plaque} metalness={0.5} roughness={0.45} /></mesh>
     </group>
   );
 }
@@ -403,75 +326,74 @@ function InonuTomb({ m }: { m: Materials }) {
    ASLANLI YOL
    ========================================================= */
 const ROAD_MID: V3 = [LION_ROAD.x, 0, LION_ROAD.startZ - LION_ROAD.length / 2];
-/* Aslan (Commons: "Anıtkabir, Ankara, Turquía, 2024-10-03, DD 9/22/26"): kaide üstünde yola paralel yatar, başı Anıtkabir'e
-   doğru uzanır ve yüzü yola döner; stilize lüle lüle yele, açık ağız, öne uzanan pençeler, arka bacağa sarılı kuyruk.
-   Yerel +x: başın yönü (hx ile aynalanır), +z: yol. Tek birleşik geometri, aslan başına bir çizim. */
-const LION_GEO = [1, -1].map((hx) => {
-  const S = new THREE.SphereGeometry(0.5, 14, 10), T = new THREE.SphereGeometry(0.5, 8, 6), parts: THREE.BufferGeometry[] = [], Y = 1.16;
-  const add = (g: THREE.BufferGeometry, p: V3, sc: V3, rz = 0, ry = 0) => parts.push((g.index ? g.toNonIndexed() : g.clone()).scale(...sc).rotateZ(rz * hx).rotateY(ry * hx).translate(p[0] * hx, p[1], p[2]));
-  add(S, [-0.2, Y + 0.5, 0], [2.7, 0.95, 1.15]);                     // gövde
-  add(S, [0.75, Y + 0.7, 0], [1.4, 1.3, 1.25]);                      // göğüs, omuz
-  add(S, [-1.3, Y + 0.48, 0], [1.0, 0.9, 1.05]);                     // sağrı
-  for (const z of [-0.4, 0.4]) {
-    add(S, [-0.95, Y + 0.5, z], [1.3, 0.95, 0.55]);                  // arka but
-    add(ROUNDED, [-0.35, Y + 0.12, z * 1.4], [0.7, 0.24, 0.34]);     // arka pençe
-    add(S, [1.05, Y + 0.38, z * 1.1], [0.7, 0.62, 0.45]);            // dirsek
-    add(ROUNDED, [1.7, Y + 0.18, z * 0.85], [1.25, 0.34, 0.38]);     // ön kol
-    add(ROUNDED, [2.35, Y + 0.15, z * 0.85], [0.5, 0.3, 0.46]);      // ön pençe
-    for (const t of [-0.15, 0, 0.15]) add(T, [2.6, Y + 0.12, z * 0.85 + t], [0.18, 0.2, 0.15]);   // parmaklar
-  }
-  add(S, [-1.0, Y + 0.08, 0.72], [1.5, 0.14, 0.16], 0, 0.15);       // kuyruk (yol tarafı)
-  add(T, [-0.2, Y + 0.1, 0.78], [0.3, 0.2, 0.22]);                   // kuyruk ucu
-  const hc: V3 = [1.4, Y + 1.3, 0.28];                              // baş merkezi; yüz +z
-  const h = (d: V3): V3 => [hc[0] + d[0], hc[1] + d[1], hc[2] + d[2]];
-  const K = 1.25, face = (g: THREE.BufferGeometry, d: V3, sc: V3, rz = 0) => add(g, h([d[0] * K, d[1] * K, d[2] * K]), [sc[0] * K, sc[1] * K, sc[2] * K], rz);
-  add(S, [1.1, Y + 0.95, 0.05], [1.3, 1.3, 1.3]);                    // boyun ve yele kütlesi
-  add(S, h([0, 0, -0.3]), [2.3, 2.2, 0.8]);                       // yele yatağı (lülelerin arkası)
-  for (const [r, n, dz, w, l] of [[1.08, 30, -0.22, 0.24, 0.36], [0.86, 24, -0.08, 0.22, 0.32]] as const)   // iki sıra uzun yele lülesi, ışınsal
-    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + (r < 1 ? 0.13 : 0); if (Math.sin(a) < -0.6) continue; add(T, h([Math.cos(a) * r, Math.sin(a) * r * 0.92, dz]), [w, l, 0.24], a - Math.PI / 2); }
-  for (let i = 0; i < 8; i++) add(T, [1.12 + (i % 2) * 0.26 - 0.13, Y + 0.78 - Math.floor(i / 2) * 0.17, 0.66 - Math.floor(i / 2) * 0.03], [0.26, 0.36, 0.22]);   // göğüs yelesi
-  face(S, [0, 0.05, 0], [1.0, 0.95, 0.85]);                        // kafatası
-  for (const x of [-1, 1]) {
-    face(S, [x * 0.27, -0.18, 0.32], [0.46, 0.5, 0.42]);           // elmacık
-    face(T, [x * 0.2, 0.24, 0.42], [0.36, 0.13, 0.2], x * 0.3);   // kaş kemeri
-    face(T, [x * 0.22, 0.12, 0.47], [0.14, 0.08, 0.06]);           // göz
-    face(T, [x * 0.15, -0.24, 0.62], [0.3, 0.24, 0.22]);           // bıyık yastığı
-    face(T, [x * 0.4, 0.5, -0.02], [0.24, 0.26, 0.12]);            // kulak
-  }
-  face(ROUNDED, [0, 0.08, 0.5], [0.24, 0.48, 0.24]);               // burun köprüsü
-  face(ROUNDED, [0, -0.12, 0.64], [0.36, 0.2, 0.22]);              // burun ucu
-  face(ROUNDED, [0, -0.6, 0.42], [0.5, 0.15, 0.4]);                // alt çene
-  const stone = mergeGeometries(parts); parts.forEach((p) => p.dispose()); S.dispose(); T.dispose();
-  const [mx, my, mz] = h([0, -0.43 * K, 0.55 * K]), mouth = new THREE.BoxGeometry(0.46 * K, 0.22 * K, 0.12).translate(mx * hx, my, mz);   // açık ağız (koyu)
-  return { stone: stone!, mouth };
-});
+/* Aslanlı Yol aslanı (kullanıcının gönderdiği fotoğrafa göre): tek parça yontulmuş heykel, lionSculpt.ts.
+   Ağlar Web Worker'da üretilir (ana iş parçacığı donmaz); önce hafif sürüm, ardından yakın görünüm gelir. */
+type LionGeo = { stone: THREE.BufferGeometry; mane: THREE.BufferGeometry };
+const lionGeo: { hi?: LionGeo; lo?: LionGeo } = {};
+const lionListeners = new Set<() => void>();
+let lionStarted = false;
+function startLionSculpt() {
+  if (lionStarted) return; lionStarted = true;
+  const done = (hi: boolean, g: LionGeo) => { lionGeo[hi ? 'hi' : 'lo'] = g; lionListeners.forEach((f) => f()); };
+  const sync = () => { for (const hi of [false, true]) if (!lionGeo[hi ? 'hi' : 'lo']) done(hi, sculptLion(hi)); };
+  try {
+    const w = new Worker(new URL('./lionWorker.ts', import.meta.url), { type: 'module' });
+    let left = 2;
+    w.onmessage = (e: MessageEvent<{ hi: boolean; lion: RawLion }>) => {
+      done(e.data.hi, { stone: toGeometry(e.data.lion.stone), mane: toGeometry(e.data.lion.mane) });
+      if (--left === 0) w.terminate();
+    };
+    w.onerror = () => { w.terminate(); sync(); };
+    w.postMessage({ hi: false }); w.postMessage({ hi: true });
+  } catch { sync(); }
+}
+function useLionGeo() {
+  const [, force] = useState(0);
+  useEffect(() => { const f = () => force((x) => x + 1); lionListeners.add(f); startLionSculpt(); return () => { lionListeners.delete(f); }; }, []);
+  return lionGeo;
+}
+const LIONS = lions();
+/** Bu uzaklığın içindeki aslanlar ayrıntılı çizilir (yüksek kalitede hepsi) */
+const LION_NEAR = (q: Quality) => (q === 'high' ? Infinity : q === 'medium' ? 70 : 40);
 function LionRoad({ m, quality }: { m: Materials; quality: Quality }) {
-  const lvl = useLod(ROAD_MID, 240 * lodScale(quality), 480 * lodScale(quality), lodCap(quality));
+  // aslan başına ayrıntı: kameraya yakın olanlar tam model, diğerleri hafif sürüm (saniyede ~3 kontrol)
+  const geo = useLionGeo();
+  const [near, setNear] = useState('');
+  const acc = useRef(1);
+  useFrame(({ camera }, dt) => {
+    acc.current += dt; if (acc.current < 0.33) return; acc.current = 0;
+    const r = LION_NEAR(quality), mask = LIONS.map((l) => (Math.hypot(camera.position.x - l.pos[0], camera.position.z - l.pos[2]) < r ? '1' : '0')).join('');
+    if (mask !== near) setNear(mask);
+  });
+  const split = useMemo(() => {
+    const all = LIONS.map((l) => ({ pos: l.pos, rotY: l.rotY }));
+    return { hi: all.filter((_, i) => near[i] === '1'), lo: all.filter((_, i) => near[i] !== '1') };
+  }, [near]);
   const items = useMemo(() => {
-    const L = lions(), hx = (r: number) => (r > 0 ? -1 : 1);   // baş Anıtkabir'e (+z dünya) dönük
-    const part = (o: V3, s: V3) => L.map((l) => ({ pos: offset(l.pos, l.rotY, [o[0] * hx(l.rotY), o[1], o[2]]), scale: s, rotY: l.rotY }));
-    const hedges: Item[] = [];
-    for (const s of [-1, 1]) hedges.push({ pos: [LION_ROAD.x + s * (LION_ROAD.width / 2 + 7), 0.6, ROAD_MID[2]], scale: [1.6, 1.2, LION_ROAD.length] });
+    const L = lions(), P = lionPedestals();
+    const walls: Item[] = [];
+    for (const s of [-1, 1]) walls.push({ pos: [LION_ROAD.x + s * (LION_ROAD.width / 2 + 7.5), 0.35, ROAD_MID[2]], scale: [1.0, 0.7, LION_ROAD.length] });
     return {
-      plinths: part([0, 0.4, 0], [4.6, 0.8, 2.7]),
-      slabs: part([0, 0.98, 0], [4.1, 0.36, 2.1]),
-      simple: part([0.2, 1.16 + 0.8, 0], [3.6, 1.6, 1.3]),
-      lions: [1, -1].map((h) => L.filter((l) => hx(l.rotY) === h).map((l) => ({ pos: l.pos, rotY: l.rotY }))),
-      hedges,
+      ped1: P.map((p) => ({ pos: [p[0], 0.225, p[2]] as V3, scale: [LION_PED.across, 0.45, LION_PED.along] as V3 })),
+      ped2: L.map((l) => ({ pos: [l.pos[0], 0.675, l.pos[2]] as V3, scale: [LION_PED.across - 0.6, 0.45, 3.1] as V3 })),   // her aslana ayrı kaide
+      slab: L.map((l) => ({ pos: [l.pos[0], l.pos[1] + 0.06, l.pos[2]] as V3, scale: [4.35, 0.12, 1.55] as V3 })),        // heykelin ince taban taşı
+      walls,
     };
   }, []);
   return (
     <group>
       <mesh geometry={BOX} material={m.paving} position={[LION_ROAD.x, -0.05, ROAD_MID[2] + 4]} scale={[LION_ROAD.width, 0.2, LION_ROAD.length + 30]} receiveShadow />
-      <Instances mat={m.treeDark} items={items.hedges} />
-      <Instances mat={m.travertineDark} items={items.plinths} />
-      <Instances mat={m.travertineLight} items={items.slabs} />
-      {lvl === 0 ? [0, 1].map((i) => (
-        <group key={i}>
-          <Instances geo={LION_GEO[i].stone} mat={m.lion} items={items.lions[i]} cast={quality === 'high'} />
-          <Instances geo={LION_GEO[i].mouth} mat={m.dark} items={items.lions[i]} />
+      {/* yol kenarındaki alçak traverten duvarlar (çim şeridi ile servi sırası arasında) */}
+      <Instances mat={m.travertine} items={items.walls} />
+      <Instances mat={m.travertineLight} items={items.ped1} cast={quality === 'high'} />
+      <Instances mat={m.travertineLight} items={items.ped2} cast={quality === 'high'} />
+      <Instances mat={m.travertineLight} items={items.slab} />
+      {([[geo.hi ?? geo.lo, split.hi], [geo.lo ?? geo.hi, split.lo]] as const).map(([g, it], k) => g && it.length > 0 && (
+        <group key={k} position={[0, 0.12, 0]}>
+          <Instances geo={g.stone} mat={m.lion} items={it} cast={quality !== 'low'} />
+          <Instances geo={g.mane} mat={m.lionMane} items={it} cast={quality !== 'low'} />
         </group>
-      )) : <Instances geo={SPHERE} mat={m.lion} items={items.simple} />}
+      ))}
     </group>
   );
 }
@@ -482,7 +404,7 @@ function LionRoad({ m, quality }: { m: Materials; quality: Quality }) {
 function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
   const count = quality === 'high' ? 1500 : quality === 'medium' ? 650 : 280;
   const items = useMemo(() => {
-    const R = seeded(1953), pines: TreeItem[] = [], leafy: TreeItem[] = [];
+    const R = seeded(1953), pines: TreeItem[] = [], leafy: TreeItem[] = [], cypress: TreeItem[] = [];
     let guard = 0;
     while (pines.length + leafy.length < count && guard++ < count * 30) {
       const a = R() * Math.PI * 2, r = 60 + Math.pow(R(), 0.7) * 560, x = 20 + Math.cos(a) * r, z = -60 + Math.sin(a) * r;
@@ -491,12 +413,12 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
       if (R() > 0.6) pines.push({ x, z, h: h + 3, rot: R() * 6, tone: R() });
       else leafy.push({ x, z, h: h * 1.15, rot: R() * 6, tone: R() });
     }
-    // Aslanlı Yol'un iki yanındaki sık ağaç bantları
-    for (let z = LION_ROAD.startZ - 6; z > LION_ROAD.startZ - LION_ROAD.length; z -= 7) for (const s of [-1, 1]) for (const k of [0, 1]) {
-      const x = LION_ROAD.x + s * (LION_ROAD.width / 2 + 13 + k * 8) + (R() - 0.5) * 3, h = 10 + R() * 4;
-      leafy.push({ x, z: z + (R() - 0.5) * 3, h: h * 1.15, rot: R() * 6, tone: R() });
+    // Aslanlı Yol'un iki yanında fotoğraflardaki gibi düzenli servi sıraları, arkalarında ağaç bandı
+    for (let z = LION_ROAD.startZ - 6; z > LION_ROAD.startZ - LION_ROAD.length; z -= 5) for (const s of [-1, 1]) {
+      cypress.push({ x: LION_ROAD.x + s * (LION_ROAD.width / 2 + 12), z, h: 11 + R() * 1.5, rot: R() * 6, tone: R() });
+      if (Math.round(z) % 10 === 0) leafy.push({ x: LION_ROAD.x + s * (LION_ROAD.width / 2 + 21) + (R() - 0.5) * 3, z: z + (R() - 0.5) * 3, h: 12 + R() * 4, rot: R() * 6, tone: R() });
     }
-    return { pines, leafy };
+    return { pines, leafy, cypress };
   }, [count]);
   return (
     <group>
@@ -510,6 +432,7 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
       <Block pos={[0, -0.24, PLAZA.d / 2 + 44]} size={[90, 0.1, 30]} mat={m.asphalt} />
       <Trees kind="pine" items={items.pines} cards={quality === 'high' ? 90 : quality === 'medium' ? 55 : 30} />
       <Trees kind="leafy" items={items.leafy} cards={quality === 'high' ? 80 : quality === 'medium' ? 50 : 26} />
+      <Trees kind="cypress" items={items.cypress} cards={quality === 'high' ? 110 : quality === 'medium' ? 70 : 36} />
     </group>
   );
 }
@@ -567,20 +490,55 @@ function Lamps({ m, night, quality }: { m: Materials; night: boolean; quality: Q
    IŞIK, ATMOSFER, PARTİKÜLLER
    ========================================================= */
 const TIMES: Record<TimeOfDay, { sun: V3; sunColor: string; sunI: number; sky: string; ground: string; hemiI: number; bg: string; fog: number }> = {
-  sabah: { sun: [0.5, 0.34, -0.85], sunColor: '#ffd3a1', sunI: 2.0, sky: '#cfe0f5', ground: '#8a7a5a', hemiI: 0.6, bg: '#d6e3ef', fog: 0.0019 },
-  ogle: { sun: [-0.4, 1, 0.55], sunColor: '#fff3df', sunI: 2.7, sky: '#dcebfa', ground: '#9c8a66', hemiI: 0.75, bg: '#a9cdea', fog: 0.0013 },
+  sabah: { sun: [0.5, 0.34, -0.85], sunColor: '#ffd3a1', sunI: 2.0, sky: '#cfe0f5', ground: '#8a7a5a', hemiI: 0.6, bg: '#e6dccf', fog: 0.0019 },
+  ogle: { sun: [-0.4, 1, 0.55], sunColor: '#fff0d6', sunI: 3.3, sky: '#dcebfa', ground: '#9c8a66', hemiI: 0.75, bg: '#cfdfec', fog: 0.0013 },
   aksam: { sun: [-0.9, 0.26, 0.4], sunColor: '#ff9d5c', sunI: 2.1, sky: '#f0c5a0', ground: '#6a5a48', hemiI: 0.5, bg: '#eab38d', fog: 0.002 },
   gece: { sun: [0.35, 0.8, 0.4], sunColor: '#8fa6d8', sunI: 0.3, sky: '#2a3757', ground: '#0d0e14', hemiI: 0.45, bg: '#0b1020', fog: 0.0022 },
 };
+/** Gökyüzü kubbesi (gündüz): fotoğraflardaki gibi açık ufuk, mavi tepe ve yumuşak bulutlar. HDRI yalnızca ışık için kalır. */
+const SKY: Record<Exclude<TimeOfDay, 'gece'>, { zenith: string; horizon: string; cloud: string }> = {
+  sabah: { zenith: '#86aedb', horizon: '#eedccb', cloud: '#fff3e6' },
+  ogle: { zenith: '#3f7fcf', horizon: '#c9dcec', cloud: '#ffffff' },
+  aksam: { zenith: '#5a74a6', horizon: '#f0bd92', cloud: '#ffe0c4' },
+};
+function SkyDome({ time }: { time: Exclude<TimeOfDay, 'gece'> }) {
+  const ref = useRef<THREE.Mesh>(null!);
+  const mat = useMemo(() => new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, cl: { value: new THREE.Color() }, t: { value: 0 } },
+    vertexShader: /* glsl */ `varying vec3 vDir; void main() { vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 zen, hor, cl; uniform float t; varying vec3 vDir;
+      float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+      float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
+      void main() {
+        vec3 d = normalize(vDir); float y = max(d.y, 0.0);
+        vec3 col = mix(hor, zen, pow(y, 0.32));
+        col = mix(col, hor * 1.04, smoothstep(0.12, 0.0, y));                    // ufukta pus
+        vec2 uv = d.xz / (y + 0.12) * 1.4 + vec2(t * 0.004, 0.0);
+        float c = smoothstep(0.46, 0.72, fbm(uv)) * smoothstep(0.02, 0.2, y);
+        col = mix(col, cl * (0.86 + 0.2 * fbm(uv * 2.0 + 3.0)), c * 0.85);
+        col = mix(col, hor * 0.82, smoothstep(0.0, -0.06, d.y));                // ufkun altı (uzak arazi pusu)
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }), []);
+  useEffect(() => { const s = SKY[time]; mat.uniforms.zen.value.set(s.zenith); mat.uniforms.hor.value.set(s.horizon); mat.uniforms.cl.value.set(s.cloud); }, [mat, time]);
+  useFrame(({ camera, clock }) => { ref.current.position.copy(camera.position); mat.uniforms.t.value = clock.elapsedTime; });
+  return <mesh ref={ref} material={mat} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[1500, 32, 16]} /></mesh>;
+}
 const HDRI: Record<TimeOfDay, string> = { sabah: 'aarfontein_sunrise_1k.hdr', ogle: 'countrytrax_midday_1k.hdr', aksam: 'farm_sunset_1k.hdr', gece: 'dikhololo_night_1k.hdr' };
 function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time: TimeOfDay; effects: boolean; shadows: boolean; indoor: boolean; hdri: boolean; shadowRes: number }) {
   const t = TIMES[time], { scene } = useThree();
   const sun = useRef<THREE.DirectionalLight>(null!), hemi = useRef<THREE.HemisphereLight>(null!);
   useEffect(() => {
-    scene.background = indoor ? new THREE.Color('#141210') : hdri ? scene.background : new THREE.Color(t.bg);
+    scene.background = indoor ? new THREE.Color('#141210') : hdri && time === 'gece' ? scene.background : new THREE.Color(t.bg);
     // Üstel sis: uzaktaki ağaçları ve park sınırını yumuşatır, düşük poligonlu arka planı gizler
     scene.fog = effects ? new THREE.FogExp2(t.bg, t.fog) : null;
-  }, [scene, t, effects, indoor, hdri]);
+  }, [scene, t, effects, indoor, hdri, time]);
   // holün içinde gökyüzü ortam ışığı kısılır: iç mekân fotoğraflardaki gibi loş ve ılık kalır
   useFrame((_, dt) => {
     const w = walker.cur, inside = !!w && w.x > HALL.front && w.x < HALL.x1 + 1 && Math.abs(w.z) < 16 && w.level === 'out';
@@ -599,13 +557,14 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
       {/* gerçek gökyüzü fotoğrafı (HDRI) hem arka plan hem ortam ışığı; hemisfer ışığı onun yanında kısılır */}
       {hdri && !indoor && (
         <Suspense fallback={null}>
-          <Environment files={`${import.meta.env.BASE_URL}anitkabir/${HDRI[time]}`} background backgroundIntensity={time === 'gece' ? 0.8 : 1} environmentIntensity={time === 'gece' ? 0.3 : 0.35} />
+          <Environment files={`${import.meta.env.BASE_URL}anitkabir/${HDRI[time]}`} background={time === 'gece'} backgroundIntensity={0.8} environmentIntensity={time === 'gece' ? 0.3 : 0.35} />
         </Suspense>
       )}
+      {!indoor && time !== 'gece' && <SkyDome time={time} />}
       <hemisphereLight ref={hemi} args={indoor ? ['#f2e4cc', '#3a3026', 0.55] : [t.sky, t.ground, hdri ? t.hemiI * 0.3 : t.hemiI]} />
       <directionalLight
         ref={sun} position={[t.sun[0] * 300 + 30, t.sun[1] * 300, t.sun[2] * 300]} color={t.sunColor} intensity={indoor ? 0 : t.sunI}
-        castShadow={shadows} shadow-mapSize={shadowRes >= 2 ? [2048, 2048] : [1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.6}
+        castShadow={shadows} shadow-mapSize={shadowRes >= 2 ? [4096, 4096] : [2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.6}
       />
     </>
   );
@@ -812,7 +771,6 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
       {level === 'out' ? (
         <>
           <Mausoleum m={m} quality={q} night={night} />
-          <Guards />
           <HallInterior m={m} night={night} lite={q === 'low'} />
           <MuseumDoor m={m} />
           <PlazaAndBuildings m={m} quality={q} />
