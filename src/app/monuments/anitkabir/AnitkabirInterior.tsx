@@ -94,6 +94,7 @@ export function HallInterior({ m, night }: { m: Materials; night: boolean; lite:
   const H = ceilY - floorY, nTop = sn.y0 + sn.h;
   const items = useMemo(() => {
     const nx: number[] = []; for (let i = 1; i < xs.length - 2; i++) nx.push((xs[i] + xs[i + 1]) / 2);   // 7 bölmede birer oyuk pencere
+    const mull: { p: V3; s: V3 }[] = [], pane: { p: V3; s: V3 }[] = [], screen: { p: V3; s: V3 }[] = [];
     const lower: { p: V3; s: V3 }[] = [], sill: { p: V3; s: V3 }[] = [], jamb: { p: V3; s: V3 }[] = [], glow: { p: V3; s: V3 }[] = [];
     const tStem: { p: V3; s: V3 }[] = [], tFoot: { p: V3; s: V3 }[] = [], tFlame: { p: V3; s: V3 }[] = [], tCup: { p: V3; s: V3 }[] = [];
     for (const s of [-1, 1]) {
@@ -104,7 +105,14 @@ export function HallInterior({ m, night }: { m: Materials; night: boolean; lite:
         for (const e of [a, b]) jamb.push({ p: [e + (e === a ? 0.03 : -0.03), floorY + sn.y0 + sn.h / 2, s * (wz + sn.depth / 2)], s: [0.06, sn.h, sn.depth] });
         jamb.push({ p: [x, floorY + nTop - 0.03, s * (wz + sn.depth / 2)], s: [sn.w, 0.06, sn.depth] });
         jamb.push({ p: [x, floorY + sn.y0 + 0.03, s * (wz + sn.depth / 2)], s: [sn.w, 0.06, sn.depth] });
-        glow.push({ p: [x, floorY + sn.y0 + sn.h / 2, s * (wz + sn.depth - 0.02)], s: [sn.w - 0.1, sn.h - 0.1, 1] });
+        const yc = floorY + sn.y0 + sn.h / 2, zb = wz + sn.depth;
+        glow.push({ p: [x, yc, s * (zb - 0.02)], s: [sn.w - 0.1, sn.h - 0.1, 1] });
+        // cam: ince beyaz kayıtlarla 3 x 2 bölmeli, buzlu ışık önünde yansıtan cam levha
+        for (const dx of [-sn.w / 6, sn.w / 6]) mull.push({ p: [x + dx, yc, s * (zb - 0.07)], s: [0.05, sn.h - 0.1, 0.05] });
+        mull.push({ p: [x, yc + 0.35, s * (zb - 0.07)], s: [sn.w - 0.1, 0.05, 0.05] });
+        pane.push({ p: [x, yc, s * (zb - 0.11)], s: [sn.w - 0.1, sn.h - 0.1, 0.01] });
+        // fotoğraf 2, sol duvar: camın önünde, bir yanda dar altın kafes paravan
+        if (s < 0) screen.push({ p: [x - s * (sn.w / 2 - 0.62), yc, s * (zb - 0.3)], s: [0.95, sn.h - 0.35, 0.012] });
         // oyuğun gerisini kapatan duvar parçası
         lower.push({ p: [x, floorY + sn.y0 + sn.h / 2, s * (wz + sn.depth + (pier - sn.depth) / 2)], s: [sn.w, sn.h, pier - sn.depth] });
       }
@@ -115,17 +123,16 @@ export function HallInterior({ m, night }: { m: Materials; night: boolean; lite:
       tStem.push({ p: [t[0], floorY + 1.3, z], s: [0.045, 2.5, 0.045] });
       tCup.push({ p: [t[0], floorY + 2.6, z], s: [1, 1, 1] });
       tFlame.push({ p: [t[0], floorY + 2.95, z], s: [0.2, 0.5, 0.2] }); }
-    return { lower, sill, jamb, glow, tStem, tFoot, tCup, tFlame };
+    return { lower, sill, jamb, glow, mull, pane, screen, tStem, tFoot, tCup, tFlame };
   }, [xs, x0, x1, floorY, wz, pierZ, pier, sn, nTop]);
-  const glowMats = useMemo(() => [nicheTex(true), nicheTex(false)].map((t) => new THREE.MeshBasicMaterial({ map: t, toneMapped: false })), []);
+  const glass = useMemo(() => windowGlass(), []);
   const flameMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffb347' }), []);
   const cup = useMemo(() => new THREE.LatheGeometry([[0, -0.12], [0.04, -0.12], [0.06, 0], [0.3, 0.16], [0.46, 0.26], [0.47, 0.29], [0.44, 0.29], [0.28, 0.2], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y)), 20), []);
-  const archMat = useMemo(() => new THREE.MeshBasicMaterial({ map: archWindowTex(), toneMapped: false }), []);
   // pahlı beyaz kaide: üst yüzü yanlardan ve önden içeri çekik
   const plinth = useMemo(() => { const g = new THREE.BoxGeometry(SARC_PLINTH.len, SARC_PLINTH.h, SARC_PLINTH.halfW * 2); const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setZ(i, p.getZ(i) * 0.9); if (p.getX(i) < 0) p.setX(i, p.getX(i) + 0.45); }
     g.computeVertexNormals(); return g; }, []);
-  useEffect(() => () => { glowMats.forEach((g) => { g.map?.dispose(); g.dispose(); }); archMat.map?.dispose(); archMat.dispose(); cup.dispose(); plinth.dispose(); flameMat.dispose(); }, [glowMats, archMat, cup, plinth, flameMat]);
+  useEffect(() => () => { Object.values(glass).forEach((g) => { if (g instanceof THREE.Material) { const mm = g as THREE.MeshBasicMaterial; mm.map?.dispose(); mm.alphaMap?.dispose(); g.dispose(); } else g.dispose(); }); cup.dispose(); plinth.dispose(); flameMat.dispose(); }, [glass, cup, plinth, flameMat]);
   const nx0 = x1 - niche.depth;                                       // nişin ağzı (arka duvarın hol yüzü)
   const fr = 0.45;                                                    // niş ağzındaki düz beyaz çerçeve
   return (
@@ -142,7 +149,8 @@ export function HallInterior({ m, night }: { m: Materials; night: boolean; lite:
       {[-1, 1].map((s) => <B key={'sw' + s} p={[cx, floorY + nTop + (H - nTop) / 2, s * pierZ]} s={[len, H - nTop, pier]} m={m.tiger} />)}
       <Inst mat={m.tiger} items={items.lower} /><Inst mat={m.tiger} items={items.sill} />
       <Inst mat={m.tombWhite} items={items.jamb} />
-      {items.glow.map((g, i) => <mesh key={'g' + i} material={glowMats[i % 2]} position={g.p} rotation-y={g.p[2] < 0 ? 0 : Math.PI}><planeGeometry args={[g.s[0], g.s[1]]} /></mesh>)}
+      {items.glow.map((g, i) => <mesh key={'g' + i} material={glass.frost} position={g.p} rotation-y={g.p[2] < 0 ? 0 : Math.PI}><planeGeometry args={[g.s[0], g.s[1]]} /></mesh>)}
+      <Inst mat={m.tombWhite} items={items.mull} /><Inst mat={glass.pane} items={items.pane} /><Inst mat={glass.gold} items={items.screen} />
       {/* siyah meşaleler: ince gövde, geniş sığ huni çanak */}
       <Inst geo={CYL} mat={m.ironBlack} items={items.tFoot} /><Inst geo={CYL} mat={m.ironBlack} items={items.tStem} /><Inst geo={cup} mat={m.ironBlack} items={items.tCup} />
       {night && <Inst geo={CYL} mat={flameMat} items={items.tFlame} />}
@@ -160,8 +168,13 @@ export function HallInterior({ m, night }: { m: Materials; night: boolean; lite:
       {[-1, 1].map((s) => <B key={'nw' + s} p={[x1 - 0.03, floorY + niche.h / 2, s * (win.halfW + (niche.halfW - win.halfW) / 2)]} s={[0.06, niche.h, niche.halfW - win.halfW]} m={m.tombWhite} />)}
       <B p={[x1 - 0.03, floorY + win.y0 / 2, 0]} s={[0.06, win.y0, win.halfW * 2]} m={m.tombWhite} />
       <B p={[x1 - 0.03, floorY + win.y1 + (niche.h - win.y1) / 2, 0]} s={[0.06, niche.h - win.y1, win.halfW * 2]} m={m.tombWhite} />
-      {/* kemerli pencere: kalın beyaz kemer, içi mavi-yeşil kafes */}
-      <mesh material={archMat} position={[x1 - 0.08, floorY + (win.y0 + win.y1) / 2, 0]} rotation-y={-Math.PI / 2}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
+      {/* kemerli pencere: kalın beyaz kemer çerçevesi (derinlikli), arkada ışık alan mavi-yeşil cam, önünde ayrı duran kafes ve yansıtan cam */}
+      <group position={[x1, floorY + (win.y0 + win.y1) / 2, 0]} rotation-y={-Math.PI / 2}>
+        <mesh geometry={glass.arch} material={m.tombWhite} castShadow receiveShadow />
+        <mesh material={glass.sky} position={[0, 0, -0.35]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
+        <mesh material={glass.grille} position={[0, 0, -0.12]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
+        <mesh material={glass.pane} position={[0, 0, 0.06]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
+      </group>
       {/* pahlı beyaz kaide, pencerenin dibinde küçük lahit, önünde halka */}
       <mesh geometry={plinth} material={m.whiteMarble} position={[x1 - SARC_PLINTH.len / 2, floorY + SARC_PLINTH.h / 2, 0]} receiveShadow castShadow />
       <B p={[SARCOPHAGUS[0], floorY + SARC_PLINTH.h + SARC_SIZE[1] / 2, 0]} s={SARC_SIZE} m={m.redMarble} />
@@ -171,30 +184,35 @@ export function HallInterior({ m, night }: { m: Materials; night: boolean; lite:
     </group>
   );
 }
-/** Yan oyuk pencere: gün ışığıyla beyaz parlayan iç; bazılarında bir yanda altın kafes (fotoğraf 2, sol duvar) */
-function nicheTex(lattice: boolean) {
-  return canvasTex(256, 256, (g) => {
-    const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#f2f0ea'); gr.addColorStop(0.5, '#ffffff'); gr.addColorStop(1, '#f6f4ef'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-    if (lattice) { g.fillStyle = '#c9a646'; for (let y = 8; y < 248; y += 14) for (let x = 20; x < 70; x += 12) g.fillRect(x + ((y / 14) % 2) * 6, y, 6, 8); }
-  });
-}
-/** Arka nişin kemerli penceresi: kemer köşeleri beyaz mermer; içinde mavi-yeşil cam önünde halka-baklava kafes */
-function archWindowTex() {
-  const W = 384, Hh = 1152;
-  return canvasTex(W, Hh, (g) => {
-    g.fillStyle = '#f3f0e9'; g.fillRect(0, 0, W, Hh);
-    const r = W / 2 - 18;
-    g.save(); g.beginPath(); g.moveTo(18, Hh - 10); g.lineTo(18, r + 18); g.arc(W / 2, r + 18, r, Math.PI, 0); g.lineTo(W - 18, Hh - 10); g.closePath(); g.clip();
-    const gr = g.createLinearGradient(0, 0, 0, Hh); gr.addColorStop(0, '#bfe0de'); gr.addColorStop(0.5, '#7fb3b8'); gr.addColorStop(1, '#5d8f98'); g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
-    const c = 36; g.strokeStyle = '#2f5d64'; g.lineWidth = 3;
-    for (let x = 0; x < W + c; x += c) for (let y = 0; y < Hh + c; y += c) {
-      g.beginPath(); g.arc(x, y, c * 0.42, 0, 7); g.stroke();
-      g.beginPath(); g.moveTo(x + c / 2, y + 6); g.lineTo(x + c - 6, y + c / 2); g.lineTo(x + c / 2, y + c - 6); g.lineTo(x + 6, y + c / 2); g.closePath(); g.stroke();
-    }
-    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 0, W, Hh * 0.25);
-    g.restore();
-    g.strokeStyle = '#d8d3c8'; g.lineWidth = 8; g.beginPath(); g.moveTo(18, Hh - 10); g.lineTo(18, r + 18); g.arc(W / 2, r + 18, r, Math.PI, 0); g.lineTo(W - 18, Hh - 10); g.stroke();
-  });
+/** Hol camları (fotoğraf 2): yan oyuklarda buzlu beyaz ışık, arka pencerede mavi-yeşil gökyüzü ışığı, önlerinde ayrı duran kafesler
+ *  ve ortam haritasını yansıtan ince cam levha. Kemer çerçevesi gerçek kalınlıkta (ExtrudeGeometry). */
+function windowGlass() {
+  const { halfW: hw, y0, y1 } = HALL.window, Hh = y1 - y0, t = 0.3, r = hw - t;
+  const outer = new THREE.Shape(); outer.moveTo(-hw, -Hh / 2); outer.lineTo(hw, -Hh / 2); outer.lineTo(hw, Hh / 2); outer.lineTo(-hw, Hh / 2); outer.closePath();
+  const hole = new THREE.Path(); const top = Hh / 2 - t - r;
+  hole.moveTo(-r, -Hh / 2 + 0.12); hole.lineTo(r, -Hh / 2 + 0.12); hole.lineTo(r, top); hole.absarc(0, top, r, 0, Math.PI, false); hole.lineTo(-r, -Hh / 2 + 0.12);
+  outer.holes.push(hole);
+  const arch = new THREE.ExtrudeGeometry(outer, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2, curveSegments: 28 });
+  arch.translate(0, 0, 0.02);
+  const frostTex = canvasTex(64, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.6, '#f7f6f2'); gr.addColorStop(1, '#e9e6de'); g.fillStyle = gr; g.fillRect(0, 0, 64, 256); });
+  const skyTex = canvasTex(64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#d6f0ee'); gr.addColorStop(0.45, '#8cc4c6'); gr.addColorStop(1, '#5b8f99'); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); });
+  // arka pencere kafesi: halka + baklava, siyah zemin üzerine beyaz çizgi = görünen kısım
+  const grilleA = canvasTex(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#fff'; g.lineWidth = 18;
+    g.beginPath(); g.arc(128, 128, 96, 0, 7); g.stroke(); for (const [x, y] of [[0, 0], [256, 0], [0, 256], [256, 256]]) { g.beginPath(); g.arc(x, y, 96, 0, 7); g.stroke(); }
+    g.beginPath(); g.moveTo(128, 30); g.lineTo(226, 128); g.lineTo(128, 226); g.lineTo(30, 128); g.closePath(); g.stroke(); });
+  grilleA.wrapS = grilleA.wrapT = THREE.RepeatWrapping; grilleA.repeat.set(hw * 2 / 0.6, Hh / 0.6); grilleA.colorSpace = THREE.NoColorSpace;
+  // yan oyuk paravanı: sık geçmeli altın kafes
+  const grilleB = canvasTex(128, 128, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#fff'; g.lineWidth = 10;
+    g.beginPath(); g.moveTo(64, 4); g.lineTo(124, 64); g.lineTo(64, 124); g.lineTo(4, 64); g.closePath(); g.stroke(); g.lineWidth = 6; g.strokeRect(0, 0, 128, 128); });
+  grilleB.wrapS = grilleB.wrapT = THREE.RepeatWrapping; grilleB.repeat.set(4, 12); grilleB.colorSpace = THREE.NoColorSpace;
+  return {
+    arch,
+    frost: new THREE.MeshBasicMaterial({ map: frostTex, toneMapped: false }),
+    sky: new THREE.MeshBasicMaterial({ map: skyTex, toneMapped: false }),
+    grille: new THREE.MeshStandardMaterial({ color: '#4d8a8c', roughness: 0.5, metalness: 0.1, emissive: '#1e4a4e', emissiveIntensity: 0.6, alphaMap: grilleA, alphaTest: 0.5, side: THREE.DoubleSide }),
+    gold: new THREE.MeshStandardMaterial({ color: '#d8b04e', roughness: 0.4, metalness: 0.25, emissive: '#6a4e14', emissiveIntensity: 0.5, alphaMap: grilleB, alphaTest: 0.5, side: THREE.DoubleSide }),
+    pane: new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.14, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.03, depthWrite: false }),
+  };
 }
 
 /* =========================================================
