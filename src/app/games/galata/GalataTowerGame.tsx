@@ -15,7 +15,6 @@ import { WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Sky } from '@react-three/drei';
 import { ArrowUpDown, Binoculars, Eye, Flashlight, Footprints, Landmark, MousePointer2, Play, Search, Store, Wind } from 'lucide-react';
 import { ActionDock, Controls, EndSheet, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, Objective, RoundAction, StartSheet, TopRow } from '../shared/hud/Hud';
 import { useSettings } from '../shared/hud/settings';
@@ -38,10 +37,9 @@ import { clampTo, type Area } from './firstPerson';
 import DungeonScene from './DungeonScene';
 import StaircaseScene from './StaircaseScene';
 import ExhibitScene from './ExhibitScene';
-import TerracePanorama, { City, SUN_DIR } from './TerracePanorama';
+import TerracePanorama from './TerracePanorama';
 import SquareScene from './SquareScene';
 import { SHOPS, SHOPS_TO_SEE, STREETS, clampMeydan } from './meydan';
-import { TowerExterior } from './TowerExterior';
 import Fallback from './Fallback';
 import { FloorScene } from './FloorScene';
 import { FLOORS, FLOOR_SOURCE, ROOM_R, floorDef, itemCircles } from './floors';
@@ -53,7 +51,7 @@ const INTRO_TEXT = 'Galata Kulesi 1348’de Cenevizliler tarafından yapıldı. 
 const SQUARE_TEXT = 'Kuledibi’ndesin. Sokaklar kalabalık; müzik aletçileri, simitçi, kahvehane. Bir dükkâna yaklaşıp vitrinine bakınca E ile incele. Hazır olunca kulenin kapısından içeri gir.';
 const shopStreet = (id: string) => STREETS.find((x) => x.id === id)?.name ?? 'Kuledibi meydanı';
 const STAIR_TEXT = 'Dar sarmal merdiveni yürüyerek çık. Yükseldikçe nefesin azalır; durunca, en çok da bir pencerenin önünde dinlenince yeniden dolar. Bir pencereye bakıp E’ye basarak dışarı bak.';
-const TERRACE_TEXT = 'Terasa ulaştın. Gün batıyor. Balkonda kulenin çevresinde yürü ve dört tarihi noktayı bul; birine bakınca E ile tanı. Dürbünle daha kolay seçersin.';
+const TERRACE_TEXT = 'Terasa ulaştın. Aşağıda başladığın meydan. Balkonda kulenin çevresinde yürü ve dört tarihi noktayı bul; birine bakınca E ile tanı. Dürbünle daha kolay seçersin.';
 const DIRS = ['kuzey', 'kuzeydoğu', 'doğu', 'güneydoğu', 'güney', 'güneybatı', 'batı', 'kuzeybatı'];
 const dirName = (b: number) => DIRS[Math.round(b / 45) % 8];
 
@@ -197,7 +195,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas shadows={device.shadows} dpr={device.dpr} gl={{ antialias: device.antialias, powerPreference: 'high-performance' }}
         camera={{ fov: 50, near: 0.1, far: 40000, position: [60, 30, 60] }} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }}>
         <Suspense fallback={null}>
-          {g.chapter === 'giris' && <Intro blocks={Math.round(device.cityBlocks / 2)} />}
+          {g.chapter === 'giris' && <Intro blocks={device.cityBlocks} />}
           {g.chapter === 'meydan' && <SquareScene shadows={device.shadows} near={near} seen={g.shops} />}
           {g.chapter === 'kat' && <FloorScene floor={g.floor} near={near} />}
           {g.chapter === 'zindan' && <DungeonScene found={g.crests} open onAim={setNear} />}
@@ -248,25 +246,21 @@ function Game({ onExit }: { onExit: () => void }) {
 
 /* ================= Giriş sahnesi: kule dışarıdan, otomatik sinematik dönüş ================= */
 function Intro({ blocks }: { blocks: number }) {
-  const { camera, scene } = useThree();
-  useEffect(() => { scene.fog = new THREE.Fog('#e7b48e', 400, 5000); (camera as THREE.PerspectiveCamera).fov = 45; (camera as THREE.PerspectiveCamera).updateProjectionMatrix(); return () => { scene.fog = null; }; }, [camera, scene]);
+  const { camera } = useThree();
+  useEffect(() => { (camera as THREE.PerspectiveCamera).fov = 45; (camera as THREE.PerspectiveCamera).updateProjectionMatrix(); }, [camera]);
   useFrame(({ clock }) => {
     const dbg = (window as unknown as { __introCam?: [number, number, number, number] }).__introCam;   // ?debug incelemesi: [açı, yükseklik, uzaklık, bakış yüksekliği]
     if (dbg) { camera.position.set(Math.cos(dbg[0]) * dbg[2], dbg[1], Math.sin(dbg[0]) * dbg[2]); camera.lookAt(0, dbg[3], 0); return; }
-    const a = clock.elapsedTime * 0.06 + 2.2;
-    camera.position.set(Math.cos(a) * 85, 22 + Math.sin(clock.elapsedTime * 0.1) * 4, Math.sin(a) * 85);
-    camera.lookAt(0, 34, 0);
+    const a = clock.elapsedTime * 0.05 + 2.2;
+    const asp = (camera as THREE.PerspectiveCamera).aspect, tall = asp < 0.8, d = tall ? 250 : 150;
+    camera.position.set(Math.cos(a) * d, 34 + Math.sin(clock.elapsedTime * 0.1) * 4, Math.sin(a) * d);
+    camera.lookAt(0, 36, 0);
+    // kart kuleyi örtmesin: geniş ekranda kart ortada (bakış sola döner, kule sağda kalır); dikey telefonda kart altta (bakış aşağı iner, kule üstte kalır)
+    if (asp > 1.2) camera.rotateY(Math.min(0.42, (asp - 1) * 0.45));
+    if (tall) camera.rotateX(-0.22);
   });
-  return (
-    <group>
-      <Sky sunPosition={SUN_DIR.clone().multiplyScalar(1000).setY(60).toArray()} turbidity={6} rayleigh={2} />
-      <hemisphereLight args={['#ffe2c4', '#55503f', 0.9]} />
-      <directionalLight position={SUN_DIR.clone().multiplyScalar(100).setY(40).toArray()} intensity={2.2} color="#ffc28a" />
-      <mesh rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[6000, 48]} /><meshStandardMaterial color="#b9a58a" roughness={1} /></mesh>
-      <City count={blocks} />
-      <TowerExterior />
-    </group>
-  );
+  // arka plan: oyunun geçtiği meydan ve şehir (terastan görülenle aynı sahne), kule modeli ortada
+  return <TerracePanorama shadows={false} blocks={blocks} />;
 }
 
 /* ================= Arayüz parçaları ================= */

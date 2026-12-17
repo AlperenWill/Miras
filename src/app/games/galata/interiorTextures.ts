@@ -57,15 +57,17 @@ type Pair = { map: THREE.CanvasTexture; normal: THREE.CanvasTexture };
  * 1024 px = 2,4 m. İri (25–55 cm), düzensiz çokgen, koyu gri/mavimsi taşlar; arada 3–8 cm kalın, açık kireç harcı.
  * Yer yer küçük taş ve kırmızı tuğla kırıkları (fotoğrafta da var). */
 export const RUBBLE_TILE = 2.4;
-let rubbleCache: Pair | null = null;
-export function rubbleTextures(): Pair {
-  if (rubbleCache) return rubbleCache;
+const rubbleCache: Record<string, Pair> = {};
+/** light: kule katlarındaki (müze) açık renkli, kireç harçlı taş: bej/açık gri taşlar, daha az zıtlık */
+export function rubbleTextures(light = false): Pair {
+  const key = light ? 'light' : 'dark';
+  if (rubbleCache[key]) return rubbleCache[key];
   const S = 1024, r = rng(1348), col = canvas(S), hc = canvas(S), g = col.getContext('2d')!, h = hc.getContext('2d')!;
-  g.fillStyle = '#d5ccbc'; g.fillRect(0, 0, S, S);
+  g.fillStyle = light ? '#ddd5c6' : '#d5ccbc'; g.fillRect(0, 0, S, S);
   h.fillStyle = '#4a4a4a'; h.fillRect(0, 0, S, S);
   // harç: kaba kum tanecikleri
   for (let i = 0; i < 9000; i++) { const x = r() * S, y = r() * S, s = 1 + r() * 2.5, v = 170 + r() * 70; g.fillStyle = `rgb(${v},${v - 6},${v - 16})`; g.fillRect(x, y, s, s); }
-  const palette = ['#424952', '#4c535d', '#575e68', '#3b4048', '#646a72', '#5a5650', '#6d675d', '#4a4e55', '#8f8573', '#33383f', '#6b7079'];
+  const palette = light ? ['#a39684', '#b09f86', '#978b7a', '#bca98c', '#c7b699', '#9d9182', '#8a8073', '#b3a48d', '#c1ae92', '#958a7c', '#ab9a82', '#7d766c'] : ['#424952', '#4c535d', '#575e68', '#3b4048', '#646a72', '#5a5650', '#6d675d', '#4a4e55', '#8f8573', '#33383f', '#6b7079'];
   const stone = (cx: number, cy: number, rx: number, ry: number, small: boolean) => {
     // köşeli, düzensiz kırık taş: az köşe, güçlü yarıçap sapması
     const n = 6 + Math.floor(r() * 5), rot = (r() - 0.5) * 1.2, pts: [number, number][] = [];
@@ -75,35 +77,35 @@ export function rubbleTextures(): Pair {
       const [ax, ay] = pts[k], [bx, by] = pts[(k + 1) % n], mx = (ax + bx) / 2, my = (ay + by) / 2, l = Math.hypot(bx - ax, by - ay), q = (r() - 0.4) * 0.16 * l;
       pts.splice(k + 1, 0, [mx + (-(by - ay) / l) * -q + (r() - 0.5) * 0.1 * l, my + ((bx - ax) / l) * -q]);
     }
-    const brickBit = small && r() < 0.25, base = brickBit ? ['#8e4a32', '#a35a3a', '#7b3f2b'][Math.floor(r() * 3)] : palette[Math.floor(r() * palette.length)];
+    const brickBit = small && r() < (light ? 0.04 : 0.25), base = brickBit ? ['#8e4a32', '#a35a3a', '#7b3f2b'][Math.floor(r() * 3)] : palette[Math.floor(r() * palette.length)];
     const lighter = r() * 0.25, specks = Math.floor(rx * ry / 60);
     const seeds = Array.from({ length: specks }, () => [(r() - 0.5) * 2 * rx, (r() - 0.5) * 2 * ry, 1 + r() * 4, r()]);
     wrapDraw(S, cx, cy, Math.max(rx, ry) * 1.2, (x, y) => {
       const p = new Path2D(); pts.forEach(([px, py], k) => (k ? p.lineTo(x + px, y + py) : p.moveTo(x + px, y + py))); p.closePath();
       g.save(); g.fillStyle = base; g.fill(p); g.clip(p);
       // yüzey: kırık taş yüzlerinin açık/koyu lekeleri
-      for (const [sx, sy, ss, sv] of seeds) { g.fillStyle = sv > 0.5 ? `rgba(220,225,230,${0.05 + lighter * 0.3})` : 'rgba(10,12,16,.16)'; g.beginPath(); g.ellipse(x + sx, y + sy, ss * 3, ss * 1.6, sv * 3, 0, 6.3); g.fill(); }
+      for (const [sx, sy, ss, sv] of seeds) { g.fillStyle = sv > 0.5 ? `rgba(220,225,230,${0.05 + lighter * 0.3})` : `rgba(10,12,16,${light ? 0.1 : 0.16})`; g.beginPath(); g.ellipse(x + sx, y + sy, ss * 3, ss * 1.6, sv * 3, 0, 6.3); g.fill(); }
       const gr = g.createLinearGradient(x - rx, y - ry, x + rx, y + ry); gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(1, 'rgba(0,0,0,.22)');
       g.fillStyle = gr; g.fillRect(x - rx * 1.3, y - ry * 1.3, rx * 2.6, ry * 2.6);
-      g.lineWidth = 10; g.strokeStyle = 'rgba(15,15,18,.22)'; g.stroke(p);   // kenarda iç gölge (taş harçtan çıkıntılı)
+      g.lineWidth = 10; g.strokeStyle = light ? 'rgba(40,32,24,.14)' : 'rgba(15,15,18,.22)'; g.stroke(p);   // kenarda iç gölge (taş harçtan çıkıntılı)
       g.restore();
-      g.strokeStyle = 'rgba(90,80,66,.45)'; g.lineWidth = 3; g.stroke(p);
+      g.strokeStyle = light ? 'rgba(90,80,66,.22)' : 'rgba(90,80,66,.45)'; g.lineWidth = light ? 1.5 : 3; g.stroke(p);
       h.save(); const hg = h.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry)); hg.addColorStop(0, '#e6e6e6'); hg.addColorStop(0.7, '#b0b0b0'); hg.addColorStop(1, '#7a7a7a');
       h.fillStyle = hg; h.fill(p); h.restore();
     });
   };
   // büyük taşlar: titreşimli ızgara
   // sıralar hafifçe kaydırılmış (yatay yatırılmış taşlar); taşlar birbirine yakın, harç ~%30
-  const N = 6, cell = S / N;
+  const N = light ? 8 : 6, cell = S / N;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const big = r() < 0.3, rx = cell * (big ? 0.7 + r() * 0.12 : 0.48 + r() * 0.16), ry = cell * (big ? 0.55 + r() * 0.1 : 0.4 + r() * 0.14);
     stone((i + 0.5 + (j % 2) * 0.5) * cell + (r() - 0.5) * cell * 0.34, (j + 0.5) * cell + (r() - 0.5) * cell * 0.26, rx, ry, false);
   }
   // ara taşlar (boşluklarda)
-  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) if (r() < 0.7) stone((i + (j % 2) * 0.5) * cell + (r() - 0.5) * 30, j * cell + (r() - 0.5) * 24, 22 + r() * 22, 16 + r() * 14, true);
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) if (r() < 0.7) stone((i + (j % 2) * 0.5) * cell + (r() - 0.5) * 30, j * cell + (r() - 0.5) * 24, (22 + r() * 22) * (light ? 0.8 : 1), (16 + r() * 14) * (light ? 0.8 : 1), true);
   grain(g, S, S, 14, r); grain(h, S, S, 18, r);
-  rubbleCache = { map: tex(col, true, RUBBLE_TILE), normal: tex(heightToNormal(hc, 3.2), false, RUBBLE_TILE) };
-  return rubbleCache;
+  rubbleCache[key] = { map: tex(col, true, RUBBLE_TILE), normal: tex(heightToNormal(hc, 3.2), false, RUBBLE_TILE) };
+  return rubbleCache[key];
 }
 
 /* ---------------- tuğla tonoz ----------------
@@ -220,8 +222,8 @@ export function plaqueTexture(seed: number) {
 }
 
 /* ---------------- malzemeler ---------------- */
-export function rubbleMaterial(color = '#ffffff', side: THREE.Side = THREE.FrontSide) {
-  const { map, normal } = rubbleTextures();
+export function rubbleMaterial(color = '#ffffff', side: THREE.Side = THREE.FrontSide, light = false) {
+  const { map, normal } = rubbleTextures(light);
   return new THREE.MeshStandardMaterial({ map, normalMap: normal, color, roughness: 0.96, side, normalScale: new THREE.Vector2(1.2, 1.2) });
 }
 export function brickMaterial(color = '#ffffff', side: THREE.Side = THREE.FrontSide) {

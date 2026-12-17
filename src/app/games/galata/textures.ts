@@ -181,13 +181,13 @@ let tileCache: THREE.CanvasTexture | null = null;
 export function tileRoofTexture() {
   if (tileCache) return tileCache;
   const N = 256, cv = canvas(N), g = cv.getContext('2d')!, r = rng(73);
-  g.fillStyle = '#8a4a36'; g.fillRect(0, 0, N, N);
+  g.fillStyle = '#b9aba2'; g.fillRect(0, 0, N, N);   // nötr: kiremit rengini köşe rengi verir (iki kez çarpılıp koyulaşmasın)
   const cols = 14, cw = N / cols, rows = 6, rh = N / rows;
   for (let row = 0; row < rows; row++) for (let k = 0; k < cols; k++) {
-    const x = k * cw + (row % 2) * 0, y = row * rh, t = 0.85 + r() * 0.3, base = [196 * t, 112 * t, 78 * t].map((v) => Math.min(255, v | 0));
+    const x = k * cw + (row % 2) * 0, y = row * rh, t = 0.85 + r() * 0.3, base = [248 * t, 236 * t, 228 * t].map((v) => Math.min(255, v | 0));
     const gr = g.createLinearGradient(x, 0, x + cw, 0); gr.addColorStop(0, `rgb(${base[0] * 0.62},${base[1] * 0.6},${base[2] * 0.6})`); gr.addColorStop(0.45, `rgb(${base})`); gr.addColorStop(1, `rgb(${base[0] * 0.7},${base[1] * 0.66},${base[2] * 0.66})`);
     g.fillStyle = gr; g.fillRect(x + 0.5, y, cw - 1, rh);
-    g.fillStyle = 'rgba(40,20,12,.45)'; g.fillRect(x, y + rh - 3, cw, 3);    // bindirme gölgesi
+    g.fillStyle = 'rgba(40,20,12,.32)'; g.fillRect(x, y + rh - 3, cw, 3);    // bindirme gölgesi
     if (r() < 0.12) { g.fillStyle = `rgba(70,75,50,${0.2 + r() * 0.2})`; g.fillRect(x, y + r() * rh, cw, rh * 0.4); }   // yosun / is
   }
   for (let i = 0; i < 4000; i++) { g.fillStyle = r() < 0.5 ? `rgba(0,0,0,${r() * 0.12})` : `rgba(255,230,200,${r() * 0.08})`; g.fillRect(r() * N, r() * N, 1.5, 1.5); }

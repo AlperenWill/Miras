@@ -22,6 +22,10 @@ export const ELEVATOR_REACH = 2.2;
 export const ITEM_REACH = 2.6;
 export const ITEM_LOOK = 0.6;
 export const WALL_ITEM_R = ROOM_R - 0.55;
+/** Siyah çelik, düz kollu merdiven: asansörün solunda duvar boyunca (temsilî yer). Merkez açı, duvardan uzaklık, boy. */
+export const STAIR_ANGLE = ELEVATOR_ANGLE - 0.68;
+export const STAIR_R = ROOM_R - 0.75;
+export const STAIR_LEN = 3.4;
 
 const WP = { title: 'Wikipedia — Galata Tower', url: 'https://en.wikipedia.org/wiki/Galata_Tower' };
 export const FLOOR_SOURCE = WP;
@@ -37,7 +41,7 @@ export const FLOORS: FloorDef[] = [
     { id: 'k0-cikis', kind: 'kapi', angle: Math.PI / 2, name: 'Meydana çık', to: 'meydan' },
   ] },
   { n: 1, name: 'Müze mağazası', plaster: false, windows: 1, items: [
-    { id: 'k1-kilim', kind: 'kilim', angle: 3.6, name: 'Kilim dolabı', text: 'Ahşap dolapta asılı kilim ve heybeler: Anadolu dokumalarından örnekler. (Fotoğrafa göre)' },
+    { id: 'k1-kilim', kind: 'kilim', angle: 3.4, name: 'Kilim dolabı', text: 'Ahşap dolapta asılı kilim ve heybeler: Anadolu dokumalarından örnekler. (Fotoğrafa göre)' },
     { id: 'k1-aski', kind: 'aski', at: [0.6, -2.2], name: 'İstanbul tişörtleri', text: 'Asansörlerin önünde kırmızı "İstanbul" tişörtleri asılı bir askı durur. (Fotoğrafa göre)' },
     { id: 'k1-raf', kind: 'raf', angle: 5.75, name: 'Seramik rafları', text: 'Ahşap ve çelik raflarda seramik tabaklar ve kutular sergilenir. (Fotoğrafa göre)' },
     { id: 'k1-blok', kind: 'masa', at: [1.6, 0.9], name: 'Taş sergi bloğu', text: 'Beyaz taş bir bloğun üstüne yeşil bir yazma serilmiş. (Fotoğrafa göre)' },
@@ -52,15 +56,15 @@ export const FLOORS: FloorDef[] = [
     { id: 'k3-foto', kind: 'gravur', angle: 0.2, name: 'Eski fotoğraflar', text: 'Duvara tellerle asılı siyah-beyaz fotoğraflar 19. ve 20. yüzyılda kuleyi gösterir. (Fotoğrafa göre)' },
   ] },
   { n: 4, name: 'Galata ve surları', plaster: false, windows: 1, items: [
-    { id: 'k4-kitabe', kind: 'kitabe', angle: 3.1, name: 'Ceneviz kitabeleri', text: 'Galata surlarından gelen mermer kitabeler: üstlerinde Ceneviz kalkanları, Ceneviz podestàlarının armaları ve Latince yazıtlar var.' },
-    { id: 'k4-amfora', kind: 'amfora', angle: 3.9, name: 'Amforalar', text: 'Tuğla tonozlu nişte, siyah çelik bir çerçeveye asılı beş amfora. Amforalar zeytinyağı ve şarap taşımada kullanılırdı.' },
+    { id: 'k4-kitabe', kind: 'kitabe', angle: 2.85, name: 'Ceneviz kitabeleri', text: 'Galata surlarından gelen mermer kitabeler: üstlerinde Ceneviz kalkanları, Ceneviz podestàlarının armaları ve Latince yazıtlar var.' },
+    { id: 'k4-amfora', kind: 'amfora', angle: 3.33, name: 'Amforalar', text: 'Tuğla tonozlu nişte, siyah çelik bir çerçeveye asılı beş amfora. Amforalar zeytinyağı ve şarap taşımada kullanılırdı.' },
     { id: 'k4-zincir', kind: 'zincir', angle: Math.PI / 2, name: 'Haliç zinciri', text: 'Bizans, Haliç’in ağzını dev bir zincirle kapatırdı. 1453’te Fatih Sultan Mehmet gemileri karadan yürüterek zinciri aştı. Sergide zincirden bir parça bulunur.' },
     { id: 'k4-dock', kind: 'kitabe', angle: 0.4, name: 'Docks et Ateliers kitabesi', text: '"Docks et Ateliers du Haut Bosphore, 20 Décembre 1912" yazan mermer kitabe: Boğaz’daki bir tersane ve atölye şirketinin kuruluşunu anar.' },
     { id: 'k4-pano', kind: 'pano', angle: 5.6, name: 'Galata ve Ceneviz dönemi', text: 'Galata, 1267’den 1453’e kadar Ceneviz kolonisiydi. Cenevizliler bölgeyi surlarla çevirdi; kule bu surların en yüksek noktasıydı.' },
   ] },
   { n: 5, name: 'İstanbul ve Galata', plaster: false, windows: 2, items: [
     { id: 'k5-vitrin1', kind: 'vitrin', angle: 2.8, name: 'Seramik buluntular', text: 'Galata’daki kazılardan çıkan sırlı seramik kâse ve tabaklar. Modern cam vitrinlerde sergilenir.' },
-    { id: 'k5-vitrin2', kind: 'vitrin', angle: 3.6, name: 'Bizans ve Ceneviz kapları', text: 'Pişmiş toprak kaplar, kandiller ve tabaklar: Galata’nın günlük hayatından izler.' },
+    { id: 'k5-vitrin2', kind: 'vitrin', angle: 3.4, name: 'Bizans ve Ceneviz kapları', text: 'Pişmiş toprak kaplar, kandiller ve tabaklar: Galata’nın günlük hayatından izler.' },
     { id: 'k5-vitrin3', kind: 'vitrin', angle: 0.3, name: 'Osmanlı dönemi buluntuları', text: 'Osmanlı dönemine ait seramikler ve küçük buluntular.' },
   ] },
   { n: 6, name: 'Geçiş alanı', plaster: true, windows: 3, items: [
@@ -84,5 +88,7 @@ export function itemPos(it: FloorItem): [number, number] {
 }
 /** Ortada duran eşyaların çarpışma çemberleri */
 export function itemCircles(f: FloorDef) {
-  return f.items.filter((it) => it.at).map((it) => ({ x: it.at![0], z: it.at![1], r: it.kind === 'maket' ? 2.0 : it.kind === 'pano' ? 0.8 : 0.75 }));
+  const tx = -Math.sin(STAIR_ANGLE), tz = Math.cos(STAIR_ANGLE), cx = Math.cos(STAIR_ANGLE) * STAIR_R, cz = Math.sin(STAIR_ANGLE) * STAIR_R;
+  const stair = [-1.2, 0, 1.2].map((d) => ({ x: cx + tx * d, z: cz + tz * d, r: 0.7 }));
+  return [...stair, ...f.items.filter((it) => it.at).map((it) => ({ x: it.at![0], z: it.at![1], r: it.kind === 'maket' ? 2.0 : it.kind === 'pano' ? 0.8 : 0.75 }))];
 }
