@@ -33,7 +33,11 @@ export const landingY = (k: number) => { let y = 0; for (let j = 0; j < k; j++) 
 /** k. kolun derinliği */
 export const flightDepth = FD;
 /** Hitabet kürsüsü: ikinci sahanlığın arkasında, üst kolun önünde (fotoğraf 6) */
-export const KURSU = { x0: flightX0(2) - 2.6, x1: flightX0(2), y: landingY(2), h: 1.6, halfW: 6.5 };
+/** Hitabet kürsüsü (fotoğraf 6): üst kolun önüne taşan blok merdivenle bütündür; gövde üst kolun içine gömülür,
+ *  üst levhası (h + 0,16) üst kolun 11. basamağıyla aynı hizada, arkadan merdiven doğrudan kürsünün üstüne iner.
+ *  back: kürsü üstünün basamakla birleştiği x; walk: yürüyüşte üstüne basılabilen arka şerit başlangıcı */
+const KU_STEPS = 10;
+export const KURSU = { x0: flightX0(2) - 2.6, x1: flightX0(2), back: flightX0(2) + KU_STEPS * 0.32, walk: flightX0(2) + KU_STEPS * 0.32 - 0.65, y: landingY(2), h: 1.6, top: landingY(2) + (KU_STEPS + 1) * 0.16, halfW: 6.5 };
 /** Fotoğraf 5/11: orta ve üst kolun iki yanında kaideye kadar uzanan yüksek traverten teras; üstünde cepheye paralel beşer mangal */
 export const BRAZIER_WALL = { x0: flightX0(1), x1: TERRACE_X, z0: FLIGHTS.halfW[1] + 0.2, z1: PLAZA.d / 2 - 2.5, h: PODIUM_H - 0.5 };
 
@@ -187,7 +191,8 @@ export function groundHeight(x: number, z: number): number {
   const az = Math.abs(z);
   if (az <= STAIRS.width / 2 && x >= STAIR_X0 && x < TERRACE_X) {
     const cap = az <= FLIGHTS.halfW[2] ? PODIUM_H : az <= FLIGHTS.halfW[1] ? landingY(2) : landingY(1);   // daralan kolların yanı sahanlık hizasında kalır
-    return Math.min(stairProfile(x), cap);
+    const st = Math.min(stairProfile(x), cap);
+    return az <= KURSU.halfW && x >= KURSU.walk && x <= KURSU.back + STAIRS.tread ? Math.max(st, KURSU.top) : st;   // kürsünün arka kenarı
   }
   if (x >= P.x0 && x <= P.x1 && az <= P.halfW) return PODIUM_H;
   return terrainHeight(x, z);
@@ -216,7 +221,7 @@ export function walkColliders(): Rect[] {
   // Şeref Holü duvarları, payeler ve lahit: interior.ts → hallColliders (allColliders ikisini birleştirir)
   add(FLAGPOLE.pos[0], FLAGPOLE.pos[2], 4, 4);
   add(INONU.pos[0], INONU.pos[2], 5.2, 5.8);
-  add((KURSU.x0 + KURSU.x1) / 2, 0, KURSU.x1 - KURSU.x0, KURSU.halfW * 2);   // hitabet kürsüsü
+  add((KURSU.x0 + KURSU.walk) / 2, 0, KURSU.walk - KURSU.x0, KURSU.halfW * 2);   // hitabet kürsüsü (arka şeridine üstten basılır)
   return out;
 }
 export const WALK = { eye: 1.7, radius: 0.5, bound: [-200, -360, 190, 150] as Rect, spawn: { x: 20, z: 0, yaw: -Math.PI / 2 }, door: { x: FRONT_X - 2, z: 0, yaw: -Math.PI / 2 } };

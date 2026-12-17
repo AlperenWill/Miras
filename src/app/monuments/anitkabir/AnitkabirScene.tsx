@@ -165,8 +165,8 @@ function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality;
           {/* 42 basamak tek draw call: düşük kalitede de basamak çizgileri görünür (fotoğraf 6) */}
           <Instances mat={m.travertineLight} items={items.steps} />
           {/* hitabet kürsüsü: merdivenin ortasında uzun alçak traverten taş; önünde kazınmış yazı */}
-          <Block pos={[(KURSU.x0 + KURSU.x1) / 2, KURSU.y + KURSU.h / 2 - 0.1, 0]} size={[KURSU.x1 - KURSU.x0, KURSU.h + 0.2, KURSU.halfW * 2]} mat={m.travertineLight} cast />
-          <Block pos={[(KURSU.x0 + KURSU.x1) / 2, KURSU.y + KURSU.h + 0.08, 0]} size={[KURSU.x1 - KURSU.x0 + 0.3, 0.16, KURSU.halfW * 2 + 0.3]} mat={m.travertine} />
+          <Block pos={[(KURSU.x0 + KURSU.back) / 2, KURSU.y + KURSU.h / 2 - 0.1, 0]} size={[KURSU.back - KURSU.x0, KURSU.h + 0.2, KURSU.halfW * 2]} mat={m.travertineLight} cast />
+          <Block pos={[(KURSU.x0 + KURSU.back) / 2 - 0.075, KURSU.top - 0.08, 0]} size={[KURSU.back - KURSU.x0 + 0.15, 0.16, KURSU.halfW * 2 + 0.3]} mat={m.travertine} />
           {kursu}
         </>
       )}

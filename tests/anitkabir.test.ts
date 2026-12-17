@@ -64,7 +64,7 @@ describe('yürüme modu', () => {
   it('meydandan kapıdan geçip lahde kadar engelsiz yürünür; duvarlar ve lahit engeldir', () => {
     // hitabet kürsüsü merdivenin ortasında: yanından dolaşılır
     expect(hit((KURSU.x0 + KURSU.x1) / 2, 0)).toBe(true);
-    for (let x = WALK.spawn.x; x < HALL.x1 - SARC_PLINTH.len - 0.5; x += 0.5) { const z = x > KURSU.x0 - 1 && x < KURSU.x1 + 1 ? KURSU.halfW + 1.5 : 0; expect(hit(x, z), `x=${x}`).toBe(false); }
+    for (let x = WALK.spawn.x; x < HALL.x1 - SARC_PLINTH.len - 0.5; x += 0.5) { const z = x > KURSU.x0 - 1 && x < KURSU.walk + 1 ? KURSU.halfW + 1.5 : 0; expect(hit(x, z), `x=${x}`).toBe(false); }
     expect(hit(HALL.front + 0.5, 4)).toBe(true);           // geçitler arasındaki paye
     expect(hit(SARCOPHAGUS[0], 0)).toBe(true);
     expect(hit(FRONT_X + 1, MAUSOLEUM.wid / 2 - 1)).toBe(true);   // köşe sütunu
