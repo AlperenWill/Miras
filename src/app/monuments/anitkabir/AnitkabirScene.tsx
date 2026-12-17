@@ -34,6 +34,8 @@ const BLOB = new THREE.IcosahedronGeometry(1, 0);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 10);
 const SPHERE = new THREE.SphereGeometry(0.5, 16, 12);
 const ROUNDED = new RoundedBoxGeometry(1, 1, 1, 2, 0.18);
+/** Anıtkabir'in geniş, sığ bronz mangal çanağı: ayak + kaide + çanak (dönel profil) */
+const BOWL = new THREE.LatheGeometry([[0, 0], [0.55, 0], [0.55, 0.12], [0.32, 0.2], [0.28, 0.75], [0.45, 0.85], [0.9, 0.95], [1.5, 1.2], [1.95, 1.6], [2.02, 1.72], [1.9, 1.72], [1.4, 1.32], [0, 1.22]].map(([x, y]) => new THREE.Vector2(x, y)), 40);
 
 interface Item { pos: V3; scale?: V3; rotY?: number }
 const _o = new THREE.Object3D();
@@ -149,15 +151,15 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
         </>
       )}
 
-      {/* meşaleler: gece modunda ışık saçar */}
+      {/* mangal çanakları (bronz): merdiven başında iki büyük, yan duvarların üstünde sıra halinde küçükler; gece büyükler yanar */}
       {[-1, 1].map((s) => (
         <group key={'t' + s} position={[STAIR_X0 + 2, PODIUM_H, s * (STAIRS.width / 2 + 3)]}>
-          <mesh geometry={CYL} material={m.bronze} position={[0, 1.1, 0]} scale={[0.5, 2.2, 0.5]} />
-          <mesh geometry={CYL} material={m.bronze} position={[0, 2.4, 0]} scale={[1.1, 0.4, 1.1]} />
-          {night && <mesh geometry={BLOB} material={m.flame} position={[0, 3.1, 0]} scale={[0.7, 1.1, 0.7]} />}
+          <mesh geometry={BOWL} material={m.bronze} scale={1.15} castShadow />
+          {night && <mesh geometry={BLOB} material={m.flame} position={[0, 2.2, 0]} scale={[0.8, 1.1, 0.8]} />}
           {night && quality !== 'low' && <pointLight position={[0, 4, 0]} color="#ffa64a" intensity={900} distance={70} decay={2} />}
         </group>
       ))}
+      {lvl < 2 && [-1, 1].flatMap((s) => [0.4, 0.65, 0.9].map((f) => <mesh key={'b' + s + f} geometry={BOWL} material={m.bronze} position={[STAIR_X0 + STAIRS_DEPTH * f, PODIUM_H, s * (STAIRS.width / 2 + 3)]} scale={0.7} castShadow />))}
     </group>
   );
 }
@@ -568,7 +570,7 @@ function Lamps({ m, night, quality }: { m: Materials; night: boolean; quality: Q
    ========================================================= */
 const TIMES: Record<TimeOfDay, { sun: V3; sunColor: string; sunI: number; sky: string; ground: string; hemiI: number; bg: string; fog: number }> = {
   sabah: { sun: [0.5, 0.34, -0.85], sunColor: '#ffd3a1', sunI: 2.0, sky: '#cfe0f5', ground: '#8a7a5a', hemiI: 0.6, bg: '#d6e3ef', fog: 0.0019 },
-  ogle: { sun: [-0.4, 1, 0.55], sunColor: '#fff3df', sunI: 2.7, sky: '#dcebfa', ground: '#9c8a66', hemiI: 0.75, bg: '#a9cdea', fog: 0.0013 },
+  ogle: { sun: [-0.4, 1, 0.55], sunColor: '#fff0d6', sunI: 3.3, sky: '#dcebfa', ground: '#9c8a66', hemiI: 0.75, bg: '#a9cdea', fog: 0.0013 },
   aksam: { sun: [-0.9, 0.26, 0.4], sunColor: '#ff9d5c', sunI: 2.1, sky: '#f0c5a0', ground: '#6a5a48', hemiI: 0.5, bg: '#eab38d', fog: 0.002 },
   gece: { sun: [0.35, 0.8, 0.4], sunColor: '#8fa6d8', sunI: 0.3, sky: '#2a3757', ground: '#0d0e14', hemiI: 0.45, bg: '#0b1020', fog: 0.0022 },
 };
@@ -605,7 +607,7 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
       <hemisphereLight ref={hemi} args={indoor ? ['#f2e4cc', '#3a3026', 0.55] : [t.sky, t.ground, hdri ? t.hemiI * 0.3 : t.hemiI]} />
       <directionalLight
         ref={sun} position={[t.sun[0] * 300 + 30, t.sun[1] * 300, t.sun[2] * 300]} color={t.sunColor} intensity={indoor ? 0 : t.sunI}
-        castShadow={shadows} shadow-mapSize={shadowRes >= 2 ? [2048, 2048] : [1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.6}
+        castShadow={shadows} shadow-mapSize={shadowRes >= 2 ? [4096, 4096] : [2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.6}
       />
     </>
   );

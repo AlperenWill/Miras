@@ -50,9 +50,9 @@ export function HallShell({ m }: { m: Materials }) {
   return (
     <group>
       {/* kalın ön duvar: ortada büyük geçit, iki yanında dar geçitler; aralarında iri payeler */}
-      {segs.map(([a, b], i) => <B key={i} p={[fx, y0 + H / 2, (a + b) / 2]} s={[D, H, b - a]} m={m.travertineLight} />)}
+      {segs.map(([a, b], i) => <B key={i} p={[fx, y0 + H / 2, (a + b) / 2]} s={[D, H, b - a]} m={m.travertineDark} />)}
       {passes.map((p, i) => <group key={'p' + i}>
-        <B p={[fx, y0 + p.h + (H - p.h) / 2, p.z]} s={[D, H - p.h, p.w]} m={m.travertineLight} />
+        <B p={[fx, y0 + p.h + (H - p.h) / 2, p.z]} s={[D, H - p.h, p.w]} m={m.travertineDark} />
         {/* geçit tavanı: kırmızı kaset, açık renk çerçeve */}
         <mesh geometry={BOX} material={m.travertine} position={[fx, y0 + p.h - 0.04, p.z]} scale={[D - 0.2, 0.08, p.w - 0.1]} />
         <mesh geometry={BOX} material={m.redMarble} position={[fx, y0 + p.h - 0.09, p.z]} scale={[D - 0.9, 0.04, p.w - 0.8]} />
@@ -352,19 +352,26 @@ function latticeMat() {
 }
 /** Yazı panosu: açık renk taş, ince çerçeve, kazınmış altın harfler (başlık, metin, imza) */
 function inscriptionMat(ins: { title: string; text: string; sign: string }) {
+  // fotoğraflardaki gibi: traverten duvara gömülü gri metal levha, büyük harfli kabartma yazı (üstten ışık: açık kenar + koyu gölge)
   const W = 640, H = 1640, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!;
-  g.fillStyle = '#d9cdb5'; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '160,145,120' : '245,238,222'},${Math.random() * 0.12})`; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
-  g.strokeStyle = '#9c8a6c'; g.lineWidth = 6; g.strokeRect(18, 18, W - 36, H - 36); g.lineWidth = 2; g.strokeRect(32, 32, W - 64, H - 64);
-  const gold = (y: number, txt: string, size: number, align: CanvasTextAlign = 'center', x = W / 2) => { g.font = `600 ${size}px Georgia, 'Times New Roman', serif`; g.textAlign = align;
-    g.fillStyle = 'rgba(60,45,25,.55)'; g.fillText(txt, x + 1.5, y + 1.5); g.fillStyle = '#b8892e'; g.fillText(txt, x, y); };
-  gold(110, ins.title, 46);
-  g.font = "500 27px Georgia, 'Times New Roman', serif"; const words = ins.text.split(' '), lines: string[] = []; let cur = '';
-  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > W - 110) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur);
-  const lh = Math.min(38, (H - 320) / lines.length); lines.forEach((l, i) => gold(180 + i * lh, l, Math.min(27, lh * 0.74), 'left', 55));
-  gold(H - 80, ins.sign, 26);
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#b9b8b2'); bg.addColorStop(0.5, '#a3a29c'); bg.addColorStop(1, '#8f8e88');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '70,70,66' : '225,224,218'},${Math.random() * 0.14})`; g.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 1 + Math.random() * 2); }
+  g.lineWidth = 10; g.strokeStyle = '#d6d5cf'; g.strokeRect(6, 6, W - 12, H - 12); g.lineWidth = 4; g.strokeStyle = '#6e6d68'; g.strokeRect(14, 14, W - 28, H - 28);
+  const emboss = (y: number, txt: string, size: number, align: CanvasTextAlign = 'center', x = W / 2, weight = 700) => {
+    g.font = `${weight} ${size}px 'Arial Narrow', Arial, Helvetica, sans-serif`; g.textAlign = align;
+    g.fillStyle = 'rgba(40,40,38,.75)'; g.fillText(txt, x + 2, y + 2);
+    g.fillStyle = 'rgba(245,244,238,.9)'; g.fillText(txt, x - 1, y - 1);
+    g.fillStyle = '#b4b3ad'; g.fillText(txt, x, y);
+  };
+  const up = (t: string) => t.toLocaleUpperCase('tr-TR');
+  emboss(120, up(ins.title), 52);
+  g.font = "700 30px 'Arial Narrow', Arial, Helvetica, sans-serif"; const words = up(ins.text).split(' '), lines: string[] = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > W - 90) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur);
+  const lh = Math.min(44, (H - 330) / lines.length); lines.forEach((l, i) => emboss(200 + i * lh, l, Math.min(30, lh * 0.8), 'center'));
+  emboss(H - 80, up(ins.sign), 30);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 });
+  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.45, metalness: 0.5, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.45 });   // dar geçitte okunabilsin diye hafif öz ışık
 }
 
 /** Pencere önündeki altın kafes (fotoğraflardaki geometrik, yıldız-daire desenli altın çubuk işi) */
