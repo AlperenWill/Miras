@@ -154,12 +154,14 @@ export const SHOWCASES: Showcase[] = (() => {
 /* ---------- kapılar (E ile geçilir) ---------- */
 export interface Door { id: string; label: string; level: Level; at: [number, number]; to: { level: Level; x: number; z: number; yaw: number } }
 const MM = towers().find((t) => t.name === 'Misak-ı Millî')!;
+/** 2. bölümün giriş duvarındaki iki kapı: ön koridorun ortadaki iki tonoz panosunun arasında kalsın (panolar z = ±6,25'te, 4,2 m) */
+export const MUSE2_DOOR_Z = 2.2;
 export const DOORS: Door[] = [
   { id: 'muze-giris', label: 'Müzeye gir (Misak-ı Millî Kulesi)', level: 'out', at: [MM.pos[0], MM.pos[2] - 6.6], to: { level: 'muze1', x: MUSE1.x0 + 2, z: (MUSE1.z0 + MUSE1.z1) / 2, yaw: -Math.PI / 2 } },
   { id: 'muze1-cik', label: 'Müzeden çık', level: 'muze1', at: [MUSE1.x0 + 0.8, (MUSE1.z0 + MUSE1.z1) / 2], to: { level: 'out', x: MM.pos[0], z: MM.pos[2] - 9, yaw: Math.PI } },
   { id: 'muze1-ileri', label: 'Panorama bölümüne geç', level: 'muze1', at: [MUSE1.x1 - 0.8, (MUSE1.z0 + MUSE1.z1) / 2], to: { level: 'muze2', x: MUSE2.x0 + MUSE2.ring / 2, z: -2, yaw: -Math.PI / 2 } },
-  { id: 'muze2-geri', label: '1. bölüme dön', level: 'muze2', at: [MUSE2.x0 + 0.8, -5], to: { level: 'muze1', x: MUSE1.x1 - 2, z: (MUSE1.z0 + MUSE1.z1) / 2, yaw: Math.PI / 2 } },
-  { id: 'muze2-cik', label: 'Müzeden çık', level: 'muze2', at: [MUSE2.x0 + 0.8, 5], to: { level: 'out', x: MM.pos[0] + 8, z: MM.pos[2] - 10, yaw: Math.PI } },
+  { id: 'muze2-geri', label: '1. bölüme dön', level: 'muze2', at: [MUSE2.x0 + 0.8, -MUSE2_DOOR_Z], to: { level: 'muze1', x: MUSE1.x1 - 2, z: (MUSE1.z0 + MUSE1.z1) / 2, yaw: Math.PI / 2 } },
+  { id: 'muze2-cik', label: 'Müzeden çık', level: 'muze2', at: [MUSE2.x0 + 0.8, MUSE2_DOOR_Z], to: { level: 'out', x: MM.pos[0] + 8, z: MM.pos[2] - 10, yaw: Math.PI } },
 ];
 export const DOOR_REACH = 2.2;
 

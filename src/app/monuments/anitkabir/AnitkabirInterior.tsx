@@ -5,7 +5,7 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { MAUSOLEUM, PODIUM_H, mausoleumColumns, type V3 } from './layout';
-import { COL_Z, DOORS, HALL, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
+import { COL_Z, DOORS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
 import type { Materials } from './materials';
 import { GENCLIGE_HITABE, ONUNCU_YIL } from './inscriptions';
 
@@ -253,8 +253,15 @@ function Room({ x0, x1, z0, z1, y, h, wall, floor, ceil }: { x0: number; x1: num
 function DoorSign({ at, facing, label, y }: { at: [number, number]; facing: number; label: string; y: number }) {
   const tex = useMemo(() => canvasTex(512, 96, (g) => { g.fillStyle = '#1f1b17'; g.fillRect(0, 0, 512, 96); g.fillStyle = '#f2e6c8'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 256, 50); }), [label]);
   return <group position={[at[0], y, at[1]]} rotation-y={facing}>
-    <mesh geometry={BOX} position={[0, 1.6, 0]} scale={[2.2, 3.2, 0.1]}><meshStandardMaterial color="#6b4f2e" metalness={0.6} roughness={0.4} /></mesh>
-    <mesh position={[0, 3.6, 0.07]}><planeGeometry args={[2.6, 0.5]} /><meshBasicMaterial map={tex} toneMapped={false} /></mesh>
+    {/* taş kasa (söve + lento), iki bronz kanat, aralarında derz, tutamaklar */}
+    {[-1, 1].map((s) => <mesh key={'s' + s} geometry={BOX} position={[s * 1.2, 1.65, 0.04]} scale={[0.22, 3.3, 0.18]}><meshStandardMaterial color="#d8ccb4" roughness={0.8} /></mesh>)}
+    <mesh geometry={BOX} position={[0, 3.36, 0.04]} scale={[2.62, 0.22, 0.2]}><meshStandardMaterial color="#d8ccb4" roughness={0.8} /></mesh>
+    {[-1, 1].map((s) => <group key={'k' + s} position={[s * 0.545, 0, 0]}>
+      <mesh geometry={BOX} position={[0, 1.62, 0]} scale={[1.07, 3.24, 0.08]}><meshStandardMaterial color="#5e4527" metalness={0.7} roughness={0.38} /></mesh>
+      {[0.95, 2.35].map((yy) => <mesh key={yy} geometry={BOX} position={[0, yy, 0.045]} scale={[0.78, yy < 2 ? 1.3 : 1.15, 0.02]}><meshStandardMaterial color="#7a5c34" metalness={0.75} roughness={0.32} /></mesh>)}
+      <mesh geometry={BOX} position={[-s * 0.4, 1.55, 0.08]} scale={[0.05, 0.42, 0.05]}><meshStandardMaterial color="#c9a65a" metalness={0.9} roughness={0.25} /></mesh>
+    </group>)}
+    <mesh position={[0, 3.82, 0.07]}><planeGeometry args={[2.6, 0.5]} /><meshBasicMaterial map={tex} toneMapped={false} /></mesh>
   </group>;
 }
 
@@ -409,10 +416,12 @@ export function Museum({ m, level }: { m: Materials; level: Level }) {
     {VAULTS.map((v) => <VaultBay key={v.i} v={v} m={m} />)}
     {PANORAMAS.map((p) => <PanoramaRoom key={p.id} p={p} wall={m.plaster} />)}
     <Library m={m} />
-    <DoorSign at={[M.x0 + 0.2, -5]} facing={Math.PI / 2} label="← 1. bölüm" y={y} />
-    <DoorSign at={[M.x0 + 0.2, 5]} facing={Math.PI / 2} label="Çıkış" y={y} />
+    <DoorSign at={[M.x0 + 0.2, -MUSE2_DOOR_Z]} facing={Math.PI / 2} label="← 1. bölüm" y={y} />
+    <DoorSign at={[M.x0 + 0.2, MUSE2_DOOR_Z]} facing={Math.PI / 2} label="Çıkış" y={y} />
     {/* ışık: halka koridor ve panoramalar (resimler hafif öz ışıklı) */}
-    {[[M.x0 + 2.5, 0], [midX, M.z1 - 2.5], [midX, M.z0 + 2.5], [M.x1 - 2.5, 0], [I.x0 + 6, 0], [midX + 6, 0]].map(([x, z], i) => <pointLight key={i} position={[x, y + 5.5, z]} color="#ffe8c8" intensity={420} distance={30} decay={2} />)}
+    {/* halka koridor: tonozların altından yumuşak, eşit ışık (duvara 2,5 m'den yüksekteki güçlü lamba duvar ve tonozu yakıyordu) */}
+    {[[M.x0 + 2.5, 0], [midX, M.z1 - 2.5], [midX, M.z0 + 2.5], [M.x1 - 2.5, 0]].map(([x, z], i) => <pointLight key={'h' + i} position={[x, y + 6.4, z]} color="#ffe8c8" intensity={110} distance={24} decay={1.6} />)}
+    {[[I.x0 + 6, 0], [midX + 6, 0]].map(([x, z], i) => <pointLight key={i} position={[x, y + 5.5, z]} color="#ffe8c8" intensity={420} distance={30} decay={2} />)}
   </group>;
 }
 
