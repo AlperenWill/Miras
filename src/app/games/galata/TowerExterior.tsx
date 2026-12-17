@@ -1,14 +1,19 @@
 /**
- * Kulenin dış görünüşü (prosedürel; GLB yok). Ölçüler yaklaşıktır: gövde yarıçapı 8,2 m, teras ~51,65 m,
- * külah ucu ~66,9 m. Gövde 1K prosedürel taş dokusu + normal haritasıyla kaplanır.
+ * Kulenin dış görünüşü (prosedürel; GLB yok). Fotoğraflara göre aşağıdan yukarıya:
+ *   taş kaide ve kemerli giriş → kaba yonu taş gövde (merdiven boyunca kayan, çerçeveli küçük pencereler)
+ *   → gövde tepesinde küçük kemerli pencere sırası ve silme → krem kesme taş kat: plasterler arasında kayıtlı, camlı büyük kemerler
+ *   → balkonu taşıyan konsol sırası → demir korkuluklu balkon (teras, ~51,65 m) → balkon seviyesinde kemerli camlı üst kat
+ *   → saçak → dikişli kurşun külah ve yaldızlı tepe süsü.
+ * Gövde yarıçapı 8,2 m (dış çap ~16,45 m) ve teras yüksekliği kaynaktan; pencere sayıları, kat yükseklikleri ve külahın oranı
+ * fotoğraflardan kestirildi (ölçülmedi). Külah fotoğraf oranında dik çizildi; bu yüzden tepe süsü ucu kaynaklardaki 66,9 m'yi aşar.
  */
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { stoneTextures } from './textures';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { facadeTextures, stoneTextures } from './textures';
 import { TOWER } from './dungeon';
 
 export const BALCONY_R = TOWER.outerR + 1.4;
-const UPPER_TOP = TOWER.terraceY + 6;
 
 function scaledUV(geo: THREE.BufferGeometry, sx: number, sy: number) {
   const uv = geo.attributes.uv as THREE.BufferAttribute;
@@ -24,67 +29,101 @@ export function useStoneMaterial(color = '#ffffff', sx = 1, sy = 1) {
   }, [color, sx, sy]);
 }
 
-export function TowerExterior({ shadows = false, segments = 40 }: { shadows?: boolean; segments?: number }) {
-  const stone = useStoneMaterial('#f3ece0');
-  const body = useMemo(() => scaledUV(new THREE.CylinderGeometry(TOWER.outerR, TOWER.outerR * 1.03, TOWER.terraceY, segments, 1, true), 8, 10), [segments]);
-  const upper = useMemo(() => scaledUV(new THREE.CylinderGeometry(TOWER.outerR - 0.5, TOWER.outerR - 0.5, UPPER_TOP - TOWER.terraceY, segments, 1, true), 7, 1.3), [segments]);
-  const lead = useMemo(() => new THREE.MeshStandardMaterial({ color: '#7d8a92', roughness: 0.55, metalness: 0.15 }), []);
-  const dark = useMemo(() => new THREE.MeshStandardMaterial({ color: '#1d1a17', roughness: 1 }), []);
-  const rail = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2c2a28', roughness: 0.6, metalness: 0.4 }), []);
-  // gövdedeki küçük kemerli pencereler (koyu nişler)
-  const windows = useMemo(() => {
-    const out: THREE.Matrix4[] = [];
-    const rows = [9, 17, 25, 33, 41, 47];
-    rows.forEach((y, r) => {
-      const n = r < 2 ? 4 : 6;
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + r * 0.4;
-        const m = new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * (TOWER.outerR + 0.02), y, Math.sin(a) * (TOWER.outerR + 0.02)),
-          new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -a + Math.PI / 2, 0)), new THREE.Vector3(1, 1, 1));
-        out.push(m);
-      }
-    });
-    return out;
+/** Kat yükseklikleri (m) ve yarıçaplar. Teras ve gövde yarıçapı kaynaktan, ötekiler fotoğraflardan kestirildi. */
+const Y = { plinth: 1.3, bodyTop: 44.45, band: 40.9, cream0: 45.05, cream1: 50.55, terrace: TOWER.terraceY, upperTop: 55.7, cone0: 56.35, coneTip: 70.0 };
+const R = { base: 8.3, bodyTop: 8.05, cream: 8.12, upper: TOWER.outerR - 0.5, eave: 8.75 };
+const bodyR = (y: number) => R.base + (R.bodyTop - R.base) * ((y - Y.plinth) / (Y.bodyTop - Y.plinth));
+
+const merge = (parts: THREE.BufferGeometry[]) => mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)))!;
+/** Düzlemde (+z'ye bakan) çizilmiş parçayı silindirin a açısına, r yarıçapına, y yüksekliğine yerleştirir */
+const onRing = (g: THREE.BufferGeometry, a: number, r: number, y: number) => { g.rotateY(Math.PI / 2 - a); g.translate(Math.cos(a) * r, y, Math.sin(a) * r); return g; };
+const box = (w: number, h: number, d: number) => { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv as THREE.BufferAttribute, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * dims[f][0], uv.getY(k) * dims[f][1]); } return g; };
+/** Metre ölçekli UV'li silindir (taş dokusu her yüzde aynı ölçekte) */
+const cyl = (rt: number, rb: number, h: number, seg: number, open = true) => scaledUV(new THREE.CylinderGeometry(rt, rb, h, seg, 1, open), Math.PI * (rt + rb), h);
+function archShape(w: number, h: number) { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(-w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, Math.PI, 0, true); s.lineTo(w / 2, 0); s.closePath(); return s; }
+function archPath(w: number, h: number) { const s = new THREE.Path(); s.moveTo(-w / 2, 0); s.lineTo(-w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, Math.PI, 0, true); s.lineTo(w / 2, 0); s.closePath(); return s; }
+/** Kemerli pencere çerçevesi: açıklığın çevresinde t kalınlığında, d derinliğinde taş */
+function archFrame(w: number, h: number, t: number, d: number) { const s = archShape(w + 2 * t, h + t); s.holes.push(archPath(w, h)); return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 10 }); }
+const archFill = (w: number, h: number) => new THREE.ShapeGeometry(archShape(w, h), 10);
+
+export function TowerExterior({ shadows = false, segments = 64 }: { shadows?: boolean; segments?: number }) {
+  const mats = useMemo(() => {
+    const t = facadeTextures();
+    return {
+      rubble: new THREE.MeshStandardMaterial({ map: t.rubble, normalMap: t.rubbleN, roughness: 0.95, normalScale: new THREE.Vector2(1.1, 1.1) }),
+      ashlar: new THREE.MeshStandardMaterial({ map: t.ashlar, normalMap: t.ashlarN, roughness: 0.85, normalScale: new THREE.Vector2(0.7, 0.7) }),
+      lead: new THREE.MeshStandardMaterial({ color: '#a3adb2', roughness: 0.5, metalness: 0.25 }),
+      glass: new THREE.MeshStandardMaterial({ color: '#46535d', roughness: 0.18, metalness: 0.15 }),
+      frame: new THREE.MeshStandardMaterial({ color: '#2b2723', roughness: 0.6 }),
+      dark: new THREE.MeshStandardMaterial({ color: '#1d1a17', roughness: 1 }),
+      iron: new THREE.MeshStandardMaterial({ color: '#1b1a19', roughness: 0.5, metalness: 0.5 }),
+      gold: new THREE.MeshStandardMaterial({ color: '#e0b84c', roughness: 0.3, metalness: 0.55 }),
+      wood: new THREE.MeshStandardMaterial({ color: '#3e2b1d', roughness: 0.75 }),
+      marble: new THREE.MeshStandardMaterial({ color: '#efece4', roughness: 0.5 }),
+    };
   }, []);
-  const winGeo = useMemo(() => { const s = new THREE.Shape(); s.moveTo(-0.55, 0); s.lineTo(-0.55, 1.6); s.absarc(0, 1.6, 0.55, Math.PI, 0, true); s.lineTo(0.55, 0); s.closePath(); return new THREE.ShapeGeometry(s, 6); }, []);
-  const arches = useMemo(() => {
-    const out: THREE.Matrix4[] = []; const n = 16;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2, r = TOWER.outerR - 0.48;
-      out.push(new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * r, TOWER.terraceY + 1.4, Math.sin(a) * r), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -a + Math.PI / 2, 0)), new THREE.Vector3(1.3, 1.9, 1)));
-    }
-    return out;
-  }, []);
-  const posts = useMemo(() => {
-    const out: THREE.Matrix4[] = []; const n = 120;
-    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; out.push(new THREE.Matrix4().makeTranslation(Math.cos(a) * (BALCONY_R - 0.1), TOWER.terraceY + 0.55, Math.sin(a) * (BALCONY_R - 0.1))); }
-    return out;
-  }, []);
+  const g = useMemo(() => {
+    const P: Record<keyof typeof mats, THREE.BufferGeometry[]> = { rubble: [], ashlar: [], lead: [], glass: [], frame: [], dark: [], iron: [], gold: [], wood: [], marble: [] };
+    const seg = segments;
+    // --- kaide ve gövde ---
+    P.ashlar.push(at(cyl(8.42, 8.5, Y.plinth, seg, false), 0, Y.plinth / 2, 0), at(cyl(R.base, 8.42, 0.22, seg), 0, Y.plinth + 0.11, 0));
+    P.rubble.push(at(cyl(R.bodyTop, R.base, Y.bodyTop - Y.plinth, seg), 0, (Y.plinth + Y.bodyTop) / 2, 0));
+    // giriş: kemerli kapı, taş çerçeve, üstünde kitabe levhası (yönü ve kitabe temsilî)
+    const door = Math.PI / 2, rd = bodyR(1.6) + 0.02;
+    P.wood.push(onRing(archFill(1.8, 3.3), door, rd, Y.plinth)); P.ashlar.push(onRing(archFrame(1.8, 3.3, 0.5, 0.3), door, rd - 0.05, Y.plinth));
+    P.marble.push(onRing(box(1.5, 0.7, 0.08), door, rd + 0.04, Y.plinth + 4.35));
+    // gövde pencereleri: merdiven boyunca kayan beş sıra, açık renk taş çerçeveli küçük kemerli açıklıklar
+    for (let k = 0; k < 10; k++) for (const a0 of [0.3, 1.9, 3.5, 5.0]) { const a = a0 + k * 0.4, y = 5.4 + k * 3.55;
+      if (Math.abs(((a - door + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.5 && y < 7) continue; const r = bodyR(y);
+      P.dark.push(onRing(archFill(0.45, 1.1), a, r + 0.01, y)); P.ashlar.push(onRing(archFrame(0.45, 1.1, 0.18, 0.12), a, r - 0.02, y - 0.02)); P.ashlar.push(onRing(box(0.8, 0.1, 0.2), a, r + 0.06, y - 0.05)); }
+    // gövdenin tepesindeki küçük kemerli pencere sırası
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + Math.PI / 12, r = bodyR(Y.band);
+      P.glass.push(onRing(archFill(0.95, 2.2), a, r + 0.01, Y.band)); P.frame.push(onRing(box(0.06, 2.0, 0.04), a, r + 0.03, Y.band + 1.0));
+      P.ashlar.push(onRing(archFrame(0.95, 2.2, 0.32, 0.18), a, r - 0.02, Y.band - 0.02), onRing(box(1.5, 0.16, 0.28), a, r + 0.08, Y.band - 0.08)); }
+    // silme
+    P.ashlar.push(at(cyl(8.36, R.bodyTop, 0.45, seg, false), 0, Y.bodyTop + 0.22, 0), at(cyl(8.4, 8.4, 0.16, seg, false), 0, Y.bodyTop + 0.5, 0));
+    // krem kesme taş kat: plasterler arasında büyük, kayıtlı camlı kemerler
+    P.ashlar.push(at(cyl(R.cream, R.cream, Y.cream1 - Y.cream0, seg), 0, (Y.cream0 + Y.cream1) / 2, 0));
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, y0 = Y.cream0 + 0.55, r = R.cream;
+      P.glass.push(onRing(archFill(1.5, 3.7), a, r + 0.01, y0));
+      P.frame.push(onRing(box(0.07, 3.6, 0.05), a, r + 0.03, y0 + 1.8), onRing(box(1.5, 0.07, 0.05), a, r + 0.03, y0 + 2.45), onRing(box(1.5, 0.07, 0.05), a, r + 0.03, y0 + 1.1));
+      P.ashlar.push(onRing(archFrame(1.5, 3.7, 0.28, 0.2), a, r - 0.02, y0), onRing(box(1.95, 0.16, 0.32), a, r + 0.1, y0 - 0.08));
+      const b = a + Math.PI / 16; P.ashlar.push(onRing(box(0.5, Y.cream1 - Y.cream0, 0.2), b, r + 0.08, (Y.cream0 + Y.cream1) / 2), onRing(box(0.72, 0.26, 0.32), b, r + 0.14, Y.cream1 - 0.2)); }
+    // balkonu taşıyan konsollar ve aralarındaki küçük kemerler
+    const NC = 48;
+    for (let i = 0; i < NC; i++) { const a = (i / NC) * Math.PI * 2;
+      for (let s = 0; s < 3; s++) { const d = 0.5 + s * 0.45; P.ashlar.push(onRing(box(0.34 + s * 0.04, 0.27, d), a, R.cream + d / 2, Y.cream1 + 0.14 + s * 0.27)); }
+      const b = a + Math.PI / NC, rr = Math.PI * (R.cream + 1.25) / NC - 0.2; const arc = new THREE.TorusGeometry(rr, 0.06, 5, 10, Math.PI); P.ashlar.push(onRing(arc, b, R.cream + 1.28, Y.cream1 + 0.42)); }
+    P.ashlar.push(at(cyl(BALCONY_R - 0.12, R.cream + 1.25, 0.2, seg, false), 0, Y.terrace - 0.38, 0));
+    // balkon döşemesi ve korkuluk
+    P.ashlar.push(at(cyl(BALCONY_R, BALCONY_R - 0.1, 0.3, seg, false), 0, Y.terrace - 0.15, 0));
+    { const rr = BALCONY_R - 0.12;
+      for (const [y, t] of [[Y.terrace + 1.1, 0.045], [Y.terrace + 0.14, 0.03], [Y.terrace + 0.95, 0.018]] as const) { const tor = new THREE.TorusGeometry(rr, t, 5, seg * 2); tor.rotateX(Math.PI / 2); P.iron.push(at(tor, 0, y, 0)); }
+      for (let i = 0; i < 200; i++) { const a = (i / 200) * Math.PI * 2, post = i % 10 === 0; P.iron.push(onRing(box(post ? 0.07 : 0.03, 1.1, post ? 0.07 : 0.03), a, rr, Y.terrace + 0.55)); } }
+    // balkon seviyesindeki üst kat: kemerli camlı açıklıklar
+    P.ashlar.push(at(cyl(R.upper, R.upper, Y.upperTop - Y.terrace, seg), 0, (Y.terrace + Y.upperTop) / 2, 0));
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + Math.PI / 16, r = R.upper, y0 = Y.terrace + 0.12;
+      P.glass.push(onRing(archFill(1.3, 2.8), a, r + 0.01, y0)); P.frame.push(onRing(box(0.06, 2.7, 0.05), a, r + 0.03, y0 + 1.35), onRing(box(1.3, 0.06, 0.05), a, r + 0.03, y0 + 2.0));
+      P.ashlar.push(onRing(archFrame(1.3, 2.8, 0.22, 0.14), a, r - 0.02, y0));
+      P.ashlar.push(onRing(box(0.36, Y.upperTop - Y.terrace, 0.14), a + Math.PI / 16, r + 0.06, (Y.terrace + Y.upperTop) / 2)); }
+    // saçak: silme, modilyonlar, alt yüzü
+    P.ashlar.push(at(cyl(8.0, R.upper, 0.35, seg, false), 0, Y.upperTop + 0.17, 0), at(cyl(R.eave, 8.05, 0.3, seg, false), 0, Y.cone0 - 0.15, 0));
+    for (let i = 0; i < 64; i++) P.ashlar.push(onRing(box(0.14, 0.2, 0.55), (i / 64) * Math.PI * 2, 8.2, Y.upperTop + 0.42));
+    { const ring = new THREE.RingGeometry(R.upper, R.eave, seg); ring.rotateX(Math.PI / 2); P.ashlar.push(at(ring, 0, Y.cone0 - 0.3, 0)); }
+    // kurşun külah ve levha dikişleri (48 ince fitil)
+    { const h = Y.coneTip - Y.cone0, rb = R.eave - 0.05, L = Math.hypot(h, rb), tilt = Math.atan2(rb, h); P.lead.push(at(new THREE.ConeGeometry(rb, h, seg * 2, 1, true), 0, Y.cone0 + h / 2, 0));
+      for (let i = 0; i < 48; i++) { const rib = new THREE.BoxGeometry(0.06, L, 0.06); rib.rotateX(-tilt); P.lead.push(onRing(rib, (i / 48) * Math.PI * 2, rb / 2 + 0.03, Y.cone0 + h / 2)); } }
+    // yaldızlı tepe süsü
+    P.gold.push(at(new THREE.CylinderGeometry(0.22, 0.42, 0.6, 16), 0, Y.coneTip + 0.2, 0), at(new THREE.SphereGeometry(0.5, 20, 14), 0, Y.coneTip + 0.95, 0),
+      at(new THREE.CylinderGeometry(0.06, 0.1, 1.7, 10), 0, Y.coneTip + 2.2, 0), at(new THREE.SphereGeometry(0.22, 16, 10), 0, Y.coneTip + 2.95, 0), at(new THREE.ConeGeometry(0.08, 0.8, 10), 0, Y.coneTip + 3.5, 0));
+    const out = {} as Record<keyof typeof mats, THREE.BufferGeometry>; for (const k of Object.keys(P) as (keyof typeof mats)[]) out[k] = merge(P[k]); return out;
+  }, [segments]);
   return (
     <group>
-      <mesh geometry={body} material={stone} position={[0, TOWER.terraceY / 2, 0]} castShadow={shadows} receiveShadow={shadows} />
-      <Inst geo={winGeo} mat={dark} mats={windows} />
-      {/* teras: konsollu döşeme, korkuluk */}
-      <mesh position={[0, TOWER.terraceY - 0.2, 0]} receiveShadow={shadows} castShadow={shadows}>
-        <cylinderGeometry args={[BALCONY_R, TOWER.outerR, 0.6, segments]} /><meshStandardMaterial color="#cfc3ad" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, TOWER.terraceY + 1.08, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow={shadows}><torusGeometry args={[BALCONY_R - 0.1, 0.04, 6, 96]} /><primitive object={rail} attach="material" /></mesh>
-      <Inst geo={useMemo(() => new THREE.CylinderGeometry(0.02, 0.02, 1.1, 4), [])} mat={rail} mats={posts} cast={shadows} />
-      {/* üst kat ve kemerli açıklıklar */}
-      <mesh geometry={upper} material={stone} position={[0, (TOWER.terraceY + UPPER_TOP) / 2, 0]} castShadow={shadows} receiveShadow={shadows} />
-      <Inst geo={winGeo} mat={dark} mats={arches} />
-      <mesh position={[0, UPPER_TOP + 0.2, 0]}><cylinderGeometry args={[TOWER.outerR + 0.2, TOWER.outerR - 0.4, 0.5, segments]} /><meshStandardMaterial color="#d9cdb6" roughness={0.9} /></mesh>
-      {/* kurşun kaplı külah */}
-      <mesh material={lead} position={[0, (UPPER_TOP + 0.4 + TOWER.height) / 2, 0]} castShadow={shadows}>
-        <coneGeometry args={[TOWER.outerR + 0.4, TOWER.height - UPPER_TOP - 0.4, segments]} />
-      </mesh>
-      <mesh position={[0, TOWER.height + 0.6, 0]}><cylinderGeometry args={[0.06, 0.12, 1.4, 6]} /><meshStandardMaterial color="#b8962e" metalness={0.6} roughness={0.35} /></mesh>
+      {(Object.keys(g) as (keyof typeof mats)[]).map((k) => <mesh key={k} geometry={g[k]} material={mats[k]} castShadow={shadows && k !== 'glass'} receiveShadow={shadows} />)}
     </group>
   );
 }
+const at = (g: THREE.BufferGeometry, x: number, y: number, z: number) => { g.translate(x, y, z); return g; };
 
-function Inst({ geo, mat, mats, cast = false }: { geo: THREE.BufferGeometry; mat: THREE.Material; mats: THREE.Matrix4[]; cast?: boolean }) {
-  const mesh = useMemo(() => { const m = new THREE.InstancedMesh(geo, mat, mats.length); mats.forEach((x, i) => m.setMatrixAt(i, x)); m.castShadow = cast; return m; }, [geo, mat, mats, cast]);
-  return <primitive object={mesh} />;
-}
 export { scaledUV };

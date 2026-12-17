@@ -66,6 +66,22 @@ Kısa tutulan nefes cezasız tekrarlanır. Kaydıramayanlar için ekranda "basam
 - **Ses dosyası yok.** Tüm sesler Web Audio ile sentezlenir; anlatım tarayıcının konuşma sentezidir (cihazda Türkçe ses yoksa yalnızca altyazı).
 - Şehir dokusu ve kıyı çizgisi **kabadır** (blok kutular, elle yaklaşık su maskesi); yalnızca 4 bakış noktasının yönleri gerçek koordinatlardan hesaplanır.
 
+## Dış cephe ayrıntıları (fotoğraflardan tahmin)
+`TowerExterior.tsx` kullanıcının verdiği fotoğraflara göre aşağıdan yukarı şöyle çizildi (sayılar ve yükseklikler **fotoğraftan tahmindir, ölçülmedi**):
+- Kesme taş kaide; hafif daralan, gri-bej moloz taş gövde (`facadeTextures()` içindeki prosedürel doku + normal haritası).
+- Kapı: ahşap kemer, kesme taş çerçeve, üstünde mermer kitabe (temsilî; gerçek yönü ve metni doğrulanmadı).
+- Gövde boyunca merdivenin sarmalını izleyen 4 sıra × 10 küçük pencere.
+- ~40,9 m'de 12 camlı kemerli pencere kuşağı, silme.
+- Krem sıvalı kat: 16 camlı kemer, aralarında 16 plaster.
+- 48 üç kademeli konsol, aralarında küçük kemerler, korniş; balkon döşemesi ve demir korkuluk (200 parmaklık).
+- Üst kat: 16 camlı kemer, saçak, 64 modilyon.
+- Kurşun kaplı külah (48 nervür) ve altın renkli alem.
+
+**Yükseklik çelişkisi:** Kaynaklar toplam 66,9 m ve teras 51,65 m verir; ama fotoğraflarda külah bu oranlardan daha dik ve uzundur.
+Oynanış terasa bağlı olduğu için teras 51,65 m'de bırakıldı, külah fotoğraf oranıyla çizildi (uç ~70 m, alem ~73,5 m).
+Yani modelin toplam yüksekliği kaynaktaki 66,9 m'den **büyüktür**; bu bilinçli bir görsel tercihtir.
+Yeni geometrinin telefondaki performans etkisi **ölçülmedi**.
+
 ## Mobil test kontrol listesi
 Geliştirme ortamında yalnızca ekran kartsız tarayıcıda (swiftshader, ~9 FPS) işlevsel test yapıldı. **Gerçek telefonda FPS ölçülmedi.**
 - [ ] Orta segment Android (Adreno 6xx) ve iPhone 11/12'de her bölümde 45+ FPS (Chrome DevTools / Safari Web Inspector, 30 sn)

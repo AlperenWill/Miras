@@ -217,6 +217,8 @@ function Intro({ blocks }: { blocks: number }) {
   const { camera, scene } = useThree();
   useEffect(() => { scene.fog = new THREE.Fog('#e7b48e', 400, 5000); (camera as THREE.PerspectiveCamera).fov = 45; (camera as THREE.PerspectiveCamera).updateProjectionMatrix(); return () => { scene.fog = null; }; }, [camera, scene]);
   useFrame(({ clock }) => {
+    const dbg = (window as unknown as { __introCam?: [number, number, number, number] }).__introCam;   // ?debug incelemesi: [açı, yükseklik, uzaklık, bakış yüksekliği]
+    if (dbg) { camera.position.set(Math.cos(dbg[0]) * dbg[2], dbg[1], Math.sin(dbg[0]) * dbg[2]); camera.lookAt(0, dbg[3], 0); return; }
     const a = clock.elapsedTime * 0.06 + 2.2;
     camera.position.set(Math.cos(a) * 85, 22 + Math.sin(clock.elapsedTime * 0.1) * 4, Math.sin(a) * 85);
     camera.lookAt(0, 34, 0);
