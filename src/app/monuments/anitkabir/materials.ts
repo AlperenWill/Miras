@@ -260,8 +260,8 @@ export function createMaterials() {
     rope: new THREE.MeshStandardMaterial({ color: '#7a1424', roughness: 0.8 }),
     ironBlack: new THREE.MeshStandardMaterial({ color: '#15151a', roughness: 0.55, metalness: 0.6 }),
     // aslan taşı: açık krem kalker, ince gözenek; yele pullu kabartma; ağız ve göz oyukları koyu
-    lion: new THREE.MeshStandardMaterial({ color: '#efe7d8', roughness: 0.82, map: lionTex('stone'), bumpMap: lionTex('stoneBump'), bumpScale: 1.2, emissive: '#4a4234', emissiveIntensity: 0.4 }),
-    lionMane: new THREE.MeshStandardMaterial({ color: '#ece3d2', roughness: 0.86, map: lionTex('mane'), bumpMap: lionTex('maneBump'), bumpScale: 4, emissive: '#4a4234', emissiveIntensity: 0.4 }),
+    lion: new THREE.MeshStandardMaterial({ vertexColors: true, color: '#efe7d8', roughness: 0.82, map: lionTex('stone'), bumpMap: lionTex('stoneBump'), bumpScale: 1.2, emissive: '#4a4234', emissiveIntensity: 0.22 }),
+    lionMane: new THREE.MeshStandardMaterial({ vertexColors: true, color: '#ece3d2', roughness: 0.86, map: lionTex('mane'), bumpMap: lionTex('maneBump'), bumpScale: 4, emissive: '#4a4234', emissiveIntensity: 0.22 }),
     lionDark: new THREE.MeshStandardMaterial({ color: '#4a4136', roughness: 0.95 }),
     treeDark: new THREE.MeshStandardMaterial({ color: '#3e5c38', roughness: 1, flatShading: true }),
     treeLight: new THREE.MeshStandardMaterial({ color: '#6f8f4e', roughness: 1, flatShading: true }),
@@ -296,7 +296,7 @@ export function applyNight(m: Materials, night: boolean) {
   m.travertine.emissive.set(night ? '#ffb86a' : '#000000'); m.travertine.emissiveIntensity = night ? 0.12 : 0;
   m.kilim.emissive.set(night ? '#ffc98a' : '#000000'); m.kilim.emissiveIntensity = night ? 0.1 : 0;
   m.gold.emissive.set(night ? '#c98a2a' : '#000000'); m.gold.emissiveIntensity = night ? 0.6 : 0;
-  for (const mat of [m.lion, m.lionMane]) mat.emissiveIntensity = night ? 0.15 : 0.4;
+  for (const mat of [m.lion, m.lionMane]) mat.emissiveIntensity = night ? 0.1 : 0.22;
   m.revak.emissive.set(night ? '#ffcf8a' : '#5a4630'); m.revak.emissiveIntensity = night ? 0.3 : 0.55;
   m.hallWall.emissive.set('#ffd9a0'); m.hallWall.emissiveIntensity = night ? 0.3 : 0.03;
   m.bulb.color.set(night ? '#fff0c2' : '#b9b4a6');
@@ -334,7 +334,7 @@ function lionTex(kind: 'stone' | 'stoneBump' | 'mane' | 'maneBump') {
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
   if (!bump) t.colorSpace = THREE.SRGBColorSpace;
-  if (kind.startsWith('mane')) t.repeat.set(5, 2.5); else t.repeat.set(2, 2);
+  if (!kind.startsWith('mane')) t.repeat.set(2, 2);   // yele UV'si zaten metre ölçekli (1,28 m = 8 pul)
   return (_lion[kind] = t);
 }
 

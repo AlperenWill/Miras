@@ -5,8 +5,7 @@ import { CameraControls, Environment, Html, PerformanceMonitor } from '@react-th
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import CameraControlsImpl from 'camera-controls';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { sculptLion, toGeometry, type RawLion } from './lionSculpt';
 import type { MonumentSceneProps, Quality, TimeOfDay } from '../types';
 import { useMonumentStore } from '../store';
 import { pinnedQuality } from '../useDeviceProfile';
@@ -327,62 +326,38 @@ function InonuTomb({ m }: { m: Materials }) {
    ASLANLI YOL
    ========================================================= */
 const ROAD_MID: V3 = [LION_ROAD.x, 0, LION_ROAD.startZ - LION_ROAD.length / 2];
-/* Aslanlı Yol aslanı (kullanıcının gönderdiği fotoğrafa göre): yere yatmış, uzun alçak gövde; iri, köşeli baş
-   ağzı açık ve yola bakar; boyun ve göğüs pullu yeleyle kaplı; ön patiler öne uzanır; kuyruk sağrıyı dolanıp
-   tabana iner. Yerel +x başın yönü, y=0 ince taban taşının altı. Üç parça: taş, yele, koyu oyuklar. */
-function makeLion(hi: boolean) {
-  // hi: yakın görünüm (yumuşak hatlar, parmak, diş, göz); düşük: aynı biçimin hafif sürümü
-  const S = new THREE.SphereGeometry(0.5, hi ? 20 : 10, hi ? 14 : 7), s = new THREE.SphereGeometry(0.5, hi ? 10 : 6, hi ? 6 : 4);
-  const R = new RoundedBoxGeometry(1, 1, 1, hi ? 2 : 1, 0.3), RS = new RoundedBoxGeometry(1, 1, 1, 1, 0.12);
-  const stone: THREE.BufferGeometry[] = [], mane: THREE.BufferGeometry[] = [], dark: THREE.BufferGeometry[] = [];
-  const add = (to: THREE.BufferGeometry[], g: THREE.BufferGeometry, p: V3, sc: V3, rz = 0) => to.push((g.index ? g.toNonIndexed() : g.clone()).scale(...sc).rotateZ(rz).translate(...p));
-  const T = (p: V3, sc: V3, g: THREE.BufferGeometry = R, rz = 0) => add(stone, g, p, sc, rz);
-  T([0.02, 0.06, 0], [4.35, 0.12, 1.55], RS);                         // heykelin ince taban taşı
-  // gövde
-  T([-1.45, 0.64, 0], [1.2, 1.04, 1.16], S);                          // yuvarlak sağrı
-  T([-0.62, 0.6, 0], [1.9, 0.96, 1.08]);                              // gövde (sırt düz, hafif çukur)
-  T([0.42, 0.66, 0], [1.05, 1.06, 1.2]);                              // omuz ve göğüs
-  for (const z of [-1, 1]) {
-    T([-1.22, 0.56, z * 0.5], [1.02, 0.82, 0.26], S);                // but kabartması
-    T([-0.62, 0.23, z * 0.5], [0.78, 0.22, 0.3]);                    // arka pati
-    if (hi) for (const t of [-0.09, 0, 0.09]) T([-0.22, 0.2, z * 0.5 + t], [0.12, 0.15, 0.09], s);
-    T([0.62, 0.5, z * 0.52], [0.52, 0.7, 0.26]);                     // omuz–dirsek
-    T([1.08, 0.26, z * 0.45], [1.3, 0.3, 0.34]);                     // ön kol, öne uzanmış
-    T([1.82, 0.24, z * 0.45], [0.42, 0.25, 0.4]);                    // ön pati
-    if (hi) for (const t of [-0.14, -0.047, 0.047, 0.14]) T([2.01, 0.2, z * 0.45 + t], [0.15, 0.16, 0.1], s);   // parmaklar
-    T([1.02, 1.56, z * 0.33], [0.2, 0.22, 0.12], s);                  // kulak
-    add(dark, s, [1.675, 1.28, z * 0.24], [0.05, 0.08, 0.22]);        // badem biçimli derin göz oyuğu
-    T([1.6, 0.95, z * 0.36], [0.4, 0.5, 0.2], S);                    // yanak
-    add(mane, S, [1.3, 0.98, z * 0.44], [0.3, 0.95, 0.18]);          // yüzü çevreleyen yan yele
-    if (hi) T([1.84, 0.53, z * 0.22], [0.04, 0.08, 0.04], RS);               // üst köpek dişi
-    if (hi) T([1.84, 0.35, z * 0.2], [0.04, 0.07, 0.04], RS);               // alt köpek dişi
-  }
-  // kuyruk: sağrının arkasından dolanır, tabanda öne uzanır (bir yanda)
-  // (butun üstüne yapışık kabartma: butu arkadan dolanır, tabanda öne uzanır)
-  T([-1.22, 0.56, 0.6], [1.05, 0.95, 0.8], new THREE.TorusGeometry(0.5, 0.06, hi ? 8 : 4, hi ? 32 : 12, Math.PI).rotateZ(Math.PI / 2));
-  T([-0.82, 0.13, 0.6], [0.8, 0.1, 0.12], RS);
-  T([-0.38, 0.14, 0.6], [0.22, 0.13, 0.14], s);                       // kuyruk ucu püskülü
-  // baş: iri ve köşeli
-  T([1.25, 1.02, 0], [0.85, 1.05, 0.92]);                             // kafa
-  T([1.62, 1.44, 0], [0.22, 0.14, 0.9]);                              // kaş çıkıntısı
-  T([1.62, 0.88, 0], [0.36, 0.62, 0.8], S);                           // düz, geniş yüz önü
-  T([1.76, 1.04, 0], [0.16, 0.16, 0.42], S);                           // yassı geniş burun
-  T([1.7, 0.66, 0], [0.3, 0.18, 0.78], S);                            // üst dudak
-  T([1.75, 0.25, 0], [0.32, 0.14, 0.6]);                              // alt çene
-  add(dark, R, [1.72, 0.44, 0], [0.3, 0.3, 0.64]);                   // geniş açık ağız
-  // yele: boyun ve göğüs
-  add(mane, S, [0.58, 0.98, 0], [1.34, 1.36, 1.24]);
-  add(mane, S, [0.95, 1.32, 0], [0.8, 0.6, 0.98]);                    // ense, başın arkası
-  const merge = (a: THREE.BufferGeometry[]) => { const g = mergeGeometries(a)!; a.forEach((x) => x.dispose()); return g; };
-  const out = { stone: merge(stone), mane: merge(mane), dark: merge(dark) };
-  S.dispose(); s.dispose(); R.dispose(); RS.dispose();
-  return out;
+/* Aslanlı Yol aslanı (kullanıcının gönderdiği fotoğrafa göre): tek parça yontulmuş heykel, lionSculpt.ts.
+   Ağlar Web Worker'da üretilir (ana iş parçacığı donmaz); önce hafif sürüm, ardından yakın görünüm gelir. */
+type LionGeo = { stone: THREE.BufferGeometry; mane: THREE.BufferGeometry };
+const lionGeo: { hi?: LionGeo; lo?: LionGeo } = {};
+const lionListeners = new Set<() => void>();
+let lionStarted = false;
+function startLionSculpt() {
+  if (lionStarted) return; lionStarted = true;
+  const done = (hi: boolean, g: LionGeo) => { lionGeo[hi ? 'hi' : 'lo'] = g; lionListeners.forEach((f) => f()); };
+  const sync = () => { for (const hi of [false, true]) if (!lionGeo[hi ? 'hi' : 'lo']) done(hi, sculptLion(hi)); };
+  try {
+    const w = new Worker(new URL('./lionWorker.ts', import.meta.url), { type: 'module' });
+    let left = 2;
+    w.onmessage = (e: MessageEvent<{ hi: boolean; lion: RawLion }>) => {
+      done(e.data.hi, { stone: toGeometry(e.data.lion.stone), mane: toGeometry(e.data.lion.mane) });
+      if (--left === 0) w.terminate();
+    };
+    w.onerror = () => { w.terminate(); sync(); };
+    w.postMessage({ hi: false }); w.postMessage({ hi: true });
+  } catch { sync(); }
 }
-const LION_HI = makeLion(true), LION_LO = makeLion(false), LIONS = lions();
+function useLionGeo() {
+  const [, force] = useState(0);
+  useEffect(() => { const f = () => force((x) => x + 1); lionListeners.add(f); startLionSculpt(); return () => { lionListeners.delete(f); }; }, []);
+  return lionGeo;
+}
+const LIONS = lions();
 /** Bu uzaklığın içindeki aslanlar ayrıntılı çizilir (yüksek kalitede hepsi) */
 const LION_NEAR = (q: Quality) => (q === 'high' ? Infinity : q === 'medium' ? 70 : 40);
 function LionRoad({ m, quality }: { m: Materials; quality: Quality }) {
   // aslan başına ayrıntı: kameraya yakın olanlar tam model, diğerleri hafif sürüm (saniyede ~3 kontrol)
+  const geo = useLionGeo();
   const [near, setNear] = useState('');
   const acc = useRef(1);
   useFrame(({ camera }, dt) => {
@@ -401,6 +376,7 @@ function LionRoad({ m, quality }: { m: Materials; quality: Quality }) {
     return {
       ped1: P.map((p) => ({ pos: [p[0], 0.225, p[2]] as V3, scale: [LION_PED.across, 0.45, LION_PED.along] as V3 })),
       ped2: L.map((l) => ({ pos: [l.pos[0], 0.675, l.pos[2]] as V3, scale: [LION_PED.across - 0.6, 0.45, 3.1] as V3 })),   // her aslana ayrı kaide
+      slab: L.map((l) => ({ pos: [l.pos[0], l.pos[1] + 0.06, l.pos[2]] as V3, scale: [4.35, 0.12, 1.55] as V3 })),        // heykelin ince taban taşı
       walls,
     };
   }, []);
@@ -411,11 +387,11 @@ function LionRoad({ m, quality }: { m: Materials; quality: Quality }) {
       <Instances mat={m.travertine} items={items.walls} />
       <Instances mat={m.travertineLight} items={items.ped1} cast={quality === 'high'} />
       <Instances mat={m.travertineLight} items={items.ped2} cast={quality === 'high'} />
-      {([[LION_HI, split.hi], [LION_LO, split.lo]] as const).map(([g, it], k) => it.length > 0 && (
-        <group key={k}>
+      <Instances mat={m.travertineLight} items={items.slab} />
+      {([[geo.hi ?? geo.lo, split.hi], [geo.lo ?? geo.hi, split.lo]] as const).map(([g, it], k) => g && it.length > 0 && (
+        <group key={k} position={[0, 0.12, 0]}>
           <Instances geo={g.stone} mat={m.lion} items={it} cast={quality !== 'low'} />
           <Instances geo={g.mane} mat={m.lionMane} items={it} cast={quality !== 'low'} />
-          <Instances geo={g.dark} mat={m.lionDark} items={it} />
         </group>
       ))}
     </group>
