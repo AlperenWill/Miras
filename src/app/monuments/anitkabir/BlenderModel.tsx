@@ -11,14 +11,17 @@ import { useGLTF, useTexture } from '@react-three/drei';
 const BASE = import.meta.env.BASE_URL;
 export const MODEL_URL = `${BASE}anitkabir/anitkabir.glb`;
 const LM_URL = `${BASE}anitkabir/hol-lightmap.jpg`;
+/** dış parçaların Blender'da pişirilmiş ortam kapanması (AO=1 ile anitkabir_build.py), ikinci UV'de */
+const AO_URL = `${BASE}anitkabir/dis-ao.webp`;
 /** pişirmede ışık haritası 1/ölçek ile sıkıştırıldı (hol-lightmap.json) */
 export const HOL_LM_SCALE = 0.2041;
 
 function Model({ night, onReady }: { night: boolean; onReady: () => void }) {
   const { scene } = useGLTF(MODEL_URL, false, true);
-  const lm = useTexture(LM_URL);
+  const [lm, ao] = useTexture([LM_URL, AO_URL]);
   const root = useMemo(() => {
     lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.channel = 1; lm.needsUpdate = true;
+    ao.flipY = false; ao.colorSpace = THREE.NoColorSpace; ao.channel = 1; ao.anisotropy = 4; ao.needsUpdate = true;
     const mats = new Set<THREE.MeshStandardMaterial>();
     scene.traverse((o) => {
       const me = o as THREE.Mesh; if (!me.isMesh) return;
@@ -30,11 +33,15 @@ function Model({ night, onReady }: { night: boolean; onReady: () => void }) {
         if (isHall && me.geometry.attributes.uv1) {
           // holün ışığı pişirildi: iç mekânda güneş/gölge yok, ışık haritası verir
           const c = m.clone(); c.lightMap = lm; c.userData.hall = true; me.material = c; mats.add(c);
-        } else mats.add(m);
+        } else {
+          // dış cepheler: Blender AO'su köşe/oyuk gölgesini verir, güneş ve gölgesi dinamik kalır
+          if (me.geometry.attributes.uv1) { m.aoMap = ao; m.aoMapIntensity = 1; m.needsUpdate = true; }
+          mats.add(m);
+        }
       }
     });
     return { scene, mats };
-  }, [scene, lm]);
+  }, [scene, lm, ao]);
   useEffect(() => {
     for (const m of root.mats) {
       if (m.userData.hall) m.lightMapIntensity = (night ? 0.4 : 1) * Math.PI / HOL_LM_SCALE;
