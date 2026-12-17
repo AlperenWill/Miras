@@ -22,7 +22,7 @@ export function Galleries() {
   // yan nef ve galeri dış duvarlarında içeriden parlayan pencereler (gün ışığı)
   const wins = useMemo(() => { const g = archPane(1.6, 3.4), im = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1d6').multiplyScalar(1.5), toneMapped: false, side: THREE.DoubleSide }), 66), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0;
     for (const s of [-1, 1]) for (const y of [4.2, 16.5]) for (let i = 0; i < 14; i++) im.setMatrixAt(k++, M4.compose(new THREE.Vector3(-30 + ((i + 0.5) / 14) * 60, y, s * (AISLE_Z - 0.03)), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s > 0 ? Math.PI : 0), new THREE.Vector3(1, 1, 1)));
-    for (let i = 0; i < 12; i++) if (i !== 5 && i !== 6) im.setMatrixAt(k++, M4.compose(new THREE.Vector3(NARTHEX.x0 + 0.03, 4.6, -26 + ((i + 0.5) / 12) * 52), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), new THREE.Vector3(0.8, 0.8, 0.8)));   // narteks batı duvarı (loş kalsın: küçük)
+    for (let i = 0; i < 12; i++) if (i < 4 || i > 7) im.setMatrixAt(k++, M4.compose(new THREE.Vector3(NARTHEX.x0 + 0.03, 4.6, -26 + ((i + 0.5) / 12) * 52), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), new THREE.Vector3(0.8, 0.8, 0.8)));   // narteks batı duvarı (loş kalsın: küçük)
     im.count = k; return im; }, []);
   return <primitive object={wins} />;
 }

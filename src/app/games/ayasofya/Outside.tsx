@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { Alem, WindowRow, cobble, grass, makeMats, pointedWindow, sbox, scyl, uvScale, withRepeat, type Mats } from '../topkapi/kit';
 import { Birds } from '../topkapi/Courtyards';
 import { AISLE_Z, ARCH_Y, DOME_RISE, DOME_WINDOWS, NARTHEX, R, RING_Y, APEX_Y } from './hagia';
-import { DOOR_HALF, FACADE_DOOR, FACADE_DOOR_Z, FACADE_X, SADIRVAN, YARD, yardTrees } from './walk';
+import { DOOR_HALF, FACADE_DOOR, FACADE_X, SADIRVAN, YARD, yardTrees } from './walk';
 
 const Y = new THREE.Vector3(0, 1, 0);
 /** Ayasofya'nın dış sıvası: sıcak toprak/pembe tonu, ince kat silmeleri, hafif lekeler (4 m'de bir tekrar) */
@@ -184,15 +184,16 @@ class Fallback extends Component<{ fallback: ReactNode; children: ReactNode }, {
   static getDerivedStateFromError() { return { failed: true }; }
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
-/** İçeriden görülen batı cephesi: kapı açıklığı (FACADE_DOOR_Z) dışında dolu duvar */
+/** İçeriden görülen batı cephesi: üç kapı açıklığı (FACADE_DOOR) dışında dolu duvar */
 function FacadeInside() {
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: facadeTex(), roughness: 0.9 }), []);
-  const z0 = FACADE_DOOR_Z - FACADE_DOOR.half, z1 = FACADE_DOOR_Z + FACADE_DOOR.half, Z = AISLE_Z, top = 13 - FACADE_DOOR.h;
+  const { half, h, z: doors } = FACADE_DOOR, Z = AISLE_Z, top = 13 - h;
+  const edges = [-Z, ...doors.flatMap((c) => [c - half, c + half]), Z];   // duvar parçaları: kenar çiftleri arası
   return (
     <group>
-      <mesh geometry={sbox(1, 13, z0 + Z)} material={mat} position={[FACADE_X, 6.5, (z0 - Z) / 2]} />
-      <mesh geometry={sbox(1, 13, Z - z1)} material={mat} position={[FACADE_X, 6.5, (z1 + Z) / 2]} />
-      <mesh geometry={sbox(1, top, z1 - z0)} material={mat} position={[FACADE_X, 13 - top / 2, FACADE_DOOR_Z]} />
+      {edges.filter((_, i) => i % 2 === 0).map((a, i) => { const b = edges[2 * i + 1];
+        return <mesh key={i} geometry={sbox(1, 13, b - a)} material={mat} position={[FACADE_X, 6.5, (a + b) / 2]} />; })}
+      {doors.map((c) => <mesh key={c} geometry={sbox(1, top, 2 * half)} material={mat} position={[FACADE_X, 13 - top / 2, c]} />)}
     </group>
   );
 }

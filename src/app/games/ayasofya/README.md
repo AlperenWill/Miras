@@ -186,6 +186,8 @@ Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`In
 - **Modelde gerçek geçit:** modelin kapıları duvara yapışık düz yüzeylerdi. Orta kapıda cephe, dış narteksin iç duvarı ve
   gövdenin batı duvarı kapı dikdörtgeninin çevresinden kırpıldı. Narteksin içindeki görünmeyen yatay set yüzeyleri silindi.
   Cephe geçidi ±1,3 m genişlikte, 4 m yüksekliktedir (`walk.ts` → `FACADE_DOOR`). Payandalar yürüyüşte engel.
+- **Yan kapılar da açık:** z −6,3 ve 6,5'teki iki yan kapı dış nartekse açılır (modelde aynı yöntemle delindi).
+  İç narteks ve nefe yalnızca orta kapıdan geçilir. Yedek kod kabuğunda (`CodeShell`) yan kapı yok.
 - **Atıf oyunda da var:** ☀ panelinin altında model sahibine ve CC BY 4.0 lisansına bağlantı.
 - **Narteksten gök görünür:** narteks bölgesinde de gökyüzü ve açık arka plan çizilir (önceden kapıdan bakınca gök siyahtı).
 - **Şadırvan:** modeldeki sekiz sütunlu, kubbeli sekizgen yapı güneybatı avluda. Kaynaklardaki tarifle uyumlu

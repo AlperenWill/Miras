@@ -21,8 +21,8 @@ export const FACADE_X = NARTHEX.x0 - 0.5;                             // batı c
 export const DOOR_HALF = 1.9;                                        // cephe ve İmparator Kapısı açıklığı yarı genişliği
 /** Cephe kapısı binanın ana ekseninde (İmparator Kapısı ile aynı hizada). Modelde 1,6 m kuzeydeydi, model düzeltildi */
 export const FACADE_DOOR_Z = 0;
-/** Modeldeki cephe geçidi: z ±1,3, yükseklik 4 m (model bu ölçüde delindi) */
-export const FACADE_DOOR = { half: 1.3, h: 4 } as const;
+/** Modeldeki cephe geçitleri: orta kapı ve iki yan kapı; her biri z ±1,3, yükseklik 4 m (model bu ölçüde delindi) */
+export const FACADE_DOOR = { half: 1.3, h: 4, z: [-6.3, FACADE_DOOR_Z, 6.5] } as const;
 /** Dış modelin cephe önündeki dört payandası: x aralığı ve z aralıkları */
 export const FACADE_BUTTRESS = { x0: -61.5, x1: -57.4, z: [[-10.2, -8.6], [-4, -2.4], [2.4, 4], [9, 10.6]] as [number, number][] };
 /** Şadırvan: dış modeldeki sekizgen köşk (avlunun güneybatısı) */
@@ -53,7 +53,7 @@ const MINBAR_SEG: [V2, V2] = [[MINBAR[0] - MINBAR_DIR[0] * 3.3, MINBAR[2] - MINB
 export function structural(level: Level, x: number, z: number, pad: number): boolean {
   if (level === 'galeri') return z > R + 0.55 + pad && z < AISLE_Z - 0.5 - pad && Math.abs(x) < NAVE_X - 0.5 - pad;   // yalnızca güney galeri
   // kapılı iki duvar: batı cephesi (x −43…−42) ve narteks–nef duvarı (x −33,05…−30,95); kalınlık + pad içinde yalnızca kapı açıklığı
-  if (Math.abs(x - FACADE_X) < 0.5 + pad) return Math.abs(z - FACADE_DOOR_Z) < FACADE_DOOR.half - pad;
+  if (Math.abs(x - FACADE_X) < 0.5 + pad) return FACADE_DOOR.z.some((c) => Math.abs(z - c) < FACADE_DOOR.half - pad);
   if (Math.abs(x - NARTHEX.mid) < 0.5 + pad || Math.abs(x - (NARTHEX.x1 + 1)) < 1.05 + pad) return Math.abs(z) < DOOR_HALF - pad;
   if (x < FACADE_X) return x > YARD.x0 + pad && Math.abs(z) < YARD.z - pad;                                         // avlu
   if (x < NARTHEX.x1 + 1) return Math.abs(z) < 27.6 - pad;                                                         // narteks
