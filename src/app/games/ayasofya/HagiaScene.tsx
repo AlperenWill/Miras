@@ -262,15 +262,15 @@ export function Lighting({ hour, shadows, focus, outside }: { hour: number; shad
 }
 
 /** İç–dış geçiş: bölge değişince arka plan ve sis yoğunluğu anında değişir */
-export function Atmosphere({ outside }: { outside: boolean }) {
+export function Atmosphere({ outside, sky = outside }: { outside: boolean; sky?: boolean }) {
   const { scene } = useThree();
   // tek bir sis nesnesi: değiştirmek yerine rengi/yoğunluğu güncellenir (yeni nesne shader'ları yeniden derletebilir)
   const fog = useMemo(() => new THREE.FogExp2('#c4d8ea', 0.0045), []);
   useEffect(() => { scene.fog = fog; return () => { scene.fog = null; }; }, [scene, fog]);
   useEffect(() => {
-    scene.background = new THREE.Color(outside ? '#a9c9e8' : '#0d0906');
+    scene.background = new THREE.Color(sky ? '#a9c9e8' : '#0d0906');
     fog.color.set(outside ? '#c4d8ea' : '#1a120b'); fog.density = outside ? 0.0045 : 0.0012;
-  }, [scene, fog, outside]);
+  }, [scene, fog, outside, sky]);
   return null;
 }
 export { APEX_Y };

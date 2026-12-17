@@ -181,5 +181,9 @@ Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`In
 - **Avlu 15 m batıya kaydı:** batı cephesi modelde x = −57,5. Avlu `x −123..−58`.
 - **İki narteks:** dış narteks (`NARTHEX.x0 = −57` … `mid = −50`) ve iç narteks (`mid` … `x1 = −33`). Arada kapılı duvar var.
 - **Giriş kapısı z = −1,6'da:** modelin payandası z 0,8–2,4'te. O yüzden kapı biraz kuzeye alındı. Payandalar yürüyüşte engel.
-- **Doğrulanmayanlar:** modelin gerçeğe uygunluğu, kuzeybatıdaki sekizgen yapının şadırvan olduğu, kapı kayması. Performans ölçülmedi.
+- **Atıf oyunda da var:** ☀ panelinin altında model sahibine ve CC BY 4.0 lisansına bağlantı.
+- **Narteksten gök görünür:** narteks bölgesinde de gökyüzü ve açık arka plan çizilir (önceden kapıdan bakınca gök siyahtı).
+- **Şadırvan:** modeldeki sekiz sütunlu, kubbeli sekizgen yapı güneybatı avluda. Kaynaklardaki tarifle uyumlu
+  (1740, I. Mahmud; Bizans Patrikhanesi'nin yerinde: https://www.worldhistory.org/image/22373/ablution-fountain-of-hagia-sophia/). Kesin konumu ölçülmedi.
+- **Doğrulanmayanlar:** modelin her ayrıntıda gerçeğe uygunluğu, kapı kayması. Performans ölçülmedi.
   Telefonda 2,9 MB ek indirme olur.
