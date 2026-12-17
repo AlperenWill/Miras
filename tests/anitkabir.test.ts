@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from '../src/app/monuments/data/ankara-anitkabir.json';
-import { COL_Z, DOORS, EXHIBITS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
-import { FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIR_X0, TERRACE_X, WALK, groundHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
+import { COL_Z, DOORS, EXHIBITS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
+import { FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, FLIGHTS, KURSU, STAIR_X0, TERRACE_X, WALK, flightX0, groundHeight, lionPedestals, BRAZIER_WALL, PODIUM_H as PH, landingY, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
 
 describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
   it('bilinen ölçü ve sayılar', () => {
@@ -19,6 +19,20 @@ describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
     const s = stairSteps(), last = s[s.length - 1];
     expect(last.pos[1] + last.size[1] / 2).toBeCloseTo(PODIUM_H, 5);
   });
+  it('her aslan kendi kaidesinde (yan yana çift yok)', () => {
+    const P = lionPedestals();
+    expect(P).toHaveLength(24);
+    lions().forEach((l, i) => { expect(l.pos[0]).toBe(P[i][0]); expect(l.pos[2]).toBe(P[i][2]); });
+  });
+  it('merdiven: alt kol en geniş ve terasların önünden geçer; teraslar yüksek; üst kol cephe genişliğinde', () => {
+    expect(FLIGHTS.halfW[0]).toBeGreaterThan(BRAZIER_WALL.z0);
+    expect(FLIGHTS.halfW[0]).toBeGreaterThan(FLIGHTS.halfW[1]);
+    expect(FLIGHTS.halfW[1]).toBeGreaterThan(FLIGHTS.halfW[2]);
+    expect(Math.abs(FLIGHTS.halfW[2] * 2 - MAUSOLEUM.wid)).toBeLessThan(2);
+    expect(BRAZIER_WALL.x0).toBe(flightX0(1));
+    expect(BRAZIER_WALL.h).toBeGreaterThan(PH - 1);
+    expect(FLIGHTS.n.reduce((a, b) => a + b, 0)).toBe(42);
+  });
   it('aslanlar ve yol ağaçsız alanda kalır', () => {
     for (const l of lions()) expect(isClear(l.pos[0], l.pos[2])).toBe(false);
   });
@@ -28,13 +42,29 @@ describe('yürüme modu', () => {
   const hit = (x: number, z: number) => allColliders().some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
   it('zemin: meydan 0, merdiven rampa, teras ve hol kaide yüksekliğinde', () => {
     expect(groundHeight(0, 0)).toBe(0);
-    expect(groundHeight((STAIR_X0 + TERRACE_X) / 2, 0)).toBeCloseTo(PODIUM_H / 2, 5);
+    expect(groundHeight(STAIR_X0 + 0.1, 0)).toBeGreaterThan(0);
+    expect(groundHeight(flightX0(1) - 0.5, 0)).toBeCloseTo(landingY(1), 5);   // birinci sahanlık
+    expect(groundHeight(flightX0(2) - 0.5, 10)).toBeCloseTo(landingY(2), 5);  // ikinci sahanlık
+    expect(groundHeight(TERRACE_X - 0.5, FLIGHTS.halfW[2] + 1)).toBeCloseTo(landingY(2), 5);   // daralan kolun yanı
+    expect(groundHeight(TERRACE_X - 0.5, FLIGHTS.halfW[1] + 1)).toBeCloseTo(landingY(1), 5);
     expect(groundHeight(TERRACE_X + 2, 0)).toBe(PODIUM_H);
     expect(groundHeight(SARCOPHAGUS[0] - 8, 0)).toBe(PODIUM_H);
-    expect(groundHeight(TERRACE_X + 2, 40)).toBe(0);      // kaidenin dışı
+    // kaidenin dışı: yanlarda yükselen sırt, kaide üst bandının altında kalır; meydan düz
+    expect(groundHeight(TERRACE_X + 30, 30)).toBeCloseTo(terrainHeight(TERRACE_X + 30, 30), 6);
+    expect(terrainHeight(TERRACE_X + 30, 30)).toBeGreaterThan(2.5);
+    expect(terrainHeight(TERRACE_X + 30, 30)).toBeLessThan(PODIUM_H - 1.5);
+    expect(terrainHeight(STAIR_X0 - 1, 30)).toBe(0);
+    expect(terrainHeight(0, -60)).toBe(0);
+  });
+  it('merdiven 42 basamak; sahanlıklar dahil rampa yürünebilir eğimde', () => {
+    let prev = 0;
+    for (let x = STAIR_X0; x < TERRACE_X; x += 0.1) { const h = groundHeight(x, 0); expect(h).toBeGreaterThanOrEqual(prev - 1e-9); expect(h - prev).toBeLessThan(0.6); prev = h; }
+    expect(prev).toBeCloseTo(PODIUM_H, 1);
   });
   it('meydandan kapıdan geçip lahde kadar engelsiz yürünür; duvarlar ve lahit engeldir', () => {
-    for (let x = WALK.spawn.x; x < SARCOPHAGUS[0] - 4; x += 0.5) expect(hit(x, 0), `x=${x}`).toBe(false);
+    // hitabet kürsüsü merdivenin ortasında: yanından dolaşılır
+    expect(hit((KURSU.x0 + KURSU.x1) / 2, 0)).toBe(true);
+    for (let x = WALK.spawn.x; x < HALL.x1 - SARC_PLINTH.len - 0.5; x += 0.5) { const z = x > KURSU.x0 - 1 && x < KURSU.x1 + 1 ? KURSU.halfW + 1.5 : 0; expect(hit(x, z), `x=${x}`).toBe(false); }
     expect(hit(HALL.front + 0.5, 4)).toBe(true);           // geçitler arasındaki paye
     expect(hit(SARCOPHAGUS[0], 0)).toBe(true);
     expect(hit(FRONT_X + 1, MAUSOLEUM.wid / 2 - 1)).toBe(true);   // köşe sütunu
@@ -47,7 +77,7 @@ describe('Şeref Holü (v2)', () => {
     expect(pierXs()).toHaveLength(HALL.bays + 1); expect(HALL.bays).toBe(9);
     expect(torchPositions()).toHaveLength(12);
     expect(HALL.beams).toBe(27);
-    const t = SARC_SIZE[0] * SARC_SIZE[1] * SARC_SIZE[2] * 2.7; expect(t).toBeGreaterThan(36); expect(t).toBeLessThan(44);
+    expect(SARC_SIZE[2] / 2).toBeLessThan(HALL.window.halfW);   // fotoğraf 2: lahit pencerenin dibinde, pencereden dar
   });
   it('sütunlarla hol arasında koridor yok: galeriler sütun hattına kadar uzanır, yan cephe sütun aralarında kapalıdır', () => {
     expect(HALL.halfW).toBeGreaterThan(COL_Z - 0.5);
@@ -94,7 +124,8 @@ describe('Görev: bayrağı lahde ört', () => {
     expect(questInteract('done', SARCOPHAGUS[0] - 3, 0)).toBeNull();
     const blocked = allColliders().some(([x0, z0, x1, z1]) => FLAG_STAND[0] > x0 - 0.5 && FLAG_STAND[0] < x1 + 0.5 && FLAG_STAND[2] > z0 - 0.5 && FLAG_STAND[2] < z1 + 0.5);
     expect(blocked).toBe(false);
-    const sx = SARCOPHAGUS[0] - 1.9 - WALK.radius - 0.1;
+    const sx = HALL.x1 - SARC_PLINTH.len - WALK.radius - 0.1;   // kaidenin önü
+    expect(questInteract('carrying', sx, 0)?.id).toBe('quest:drape');
     expect(allColliders().some(([x0, z0, x1, z1]) => sx > x0 - WALK.radius && sx < x1 + WALK.radius && 0 > z0 - WALK.radius && 0 < z1 + WALK.radius)).toBe(false);
   });
 });

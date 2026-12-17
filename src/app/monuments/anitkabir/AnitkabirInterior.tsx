@@ -5,7 +5,7 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { MAUSOLEUM, PODIUM_H, mausoleumColumns, type V3 } from './layout';
-import { COL_Z, DOORS, HALL, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_SIZE, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
+import { COL_Z, DOORS, HALL, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
 import type { Materials } from './materials';
 import { GENCLIGE_HITABE, ONUNCU_YIL } from './inscriptions';
 
@@ -31,7 +31,7 @@ function rnd(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147
 /* =========================================================
    ŞEREF HOLÜ — dış kabuk (sütun hattında; yan cephede sütun araları pencere)
    ========================================================= */
-export function HallShell({ m }: { m: Materials }) {
+export function HallShell({ m, glb = false }: { m: Materials; glb?: boolean }) {
   const { front, x0, x1, door, window: win } = HALL, H = MAUSOLEUM.colH, y0 = PODIUM_H, hz = COL_Z;
   const sideCols = useMemo(() => mausoleumColumns().filter((c) => Math.abs(Math.abs(c[2]) - hz) < 0.01 && c[0] > front - 1).map((c) => c[0]).sort((a, b) => a - b), [hz, front]);
   const bays = useMemo(() => { const xs = [front, ...sideCols.filter((x) => x > front + 0.8 && x < x1)], out: { a: number; b: number }[] = []; for (let i = 0; i < xs.length - 1; i++) out.push({ a: xs[i] + (i === 0 ? 0 : 0.75), b: xs[i + 1] - 0.75 }); out.push({ a: xs[xs.length - 1] + 0.75, b: x1 + 1.2 }); return out; }, [sideCols, front, x1]);
@@ -47,22 +47,33 @@ export function HallShell({ m }: { m: Materials }) {
   const passes = [{ z: 0, w: door.w, h: door.h }, { z: -sd.z, w: sd.w, h: sd.h }, { z: sd.z, w: sd.w, h: sd.h }];
   const lattice = useMemo(() => latticeMat(), []);
   const panels = useMemo(() => [inscriptionMat(GENCLIGE_HITABE), inscriptionMat(ONUNCU_YIL)], []);
+  const gates = passes.map((p, i) => (i === 0 ? [-1, 1] : [i === 1 ? 1 : -1]).map((s) => { const leafW = i === 0 ? p.w / 2 : p.w; return <mesh key={i + '_' + s} material={lattice} position={[front + leafW / 2 + 0.55, y0 + (p.h - 0.4) / 2, p.z + s * (p.w / 2 - 0.1)]}>
+    <boxGeometry args={[leafW, p.h - 0.4, 0.04]} /></mesh>; }));
+  const plaques = [-1, 1].map((s, i) => { const pw = D - 1.1, ph = pw / 0.39, z = s * (sd.z + sd.w / 2 - 0.02); return <group key={'y' + s}>
+    <mesh geometry={BOX} material={m.steel} position={[fx, y0 + 1.1 + ph / 2, z - s * 0.01]} scale={[pw + 0.12, ph + 0.12, 0.03]} />
+    <mesh material={panels[i]} position={[fx, y0 + 1.1 + ph / 2, z - s * 0.03]} rotation-y={s < 0 ? 0 : Math.PI}><planeGeometry args={[pw, ph]} /></mesh>
+  </group>; });
+  // Blender modeli: duvarlar modelden; burada yalnız açık duran kafes kapı kanatları ve yazıt levhaları
+  if (glb) return <group>{gates}{plaques}</group>;
   return (
     <group>
       {/* kalın ön duvar: ortada büyük geçit, iki yanında dar geçitler; aralarında iri payeler */}
-      {segs.map(([a, b], i) => <B key={i} p={[fx, y0 + H / 2, (a + b) / 2]} s={[D, H, b - a]} m={m.portico} />)}
+      {segs.map(([a, b], i) => <B key={i} p={[fx, y0 + H / 2, (a + b) / 2]} s={[D, H, b - a]} m={m.ashlar} />)}
       {passes.map((p, i) => <group key={'p' + i}>
-        <B p={[fx, y0 + p.h + (H - p.h) / 2, p.z]} s={[D, H - p.h, p.w]} m={m.portico} />
+        <B p={[fx, y0 + p.h + (H - p.h) / 2, p.z]} s={[D, H - p.h, p.w]} m={m.ashlar} />
         {/* geçit tavanı: kırmızı kaset, açık renk çerçeve */}
         <mesh geometry={BOX} material={m.travertine} position={[fx, y0 + p.h - 0.04, p.z]} scale={[D - 0.2, 0.08, p.w - 0.1]} />
         <mesh geometry={BOX} material={m.redMarble} position={[fx, y0 + p.h - 0.09, p.z]} scale={[D - 0.9, 0.04, p.w - 0.8]} />
-        {/* dış uçta açık duran bronz kafes kapı kanatları (cam yok): duvarlara katlanmış */}
-        {(i === 0 ? [-1, 1] : [i === 1 ? 1 : -1]).map((s) => { const leafW = i === 0 ? p.w / 2 : p.w; return <mesh key={s} material={lattice} position={[front + leafW / 2 + 0.05, y0 + (p.h - 0.4) / 2, p.z + s * (p.w / 2 - 0.06)]} rotation-y={0}>
-          <boxGeometry args={[leafW, p.h - 0.4, 0.06]} /></mesh>; })}
+        {/* fotoğraf 9: krem mermer zemin, ortada küçük kilim motifi */}
+        <mesh geometry={BOX} material={m.whiteMarble} position={[fx, y0 + 0.02, p.z]} scale={[D, 0.04, p.w]} receiveShadow />
+        <mesh material={m.revakCeiling} position={[fx, y0 + 0.045, p.z]} rotation-x={-Math.PI / 2}><planeGeometry args={[Math.min(1.4, D - 1), Math.min(0.6, p.w * 0.3)]} /></mesh>
+        {/* geçit ağızlarında koyu yeşil damarlı mermer pilastrlar */}
+        {[-1, 1].flatMap((sz) => [front + 0.25, x0 - 0.25].map((px) => <mesh key={sz + '_' + px} geometry={BOX} material={m.verde} position={[px, y0 + p.h / 2, p.z + sz * (p.w / 2 - 0.02)]} scale={[0.5, p.h, 0.05]} />))}
+        {/* dış uçta açık duran siyah demir kafes kapı kanatları (halka desenli, cam yok): duvarlara katlanmış */}
+        {gates[i]}
       </group>)}
-      {/* yazılar: yan geçitlerin dış duvarlarında, geçide bakan yüzde (solda Gençliğe Hitabe, sağda Onuncu Yıl Nutku) */}
-      {[-1, 1].map((s, i) => <mesh key={'y' + s} material={panels[i]} position={[fx, y0 + 0.9 + 3.6, s * (sd.z + sd.w / 2 - 0.02)]} rotation-y={s < 0 ? 0 : Math.PI}>
-        <planeGeometry args={[D - 0.5, 7.2]} /></mesh>)}
+      {/* yazılar (fotoğraf 9-10): yan geçitlerin dış duvarında, traverten içine gömülü gri metal kabartma levha */}
+      {plaques}
       {/* yan cephe: sütun araları korkuluk + bronz kayıtlı yüksek pencere + üst kuşak (sütunla hol arasında koridor YOK) */}
       <Inst mat={m.travertineLight} items={win3.para} /><Inst mat={m.travertineLight} items={win3.band} />
       <Inst mat={m.glass} items={win3.glass} /><Inst mat={m.bronze} items={win3.mull} />
@@ -77,77 +88,142 @@ export function HallShell({ m }: { m: Materials }) {
 /* =========================================================
    ŞEREF HOLÜ — iç
    ========================================================= */
-export function HallInterior({ m, night, lite }: { m: Materials; night: boolean; lite: boolean }) {
-  const { x0, x1, halfW, nave, pierZ, pier, floorY, ceilY, galleryY, vaultRise, niche, window: win, beams, door } = HALL, len = x1 - x0, cx = (x0 + x1) / 2;
+export function HallInterior({ m, night, glb = false }: { m: Materials; night: boolean; lite: boolean; glb?: boolean }) {
+  // fotoğraf 2 birebir: tek nefli hol — mavimsi gri ince damarlı mermer duvarlar, yerden az yukarıda oyuk ışıklı pencereler ve aralarında
+  // siyah meşaleler, kırmızı-beyaz çizgili tavan (ortaya yakın iki renkli şerit), cilalı kırmızı mermer zemin, arkada dar beyaz çerçeveli
+  // nişte kemerli kafesli pencere, dibinde küçük lahit, önünde pahlı beyaz kaide ve halka
+  const { x0, x1, nave, pierZ, pier, floorY, ceilY, niche, window: win, door, sideNiche: sn } = HALL, len = x1 - x0, cx = (x0 + x1) / 2;
   const xs = useMemo(() => pierXs(), []);
-  const bayW = len / HALL.bays, galW = halfW - pierZ - pier / 2, galC = pierZ + pier / 2 + galW / 2;
-  const vault = useMemo(() => groinVault(bayW, galW, vaultRise), [bayW, galW, vaultRise]);
+  const wz = pierZ - pier / 2;                                       // yan duvarın iç yüzü
+  const H = ceilY - floorY, nTop = sn.y0 + sn.h;
   const items = useMemo(() => {
-    const piers: { p: V3; s: V3 }[] = [], beam: { p: V3; s: V3 }[] = [], tStem: { p: V3; s: V3 }[] = [], tBowl: { p: V3; s: V3 }[] = [], tFlame: { p: V3; s: V3 }[] = [], bars: { p: V3; s: V3 }[] = [];
-    for (const x of xs.slice(1, -1)) for (const s of [-1, 1]) piers.push({ p: [x, floorY + (galleryY - floorY) / 2, s * pierZ], s: [pier, galleryY - floorY, pier] });
-    for (let i = 1; i <= beams; i++) { const x = x0 + (i * len) / (beams + 1); if (x > x1 - niche.depth) continue; beam.push({ p: [x, ceilY - 0.4, 0], s: [0.45, 0.8, nave * 2] }); }
-    for (const t of torchPositions()) { const s = Math.sign(t[2]); tStem.push({ p: [t[0], t[1] - 0.2, t[2]], s: [0.05, 2.6, 0.05] }); tBowl.push({ p: [t[0], t[1] + 1.05, t[2] - s * 0.05], s: [0.42, 0.09, 0.42] }); tFlame.push({ p: [t[0], t[1] + 1.35, t[2] - s * 0.05], s: [0.2, 0.55, 0.2] }); }
-    // halat direkleri: orta holün iki yanında, lahde giden yol açık (fotoğraflardaki pirinç direkli kırmızı halat)
-    const posts: { p: V3; s: V3 }[] = [], feet: { p: V3; s: V3 }[] = [], rope: { p: V3; s: V3 }[] = [], step = 3.6;
-    for (const zz of [-5.6, 5.6]) for (let x = x0 + 6; x < x1 - 10; x += step) {
-      posts.push({ p: [x, floorY + 0.46, zz], s: [0.035, 0.92, 0.035] }); feet.push({ p: [x, floorY + 0.03, zz], s: [0.17, 0.03, 0.17] }); posts.push({ p: [x, floorY + 0.94, zz], s: [0.06, 0.06, 0.06] });
-      if (x + step < x1 - 10) rope.push({ p: [x + step / 2, floorY + 0.8, zz], s: [step - 0.08, 0.035, 0.035] });
+    const nx: number[] = []; for (let i = 1; i < xs.length - 2; i++) nx.push((xs[i] + xs[i + 1]) / 2);   // 7 bölmede birer oyuk pencere
+    const mull: { p: V3; s: V3 }[] = [], pane: { p: V3; s: V3 }[] = [], screen: { p: V3; s: V3 }[] = [];
+    const lower: { p: V3; s: V3 }[] = [], sill: { p: V3; s: V3 }[] = [], jamb: { p: V3; s: V3 }[] = [], glow: { p: V3; s: V3 }[] = [];
+    const tStem: { p: V3; s: V3 }[] = [], tFoot: { p: V3; s: V3 }[] = [], tFlame: { p: V3; s: V3 }[] = [], tCup: { p: V3; s: V3 }[] = [];
+    for (const s of [-1, 1]) {
+      let from = x0;
+      for (const x of nx) { const a = x - sn.w / 2, b = x + sn.w / 2;
+        lower.push({ p: [(from + a) / 2, floorY + nTop / 2, s * pierZ], s: [a - from, nTop, pier] }); from = b;
+        sill.push({ p: [x, floorY + sn.y0 / 2, s * pierZ], s: [sn.w, sn.y0, pier] });
+        for (const e of [a, b]) jamb.push({ p: [e + (e === a ? 0.03 : -0.03), floorY + sn.y0 + sn.h / 2, s * (wz + sn.depth / 2)], s: [0.06, sn.h, sn.depth] });
+        jamb.push({ p: [x, floorY + nTop - 0.03, s * (wz + sn.depth / 2)], s: [sn.w, 0.06, sn.depth] });
+        jamb.push({ p: [x, floorY + sn.y0 + 0.03, s * (wz + sn.depth / 2)], s: [sn.w, 0.06, sn.depth] });
+        const yc = floorY + sn.y0 + sn.h / 2, zb = wz + sn.depth;
+        glow.push({ p: [x, yc, s * (zb - 0.02)], s: [sn.w + 0.04, sn.h + 0.04, 1] });   // oyuğu tam kapatsın: kenardan dışarısı görünmesin
+        // cam: ince beyaz kayıtlarla 3 x 2 bölmeli, buzlu ışık önünde yansıtan cam levha
+        for (const dx of [-sn.w / 6, sn.w / 6]) mull.push({ p: [x + dx, yc, s * (zb - 0.07)], s: [0.05, sn.h - 0.1, 0.05] });
+        mull.push({ p: [x, yc + 0.35, s * (zb - 0.07)], s: [sn.w - 0.1, 0.05, 0.05] });
+        pane.push({ p: [x, yc, s * (zb - 0.11)], s: [sn.w - 0.1, sn.h - 0.1, 0.01] });
+        // fotoğraf 2, sol duvar: camın önünde, bir yanda dar altın kafes paravan
+        if (s < 0) screen.push({ p: [x - s * (sn.w / 2 - 0.62), yc, s * (zb - 0.3)], s: [0.95, sn.h - 0.35, 0.012] });
+        // oyuğun gerisini kapatan duvar parçası
+        lower.push({ p: [x, floorY + sn.y0 + sn.h / 2, s * (wz + sn.depth + (pier - sn.depth) / 2)], s: [sn.w, sn.h, pier - sn.depth] });
+      }
+      lower.push({ p: [(from + x1) / 2, floorY + nTop / 2, s * pierZ], s: [x1 - from, nTop, pier] });
     }
-    for (let i = -3; i <= 3; i++) bars.push({ p: [x1 - 0.15, floorY + (win.y0 + win.y1) / 2, i * ((win.halfW * 2) / 7)], s: [0.12, win.y1 - win.y0, 0.12] });
-    for (let k = 1; k <= 4; k++) bars.push({ p: [x1 - 0.15, floorY + win.y0 + (k * (win.y1 - win.y0)) / 5, 0], s: [0.12, 0.12, win.halfW * 2] });
-    return { piers, beam, tStem, tBowl, tFlame, bars, posts, feet, rope };
-  }, [xs, floorY, galleryY, pierZ, pier, beams, len, x0, x1, niche.depth, ceilY, nave, win]);
-  const vaults = useMemo(() => { const out: { p: V3 }[] = []; for (let i = 0; i < HALL.bays; i++) for (const s of [-1, 1]) out.push({ p: [x0 + bayW * (i + 0.5), galleryY, s * galC] }); return out; }, [x0, bayW, galleryY, galC]);
+    for (const t of torchPositions()) { const s = Math.sign(t[2]), z = s * (wz - 0.3);
+      tFoot.push({ p: [t[0], floorY + 0.05, z], s: [0.16, 0.1, 0.16] });
+      tStem.push({ p: [t[0], floorY + 1.3, z], s: [0.045, 2.5, 0.045] });
+      tCup.push({ p: [t[0], floorY + 2.6, z], s: [1, 1, 1] });
+      tFlame.push({ p: [t[0], floorY + 2.95, z], s: [0.2, 0.5, 0.2] }); }
+    return { lower, sill, jamb, glow, mull, pane, screen, tStem, tFoot, tCup, tFlame };
+  }, [xs, x0, x1, floorY, wz, pierZ, pier, sn, nTop]);
+  const glass = useMemo(() => windowGlass(), []);
   const flameMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffb347' }), []);
-  const sarcY = floorY + 0.6;
+  const cup = useMemo(() => new THREE.LatheGeometry([[0, -0.12], [0.04, -0.12], [0.06, 0], [0.3, 0.16], [0.46, 0.26], [0.47, 0.29], [0.44, 0.29], [0.28, 0.2], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y)), 20), []);
+  // pahlı beyaz kaide: üst yüzü yanlardan ve önden içeri çekik
+  const plinth = useMemo(() => { const g = new THREE.BoxGeometry(SARC_PLINTH.len, SARC_PLINTH.h, SARC_PLINTH.halfW * 2); const p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setZ(i, p.getZ(i) * 0.77); if (p.getX(i) < 0) p.setX(i, p.getX(i) + 1.2); }
+    g.computeVertexNormals(); return g; }, []);
+  useEffect(() => () => { Object.values(glass).forEach((g) => { if (g instanceof THREE.Material) { const mm = g as THREE.MeshBasicMaterial; mm.map?.dispose(); mm.alphaMap?.dispose(); g.dispose(); } else g.dispose(); }); cup.dispose(); plinth.dispose(); flameMat.dispose(); }, [glass, cup, plinth, flameMat]);
+  const nx0 = x1 - niche.depth;                                       // nişin ağzı (arka duvarın hol yüzü)
+  const fr = 0.45;                                                    // niş ağzındaki düz beyaz çerçeve
+  // Blender modeli (BlenderModel.tsx) yüklenene ya da yüklenemezse gösterilen kod kabuğu
+  const codeShell = (
+    <group>
+      {/* zemin: haç motifli cilalı kırmızı mermer */}
+      <mesh geometry={BOX} material={m.hallFloor} position={[cx, floorY + 0.02, 0]} scale={[len, 0.04, pierZ * 2]} receiveShadow />
+      {/* giriş duvarı (iç yüz): üç kapı açıklığı boş */}
+      {(() => { const sd = HALL.sideDoor; return [[-wz, -sd.z - sd.w / 2], [-sd.z + sd.w / 2, -door.w / 2], [door.w / 2, sd.z - sd.w / 2], [sd.z + sd.w / 2, wz]] as const; })().map(([a, b], i) => <B key={'fw' + i} p={[x0 + 0.03, floorY + H / 2, (a + b) / 2]} s={[0.06, H, b - a]} m={m.tiger} />)}
+      {[[0, door.w, door.h], [-HALL.sideDoor.z, HALL.sideDoor.w, HALL.sideDoor.h], [HALL.sideDoor.z, HALL.sideDoor.w, HALL.sideDoor.h]].map(([z, w, h], i) => <B key={'fl' + i} p={[x0 + 0.03, floorY + h + (H - h) / 2, z]} s={[0.06, H - h, w]} m={m.tiger} />)}
+      {/* yan duvarlar: üst kısım tek parça, altta oyuk pencereler arasında mermer */}
+      {[-1, 1].map((s) => <B key={'sw' + s} p={[cx, floorY + nTop + (H - nTop) / 2, s * pierZ]} s={[len, H - nTop, pier]} m={m.tiger} />)}
+      <Inst mat={m.tiger} items={items.lower} /><Inst mat={m.tiger} items={items.sill} />
+      <Inst mat={m.tombWhite} items={items.jamb} />
+      {/* tavan: düz, kırmızı-beyaz enine çizgiler; ortaya yakın iki renkli şerit */}
+      <mesh geometry={BOX} material={m.mosaic} position={[cx, ceilY + 0.05, 0]} scale={[len, 0.1, nave * 2 + pier]} />
+      {/* arka duvar: nişin iki yanı ve üstü siyah mermer */}
+      {[-1, 1].map((s) => <B key={'bw' + s} p={[x1 - niche.depth / 2, floorY + H / 2, s * (niche.halfW + (wz - niche.halfW) / 2)]} s={[niche.depth, H, wz - niche.halfW]} m={m.tiger} />)}
+      <B p={[x1 - niche.depth / 2, floorY + niche.h + (H - niche.h) / 2, 0]} s={[niche.depth, H - niche.h, niche.halfW * 2]} m={m.tiger} />
+      {/* niş ağzında düz beyaz çerçeve */}
+      {[-1, 1].map((s) => <B key={'nf' + s} p={[nx0 - 0.02, floorY + (niche.h + fr) / 2, s * (niche.halfW + fr / 2)]} s={[0.05, niche.h + fr, fr]} m={m.tombWhite} />)}
+      <B p={[nx0 - 0.02, floorY + niche.h + fr / 2, 0]} s={[0.05, fr, niche.halfW * 2 + fr * 2]} m={m.tombWhite} />
+      {/* niş içi beyaz */}
+      {[-1, 1].map((s) => <B key={'n' + s} p={[x1 - niche.depth / 2, floorY + niche.h / 2, s * (niche.halfW - 0.03)]} s={[niche.depth, niche.h, 0.06]} m={m.tombWhite} />)}
+      <B p={[x1 - niche.depth / 2, floorY + niche.h - 0.03, 0]} s={[niche.depth, 0.06, niche.halfW * 2]} m={m.tombWhite} />
+      {[-1, 1].map((s) => <B key={'nw' + s} p={[x1 - 0.03, floorY + niche.h / 2, s * (win.halfW + (niche.halfW - win.halfW) / 2)]} s={[0.06, niche.h, niche.halfW - win.halfW]} m={m.tombWhite} />)}
+      <B p={[x1 - 0.03, floorY + win.y0 / 2, 0]} s={[0.06, win.y0, win.halfW * 2]} m={m.tombWhite} />
+      <B p={[x1 - 0.03, floorY + win.y1 + (niche.h - win.y1) / 2, 0]} s={[0.06, niche.h - win.y1, win.halfW * 2]} m={m.tombWhite} />
+      <mesh geometry={plinth} material={m.whiteMarble} position={[x1 - SARC_PLINTH.len / 2, floorY + SARC_PLINTH.h / 2, 0]} receiveShadow castShadow />
+      <B p={[SARCOPHAGUS[0], floorY + SARC_PLINTH.h + SARC_SIZE[1] / 2, 0]} s={SARC_SIZE} m={m.redMarble} />
+    </group>
+  );
   return (
     <group>
-      {/* zemin: orta hol kilim desenli kırmızı mermer, galeriler krem mermer */}
-      <mesh geometry={BOX} material={m.hallFloor} position={[cx, floorY + 0.02, 0]} scale={[len, 0.04, (pierZ + pier / 2) * 2]} receiveShadow />
-      {[-1, 1].map((s) => <mesh key={s} geometry={BOX} material={m.gallery} position={[cx, floorY + 0.02, s * galC]} scale={[len, 0.04, galW]} receiveShadow />)}
-      {/* üç girişi işaretleyen, siyah mermerle çevrili enine kırmızı dikdörtgenler */}
+      {!glb && codeShell}
       {[[0, door.w], [-HALL.sideDoor.z, HALL.sideDoor.w], [HALL.sideDoor.z, HALL.sideDoor.w]].map(([z, w], i) => <group key={'r' + i} position={[x0 + 1.9, floorY + 0.045, z]}>
         <mesh geometry={BOX} material={m.dark} scale={[3.2, 0.01, w + 1.2]} /><mesh geometry={BOX} material={m.redMarble} position={[0, 0.006, 0]} scale={[2.7, 0.01, w + 0.7]} />
       </group>)}
-      {/* duvar kaplamaları: kaplan postu beyaz mermer + yeşil mermer kuşak */}
-      {/* giriş duvarı kaplaması: üç kapı açıklığı boş kalır (önceden tek levha kapıları kapatıyordu) */}
-      {(() => { const sd = HALL.sideDoor; return [[-halfW, -sd.z - sd.w / 2], [-sd.z + sd.w / 2, -door.w / 2], [door.w / 2, sd.z - sd.w / 2], [sd.z + sd.w / 2, halfW]] as const; })().map(([a, b], i) => <B key={'fw' + i} p={[x0 + 0.03, floorY + (ceilY - floorY) / 2, (a + b) / 2]} s={[0.06, ceilY - floorY, b - a]} m={m.tiger} />)}
-      {[[0, door.w, door.h], [-HALL.sideDoor.z, HALL.sideDoor.w, HALL.sideDoor.h], [HALL.sideDoor.z, HALL.sideDoor.w, HALL.sideDoor.h]].map(([z, w, h], i) => <B key={'fl' + i} p={[x0 + 0.03, floorY + h + (ceilY - floorY - h) / 2, z]} s={[0.06, ceilY - floorY - h, w]} m={m.tiger} />)}
-      {[-1, 1].map((s) => <B key={'bw' + s} p={[x1 - 0.03, floorY + (galleryY + vaultRise - floorY) / 2, s * galC]} s={[0.06, galleryY + vaultRise - floorY, galW]} m={m.tiger} />)}
-      {[-1, 1].map((s) => <B key={'pw' + s} p={[cx, floorY + 0.6, s * (halfW - 0.05)]} s={[len, 1.2, 0.1]} m={m.tiger} />)}
-      {/* paye sıraları + kemer üstü kiriş + üst duvar (orta holün yan duvarı) */}
-      <Inst mat={m.travertine} items={items.piers} />
-      {[-1, 1].map((s) => <B key={'lt' + s} p={[cx, galleryY + 0.45, s * pierZ]} s={[len - niche.depth, 0.9, pier]} m={m.tiger} />)}
-      {[-1, 1].map((s) => <B key={'cw' + s} p={[cx, (galleryY + 0.9 + ceilY) / 2, s * pierZ]} s={[len, ceilY - galleryY - 0.9, pier]} m={m.tiger} />)}
-      {/* galeriler: dokuzar çapraz tonoz (mozaik) */}
-      {vaults.map((v, i) => <mesh key={i} geometry={vault} material={m.mosaic} position={v.p} />)}
-      {/* orta hol tavanı: 27 kiriş ve aralarında mozaik */}
-      <mesh geometry={BOX} material={m.mosaic} position={[cx, ceilY + 0.05, 0]} scale={[len, 0.1, nave * 2 + pier]} />
-      <Inst mat={m.mosaic} items={items.beam} />
-      {/* niş: beyaz Afyon mermeri; içinde büyük pencere, bronz parmaklık ve sembolik lahit */}
-      {[-1, 1].map((s) => <B key={'n' + s} p={[x1 - niche.depth / 2, floorY + niche.h / 2, s * (niche.halfW + 0.3)]} s={[niche.depth, niche.h, 0.6]} m={m.whiteMarble} />)}
-      <B p={[x1 - niche.depth / 2, floorY + niche.h + (ceilY - floorY - niche.h) / 2, 0]} s={[niche.depth, ceilY - floorY - niche.h, niche.halfW * 2 + 1.2]} m={m.whiteMarble} />
-      {[-1, 1].map((s) => <B key={'nw' + s} p={[x1 - 0.03, floorY + niche.h / 2, s * (win.halfW + (niche.halfW - win.halfW) / 2)]} s={[0.06, niche.h, niche.halfW - win.halfW]} m={m.whiteMarble} />)}
-      <mesh geometry={BOX} material={m.whiteMarble} position={[x1 - niche.depth / 2, floorY + 0.03, 0]} scale={[niche.depth, 0.06, niche.halfW * 2]} receiveShadow />
-      <mesh geometry={BOX} material={m.hallWindow} position={[x1 + 0.4, floorY + (win.y0 + win.y1) / 2, 0]} scale={[0.05, win.y1 - win.y0, win.halfW * 2]} />
-      <Lattice x={x1 - 0.12} y={floorY + (win.y0 + win.y1) / 2} w={win.halfW * 2} h={win.y1 - win.y0} />
-      <B p={[SARCOPHAGUS[0], floorY + 0.15, 0]} s={[3.8, 0.3, 8.8]} m={m.whiteMarble} />
-      <B p={[SARCOPHAGUS[0], floorY + 0.45, 0]} s={[3.0, 0.3, 8.0]} m={m.whiteMarble} />
-      <B p={[SARCOPHAGUS[0], sarcY + SARC_SIZE[1] / 2, 0]} s={SARC_SIZE} m={m.redMarble} />
-      {/* lahit ayrıntıları: taban silmesi, üst kapak, kenar şeridi; üstten gelen ılık spot */}
-      <B p={[SARCOPHAGUS[0], sarcY + 0.07, 0]} s={[SARC_SIZE[0] + 0.24, 0.14, SARC_SIZE[2] + 0.24]} m={m.redMarble} />
-      <B p={[SARCOPHAGUS[0], sarcY + SARC_SIZE[1] + 0.05, 0]} s={[SARC_SIZE[0] + 0.14, 0.1, SARC_SIZE[2] + 0.14]} m={m.redMarble} />
-      <B p={[SARCOPHAGUS[0], sarcY + SARC_SIZE[1] + 0.105, 0]} s={[SARC_SIZE[0] - 0.3, 0.012, SARC_SIZE[2] - 0.3]} m={m.whiteMarble} />
-      <spotLight position={[SARCOPHAGUS[0] - 3.5, floorY + 11, 0]} target-position={[SARCOPHAGUS[0], floorY + 1.8, 0]} color="#ffe2b0" intensity={night ? 2200 : 900} angle={0.45} penumbra={0.9} distance={26} decay={2} />
-      {[-1, 1].map((sz) => <Wreath key={'w' + sz} p={[SARCOPHAGUS[0] - 2.9, floorY, sz * 3.4]} m={m} />)}
-      {/* 12 bronz meşale */}
-      <Inst geo={CYL} mat={m.ironBlack} items={items.tStem} /><Inst geo={CYL} mat={m.ironBlack} items={items.tBowl} /><Inst geo={CYL} mat={flameMat} items={items.tFlame} />
-      <Inst geo={CYL} mat={m.brass} items={items.posts} /><Inst geo={CYL} mat={m.brass} items={items.feet} /><Inst mat={m.rope} items={items.rope} />
-      <pointLight position={[cx - 8, floorY + 10, 0]} color="#ffdcae" intensity={night ? 700 : 260} distance={60} decay={2} />
-      <pointLight position={[SARCOPHAGUS[0] - 4, floorY + 7, 0]} color="#ffe6c0" intensity={260} distance={30} decay={2} />
-      {!lite && [-1, 1].map((s) => <pointLight key={s} position={[cx, floorY + 5, s * galC]} color="#ffe2b8" intensity={night ? 400 : 120} distance={34} decay={2} />)}
+      {items.glow.map((g, i) => <mesh key={'g' + i} material={glass.frost} position={g.p} rotation-y={g.p[2] < 0 ? 0 : Math.PI}><planeGeometry args={[g.s[0], g.s[1]]} /></mesh>)}
+      <Inst mat={m.tombWhite} items={items.mull} /><Inst mat={glass.pane} items={items.pane} /><Inst mat={glass.gold} items={items.screen} />
+      {/* siyah meşaleler: ince gövde, geniş sığ huni çanak */}
+      <Inst geo={CYL} mat={m.ironBlack} items={items.tFoot} /><Inst geo={CYL} mat={m.ironBlack} items={items.tStem} /><Inst geo={cup} mat={m.ironBlack} items={items.tCup} />
+      {night && <Inst geo={CYL} mat={flameMat} items={items.tFlame} />}
+      {/* kemerli pencere: kalın beyaz kemer çerçevesi (derinlikli), arkada ışık alan mavi-yeşil cam, önünde ayrı duran kafes ve yansıtan cam */}
+      <group position={[x1, floorY + (win.y0 + win.y1) / 2, 0]} rotation-y={-Math.PI / 2}>
+        {!glb && <mesh geometry={glass.arch} material={m.tombWhite} castShadow receiveShadow />}
+        <mesh material={glass.sky} position={[0, 0, -0.35]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
+        <mesh material={glass.grille} position={[0, 0, -0.12]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
+        <mesh material={glass.pane} position={[0, 0, 0.06]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
+      </group>
+      {/* pahlı beyaz kaide, pencerenin dibinde küçük lahit, önünde halka */}
+      <mesh material={m.brass} position={[x1 - niche.depth - 2.2, floorY + SARC_PLINTH.h + 0.05, 0]} rotation-x={-Math.PI / 2}><torusGeometry args={[0.32, 0.07, 8, 24]} /></mesh>
+      <spotLight position={[SARCOPHAGUS[0] - 5, floorY + 9, 0]} target-position={[SARCOPHAGUS[0], floorY + 1, 0]} color="#fff0d8" intensity={night ? 1200 : 500} angle={0.4} penumbra={0.9} distance={20} decay={2} />
+      <hemisphereLight args={['#eef2fa', '#7d7f86', night ? 0.5 : 0.7]} position={[cx, floorY + 6, 0]} />
+
     </group>
   );
+}
+/** Hol camları (fotoğraf 2): yan oyuklarda buzlu beyaz ışık, arka pencerede mavi-yeşil gökyüzü ışığı, önlerinde ayrı duran kafesler
+ *  ve ortam haritasını yansıtan ince cam levha. Kemer çerçevesi gerçek kalınlıkta (ExtrudeGeometry). */
+function windowGlass() {
+  const { halfW: hw, y0, y1 } = HALL.window, Hh = y1 - y0, t = 0.3, r = hw - t;
+  const outer = new THREE.Shape(); outer.moveTo(-hw, -Hh / 2); outer.lineTo(hw, -Hh / 2); outer.lineTo(hw, Hh / 2); outer.lineTo(-hw, Hh / 2); outer.closePath();
+  const hole = new THREE.Path(); const top = Hh / 2 - t - r;
+  hole.moveTo(-r, -Hh / 2 + 0.12); hole.lineTo(r, -Hh / 2 + 0.12); hole.lineTo(r, top); hole.absarc(0, top, r, 0, Math.PI, false); hole.lineTo(-r, -Hh / 2 + 0.12);
+  outer.holes.push(hole);
+  const arch = new THREE.ExtrudeGeometry(outer, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2, curveSegments: 28 });
+  arch.translate(0, 0, 0.02);
+  const frostTex = canvasTex(64, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.6, '#f7f6f2'); gr.addColorStop(1, '#e9e6de'); g.fillStyle = gr; g.fillRect(0, 0, 64, 256); });
+  const skyTex = canvasTex(64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#d6f0ee'); gr.addColorStop(0.45, '#8cc4c6'); gr.addColorStop(1, '#5b8f99'); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); });
+  // arka pencere kafesi: halka + baklava, siyah zemin üzerine beyaz çizgi = görünen kısım
+  const grilleA = canvasTex(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#fff'; g.lineWidth = 18;
+    g.beginPath(); g.arc(128, 128, 96, 0, 7); g.stroke(); for (const [x, y] of [[0, 0], [256, 0], [0, 256], [256, 256]]) { g.beginPath(); g.arc(x, y, 96, 0, 7); g.stroke(); }
+    g.beginPath(); g.moveTo(128, 30); g.lineTo(226, 128); g.lineTo(128, 226); g.lineTo(30, 128); g.closePath(); g.stroke(); });
+  grilleA.wrapS = grilleA.wrapT = THREE.RepeatWrapping; grilleA.repeat.set(hw * 2 / 0.6, Hh / 0.6); grilleA.colorSpace = THREE.NoColorSpace;
+  // yan oyuk paravanı: sık geçmeli altın kafes
+  const grilleB = canvasTex(128, 128, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#fff'; g.lineWidth = 10;
+    g.beginPath(); g.moveTo(64, 4); g.lineTo(124, 64); g.lineTo(64, 124); g.lineTo(4, 64); g.closePath(); g.stroke(); g.lineWidth = 6; g.strokeRect(0, 0, 128, 128); });
+  grilleB.wrapS = grilleB.wrapT = THREE.RepeatWrapping; grilleB.repeat.set(4, 12); grilleB.colorSpace = THREE.NoColorSpace;
+  return {
+    arch,
+    frost: new THREE.MeshBasicMaterial({ map: frostTex, toneMapped: false }),
+    sky: new THREE.MeshBasicMaterial({ map: skyTex, toneMapped: false }),
+    grille: new THREE.MeshStandardMaterial({ color: '#4d8a8c', roughness: 0.5, metalness: 0.1, emissive: '#1e4a4e', emissiveIntensity: 0.6, alphaMap: grilleA, alphaTest: 0.5, side: THREE.DoubleSide }),
+    gold: new THREE.MeshStandardMaterial({ color: '#d8b04e', roughness: 0.4, metalness: 0.25, emissive: '#6a4e14', emissiveIntensity: 0.5, alphaMap: grilleB, alphaTest: 0.5, side: THREE.DoubleSide }),
+    pane: new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.14, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.03, depthWrite: false }),
+  };
 }
 
 /* =========================================================
@@ -343,12 +419,13 @@ export function Museum({ m, level }: { m: Materials; level: Level }) {
 /* ---------- giriş: bronz kafes ve yazı panoları ---------- */
 /** Bronz kafes kapı: kare ızgara ve köşegen çıtalar (saydam aralıklar; cam yok) */
 function latticeMat() {
+  // fotoğraf 9-10: siyah dövme demir, iç içe geçen halkalar (cam yok; aralıklar saydam)
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d')!;
-  g.clearRect(0, 0, 256, 256); g.strokeStyle = '#6b4f2a'; g.lineWidth = 10; g.strokeRect(5, 5, 246, 246);
-  g.lineWidth = 6; for (let i = 0; i <= 4; i++) { const t = (i / 4) * 256; g.beginPath(); g.moveTo(t, 0); g.lineTo(t, 256); g.moveTo(0, t); g.lineTo(256, t); g.stroke(); }
-  g.lineWidth = 3; for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64 + 256, 256); g.moveTo(i * 64 + 256, 0); g.lineTo(i * 64, 256); g.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.4, 4); t.anisotropy = 8;
-  return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.4, transparent: false, side: THREE.DoubleSide, metalness: 0.6, roughness: 0.45, color: '#c8a46a' });
+  g.clearRect(0, 0, 256, 256); g.strokeStyle = '#ffffff'; g.lineWidth = 7;
+  const k = 64; for (let x = 0; x <= 256; x += k / 2) for (let y = 0; y <= 256; y += k / 2) if (((x + y) / (k / 2)) % 2 === 0) { g.beginPath(); g.arc(x, y, k * 0.36, 0, 7); g.stroke(); }
+  g.lineWidth = 10; g.strokeRect(5, 5, 246, 246);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.4, 7); t.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({ alphaMap: t, alphaTest: 0.4, transparent: false, side: THREE.DoubleSide, metalness: 0.5, roughness: 0.5, color: '#1a1a1d' });
 }
 /** Yazı panosu: açık renk taş, ince çerçeve, kazınmış altın harfler (başlık, metin, imza) */
 function inscriptionMat(ins: { title: string; text: string; sign: string }) {
@@ -374,31 +451,3 @@ function inscriptionMat(ins: { title: string; text: string; sign: string }) {
   return new THREE.MeshStandardMaterial({ map: t, roughness: 0.45, metalness: 0.5, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.45 });   // dar geçitte okunabilsin diye hafif öz ışık
 }
 
-/** Pencere önündeki altın kafes (fotoğraflardaki geometrik, yıldız-daire desenli altın çubuk işi) */
-function Lattice({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
-  const tex = useMemo(() => canvasTex(512, 704, (g) => {
-    g.clearRect(0, 0, 512, 704); g.strokeStyle = '#e0b84e'; g.lineWidth = 6;
-    const c = 64;
-    for (let i = 0; i <= 512; i += c) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 704); g.stroke(); }
-    for (let j = 0; j <= 704; j += c) { g.beginPath(); g.moveTo(0, j); g.lineTo(512, j); g.stroke(); }
-    g.lineWidth = 4;
-    for (let i = 0; i < 512; i += c) for (let j = 0; j < 704; j += c) { g.beginPath(); g.arc(i + c / 2, j + c / 2, c * 0.36, 0, 7); g.stroke(); g.beginPath(); g.moveTo(i + c / 2, j + 6); g.lineTo(i + c - 6, j + c / 2); g.lineTo(i + c / 2, j + c - 6); g.lineTo(i + 6, j + c / 2); g.closePath(); g.stroke(); }
-  }), []);
-  useEffect(() => () => tex.dispose(), [tex]);
-  return <mesh position={[x, y, 0]} rotation-y={-Math.PI / 2}><planeGeometry args={[w, h]} /><meshStandardMaterial map={tex} transparent alphaTest={0.3} side={THREE.DoubleSide} color="#ffffff" metalness={0.6} roughness={0.35} emissive="#9a7418" emissiveMap={tex} emissiveIntensity={0.7} /></mesh>;
-}
-/** Çelenk: dikmeye oturan yeşil halka, kırmızı-beyaz karanfiller, kırmızı kurdele */
-function Wreath({ p, m }: { p: V3; m: Materials }) {
-  const flowers = useMemo(() => Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * Math.PI * 2; return { p: [Math.cos(a) * 0.6, 1.45 + Math.sin(a) * 0.6, 0] as V3, s: [0.07, 0.07, 0.07] as V3, red: i % 3 !== 0 }; }), []);
-  const mat = useMemo(() => ({ leaf: new THREE.MeshStandardMaterial({ color: '#2d4a2a', roughness: 1 }), red: new THREE.MeshStandardMaterial({ color: '#c4121c', roughness: 0.7 }), white: new THREE.MeshStandardMaterial({ color: '#f4efe6', roughness: 0.7 }) }), []);
-  useEffect(() => () => { Object.values(mat).forEach((x) => x.dispose()); }, [mat]);
-  const sph = useMemo(() => new THREE.SphereGeometry(1, 8, 6), []);
-  return (
-    <group position={p} rotation-y={Math.PI / 2}>
-      <mesh position={[0, 1.45, 0]} material={mat.leaf} castShadow><torusGeometry args={[0.6, 0.13, 8, 28]} /></mesh>
-      <Inst geo={sph} mat={mat.red} items={flowers.filter((f) => f.red)} /><Inst geo={sph} mat={mat.white} items={flowers.filter((f) => !f.red)} />
-      <mesh position={[0, 0.8, 0.02]} material={mat.red}><boxGeometry args={[0.16, 0.7, 0.02]} /></mesh>
-      {[-0.3, 0, 0.3].map((a) => <mesh key={a} position={[a * 0.9, 0.7, 0]} rotation-z={a * 0.8} material={m.brass}><cylinderGeometry args={[0.018, 0.018, 1.5, 6]} /></mesh>)}
-    </group>
-  );
-}

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { CameraControls, Environment, Html, PerformanceMonitor } from '@react-three/drei';
@@ -12,8 +12,8 @@ import { pinnedQuality } from '../useDeviceProfile';
 import data from '../data/ankara-anitkabir.json';
 import { walkInput } from '../walkInput';
 import {
-  FLAGPOLE, GALLERY, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
-  STAIR_X0, TOWER, WALK, buildings, gallery, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
+  BRAZIER_WALL, FLAGPOLE, GALLERY, type GalleryPart, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
+  KURSU, MOUND, STAIR_X0, TOWER, WALK, buildings, terrainHeight, gallery, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
 } from './layout';
 import { applyNight, createMaterials, flagTexture, type Materials } from './materials';
 import { HALL, allColliders, levelFloor, museumBlocked, nearestInteract, questInteract, type Level } from './interior';
@@ -22,6 +22,8 @@ import { interact } from './interact';
 import { VRBridge, walker } from './vrBridge';
 import { Trees, type TreeItem } from './trees';
 import { QuestVisuals } from './AnitkabirQuest';
+import { BlenderAnitkabir, BlenderLion } from './BlenderModel';
+import { Grade } from './Grade';
 
 /* =========================================================
    Ortak geometri ve InstancedMesh yardımcıları
@@ -31,6 +33,8 @@ const PYRAMID = new THREE.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4);
 const CONE = new THREE.ConeGeometry(1, 1, 6);
 const BLOB = new THREE.IcosahedronGeometry(1, 0);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 10);
+const PLANE = new THREE.PlaneGeometry(1, 1);
+const PANEL = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2);   // aşağı bakan tavan panosu
 /** Anıtkabir'in geniş, sığ bronz mangal çanağı: ayak + kaide + çanak (dönel profil) */
 /** Hitabet kürsüsü yazısı: taşa kazınmış koyu harfler (alt kenarda ışık, üstte gölge). Saydam canvas dokusu. */
 let kursuMat: THREE.MeshStandardMaterial | null = null;
@@ -38,11 +42,13 @@ function KURSU_MAT() {
   if (kursuMat) return kursuMat;
   const W = 2048, H = 140, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d')!, text = 'HÂKİMİYET KAYITSIZ ŞARTSIZ MİLLETİNDİR';
-  g.font = `600 ${H * 0.62}px "Times New Roman", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const sx = Math.min(1, (W * 0.96) / g.measureText(text).width);
+  // fotoğraf 6: yüzün ortasında küçük, aralıklı, hafif kazınmış düz harfler
+  g.font = `500 ${H * 0.4}px Arial, Helvetica, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${H * 0.09}px`;
+  const sx = Math.min(1, (W * 0.74) / g.measureText(text).width);
   g.save(); g.translate(W / 2, H / 2); g.scale(sx, 1);
-  g.fillStyle = 'rgba(255,248,232,0.55)'; g.fillText(text, 0, 3);   // kazının alt kenarındaki ışık
-  g.fillStyle = 'rgba(52,40,28,0.95)'; g.fillText(text, 0, 0);
+  g.fillStyle = 'rgba(255,250,238,0.5)'; g.fillText(text, 0, 2);   // kazının alt kenarındaki ışık
+  g.fillStyle = 'rgba(96,84,66,0.9)'; g.fillText(text, 0, 0);
   g.restore();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   kursuMat = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
@@ -107,29 +113,40 @@ const lodScale = (q: Quality) => (q === 'high' ? 1 : q === 'medium' ? 0.7 : 0.5)
    MOZOLE (dış)
    ========================================================= */
 const M_CENTER: V3 = [MAUSOLEUM.x, PODIUM_H, 0];
-function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; night: boolean }) {
+function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality; night: boolean; glb: boolean }) {
   // sütunlar yapının kimliği: genel görünümde de (LOD1) görünür, yalnızca çok uzakta tek bloğa iner
   const lvl = useLod(M_CENTER, 260 * lodScale(quality), 1100, lodCap(quality));
   const cols = useMemo(() => mausoleumColumns(), []);
   const items = useMemo(() => {
     const s = MAUSOLEUM.colSize, steps = stairSteps();
-    const coarse = steps.filter((_, i) => i % 7 === 0).map((b) => ({ pos: [b.pos[0], b.pos[1] + STAIRS.rise * 3, b.pos[2]] as V3, scale: [b.size[0], STAIRS.rise * 7, b.size[2]] as V3 }));
     return {
       pillars: cols.map((p) => ({ pos: p, scale: [s, MAUSOLEUM.colH, s] as V3 })),
       capitals: cols.map((p) => ({ pos: [p[0], PODIUM_H + MAUSOLEUM.colH - 0.35, p[2]] as V3, scale: [s + 0.5, 0.7, s + 0.5] as V3 })),
       bases: cols.map((p) => ({ pos: [p[0], PODIUM_H + 0.25, p[2]] as V3, scale: [s + 0.4, 0.5, s + 0.4] as V3 })),
       steps: steps.map((b) => ({ pos: b.pos, scale: b.size })),
-      coarse,
     };
   }, [cols]);
   const { len, wid, h, colH, x, podium } = MAUSOLEUM, top = PODIUM_H + colH, stairX = STAIR_X0 + STAIRS_DEPTH / 2;
   const hx0 = HALL.front, dw = HALL.door.w, dh = HALL.door.h;
 
+  const kursu = (
+    <mesh position={[KURSU.x0 - 0.015, KURSU.y + 1.0, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
+      <planeGeometry args={[11.6, 0.8]} />
+    </mesh>
+  );
+  const flames = [-1, 1].flatMap((s) => [0, 1, 2, 3, 4].map((i) => { const W = BRAZIER_WALL, z = s * (W.z0 + 1.6 + i * ((W.z1 - W.z0 - 3.2) / 4)); return (
+    <group key={'b' + s + i} position={[W.x0 + 2.0, W.h + 0.24, z]}>
+      {!glb && <mesh geometry={BOWL} material={m.bronze} scale={0.5} castShadow />}
+      {night && <mesh geometry={BLOB} material={m.flame} position={[0, glb ? 1.1 : 1.0, 0]} scale={glb ? [0.42, 0.62, 0.42] : [0.35, 0.55, 0.35]} />}
+      {night && i === 2 && quality !== 'low' && <pointLight position={[0, 4, 0]} color="#ffa64a" intensity={900} distance={70} decay={2} />}
+    </group>
+  ); }));
+  // Blender modeli yüklüyse: taş, sütun, merdiven ve çanaklar modelden gelir; burada yalnız yazı, alev ve geçit kafesleri/yazıtları kalır
+  if (glb) return <group><HallShell m={m} glb />{kursu}{flames}</group>;
   return (
     <group>
       {/* kaide (72 × 52 m) ve merdiveni kuşatan kabartma duvarları */}
       <Block pos={[(podium.x0 + podium.x1) / 2, PODIUM_H / 2, 0]} size={[podium.x1 - podium.x0, PODIUM_H, podium.halfW * 2]} mat={m.travertine} cast />
-      {[-1, 1].map((s) => <Block key={s} pos={[stairX, PODIUM_H / 2, s * (STAIRS.width / 2 + 3)]} size={[STAIRS_DEPTH, PODIUM_H, 6]} mat={m.travertineDark} cast />)}
 
       {lvl === 2 ? (
         <>
@@ -145,7 +162,12 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
           <Block pos={[x, top + (h - colH) / 2, 0]} size={[len, h - colH, wid]} mat={m.travertineLight} cast />
           <Block pos={[x, top + (h - colH) + 0.12, 0]} size={[len - 3, 0.24, wid - 3]} mat={m.roofMetal} />
           <Instances mat={m.travertineLight} items={items.pillars} cast />
-          <Instances mat={m.travertine} items={lvl === 0 ? items.steps : items.coarse} />
+          {/* 42 basamak tek draw call: düşük kalitede de basamak çizgileri görünür (fotoğraf 6) */}
+          <Instances mat={m.travertineLight} items={items.steps} />
+          {/* hitabet kürsüsü: merdivenin ortasında uzun alçak traverten taş; önünde kazınmış yazı */}
+          <Block pos={[(KURSU.x0 + KURSU.x1) / 2, KURSU.y + KURSU.h / 2 - 0.1, 0]} size={[KURSU.x1 - KURSU.x0, KURSU.h + 0.2, KURSU.halfW * 2]} mat={m.travertineLight} cast />
+          <Block pos={[(KURSU.x0 + KURSU.x1) / 2, KURSU.y + KURSU.h + 0.08, 0]} size={[KURSU.x1 - KURSU.x0 + 0.3, 0.16, KURSU.halfW * 2 + 0.3]} mat={m.travertine} />
+          {kursu}
         </>
       )}
 
@@ -161,25 +183,15 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
           {[-1, 1].map((s) => <Block key={'k' + s} pos={[hx0 - 0.15, PODIUM_H + dh / 2, s * (dw / 2 + 0.3)]} size={[0.5, dh, 0.6]} mat={m.bronze} />)}
           <Block pos={[hx0 - 0.15, PODIUM_H + dh + 0.3, 0]} size={[0.5, 0.6, dw + 1.2]} mat={m.bronze} />
           {/* yazılar artık yan geçitlerin içinde (HallShell); cephede altın levha yok */}
-          {/* hitabet kürsüsü: merdivenin ortasında uzun alçak traverten taş; önünde kazınmış yazı */}
-          <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 0.1, 0]} size={[2.4, 2.6, 13]} mat={m.travertineLight} cast />
-          <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 1.46, 0]} size={[2.7, 0.16, 13.3]} mat={m.travertine} />
-          <mesh position={[STAIR_X0 + STAIRS_DEPTH * 0.5 - 1.215, PODIUM_H * 0.5 + 0.78, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
-            <planeGeometry args={[11.6, 0.8]} />
-          </mesh>
-          {[-1, 1].map((s) => <Block key={'r' + s} pos={[STAIR_X0 - 0.07, PODIUM_H * 0.5, s * (STAIRS.width / 2 + 3)]} size={[0.14, PODIUM_H * 0.7, 5]} mat={m.travertineLight} />)}
         </>
       )}
 
-      {/* mangal çanakları (bronz): merdiven başında iki büyük, yan duvarların üstünde sıra halinde küçükler; gece büyükler yanar */}
-      {[-1, 1].map((s) => (
-        <group key={'t' + s} position={[STAIR_X0 + 2, PODIUM_H, s * (STAIRS.width / 2 + 3)]}>
-          <mesh geometry={BOWL} material={m.bronze} scale={1.15} castShadow />
-          {night && <mesh geometry={BLOB} material={m.flame} position={[0, 2.2, 0]} scale={[0.8, 1.1, 0.8]} />}
-          {night && quality !== 'low' && <pointLight position={[0, 4, 0]} color="#ffa64a" intensity={900} distance={70} decay={2} />}
-        </group>
-      ))}
-      {lvl < 2 && [-1, 1].flatMap((s) => [0.4, 0.65, 0.9].map((f) => <mesh key={'b' + s + f} geometry={BOWL} material={m.bronze} position={[STAIR_X0 + STAIRS_DEPTH * f, PODIUM_H, s * (STAIRS.width / 2 + 3)]} scale={0.7} castShadow />))}
+      {/* mangal duvarları ve çanaklar (fotoğraf 1, 7, 11): merdivenin iki yanında meydan köşesine uzanan alçak duvar; üstünde cepheye paralel beşer koyu bronz çanak; gece yanar */}
+      {[-1, 1].map((s) => { const W = BRAZIER_WALL, cz = s * (W.z0 + W.z1) / 2, L = W.z1 - W.z0, D = W.x1 - W.x0, cx = (W.x0 + W.x1) / 2; return <group key={'w' + s}>
+        <Block pos={[cx, W.h / 2, cz]} size={[D, W.h, L]} mat={m.travertine} cast />
+        <Block pos={[cx, W.h + 0.12, cz]} size={[D + 0.3, 0.24, L + 0.3]} mat={m.travertineLight} />
+      </group>; })}
+      {flames}
     </group>
   );
 }
@@ -189,17 +201,17 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
 /* =========================================================
    MEYDAN, GALERİLİ BİNALAR, KULELER, İNÖNÜ, BAYRAK
    ========================================================= */
-function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
+function PlazaAndBuildings({ m, quality, glb }: { m: Materials; quality: Quality; glb: boolean }) {
   const lvl = useLod([0, 0, 0], 300 * lodScale(quality), 1000, lodCap(quality));
   const bl = useMemo(() => buildings(), []);
   const tw = useMemo(() => towers(), []);
   const PORCH = GALLERY.porch;
   const { items, roofs } = useMemo(() => {
-    const bodies: Item[] = [], floors: Item[] = [], ceilings: Item[] = [], pillars: Item[] = [], walls: Item[] = [];
+    const bodies: Item[] = [], parts: Record<GalleryPart['kind'], Item[]> = { floor: [], ceiling: [], pillar: [], window: [], sill: [], panel: [], mat: [] };
     const roofs = bl.map((b) => {
       const [w, h, d] = b.size, [x, , z] = b.pos, alongX = b.portico !== '+x', sgn = b.portico === '-z' ? -1 : 1;
-      bodies.push({ pos: [x, h / 2, z], scale: [w, h, d] });   // yalnız uzak görünüm
-      for (const g of gallery(b)) (g.kind === 'pillar' ? pillars : g.kind === 'wall' ? walls : g.kind === 'floor' ? floors : ceilings).push({ pos: g.pos, scale: g.scale });
+      bodies.push({ pos: [x, (h - GALLERY.slab) / 2, z], scale: [w, h - GALLERY.slab, d] });   // dolu gövde (bina içi yapılmaz)
+      for (const g of gallery(b)) parts[g.kind].push({ pos: g.pos, scale: g.scale, rotY: g.rotY });
       // çatı: x ve z boyunca ölçüler (revak dahil)
       const sx = alongX ? w + 1 : w + PORCH + 1, sz = alongX ? d + PORCH + 1 : d + 1;
       return { geo: hipRoof(sx, sz, 3.4), pos: (alongX ? [x, h, z + (sgn * PORCH) / 2] : [x + PORCH / 2, h, z]) as V3 };
@@ -207,7 +219,7 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
     return {
       roofs,
       items: {
-        bodies, floors, ceilings, pillars, walls,
+        bodies, ...parts,
         tBodies: tw.map((t) => ({ pos: [t.pos[0], TOWER.h / 2, t.pos[2]] as V3, scale: [TOWER.w, TOWER.h, TOWER.d] as V3 })),
         tRoofs: tw.map((t) => ({ pos: [t.pos[0], TOWER.h + TOWER.roofH / 2, t.pos[2]] as V3, scale: [(TOWER.w / Math.SQRT2) * 1.12, TOWER.roofH, (TOWER.d / Math.SQRT2) * 1.12] as V3 })),
         spears: tw.map((t) => ({ pos: [t.pos[0], TOWER.h + TOWER.roofH + 0.9, t.pos[2]] as V3, scale: [0.18, 1.8, 0.18] as V3 })),
@@ -234,15 +246,19 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
 
   return (
     <group>
+      {!glb && <>
       <Block pos={[2, -0.16, 0]} size={[PLAZA.w + 40, 0.3, PLAZA.d + 44]} mat={m.travertine} />
       <mesh geometry={BOX} material={m.kilim} position={[0, -0.1, 0]} scale={[PLAZA.w, 0.3, PLAZA.d]} receiveShadow />
-      {lvl === 2 && <Instances mat={m.travertine} items={items.bodies} cast />}
+      <Instances mat={lvl < 2 ? m.revak : m.travertine} items={items.bodies} cast />
+      <Instances mat={m.revak} items={items.ceiling} cast />
       {roofs.map((r, i) => <mesh key={i} geometry={r.geo} material={m.roofMetal} position={r.pos} castShadow />)}
       {lvl < 2 && <>
-        <Instances mat={m.revak} items={items.ceilings} cast />
-        <Instances mat={m.revak} items={items.pillars} cast />
-        <Instances mat={m.revak} items={items.walls} cast />
-        <Instances mat={m.travertineLight} items={items.floors} />
+        <Instances mat={m.revak} items={items.pillar} cast />
+        <Instances mat={m.travertineLight} items={items.floor} />
+        <Instances geo={PLANE} mat={m.revakWindow} items={items.window} receive={false} />
+        <Instances mat={m.whiteMarble} items={items.sill} />
+        <Instances geo={PANEL} mat={m.revakCeiling} items={items.panel} receive={false} />
+        <Instances mat={m.darkStone} items={items.mat} />
       </>}
       <Instances mat={m.travertine} items={items.tBodies} cast />
       <Instances geo={PYRAMID} mat={m.roofMetal} items={items.tRoofs} cast />
@@ -252,7 +268,8 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
           <Instances mat={m.travertineLight} items={items.cornices} />
         </>
       )}
-      {lvl < 2 && <Instances mat={m.windowGlow} items={items.tWindows} receive={false} />}
+      {lvl < 2 && <Instances mat={m.revakWindow} items={items.tWindows} receive={false} />}
+      </>}
 
       <InonuTomb m={m} />
 
@@ -355,9 +372,13 @@ function useLionGeo() {
 const LIONS = lions();
 /** Bu uzaklığın içindeki aslanlar ayrıntılı çizilir (yüksek kalitede hepsi) */
 const LION_NEAR = (q: Quality) => (q === 'high' ? Infinity : q === 'medium' ? 70 : 40);
-function LionRoad({ m, quality }: { m: Materials; quality: Quality }) {
+function LionRoad({ m, quality, glb }: { m: Materials; quality: Quality; glb: boolean }) {
   // aslan başına ayrıntı: kameraya yakın olanlar tam model, diğerleri hafif sürüm (saniyede ~3 kontrol)
   const geo = useLionGeo();
+  const [glbLion, setGlbLion] = useState<THREE.BufferGeometry | null>(null);
+  // Blender aslanı dokusuz (UV yok): taş rengi + pişmiş ortam kapanması
+  const smoothMat = useMemo(() => { const c = (m.lion as THREE.MeshStandardMaterial).clone(); c.map = null; c.bumpMap = null; c.emissiveIntensity = 0.12; c.color.set('#e9dfcc'); c.needsUpdate = true; return c; }, [m.lion]);
+  const allLions = useMemo(() => LIONS.map((l) => ({ pos: l.pos, rotY: l.rotY })), []);
   const [near, setNear] = useState('');
   const acc = useRef(1);
   useFrame(({ camera }, dt) => {
@@ -382,13 +403,17 @@ function LionRoad({ m, quality }: { m: Materials; quality: Quality }) {
   }, []);
   return (
     <group>
-      <mesh geometry={BOX} material={m.paving} position={[LION_ROAD.x, -0.05, ROAD_MID[2] + 4]} scale={[LION_ROAD.width, 0.2, LION_ROAD.length + 30]} receiveShadow />
+      {!glb && <>
+      <mesh geometry={BOX} material={m.road} position={[LION_ROAD.x, -0.05, ROAD_MID[2] + 4]} scale={[LION_ROAD.width, 0.2, LION_ROAD.length + 30]} receiveShadow />
       {/* yol kenarındaki alçak traverten duvarlar (çim şeridi ile servi sırası arasında) */}
-      <Instances mat={m.travertine} items={items.walls} />
+      <Instances mat={m.travertineLight} items={items.walls} />
       <Instances mat={m.travertineLight} items={items.ped1} cast={quality === 'high'} />
       <Instances mat={m.travertineLight} items={items.ped2} cast={quality === 'high'} />
       <Instances mat={m.travertineLight} items={items.slab} />
-      {([[geo.hi ?? geo.lo, split.hi], [geo.lo ?? geo.hi, split.lo]] as const).map(([g, it], k) => g && it.length > 0 && (
+      </>}
+      <BlenderLion onGeo={setGlbLion} />
+      {glbLion && <group position={[0, 0.12, 0]}><Instances geo={glbLion} mat={smoothMat} items={allLions} cast={quality !== 'low'} /></group>}
+      {!glbLion && ([[geo.hi ?? geo.lo, split.hi], [geo.lo ?? geo.hi, split.lo]] as const).map(([g, it], k) => g && it.length > 0 && (
         <group key={k} position={[0, 0.12, 0]}>
           <Instances geo={g.stone} mat={m.lion} items={it} cast={quality !== 'low'} />
           <Instances geo={g.mane} mat={m.lionMane} items={it} cast={quality !== 'low'} />
@@ -413,11 +438,9 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
       if (R() > 0.6) pines.push({ x, z, h: h + 3, rot: R() * 6, tone: R() });
       else leafy.push({ x, z, h: h * 1.15, rot: R() * 6, tone: R() });
     }
-    // Aslanlı Yol'un iki yanında fotoğraflardaki gibi düzenli servi sıraları, arkalarında ağaç bandı
-    for (let z = LION_ROAD.startZ - 6; z > LION_ROAD.startZ - LION_ROAD.length; z -= 5) for (const s of [-1, 1]) {
-      cypress.push({ x: LION_ROAD.x + s * (LION_ROAD.width / 2 + 12), z, h: 11 + R() * 1.5, rot: R() * 6, tone: R() });
-      if (Math.round(z) % 10 === 0) leafy.push({ x: LION_ROAD.x + s * (LION_ROAD.width / 2 + 21) + (R() - 0.5) * 3, z: z + (R() - 0.5) * 3, h: 12 + R() * 4, rot: R() * 6, tone: R() });
-    }
+    // Aslanlı Yol'un iki yanı fotoğraf 3'teki gibi açık çimenlik: yola yakın ağaç yok, servi sıraları uzakta
+    for (let z = LION_ROAD.startZ - 20; z > LION_ROAD.startZ - LION_ROAD.length; z -= 5) for (const s of [-1, 1])
+      cypress.push({ x: LION_ROAD.x + s * (LION_ROAD.width / 2 + 36), z, h: 11 + R() * 1.5, rot: R() * 6, tone: R() });
     return { pines, leafy, cypress };
   }, [count]);
   return (
@@ -425,6 +448,7 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, -0.32, -60]} material={m.grass} receiveShadow>
         <circleGeometry args={[950, 48]} />
       </mesh>
+      <Mound m={m} />
       {/* çevre yolu ve Çankaya girişindeki otopark */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[30, -0.26, -20]} material={m.asphalt}>
         <ringGeometry args={[176, 184, 72]} />
@@ -435,6 +459,22 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
       <Trees kind="cypress" items={items.cypress} cards={quality === 'high' ? 110 : quality === 'medium' ? 70 : 36} />
     </group>
   );
+}
+
+/** Kaidenin yanlarında ve arkasında yükselen çimenli sırt (layout.terrainHeight ile aynı yükseklik: yürürken üstünde kalınır) */
+function Mound({ m }: { m: Materials }) {
+  const geo = useMemo(() => {
+    const x0 = STAIR_X0, x1 = MAUSOLEUM.podium.x1 + MOUND.flat + MOUND.slope + 2, zr = MAUSOLEUM.podium.halfW + MOUND.flat + MOUND.slope + 2;
+    const g = new THREE.PlaneGeometry(x1 - x0, zr * 2, Math.ceil((x1 - x0) / 1.5), Math.ceil(zr / 0.75)).rotateX(-Math.PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) + (x0 + x1) / 2, z = p.getZ(i), h = terrainHeight(x, z);
+      p.setXYZ(i, x, h > 0.02 ? h - 0.05 : -0.36, z);   // düz kısım meydan çimeninin altında kalır
+    }
+    g.computeVertexNormals();
+    return g;
+  }, []);
+  return <mesh geometry={geo} material={m.grass} receiveShadow />;
 }
 
 /* =========================================================
@@ -698,6 +738,7 @@ function Walker() {
     const xr = gl.xr.isPresenting, cam = camera as THREE.PerspectiveCamera, near = xr ? 0.1 : 0.25;
     if (cam.near !== near) { cam.near = near; cam.updateProjectionMatrix(); }
     if (xr) { updatePrompt(s); return; }
+    if (DEBUG && (window as unknown as { __camPose?: unknown }).__camPose) return;
     let f = -walkInput.y, r = walkInput.x;
     if (k.KeyW || k.ArrowUp) f += 1; if (k.KeyS || k.ArrowDown) f -= 1; if (k.KeyD || k.ArrowRight) r += 1; if (k.KeyA || k.ArrowLeft) r -= 1;
     const len = Math.hypot(f, r);
@@ -753,6 +794,20 @@ function Hotspots({ onPointClick }: { onPointClick?: (id: string) => void }) {
 /* =========================================================
    SAHNE
    ========================================================= */
+/** ?debug: ekran görüntüsü testleri için kamera/sahne erişimi; window.__camPose = {p:[x,y,z], t:[x,y,z], fov} kamerayı sabitler */
+const DEBUG = typeof location !== 'undefined' && location.search.includes('debug');
+function DebugCam() {
+  const { camera, scene, gl } = useThree();
+  const w = window as unknown as { __anit?: unknown; __camPose?: { p: V3; t: V3; fov?: number } };
+  w.__anit = { camera, scene, gl, store: useMonumentStore };
+  useFrame(() => {
+    const c = w.__camPose; if (!c) return;
+    const cam = camera as THREE.PerspectiveCamera;
+    cam.position.set(...c.p); cam.lookAt(...c.t);
+    if (c.fov && cam.fov !== c.fov) { cam.fov = c.fov; cam.updateProjectionMatrix(); }
+  });
+  return null;
+}
 function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
   const quality = useMonumentStore((s) => s.quality);
   const saver = useMonumentStore((s) => s.batterySaver);
@@ -762,6 +817,8 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
   const q: Quality = saver ? 'low' : quality;
   const night = time === 'gece';
   const m = useMemo(() => createMaterials(), []);
+  const [glb, setGlb] = useState(false);
+  const onGlb = useCallback(() => setGlb(true), []);
   useEffect(() => applyNight(m, night), [m, night]);
   useEffect(() => () => Object.values(m).forEach((x) => x.dispose()), [m]);
   return (
@@ -770,11 +827,12 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
       {/* müzedeyken dış dünya çizilmez: müze zemini meydanın altında (dış zemin içeriden görünmesin) ve GPU yalnız müzeyi çizer */}
       {level === 'out' ? (
         <>
-          <Mausoleum m={m} quality={q} night={night} />
-          <HallInterior m={m} night={night} lite={q === 'low'} />
+          <BlenderAnitkabir night={night} onReady={onGlb} />
+          <Mausoleum m={m} quality={q} night={night} glb={glb} />
+          <HallInterior m={m} night={night} lite={q === 'low'} glb={glb} />
           <MuseumDoor m={m} />
-          <PlazaAndBuildings m={m} quality={q} />
-          <LionRoad m={m} quality={q} />
+          <PlazaAndBuildings m={m} quality={q} glb={glb} />
+          <LionRoad m={m} quality={q} glb={glb} />
           <PeacePark m={m} quality={q} />
           <Lamps m={m} night={night} quality={q} />
           {q !== 'low' && <Motes night={night} />}
@@ -784,6 +842,7 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
       ) : <Museum m={m} level={level} />}
       {!walking && <Hotspots onPointClick={onPointClick} />}
       {walking && <Walker />}
+      {DEBUG && <DebugCam />}
     </>
   );
 }
@@ -795,6 +854,7 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
 export default function AnitkabirScene({ isActive, cameraTarget = 'overview', onPointClick, vr = false }: MonumentSceneProps) {
   const quality = useMonumentStore((s) => s.quality);
   const xr = useMonumentStore((s) => s.xr);
+  const time = useMonumentStore((s) => s.timeOfDay);
   const walking = useMonumentStore((s) => s.mode === 'walk');
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
   const toEntrance = () => { const s = useMonumentStore.getState(); if (s.mode !== 'orbit') return; s.selectPoint(null); s.setCameraTarget('entrance'); };
@@ -825,6 +885,8 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
             <Bloom intensity={0.2} luminanceThreshold={1.0} luminanceSmoothing={0.3} mipmapBlur />
             <Vignette offset={0.3} darkness={0.5} />
             <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+            {/* ReShade benzeri: LumaSharpen + vibrance + hafif S eğrisi (Grade.tsx) */}
+            <Grade sharp={quality === 'high' ? 0.9 : 0.6} split={time === 'gece' ? 0.3 : 1} />
           </EffectComposer>
         )}
         {/* VR'da kamerayı gözlük sürer: kuş bakışı denetimi kaldırılır */}
