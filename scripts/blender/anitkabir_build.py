@@ -4,8 +4,10 @@
 #   npx tsx scripts/blender/dump-layout.ts > scripts/blender/layout.json
 #   python3 scripts/blender/textures.py build/anitkabir-tex
 #   TEX=build/anitkabir-tex python3.13 scripts/blender/anitkabir_build.py -- build/anitkabir.glb
+#   (AO=1 ile dış cephelerin ortam kapanması da pişirilir → build/dis-ao.webp, public/anitkabir/ altına kopyalanır; 4 çekirdekte ~8 dk)
 #   (isteğe bağlı) BAKE=1 SAMPLES=96 RES=2048 → holün ışık haritası da pişirilir (hol-lightmap.jpg)
-#   npx @gltf-transform/cli optimize build/anitkabir.glb public/anitkabir/anitkabir.glb --compress draco --texture-compress webp
+#   npx @gltf-transform/cli@4 optimize build/anitkabir.glb public/anitkabir/anitkabir.glb --compress meshopt --texture-compress webp --texture-size 2048 \
+#     --flatten false --join false --instance false --palette false --simplify false --weld false --prune-attributes false   (ikinci UV silinmesin)
 #
 # Koordinat: oyun (x, y yukarı, z) → Blender (x, -z, y); glTF Y-up dışa aktarımı oyun koordinatına geri döner. 1 birim = 1 m.
 # Nesne adları oyun tarafında bölüm bölüm kullanılır: mozole, merdiven, hol, gecitler, meydan, revaklar, kuleler, yol.
@@ -560,6 +562,38 @@ if 'hol' in objs:
         for l in f.loops: l[lm].uv = (ox + (l.vert.co[u_] - mu) * lo, oy + (l.vert.co[v_] - mv) * lo)
     bm.to_mesh(hall.data); bm.free()
     hall.data.uv_layers.active = hall.data.uv_layers['UVMap']
+
+# ------------------------------------------------------------------ dış parçaların ortam kapanması (AO) atlası
+# hol dışındaki bütün parçalar tek ortak ikinci UV'de (Lightmap → TEXCOORD_1) paketlenir; AO yalnız AO=1 ile pişirilir.
+# Geometri değişirse AO=1 ile yeniden pişirilmeli (UV her derlemede aynı şekilde yeniden kurulur).
+EXT = [o for k, o in objs.items() if k != 'hol']
+AO_RES = int(os.environ.get('AO_RES', '4096'))
+for o in sc.objects: o.select_set(o in EXT)
+bpy.context.view_layer.objects.active = EXT[0]
+for o in EXT:
+    l_ = o.data.uv_layers.new(name='Lightmap'); o.data.uv_layers.active = l_
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=4.0 / AO_RES, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+bpy.ops.object.mode_set(mode='OBJECT')
+if os.environ.get('AO'):
+    from PIL import Image, ImageFilter
+    world = bpy.data.worlds.new('AOW'); sc.world = world; world.light_settings.distance = float(os.environ.get('AO_DIST', '5'))
+    aoimg = bpy.data.images.new('dis_ao', AO_RES, AO_RES, float_buffer=False)
+    nodes = []
+    for o in EXT:
+        for m in o.data.materials:
+            if any(n.image == aoimg for n, _ in nodes if n.id_data == m.node_tree): continue
+            n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = aoimg; m.node_tree.nodes.active = n; nodes.append((n, m))
+    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = int(os.environ.get('AO_SAMPLES', '48')); sc.cycles.use_denoising = False
+    sc.render.bake.margin = 8; sc.render.bake.use_selected_to_active = False
+    import time; t0 = time.time()
+    bpy.ops.object.bake(type='AO', use_clear=True, uv_layer='Lightmap')
+    print('AO BAKE s', round(time.time() - t0, 1))
+    px = np.array(aoimg.pixels[:], dtype=np.float32).reshape(AO_RES, AO_RES, 4)[..., 0]
+    im = Image.fromarray((np.flipud(np.clip(px, 0, 1)) * 255 + 0.5).astype(np.uint8), 'L').filter(ImageFilter.MedianFilter(3))
+    im.save(os.path.join(os.path.dirname(os.path.abspath(OUT)), 'dis-ao.webp'), quality=82, method=6)
+    for n, m in nodes: m.node_tree.nodes.remove(n)
+for o in EXT: o.data.uv_layers.active = o.data.uv_layers['UVMap']
 
 if os.environ.get('BAKE'):
     SAMPLES = int(os.environ.get('SAMPLES', '96'))
