@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { HALL } from './interior';
+import { LION_ROAD } from './layout';
 
 /**
  * Prosedürel taş malzemesi: doku dosyası indirilmez (0 bayt). Standart PBR malzemenin shader'ına
  * dünya koordinatına bağlı gürültü ve taş sırası derzleri eklenir; aynı malzeme InstancedMesh ile
  * binlerce parçada paylaşılır. Dünya koordinatı kullanıldığı için UV açmaya da gerek kalmaz.
  */
-type Variant = 'stone' | 'kilim' | 'grass' | 'paving' | 'hall' | 'mosaic' | 'tiger' | 'gallery' | 'redmarble' | 'pgranite';
+type Variant = 'stone' | 'kilim' | 'grass' | 'paving' | 'road' | 'hall' | 'mosaic' | 'tiger' | 'gallery' | 'redmarble' | 'pgranite';
 
 const NOISE = /* glsl */ `
   varying vec3 vWPos;
@@ -44,32 +45,52 @@ const BODY: Record<Variant, string> = {
   // Tören Meydanı: açık traverten zemin, içte dikdörtgen bordür ve soluk kilim desenleri
   kilim: /* glsl */ `
     // fotoğraflardaki gibi: açık krem-gri küçük kare taşlar (1,2 m), ince gri derz; her 4 taşta bir koyu küçük haç/X kakma
-    vec2 c = vWPos.xz / 1.2, id = floor(c), f = fract(c) - 0.5;
-    float pick = h3(vec3(id, 1.0));
-    vec3 cream = vec3(0.88, 0.85, 0.79), black = vec3(0.30, 0.29, 0.28);
-    vec3 col = cream * (0.94 + 0.1 * pick);
-    float inside = step(abs(vWPos.x), 52.0) * step(abs(vWPos.z), 30.0);
-    col *= 1.0 - 0.28 * step(0.47, max(abs(f.x), abs(f.y)));                    // derz
-    vec2 cc = vWPos.xz / 4.8 - 0.5, cf = fract(cc) - 0.5;                        // taş köşelerine oturan motifler
-    vec2 ca = abs(cf) * 4.8;
-    float xm = step(abs(ca.x - ca.y), 0.09) * step(ca.x + ca.y, 0.9);            // küçük X
-    float pl = step(min(ca.x, ca.y), 0.07) * step(max(ca.x, ca.y), 0.42);         // küçük haç
-    col = mix(col, black, inside * clamp(mod(floor(cc.x) + floor(cc.y), 2.0) < 0.5 ? xm : pl, 0.0, 1.0) * 0.75);
-    // meydan ortasında büyük kilim madalyonu: çift çerçeve, iç içe baklavalar, kilim kancaları
-    vec2 q = abs(vWPos.xz); float med = max(q.x, q.y), dm = q.x + q.y;
-    vec3 mr = vec3(0.48, 0.11, 0.09), mb = vec3(0.12, 0.11, 0.11);
-    col = mix(col, cream, step(med, 9.0));
-    col = mix(col, mr, step(abs(med - 8.6), 0.35));
-    col = mix(col, mb, step(abs(med - 7.7), 0.14));
-    col = mix(col, mr, step(dm, 6.2) * step(4.9, dm));
-    col = mix(col, mb, step(abs(dm - 3.7), 0.22));
-    col = mix(col, mr, step(dm, 2.1));
-    col = mix(col, cream, step(dm, 0.8));
-    col = mix(col, mb, clamp(step(abs(q.x - 4.4), 0.3) * step(q.y, 1.1) + step(abs(q.y - 4.4), 0.3) * step(q.x, 1.1), 0.0, 1.0) * step(med, 7.0));
-    col = mix(col, mb, step(abs(q.x - 6.6), 0.25) * step(abs(q.y - 6.6), 0.25));   // köşe motifleri
-    float border = max(abs(vWPos.x) - 54.0, abs(vWPos.z) - 32.0);
-    col = mix(col, vec3(0.62, 0.55, 0.45), step(0.0, border) * step(border, 1.2));
-    diffuseColor.rgb = col * (0.93 + 0.1 * vnoise(vWPos * 1.7));
+    // fotoğraf 1 ve 8: ortada açık renkli "halı" alanı (küçük kare taşlar + koyu haç/X kakmalar), çevresinde
+    // iri bej traverten levhalar; tam ortada gri çerçeveli, krem içli, koyu baklavalı kilim göbeği.
+    vec2 p = vWPos.xz, q = abs(p);
+    float inside = step(q.x, 40.0) * step(q.y, 25.0);
+    vec3 cream = vec3(0.90, 0.88, 0.84), beige = vec3(0.86, 0.81, 0.72), black = vec3(0.26, 0.25, 0.25);
+    // dış alan: 2,4 x 1,2 m şaşırtmalı levhalar
+    vec2 sc = vec2(p.x / 2.4, p.y / 1.2); sc.x += 0.5 * mod(floor(sc.y), 2.0);
+    vec2 sid = floor(sc), sf = fract(sc) - 0.5;
+    vec3 outer = beige * (0.95 + 0.08 * h3(vec3(sid, 4.0)));
+    outer *= 1.0 - 0.22 * max(step(0.485, abs(sf.x)), step(0.47, abs(sf.y)));
+    // halı alanı: 1,2 m kareler, ince gri derz, köşelerde motif
+    vec2 c = p / 1.2, id = floor(c), f = fract(c) - 0.5;
+    vec3 rug = cream * (0.96 + 0.06 * h3(vec3(id, 1.0)));
+    rug *= 1.0 - 0.18 * step(0.475, max(abs(f.x), abs(f.y)));
+    vec2 cc = p / 2.4 - 0.5, ca = abs(fract(cc) - 0.5) * 2.4;
+    float xm = step(abs(ca.x - ca.y), 0.045) * step(ca.x + ca.y, 0.42);          // küçük X
+    float pl = step(min(ca.x, ca.y), 0.035) * step(max(ca.x, ca.y), 0.2);         // küçük haç
+    rug = mix(rug, black, clamp(mod(floor(cc.x) + floor(cc.y), 2.0) < 0.5 ? xm : pl, 0.0, 1.0) * 0.8);
+    vec3 col = mix(outer, rug, inside);
+    float zb = max(q.x - 40.0, q.y - 25.0);                                     // halı kenarı: iki ince koyu çizgi
+    col = mix(col, vec3(0.55, 0.52, 0.48), step(abs(zb - 0.5), 0.12) + step(abs(zb - 1.3), 0.08));
+    // kilim göbeği (≈19 x 18 m)
+    float med = max(q.x / 9.6, q.y / 9.0);
+    vec3 g1 = vec3(0.47, 0.46, 0.45), g2 = vec3(0.17, 0.17, 0.18);
+    float inMed = step(med, 1.0);
+    vec3 mc = g1 * (0.96 + 0.06 * vnoise(vWPos * 3.0));
+    mc = mix(mc, g2, step(abs(med - 0.965), 0.012) + step(abs(med - 0.80), 0.010));
+    vec2 mk = abs(fract(p / 1.6) - 0.5) * 1.6;                                   // çerçeve kuşağında açık renk haçlar
+    float band = step(0.82, med) * step(med, 0.95);
+    mc = mix(mc, cream, band * step(min(mk.x, mk.y), 0.05) * step(max(mk.x, mk.y), 0.28));
+    float ir = max(q.x / 5.6, q.y / 4.6);                                        // krem iç alan
+    mc = mix(mc, cream, step(ir, 1.0));
+    mc = mix(mc, g2, step(abs(ir - 0.97), 0.02));
+    float dm = q.x / 4.6 + q.y / 3.6;                                            // baklava: koyu çerçeve, gri dolgu, krem göbek
+    mc = mix(mc, g2, step(abs(dm - 0.86), 0.05));
+    mc = mix(mc, g1, step(dm, 0.78));
+    mc = mix(mc, g2, step(abs(dm - 0.55), 0.035));
+    mc = mix(mc, cream, step(dm, 0.42));
+    mc = mix(mc, g2, step(q.x / 1.2 + q.y / 0.95, 1.0));
+    // yan kancalar ve dört küçük baklava
+    vec2 hk = vec2(abs(q.x - 3.2), q.y);
+    mc = mix(mc, g2, step(ir, 0.95) * step(hk.x / 0.55 + hk.y / 0.7, 1.0));
+    vec2 sm = abs(q - vec2(4.4, 3.4));
+    mc = mix(mc, g2, step(sm.x / 0.45 + sm.y / 0.45, 1.0));
+    col = mix(col, mc, inMed);
+    diffuseColor.rgb = col * (0.94 + 0.08 * vnoise(vWPos * 1.7));
   `,
   // Şeref Holü zemini (fotoğraflara göre): iri düzensiz levhalar halinde parlak kırmızı-kahve breş mermer, beyaz damar, gri lekeler;
   // yan kenarlarda boyuna siyah / kırmızı şeritler, krem çizgiler. (orta hol z ±8)
@@ -78,10 +99,9 @@ const BODY: Record<Variant, string> = {
     float az = abs(vWPos.z);
     vec2 sl = vec2(vWPos.x / 2.6, vWPos.z / 1.7); float row = floor(sl.y); sl.x += h3(vec3(row, 1.0, 2.0)) * 5.0;
     vec2 sid = vec2(floor(sl.x), row); float pk = h3(vec3(sid, 3.0)), pk2 = h3(vec3(sid, 9.0));
-    vec3 col = mix(vec3(0.34, 0.10, 0.08), vec3(0.52, 0.20, 0.17), pk);
+    vec3 col = mix(vec3(0.42, 0.10, 0.08), vec3(0.62, 0.22, 0.17), pk);
     col = mix(col, vec3(0.40, 0.15, 0.14), step(0.7, pk2) * 0.7);
-    col = mix(col, vec3(0.30, 0.26, 0.26), step(0.95, pk) * 0.8);                 // seyrek gri levhalar
-    float cl = vnoise(vWPos * vec3(0.9, 0.9, 0.9)) * 0.6 + vnoise(vWPos * 3.1) * 0.4;
+        float cl = vnoise(vWPos * vec3(0.9, 0.9, 0.9)) * 0.6 + vnoise(vWPos * 3.1) * 0.4;
     col *= 0.78 + 0.5 * cl;
     float vein = smoothstep(0.02, 0.0, abs(vnoise(vWPos * vec3(0.7, 3.0, 0.7) + pk * 9.0) - 0.5));
     col = mix(col, vec3(0.80, 0.70, 0.66), vein * 0.28);                          // beyaz damar
@@ -94,10 +114,15 @@ const BODY: Record<Variant, string> = {
     col = mix(col, cream, inBand * step(0.57, fract(bz / 0.62)) * 0.9 * step(0.0, bz));
     col = mix(col, black, step(7.6, az) * step(az, 8.1));
     col *= 0.85;
-    // girişte siyah-krem küçük haç kakmalar (orta hol, her 16 m'de bir)
-    vec2 cx = vec2(mod(vWPos.x, 16.0) - 8.0, vWPos.z * 1.0); float cr = step(max(abs(cx.x), abs(cx.y)), 0.45) * step(min(abs(cx.x), abs(cx.y)), 0.14);
-    col = mix(col, black, cr * step(az, 3.0) * 0.9);
-    col = mix(col, cream, step(max(abs(cx.x), abs(cx.y)), 0.14) * step(az, 3.0) * 0.9);
+    // fotoğraf 2: üç sıra halinde siyah-krem haç kakmalar (her 5 m'de bir; yan sıralar yarım adım kaymış)
+    float zr = vWPos.z - clamp(floor(vWPos.z / 3.4 + 0.5), -1.0, 1.0) * 3.4;
+    float sh = abs(vWPos.z) > 1.7 ? 2.5 : 0.0;
+    vec2 cx = vec2(mod(vWPos.x + sh, 5.0) - 2.5, zr); vec2 ax = abs(cx);
+    float cr = step(max(ax.x, ax.y), 0.55) * step(min(ax.x, ax.y), 0.17);
+    float inn = step(az, 5.0);
+    col = mix(col, black, cr * inn * 0.95);
+    col = mix(col, cream, step(max(ax.x, ax.y), 0.17) * inn * 0.9);
+    col = mix(col, black, step(max(ax.x, ax.y), 0.07) * inn);
     diffuseColor.rgb = col;
   `,
   // Yan galerilerin zemini: krem mermer, bölmeler arası siyah şerit ve koç boynuzu (bölme = 49,55 / 9 m)
@@ -120,31 +145,30 @@ const BODY: Record<Variant, string> = {
     float y = vWPos.y - FLOORY, u = vWPos.x + vWPos.z;
     vec2 sl = vec2(u / 1.3, y / 2.2), sid = floor(sl);
     float tone = h3(vec3(sid, 7.0));
-    vec3 col = mix(vec3(0.09, 0.12, 0.12), vec3(0.17, 0.21, 0.21), tone);
+    vec3 col = mix(vec3(0.08, 0.085, 0.10), vec3(0.17, 0.18, 0.21), tone);   // fotoğraf 2: mavimsi siyah mermer
     col *= 0.8 + 0.35 * (vnoise(vWPos * 0.9 + tone * 7.0) * 0.6 + vnoise(vWPos * 3.5) * 0.4);
     float v1 = abs(vnoise(vec3(u * 1.4, y * 1.1, tone * 13.0) + vnoise(vWPos * 1.7) * 1.6) - 0.5);
     float v2 = abs(vnoise(vec3(u * 3.2, y * 2.6, tone * 5.0 + 3.0)) - 0.5);
-    col = mix(col, vec3(0.72, 0.75, 0.73), clamp(smoothstep(0.012, 0.0, v1) * 0.6 + smoothstep(0.006, 0.0, v2) * 0.3, 0.0, 1.0));
+    col = mix(col, vec3(0.78, 0.79, 0.80), clamp(smoothstep(0.016, 0.0, v1) * 0.75 + smoothstep(0.008, 0.0, v2) * 0.45, 0.0, 1.0));
     vec2 jf = abs(fract(sl) - 0.5); col *= 1.0 - 0.35 * smoothstep(0.492, 0.5, max(jf.x, jf.y));
     col = mix(col, vec3(0.80, 0.76, 0.66), step(y, 0.3) * step(-0.5, y));              // krem süpürgelik
     diffuseColor.rgb = col;
   `,
-  // Şeref Holü tavanı: kilim motifli altın mozaik
+  // Şeref Holü tavanı (fotoğraf 2): holü enine kesen kırmızı kirişler arasında ince beyaz ve açık kırmızı çizgiler;
+  // iki uzun kenarda mavi-yeşil kilim kuşağı
   mosaic: /* glsl */ `
-    // kahve-altın kirişli tavan; kırmızı zemin üzerinde krem rozet ve baklava (16. yy. kilim motifi)
-    vec2 c = vWPos.xz / 2.4, f = fract(c) - 0.5;
-    float d = abs(f.x) + abs(f.y);
-    vec3 gold = vec3(0.78, 0.55, 0.16), brown = vec3(0.34, 0.20, 0.09), red = vec3(0.58, 0.13, 0.11);
-    vec3 col = mix(brown, gold, 0.55 + 0.4 * vnoise(vWPos * 0.8));
-    col = mix(col, red, step(d, 0.40) * step(0.14, d));
-    col = mix(col, vec3(0.88, 0.80, 0.62), step(abs(d - 0.28), 0.025));
-    col = mix(col, vec3(0.16, 0.27, 0.46), step(d, 0.12));                     // lacivert göbek (kilim)
-    col = mix(col, vec3(0.88, 0.80, 0.62), step(d, 0.04));
-    col = mix(col, vec3(0.20, 0.42, 0.40), step(abs(d - 0.44), 0.012));          // ince yeşil kontur
-    col = mix(col, brown, step(0.47, max(abs(f.x), abs(f.y))));
+    float k = fract(vWPos.x / 1.2), az = abs(vWPos.z);
+    vec3 red = vec3(0.60, 0.16, 0.14), red2 = vec3(0.74, 0.34, 0.30), white = vec3(0.90, 0.86, 0.80);
+    vec3 col = mix(red, red2, step(0.62, k));
+    col = mix(col, white, step(abs(k - 0.60), 0.035) + step(abs(k - 0.94), 0.02));
+    col = mix(col, vec3(0.42, 0.10, 0.10), step(k, 0.08));                       // kiriş gölgesi
+    float eb = az - 6.2;                                                         // kenar kuşağı
+    vec3 bb = mix(vec3(0.18, 0.36, 0.52), vec3(0.22, 0.48, 0.42), step(0.5, fract(vWPos.x / 0.6)));
+    col = mix(col, bb, step(0.0, eb) * step(eb, 0.9));
+    col = mix(col, white, step(abs(eb - 0.45), 0.06) * step(0.5, fract(vWPos.x / 0.3)));
     float t = h3(vec3(floor(vWPos.xz * 6.0), 5.0));
-    diffuseColor.rgb = col * (0.82 + 0.3 * t);
-    totalEmissiveRadiance = diffuseColor.rgb * 0.1;
+    diffuseColor.rgb = col * (0.88 + 0.18 * t);
+    totalEmissiveRadiance = diffuseColor.rgb * 0.12;
   `,
   // sembolik lahit: tek parça kırmızı mermer — koyu şarap kırmızısı, kahve bulutlar, ince beyaz damar
   redmarble: /* glsl */ `
@@ -157,6 +181,22 @@ const BODY: Record<Variant, string> = {
   grass: /* glsl */ `
     float n = vnoise(vWPos * 0.05) * 0.55 + vnoise(vWPos * 0.6) * 0.3 + vnoise(vWPos * 4.0) * 0.15;
     diffuseColor.rgb *= 0.7 + 0.55 * n;
+  `,
+  // Aslanlı Yol (fotoğraf 3): yol boyunca dizili küçük beyaz-gri dikdörtgen taşlar (0,7 x 0,35 m, şaşırtmalı),
+  // ince derz; iki kenarda koyu ızgaralı yağmur oluğu ve beyaz bordür
+  road: /* glsl */ `
+    float rx = vWPos.x - ${LION_ROAD.x.toFixed(1)}, ax = abs(rx);
+    vec2 b = vec2(rx / 0.7, vWPos.z / 0.35); b.x += 0.5 * mod(floor(b.y), 2.0);
+    vec2 bid = floor(b), bf = abs(fract(b) - 0.5);
+    float t = h3(vec3(bid, 2.0));
+    vec3 col = mix(vec3(0.80, 0.80, 0.79), vec3(0.93, 0.93, 0.91), t) * (0.96 + 0.06 * vnoise(vWPos * 6.0));
+    col *= 1.0 - 0.3 * max(step(0.47, bf.x), step(0.43, bf.y));
+    float e = ${(LION_ROAD.width / 2).toFixed(2)} - ax;                                       // kenara uzaklık
+    float gut = step(0.35, e) * step(e, 0.75);
+    col = mix(col, vec3(0.30, 0.30, 0.31) * (0.7 + 0.6 * step(0.5, fract(vWPos.z / 0.12))), gut);
+    col = mix(col, vec3(0.92, 0.91, 0.88), step(e, 0.35));
+    col = mix(col, vec3(0.6), step(abs(e - 0.35), 0.015) + step(abs(e - 0.75), 0.015));
+    diffuseColor.rgb = col;
   `,
   // Aslanlı Yol: aralarında boşluk bırakılmış taş döşeme
   paving: /* glsl */ `
@@ -243,9 +283,10 @@ export function createMaterials() {
     // sütunların arkasındaki gölgeli revak duvarı (fotoğraflardaki derin koyu aralıklar)
     portico: proceduralMaterial('stone', '#8a765c', { roughness: 0.85 }),
     // açık revak taşı: gölgede kalan iç yüzlere zeminden yansıyan sıcak ışık (sabit hafif öz ışık)
-    revak: proceduralMaterial('stone', '#ecdfc8', { roughness: 0.75, emissive: '#5a4630', emissiveIntensity: 0.55 }),
+    revak: proceduralMaterial('stone', '#e6cf9f', { roughness: 0.8, emissive: '#8a6c44', emissiveIntensity: 0.6 }),
     kilim: proceduralMaterial('kilim', '#ffffff', { roughness: 0.8 }),
     paving: proceduralMaterial('paving', '#d9ccb0'),
+    road: proceduralMaterial('road', '#ffffff', { roughness: 0.7 }),
     grass: proceduralMaterial('grass', '#6f8a4a', { roughness: 1 }),
     roof: new THREE.MeshStandardMaterial({ color: '#b9a888', roughness: 0.85 }),
     bronze: new THREE.MeshStandardMaterial({ color: '#2e2620', roughness: 0.38, metalness: 0.7 }),
@@ -282,6 +323,11 @@ export function createMaterials() {
     // gündüz sönük, gece parlayan yüzeyler (ışık hesabı gerektirmez)
     bulb: new THREE.MeshBasicMaterial({ color: '#b9b4a6' }),
     windowGlow: new THREE.MeshBasicMaterial({ color: '#2a2622' }),
+    // revak penceresi (fotoğraf 5): beyaz mermer çerçeve, koyu cam, siyah demir parmaklık. Bina içi yok; gece içeriden ışık sızar
+    revakWindow: new THREE.MeshStandardMaterial({ map: revakTex('window'), roughness: 0.3, metalness: 0, emissive: '#ffffff', emissiveIntensity: 0.25, emissiveMap: revakTex('window') }),
+    // revak tavanı: kiriş araları kırmızı zeminli kilim panoları
+    revakCeiling: new THREE.MeshStandardMaterial({ map: revakTex('kilim'), roughness: 0.8, emissive: '#ffffff', emissiveMap: revakTex('kilim'), emissiveIntensity: 0.18 }),
+    darkStone: new THREE.MeshStandardMaterial({ color: '#4d4f52', roughness: 0.35 }),
     hallWindow: new THREE.MeshBasicMaterial({ color: '#dfeaf2' }),
   };
 }
@@ -297,10 +343,11 @@ export function applyNight(m: Materials, night: boolean) {
   m.kilim.emissive.set(night ? '#ffc98a' : '#000000'); m.kilim.emissiveIntensity = night ? 0.1 : 0;
   m.gold.emissive.set(night ? '#c98a2a' : '#000000'); m.gold.emissiveIntensity = night ? 0.6 : 0;
   for (const mat of [m.lion, m.lionMane]) mat.emissiveIntensity = night ? 0.1 : 0.22;
-  m.revak.emissive.set(night ? '#ffcf8a' : '#5a4630'); m.revak.emissiveIntensity = night ? 0.3 : 0.55;
+  m.revak.emissive.set(night ? '#ffcf8a' : '#8a6c44'); m.revak.emissiveIntensity = night ? 0.3 : 0.6;
   m.hallWall.emissive.set('#ffd9a0'); m.hallWall.emissiveIntensity = night ? 0.3 : 0.03;
   m.bulb.color.set(night ? '#fff0c2' : '#b9b4a6');
   m.windowGlow.color.set(night ? '#ffc56e' : '#2a2622');
+  m.revakWindow.emissive.set(night ? '#ffc56e' : '#ffffff'); m.revakWindow.emissiveIntensity = night ? 0.7 : 0.25;
   m.hallWindow.color.set(night ? '#1b2440' : '#dfeaf2');
 }
 
@@ -336,6 +383,54 @@ function lionTex(kind: 'stone' | 'stoneBump' | 'mane' | 'maneBump') {
   if (!bump) t.colorSpace = THREE.SRGBColorSpace;
   if (!kind.startsWith('mane')) t.repeat.set(2, 2);   // yele UV'si zaten metre ölçekli (1,28 m = 8 pul)
   return (_lion[kind] = t);
+}
+
+/** Revak dokuları (canvas, bir kez üretilir): parmaklıklı pencere ve tavan kilimi */
+const _revak: Record<string, THREE.CanvasTexture> = {};
+function revakTex(kind: 'window' | 'kilim') {
+  if (_revak[kind]) return _revak[kind];
+  const c = document.createElement('canvas'), g = c.getContext('2d')!;
+  if (kind === 'window') {
+    const W = (c.width = 256), H = (c.height = 512), f = 24;
+    const fr = g.createLinearGradient(0, 0, W, 0);                                      // beyaz mermer çerçeve, hafif damar
+    fr.addColorStop(0, '#f4f1ea'); fr.addColorStop(0.5, '#e9e4d9'); fr.addColorStop(1, '#f6f3ec');
+    g.fillStyle = fr; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(150,140,125,0.35)'; g.lineWidth = 1;
+    for (let i = 0; i < 14; i++) { const y = (i * 97) % H; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(W * 0.3, y + 20, W * 0.6, y - 15, W, y + 8); g.stroke(); }
+    g.strokeStyle = 'rgba(90,80,65,0.6)'; g.lineWidth = 3; g.strokeRect(f - 2, f - 2, W - 2 * f + 4, H - 2 * f + 4);
+    const sky = g.createLinearGradient(0, f, W * 0.5, H - f);                           // koyu cam, gök ve karşı revak yansıması
+    sky.addColorStop(0, '#7d8994'); sky.addColorStop(0.3, '#4a535c'); sky.addColorStop(0.65, '#353c44'); sky.addColorStop(1, '#454c54');
+    g.fillStyle = sky; g.fillRect(f, f, W - 2 * f, H - 2 * f);
+    g.fillStyle = 'rgba(255,255,255,0.10)'; g.beginPath(); g.moveTo(f, f + 60); g.lineTo(W * 0.62, f); g.lineTo(W * 0.82, f); g.lineTo(f, f + 210); g.fill();
+    g.fillStyle = 'rgba(230,205,150,0.10)'; g.fillRect(f, H * 0.55, W - 2 * f, H * 0.4);   // alttan karşı payelerin sıcak yansıması
+    g.fillStyle = '#0b0b0d';                                                            // demir parmaklık
+    const x0 = f + 8, x1 = W - f - 8, nb = 8;
+    g.fillRect(f, f, W - 2 * f, 9); g.fillRect(f, H - f - 9, W - 2 * f, 9); g.fillRect(f, f, 9, H - 2 * f); g.fillRect(W - f - 9, f, 9, H - 2 * f);
+    for (let i = 0; i <= nb; i++) g.fillRect(x0 + ((x1 - x0) * i) / nb - 4, f, 8, H - 2 * f);
+    for (const y of [H * 0.27, H * 0.31, H * 0.69, H * 0.73]) g.fillRect(f, y, W - 2 * f, 7);
+    g.strokeStyle = '#0b0b0d'; g.lineWidth = 5;                                         // iki kuşakta halka süs
+    for (const y of [H * 0.29 + 3, H * 0.71 + 3]) for (let i = 0; i < nb; i++) { g.beginPath(); g.arc(x0 + ((x1 - x0) * (i + 0.5)) / nb, y, 8, 0, 7); g.stroke(); }
+  } else {
+    const W = (c.width = 512), H = (c.height = 256);
+    g.fillStyle = '#c49a52'; g.fillRect(0, 0, W, H);                                   // altın-okr kenar
+    g.fillStyle = '#2b2a3a'; g.fillRect(10, 10, W - 20, H - 20);
+    g.fillStyle = '#8e2a22'; g.fillRect(18, 18, W - 36, H - 36);                        // kırmızı zemin
+    // kenar kuşağı: küçük krem-lacivert baklavalar
+    for (let x = 34; x < W - 24; x += 24) for (const y of [30, H - 30]) diamond(g, x, y, 8, '#e8d9b5', '#1f3150');
+    for (let y = 54; y < H - 40; y += 24) for (const x of [30, W - 30]) diamond(g, x, y, 8, '#e8d9b5', '#1f3150');
+    g.strokeStyle = '#e8d9b5'; g.lineWidth = 3; g.strokeRect(46, 46, W - 92, H - 92);
+    // orta göbek: iç içe baklavalar ve kilim kancaları
+    const cx = W / 2, cy = H / 2;
+    diamond(g, cx, cy, 80, '#1f3150', null); diamond(g, cx, cy, 64, '#d8b35e', null); diamond(g, cx, cy, 46, '#8e2a22', null); diamond(g, cx, cy, 26, '#e8d9b5', null); diamond(g, cx, cy, 12, '#1f3150', null);
+    for (const sx of [-1, 1]) { diamond(g, cx + sx * 150, cy, 34, '#1f3150', null); diamond(g, cx + sx * 150, cy, 20, '#e8d9b5', null); diamond(g, cx + sx * 150, cy, 8, '#8e2a22', null);
+      g.fillStyle = '#e8d9b5'; for (const sy of [-1, 1]) g.fillRect(cx + sx * 88 - 6, cy + sy * 34 - 3, 12, 6); }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return (_revak[kind] = t);
+}
+function diamond(g: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, stroke: string | null) {
+  g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * 1.4, y); g.lineTo(x, y + r); g.lineTo(x - r * 1.4, y); g.closePath();
+  g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); }
 }
 
 let _flag: THREE.CanvasTexture | null = null;

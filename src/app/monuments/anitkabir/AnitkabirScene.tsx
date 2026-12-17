@@ -12,7 +12,7 @@ import { pinnedQuality } from '../useDeviceProfile';
 import data from '../data/ankara-anitkabir.json';
 import { walkInput } from '../walkInput';
 import {
-  FLAGPOLE, GALLERY, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
+  FLAGPOLE, GALLERY, type GalleryPart, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
   STAIR_X0, TOWER, WALK, buildings, gallery, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
 } from './layout';
 import { applyNight, createMaterials, flagTexture, type Materials } from './materials';
@@ -31,6 +31,8 @@ const PYRAMID = new THREE.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4);
 const CONE = new THREE.ConeGeometry(1, 1, 6);
 const BLOB = new THREE.IcosahedronGeometry(1, 0);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 10);
+const PLANE = new THREE.PlaneGeometry(1, 1);
+const PANEL = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2);   // aşağı bakan tavan panosu
 /** Anıtkabir'in geniş, sığ bronz mangal çanağı: ayak + kaide + çanak (dönel profil) */
 /** Hitabet kürsüsü yazısı: taşa kazınmış koyu harfler (alt kenarda ışık, üstte gölge). Saydam canvas dokusu. */
 let kursuMat: THREE.MeshStandardMaterial | null = null;
@@ -113,13 +115,11 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
   const cols = useMemo(() => mausoleumColumns(), []);
   const items = useMemo(() => {
     const s = MAUSOLEUM.colSize, steps = stairSteps();
-    const coarse = steps.filter((_, i) => i % 7 === 0).map((b) => ({ pos: [b.pos[0], b.pos[1] + STAIRS.rise * 3, b.pos[2]] as V3, scale: [b.size[0], STAIRS.rise * 7, b.size[2]] as V3 }));
     return {
       pillars: cols.map((p) => ({ pos: p, scale: [s, MAUSOLEUM.colH, s] as V3 })),
       capitals: cols.map((p) => ({ pos: [p[0], PODIUM_H + MAUSOLEUM.colH - 0.35, p[2]] as V3, scale: [s + 0.5, 0.7, s + 0.5] as V3 })),
       bases: cols.map((p) => ({ pos: [p[0], PODIUM_H + 0.25, p[2]] as V3, scale: [s + 0.4, 0.5, s + 0.4] as V3 })),
       steps: steps.map((b) => ({ pos: b.pos, scale: b.size })),
-      coarse,
     };
   }, [cols]);
   const { len, wid, h, colH, x, podium } = MAUSOLEUM, top = PODIUM_H + colH, stairX = STAIR_X0 + STAIRS_DEPTH / 2;
@@ -145,7 +145,14 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
           <Block pos={[x, top + (h - colH) / 2, 0]} size={[len, h - colH, wid]} mat={m.travertineLight} cast />
           <Block pos={[x, top + (h - colH) + 0.12, 0]} size={[len - 3, 0.24, wid - 3]} mat={m.roofMetal} />
           <Instances mat={m.travertineLight} items={items.pillars} cast />
-          <Instances mat={m.travertine} items={lvl === 0 ? items.steps : items.coarse} />
+          {/* 42 basamak tek draw call: düşük kalitede de basamak çizgileri görünür (fotoğraf 6) */}
+          <Instances mat={m.travertineLight} items={items.steps} />
+          {/* hitabet kürsüsü: merdivenin ortasında uzun alçak traverten taş; önünde kazınmış yazı */}
+          <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 0.1, 0]} size={[2.4, 2.6, 13]} mat={m.travertineLight} cast />
+          <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 1.46, 0]} size={[2.7, 0.16, 13.3]} mat={m.travertine} />
+          <mesh position={[STAIR_X0 + STAIRS_DEPTH * 0.5 - 1.215, PODIUM_H * 0.5 + 0.78, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
+            <planeGeometry args={[11.6, 0.8]} />
+          </mesh>
         </>
       )}
 
@@ -161,25 +168,18 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
           {[-1, 1].map((s) => <Block key={'k' + s} pos={[hx0 - 0.15, PODIUM_H + dh / 2, s * (dw / 2 + 0.3)]} size={[0.5, dh, 0.6]} mat={m.bronze} />)}
           <Block pos={[hx0 - 0.15, PODIUM_H + dh + 0.3, 0]} size={[0.5, 0.6, dw + 1.2]} mat={m.bronze} />
           {/* yazılar artık yan geçitlerin içinde (HallShell); cephede altın levha yok */}
-          {/* hitabet kürsüsü: merdivenin ortasında uzun alçak traverten taş; önünde kazınmış yazı */}
-          <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 0.1, 0]} size={[2.4, 2.6, 13]} mat={m.travertineLight} cast />
-          <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 1.46, 0]} size={[2.7, 0.16, 13.3]} mat={m.travertine} />
-          <mesh position={[STAIR_X0 + STAIRS_DEPTH * 0.5 - 1.215, PODIUM_H * 0.5 + 0.78, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
-            <planeGeometry args={[11.6, 0.8]} />
-          </mesh>
           {[-1, 1].map((s) => <Block key={'r' + s} pos={[STAIR_X0 - 0.07, PODIUM_H * 0.5, s * (STAIRS.width / 2 + 3)]} size={[0.14, PODIUM_H * 0.7, 5]} mat={m.travertineLight} />)}
         </>
       )}
 
-      {/* mangal çanakları (bronz): merdiven başında iki büyük, yan duvarların üstünde sıra halinde küçükler; gece büyükler yanar */}
-      {[-1, 1].map((s) => (
-        <group key={'t' + s} position={[STAIR_X0 + 2, PODIUM_H, s * (STAIRS.width / 2 + 3)]}>
-          <mesh geometry={BOWL} material={m.bronze} scale={1.15} castShadow />
-          {night && <mesh geometry={BLOB} material={m.flame} position={[0, 2.2, 0]} scale={[0.8, 1.1, 0.8]} />}
-          {night && quality !== 'low' && <pointLight position={[0, 4, 0]} color="#ffa64a" intensity={900} distance={70} decay={2} />}
+      {/* mangal çanakları (fotoğraf 1 ve 7): merdiveni kuşatan iki yan duvarın üstünde beşer koyu bronz çanak; gece yanar */}
+      {[-1, 1].flatMap((s) => [0.1, 0.3, 0.5, 0.7, 0.9].map((f, i) => (
+        <group key={'b' + s + f} position={[STAIR_X0 + STAIRS_DEPTH * f, PODIUM_H, s * (STAIRS.width / 2 + 3)]}>
+          <mesh geometry={BOWL} material={m.bronze} scale={0.5} castShadow />
+          {night && <mesh geometry={BLOB} material={m.flame} position={[0, 1.0, 0]} scale={[0.35, 0.55, 0.35]} />}
+          {night && i === 0 && quality !== 'low' && <pointLight position={[0, 4, 0]} color="#ffa64a" intensity={900} distance={70} decay={2} />}
         </group>
-      ))}
-      {lvl < 2 && [-1, 1].flatMap((s) => [0.4, 0.65, 0.9].map((f) => <mesh key={'b' + s + f} geometry={BOWL} material={m.bronze} position={[STAIR_X0 + STAIRS_DEPTH * f, PODIUM_H, s * (STAIRS.width / 2 + 3)]} scale={0.7} castShadow />))}
+      )))}
     </group>
   );
 }
@@ -195,11 +195,11 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
   const tw = useMemo(() => towers(), []);
   const PORCH = GALLERY.porch;
   const { items, roofs } = useMemo(() => {
-    const bodies: Item[] = [], floors: Item[] = [], ceilings: Item[] = [], pillars: Item[] = [], walls: Item[] = [];
+    const bodies: Item[] = [], parts: Record<GalleryPart['kind'], Item[]> = { floor: [], ceiling: [], pillar: [], window: [], sill: [], panel: [], mat: [] };
     const roofs = bl.map((b) => {
       const [w, h, d] = b.size, [x, , z] = b.pos, alongX = b.portico !== '+x', sgn = b.portico === '-z' ? -1 : 1;
-      bodies.push({ pos: [x, h / 2, z], scale: [w, h, d] });   // yalnız uzak görünüm
-      for (const g of gallery(b)) (g.kind === 'pillar' ? pillars : g.kind === 'wall' ? walls : g.kind === 'floor' ? floors : ceilings).push({ pos: g.pos, scale: g.scale });
+      bodies.push({ pos: [x, (h - GALLERY.slab) / 2, z], scale: [w, h - GALLERY.slab, d] });   // dolu gövde (bina içi yapılmaz)
+      for (const g of gallery(b)) parts[g.kind].push({ pos: g.pos, scale: g.scale, rotY: g.rotY });
       // çatı: x ve z boyunca ölçüler (revak dahil)
       const sx = alongX ? w + 1 : w + PORCH + 1, sz = alongX ? d + PORCH + 1 : d + 1;
       return { geo: hipRoof(sx, sz, 3.4), pos: (alongX ? [x, h, z + (sgn * PORCH) / 2] : [x + PORCH / 2, h, z]) as V3 };
@@ -207,7 +207,7 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
     return {
       roofs,
       items: {
-        bodies, floors, ceilings, pillars, walls,
+        bodies, ...parts,
         tBodies: tw.map((t) => ({ pos: [t.pos[0], TOWER.h / 2, t.pos[2]] as V3, scale: [TOWER.w, TOWER.h, TOWER.d] as V3 })),
         tRoofs: tw.map((t) => ({ pos: [t.pos[0], TOWER.h + TOWER.roofH / 2, t.pos[2]] as V3, scale: [(TOWER.w / Math.SQRT2) * 1.12, TOWER.roofH, (TOWER.d / Math.SQRT2) * 1.12] as V3 })),
         spears: tw.map((t) => ({ pos: [t.pos[0], TOWER.h + TOWER.roofH + 0.9, t.pos[2]] as V3, scale: [0.18, 1.8, 0.18] as V3 })),
@@ -236,13 +236,16 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
     <group>
       <Block pos={[2, -0.16, 0]} size={[PLAZA.w + 40, 0.3, PLAZA.d + 44]} mat={m.travertine} />
       <mesh geometry={BOX} material={m.kilim} position={[0, -0.1, 0]} scale={[PLAZA.w, 0.3, PLAZA.d]} receiveShadow />
-      {lvl === 2 && <Instances mat={m.travertine} items={items.bodies} cast />}
+      <Instances mat={lvl < 2 ? m.revak : m.travertine} items={items.bodies} cast />
+      <Instances mat={m.revak} items={items.ceiling} cast />
       {roofs.map((r, i) => <mesh key={i} geometry={r.geo} material={m.roofMetal} position={r.pos} castShadow />)}
       {lvl < 2 && <>
-        <Instances mat={m.revak} items={items.ceilings} cast />
-        <Instances mat={m.revak} items={items.pillars} cast />
-        <Instances mat={m.revak} items={items.walls} cast />
-        <Instances mat={m.travertineLight} items={items.floors} />
+        <Instances mat={m.revak} items={items.pillar} cast />
+        <Instances mat={m.travertineLight} items={items.floor} />
+        <Instances geo={PLANE} mat={m.revakWindow} items={items.window} receive={false} />
+        <Instances mat={m.whiteMarble} items={items.sill} />
+        <Instances geo={PANEL} mat={m.revakCeiling} items={items.panel} receive={false} />
+        <Instances mat={m.darkStone} items={items.mat} />
       </>}
       <Instances mat={m.travertine} items={items.tBodies} cast />
       <Instances geo={PYRAMID} mat={m.roofMetal} items={items.tRoofs} cast />
@@ -252,7 +255,7 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
           <Instances mat={m.travertineLight} items={items.cornices} />
         </>
       )}
-      {lvl < 2 && <Instances mat={m.windowGlow} items={items.tWindows} receive={false} />}
+      {lvl < 2 && <Instances mat={m.revakWindow} items={items.tWindows} receive={false} />}
 
       <InonuTomb m={m} />
 
@@ -382,9 +385,9 @@ function LionRoad({ m, quality }: { m: Materials; quality: Quality }) {
   }, []);
   return (
     <group>
-      <mesh geometry={BOX} material={m.paving} position={[LION_ROAD.x, -0.05, ROAD_MID[2] + 4]} scale={[LION_ROAD.width, 0.2, LION_ROAD.length + 30]} receiveShadow />
+      <mesh geometry={BOX} material={m.road} position={[LION_ROAD.x, -0.05, ROAD_MID[2] + 4]} scale={[LION_ROAD.width, 0.2, LION_ROAD.length + 30]} receiveShadow />
       {/* yol kenarındaki alçak traverten duvarlar (çim şeridi ile servi sırası arasında) */}
-      <Instances mat={m.travertine} items={items.walls} />
+      <Instances mat={m.travertineLight} items={items.walls} />
       <Instances mat={m.travertineLight} items={items.ped1} cast={quality === 'high'} />
       <Instances mat={m.travertineLight} items={items.ped2} cast={quality === 'high'} />
       <Instances mat={m.travertineLight} items={items.slab} />
@@ -413,11 +416,9 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
       if (R() > 0.6) pines.push({ x, z, h: h + 3, rot: R() * 6, tone: R() });
       else leafy.push({ x, z, h: h * 1.15, rot: R() * 6, tone: R() });
     }
-    // Aslanlı Yol'un iki yanında fotoğraflardaki gibi düzenli servi sıraları, arkalarında ağaç bandı
-    for (let z = LION_ROAD.startZ - 6; z > LION_ROAD.startZ - LION_ROAD.length; z -= 5) for (const s of [-1, 1]) {
-      cypress.push({ x: LION_ROAD.x + s * (LION_ROAD.width / 2 + 12), z, h: 11 + R() * 1.5, rot: R() * 6, tone: R() });
-      if (Math.round(z) % 10 === 0) leafy.push({ x: LION_ROAD.x + s * (LION_ROAD.width / 2 + 21) + (R() - 0.5) * 3, z: z + (R() - 0.5) * 3, h: 12 + R() * 4, rot: R() * 6, tone: R() });
-    }
+    // Aslanlı Yol'un iki yanı fotoğraf 3'teki gibi açık çimenlik: yola yakın ağaç yok, servi sıraları uzakta
+    for (let z = LION_ROAD.startZ - 20; z > LION_ROAD.startZ - LION_ROAD.length; z -= 5) for (const s of [-1, 1])
+      cypress.push({ x: LION_ROAD.x + s * (LION_ROAD.width / 2 + 36), z, h: 11 + R() * 1.5, rot: R() * 6, tone: R() });
     return { pines, leafy, cypress };
   }, [count]);
   return (

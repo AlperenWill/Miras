@@ -69,28 +69,36 @@ export function buildings(): { name: string; pos: V3; size: V3; portico: '+z' | 
   ];
 }
 
-/** Açık revak: önde ve içte üç sıra kare paye, dışta büyük açıklıklı arka duvar (gün ışığı içeri girer) */
-export const GALLERY = { porch: 4, pillar: 0.9, wall: 0.8, sill: 0.9, lintel: 2.3, slab: 0.8 };
-export type GalleryPart = { kind: 'pillar' | 'wall' | 'floor' | 'ceiling'; pos: V3; scale: V3 };
+/**
+ * Revak (fotoğraf 5): kapalı bina gövdesinin önünde tek sıra iri kare paye, 4 m'lik koridor.
+ * Bina içi yapılmaz: gövde dolu kutu, koridor duvarında beyaz çerçeveli parmaklıklı cam pencereler,
+ * tavanda kilim desenli panolar, zeminde paye aralarında koyu taş levhalar. Dış cephede küçük pencereler.
+ */
+export const GALLERY = { porch: 4, pillar: 1.15, slab: 0.8, win: [1.5, 3.6] as [number, number], winY: 2.55, outWin: [1.1, 1.7] as [number, number], outWinY: 5.2 };
+export type GalleryPart = { kind: 'pillar' | 'floor' | 'ceiling' | 'window' | 'sill' | 'panel' | 'mat'; pos: V3; scale: V3; rotY?: number };
 export function gallery(b: ReturnType<typeof buildings>[number]): GalleryPart[] {
   const G = GALLERY, [w, h, d] = b.size, [x, , z] = b.pos, alongX = b.portico !== '+x', sgn = b.portico === '-z' ? -1 : 1;
-  const L = alongX ? w : d, D = alongX ? d : w, n = Math.round(L / 5), out: GalleryPart[] = [];
-  // yerel (a: bina boyunca, e: derinlik, revak yüzüne doğru +) → dünya
-  const put = (kind: GalleryPart['kind'], a: number, y: number, e: number, sa: number, sy: number, se: number) =>
-    out.push({ kind, pos: alongX ? [x + a, y, z + sgn * e] : [x + e, y, z + a], scale: alongX ? [sa, sy, se] : [se, sy, sa] });
-  const e0 = -D / 2, e1 = D / 2 + G.porch, ec = (e0 + e1) / 2, depth = e1 - e0;
-  put('floor', 0, 0.07, ec, L, 0.14, depth);
-  put('ceiling', 0, h - G.slab / 2, ec, L + 0.4, G.slab, depth + 0.4);
+  const L = alongX ? w : d, D = alongX ? d : w, n = Math.round(L / 5), bay = L / n, out: GalleryPart[] = [];
+  // revak yüzüne (+e) bakan düzlemlerin dönüşü
+  const face = b.portico === '+z' ? 0 : b.portico === '-z' ? Math.PI : Math.PI / 2;
+  // yerel (a: bina boyunca, e: derinlik, revak yüzüne doğru +) → dünya. rotY verilirse ölçek yerel (düzlem) eksenlerinde kalır.
+  const put = (kind: GalleryPart['kind'], a: number, y: number, e: number, sa: number, sy: number, se: number, rotY?: number) =>
+    out.push(rotY === undefined
+      ? { kind, pos: alongX ? [x + a, y, z + sgn * e] : [x + e, y, z + a], scale: alongX ? [sa, sy, se] : [se, sy, sa] }
+      : { kind, pos: alongX ? [x + a, y, z + sgn * e] : [x + e, y, z + a], scale: [sa, sy, se], rotY });
+  const e0 = D / 2, e1 = D / 2 + G.porch, ec = (e0 + e1) / 2;
+  put('floor', 0, 0.07, ec, L, 0.14, G.porch);
+  put('ceiling', 0, h - G.slab / 2, ec, L + 0.4, G.slab, G.porch + 0.4);
   const ph = h - G.slab;
-  for (const e of [e1 - 0.5, D / 2 - 1.5, -D / 2 + 4.6])           // ön sıra, iki iç sıra
-    for (let i = 0; i <= n; i++) put('pillar', -L / 2 + (L * i) / n, ph / 2, e, G.pillar, ph, G.pillar);
-  // arka duvar: paye + denizlik + lento; aralar boş
-  const ew = e0 + G.wall / 2;
-  for (let i = 0; i <= n; i++) put('wall', -L / 2 + (L * i) / n, ph / 2, ew, 1.4, ph, G.wall);
-  put('wall', 0, G.sill / 2, ew, L, G.sill, G.wall);
-  put('wall', 0, ph - G.lintel / 2, ew, L, G.lintel, G.wall);
-  // uç duvarları (kuleye bitişik), revak yüzü açık
-  for (const s of [-1, 1]) put('wall', s * (L / 2 - 0.3), ph / 2, (e0 + D / 2 - 1.5) / 2, 0.6, ph, D / 2 - 1.5 - e0);
+  for (let i = 0; i <= n; i++) put('pillar', -L / 2 + bay * i, ph / 2, e1 - G.pillar / 2 - 0.1, G.pillar, ph, G.pillar);
+  for (let i = 0; i < n; i++) {
+    const a = -L / 2 + bay * (i + 0.5);
+    put('window', a, G.winY, e0 + 0.045, G.win[0], G.win[1], 1, face);                      // koridor penceresi
+    put('sill', a, G.winY, e0 + 0.01, G.win[0] + 0.1, G.win[1] + 0.1, 0.06);                  // duvardan az taşan mermer söve
+    put('window', a, G.outWinY, -e0 - 0.02, G.outWin[0], G.outWin[1], 1, face + Math.PI);    // dış cephe
+    put('panel', a, ph - 0.01, ec, bay - 0.7, 1, G.porch - 0.7, alongX ? 0 : Math.PI / 2);    // tavan kilimi
+    put('mat', a, 0.15, ec, bay - G.pillar - 0.6, 0.02, 2.1);                                  // koyu taş levha
+  }
   return out;
 }
 
@@ -151,8 +159,11 @@ export function groundHeight(x: number, z: number): number {
 export function walkColliders(): Rect[] {
   const out: Rect[] = [];
   const add = (cx: number, cz: number, w: number, d: number) => out.push([cx - w / 2, cz - d / 2, cx + w / 2, cz + d / 2]);
-  // revaklar içinden yürünebilir: yalnız payeler, arka duvarın alt kısmı ve uç duvarları engeller
-  for (const b of buildings()) for (const g of gallery(b)) if ((g.kind === 'pillar' || g.kind === 'wall') && g.pos[1] - g.scale[1] / 2 < 1.5) add(g.pos[0], g.pos[2], g.scale[0], g.scale[2]);
+  // bina gövdeleri dolu; revak koridorunda yalnız payeler engeller
+  for (const b of buildings()) {
+    add(b.pos[0], b.pos[2], b.size[0], b.size[2]);
+    for (const g of gallery(b)) if (g.kind === 'pillar') add(g.pos[0], g.pos[2], g.scale[0], g.scale[2]);
+  }
   for (const t of towers()) add(t.pos[0], t.pos[2], TOWER.w, TOWER.d);
   for (const c of mausoleumColumns()) add(c[0], c[2], MAUSOLEUM.colSize + 0.3, MAUSOLEUM.colSize + 0.3);
   for (const p of lionPedestals()) add(p[0], p[2], LION_PED.across, LION_PED.along);   // aslan kaideleri
@@ -168,7 +179,7 @@ export const WALK = { eye: 1.7, radius: 0.5, bound: [-200, -360, 190, 150] as Re
 /** Ağaçların giremeyeceği alanlar */
 export const KEEP_OUT: Rect[] = [
   [SIDE_X - 22, FAR_Z - 22, P.x1 + 26, NEAR_Z + 34],
-  [LION_ROAD.x - 13, LION_ROAD.startZ - LION_ROAD.length - 30, LION_ROAD.x + 13, LION_ROAD.startZ + 6],
+  [LION_ROAD.x - 32, LION_ROAD.startZ - LION_ROAD.length - 30, LION_ROAD.x + 32, LION_ROAD.startZ + 6],   // fotoğraf 3: yolun iki yanı açık çimen
 ];
 export const isClear = (x: number, z: number) => KEEP_OUT.every(([x0, z0, x1, z1]) => x < x0 || x > x1 || z < z0 || z > z1);
 
