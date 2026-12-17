@@ -21,8 +21,12 @@ src/app/games/ayasofya/
   HagiaSophiaGame.tsx  ana yönetici: serbest yürüyüş, birinci şahıs kamera, rehber Elif Hoca, inceleme, göz uyumu, kalite, post-processing, arayüz
   walk.ts              yürünebilir alan (zemin + güney galeri), rampa, rehber turu, figürler, kamera çarpışması (saf, test edilir)
   Outside.tsx          dış mekân: avlu, dış narteks revakı, payandalar, pencereli kasnak + kubbe, şerefeli minareler, şadırvan, bahçe
-  HagiaScene.tsx       kabuk (kubbe, pandantif, yarım kubbeler, apsis, narteks), galeriler, sütunlar, pencereler, ışık huzmeleri,
-                       mozaik panoları (doku akışı), mihrap, minber, omphalion, ölçek figürleri, ışıklar
+  Interior.tsx         iç kabuk (v6, sıfırdan): iki katlı kemerli arkadlar, geri çekilmiş timpanon, dört eksedra, ayaklar,
+                       mermer kaplama + aşı boyası bantları, galeri döşemesi/tavanı, kubbe, madalyon, pandantif serafimleri, yarım kubbeler
+  archWall.ts          yol (doğru/yay) boyunca kemer açıklıklı kalın duvar üreticisi; kemerli cam paneli
+  ornament.ts          tuval dokuları: mermer kaplama panoları, aşı boyası, hat levhaları, kubbe madalyonu, serafim
+  HagiaScene.tsx       galeri dış pencereleri, sütunlar, pencereler, ışık huzmeleri, mozaik panoları (doku akışı),
+                       hat levhaları, mihrap, minber, omphalion, ölçek figürleri, ışıklar
   materials.ts         altın mozaik shader'ı, prosedürel mermerler (yeşil Tesalya, porfir, beyaz), pano çizimleri
   hagia.ts             ölçüler, güneş, pencereler, huzme hesabı, bölgeler, pozlama, ilgi noktaları (saf, test edilir)
   AudioManager.ts      bölgeye göre yankı (akustik), ortam sesi, adım, isteğe bağlı sentez müzik
@@ -133,3 +137,60 @@ Doğrulanamayanlar: hat levhalarının çapı ve hattatı, toplam sütun sayıs�
 - **Işık:** Avluda drei `Sky` ve oyuncuyu izleyen gölgeli güneş kullanılıyor. İçeride mevcut ışık sistemi (huzmeler, avizeler, ortam haritası) korunuyor.
 - **İç mekân:** Mermer kaplama, ayak ve narteks zemini daha sık tekrarlanıyor; damarlar artık iri görünmüyor. Yan nef ve galeri duvarlarında gün ışığı alan pencereler, narteksin batı duvarında küçük pencereler var. Galeri döşemesi artık mermer.
 - **Dürüstlük:** Plan ve ölçüler stilizedir. Rampa çizilmez; kat geçişi ekran kararmasıyla yapılır. Yalnızca güney galeri yürünebilir. Kare hızı gerçek telefonlarda ölçülmedi.
+
+## İç mekân v6 (sıfırdan yeniden kuruldu)
+Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`Interior.tsx`):
+- **Kuzey/güney arkadları:** zeminde 5, galeride 7 kemer; yeşil mermer sütunlar arkadlardan türetilir (`hagia.ts` → `columns()`).
+- **Timpanon** kemerin arkasına çekildi; 7 + 5 pencere açıklığı gerçekten duvarda kesik.
+- **Dört eksedra:** zeminde 3 (porfir sütunlu), galeride 7 kemer, üstte yarım konk. Yürüyüş çarpışması eksedralara girmeye izin verir.
+- **Duvarlar:** galeri hizasına kadar kitap açılımlı mermer kaplama, üstte aşı boyası; silmeler beyaz mermer.
+- **Kubbe:** 40 kaburga, 40 pencere, ortada hat madalyonu; pandantiflerde altı kanatlı serafimler.
+- **Hat levhaları:** Allah, Muhammed, dört halife, Hasan, Hüseyin. Yazı sistem yazı tipiyle basit bir canlandırmadır;
+  Kazasker Mustafa İzzet Efendi'nin özgün hattı kopyalanmadı. Levhaların hangi duvarda durduğu **doğrulanmadı**.
+- **Mermer dokusu** dikişsiz gürültüyle yeniden üretildi ("eş yükselti çizgisi" görüntüsü kalktı). `marbleTextures` Dolmabahçe'de de
+  kullanıldığı için orada da görünüm değişir.
+- Ölçüler yaklaşıktır. Performans bu sürümde **ölçülmedi**.
+- Düzeltilen hata: dıştaki kubbe kasnağı silindirinin alt kapağı içeriden kubbeyi örtüyordu (`Outside.tsx`, artık kapaksız).
+
+
+## İç mekân v7 (16 iç fotoğrafa göre)
+- **Duvar kaplaması** (`ornament.ts` → `revetmentTexture`): gri-yeşil dalgalı damarlı, kitap açılımlı levhalar; arada dar mor porfir panolar;
+  gri oymalı "dantel" bordürler; altta krem bloklar ve benekli süpürgelik.
+- **Silmeler** dantel dokulu gri taş (`laceTexture`). Galeri kenarlarında koyu demir **ajur korkuluk** (`railingTexture`).
+- **Üst yüzeyler** hardal sarısı (`ochreTexture`, dökülmüş lekeler ve soluk lacivert rozetler); kubbe/konk/kemer altın tonları ayarlandı;
+  yan nef tavanları koyu altın.
+- **Avizeler:** 9 büyük + 8 küçük (yan neflerde); 3 halka, alev biçimli ampuller, Bezier kollar, küçük göbek.
+- **Sütunlar:** `verd` paleti gri-yeşile çekildi. Bu da `marbleTextures` üzerinden Dolmabahçe'yi etkiler.
+- Henüz yok: beyaz mermer müezzin mahfilleri, apsis vitrayı ve mavi hat kuşağı. Performans **ölçülmedi**.
+
+## İç mekân v8: mahfiller ve apsis
+- **Müezzin mahfilleri** (`hagia.ts` → `MAHFILS`): kemerli, sütunlu beyaz mermer kaide, üstte kemerli korkuluk. Biri kuzeyde büyük, biri güneyde küçük.
+  Yürüyüşte engel (`walk.ts`). Konumları fotoğraflardan kestirildi, **doğrulanmadı**.
+- **Apsis vitrayları** (`stainedGlassTexture`): beyaz alçı kafeste kırmızı, lacivert, yeşil, sarı camlar. Desen stilizedir.
+- **Lacivert yazı kuşağı** (`blueBandTexture`): alt ve üst pencereler arasında. Yazı "Besmele", sade yazı tipiyle; özgün kuşağın metni ve hattı kopyalanmadı.
+
+## Dış cephe v9: hazır 3D model
+- **Model:** "Hagia Sophia (Ayasofya-i Kebir Camii) 3D Model", mikaillbayramm18, **CC BY 4.0**:
+  https://sketchfab.com/3d-models/04b270ff57b34b10a787eadb7081366e
+  Lisans gereği bu atıf korunmalı (oyunda da `Outside.tsx` başında yazılı).
+- **Dosya:** `public/ayasofya/ayasofya-dis.glb`. Özgün 76 MB / ~440 bin üçgen → 2,3 MB / ~139 bin üçgen
+  (gltf-transform: dedup, weld, simplify %30, doku 1024 px WebP, meshopt sıkıştırma). Yükleme `useGLTF(url, false, true)`.
+- Model oyunun koordinatlarına zaten uyuyor (kubbe merkezi 0,0; apsis +x). Döndürme / ölçek yok.
+- Model yalnızca dışarıdayken görünür. İçerideyken kod ile yapılan iç mekân kullanılır.
+- Model yüklenemezse eski kodla yapılmış dış kabuk (`CodeShell`) yedek olarak çıkar.
+- **Avlu 15 m batıya kaydı:** batı cephesi modelde x = −57,5. Avlu `x −123..−58`.
+- **İki narteks:** dış narteks (`NARTHEX.x0 = −57` … `mid = −50`) ve iç narteks (`mid` … `x1 = −33`). Arada kapılı duvar var.
+- **Giriş kapısı binanın ana ekseninde (z = 0):** modelin kubbesi ve narteksi eksende, ama cephenin üç kapısı ve dört payandası
+  1,6 m kuzeye kaymıştı. Cephenin orta bölümü modelde 1,6 m güneye kaydırıldı. Kenarlarda 2,5–3 m'lik bir geçişle duvara bağlandı.
+  Artık cephe kapısı, ara kapı ve İmparator Kapısı aynı hizada. Gerçek yapıda da böyle.
+- **Modelde gerçek geçit:** modelin kapıları duvara yapışık düz yüzeylerdi. Orta kapıda cephe, dış narteksin iç duvarı ve
+  gövdenin batı duvarı kapı dikdörtgeninin çevresinden kırpıldı. Narteksin içindeki görünmeyen yatay set yüzeyleri silindi.
+  Cephe geçidi ±1,3 m genişlikte, 4 m yüksekliktedir (`walk.ts` → `FACADE_DOOR`). Payandalar yürüyüşte engel.
+- **Yan kapılar da açık:** z −6,3 ve 6,5'teki iki yan kapı dış nartekse açılır (modelde aynı yöntemle delindi).
+  İç narteks ve nefe yalnızca orta kapıdan geçilir. Yedek kod kabuğunda (`CodeShell`) yan kapı yok.
+- **Atıf oyunda da var:** ☀ panelinin altında model sahibine ve CC BY 4.0 lisansına bağlantı.
+- **Narteksten gök görünür:** narteks bölgesinde de gökyüzü ve açık arka plan çizilir (önceden kapıdan bakınca gök siyahtı).
+- **Şadırvan:** modeldeki sekiz sütunlu, kubbeli sekizgen yapı güneybatı avluda. Kaynaklardaki tarifle uyumlu
+  (1740, I. Mahmud; Bizans Patrikhanesi'nin yerinde: https://www.worldhistory.org/image/22373/ablution-fountain-of-hagia-sophia/). Kesin konumu ölçülmedi.
+- **Doğrulanmayanlar:** modelin her ayrıntıda gerçeğe uygunluğu. Performans ölçülmedi. Dosya artık 2,3 MB.
+  Telefonda 2,3 MB ek indirme olur.

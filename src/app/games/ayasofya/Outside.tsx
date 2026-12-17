@@ -1,15 +1,21 @@
 /**
- * Ayasofya — dış mekân: avlu, dış narteks revakı, batı cephesi, payandalı ana kütle, pencereli timpanon duvarları,
+ * Ayasofya — dış mekân. Yapının dışı hazır bir 3B modelden gelir:
+ *   "Hagia Sophia (Ayasofya-i Kebir Camii) 3D Model", mikaillbayramm18, CC BY 4.0
+ *   https://sketchfab.com/3d-models/04b270ff57b34b10a787eadb7081366e
+ * Model sadeleştirildi (440 bin → 139 bin üçgen), dokular 1024 px WebP, meshopt ile sıkıştırıldı (76 MB → 2,3 MB). Cephenin orta bölümü eksene kaydırıldı, orta kapıda gerçek geçit açıldı (README: Dış cephe v9).
+ * Model yalnızca avludayken çizilir; içeride batı cephesinin iç yüzü koddan gelir. Model yüklenemezse eski kod kabuğu görünür:
+ * avlu, batı cephesi, payandalı ana kütle, pencereli timpanon duvarları,
  * 40 pencereli kasnak + kurşun kubbe + alem, yarım kubbeler, şerefeli dört minare, şadırvan, bahçe.
  * Topkapı'nın mimari kitini (kubbe, revak, pencere, dünya ölçekli UV) kullanır. Biçimler stilizedir; ölçüler yaklaşıktır.
  * İç mekân (HagiaScene) aynı koordinatlarda; dış kütlenin iç tarafa bakan yüzleri çizilmez.
  */
-import { useMemo } from 'react';
+import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
+import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import { Alem, Arcade, WindowRow, cobble, grass, makeMats, pointedWindow, sbox, scyl, uvScale, withRepeat, type Mats } from '../topkapi/kit';
+import { Alem, WindowRow, cobble, grass, makeMats, pointedWindow, sbox, scyl, uvScale, withRepeat, type Mats } from '../topkapi/kit';
 import { Birds } from '../topkapi/Courtyards';
 import { AISLE_Z, ARCH_Y, DOME_RISE, DOME_WINDOWS, NARTHEX, R, RING_Y, APEX_Y } from './hagia';
-import { DOOR_HALF, FACADE_X, PORTICO_COLS, PORTICO_X, SADIRVAN, YARD, yardTrees } from './walk';
+import { DOOR_HALF, FACADE_DOOR, FACADE_X, SADIRVAN, YARD, yardTrees } from './walk';
 
 const Y = new THREE.Vector3(0, 1, 0);
 /** Ayasofya'nın dış sıvası: sıcak toprak/pembe tonu, ince kat silmeleri, hafif lekeler (4 m'de bir tekrar) */
@@ -43,8 +49,8 @@ function Ground() {
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.06, 0]} material={M.far} receiveShadow><planeGeometry args={[700, 700]} /></mesh>
       <mesh rotation-x={-Math.PI / 2} position={[(YARD.x0 + YARD.x1) / 2, -0.02, 0]} material={M.pave} receiveShadow><planeGeometry args={[W, YARD.z * 2]} /></mesh>
-      {[-1, 1].map((s) => <mesh key={s} rotation-x={-Math.PI / 2} position={[-77, 0.0, s * 30]} material={M.grass} receiveShadow><planeGeometry args={[54, 44]} /></mesh>)}
-      {[-1, 1].map((s) => <mesh key={`b${s}`} position={[-77, 0.04, s * 7.6]} material={M.soil}><boxGeometry args={[54, 0.08, 1.4]} /></mesh>)}
+      {[-1, 1].map((s) => <mesh key={s} rotation-x={-Math.PI / 2} position={[-92, 0.0, s * 30]} material={M.grass} receiveShadow><planeGeometry args={[54, 44]} /></mesh>)}
+      {[-1, 1].map((s) => <mesh key={`b${s}`} position={[-92, 0.04, s * 7.6]} material={M.soil}><boxGeometry args={[54, 0.08, 1.4]} /></mesh>)}
     </group>
   );
 }
@@ -54,7 +60,7 @@ function Flowers({ low }: { low: boolean }) {
     const st = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.34, 4).translate(0, 0.17, 0), new THREE.MeshStandardMaterial({ color: '#3f6b2a', roughness: 0.9 }), n);
     const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), PAL = ['#d62828', '#f2c12e', '#f4efe6', '#e0559a'];
     let sd = 3; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < n; i++) { const s = i < per ? -1 : 1, p = new THREE.Vector3(-104 + r() * 54, 0.06, s * (7.6 + (r() - 0.5) * 1.2)), k = 0.8 + r() * 0.5; M4.compose(p, q, new THREE.Vector3(k, k, k)); fl.setMatrixAt(i, M4); st.setMatrixAt(i, M4); fl.setColorAt(i, c.set(PAL[Math.floor(r() * 4)])); }
+    for (let i = 0; i < n; i++) { const s = i < per ? -1 : 1, p = new THREE.Vector3(-119 + r() * 54, 0.06, s * (7.6 + (r() - 0.5) * 1.2)), k = 0.8 + r() * 0.5; M4.compose(p, q, new THREE.Vector3(k, k, k)); fl.setMatrixAt(i, M4); st.setMatrixAt(i, M4); fl.setColorAt(i, c.set(PAL[Math.floor(r() * 4)])); }
     return { fl, st };
   }, [low]);
   return <><primitive object={meshes.st} /><primitive object={meshes.fl} /></>;
@@ -109,8 +115,9 @@ function Sadirvan({ m }: { m: Mats }) {
   );
 }
 
-export function Outside({ hi, low }: { hi: boolean; low: boolean }) {
+function CodeShell({ hi }: { hi: boolean }) {
   const m = useMemo(() => makeMats(hi), [hi]);
+  const drumGeo = useMemo(() => uvScale(new THREE.CylinderGeometry(R + 1.05, R + 1.2, 4.2, 48, 1, true), (Math.PI * 2 * (R + 1.2)) / 4, 4.2 / 4), []);
   const W = useMemo(() => { const t = facadeTex(); const wall = new THREE.MeshStandardMaterial({ map: t, roughness: 0.88 }), none = new THREE.MeshBasicMaterial({ visible: false });
     return { wall, none, main: [wall, none, wall, none, wall, wall], upper: [wall, wall, wall, none, wall, wall], bG: buttressGeo() }; }, []);
   const drum = useMemo(() => {   // kasnak: 40 pencere + aralarında payanda dişleri
@@ -123,17 +130,10 @@ export function Outside({ hi, low }: { hi: boolean; low: boolean }) {
   const X = FACADE_X, sideW = AISLE_Z + 0.6 - DOOR_HALF;
   return (
     <group>
-      <Ground />
-      {/* avlu duvarı: batıda kapılı alçak duvar, kuzey/güneyde yan duvarlar */}
-      {[-1, 1].map((s) => <mesh key={`w${s}`} geometry={sbox(2, 3.6, YARD.z - 4)} material={m.stone} position={[YARD.x0 - 1, 1.8, s * (YARD.z + 4) / 2]} castShadow receiveShadow />)}
-      {[-1, 1].map((s) => <mesh key={`s${s}`} geometry={sbox(YARD.x1 - YARD.x0 + 2, 3.6, 2)} material={m.stone} position={[(YARD.x0 + YARD.x1) / 2, 1.8, s * (YARD.z + 1)]} castShadow receiveShadow />)}
-
-      {/* dış narteks revakı (batı) */}
-      <group position={[PORTICO_X, 0, 0]} rotation-y={-Math.PI / 2}><Arcade cols={PORTICO_COLS} h={4.6} depth={3.3} m={m} domes={false} /></group>
-
       {/* batı cephesi: kapı açıklığı + iki sıra pencere + üst kat */}
       {[-1, 1].map((s) => <mesh key={s} geometry={sbox(1, 13, sideW)} material={W.wall} position={[X, 6.5, s * (DOOR_HALF + sideW / 2)]} castShadow receiveShadow />)}
       <mesh geometry={sbox(1, 5.6, DOOR_HALF * 2)} material={W.wall} position={[X, 13 - 2.8, 0]} />
+      <Sadirvan m={m} />
       {[-1, 1].map((s) => <WinCol key={`f${s}`} x={X - 0.5} y={7.4} from={s * 4} to={s * 28} count={6} face={-1} m={m} />)}
       {[-1, 1].map((s) => <mesh key={`k${s}`} material={m.wood} position={[X - 0.65, 3.6, s * 1.75]} rotation={[0, s * 0.55, 0]}><boxGeometry args={[0.14, 7.2, 1.8]} /></mesh>)}
       <mesh geometry={sbox(NARTHEX.x1 - NARTHEX.x0 + 1.4, 0.45, 2 * AISLE_Z + 1.4)} material={m.lead} position={[(NARTHEX.x0 + NARTHEX.x1) / 2 - 0.5, 13.2, 0]} />
@@ -160,16 +160,54 @@ export function Outside({ hi, low }: { hi: boolean; low: boolean }) {
         </group>
       ))}
       {/* kubbe: kasnak + pencereler + kurşun kubbe + alem; yarım kubbeler */}
-      <mesh geometry={scyl(R + 1.05, R + 1.2, 4.2, 48)} material={W.wall} position={[0, RING_Y - 0.4, 0]} castShadow />
+      {/* kapaksız: alt kapak içeriden kubbeyi örtüyordu */}
+      <mesh geometry={drumGeo} material={W.wall} position={[0, RING_Y - 0.4, 0]} castShadow />
       <primitive object={drum.win} /><primitive object={drum.rib} />
       <mesh material={m.lead} position={[0, RING_Y + 1.6, 0]} scale={[1, DOME_RISE / R, 1]} castShadow><sphereGeometry args={[R + 1, 48, 18, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
       <Alem y={APEX_Y + 2.4} s={2.2} m={m} />
       {[-1, 1].map((s) => <mesh key={`h${s}`} material={m.lead} position={[s * R, ARCH_Y + 0.4, 0]} castShadow><sphereGeometry args={[R + 0.9, 40, 12, s > 0 ? Math.PI / 2 : -Math.PI / 2, Math.PI, 0, Math.PI / 2]} /></mesh>)}
-      {/* eksedra yarım kubbeleri (köşelerde, küçük) */}
-      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <mesh key={`e${sx}${sz}`} material={m.lead} position={[sx * (R + 6), 26.2, sz * 9]} castShadow><sphereGeometry args={[5.4, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>))}
 
-      {[[-40, -36], [-40, 36], [38, -34], [38, 34]].map(([x, z], i) => <Minaret key={i} x={x} z={z} m={m} />)}
-      <Sadirvan m={m} />
+      {[[-54, -34.8], [-54, 31.6], [55.3, -39.6], [55.3, 35]].map(([x, z], i) => <Minaret key={i} x={x} z={z} m={m} />)}
+    </group>
+  );
+}
+
+/** Dış model (Sketchfab, CC BY). Kubbe merkezi orijinde, apsis +x, ölçek 1 birim = 1 m; dönüşüm gerekmez. */
+const MODEL_URL = `${import.meta.env.BASE_URL}ayasofya/ayasofya-dis.glb`;
+function ShellModel() {
+  const { scene } = useGLTF(MODEL_URL, false, true);
+  useEffect(() => { scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); }, [scene]);
+  return <primitive object={scene} />;
+}
+class Fallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+/** İçeriden görülen batı cephesi: üç kapı açıklığı (FACADE_DOOR) dışında dolu duvar */
+function FacadeInside() {
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: facadeTex(), roughness: 0.9 }), []);
+  const { half, h, z: doors } = FACADE_DOOR, Z = AISLE_Z, top = 13 - h;
+  const edges = [-Z, ...doors.flatMap((c) => [c - half, c + half]), Z];   // duvar parçaları: kenar çiftleri arası
+  return (
+    <group>
+      {edges.filter((_, i) => i % 2 === 0).map((a, i) => { const b = edges[2 * i + 1];
+        return <mesh key={i} geometry={sbox(1, 13, b - a)} material={mat} position={[FACADE_X, 6.5, (a + b) / 2]} />; })}
+      {doors.map((c) => <mesh key={c} geometry={sbox(1, top, 2 * half)} material={mat} position={[FACADE_X, 13 - top / 2, c]} />)}
+    </group>
+  );
+}
+export function Outside({ hi, low, outside }: { hi: boolean; low: boolean; outside: boolean }) {
+  const m = useMemo(() => makeMats(hi), [hi]);
+  const shell = <CodeShell hi={hi} />;
+  return (
+    <group>
+      <Ground />
+      {/* avlu duvarı: batıda kapılı alçak duvar, kuzey/güneyde yan duvarlar */}
+      {[-1, 1].map((s) => <mesh key={`w${s}`} geometry={sbox(2, 3.6, YARD.z - 4)} material={m.stone} position={[YARD.x0 - 1, 1.8, s * (YARD.z + 4) / 2]} castShadow receiveShadow />)}
+      {[-1, 1].map((s) => <mesh key={`s${s}`} geometry={sbox(YARD.x1 - YARD.x0 + 2, 3.6, 2)} material={m.stone} position={[(YARD.x0 + YARD.x1) / 2, 1.8, s * (YARD.z + 1)]} castShadow receiveShadow />)}
+      <group visible={outside}><Fallback fallback={shell}><Suspense fallback={shell}><ShellModel /></Suspense></Fallback></group>
+      <group visible={!outside}><FacadeInside /></group>
       <Trees />
       <Flowers low={low} />
       <Birds n={low ? 10 : 22} cx={-10} cz={0} y={62} />
