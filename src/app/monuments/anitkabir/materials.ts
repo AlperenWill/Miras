@@ -44,6 +44,18 @@ const BODY: Record<Variant, string> = {
     col = mix(col, pick > 0.5 ? red : black, inside * step(d, 0.30) * step(0.22, d) * 0.6);
     col = mix(col, pick > 0.5 ? black : red, inside * step(d, 0.10) * 0.6);
     col = mix(col, vec3(0.74, 0.68, 0.57), step(0.485, max(abs(f.x), abs(f.y))) * 0.6);
+    // meydan ortasında büyük kilim madalyonu: çift çerçeve, iç içe baklavalar, kilim kancaları
+    vec2 q = abs(vWPos.xz); float med = max(q.x, q.y), dm = q.x + q.y;
+    vec3 mr = vec3(0.60, 0.20, 0.16), mb = vec3(0.20, 0.18, 0.18);
+    col = mix(col, cream, step(med, 9.0));
+    col = mix(col, mr, step(abs(med - 8.6), 0.35));
+    col = mix(col, mb, step(abs(med - 7.7), 0.14));
+    col = mix(col, mr, step(dm, 6.2) * step(4.9, dm));
+    col = mix(col, mb, step(abs(dm - 3.7), 0.22));
+    col = mix(col, mr, step(dm, 2.1));
+    col = mix(col, cream, step(dm, 0.8));
+    col = mix(col, mb, clamp(step(abs(q.x - 4.4), 0.3) * step(q.y, 1.1) + step(abs(q.y - 4.4), 0.3) * step(q.x, 1.1), 0.0, 1.0) * step(med, 7.0));
+    col = mix(col, mb, step(abs(q.x - 6.6), 0.25) * step(abs(q.y - 6.6), 0.25));   // köşe motifleri
     float border = max(abs(vWPos.x) - 54.0, abs(vWPos.z) - 32.0);
     col = mix(col, vec3(0.62, 0.55, 0.45), step(0.0, border) * step(border, 1.2));
     diffuseColor.rgb = col * (0.9 + 0.16 * vnoise(vWPos * 1.7));
@@ -92,19 +104,17 @@ const BODY: Record<Variant, string> = {
     col *= 0.9 + 0.16 * vnoise(vWPos * 1.1);
     diffuseColor.rgb = col;
   `,
-  // Hol duvarı (fotoğraflara göre): koyu gri-yeşil, düzensiz boyda moloz örgü; derzler belirgin, taşlar parlatılmış
+  // Hol duvarı: iri, parlatılmış koyu gri-yeşil mermer levhalar; bulutlu zemin, ağ gibi beyaz damarlar, ince derz
   tiger: /* glsl */ `
-    float y = vWPos.y - FLOORY;
-    float ry = y / 0.42, rid = floor(ry + h3(vec3(floor(y / 1.7), 1.0, 5.0)) * 0.6);
-    float len = 0.7 + 1.3 * h3(vec3(rid, 3.0, 4.0));
-    float u = (vWPos.x + vWPos.z) / len + h3(vec3(rid, 5.0, 6.0)) * 17.0;
-    float tone = h3(vec3(floor(u), rid, 7.0));
-    vec3 col = mix(vec3(0.20, 0.27, 0.27), vec3(0.34, 0.41, 0.39), tone);
-    col = mix(col, vec3(0.30, 0.36, 0.38), step(0.82, tone) * 0.8);                  // mavimsi taşlar
-    col = mix(col, vec3(0.35, 0.30, 0.24), step(0.93, h3(vec3(floor(u), rid, 11.0))) * 0.6);   // seyrek kahve
-    col *= 0.82 + 0.3 * vnoise(vWPos * vec3(2.0, 5.0, 2.0)) + 0.12 * vnoise(vWPos * 14.0);
-    float jh = smoothstep(0.05, 0.0, fract(ry)), jv = smoothstep(0.03, 0.0, fract(u));
-    col *= 1.0 - 0.4 * max(jh, jv);
+    float y = vWPos.y - FLOORY, u = vWPos.x + vWPos.z;
+    vec2 sl = vec2(u / 1.3, y / 2.2), sid = floor(sl);
+    float tone = h3(vec3(sid, 7.0));
+    vec3 col = mix(vec3(0.09, 0.12, 0.12), vec3(0.17, 0.21, 0.21), tone);
+    col *= 0.8 + 0.35 * (vnoise(vWPos * 0.9 + tone * 7.0) * 0.6 + vnoise(vWPos * 3.5) * 0.4);
+    float v1 = abs(vnoise(vec3(u * 1.4, y * 1.1, tone * 13.0) + vnoise(vWPos * 1.7) * 1.6) - 0.5);
+    float v2 = abs(vnoise(vec3(u * 3.2, y * 2.6, tone * 5.0 + 3.0)) - 0.5);
+    col = mix(col, vec3(0.72, 0.75, 0.73), clamp(smoothstep(0.012, 0.0, v1) * 0.6 + smoothstep(0.006, 0.0, v2) * 0.3, 0.0, 1.0));
+    vec2 jf = abs(fract(sl) - 0.5); col *= 1.0 - 0.35 * smoothstep(0.492, 0.5, max(jf.x, jf.y));
     col = mix(col, vec3(0.80, 0.76, 0.66), step(y, 0.3) * step(-0.5, y));              // krem süpürgelik
     diffuseColor.rgb = col;
   `,
@@ -117,7 +127,9 @@ const BODY: Record<Variant, string> = {
     vec3 col = mix(brown, gold, 0.55 + 0.4 * vnoise(vWPos * 0.8));
     col = mix(col, red, step(d, 0.40) * step(0.14, d));
     col = mix(col, vec3(0.88, 0.80, 0.62), step(abs(d - 0.28), 0.025));
-    col = mix(col, vec3(0.88, 0.80, 0.62), step(d, 0.09));
+    col = mix(col, vec3(0.16, 0.27, 0.46), step(d, 0.12));                     // lacivert göbek (kilim)
+    col = mix(col, vec3(0.88, 0.80, 0.62), step(d, 0.04));
+    col = mix(col, vec3(0.20, 0.42, 0.40), step(abs(d - 0.44), 0.012));          // ince yeşil kontur
     col = mix(col, brown, step(0.47, max(abs(f.x), abs(f.y))));
     float t = h3(vec3(floor(vWPos.xz * 6.0), 5.0));
     diffuseColor.rgb = col * (0.82 + 0.3 * t);
@@ -241,7 +253,7 @@ export function createMaterials() {
     hallFloor: proceduralMaterial('hall', '#ffffff', { roughness: 0.14 }),
     mosaic: proceduralMaterial('mosaic', '#ffffff', { roughness: 0.5 }),
     hallWall: proceduralMaterial('stone', '#eee6d6', { roughness: 0.6 }),
-    tiger: proceduralMaterial('tiger', '#ffffff', { roughness: 0.32 }),
+    tiger: proceduralMaterial('tiger', '#ffffff', { roughness: 0.18 }),
     gallery: proceduralMaterial('gallery', '#ffffff', { roughness: 0.35 }),
     whiteMarble: new THREE.MeshStandardMaterial({ color: '#f1ede4', roughness: 0.3 }),
     glass: new THREE.MeshStandardMaterial({ color: '#cfe0e6', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.18, depthWrite: false }),
