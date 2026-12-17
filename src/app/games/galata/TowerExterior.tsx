@@ -1,5 +1,9 @@
 /**
- * Kulenin dış görünüşü (prosedürel; GLB yok). Fotoğraflara göre aşağıdan yukarıya:
+ * Kulenin dış görünüşü. Asıl görüntü Sketchfab'daki CC-BY 4.0 modelden gelir (public/galata-kulesi/galata-kulesi.glb;
+ * yazar: mikaillbayramm18, https://sketchfab.com/3d-models/f8cf2b1df2764cabb1ae0f4a744515fc). Model yüklenemezse aşağıdaki
+ * prosedürel kule gösterilir (ProceduralTower; teras yüksekliği eski 51,65 m'de kalır).
+ *
+ * Prosedürel kule (yedek). Fotoğraflara göre aşağıdan yukarıya:
  *   taş kaide ve kemerli giriş → kaba yonu taş gövde (merdiven boyunca kayan, çerçeveli küçük pencereler)
  *   → gövde tepesinde küçük kemerli pencere sırası ve silme → krem kesme taş kat: plasterler arasında kayıtlı, camlı büyük kemerler
  *   → balkonu taşıyan konsol sırası → demir korkuluklu balkon (teras, ~51,65 m) → balkon seviyesinde kemerli camlı üst kat
@@ -7,13 +11,18 @@
  * Gövde yarıçapı 8,2 m (dış çap ~16,45 m) ve teras yüksekliği kaynaktan; pencere sayıları, kat yükseklikleri ve külahın oranı
  * fotoğraflardan kestirildi (ölçülmedi). Külah fotoğraf oranında dik çizildi; bu yüzden tepe süsü ucu kaynaklardaki 66,9 m'yi aşar.
  */
-import { useMemo } from 'react';
+import { Component, Suspense, useMemo, type ReactNode } from 'react';
+import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { facadeTextures, stoneTextures } from './textures';
 import { TOWER } from './dungeon';
 
-export const BALCONY_R = TOWER.outerR + 1.4;
+/** Modelde balkon korkuluğunun yarıçapı ve teras arkasındaki kemerli duvarın en dış yüzü (GLB'den okundu) */
+export const BALCONY_R = 8.8;
+export const TERRACE_INNER_R = 7.2;
+const PROC_BALCONY_R = TOWER.outerR + 1.4;
+export const TOWER_MODEL_URL = `${import.meta.env.BASE_URL}galata-kulesi/galata-kulesi.glb`;
 
 function scaledUV(geo: THREE.BufferGeometry, sx: number, sy: number) {
   const uv = geo.attributes.uv as THREE.BufferAttribute;
@@ -30,7 +39,7 @@ export function useStoneMaterial(color = '#ffffff', sx = 1, sy = 1) {
 }
 
 /** Kat yükseklikleri (m) ve yarıçaplar. Teras ve gövde yarıçapı kaynaktan, ötekiler fotoğraflardan kestirildi. */
-const Y = { plinth: 1.3, bodyTop: 44.45, band: 40.9, cream0: 45.05, cream1: 50.55, terrace: TOWER.terraceY, upperTop: 55.7, cone0: 56.35, coneTip: 70.0 };
+const Y = { plinth: 1.3, bodyTop: 44.45, band: 40.9, cream0: 45.05, cream1: 50.55, terrace: 51.65, upperTop: 55.7, cone0: 56.35, coneTip: 70.0 };
 const R = { base: 8.3, bodyTop: 8.05, cream: 8.12, upper: TOWER.outerR - 0.5, eave: 8.75 };
 const bodyR = (y: number) => R.base + (R.bodyTop - R.base) * ((y - Y.plinth) / (Y.bodyTop - Y.plinth));
 
@@ -46,7 +55,7 @@ function archPath(w: number, h: number) { const s = new THREE.Path(); s.moveTo(-
 function archFrame(w: number, h: number, t: number, d: number) { const s = archShape(w + 2 * t, h + t); s.holes.push(archPath(w, h)); return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 10 }); }
 const archFill = (w: number, h: number) => new THREE.ShapeGeometry(archShape(w, h), 10);
 
-export function TowerExterior({ shadows = false, segments = 64 }: { shadows?: boolean; segments?: number }) {
+function ProceduralTower({ shadows = false, segments = 64 }: { shadows?: boolean; segments?: number }) {
   const mats = useMemo(() => {
     const t = facadeTextures();
     return {
@@ -98,10 +107,10 @@ export function TowerExterior({ shadows = false, segments = 64 }: { shadows?: bo
     for (let i = 0; i < NC; i++) { const a = (i / NC) * Math.PI * 2;
       for (let s = 0; s < 3; s++) { const d = 0.5 + s * 0.45; P.ashlar.push(onRing(box(0.34 + s * 0.04, 0.27, d), a, R.cream + d / 2, Y.cream1 + 0.14 + s * 0.27)); }
       const b = a + Math.PI / NC, rr = Math.PI * (R.cream + 1.25) / NC - 0.2; const arc = new THREE.TorusGeometry(rr, 0.06, 5, 10, Math.PI); P.ashlar.push(onRing(arc, b, R.cream + 1.28, Y.cream1 + 0.42)); }
-    P.ashlar.push(at(cyl(BALCONY_R - 0.12, R.cream + 1.25, 0.2, seg, false), 0, Y.terrace - 0.38, 0));
+    P.ashlar.push(at(cyl(PROC_BALCONY_R - 0.12, R.cream + 1.25, 0.2, seg, false), 0, Y.terrace - 0.38, 0));
     // balkon döşemesi ve korkuluk
-    P.ashlar.push(at(cyl(BALCONY_R, BALCONY_R - 0.1, 0.3, seg, false), 0, Y.terrace - 0.15, 0));
-    { const rr = BALCONY_R - 0.12;
+    P.ashlar.push(at(cyl(PROC_BALCONY_R, PROC_BALCONY_R - 0.1, 0.3, seg, false), 0, Y.terrace - 0.15, 0));
+    { const rr = PROC_BALCONY_R - 0.12;
       for (const [y, t] of [[Y.terrace + 1.1, 0.045], [Y.terrace + 0.14, 0.03], [Y.terrace + 0.95, 0.018]] as const) { const tor = new THREE.TorusGeometry(rr, t, 5, seg * 2); tor.rotateX(Math.PI / 2); P.iron.push(at(tor, 0, y, 0)); }
       for (let i = 0; i < 200; i++) { const a = (i / 200) * Math.PI * 2, post = i % 10 === 0; P.iron.push(onRing(box(post ? 0.07 : 0.03, 1.1, post ? 0.07 : 0.03), a, rr, Y.terrace + 0.55)); } }
     // balkon seviyesindeki üst kat: kemerli camlı açıklıklar
@@ -144,3 +153,26 @@ function heightTint(m: THREE.MeshStandardMaterial) {
 }
 
 export { scaledUV };
+
+function GltfTower({ shadows }: { shadows: boolean }) {
+  const { scene } = useGLTF(TOWER_MODEL_URL, false);
+  useMemo(() => scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = shadows; o.receiveShadow = shadows; } }), [scene, shadows]);
+  return <primitive object={scene} />;
+}
+
+class ModelFallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+/** GLB kule; yüklenirken boş, yüklenemezse prosedürel kule */
+export function TowerExterior({ shadows = false, segments = 64 }: { shadows?: boolean; segments?: number }) {
+  return (
+    <ModelFallback fallback={<ProceduralTower shadows={shadows} segments={segments} />}>
+      <Suspense fallback={null}><GltfTower shadows={shadows} /></Suspense>
+    </ModelFallback>
+  );
+}
+
+useGLTF.preload(TOWER_MODEL_URL, false);

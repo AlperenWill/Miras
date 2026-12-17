@@ -87,9 +87,17 @@ Kısa tutulan nefes cezasız tekrarlanır. Kaydıramayanlar için ekranda "basam
 - Üst kat: 16 camlı kemer, saçak, 64 modilyon.
 - Kurşun kaplı külah (48 nervür) ve altın renkli alem.
 
-**Yükseklik çelişkisi:** Kaynaklar toplam 66,9 m ve teras 51,65 m verir; ama fotoğraflarda külah bu oranlardan daha dik ve uzundur.
-Oynanış terasa bağlı olduğu için teras 51,65 m'de bırakıldı, külah fotoğraf oranıyla çizildi (uç ~70 m, alem ~73,5 m).
-Yani modelin toplam yüksekliği kaynaktaki 66,9 m'den **büyüktür**; bu bilinçli bir görsel tercihtir.
+**Güncel durum — GLB model:** Dış görünüş artık Sketchfab'daki
+[Galata Kulesi / Galata Tower – 3D Model](https://sketchfab.com/3d-models/galata-kulesi-galata-tower-3d-model-f8cf2b1df2764cabb1ae0f4a744515fc)
+modelinden gelir (yazar [mikaillbayramm18](https://sketchfab.com/mikaillbayramm18),
+[CC BY 4.0](http://creativecommons.org/licenses/by/4.0/); oyun menüsünde de anılır). Değişiklik: gltf-transform ile
+sadeleştirildi (~222k → ~97k üçgen), dokular 1024 px WebP, meshopt sıkıştırma; 30 MB → 3,7 MB
+(`public/galata-kulesi/galata-kulesi.glb`). Model yüklenemezse yukarıdaki prosedürel kule gösterilir.
+Modelde toplam yükseklik kaynaktaki 66,9 m ile aynı, ama balkon döşemesi 45,0 m'dedir (kaynak: 51,65 m). Oyunda teras
+modelle uyuşsun diye `TOWER.terraceY = 45.0` yapıldı; bu fark **çözülmedi**. Telefonda yükleme süresi ve FPS **ölçülmedi**.
+
+**Yükseklik çelişkisi (prosedürel yedek için):** Kaynaklar toplam 66,9 m ve teras 51,65 m verir; ama fotoğraflarda külah bu oranlardan daha dik ve uzundur.
+Prosedürel kulede teras 51,65 m'de bırakıldı, külah fotoğraf oranıyla çizildi (uç ~70 m, alem ~73,5 m).
 Yeni geometrinin telefondaki performans etkisi **ölçülmedi**.
 
 ## Mobil test kontrol listesi
@@ -118,6 +126,7 @@ yaygın olarak verilen değerler, birincil kaynakla doğrulanmadı. Yükseklik k
 Zindan geçidinin biçimi, armaların yeri ve merdivenin basamak sayısı **kurgusaldır**. Hezarfen'in uçuşu kanıtlanmamış bir efsanedir ve oyunda öyle anlatılır.
 
 ## Kaynaklar
+- [Sketchfab — Galata Kulesi / Galata Tower – 3D Model (mikaillbayramm18, CC BY 4.0)](https://sketchfab.com/3d-models/galata-kulesi-galata-tower-3d-model-f8cf2b1df2764cabb1ae0f4a744515fc)
 - [Wikipedia — Galata Tower](https://en.wikipedia.org/wiki/Galata_Tower)
 - [Kültür Envanteri — Galata Kulesi](https://kulturenvanteri.com/en/yer/galata-kulesi/)
 - [Archnet — Galata Kulesi](https://archnet.org/sites/8254)

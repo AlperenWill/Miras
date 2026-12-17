@@ -21,12 +21,12 @@ import { EXHIBITS, EXHIBIT_AREA, EXIT, EXIT_REACH, INSPECT_REACH, VITRINE_CIRCLE
 import { VIEWPOINTS, toLocal } from './panorama';
 import * as St from './StaircaseMechanic';
 import { clampTo, lookError, pushOut, walk, yawError, type Area } from './firstPerson';
-import { BALCONY_R } from './TowerExterior';
+import { BALCONY_R, TERRACE_INNER_R } from './TowerExterior';
 import { galataAudio } from './AudioManager';
 import { MEYDAN_SPAWN, SHOPS, SHOP_LOOK, SHOP_REACH, TOWER_DOOR, TOWER_DOOR_REACH, clampMeydan, shopPose } from './meydan';
 
 export const EYE = 1.62;
-export const TERRACE_AREA: Area = { kind: 'ring', rMin: TOWER.outerR - 0.5 + 0.4, rMax: BALCONY_R - 0.45 };
+export const TERRACE_AREA: Area = { kind: 'ring', rMin: TERRACE_INNER_R + 0.4, rMax: BALCONY_R - 0.4 };
 const TERRACE_EYE = TOWER.terraceY + 1.65;
 /** Oyuncunun anlık durumu (React durumu değildir) */
 export const fp = { x: 0, y: EYE, z: 0, yaw: 0, pitch: 0, theta: 0, breath: 1, bob: 0, zoom: false, frozen: false };
