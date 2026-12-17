@@ -2,7 +2,7 @@
  * Ayasofya — dış mekân. Yapının dışı hazır bir 3B modelden gelir:
  *   "Hagia Sophia (Ayasofya-i Kebir Camii) 3D Model", mikaillbayramm18, CC BY 4.0
  *   https://sketchfab.com/3d-models/04b270ff57b34b10a787eadb7081366e
- * Model sadeleştirildi (440 bin → 139 bin üçgen), dokular 1024 px WebP, meshopt ile sıkıştırıldı (76 MB → 2,3 MB). Cephenin orta bölümü eksene kaydırıldı, orta kapıda gerçek geçit açıldı (README: Dış cephe v9).
+ * Model sadeleştirildi (440 bin → 139 bin üçgen), dokular 1024 px WebP, meshopt ile sıkıştırıldı (76 MB → 2,4 MB). Sıva, payanda ve kurşun dokuları yeniden üretildi (README: Dış cephe v10). Cephenin orta bölümü eksene kaydırıldı, orta kapıda gerçek geçit açıldı (README: Dış cephe v9).
  * Model yalnızca avludayken çizilir; içeride batı cephesinin iç yüzü koddan gelir. Model yüklenemezse eski kod kabuğu görünür:
  * avlu, batı cephesi, payandalı ana kütle, pencereli timpanon duvarları,
  * 40 pencereli kasnak + kurşun kubbe + alem, yarım kubbeler, şerefeli dört minare, şadırvan, bahçe.
@@ -69,13 +69,13 @@ function Trees() {
   const meshes = useMemo(() => {
     const T = yardTrees(), servi = T.filter((t) => t.kind === 'servi'), cinar = T.filter((t) => t.kind === 'cinar');
     const prof = [[0, 0], [0.55, 0.4], [0.9, 1.8], [0.95, 3.4], [0.8, 5.4], [0.5, 7.4], [0.2, 8.8], [0, 9.4]].map(([x, y]) => new THREE.Vector2(x, y));
-    const leaf = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.92, flatShading: true }), bark = new THREE.MeshStandardMaterial({ color: '#5a4636', roughness: 1 });
-    const s = new THREE.InstancedMesh(new THREE.LatheGeometry(prof, 9), leaf, servi.length), tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.5, 5.5, 8).translate(0, 2.75, 0), bark, cinar.length), cr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), leaf, cinar.length * 6);
+    const leaf = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 }), bark = new THREE.MeshStandardMaterial({ color: '#5a4636', roughness: 1 });
+    const s = new THREE.InstancedMesh(new THREE.LatheGeometry(prof, 16), leaf, servi.length), tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.5, 5.5, 8).translate(0, 2.75, 0), bark, cinar.length), cr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), leaf, cinar.length * 6);
     const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(); let sd = 11; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
     servi.forEach((t, i) => { s.setMatrixAt(i, M4.compose(new THREE.Vector3(t.x, 0, t.z), q.setFromAxisAngle(Y, r() * 6), new THREE.Vector3(t.s, t.s * (0.9 + r() * 0.25), t.s))); s.setColorAt(i, c.setHSL(0.3 + r() * 0.03, 0.35, 0.17 + r() * 0.05)); });
     let k = 0;
     cinar.forEach((t, i) => { tr.setMatrixAt(i, M4.compose(new THREE.Vector3(t.x, 0, t.z), q.identity(), new THREE.Vector3(t.s * 1.2, t.s, t.s * 1.2)));
-      for (let b = 0; b < 6; b++) { const a = (b / 6) * Math.PI * 2 + r(), d = b === 5 ? 0 : 2.2 * t.s, Rr = (2.4 + r() * 1.2) * t.s; cr.setMatrixAt(k, M4.compose(new THREE.Vector3(t.x + Math.cos(a) * d, (5.6 + (b === 5 ? 2.2 : r() * 1.4)) * t.s, t.z + Math.sin(a) * d), q.setFromAxisAngle(Y, r() * 6), new THREE.Vector3(Rr, Rr * 0.78, Rr))); cr.setColorAt(k++, c.setHSL(0.22 + r() * 0.05, 0.42, 0.26 + r() * 0.08)); } });
+      for (let b = 0; b < 6; b++) { const a = (b / 6) * Math.PI * 2 + r(), d = b === 5 ? 0 : 2.2 * t.s, Rr = (2.4 + r() * 1.2) * t.s; cr.setMatrixAt(k, M4.compose(new THREE.Vector3(t.x + Math.cos(a) * d, (5.6 + (b === 5 ? 2.2 : r() * 1.4)) * t.s, t.z + Math.sin(a) * d), q.setFromAxisAngle(Y, r() * 6), new THREE.Vector3(Rr, Rr * 0.78, Rr))); cr.setColorAt(k++, c.setHSL(0.24 + r() * 0.04, 0.32, 0.2 + r() * 0.06)); } });
     for (const im of [s, tr, cr]) { im.castShadow = true; im.receiveShadow = true; }
     return { s, tr, cr };
   }, []);

@@ -194,3 +194,13 @@ Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`In
   (1740, I. Mahmud; Bizans Patrikhanesi'nin yerinde: https://www.worldhistory.org/image/22373/ablution-fountain-of-hagia-sophia/). Kesin konumu ölçülmedi.
 - **Doğrulanmayanlar:** modelin her ayrıntıda gerçeğe uygunluğu. Performans ölçülmedi. Dosya artık 2,3 MB.
   Telefonda 2,3 MB ek indirme olur.
+
+## Dış cephe v10: elle renk düzeltmesi
+- **Sıva:** soluk somon doku yerine üretilmiş, hafif lekeli ve yağmur izli hardal-pembe sıva (taban rengi yaklaşık RGB 206,152,128).
+- **Payandalar:** çıplak taş bloklar yerine sıvalı yüzey, belli belirsiz derzlerle (gerçekte payandalar da sıvalıdır).
+- **Kubbe ve çatılar:** gri bulutlu doku yerine mavimsi gri kurşun levha, 64 px aralıkla dikiş çizgileri ve beyazımsı oksit.
+- **Sis:** dışarıda 0,0045 → 0,0018. Kubbe artık soluk görünmüyor.
+- **Ağaçlar:** köşeli (flat shading) yapraklar yumuşatıldı. Çınar tepeleri ikosahedron detayı 1 → 2, servi 9 → 16 dilim.
+  Ek yük yaklaşık 25–30 bin üçgen. Ölçülmedi.
+- **Doğrulanmayanlar:** renkler genel bilgiye göre seçildi, bir dış fotoğrafla karşılaştırılmadı. Performans ölçülmedi.
+  Model dosyası 2,4 MB. Bu düzeltme modeli fotoğraf gerçekliğine taşımaz. Geometri aynı kaldı.
