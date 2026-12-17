@@ -259,7 +259,10 @@ export function createMaterials() {
     brass: new THREE.MeshStandardMaterial({ color: '#c8a24a', roughness: 0.3, metalness: 0.85 }),
     rope: new THREE.MeshStandardMaterial({ color: '#7a1424', roughness: 0.8 }),
     ironBlack: new THREE.MeshStandardMaterial({ color: '#15151a', roughness: 0.55, metalness: 0.6 }),
-    lion: new THREE.MeshStandardMaterial({ color: '#f1ece2', roughness: 0.72 }),
+    // aslan taşı: açık krem kalker, ince gözenek; yele pullu kabartma; ağız ve göz oyukları koyu
+    lion: new THREE.MeshStandardMaterial({ color: '#efe7d8', roughness: 0.82, map: lionTex('stone'), bumpMap: lionTex('stoneBump'), bumpScale: 1.2, emissive: '#4a4234', emissiveIntensity: 0.4 }),
+    lionMane: new THREE.MeshStandardMaterial({ color: '#ece3d2', roughness: 0.86, map: lionTex('mane'), bumpMap: lionTex('maneBump'), bumpScale: 4, emissive: '#4a4234', emissiveIntensity: 0.4 }),
+    lionDark: new THREE.MeshStandardMaterial({ color: '#4a4136', roughness: 0.95 }),
     treeDark: new THREE.MeshStandardMaterial({ color: '#3e5c38', roughness: 1, flatShading: true }),
     treeLight: new THREE.MeshStandardMaterial({ color: '#6f8f4e', roughness: 1, flatShading: true }),
     trunk: new THREE.MeshStandardMaterial({ color: '#5a4634', roughness: 1 }),
@@ -293,11 +296,46 @@ export function applyNight(m: Materials, night: boolean) {
   m.travertine.emissive.set(night ? '#ffb86a' : '#000000'); m.travertine.emissiveIntensity = night ? 0.12 : 0;
   m.kilim.emissive.set(night ? '#ffc98a' : '#000000'); m.kilim.emissiveIntensity = night ? 0.1 : 0;
   m.gold.emissive.set(night ? '#c98a2a' : '#000000'); m.gold.emissiveIntensity = night ? 0.6 : 0;
+  for (const mat of [m.lion, m.lionMane]) mat.emissiveIntensity = night ? 0.15 : 0.4;
   m.revak.emissive.set(night ? '#ffcf8a' : '#5a4630'); m.revak.emissiveIntensity = night ? 0.3 : 0.55;
   m.hallWall.emissive.set('#ffd9a0'); m.hallWall.emissiveIntensity = night ? 0.3 : 0.03;
   m.bulb.color.set(night ? '#fff0c2' : '#b9b4a6');
   m.windowGlow.color.set(night ? '#ffc56e' : '#2a2622');
   m.hallWindow.color.set(night ? '#1b2440' : '#dfeaf2');
+}
+
+/** Aslan dokuları (tek sefer üretilir): taş gözenekleri ve yelenin balık pulu biçimli tutamları */
+const _lion: Record<string, THREE.CanvasTexture> = {};
+function lionTex(kind: 'stone' | 'stoneBump' | 'mane' | 'maneBump') {
+  if (_lion[kind]) return _lion[kind];
+  const N = 512, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d')!, bump = kind.endsWith('Bump');
+  let seed = kind.startsWith('mane') ? 7 : 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  if (kind.startsWith('stone')) {
+    g.fillStyle = bump ? '#808080' : '#f4efe6'; g.fillRect(0, 0, N, N);
+    for (let i = 0; i < 2600; i++) {   // gözenekler ve hafif lekeler
+      const x = rnd() * N, y = rnd() * N, r = rnd() < 0.9 ? 0.6 + rnd() * 1.6 : 3 + rnd() * 6, big = r > 3;
+      g.fillStyle = bump ? `rgba(30,30,30,${big ? 0.12 : 0.6})` : big ? 'rgba(200,185,160,0.10)' : 'rgba(150,135,110,0.45)';
+      g.beginPath(); g.ellipse(x, y, r * (1 + rnd()), r, rnd() * 3, 0, 7); g.fill();
+    }
+  } else {
+    // sıra sıra, yarım sıra kaydırılmış pul biçimli tutamlar: üstte açık, alt kenarda derin oluk
+    g.fillStyle = bump ? '#9a9a9a' : '#efe7d8'; g.fillRect(0, 0, N, N);
+    const cols = 8, rows = 8, w = N / cols, h = N / rows;
+    for (let r = -1; r <= rows; r++) for (let k = -1; k <= cols; k++) {
+      const x = k * w + (r % 2 ? w / 2 : 0) + w / 2, y = r * h;
+      const grd = g.createLinearGradient(0, y, 0, y + h * 1.1);
+      grd.addColorStop(0, bump ? '#f0f0f0' : '#f7f1e6'); grd.addColorStop(0.7, bump ? '#a0a0a0' : '#e6dccb'); grd.addColorStop(1, bump ? '#303030' : '#a89a84');
+      g.fillStyle = grd; g.beginPath();
+      g.moveTo(x - w * 0.52, y); g.quadraticCurveTo(x - w * 0.5, y + h * 0.95, x, y + h * 1.12); g.quadraticCurveTo(x + w * 0.5, y + h * 0.95, x + w * 0.52, y); g.closePath(); g.fill();
+      g.strokeStyle = bump ? 'rgba(20,20,20,0.9)' : 'rgba(110,98,80,0.55)'; g.lineWidth = 3; g.stroke();
+      g.strokeStyle = bump ? 'rgba(60,60,60,0.5)' : 'rgba(140,128,108,0.3)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y + h * 0.15); g.lineTo(x, y + h * 0.85); g.stroke();   // tutam ortasındaki çizgi
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  if (!bump) t.colorSpace = THREE.SRGBColorSpace;
+  if (kind.startsWith('mane')) t.repeat.set(5, 2.5); else t.repeat.set(2, 2);
+  return (_lion[kind] = t);
 }
 
 let _flag: THREE.CanvasTexture | null = null;

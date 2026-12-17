@@ -112,8 +112,8 @@ export function towers(): { name: string; pos: V3 }[] {
   ];
 }
 
-/** 24 aslan (örnek modele göre): yolun iki yanında 6'şar ortak kaide, her kaidede başı yola dönük iki aslan */
-export const LION_PED = { across: 4.8, along: 8.2 };
+/** 24 aslan: yolun iki yanında 6'şar ortak alt kaide; üstünde her aslanın kendi taş kaidesi, başlar yola dönük, ikişerli */
+export const LION_PED = { across: 5.2, along: 7.4 };
 export function lionPedestals(): V3[] {
   const out: V3[] = [], n = LION_ROAD.lions / 4, gap = LION_ROAD.length / (n + 1), off = LION_ROAD.width / 2 + 3.4;
   for (let i = 1; i <= n; i++) for (const s of [-1, 1]) out.push([LION_ROAD.x + s * off, 0, LION_ROAD.startZ - i * gap]);
