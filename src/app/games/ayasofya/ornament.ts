@@ -196,3 +196,29 @@ export function railingTexture() {
   g.lineWidth = 5; for (const [x, y] of [[0, 16], [W, 16], [0, H - 14], [W, H - 14]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(cx + (x ? 1 : -1) * r * 0.7, cy + (y > H / 2 ? 1 : -1) * r * 0.7); g.stroke(); }   // köşegenler
   return (_rail = finish(c));
 }
+
+/** Apsis vitrayı: beyaz alçı kafes içinde renkli camlar (kırmızı, lacivert, yeşil, sarı); daireler ve baklavalar. Uv 0–1 tüm pencere. */
+export function stainedGlassTexture() {
+  const [c, g] = canvas(256, 512), cols = ['#c8312c', '#1f4fa8', '#2e8a4a', '#e9b62f'];
+  g.fillStyle = '#efe6d2'; g.fillRect(0, 0, 256, 512);                          // alçı kafes
+  const cell = 64;
+  for (let y = 0; y < 512; y += cell) for (let x = 0; x < 256; x += cell) {
+    const row = y / cell, cx = x + cell / 2, cy = y + cell / 2, mid = x === 64 || x === 128;   // satır başına simetrik renk
+    g.fillStyle = cols[(row + (mid ? 1 : 0)) % 4];
+    g.beginPath(); g.arc(cx, cy, cell * 0.38, 0, Math.PI * 2); g.fill();         // yuvarlak göz
+    g.fillStyle = cols[(row + 2) % 4];
+    g.beginPath(); g.arc(cx, cy, cell * 0.14, 0, Math.PI * 2); g.fill();         // göbek
+    g.fillStyle = '#1f4fa8'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 9, y + 9); g.lineTo(x, y + 18); g.lineTo(x - 9, y + 9); g.fill();   // köşe baklavası
+  }
+  g.fillStyle = '#efe6d2'; g.fillRect(0, 0, 256, 12); g.fillRect(0, 0, 12, 512); g.fillRect(244, 0, 12, 512); g.fillRect(0, 500, 256, 12);   // çerçeve
+  return finish(c, false);
+}
+/** Apsisteki lacivert yazı kuşağı: altın kenar çizgileri, beyaz-altın yazı (sade yazı tipi; özgün hat değildir) */
+export function blueBandTexture() {
+  const [c, g] = canvas(2048, 128);
+  g.fillStyle = '#1b3567'; g.fillRect(0, 0, 2048, 128);
+  g.fillStyle = '#d8b25a'; g.fillRect(0, 6, 2048, 6); g.fillRect(0, 116, 2048, 6);
+  g.fillStyle = '#f1e4bd'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; g.font = `bold 78px ${ARABIC}`;
+  for (let i = 0; i < 2; i++) g.fillText('بسم الله الرحمن الرحيم', 512 + i * 1024, 66);
+  return finish(c);
+}

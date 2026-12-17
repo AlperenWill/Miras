@@ -7,7 +7,7 @@
  * narteksin güney ucundaki rampa kapısından ekran kararıp geçilir (rampa çizilmez, ölçüleri kısaltılmış bir kurgudur).
  * Koordinatlar hagia.ts ile aynıdır: +x doğu (apsis), +z güney, metre.
  */
-import { APSE, AISLE_Z, EXEDRA_A, EXEDRA_GAP, GALLERY_Y, MINBAR, MIHRAB, NARTHEX, NAVE_X, PIERS, POIS, R, columns, type Poi, type V3 } from './hagia';
+import { APSE, AISLE_Z, MAHFILS, EXEDRA_A, EXEDRA_GAP, GALLERY_Y, MINBAR, MIHRAB, NARTHEX, NAVE_X, PIERS, POIS, R, columns, type Poi, type V3 } from './hagia';
 import { makeNav, type Nav, type V2 } from '../shared/nav';
 export type { V2 };
 
@@ -77,6 +77,7 @@ export function walkable(level: Level, x: number, z: number): boolean {
     return !yardTrees().some((t) => Math.hypot(x - t.x, z - t.z) < (t.kind === 'cinar' ? 0.7 : 0.45) + BODY);
   }
   if (GROUND_COLS.some((c) => Math.hypot(x - c.pos[0], z - c.pos[2]) < c.r + BODY)) return false;
+  if (MAHFILS.some((m) => { const dx = x - m.c[0], dz = z - m.c[1], c = Math.cos(m.rot), s = Math.sin(m.rot), lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) < m.w / 2 + BODY && Math.abs(lz) < m.d / 2 + BODY; })) return false;
   return segDist(x, z, ...MINBAR_SEG) > 0.85 + BODY;
 }
 export const camClear = (level: Level, x: number, z: number) => structural(level, x, z, 0.15) || (level === 'zemin' && x < FACADE_X - 0.5 && x > YARD.x0 - 20 && Math.abs(z) < YARD.z + 20);

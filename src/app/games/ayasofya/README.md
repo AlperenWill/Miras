@@ -162,3 +162,9 @@ Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`In
 - **Avizeler:** 9 büyük + 8 küçük (yan neflerde); 3 halka, alev biçimli ampuller, Bezier kollar, küçük göbek.
 - **Sütunlar:** `verd` paleti gri-yeşile çekildi. Bu da `marbleTextures` üzerinden Dolmabahçe'yi etkiler.
 - Henüz yok: beyaz mermer müezzin mahfilleri, apsis vitrayı ve mavi hat kuşağı. Performans **ölçülmedi**.
+
+## İç mekân v8: mahfiller ve apsis
+- **Müezzin mahfilleri** (`hagia.ts` → `MAHFILS`): kemerli, sütunlu beyaz mermer kaide, üstte kemerli korkuluk. Biri kuzeyde büyük, biri güneyde küçük.
+  Yürüyüşte engel (`walk.ts`). Konumları fotoğraflardan kestirildi, **doğrulanmadı**.
+- **Apsis vitrayları** (`stainedGlassTexture`): beyaz alçı kafeste kırmızı, lacivert, yeşil, sarı camlar. Desen stilizedir.
+- **Lacivert yazı kuşağı** (`blueBandTexture`): alt ve üst pencereler arasında. Yazı "Besmele", sade yazı tipiyle; özgün kuşağın metni ve hattı kopyalanmadı.

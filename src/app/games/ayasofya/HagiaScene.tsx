@@ -7,9 +7,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import { AISLE_Z, APEX_Y, APSE, GALLERY_Y, MIHRAB, MINBAR, NARTHEX, NAVE_X, R, columns, domeWindows, shafts, sunVector, tympanumWindows, type V3 } from './hagia';
+import { AISLE_Z, APEX_Y, APSE, GALLERY_Y, MAHFILS, MIHRAB, MINBAR, NARTHEX, NAVE_X, R, columns, domeWindows, shafts, sunVector, tympanumWindows, type V3 } from './hagia';
 import { PANELS, goldMosaic, lead, marble, panelTextures, wood } from './materials';
-import { archPane } from './archWall';
+import { archPane, archWall, line } from './archWall';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { pointedWindow } from '../topkapi/kit';
 import { ROUNDEL_NAMES, roundelTexture } from './ornament';
 
@@ -137,6 +138,21 @@ export function Mosaics({ detail, tier }: { detail: boolean; tier: Tier }) {
 export function Furnishings({ tier }: { tier: Tier }) {
   const M = useMemo(() => ({ white: marble('white', [1, 2], 0.25), gold: new THREE.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: 0.3 }), green: new THREE.MeshStandardMaterial({ color: '#143524', roughness: 0.6 }), wood: wood(), lead: lead(), porph: marble('porphyry', [1, 1], 0.15), verd: marble('verd', [1, 1], 0.15), bronze: new THREE.MeshStandardMaterial({ color: '#5a4630', metalness: 0.8, roughness: 0.45 }), niche: new THREE.MeshStandardMaterial({ color: '#3a2e22', roughness: 0.8 }) }), []);
   const mihrabG = useMemo(() => ({ frame: pointedWindow(2.4, 5.3), niche: pointedWindow(1.9, 4.9) }), []);
+  // müezzin mahfilleri: dört yanı kemerli (sütunlu) beyaz mermer kaide, üstte döşeme ve kemerli korkuluk
+  const mahfils = useMemo(() => MAHFILS.map((m) => {
+    const hw = m.w / 2, hd = m.d / 2, parts: THREE.BufferGeometry[] = [], cols: THREE.BufferGeometry[] = [];
+    const sides: [number, number, number, number, number][] = [[-hw, -hd, hw, -hd, m.arches], [hw, hd, -hw, hd, m.arches], [hw, -hd, hw, hd, Math.max(1, Math.round(m.arches * m.d / m.w))], [-hw, hd, -hw, -hd, Math.max(1, Math.round(m.arches * m.d / m.w))]];
+    for (const [ax, az, bx, bz, n] of sides) {
+      const p = line(ax, az, bx, bz), L = p.length, wA = (L - 0.5) / n;
+      parts.push(archWall(p, { y0: 0, y1: m.h, thick: 0.3, uv: [2, 2], openings: [{ s0: 0.25, s1: L - 0.25, yBot: 0, ySpring: m.h - 0.35 - wA / 2, arches: n }] }));
+      const k = Math.max(3, Math.round(L / 0.45)), wP = (L - 0.3) / k;   // korkuluk: sık küçük kemerler
+      parts.push(archWall(p, { y0: m.h + 0.2, y1: m.h + 1.15, thick: 0.14, uv: [2, 2], openings: [{ s0: 0.15, s1: L - 0.15, yBot: m.h + 0.4, ySpring: m.h + 0.85 - wP / 2, arches: k }] }));
+      for (let i = 1; i < n; i++) { const [x, z] = p.at(0.25 + i * wA); cols.push(new THREE.CylinderGeometry(0.14, 0.17, m.h - 0.35 - wA / 2, 10).translate(x, (m.h - 0.35 - wA / 2) / 2, z)); }
+    }
+    parts.push(new THREE.BoxGeometry(m.w + 0.3, 0.2, m.d + 0.3).translate(0, m.h + 0.1, 0));
+    const g = mergeGeometries([...parts, ...cols].map((x) => { const y = x.index ? x.toNonIndexed() : x; y.deleteAttribute('normal'); y.computeVertexNormals(); return y; }))!;
+    return { m, g };
+  }), []);
   const roundels = useMemo(() => {
     const out: { pos: V3; rot: number }[] = [];
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) out.push({ pos: [sx * (R - 0.9), 21.5, sz * (R - 0.9)], rot: Math.atan2(-sx, -sz) });
@@ -197,6 +213,8 @@ export function Furnishings({ tier }: { tier: Tier }) {
           </group>
         ))}
       </group>
+      {/* müezzin mahfilleri (konum doğrulanmadı) */}
+      {mahfils.map(({ m, g }, i) => <mesh key={i} geometry={g} material={M.white} position={[m.c[0], 0, m.c[1]]} rotation={[0, m.rot, 0]} castShadow receiveShadow />)}
       {/* minber */}
       <group position={MINBAR} rotation={[0, -Math.PI / 2 - 0.22, 0]}>
         {Array.from({ length: 9 }, (_, i) => <mesh key={i} material={M.white} position={[0, 0.3 + i * 0.6, 3.6 - i * 0.8]} castShadow><boxGeometry args={[1.3, 0.6 + i * 0.02, 0.8]} /></mesh>)}

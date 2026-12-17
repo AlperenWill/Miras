@@ -14,7 +14,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { APSE, ARCADE, ARCH_Y, AISLE_Z, BAY, DOME_RISE, EXEDRA_ARCADE, EXEDRA_A, EXEDRA_GAP, EXEDRA_HALF, EXEDRA_R, EXEDRA_SPRING, GALLERY_Y, NARTHEX, NAVE_X, PEND_R, R, RING_Y, TYMP_Z, exedrae, tympanumWindows } from './hagia';
 import { archPane, archWall, arc, line, type Opening, type Path } from './archWall';
 import { goldMosaic, marble, plaster } from './materials';
-import { laceTexture, medallionTexture, ochreTexture, railingTexture, revetmentTexture, seraphTexture } from './ornament';
+import { blueBandTexture, laceTexture, medallionTexture, ochreTexture, railingTexture, revetmentTexture, seraphTexture, stainedGlassTexture } from './ornament';
 import type { Tier } from './HagiaScene';
 
 const SEG: Record<Tier, number> = { low: 24, medium: 40, high: 64 };
@@ -88,6 +88,8 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
       floor: marble('floor', [6, 16], 0.16), carpet: carpetMaterial(),
       slabTop: ds(marble('floor', [1, 1], 0.3)), slabUnder: ds(tone(goldMosaic({ tess: [3, 3], detail: false }), '#8f7136')),
       glass: new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1d6').multiplyScalar(1.6), toneMapped: false, side: THREE.DoubleSide }),
+      vitray: new THREE.MeshBasicMaterial({ map: stainedGlassTexture(), color: new THREE.Color(1.5, 1.4, 1.3), toneMapped: false, side: THREE.DoubleSide }),
+      band: (() => { const t = blueBandTexture(); t.repeat.set(-2, 1); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, metalness: 0.1, side: THREE.BackSide }); })(),
       medal: new THREE.MeshStandardMaterial({ map: medallionTexture(tier === 'low' ? 512 : 1024), roughness: 0.5, metalness: 0.3, side: THREE.DoubleSide }),
       seraph: new THREE.MeshStandardMaterial({ map: seraphTexture(), transparent: true, roughness: 0.6, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide }),
       narthex: (() => { const m = plaster('#6e5a42'); m.side = THREE.BackSide; const none = new THREE.MeshBasicMaterial({ visible: false }); return [none, none, m, m, m, m]; })(),
@@ -96,7 +98,8 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
 
   const G = useMemo(() => {
     const b: Bucket = { rev: [], och: [], cor: [], gold: [], plaster: [], slab: [], rail: [] };
-    const panes: { pos: THREE.Vector3; rotY: number; w: number; h: number }[] = [];
+    type Pane = { pos: THREE.Vector3; rotY: number; w: number; h: number };
+    const panes: Pane[] = [], vit: Pane[] = [];
     const tymTop = (s: number) => ARCH_Y + Math.sqrt(Math.max(0, R * R - (s - BAY) * (s - BAY))) + 0.2;
     for (const sz of [-1, 1]) {
       // kuzey/güney arkadı: ayak yüzleri arasında, iki kat
@@ -148,7 +151,7 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
       for (const t of [0.25, 0.5, 0.75]) ops.push(win(L * t, 1.6, 13.6, 3.6));
       for (const t of [0.22, 0.78]) ops.push(win(L * t, 1.4, 5, 3.2));
       ops.sort((u, v) => u.s0 - v.s0);
-      for (const o of ops) { const s = (o.s0 + o.s1) / 2, [x, z] = p.at(s), [nx, nz] = p.normal(s); panes.push({ pos: new THREE.Vector3(x - nx * 0.42, (o.yBot + o.ySpring + (o.s1 - o.s0) / 2) / 2, z - nz * 0.42), rotY: Math.atan2(-nx, -nz), w: o.s1 - o.s0, h: o.ySpring + (o.s1 - o.s0) / 2 - o.yBot }); }
+      for (const o of ops) { const s = (o.s0 + o.s1) / 2, [x, z] = p.at(s), [nx, nz] = p.normal(s); vit.push({ pos: new THREE.Vector3(x - nx * 0.42, (o.yBot + o.ySpring + (o.s1 - o.s0) / 2) / 2, z - nz * 0.42), rotY: Math.atan2(-nx, -nz), w: o.s1 - o.s0, h: o.ySpring + (o.s1 - o.s0) / 2 - o.yBot }); }
       banded(b, p, 0.8, ops, APSE.springY);
     }
     // yarım kubbelerin eteğinde beşer pencere
@@ -163,8 +166,12 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
     const merge = (k: Key) => (b[k].length ? mergeGeometries(b[k].map((g) => (g.index ? g.toNonIndexed() : g)).map((g) => { if (!g.attributes.normal) g.computeVertexNormals(); return g; }))! : null);
     // pencere camları (batı ve apsis): tek InstancedMesh
     const glass = mergeGeometries(panes.map((w) => archPane(w.w, w.h).rotateY(w.rotY).translate(w.pos.x, w.pos.y, w.pos.z).toNonIndexed()))!;
+    // apsis vitrayları: uv tüm pencereye yayılır (0–1)
+    const vitray = mergeGeometries(vit.map((w) => { const g = archPane(w.w, w.h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / w.w + 0.5, uv.getY(i) / w.h + 0.5); return g.rotateY(w.rotY).translate(w.pos.x, w.pos.y, w.pos.z).toNonIndexed(); }))!;
+    // apsis duvarında, alt ve üst pencereler arasında lacivert yazı kuşağı
+    const band = new THREE.CylinderGeometry(APSE.r - 0.43, APSE.r - 0.43, 0.9, 32, 1, true, 0, Math.PI);
     return {
-      rev: merge('rev'), och: merge('och'), rail: merge('rail'), cor: merge('cor'), gold: merge('gold'), glass,
+      rev: merge('rev'), och: merge('och'), rail: merge('rail'), cor: merge('cor'), gold: merge('gold'), glass, vitray, band,
       floorTop: slab(GALLERY_Y, 0), floorUnder: slab(GALLERY_Y - 0.5, 0),
       ceilUnder: slab(ARCADE.top - 0.4, 0.9), ceilTop: slab(ARCADE.top, 0.9),
       dome: new THREE.SphereGeometry(R, seg, Math.round(seg / 3), 0, Math.PI * 2, 0, Math.PI / 2).scale(1, DOME_RISE / R, 1),
@@ -196,6 +203,8 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
       {G.gold && <mesh geometry={G.gold} material={M.archGold} />}
       {G.rail && <mesh geometry={G.rail} material={M.rail} />}
       <mesh geometry={G.glass} material={M.glass} />
+      <mesh geometry={G.vitray} material={M.vitray} />
+      <mesh geometry={G.band} material={M.band} position={[APSE.cx, 10.6, 0]} />
       {/* galeri döşemesi ve tavanı */}
       <mesh geometry={G.floorTop} material={M.slabTop} /><mesh geometry={G.floorUnder} material={M.slabUnder} />
       <mesh geometry={G.ceilUnder} material={M.och} /><mesh geometry={G.ceilTop} material={M.cor} />

@@ -145,6 +145,12 @@ const SRC = {
 };
 export const MIHRAB: V3 = [34.6, 0, 1.6];
 export const MINBAR: V3 = [26.5, 0, 8];
+/** Müezzin mahfilleri: sütunlar üstünde kemerli beyaz mermer platformlar. c: merkez (x, z), w × d taban, rot: y dönüşü, h: döşeme yüksekliği.
+ *  Konumları fotoğraflardan kestirildi, **doğrulanmadı**. */
+export const MAHFILS: { c: [number, number]; w: number; d: number; rot: number; h: number; arches: number }[] = [
+  { c: [19.5, -10], w: 7, d: 4.2, rot: -0.22, h: 3.2, arches: 4 },
+  { c: [17, 11.2], w: 4.2, d: 3, rot: -0.22, h: 2.8, arches: 3 },
+];
 export const APSE = { half: 0.37, r: R * Math.sin(0.37), cx: R + R * Math.cos(0.37), springY: ARCH_Y - R * Math.sin(0.37) } as const;
 const PORPHYRY_AT: V3 = (([x, z]) => [x, 4.5, z] as V3)(exedraPoint(exedrae()[2], 1 / 3));
 export const POIS: Poi[] = [
