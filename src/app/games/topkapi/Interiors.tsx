@@ -111,7 +111,7 @@ export function DivanHall({ m, low }: { m: Mats; low: boolean }) {
       <directionalLight position={[D.cx + 14, 12, D.cz - 4]} target-position={[D.cx, 0, D.cz]} intensity={1.6} color="#fff3e0" />
       <pointLight position={[D.cx, 4.6, D.cz]} intensity={26} distance={16} decay={1.6} color="#ffd29a" />
       <mesh rotation-x={-Math.PI / 2} position={[D.cx, 0, D.cz]} material={M.floor} receiveShadow><planeGeometry args={[D.hx * 2, D.hz * 2]} /></mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[D.cx, 0.01, D.cz]} material={M.carpet} receiveShadow><planeGeometry args={[8, 6, low ? 1 : 64, low ? 1 : 48]} /></mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[D.cx, 0.02, D.cz]} material={M.carpet} receiveShadow><planeGeometry args={[8, 6, low ? 1 : 64, low ? 1 : 48]} /></mesh>
       {walls.map((w, i) => <Wall key={i} w={w} h={WH} tileH={2.4} m={m} />)}
       <mesh geometry={M.ceilG} material={M.ceil} position={[0, WH, 0]} />
       <mesh position={[D.cx, WH, D.cz]} material={M.dome}><sphereGeometry args={[R, 40, 16, 0, T, 0, Math.PI / 2]} /></mesh>
@@ -209,7 +209,7 @@ export function Harem({ m, low }: { m: Mats; low: boolean }) {
 
       {/* --- Valide Sultan Dairesi: tam çinili duvarlar, boyalı tavan, ocak, sedir, halı --- */}
       <mesh rotation-x={-Math.PI / 2} position={[(cE + vE) / 2, 0, 0]} material={M.wood} receiveShadow><planeGeometry args={[vE - cE, H.valideHalf * 2]} /></mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[(cE + vE) / 2 + 0.6, 0.01, 0.4]} material={M.carpet} receiveShadow><planeGeometry args={[8, 5.4, low ? 1 : 64, low ? 1 : 48]} /></mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[(cE + vE) / 2 + 0.6, 0.02, 0.4]} material={M.carpet} receiveShadow><planeGeometry args={[8, 5.4, low ? 1 : 64, low ? 1 : 48]} /></mesh>
       <mesh rotation-x={Math.PI / 2} position={[(cE + vE) / 2, h, 0]} material={M.ceil}><planeGeometry args={[vE - cE, H.valideHalf * 2]} /></mesh>
       <Wall w={{ a: [cE, -H.valideHalf], b: [vE, -H.valideHalf] }} h={h} tileH={3.1} m={m} tileRepeat={1} />
       <Wall w={{ a: [vE, H.valideHalf], b: [cE, H.valideHalf] }} h={h} tileH={3.1} m={m} tileRepeat={1} />

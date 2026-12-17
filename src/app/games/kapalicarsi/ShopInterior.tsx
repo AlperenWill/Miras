@@ -98,7 +98,7 @@ export function ShopInterior({ L, shop, night, onPick, picked }: { L: Layout; sh
   });
   return (
     <group position={[f.x, 0, f.z]} rotation-y={f.yaw}>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.01, SHOP_D / 2]}><planeGeometry args={[SHOP_W - 0.35, SHOP_D - 0.1]} /><meshStandardMaterial color="#6a4a30" roughness={0.8} /></mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, SHOP_D / 2]}><planeGeometry args={[SHOP_W - 0.35, SHOP_D - 0.1]} /><meshStandardMaterial color="#6a4a30" roughness={0.8} /></mesh>
       <Fittings trade={s.trade} />
       {/* tezgâh: ahşap gövde + cam üst */}
       <mesh position={[0, COUNTER.y / 2, COUNTER.z]}><boxGeometry args={[2.3, COUNTER.y, 0.6]} /><meshStandardMaterial color="#4a2e1c" roughness={0.6} /></mesh>

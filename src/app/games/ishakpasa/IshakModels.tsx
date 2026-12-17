@@ -103,7 +103,7 @@ export function Palace({ m }: { m: Mats }) {
     <Block p={[0, 0, -14]} s={[2.4, 9, 16]} rotY={Math.PI / 2} m={m} merlons={false} />
     <Block p={[0, 0, 14]} s={[2.4, 9, 16]} rotY={Math.PI / 2} m={m} merlons={false} />
     <group position={[0, 0, 0]}><mesh geometry={bx(3, 13, 7)} material={m.sandDark} position={[0, 6.5, 0]} /><Cornice w={3} d={7} y={13} m={m} />
-      {[1, -1].map((s) => <group key={s} position={[s * 1.52, 0, 0]} rotation-y={s * Math.PI / 2}><mesh geometry={archGeo(3.8, 8)} material={m.trim} position={[0, 0, 0.01]} /><mesh geometry={archGeo(3, 7.4)} material={m.hole} position={[0, 0, 0.03]} /></group>)}</group>
+      {[1, -1].map((s) => <group key={s} position={[s * 1.52, 0, 0]} rotation-y={s * Math.PI / 2}><mesh geometry={archGeo(3.8, 8)} material={m.trim} position={[0, 0, 0.02]} /><mesh geometry={archGeo(3, 7.4)} material={m.hole} position={[0, 0, 0.05]} /></group>)}</group>
     {/* güney duvarı */}
     <Block p={[20, 0, 23]} s={[40, 8, 2.4]} m={m} rows={[{ y: 3.6, n: 8, w: 1, h: 2 }]} />
     <Block p={[-12, 0, 23]} s={[24, 8, 2.4]} m={m} rows={[{ y: 3.6, n: 5, w: 1, h: 2 }]} />

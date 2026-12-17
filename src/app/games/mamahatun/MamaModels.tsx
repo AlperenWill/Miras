@@ -93,8 +93,8 @@ export function Ground() {
   const tex = useMemo(() => groundTex(), []);
   return <group userData={{ noCast: true }}>
     <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[3000, 3000]} /><meshStandardMaterial color="#a9a274" map={tex.map} bumpMap={tex.bump} bumpScale={0.2} roughness={1} /></mesh>
-    <mesh rotation-x={-Math.PI / 2} position={[0, 0.01, 0]} receiveShadow><circleGeometry args={[RING.r, 48]} /><meshStandardMaterial color="#b3a68e" roughness={0.95} /></mesh>
-    <mesh rotation-x={-Math.PI / 2} position={[10, 0.012, -14]} receiveShadow><planeGeometry args={[130, 5]} /><meshStandardMaterial color="#c3b394" roughness={1} /></mesh>
+    <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 0]} receiveShadow><circleGeometry args={[RING.r, 48]} /><meshStandardMaterial color="#b3a68e" roughness={0.95} /></mesh>
+    <mesh rotation-x={-Math.PI / 2} position={[10, 0.035, -14]} receiveShadow><planeGeometry args={[130, 5]} /><meshStandardMaterial color="#c3b394" roughness={1} /></mesh>
   </group>;
 }
 export function Mountains() {
