@@ -254,9 +254,11 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
   return (
     <group>
       <Atmosphere outside={outside} />
-      {outside && <Sky sunPosition={new THREE.Vector3(...sunVector(hour)).multiplyScalar(1000).toArray()} turbidity={5} rayleigh={1.5} mieCoefficient={0.004} mieDirectionalG={0.82} distance={800} />}
-      <Lighting hour={hour} shadows={prof.shadows && !outside} focus={zone === 'apsis' ? 1 : 0.15} outside={false} />
-      {outside && <OutdoorSun hour={hour} shadows={prof.shadows} />}
+      {/* İç–dış geçişinde ışık sayısı ve gölge ayarları sabit kalır (yalnızca şiddet/görünürlük değişir):
+          ışık eklemek/çıkarmak bütün shader'ları yeniden derletir ve kapıdan girerken oyun donardı */}
+      <group visible={outside}><Sky sunPosition={new THREE.Vector3(...sunVector(hour)).multiplyScalar(1000).toArray()} turbidity={5} rayleigh={1.5} mieCoefficient={0.004} mieDirectionalG={0.82} distance={800} /></group>
+      <Lighting hour={hour} shadows={prof.shadows} focus={zone === 'apsis' ? 1 : 0.15} outside={outside} />
+      <OutdoorSun hour={hour} shadows={prof.shadows} outside={outside} />
       <Outside hi={prof.tier === 'high'} low={prof.low} />
       <Shell tier={prof.tier} detail={prof.tesserae} />
       <Windows hour={hour} />
@@ -270,14 +272,18 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
   );
 }
 /** Avluda gölgeli güneş: oyuncuyu izler (gölge çözünürlüğü yakında harcanır) */
-function OutdoorSun({ hour, shadows }: { hour: number; shadows: boolean }) {
+function OutdoorSun({ hour, shadows, outside }: { hour: number; shadows: boolean; outside: boolean }) {
   const ref = useRef<THREE.DirectionalLight>(null!), s = sunVector(hour), day = Math.max(0, Math.min(1, s[1] * 4));
-  useFrame(() => { const l = ref.current, p = live.player; l.position.set(p.x + s[0] * 90, Math.max(20, s[1] * 90), p.z + s[2] * 90); l.target.position.set(p.x, 0, p.z); l.target.updateMatrixWorld(); });
+  useFrame(() => {
+    const l = ref.current, p = live.player; l.shadow.autoUpdate = outside;   // içeride gölge haritası çizilmez
+    if (!outside) return;
+    l.position.set(p.x + s[0] * 90, Math.max(20, s[1] * 90), p.z + s[2] * 90); l.target.position.set(p.x, 0, p.z); l.target.updateMatrixWorld();
+  });
   return (
     <>
-      <directionalLight ref={ref} intensity={1.4 + day * 1.8} color="#fff0da" castShadow={shadows} shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.04}
+      <directionalLight ref={ref} intensity={outside ? 1.4 + day * 1.8 : 0} color="#fff0da" castShadow={shadows} shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.04}
         shadow-camera-left={-55} shadow-camera-right={55} shadow-camera-top={55} shadow-camera-bottom={-55} shadow-camera-near={5} shadow-camera-far={260} />
-      <hemisphereLight args={['#dce9f5', '#8a7a5c', 0.5]} />
+      <hemisphereLight args={['#dce9f5', '#8a7a5c']} intensity={outside ? 0.5 : 0} />
     </>
   );
 }

@@ -38,3 +38,11 @@ describe('Ayasofya yürüyüş', () => {
     for (const s of TOUR) expect(camClear(s.level, ...s.at), s.id).toBe(true);
   });
 });
+
+describe('giriş', () => {
+  it('başlangıçtan düz ileri yürüyünce takılmadan kubbe altına girilir', () => {
+    let p: V2 = [...START.at];
+    for (let i = 0; i < 2000; i++) p = slide('zemin', p, 0.06, 0);
+    expect(p[0]).toBeGreaterThan(0);
+  });
+});
