@@ -18,15 +18,20 @@ const NOISE = /* glsl */ `
 const BODY: Record<Variant, string> = {
   // traverten: iki oktav gürültü + yatay derzler
   stone: /* glsl */ `
-    float n = vnoise(vWPos * 0.4) * 0.6 + vnoise(vWPos * 2.6) * 0.4;
-    diffuseColor.rgb *= 0.84 + 0.26 * n;
-    float j = smoothstep(0.93, 1.0, abs(fract(vWPos.y / 1.2) * 2.0 - 1.0));
-    float jv = smoothstep(0.96, 1.0, abs(fract((vWPos.x + vWPos.z + floor(vWPos.y / 1.2) * 1.1) / 2.4) * 2.0 - 1.0));
-    diffuseColor.rgb *= 1.0 - 0.10 * max(j, jv);
+    // traverten: iri, düzgün kesilmiş bloklar; blok başına ton farkı, yatay damar (traverten katmanları), ince gözenekler
+    float rowH = 0.9, row = floor(vWPos.y / rowH), u = vWPos.x + vWPos.z;
+    float off = h3(vec3(row, 7.0, 1.0)) * 3.0, bl = 2.0 + h3(vec3(row, 3.0, 5.0)) * 1.4;
+    float bid = floor((u + off) / bl), tone = h3(vec3(bid, row, 11.0));
+    diffuseColor.rgb *= (0.9 + 0.14 * tone) * mix(vec3(1.0), vec3(1.035, 1.0, 0.94), step(0.6, tone));
+    float n = vnoise(vec3(u * 0.3, vWPos.y * 10.0, tone * 20.0)) * 0.7 + vnoise(vWPos * 1.3) * 0.3;
+    diffuseColor.rgb *= 0.92 + 0.12 * smoothstep(0.3, 0.8, n);
+    diffuseColor.rgb *= 1.0 - 0.1 * smoothstep(0.8, 0.92, vnoise(vWPos * 7.0));
+    float j = max(smoothstep(0.97, 1.0, abs(fract(vWPos.y / rowH) * 2.0 - 1.0)), smoothstep(0.988, 1.0, abs(fract((u + off) / bl) * 2.0 - 1.0)));
+    diffuseColor.rgb *= 1.0 - 0.16 * j;
     // sahte ortam kapanması: zemine ve kaide tabanına yakın taş koyulaşır
-    diffuseColor.rgb *= mix(0.66, 1.0, smoothstep(0.0, 3.2, min(abs(vWPos.y + 0.2), abs(vWPos.y - FLOORY))));
+    diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0, 3.2, min(abs(vWPos.y + 0.2), abs(vWPos.y - FLOORY))));
     // gece projektörü: emissive ışık taş dokusunu korur ve yukarı doğru söner
-    totalEmissiveRadiance *= (0.65 + 0.55 * n) * (1.0 - 0.3 * max(j, jv)) * mix(1.3, 0.55, clamp((vWPos.y - 6.7) / 17.0, 0.0, 1.0));
+    totalEmissiveRadiance *= (0.65 + 0.55 * n) * (1.0 - 0.3 * j) * mix(1.3, 0.55, clamp((vWPos.y - 6.7) / 17.0, 0.0, 1.0));
   `,
   // Tören Meydanı: açık traverten zemin, içte dikdörtgen bordür ve soluk kilim desenleri
   kilim: /* glsl */ `
@@ -144,7 +149,6 @@ export const SHADER_CONST = { FLOORY: HALL.floorY, BAY0: HALL.x0, BAYW: (HALL.x1
 // avg: renk dokusunun ölçülmüş lineer RGB ortalaması; bölününce yalnızca desen kalır, renk malzemeden gelir. bump: normal haritası gücü
 type Photo = { file: string; scale: number; avg: string; mix: number; bump: number };
 const PHOTO: Partial<Record<Variant, Photo>> = {
-  stone: { file: 'white_sandstone_bricks_03', scale: 0.09, avg: '0.463, 0.370, 0.251', mix: 0.75, bump: 1.2 },
   paving: { file: 'rectangular_paving', scale: 0.14, avg: '0.218, 0.152, 0.092', mix: 0.7, bump: 1 },
   grass: { file: 'leafy_grass', scale: 0.05, avg: '0.324, 0.237, 0.104', mix: 0.8, bump: 1 },
 };
@@ -210,14 +214,14 @@ export function proceduralMaterial(variant: Variant, color: THREE.ColorRepresent
 /** Sahnedeki tüm malzemeler tek yerde: az sayıda malzeme = az shader programı ve az durum değişimi */
 export function createMaterials() {
   return {
-    travertine: proceduralMaterial('stone', '#e4d6b8'),
-    travertineLight: proceduralMaterial('stone', '#efe6d2'),
-    travertineDark: proceduralMaterial('stone', '#c9b894'),
+    travertine: proceduralMaterial('stone', '#dcc8a8', { roughness: 0.78 }),
+    travertineLight: proceduralMaterial('stone', '#eadcc4', { roughness: 0.75 }),
+    travertineDark: proceduralMaterial('stone', '#c4ad8a', { roughness: 0.8 }),
     kilim: proceduralMaterial('kilim', '#ffffff', { roughness: 0.8 }),
     paving: proceduralMaterial('paving', '#d9ccb0'),
     grass: proceduralMaterial('grass', '#6f8a4a', { roughness: 1 }),
     roof: new THREE.MeshStandardMaterial({ color: '#b9a888', roughness: 0.85 }),
-    bronze: new THREE.MeshStandardMaterial({ color: '#7a5a34', roughness: 0.45, metalness: 0.7 }),
+    bronze: new THREE.MeshStandardMaterial({ color: '#5a4430', roughness: 0.42, metalness: 0.75 }),
     gold: new THREE.MeshStandardMaterial({ color: '#c9a23f', roughness: 0.55, metalness: 0.15 }),
     dark: new THREE.MeshStandardMaterial({ color: '#2a2622', roughness: 1 }),
     marble: new THREE.MeshStandardMaterial({ color: '#f4f1ea', roughness: 0.5 }),
