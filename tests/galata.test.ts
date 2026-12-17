@@ -4,6 +4,8 @@ import * as F from '../src/app/games/galata/firstPerson';
 import { CRESTS, DUNGEON, WALK_Z, inBeam, trackBeam, type V3 } from '../src/app/games/galata/dungeon';
 import { VIEWPOINTS, bearingOf, distanceOf, isWater, toLocal } from '../src/app/games/galata/panorama';
 import { EXHIBITS, nearestExhibit } from '../src/app/games/galata/exhibits';
+import * as M from '../src/app/games/galata/meydan';
+import { CHAPTERS, CHAPTER_LABEL, useGalata } from '../src/app/games/galata/store';
 
 describe('Galata: sarmal merdiven (yürüyerek çıkma)', () => {
   it('yükseklik açıyla artar, basamaklıdır ve tepede durur', () => {
@@ -95,5 +97,95 @@ describe('Galata: sergi', () => {
     expect(nearestExhibit(EXHIBITS[0].angle + 0.1, [])?.id).toBe(EXHIBITS[0].id);
     expect(nearestExhibit(EXHIBITS[0].angle + 0.1, [EXHIBITS[0].id])).toBeNull();
     expect(nearestExhibit(EXHIBITS[0].angle + Math.PI / 4, [])).toBeNull();
+  });
+});
+
+describe('Galata: meydan (kuledibi sokakları)', () => {
+  const near = (a: F.XZ, b: F.XZ, eps = 1e-6) => Math.hypot(a[0] - b[0], a[1] - b[1]) < eps;
+  const walkable = (p: F.XZ) => near(M.clampMeydan(p), p);
+  it('meydan ve sokak içindeki noktalar olduğu gibi kalır; dışarıdakiler içeri çekilir', () => {
+    expect(walkable([12, 12])).toBe(true);
+    for (const st of M.STREETS) { expect(walkable(M.fromStreet(st, st.length * 0.6, 0))).toBe(true); expect(walkable(M.fromStreet(st, st.length * 0.6, st.width / 2 - 0.5))).toBe(true); }
+    const st = M.STREETS[0], out = M.fromStreet(st, 50, st.width / 2 + 3), c = M.clampMeydan(out);
+    expect(walkable(c)).toBe(true); expect(Math.abs(M.toStreet(st, c).t)).toBeLessThanOrEqual(st.width / 2);
+    const far = M.clampMeydan([300, 300]); expect(walkable(far)).toBe(true); expect(Math.hypot(...far)).toBeLessThan(120);
+    for (const st of M.STREETS) expect(M.toStreet(st, M.clampMeydan(M.fromStreet(st, st.length + 20, 0))).s).toBeLessThanOrEqual(st.length);   // sokak sonu kapalı
+  });
+  it('kule gövdesinden dışarı iter', () => {
+    for (const p of [[0, 0], [3, -2], [-5, 4], [0, M.TOWER_BASE_R]] as F.XZ[]) expect(Math.hypot(...M.clampMeydan(p))).toBeGreaterThan(M.TOWER_BASE_R);
+  });
+  it('sokaktan meydana geçiş süreklidir (sıçrama yok)', () => {
+    for (const st of M.STREETS) for (const t of [-st.width / 2 + 0.6, 0, st.width / 2 - 0.6]) {
+      let prev = M.clampMeydan(M.fromStreet(st, 60, t));
+      for (let s = 60; s >= 12; s -= 0.25) { const c = M.clampMeydan(M.fromStreet(st, s, t)); expect(Math.hypot(c[0] - prev[0], c[1] - prev[1])).toBeLessThan(0.3); prev = c; }
+    }
+    // meydan duvarına yaslanıp (dışa doğru iterek) sokak ağızlarının önünden yürürken: her karede adım boyundan fazla sıçrama yok
+    let q: F.XZ = [0, -23];
+    for (let i = 0; i < 4000; i++) {
+      const r = Math.hypot(...q), step = 0.07, push: F.XZ = [q[0] + (-q[1] / r + q[0] / r * 0.5) * step, q[1] + (q[0] / r + q[1] / r * 0.5) * step], c = M.clampMeydan(push);
+      expect(Math.hypot(c[0] - q[0], c[1] - q[1])).toBeLessThan(step * 1.2); q = c;
+    }
+  });
+  it('dükkân cepheleri sokağa / meydanın ortasına bakar; duruş noktaları yürünebilir', () => {
+    expect(M.SHOPS.length).toBeGreaterThanOrEqual(M.SHOPS_TO_SEE);
+    expect(new Set(M.SHOPS.map((s) => s.id)).size).toBe(M.SHOPS.length);
+    for (const sh of M.SHOPS) {
+      const { pos, normal, stand } = M.shopPose(sh);
+      expect(Math.hypot(...normal)).toBeCloseTo(1, 6);
+      expect(walkable(stand)).toBe(true);
+      expect(Math.hypot(stand[0] - pos[0], stand[1] - pos[1])).toBeLessThan(M.SHOP_REACH);
+      if (sh.street === 'meydan') { expect(normal[0] * -pos[0] + normal[1] * -pos[1]).toBeGreaterThan(0); continue; }   // merkeze doğru
+      const st = M.streetById(sh.street), axis = M.fromStreet(st, sh.s, 0);
+      expect(normal[0] * (axis[0] - pos[0]) + normal[1] * (axis[1] - pos[1])).toBeGreaterThan(0);   // sokak eksenine doğru
+      expect(sh.s).toBeLessThan(st.length);
+      expect(sh.source.url).toMatch(/^https:\/\//);
+    }
+  });
+  it('duruş noktasından vitrine bakınca dükkân seçilir', () => {
+    for (const sh of M.SHOPS) {
+      const { pos, stand } = M.shopPose(sh), yaw = Math.atan2(-(pos[0] - stand[0]), -(pos[1] - stand[1]));
+      expect(F.lookError([stand[0], 1.62, stand[1]], yaw, 0, [pos[0], 1.6, pos[1]])).toBeLessThan(M.SHOP_LOOK);
+    }
+  });
+  it('başlangıç yürünebilir, kuleye bakar; kapıya yürünerek ulaşılır', () => {
+    const p: F.XZ = [M.MEYDAN_SPAWN.x, M.MEYDAN_SPAWN.z];
+    expect(walkable(p)).toBe(true);
+    expect(F.yawError(p, M.MEYDAN_SPAWN.yaw, [0, 0])).toBeLessThan(0.01);
+    expect(Math.hypot(p[0] - M.TOWER_DOOR[0], p[1] - M.TOWER_DOOR[1])).toBeGreaterThan(M.TOWER_DOOR_REACH * 5);   // başlar başlamaz içeri girilmez
+    // kapıya doğru yürü (her adımda sıkıştırarak)
+    let q = p, reached = false;
+    for (let i = 0; i < 2000 && !reached; i++) {
+      const yaw = Math.atan2(-(M.TOWER_DOOR[0] - q[0]), -(M.TOWER_DOOR[1] - q[1]));
+      q = M.clampMeydan(F.walk(q, yaw, 1, 0, 1.4, 0.05));
+      reached = Math.hypot(q[0] - M.TOWER_DOOR[0], q[1] - M.TOWER_DOOR[1]) < M.TOWER_DOOR_REACH;
+    }
+    expect(reached).toBe(true);
+    expect(walkable(M.TOWER_DOOR)).toBe(true);
+  });
+});
+
+describe('Galata: bölüm sırası', () => {
+  it('oyun dışarıda başlar: giriş → meydan → zindan → … → son', () => {
+    expect(CHAPTERS).toEqual(['giris', 'meydan', 'zindan', 'merdiven', 'sergi', 'teras', 'son']);
+    for (const c of CHAPTERS) expect(CHAPTER_LABEL[c]).toBeTruthy();
+  });
+  it('dükkânlar sayılır, tekrar sayılmaz; baştan başlayınca sıfırlanır', () => {
+    const s = useGalata.getState();
+    s.restart(); s.seeShop('simit'); s.seeShop('simit'); s.seeShop('kahve');
+    expect(useGalata.getState().shops).toEqual(['simit', 'kahve']);
+    s.setChapter('meydan'); expect(useGalata.getState().chapter).toBe('meydan');
+    s.setChapter('zindan'); s.setChapter('meydan'); expect(useGalata.getState().reached).not.toBe('meydan');   // ulaşılan bölüm geri gitmez
+    s.restart(); expect(useGalata.getState().shops).toEqual([]); expect(useGalata.getState().chapter).toBe('giris');
+  });
+});
+
+describe('Galata: bölüm başlangıcı (spawn)', () => {
+  it('meydana geçişte oyuncu kapıdan uzakta başlar; eski konum kapıya düşmez', async () => {
+    const { fp, spawn } = await import('../src/app/games/galata/Player');
+    for (const from of ['teras', 'zindan', 'sergi'] as const) {
+      spawn(from); spawn('meydan');
+      expect(Math.hypot(fp.x - M.TOWER_DOOR[0], fp.z - M.TOWER_DOOR[1])).toBeGreaterThan(M.TOWER_DOOR_REACH * 5);
+      expect(fp.x).toBeCloseTo(M.MEYDAN_SPAWN.x); expect(fp.z).toBeCloseTo(M.MEYDAN_SPAWN.z);
+    }
   });
 });

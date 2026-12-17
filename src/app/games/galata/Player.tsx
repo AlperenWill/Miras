@@ -4,6 +4,7 @@
  * Bakış serbest (yaw sınırsız, pitch yalnızca boyun sınırı). Masaüstü: WASD/oklar yürür, tıkla → imleç kilidi,
  * fareyle bak (GalataTowerGame). Dokunmatik: sol joystick yürür, ekranın geri kalanında sürükleme bakar.
  * Bölüm kuralları:
+ *   meydan   — kulenin dibindeki meydan + sokaklar (meydan.ts); dükkân vitrinine yaklaşıp bakınca "Dükkâna bak"; kule kapısına yürüyünce zindana
  *   zindan   — dikdörtgen oda; fener bakışı izler (DungeonScene); armalar bulununca kapıya yürü
  *   merdiven — sarmal: konum açısından basamak yüksekliği; çıkmak nefes harcar; pencereye bakınca "Pencereden bak (E)"
  *   sergi    — yuvarlak oda; vitrinlerin çevresinden dolan; yakındaki vitrine bakınca "İncele"
@@ -20,11 +21,12 @@ import { EXHIBITS, EXHIBIT_AREA, EXIT, EXIT_REACH, INSPECT_REACH, VITRINE_CIRCLE
 import { VIEWPOINTS, toLocal } from './panorama';
 import * as St from './StaircaseMechanic';
 import { clampTo, lookError, pushOut, walk, yawError, type Area } from './firstPerson';
-import { BALCONY_R } from './TowerExterior';
+import { BALCONY_R, TERRACE_INNER_R } from './TowerExterior';
 import { galataAudio } from './AudioManager';
+import { MEYDAN_SPAWN, SHOPS, SHOP_LOOK, SHOP_REACH, TOWER_DOOR, TOWER_DOOR_REACH, clampMeydan, shopPose } from './meydan';
 
 export const EYE = 1.62;
-export const TERRACE_AREA: Area = { kind: 'ring', rMin: TOWER.outerR - 0.5 + 0.4, rMax: BALCONY_R - 0.45 };
+export const TERRACE_AREA: Area = { kind: 'ring', rMin: TERRACE_INNER_R + 0.4, rMax: BALCONY_R - 0.4 };
 const TERRACE_EYE = TOWER.terraceY + 1.65;
 /** Oyuncunun anlık durumu (React durumu değildir) */
 export const fp = { x: 0, y: EYE, z: 0, yaw: 0, pitch: 0, theta: 0, breath: 1, bob: 0, zoom: false, frozen: false };
@@ -32,31 +34,32 @@ export const fp = { x: 0, y: EYE, z: 0, yaw: 0, pitch: 0, theta: 0, breath: 1, b
 export const move = { fwd: 0, strafe: 0 };
 
 export type PlayerEvent =
-  | { type: 'dungeon-door' } | { type: 'stairs-top' } | { type: 'window'; id: string } | { type: 'exhibit-exit' }
+  | { type: 'tower-door' } | { type: 'dungeon-door' } | { type: 'stairs-top' } | { type: 'window'; id: string } | { type: 'exhibit-exit' }
   | { type: 'near'; id: string | null } | { type: 'viewpoint'; index: number } | { type: 'hold'; progress: number } | { type: 'breath'; value: number };
 
 /** Bölüm başlangıç konumu */
 export function spawn(c: Chapter) {
   Object.assign(fp, { pitch: 0, bob: 0, zoom: false, breath: 1 });
+  if (c === 'meydan') Object.assign(fp, { x: MEYDAN_SPAWN.x, z: MEYDAN_SPAWN.z, yaw: MEYDAN_SPAWN.yaw, y: EYE });
   if (c === 'zindan') Object.assign(fp, { x: 0.6, z: DUNGEON.len / 2 - 1.4, yaw: 0 });
   if (c === 'merdiven') { const r = (St.WALK_MIN + St.WALK_MAX) / 2, th = 0.25; Object.assign(fp, { theta: th, x: Math.cos(th) * r, z: Math.sin(th) * r, yaw: Math.PI - th }); }
   if (c === 'sergi') Object.assign(fp, { x: 0, z: 0.6, yaw: Math.PI });
   if (c === 'teras' || c === 'son') { const r = (TERRACE_AREA as { rMin: number; rMax: number }).rMin + 0.5; Object.assign(fp, { x: 0, z: r, yaw: Math.PI }); }
 }
-const BASE_FOV: Record<Chapter, number> = { giris: 45, zindan: 64, merdiven: 72, sergi: 68, teras: 64, son: 64 };
+const BASE_FOV: Record<Chapter, number> = { giris: 45, meydan: 66, zindan: 64, merdiven: 72, sergi: 68, teras: 64, son: 64 };
 
 export function Player({ chapter, done, onEvent }: { chapter: Chapter; done: { crests: boolean; windows: string[]; exhibits: string[]; viewed: string[]; open: boolean }; onEvent: (e: PlayerEvent) => void }) {
   const { camera, gl } = useThree();
   const tmp = useRef({ v: new THREE.Vector3(), d: new THREE.Vector3() });
-  const st = useRef({ dwell: {} as Record<string, number>, near: null as string | null, sent: new Set<string>(), breathT: 0, lastBreath: 1, holdSent: 0 });
+  const st = useRef({ ch: null as Chapter | null, dwell: {} as Record<string, number>, near: null as string | null, sent: new Set<string>(), breathT: 0, lastBreath: 1, holdSent: 0 });
   const d = useRef(done); d.current = done;
   const ev = useRef(onEvent); ev.current = onEvent;
   const euler = useRef(new THREE.Euler(0, 0, 0, 'YXZ'));
-  useEffect(() => { spawn(chapter); st.current = { dwell: {}, near: null, sent: new Set(), breathT: 0, lastBreath: 1, holdSent: 0 }; }, [chapter]);
+  useEffect(() => { spawn(chapter); st.current = { ch: chapter, dwell: {}, near: null, sent: new Set(), breathT: 0, lastBreath: 1, holdSent: 0 }; }, [chapter]);
 
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = st.current, D = d.current;
-    if (chapter === 'giris') return;
+    if (chapter === 'giris' || S.ch !== chapter) return;   // spawn efekti çalışmadan önceki karede eski konumla kural işletme (ör. meydanda (0,0) → kapı)
     const xr = gl.xr.isPresenting;
     if (xr) {   // VR: konum ve bakış başlıktan gelir; bölüm kuralları (olaylar, yakınlık) aynen işler
       const t = tmp.current; camera.getWorldPosition(t.v); camera.getWorldDirection(t.d);
@@ -68,6 +71,16 @@ export function Player({ chapter, done, onEvent }: { chapter: Chapter; done: { c
     let y = EYE;
     const prevY = fp.y;
 
+    if (chapter === 'meydan') {
+      [x, z] = clampMeydan([x, z]);
+      let ns: string | null = null, best = Infinity;
+      for (const sh of SHOPS) {
+        const [sx, sz] = shopPose(sh).pos, dist = Math.hypot(sx - x, sz - z);
+        if (dist < SHOP_REACH && dist < best && lookError([x, y, z], fp.yaw, fp.pitch, [sx, 1.6, sz]) < SHOP_LOOK) { best = dist; ns = sh.id; }
+      }
+      if (ns !== S.near) { S.near = ns; ev.current({ type: 'near', id: ns }); }
+      if (Math.hypot(x - TOWER_DOOR[0], z - TOWER_DOOR[1]) < TOWER_DOOR_REACH && !S.sent.has('door')) { S.sent.add('door'); ev.current({ type: 'tower-door' }); }
+    }
     if (chapter === 'zindan') {
       [x, z] = clampTo(DUNGEON_AREA, [x, z]); y = DUNGEON.eye;
       if (D.open && Math.hypot(x - DOOR[0], z - DOOR[1]) < DOOR_REACH && !S.sent.has('door')) { S.sent.add('door'); ev.current({ type: 'dungeon-door' }); }

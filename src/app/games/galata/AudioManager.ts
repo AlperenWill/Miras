@@ -1,5 +1,6 @@
 /**
  * Galata Kulesi — kat bazlı ses. Hepsi Web Audio ile sentezlenir (ses dosyası yok, 0 bayt):
+ *   meydan  : kalabalık uğultusu (yavaşça dalgalanan süzülmüş gürültü), uzaktan martı, arada sokak müziğinden birkaç nota
  *   zindan  : seyrek su damlaları + taşın alçak uğultusu
  *   merdiven: her basamakta ayak sesi (yankılı), sahanlıkta nefes, pencerelerden hafif rüzgâr
  *   sergi   : sakin oda tonu
@@ -7,11 +8,12 @@
  * Katlar arasında 1,5 sn'lik çapraz geçiş yapılır. Anlatım tarayıcının tr-TR konuşma sentezidir (varsa).
  */
 import { speakTr } from '../shared/voice';
-export type Floor = 'giris' | 'zindan' | 'merdiven' | 'sergi' | 'teras';
-type Layer = 'drone' | 'drips' | 'wind' | 'room' | 'gulls';
+export type Floor = 'giris' | 'meydan' | 'zindan' | 'merdiven' | 'sergi' | 'teras';
+type Layer = 'drone' | 'drips' | 'wind' | 'room' | 'gulls' | 'crowd' | 'music';
 
 const MIX: Record<Floor, Partial<Record<Layer, number>>> = {
   giris: { wind: 0.25, drone: 0.15 },
+  meydan: { crowd: 0.9, gulls: 0.35, wind: 0.08, music: 0.5 },
   zindan: { drone: 0.5, drips: 1 },
   merdiven: { drone: 0.2, wind: 0.18 },
   sergi: { room: 0.6, wind: 0.05 },
@@ -44,14 +46,20 @@ class GalataAudio {
     const nd = this.noise.getChannelData(0); let last = 0;
     for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; nd[i] = last * 3.5; }
 
-    for (const name of ['drone', 'drips', 'wind', 'room', 'gulls'] as Layer[]) {
-      const g = ctx.createGain(); g.gain.value = 0; g.connect(this.master); g.connect(this.reverb); this.layers[name] = g;
+    for (const name of ['drone', 'drips', 'wind', 'room', 'gulls', 'crowd', 'music'] as Layer[]) {
+      const g = ctx.createGain(); g.gain.value = 0; g.connect(this.master); if (name !== 'crowd') g.connect(this.reverb); this.layers[name] = g;
     }
     this.loopNoise(this.layers.wind, 'lowpass', 420, 0.7, 0.08, 220);
     this.loopNoise(this.layers.room, 'bandpass', 250, 0.5);
+    // kalabalık: iki bant (gövde + konuşma "formant"ı); genlik ve formant yavaşça dalgalanır → uğultu, tek tek kelime yok
+    for (const [f, q, wob, lfoHz, lfoAmt] of [[480, 0.7, 0.11, 0.6, 120], [1150, 2.5, 0.23, 1.7, 380]] as const) {
+      const w = ctx.createGain(); w.gain.value = 0.55; w.connect(this.layers.crowd); this.loopNoise(w, 'bandpass', f, q, lfoHz, lfoAmt);
+      const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = wob; og.gain.value = 0.3; o.connect(og).connect(w.gain); o.start();
+    }
     for (const f of [55, 82.4]) { const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = f; og.gain.value = 0.08; o.connect(og).connect(this.layers.drone); o.start(); }
     this.timers.push(setInterval(() => Math.random() < 0.55 && this.drip(), 700));
     this.timers.push(setInterval(() => Math.random() < 0.35 && this.gull(), 1800));
+    this.timers.push(setInterval(() => this.floor === 'meydan' && Math.random() < 0.4 && this.tune(), 2600));
     this.setFloor(this.floor, 0.1);
   }
 
@@ -75,6 +83,19 @@ class GalataAudio {
       o.frequency.setValueAtTime(1500, s); o.frequency.linearRampToValueAtTime(2300, s + 0.06); o.frequency.exponentialRampToValueAtTime(900, s + 0.22);
       g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.035, s + 0.03); g.gain.exponentialRampToValueAtTime(0.001, s + 0.24);
       o.connect(g).connect(this.layers.gulls); o.start(s); o.stop(s + 0.26);
+    }
+  }
+
+  /** Uzaktan sokak müziği izlenimi: hicaz dizisinden birkaç kısa, telli çalgı benzeri nota (yalnızca meydanda çalınır) */
+  private tune() {
+    const ctx = this.ctx; if (!ctx) return;
+    const t = ctx.currentTime, scale = [293.66, 311.13, 369.99, 392, 440, 466.16, 523.25], n = 3 + Math.floor(Math.random() * 4);
+    let k = Math.floor(Math.random() * scale.length);
+    for (let i = 0; i < n; i++) {
+      k = Math.max(0, Math.min(scale.length - 1, k + Math.round(Math.random() * 2 - 1)));
+      const s = t + i * 0.24, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = scale[k];
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.03, s + 0.01); g.gain.exponentialRampToValueAtTime(0.001, s + 0.5);
+      o.connect(g).connect(this.layers.music); o.start(s); o.stop(s + 0.52);
     }
   }
 

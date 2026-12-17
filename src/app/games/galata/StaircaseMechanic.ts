@@ -7,13 +7,15 @@
  * Durunca nefes yavaşça, bir pencerenin önünde dururken hızla dolar. Her sahanlıkta dışarıya bakan bir pencere
  * vardır; pencereden bakınca kulenin tarihinden bir an anlatılır. Kaybetme ve süre baskısı yok.
  */
-export const RISE = 0.2;                  // basamak yüksekliği (m)
-export const STEPS_PER_TURN = 16;         // bir tam dönüşte basamak (oyun ölçeği; gerçek sayı değildir)
+export const RISE = 0.16;                 // basamak yüksekliği (m)
+export const STEPS_PER_TURN = 24;         // bir tam dönüşte basamak (oyun ölçeği; gerçek sayı değildir)
 export const TURNS = 4;
 export const TOTAL_STEPS = STEPS_PER_TURN * TURNS;
 export const STEP_ANGLE = (Math.PI * 2) / STEPS_PER_TURN;
 export const TOP_THETA = TOTAL_STEPS * STEP_ANGLE;
-export const CORE_R = 0.95, WALL_R = 4.45;                 // orta direk ve iç duvar
+/** Fotoğraftaki gibi dar, tonozlu bir geçit: iç duvar (moloz taş çekirdek) ile dış duvar arası ~2,15 m.
+ *  Bir tur 3,84 m yükselir; tuğla tonoz ile üstteki turun basamakları arasında yer kalır. */
+export const CORE_R = 2.3, WALL_R = 4.45;                  // iç (çekirdek) ve dış duvar
 export const WALK_MIN = CORE_R + 0.45, WALK_MAX = WALL_R - 0.4;
 export const TOP_Y = TOTAL_STEPS * RISE;
 

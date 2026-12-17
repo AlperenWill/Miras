@@ -7,7 +7,9 @@ Bağımsız bir oyundur: kodu ayrı bir parça olarak yalnızca bu sayfada indir
 ```
 src/app/games/galata/
   GalataTowerGame.tsx   ana bileşen: bölüm akışı, dokunma/klavye girdileri, arayüz, giriş sahnesi
-  store.ts              Zustand durumu (bölüm, bulunan armalar, dinlenen vitrinler, manzaralar; "tamamlandı" kalıcı)
+  store.ts              Zustand durumu (bölüm, bakılan dükkânlar, bulunan armalar, dinlenen vitrinler, manzaralar; "tamamlandı" kalıcı)
+  SquareScene.tsx       0. meydan: kulenin dibindeki sokaklar, dükkân cepheleri, kalabalık
+  meydan.ts             meydan ve sokak düzeni, yürünebilir alan, kule kapısı, dükkânlar (saf, test edilir)
   DungeonScene.tsx      1. zindan: fener spot ışığı + fener shader'ı (armalar yalnızca koninin içinde görünür)
   dungeon.ts            zindan ölçüleri, armalar, koni tespiti (saf, test edilir)
   StaircaseMechanic.ts  2. merdiven: sarmal yükseklik, nefes, pencereler (saf, test edilir)
@@ -29,12 +31,14 @@ src/app/pages/GalataPage.tsx   rota; tests/galata.test.ts
 
 ## Bölümler ve mekanik gerekçeleri
 Kontroller her bölümde aynı: masaüstünde WASD/oklar yürür, fareyle basılı tutup sürükleyerek bakılır (imleç kilitlenmez; isteyen Ayarlar'dan açar);
-kapılar hep açıktır (görevler isteğe bağlı) ve ≡ menüden istenen kata (zindan, merdiven, sergi, teras) geçilir;
+Oyun **dışarıda, kulenin dibindeki meydanda** başlar; kule kapısından girilince zindana inilir.
+kapılar hep açıktır (görevler isteğe bağlı) ve ≡ menüden istenen bölüme (meydan, zindan, merdiven, sergi, teras) geçilir;
 telefonda sol joystick yürür, ekranın geri kalanında sürükleme bakar. Kamera, yürüme ve bölüm kuralları `Player.tsx`'te,
 saf hareket mantığı `firstPerson.ts`'te.
 
 | Bölüm | Mekanik | Neden |
 |---|---|---|
+| Meydan (Kuledibi) | Kulenin dibindeki kalabalık meydanda ve ondan çıkan 4 sokakta (Galip Dede, Serdar-ı Ekrem, Büyük Hendek, Galata Kulesi Sokağı) yürü; bir dükkânın vitrinine yaklaşıp bakınca "Dükkâna bak" (E) kartı açar (12 dükkândan 4'üne bakmak görevdir, zorunlu değil); kule kapısına yürüyünce içeri girilir | Kuleye gelen herkes önce Kuledibi'nin kalabalığından geçer; çevredeki esnaf (müzik aletçileri, simitçi, kahvehane) kulenin bugünkü hayatıdır |
 | Zindan (Ceneviz) | Odada serbest dolaş; fener baktığın yere düşer; 3 gizli armaya feneri 1,2 sn tut; sonra ışıklı kapıya yürü | 16. yy'da kule zindandı; karanlık + tek ışık yavaş ve dikkatli bakmayı öğretir |
 | Merdiven | Sarmal merdiveni yürüyerek çık (konumun açısından basamak yüksekliği). Çıkmak nefes harcar; nefes azalınca adımlar ağırlaşır, durunca (pencere önünde daha hızlı) dolar. 3 sahanlık penceresinden bakınca kulenin tarihinden bir an anlatılır | Dar sarmalı çıkmak yorucudur; nefes molası tempoyu yavaşlatır, pencereler molayı ödüllendirir |
 | Sergi (Osmanlı → Cumhuriyet) | Salonda dolaş; vitrine yaklaşıp bakınca "İncele" (E); 4 vitrin bitince terasa çıkan kapıya yürü | Müze katında beceri değil dinleme istenir |
@@ -43,13 +47,19 @@ saf hareket mantığı `firstPerson.ts`'te.
 Kaybetme ve süre baskısı yok. Nefes tükenince oyuncu durmaz, yalnızca yavaşlar (hızın %30'u).
 Kısa tutulan nefes cezasız tekrarlanır. Kaydıramayanlar için ekranda "basamak çık" düğmesi de vardır.
 
+### Meydan: tahmin ve temsil (açıkça)
+- Sokak adları gerçektir; ama sokakların **yönleri, genişlikleri ve uzunlukları tahmindir** (fotoğraflardan ve genel bilgiden; ölçülmedi). Meydan dairesi (yarıçap 24 m) de tahmindir.
+- Dükkânlar **temsilîdir**: gerçek bir işletmeyi göstermez, adları türdür (müzik aletçisi, simitçi…). Galata Mevlevîhanesi gerçekte kuleden ~400 m uzaktadır; oyunda Galip Dede Caddesi'nin ucuna temsilî olarak kondu. Ayrıntı: `meydan.ts` başlığı.
+- Kalabalık uğultusu, martılar ve sokak müziği notaları Web Audio ile sentezlenir (ses dosyası yok).
+- Meydanın telefondaki performansı (kalabalık, cepheler) **ölçülmedi**.
+
 ## Şanlıurfa ile tutarlılık
 | | Şanlıurfa (`public/sanliurfa-oyun`) | Galata |
 |---|---|---|
 | Bağımsız oyun, kendi döngüsü | ✓ | ✓ |
-| Şiddetsiz, sakin keşif; toplama | ✓ 3 hatıra taşı | ✓ 3 arma, 4 vitrin, 4 manzara |
+| Şiddetsiz, sakin keşif; toplama | ✓ 3 hatıra taşı | ✓ 4 dükkân, 3 arma, 4 vitrin, 4 manzara |
 | Rehber anlatımı | NPC diyalogları (yazılı) | Bilgi kartı + tr-TR sesli anlatım |
-| Ortam sesi | Yüzeye göre ayak sesi, kalabalık, martı | Kat bazlı: damla, ayak sesi + nefes, oda tonu, rüzgâr + martı |
+| Ortam sesi | Yüzeye göre ayak sesi, kalabalık, martı | Kat bazlı: kalabalık + sokak müziği (meydan), damla, ayak sesi + nefes, oda tonu, rüzgâr + martı |
 | Kamera | ✗ birinci şahıs **serbest fareyle bakış** | ✓ her bölümde kilitli/önayarlı |
 | Yükleme | Three.js CDN'den (internet gerekir) | Uygulama içinde, CDN yok |
 | Pil / WebGL'siz yedek | yok | var |
@@ -66,16 +76,41 @@ Kısa tutulan nefes cezasız tekrarlanır. Kaydıramayanlar için ekranda "basam
 - **Ses dosyası yok.** Tüm sesler Web Audio ile sentezlenir; anlatım tarayıcının konuşma sentezidir (cihazda Türkçe ses yoksa yalnızca altyazı).
 - Şehir dokusu ve kıyı çizgisi **kabadır** (blok kutular, elle yaklaşık su maskesi); yalnızca 4 bakış noktasının yönleri gerçek koordinatlardan hesaplanır.
 
+## Dış cephe ayrıntıları (fotoğraflardan tahmin)
+`TowerExterior.tsx` kullanıcının verdiği fotoğraflara göre aşağıdan yukarı şöyle çizildi (sayılar ve yükseklikler **fotoğraftan tahmindir, ölçülmedi**):
+- Kesme taş kaide; hafif daralan, gri-bej moloz taş gövde (`facadeTextures()` içindeki prosedürel doku + normal haritası).
+- Kapı: ahşap kemer, kesme taş çerçeve, üstünde mermer kitabe (temsilî; gerçek yönü ve metni doğrulanmadı).
+- Gövde boyunca merdivenin sarmalını izleyen 4 sıra × 10 küçük pencere.
+- ~40,9 m'de 12 camlı kemerli pencere kuşağı, silme.
+- Krem sıvalı kat: 16 camlı kemer, aralarında 16 plaster.
+- 48 üç kademeli konsol, aralarında küçük kemerler, korniş; balkon döşemesi ve demir korkuluk (200 parmaklık).
+- Üst kat: 16 camlı kemer, saçak, 64 modilyon.
+- Kurşun kaplı külah (48 nervür) ve altın renkli alem.
+
+**Güncel durum — GLB model:** Dış görünüş artık Sketchfab'daki
+[Galata Kulesi / Galata Tower – 3D Model](https://sketchfab.com/3d-models/galata-kulesi-galata-tower-3d-model-f8cf2b1df2764cabb1ae0f4a744515fc)
+modelinden gelir (yazar [mikaillbayramm18](https://sketchfab.com/mikaillbayramm18),
+[CC BY 4.0](http://creativecommons.org/licenses/by/4.0/); oyun menüsünde de anılır). Değişiklik: gltf-transform ile
+sadeleştirildi (~222k → ~97k üçgen), dokular 1024 px WebP, meshopt sıkıştırma; 30 MB → 3,7 MB
+(`public/galata-kulesi/galata-kulesi.glb`). Model yüklenemezse yukarıdaki prosedürel kule gösterilir.
+Modelde toplam yükseklik kaynaktaki 66,9 m ile aynı, ama balkon döşemesi 45,0 m'dedir (kaynak: 51,65 m). Oyunda teras
+modelle uyuşsun diye `TOWER.terraceY = 45.0` yapıldı; bu fark **çözülmedi**. Telefonda yükleme süresi ve FPS **ölçülmedi**.
+
+**Yükseklik çelişkisi (prosedürel yedek için):** Kaynaklar toplam 66,9 m ve teras 51,65 m verir; ama fotoğraflarda külah bu oranlardan daha dik ve uzundur.
+Prosedürel kulede teras 51,65 m'de bırakıldı, külah fotoğraf oranıyla çizildi (uç ~70 m, alem ~73,5 m).
+Yeni geometrinin telefondaki performans etkisi **ölçülmedi**.
+
 ## Mobil test kontrol listesi
 Geliştirme ortamında yalnızca ekran kartsız tarayıcıda (swiftshader, ~9 FPS) işlevsel test yapıldı. **Gerçek telefonda FPS ölçülmedi.**
 - [ ] Orta segment Android (Adreno 6xx) ve iPhone 11/12'de her bölümde 45+ FPS (Chrome DevTools / Safari Web Inspector, 30 sn)
 - [ ] Teras en ağır bölüm: şehir 3–6 katlı binalardan oluşur, sayısı kademenin 4 katı (düşük 2000, orta 4400, yüksek 7200 bina; gövde ve çatı iki InstancedMesh). Gerçek telefonda FPS ölçülmedi; düşükse çarpan azaltılmalı
+- [ ] Meydan: başlangıçta kuleye bakılıyor; sokaklarda yürünüyor, kuleye çarpınca itiliyor; vitrine bakınca "Dükkâna bak" çıkıyor; kapıya yürüyünce zindana geçiliyor
 - [ ] Zindanda gölge kapalı (spot ışığı `castShadow={false}`), terasta açık; `?q=low` ve pil < %20 iken terasta da kapalı
 - [ ] Zindan: parmakla sürükleme feneri yönlendiriyor, ileri/geri düğmeleri basılı tutulunca yürüyor
 - [ ] Merdiven: W ya da joystick ile basamaklar çıkılıyor; nefes azalınca yavaşlıyor, durunca ve pencere önünde doluyor; pencereye bakınca kart açılıyor
 - [ ] Sergi: vitrine yaklaşınca kamera kilitleniyor ve anlatım başlıyor; "Devam" kilidi açıyor
 - [ ] Teras: balkonda yürünüyor; noktaya bakınca (dürbünle daha kolay) kart açılıyor; dördü bulununca "Turu bitir"
-- [ ] Ses ilk dokunuştan sonra başlıyor; sessize alma anlatımı da durduruyor; iOS'ta sessiz mod anahtarı
+- [ ] Ses ilk dokunuştan sonra başlıyor; meydanda kalabalık uğultusu duyuluyor, kapıdan girince söner; sessize alma anlatımı da durduruyor; iOS'ta sessiz mod anahtarı
 - [ ] WebGL kapalı tarayıcıda fotoğraf + "Dinle" çalışıyor
 - [ ] Dikey tutulan telefonda yatay çevirme ipucu görünüyor
 - [ ] Bellek: bölümler arası geçişlerde (Safari) çökme yok
@@ -91,8 +126,23 @@ yaygın olarak verilen değerler, birincil kaynakla doğrulanmadı. Yükseklik k
 Zindan geçidinin biçimi, armaların yeri ve merdivenin basamak sayısı **kurgusaldır**. Hezarfen'in uçuşu kanıtlanmamış bir efsanedir ve oyunda öyle anlatılır.
 
 ## Kaynaklar
+- [Sketchfab — Galata Kulesi / Galata Tower – 3D Model (mikaillbayramm18, CC BY 4.0)](https://sketchfab.com/3d-models/galata-kulesi-galata-tower-3d-model-f8cf2b1df2764cabb1ae0f4a744515fc)
 - [Wikipedia — Galata Tower](https://en.wikipedia.org/wiki/Galata_Tower)
 - [Kültür Envanteri — Galata Kulesi](https://kulturenvanteri.com/en/yer/galata-kulesi/)
 - [Archnet — Galata Kulesi](https://archnet.org/sites/8254)
 - [Google Arts & Culture — Galata Tower: A Timeless Icon of Istanbul (Kültür Varlıkları ve Müzeler Genel Müdürlüğü)](https://artsandculture.google.com/story/iQVBpoYAf5pRQw)
 - [UNESCO — Historic Areas of Istanbul](https://whc.unesco.org/en/list/356/)
+
+## İç mekân (referanslara göre)
+Zindan, merdiven ve sergi katı `interiorTextures.ts`teki ortak prosedürel dokular ve geometriyle çizilir (görüntü dosyası yok; CanvasTexture + Sobel normal haritası; UV'ler metre cinsinden).
+
+**Referansa dayananlar**
+- Kullanıcının verdiği iç mekân fotoğrafı (merdiven): iri koyu gri/mavimsi moloz taş + kalın açık kireç harcı, kırmızı tuğla beşik tonoz, tuğla kemerli nişler, bej basamaklarda burunda siyah kaymaz şerit, iki duvar boyunca sıcak LED'li tutamak. Merdiven bu yüzden dar, tonozlu bir geçit olarak yeniden çizildi (`StaircaseMechanic.ts`: iç duvar yarıçapı 2,3 m, turda 24 basamak × 0,16 m).
+- [Wikimedia Commons — Interior of Galata Tower](https://commons.wikimedia.org/wiki/Category:Interior_of_Galata_Tower) dosya **açıklamaları**: müzede [Galata surlarından kitabeler](https://commons.wikimedia.org/wiki/File:An_inscription_from_the_Walls_of_Galata.jpg) ve [Haliç zinciri](https://commons.wikimedia.org/wiki/File:Galata_Kulesi_Hali%C3%A7_Zinciri.jpg) sergilenir; kule [2020 restorasyonuyla müzeye dönüştü](https://commons.wikimedia.org/wiki/File:GALATA_KULES%C4%B0.jpg); [5. katta dairesel pencereler](https://commons.wikimedia.org/wiki/File:A_circular_window_of_the_Galata_Tower_(5th_floor).jpg) ve [yenilenmiş asansörler](https://commons.wikimedia.org/wiki/File:Galata_Tower-elevators_(ground_floor).jpg) vardır. **Not:** Bu çalışmada Commons fotoğraflarının kendisi indirilemedi (sunucu otomatik istemciye 429 döndürdü); yalnızca adları ve açıklamaları kullanıldı, görüntüler karşılaştırılmadı.
+- Duvar kalınlığı 3,75 m (yaygın değer, doğrulanmadı): pencere ve kapı boşlukları bu derinlikte, içe doğru genişleyen (şevli), tuğla kemer başlıklı tüneller olarak çizildi.
+
+**Temsilî / tahmin olanlar**
+- Zindanın biçimi (tonozlu dikdörtgen oda, kuşak kemerler, nişler, duvar halkaları ve zincirler) kurgusaldır.
+- Sergi katının tuğla basık kubbesi, açık renk taş döşemesi, tavandaki spot rayı, LED'li silme, vitrin ve pano tasarımı tahmindir; mermer kitabelerin yazısı okunmaz temsilî çizgilerdir. Gerçek müzedeki asansör çekirdeği, oda ortası yürünebilir kaldığı için çizilmedi.
+- Pencere sayısı/yeri, niş yerleri ve tüm ölçüler oyun düzenine göre seçildi, ölçülmedi.
+- Telefonda performans **ölçülmedi** (statik parçalar malzeme başına tek mesh; merdivende oyuncuyu izleyen tek LED ışığı + 3 pencere + kapı ışığı; sergide 4 spot + 2 nokta ışığı). Yalnızca ekran kartsız tarayıcıda (swiftshader) görsel olarak denendi, 390×844 dikey ekran dahil.

@@ -9,8 +9,8 @@
  */
 export type V3 = [number, number, number];
 
-/** Kule ölçüleri (yaklaşık; bkz. README "doğrulanamayanlar") */
-export const TOWER = { outerR: 8.2, wall: 3.75, height: 66.9, terraceY: 51.65 } as const;
+/** Kule ölçüleri (yaklaşık; bkz. README "doğrulanamayanlar"). terraceY: GLB modeldeki balkon döşemesi (kaynaklardaki 51,65 m değil) */
+export const TOWER = { outerR: 8.2, wall: 3.75, height: 66.9, terraceY: 45.0 } as const;
 export const INNER_R = TOWER.outerR - TOWER.wall;   // ≈ 4.45 m
 
 /** Zindan: kulenin altında, tonozlu ve dikdörtgene yakın bir geçit (oyunda kurgulanmış) */
