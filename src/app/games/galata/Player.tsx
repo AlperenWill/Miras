@@ -51,11 +51,11 @@ const BASE_FOV: Record<Chapter, number> = { giris: 45, meydan: 66, zindan: 64, m
 export function Player({ chapter, done, onEvent }: { chapter: Chapter; done: { crests: boolean; windows: string[]; exhibits: string[]; viewed: string[]; open: boolean }; onEvent: (e: PlayerEvent) => void }) {
   const { camera, gl } = useThree();
   const tmp = useRef({ v: new THREE.Vector3(), d: new THREE.Vector3() });
-  const st = useRef({ ch: null as Chapter | null, step: 0, dwell: {} as Record<string, number>, near: null as string | null, sent: new Set<string>(), breathT: 0, lastBreath: 1, holdSent: 0 });
+  const st = useRef({ ch: null as Chapter | null, dwell: {} as Record<string, number>, near: null as string | null, sent: new Set<string>(), breathT: 0, lastBreath: 1, holdSent: 0 });
   const d = useRef(done); d.current = done;
   const ev = useRef(onEvent); ev.current = onEvent;
   const euler = useRef(new THREE.Euler(0, 0, 0, 'YXZ'));
-  useEffect(() => { spawn(chapter); st.current = { ch: chapter, step: 0, dwell: {}, near: null, sent: new Set(), breathT: 0, lastBreath: 1, holdSent: 0 }; }, [chapter]);
+  useEffect(() => { spawn(chapter); st.current = { ch: chapter, dwell: {}, near: null, sent: new Set(), breathT: 0, lastBreath: 1, holdSent: 0 }; }, [chapter]);
 
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = st.current, D = d.current;
@@ -123,10 +123,9 @@ export function Player({ chapter, done, onEvent }: { chapter: Chapter; done: { c
       }
     }
 
-    // adım sesi ve baş sallanması
+    // baş sallanması
     const stepLen = Math.hypot(x - fp.x, z - fp.z);
-    S.step += stepLen; fp.bob += stepLen * 3.1;
-    if (S.step > 0.72) { S.step = 0; galataAudio.footstep(chapter === 'merdiven'); }
+    fp.bob += stepLen * 3.1;
     fp.x = x; fp.z = z; fp.y = y;
 
     if (xr) return;

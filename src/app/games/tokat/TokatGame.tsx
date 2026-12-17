@@ -32,7 +32,7 @@ type Card = Pick<Spot, 'id' | 'name' | 'kicker' | 'text' | 'source'>;
 interface S { started: boolean; card: Card | null; seen: string[]; near: Spot | null; atBench: boolean; printing: boolean; cloth: Cell[]; kalip: KalipId | null; color: ColorId | null; mistakes: number; done: boolean; endShown: boolean; toast: string | null; set: (p: Partial<S>) => void }
 const INITIAL = { started: false, card: null, seen: [] as string[], near: null, atBench: false, printing: false, cloth: emptyCloth(), kalip: null, color: null, mistakes: 0, done: false, endShown: false, toast: null as string | null };
 const useTk = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0 }, speed: 0, bob: 0, step: 0 };
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0 }, speed: 0, bob: 0 };
 const PV = { yaw: 0, pitch: -1.15 };
 const pause = { on: false };
 const keys = new Set<string>();
@@ -95,7 +95,7 @@ export default function TokatGame({ onExit }: { onExit: () => void }) {
     <div className="fixed inset-0 select-none overflow-hidden bg-[#e9e5da] text-white" style={{ touchAction: 'none' }} {...fpl.handlers}>
       <HudTheme theme={THEME}>
         <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }}
-          camera={{ fov: FOV, near: 0.03, far: 200, position: [START.at[0], EYE, START.at[1]] }}
+          camera={{ fov: FOV, near: 0.08, far: 200, position: [START.at[0], EYE, START.at[1]] }}
           onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.9; }}>
           {adaptive(G) && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
           <Suspense fallback={null}>
@@ -188,7 +188,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, len), y = live.view.yaw, f = -wy, s = wx;
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
     const [nx, nz] = slide([live.x, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
-    live.step += moved; if (live.step > 0.6) { live.step = 0; audio.step(560); } live.bob += moved * 2.6;
+    live.bob += moved * 2.6;
     const near = S.started ? nearestSpot(live.x, live.z) : null; if ((near?.id ?? '') !== nearId.current) { nearId.current = near?.id ?? ''; S.set({ near }); }
     const ab = S.started && atBench(live.x, live.z); if (ab !== S.atBench) S.set({ atBench: ab });
     const sway = live.speed > 0.2 ? Math.sin(live.bob) * 0.025 : 0;

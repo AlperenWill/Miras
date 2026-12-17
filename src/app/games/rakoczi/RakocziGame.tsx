@@ -48,7 +48,7 @@ function placeLetter(id: string) { const s = useRak.getState(), nx = nextInOrder
   if (nx.id !== id) { audio.tone(false); toast('Bu belge sırada değil; daha önce olan bir olay var'); return; }
   const placed = [...s.placed, id]; audio.tone(true);
   if (placed.length === LETTERS.length) { s.set({ placed, ordering: false, ordered: true, card: ORDER_CARD }); audio.speak(`${ORDER_CARD.name}. ${ORDER_CARD.text}`); } else s.set({ placed }); }
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, step: 0, fly: null as null | [number, number, number] };
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
 const pause = { on: false };
 const keys = new Set<string>();
 
@@ -195,7 +195,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, len), y = live.view.yaw, f = -wy, s = wx;
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
     const [nx, nz] = slide([live.x, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
-    live.step += moved; if (live.step > 0.72) { live.step = 0; audio.step(1000); } live.bob += moved * 2.4;
+    live.bob += moved * 2.4;
     const nl = S.started ? nearestLetter(live.x, live.z, S.letters) : null; if (nl !== S.nearLetter) S.set({ nearLetter: nl });
     const nd = S.started && Math.hypot(live.x - DESK_AT[0], live.z - DESK_AT[1]) < DESK_REACH; if (nd !== S.nearDesk) S.set({ nearDesk: nd });
     const near = S.started ? nearestSpot(live.x, live.z) : null; if ((near?.id ?? '') !== nearId.current) { nearId.current = near?.id ?? ''; S.set({ near }); }
