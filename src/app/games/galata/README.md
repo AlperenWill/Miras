@@ -123,3 +123,17 @@ Zindan geçidinin biçimi, armaların yeri ve merdivenin basamak sayısı **kurg
 - [Archnet — Galata Kulesi](https://archnet.org/sites/8254)
 - [Google Arts & Culture — Galata Tower: A Timeless Icon of Istanbul (Kültür Varlıkları ve Müzeler Genel Müdürlüğü)](https://artsandculture.google.com/story/iQVBpoYAf5pRQw)
 - [UNESCO — Historic Areas of Istanbul](https://whc.unesco.org/en/list/356/)
+
+## İç mekân (referanslara göre)
+Zindan, merdiven ve sergi katı `interiorTextures.ts`teki ortak prosedürel dokular ve geometriyle çizilir (görüntü dosyası yok; CanvasTexture + Sobel normal haritası; UV'ler metre cinsinden).
+
+**Referansa dayananlar**
+- Kullanıcının verdiği iç mekân fotoğrafı (merdiven): iri koyu gri/mavimsi moloz taş + kalın açık kireç harcı, kırmızı tuğla beşik tonoz, tuğla kemerli nişler, bej basamaklarda burunda siyah kaymaz şerit, iki duvar boyunca sıcak LED'li tutamak. Merdiven bu yüzden dar, tonozlu bir geçit olarak yeniden çizildi (`StaircaseMechanic.ts`: iç duvar yarıçapı 2,3 m, turda 24 basamak × 0,16 m).
+- [Wikimedia Commons — Interior of Galata Tower](https://commons.wikimedia.org/wiki/Category:Interior_of_Galata_Tower) dosya **açıklamaları**: müzede [Galata surlarından kitabeler](https://commons.wikimedia.org/wiki/File:An_inscription_from_the_Walls_of_Galata.jpg) ve [Haliç zinciri](https://commons.wikimedia.org/wiki/File:Galata_Kulesi_Hali%C3%A7_Zinciri.jpg) sergilenir; kule [2020 restorasyonuyla müzeye dönüştü](https://commons.wikimedia.org/wiki/File:GALATA_KULES%C4%B0.jpg); [5. katta dairesel pencereler](https://commons.wikimedia.org/wiki/File:A_circular_window_of_the_Galata_Tower_(5th_floor).jpg) ve [yenilenmiş asansörler](https://commons.wikimedia.org/wiki/File:Galata_Tower-elevators_(ground_floor).jpg) vardır. **Not:** Bu çalışmada Commons fotoğraflarının kendisi indirilemedi (sunucu otomatik istemciye 429 döndürdü); yalnızca adları ve açıklamaları kullanıldı, görüntüler karşılaştırılmadı.
+- Duvar kalınlığı 3,75 m (yaygın değer, doğrulanmadı): pencere ve kapı boşlukları bu derinlikte, içe doğru genişleyen (şevli), tuğla kemer başlıklı tüneller olarak çizildi.
+
+**Temsilî / tahmin olanlar**
+- Zindanın biçimi (tonozlu dikdörtgen oda, kuşak kemerler, nişler, duvar halkaları ve zincirler) kurgusaldır.
+- Sergi katının tuğla basık kubbesi, açık renk taş döşemesi, tavandaki spot rayı, LED'li silme, vitrin ve pano tasarımı tahmindir; mermer kitabelerin yazısı okunmaz temsilî çizgilerdir. Gerçek müzedeki asansör çekirdeği, oda ortası yürünebilir kaldığı için çizilmedi.
+- Pencere sayısı/yeri, niş yerleri ve tüm ölçüler oyun düzenine göre seçildi, ölçülmedi.
+- Telefonda performans **ölçülmedi** (statik parçalar malzeme başına tek mesh; merdivende oyuncuyu izleyen tek LED ışığı + 3 pencere + kapı ışığı; sergide 4 spot + 2 nokta ışığı). Yalnızca ekran kartsız tarayıcıda (swiftshader) görsel olarak denendi, 390×844 dikey ekran dahil.
