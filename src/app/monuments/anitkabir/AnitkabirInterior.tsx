@@ -2,8 +2,7 @@
  * Anıtkabir iç mekânları (çizim): Şeref Holü kabuğu ve içi (v2), Atatürk ve Kurtuluş Savaşı Müzesi.
  * Ölçü ve kaynak notları: interior.ts. Müze yalnızca ziyaretçi içerideyken çizilir (dışarıda GPU harcamaz).
  */
-import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
-import { useGLTF, useTexture } from '@react-three/drei';
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { MAUSOLEUM, PODIUM_H, mausoleumColumns, type V3 } from './layout';
 import { COL_Z, DOORS, HALL, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
@@ -32,7 +31,7 @@ function rnd(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147
 /* =========================================================
    ŞEREF HOLÜ — dış kabuk (sütun hattında; yan cephede sütun araları pencere)
    ========================================================= */
-export function HallShell({ m }: { m: Materials }) {
+export function HallShell({ m, glb = false }: { m: Materials; glb?: boolean }) {
   const { front, x0, x1, door, window: win } = HALL, H = MAUSOLEUM.colH, y0 = PODIUM_H, hz = COL_Z;
   const sideCols = useMemo(() => mausoleumColumns().filter((c) => Math.abs(Math.abs(c[2]) - hz) < 0.01 && c[0] > front - 1).map((c) => c[0]).sort((a, b) => a - b), [hz, front]);
   const bays = useMemo(() => { const xs = [front, ...sideCols.filter((x) => x > front + 0.8 && x < x1)], out: { a: number; b: number }[] = []; for (let i = 0; i < xs.length - 1; i++) out.push({ a: xs[i] + (i === 0 ? 0 : 0.75), b: xs[i + 1] - 0.75 }); out.push({ a: xs[xs.length - 1] + 0.75, b: x1 + 1.2 }); return out; }, [sideCols, front, x1]);
@@ -48,6 +47,14 @@ export function HallShell({ m }: { m: Materials }) {
   const passes = [{ z: 0, w: door.w, h: door.h }, { z: -sd.z, w: sd.w, h: sd.h }, { z: sd.z, w: sd.w, h: sd.h }];
   const lattice = useMemo(() => latticeMat(), []);
   const panels = useMemo(() => [inscriptionMat(GENCLIGE_HITABE), inscriptionMat(ONUNCU_YIL)], []);
+  const gates = passes.map((p, i) => (i === 0 ? [-1, 1] : [i === 1 ? 1 : -1]).map((s) => { const leafW = i === 0 ? p.w / 2 : p.w; return <mesh key={i + '_' + s} material={lattice} position={[front + leafW / 2 + 0.55, y0 + (p.h - 0.4) / 2, p.z + s * (p.w / 2 - 0.1)]}>
+    <boxGeometry args={[leafW, p.h - 0.4, 0.04]} /></mesh>; }));
+  const plaques = [-1, 1].map((s, i) => { const pw = D - 1.1, ph = pw / 0.39, z = s * (sd.z + sd.w / 2 - 0.02); return <group key={'y' + s}>
+    <mesh geometry={BOX} material={m.steel} position={[fx, y0 + 1.1 + ph / 2, z - s * 0.01]} scale={[pw + 0.12, ph + 0.12, 0.03]} />
+    <mesh material={panels[i]} position={[fx, y0 + 1.1 + ph / 2, z - s * 0.03]} rotation-y={s < 0 ? 0 : Math.PI}><planeGeometry args={[pw, ph]} /></mesh>
+  </group>; });
+  // Blender modeli: duvarlar modelden; burada yalnız açık duran kafes kapı kanatları ve yazıt levhaları
+  if (glb) return <group>{gates}{plaques}</group>;
   return (
     <group>
       {/* kalın ön duvar: ortada büyük geçit, iki yanında dar geçitler; aralarında iri payeler */}
@@ -63,14 +70,10 @@ export function HallShell({ m }: { m: Materials }) {
         {/* geçit ağızlarında koyu yeşil damarlı mermer pilastrlar */}
         {[-1, 1].flatMap((sz) => [front + 0.25, x0 - 0.25].map((px) => <mesh key={sz + '_' + px} geometry={BOX} material={m.verde} position={[px, y0 + p.h / 2, p.z + sz * (p.w / 2 - 0.02)]} scale={[0.5, p.h, 0.05]} />))}
         {/* dış uçta açık duran siyah demir kafes kapı kanatları (halka desenli, cam yok): duvarlara katlanmış */}
-        {(i === 0 ? [-1, 1] : [i === 1 ? 1 : -1]).map((s) => { const leafW = i === 0 ? p.w / 2 : p.w; return <mesh key={s} material={lattice} position={[front + leafW / 2 + 0.55, y0 + (p.h - 0.4) / 2, p.z + s * (p.w / 2 - 0.1)]}>
-          <boxGeometry args={[leafW, p.h - 0.4, 0.04]} /></mesh>; })}
+        {gates[i]}
       </group>)}
       {/* yazılar (fotoğraf 9-10): yan geçitlerin dış duvarında, traverten içine gömülü gri metal kabartma levha */}
-      {[-1, 1].map((s, i) => { const pw = D - 1.1, ph = pw / 0.39, z = s * (sd.z + sd.w / 2 - 0.02); return <group key={'y' + s}>
-        <mesh geometry={BOX} material={m.steel} position={[fx, y0 + 1.1 + ph / 2, z - s * 0.01]} scale={[pw + 0.12, ph + 0.12, 0.03]} />
-        <mesh material={panels[i]} position={[fx, y0 + 1.1 + ph / 2, z - s * 0.03]} rotation-y={s < 0 ? 0 : Math.PI}><planeGeometry args={[pw, ph]} /></mesh>
-      </group>; })}
+      {plaques}
       {/* yan cephe: sütun araları korkuluk + bronz kayıtlı yüksek pencere + üst kuşak (sütunla hol arasında koridor YOK) */}
       <Inst mat={m.travertineLight} items={win3.para} /><Inst mat={m.travertineLight} items={win3.band} />
       <Inst mat={m.glass} items={win3.glass} /><Inst mat={m.bronze} items={win3.mull} />
@@ -85,39 +88,7 @@ export function HallShell({ m }: { m: Materials }) {
 /* =========================================================
    ŞEREF HOLÜ — iç
    ========================================================= */
-/* Blender'da kurulup Cycles ile ışığı pişirilmiş hol kabuğu (scripts/blender/hol_bake.py): duvar, zemin, tavan, oyuklar,
-   arka niş, kaide ve lahit. Gölgelendiriciler oyunun kendi malzemeleri; Blender'dan yalnız geometri ve ışık haritası gelir. */
-const HOL_URL = `${import.meta.env.BASE_URL}anitkabir/hol.glb`, HOL_LM = `${import.meta.env.BASE_URL}anitkabir/hol-lightmap.jpg`;
-const HOL_LM_SCALE = 0.3044;                                            // pişirmede ışık haritası 1/ölçek ile sıkıştırıldı (hol-lightmap.json)
-function BakedHall({ m, night }: { m: Materials; night: boolean }) {
-  const { scene } = useGLTF(HOL_URL, false, false);
-  const lm = useTexture(HOL_LM);
-  const mats = useMemo(() => {
-    lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.channel = 0; lm.needsUpdate = true;
-    const src: Record<string, THREE.Material> = { hallFloor: m.hallFloor, mosaic: m.mosaic, tiger: m.tiger, tombWhite: m.tombWhite, whiteMarble: m.whiteMarble, redMarble: m.redMarble };
-    const out: Record<string, THREE.MeshStandardMaterial> = {};
-    for (const [k, v] of Object.entries(src)) {
-      const c = (v as THREE.MeshStandardMaterial).clone(); c.onBeforeCompile = v.onBeforeCompile; const key = v.customProgramCacheKey();
-      c.customProgramCacheKey = () => key + '-lm'; c.lightMap = lm; out[k] = c;
-    }
-    return out;
-  }, [m, lm]);
-  useEffect(() => { for (const c of Object.values(mats)) c.lightMapIntensity = (night ? 0.35 : 1) * Math.PI * HOL_LM_LEVEL / HOL_LM_SCALE; }, [mats, night]);
-  useEffect(() => () => { Object.values(mats).forEach((c) => c.dispose()); }, [mats]);
-  const root = useMemo(() => { const r = scene.clone(true);
-    r.traverse((o) => { const me = o as THREE.Mesh; if (!me.isMesh) return; me.receiveShadow = true; me.castShadow = false;
-      const name = (me.material as THREE.Material).name.replace(/\.\d+$/, ''); if (mats[name]) me.material = mats[name]; });
-    return r; }, [scene, mats]);
-  return <primitive object={root} />;
-}
-const HOL_LM_LEVEL = 1;
-class Fallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
-}
-
-export function HallInterior({ m, night }: { m: Materials; night: boolean; lite: boolean }) {
+export function HallInterior({ m, night, glb = false }: { m: Materials; night: boolean; lite: boolean; glb?: boolean }) {
   // fotoğraf 2 birebir: tek nefli hol — mavimsi gri ince damarlı mermer duvarlar, yerden az yukarıda oyuk ışıklı pencereler ve aralarında
   // siyah meşaleler, kırmızı-beyaz çizgili tavan (ortaya yakın iki renkli şerit), cilalı kırmızı mermer zemin, arkada dar beyaz çerçeveli
   // nişte kemerli kafesli pencere, dibinde küçük lahit, önünde pahlı beyaz kaide ve halka
@@ -163,12 +134,12 @@ export function HallInterior({ m, night }: { m: Materials; night: boolean; lite:
   const cup = useMemo(() => new THREE.LatheGeometry([[0, -0.12], [0.04, -0.12], [0.06, 0], [0.3, 0.16], [0.46, 0.26], [0.47, 0.29], [0.44, 0.29], [0.28, 0.2], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y)), 20), []);
   // pahlı beyaz kaide: üst yüzü yanlardan ve önden içeri çekik
   const plinth = useMemo(() => { const g = new THREE.BoxGeometry(SARC_PLINTH.len, SARC_PLINTH.h, SARC_PLINTH.halfW * 2); const p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setZ(i, p.getZ(i) * 0.9); if (p.getX(i) < 0) p.setX(i, p.getX(i) + 0.45); }
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setZ(i, p.getZ(i) * 0.77); if (p.getX(i) < 0) p.setX(i, p.getX(i) + 1.2); }
     g.computeVertexNormals(); return g; }, []);
   useEffect(() => () => { Object.values(glass).forEach((g) => { if (g instanceof THREE.Material) { const mm = g as THREE.MeshBasicMaterial; mm.map?.dispose(); mm.alphaMap?.dispose(); g.dispose(); } else g.dispose(); }); cup.dispose(); plinth.dispose(); flameMat.dispose(); }, [glass, cup, plinth, flameMat]);
   const nx0 = x1 - niche.depth;                                       // nişin ağzı (arka duvarın hol yüzü)
   const fr = 0.45;                                                    // niş ağzındaki düz beyaz çerçeve
-  // Blender modeli yüklenene (ya da yüklenemezse) kadar gösterilen kod kabuğu
+  // Blender modeli (BlenderModel.tsx) yüklenene ya da yüklenemezse gösterilen kod kabuğu
   const codeShell = (
     <group>
       {/* zemin: haç motifli cilalı kırmızı mermer */}
@@ -200,7 +171,7 @@ export function HallInterior({ m, night }: { m: Materials; night: boolean; lite:
   );
   return (
     <group>
-      <Fallback fallback={codeShell}><Suspense fallback={codeShell}><BakedHall m={m} night={night} /></Suspense></Fallback>
+      {!glb && codeShell}
       {[[0, door.w], [-HALL.sideDoor.z, HALL.sideDoor.w], [HALL.sideDoor.z, HALL.sideDoor.w]].map(([z, w], i) => <group key={'r' + i} position={[x0 + 1.9, floorY + 0.045, z]}>
         <mesh geometry={BOX} material={m.dark} scale={[3.2, 0.01, w + 1.2]} /><mesh geometry={BOX} material={m.redMarble} position={[0, 0.006, 0]} scale={[2.7, 0.01, w + 0.7]} />
       </group>)}
@@ -211,13 +182,13 @@ export function HallInterior({ m, night }: { m: Materials; night: boolean; lite:
       {night && <Inst geo={CYL} mat={flameMat} items={items.tFlame} />}
       {/* kemerli pencere: kalın beyaz kemer çerçevesi (derinlikli), arkada ışık alan mavi-yeşil cam, önünde ayrı duran kafes ve yansıtan cam */}
       <group position={[x1, floorY + (win.y0 + win.y1) / 2, 0]} rotation-y={-Math.PI / 2}>
-        <mesh geometry={glass.arch} material={m.tombWhite} castShadow receiveShadow />
+        {!glb && <mesh geometry={glass.arch} material={m.tombWhite} castShadow receiveShadow />}
         <mesh material={glass.sky} position={[0, 0, -0.35]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
         <mesh material={glass.grille} position={[0, 0, -0.12]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
         <mesh material={glass.pane} position={[0, 0, 0.06]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
       </group>
       {/* pahlı beyaz kaide, pencerenin dibinde küçük lahit, önünde halka */}
-      <mesh material={m.brass} position={[x1 - niche.depth - 1.6, floorY + SARC_PLINTH.h + 0.05, 0]} rotation-x={-Math.PI / 2}><torusGeometry args={[0.32, 0.07, 8, 24]} /></mesh>
+      <mesh material={m.brass} position={[x1 - niche.depth - 2.2, floorY + SARC_PLINTH.h + 0.05, 0]} rotation-x={-Math.PI / 2}><torusGeometry args={[0.32, 0.07, 8, 24]} /></mesh>
       <spotLight position={[SARCOPHAGUS[0] - 5, floorY + 9, 0]} target-position={[SARCOPHAGUS[0], floorY + 1, 0]} color="#fff0d8" intensity={night ? 1200 : 500} angle={0.4} penumbra={0.9} distance={20} decay={2} />
       <hemisphereLight args={['#eef2fa', '#7d7f86', night ? 0.5 : 0.7]} position={[cx, floorY + 6, 0]} />
 

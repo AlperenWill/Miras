@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { CameraControls, Environment, Html, PerformanceMonitor } from '@react-three/drei';
@@ -22,6 +22,7 @@ import { interact } from './interact';
 import { VRBridge, walker } from './vrBridge';
 import { Trees, type TreeItem } from './trees';
 import { QuestVisuals } from './AnitkabirQuest';
+import { BlenderAnitkabir } from './BlenderModel';
 
 /* =========================================================
    Ortak geometri ve InstancedMesh yardımcıları
@@ -40,11 +41,13 @@ function KURSU_MAT() {
   if (kursuMat) return kursuMat;
   const W = 2048, H = 140, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d')!, text = 'HÂKİMİYET KAYITSIZ ŞARTSIZ MİLLETİNDİR';
-  g.font = `600 ${H * 0.62}px "Times New Roman", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const sx = Math.min(1, (W * 0.96) / g.measureText(text).width);
+  // fotoğraf 6: yüzün ortasında küçük, aralıklı, hafif kazınmış düz harfler
+  g.font = `500 ${H * 0.4}px Arial, Helvetica, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${H * 0.09}px`;
+  const sx = Math.min(1, (W * 0.74) / g.measureText(text).width);
   g.save(); g.translate(W / 2, H / 2); g.scale(sx, 1);
-  g.fillStyle = 'rgba(255,248,232,0.55)'; g.fillText(text, 0, 3);   // kazının alt kenarındaki ışık
-  g.fillStyle = 'rgba(52,40,28,0.95)'; g.fillText(text, 0, 0);
+  g.fillStyle = 'rgba(255,250,238,0.5)'; g.fillText(text, 0, 2);   // kazının alt kenarındaki ışık
+  g.fillStyle = 'rgba(96,84,66,0.9)'; g.fillText(text, 0, 0);
   g.restore();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   kursuMat = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
@@ -109,7 +112,7 @@ const lodScale = (q: Quality) => (q === 'high' ? 1 : q === 'medium' ? 0.7 : 0.5)
    MOZOLE (dış)
    ========================================================= */
 const M_CENTER: V3 = [MAUSOLEUM.x, PODIUM_H, 0];
-function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; night: boolean }) {
+function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality; night: boolean; glb: boolean }) {
   // sütunlar yapının kimliği: genel görünümde de (LOD1) görünür, yalnızca çok uzakta tek bloğa iner
   const lvl = useLod(M_CENTER, 260 * lodScale(quality), 1100, lodCap(quality));
   const cols = useMemo(() => mausoleumColumns(), []);
@@ -125,6 +128,20 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
   const { len, wid, h, colH, x, podium } = MAUSOLEUM, top = PODIUM_H + colH, stairX = STAIR_X0 + STAIRS_DEPTH / 2;
   const hx0 = HALL.front, dw = HALL.door.w, dh = HALL.door.h;
 
+  const kursu = (
+    <mesh position={[STAIR_X0 + STAIRS_DEPTH * 0.5 - 1.215, PODIUM_H * 0.5 + 0.78, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
+      <planeGeometry args={[11.6, 0.8]} />
+    </mesh>
+  );
+  const flames = [-1, 1].flatMap((s) => [0, 1, 2, 3, 4].map((i) => { const W = BRAZIER_WALL, z = s * (W.z0 + 3 + i * ((W.z1 - W.z0 - 6) / 4)); return (
+    <group key={'b' + s + i} position={[W.x0 + 2.4, W.h + 0.24, z]}>
+      {!glb && <mesh geometry={BOWL} material={m.bronze} scale={0.5} castShadow />}
+      {night && <mesh geometry={BLOB} material={m.flame} position={[0, glb ? 1.45 : 1.0, 0]} scale={glb ? [0.55, 0.8, 0.55] : [0.35, 0.55, 0.35]} />}
+      {night && i === 2 && quality !== 'low' && <pointLight position={[0, 4, 0]} color="#ffa64a" intensity={900} distance={70} decay={2} />}
+    </group>
+  ); }));
+  // Blender modeli yüklüyse: taş, sütun, merdiven ve çanaklar modelden gelir; burada yalnız yazı, alev ve geçit kafesleri/yazıtları kalır
+  if (glb) return <group><HallShell m={m} glb />{kursu}{flames}</group>;
   return (
     <group>
       {/* kaide (72 × 52 m) ve merdiveni kuşatan kabartma duvarları */}
@@ -150,9 +167,7 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
           {/* hitabet kürsüsü: merdivenin ortasında uzun alçak traverten taş; önünde kazınmış yazı */}
           <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 0.1, 0]} size={[2.4, 2.6, 13]} mat={m.travertineLight} cast />
           <Block pos={[STAIR_X0 + STAIRS_DEPTH * 0.5, PODIUM_H * 0.5 + 1.46, 0]} size={[2.7, 0.16, 13.3]} mat={m.travertine} />
-          <mesh position={[STAIR_X0 + STAIRS_DEPTH * 0.5 - 1.215, PODIUM_H * 0.5 + 0.78, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
-            <planeGeometry args={[11.6, 0.8]} />
-          </mesh>
+          {kursu}
         </>
       )}
 
@@ -176,13 +191,7 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
         <Block pos={[cx, W.h / 2, cz]} size={[D, W.h, L]} mat={m.travertine} cast />
         <Block pos={[cx, W.h + 0.12, cz]} size={[D + 0.3, 0.24, L + 0.3]} mat={m.travertineLight} />
       </group>; })}
-      {[-1, 1].flatMap((s) => [0, 1, 2, 3, 4].map((i) => { const W = BRAZIER_WALL, z = s * (W.z0 + 3 + i * ((W.z1 - W.z0 - 6) / 4)); return (
-        <group key={'b' + s + i} position={[W.x0 + 2.4, W.h + 0.24, z]}>
-          <mesh geometry={BOWL} material={m.bronze} scale={0.5} castShadow />
-          {night && <mesh geometry={BLOB} material={m.flame} position={[0, 1.0, 0]} scale={[0.35, 0.55, 0.35]} />}
-          {night && i === 2 && quality !== 'low' && <pointLight position={[0, 4, 0]} color="#ffa64a" intensity={900} distance={70} decay={2} />}
-        </group>
-      ); }))}
+      {flames}
     </group>
   );
 }
@@ -192,7 +201,7 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
 /* =========================================================
    MEYDAN, GALERİLİ BİNALAR, KULELER, İNÖNÜ, BAYRAK
    ========================================================= */
-function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
+function PlazaAndBuildings({ m, quality, glb }: { m: Materials; quality: Quality; glb: boolean }) {
   const lvl = useLod([0, 0, 0], 300 * lodScale(quality), 1000, lodCap(quality));
   const bl = useMemo(() => buildings(), []);
   const tw = useMemo(() => towers(), []);
@@ -237,6 +246,7 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
 
   return (
     <group>
+      {!glb && <>
       <Block pos={[2, -0.16, 0]} size={[PLAZA.w + 40, 0.3, PLAZA.d + 44]} mat={m.travertine} />
       <mesh geometry={BOX} material={m.kilim} position={[0, -0.1, 0]} scale={[PLAZA.w, 0.3, PLAZA.d]} receiveShadow />
       <Instances mat={lvl < 2 ? m.revak : m.travertine} items={items.bodies} cast />
@@ -259,6 +269,7 @@ function PlazaAndBuildings({ m, quality }: { m: Materials; quality: Quality }) {
         </>
       )}
       {lvl < 2 && <Instances mat={m.revakWindow} items={items.tWindows} receive={false} />}
+      </>}
 
       <InonuTomb m={m} />
 
@@ -361,7 +372,7 @@ function useLionGeo() {
 const LIONS = lions();
 /** Bu uzaklığın içindeki aslanlar ayrıntılı çizilir (yüksek kalitede hepsi) */
 const LION_NEAR = (q: Quality) => (q === 'high' ? Infinity : q === 'medium' ? 70 : 40);
-function LionRoad({ m, quality }: { m: Materials; quality: Quality }) {
+function LionRoad({ m, quality, glb }: { m: Materials; quality: Quality; glb: boolean }) {
   // aslan başına ayrıntı: kameraya yakın olanlar tam model, diğerleri hafif sürüm (saniyede ~3 kontrol)
   const geo = useLionGeo();
   const [near, setNear] = useState('');
@@ -388,12 +399,14 @@ function LionRoad({ m, quality }: { m: Materials; quality: Quality }) {
   }, []);
   return (
     <group>
+      {!glb && <>
       <mesh geometry={BOX} material={m.road} position={[LION_ROAD.x, -0.05, ROAD_MID[2] + 4]} scale={[LION_ROAD.width, 0.2, LION_ROAD.length + 30]} receiveShadow />
       {/* yol kenarındaki alçak traverten duvarlar (çim şeridi ile servi sırası arasında) */}
       <Instances mat={m.travertineLight} items={items.walls} />
       <Instances mat={m.travertineLight} items={items.ped1} cast={quality === 'high'} />
       <Instances mat={m.travertineLight} items={items.ped2} cast={quality === 'high'} />
       <Instances mat={m.travertineLight} items={items.slab} />
+      </>}
       {([[geo.hi ?? geo.lo, split.hi], [geo.lo ?? geo.hi, split.lo]] as const).map(([g, it], k) => g && it.length > 0 && (
         <group key={k} position={[0, 0.12, 0]}>
           <Instances geo={g.stone} mat={m.lion} items={it} cast={quality !== 'low'} />
@@ -702,6 +715,7 @@ function Walker() {
     const xr = gl.xr.isPresenting, cam = camera as THREE.PerspectiveCamera, near = xr ? 0.1 : 0.25;
     if (cam.near !== near) { cam.near = near; cam.updateProjectionMatrix(); }
     if (xr) { updatePrompt(s); return; }
+    if (DEBUG && (window as unknown as { __camPose?: unknown }).__camPose) return;
     let f = -walkInput.y, r = walkInput.x;
     if (k.KeyW || k.ArrowUp) f += 1; if (k.KeyS || k.ArrowDown) f -= 1; if (k.KeyD || k.ArrowRight) r += 1; if (k.KeyA || k.ArrowLeft) r -= 1;
     const len = Math.hypot(f, r);
@@ -757,6 +771,20 @@ function Hotspots({ onPointClick }: { onPointClick?: (id: string) => void }) {
 /* =========================================================
    SAHNE
    ========================================================= */
+/** ?debug: ekran görüntüsü testleri için kamera/sahne erişimi; window.__camPose = {p:[x,y,z], t:[x,y,z], fov} kamerayı sabitler */
+const DEBUG = typeof location !== 'undefined' && location.search.includes('debug');
+function DebugCam() {
+  const { camera, scene, gl } = useThree();
+  const w = window as unknown as { __anit?: unknown; __camPose?: { p: V3; t: V3; fov?: number } };
+  w.__anit = { camera, scene, gl, store: useMonumentStore };
+  useFrame(() => {
+    const c = w.__camPose; if (!c) return;
+    const cam = camera as THREE.PerspectiveCamera;
+    cam.position.set(...c.p); cam.lookAt(...c.t);
+    if (c.fov && cam.fov !== c.fov) { cam.fov = c.fov; cam.updateProjectionMatrix(); }
+  });
+  return null;
+}
 function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
   const quality = useMonumentStore((s) => s.quality);
   const saver = useMonumentStore((s) => s.batterySaver);
@@ -766,6 +794,8 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
   const q: Quality = saver ? 'low' : quality;
   const night = time === 'gece';
   const m = useMemo(() => createMaterials(), []);
+  const [glb, setGlb] = useState(false);
+  const onGlb = useCallback(() => setGlb(true), []);
   useEffect(() => applyNight(m, night), [m, night]);
   useEffect(() => () => Object.values(m).forEach((x) => x.dispose()), [m]);
   return (
@@ -774,11 +804,12 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
       {/* müzedeyken dış dünya çizilmez: müze zemini meydanın altında (dış zemin içeriden görünmesin) ve GPU yalnız müzeyi çizer */}
       {level === 'out' ? (
         <>
-          <Mausoleum m={m} quality={q} night={night} />
-          <HallInterior m={m} night={night} lite={q === 'low'} />
+          <BlenderAnitkabir night={night} onReady={onGlb} />
+          <Mausoleum m={m} quality={q} night={night} glb={glb} />
+          <HallInterior m={m} night={night} lite={q === 'low'} glb={glb} />
           <MuseumDoor m={m} />
-          <PlazaAndBuildings m={m} quality={q} />
-          <LionRoad m={m} quality={q} />
+          <PlazaAndBuildings m={m} quality={q} glb={glb} />
+          <LionRoad m={m} quality={q} glb={glb} />
           <PeacePark m={m} quality={q} />
           <Lamps m={m} night={night} quality={q} />
           {q !== 'low' && <Motes night={night} />}
@@ -788,6 +819,7 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
       ) : <Museum m={m} level={level} />}
       {!walking && <Hotspots onPointClick={onPointClick} />}
       {walking && <Walker />}
+      {DEBUG && <DebugCam />}
     </>
   );
 }

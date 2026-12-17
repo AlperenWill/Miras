@@ -49,7 +49,7 @@ export const HALL = {
 /** fotoğraf 2: lahit holün ekseninde düz durur (uzun kenarı hol boyunca); girişten dar yüzü görünür */
 export const SARCOPHAGUS: V3 = [HALL.x1 - 1.2, PODIUM_H, 0];
 /** lahdin oturduğu geniş beyaz kaide: arka duvardan `len` m öne taşar */
-export const SARC_PLINTH = { len: 6.5, halfW: 4, h: 0.35 };
+export const SARC_PLINTH = { len: 8, halfW: 4.4, h: 0.5 };
 /** fotoğraf 2: pencerenin dibinde, kaide üstünde duran küçük kırmızı mermer blok (ölçü fotoğraftan göz kararı) */
 export const SARC_SIZE: V3 = [1.2, 0.95, 1.15];
 /** Paye sıraları: her yanda 10 paye, aralarında 9 galeri bölmesi (çapraz tonoz) */
@@ -76,7 +76,7 @@ export function hallColliders(): Rect[] {
 export type Quest = 'start' | 'carrying' | 'done';
 /** Bayrak sehpası: holün girişinde, sol yanda (orta holde, lahde giden yolun dışında) */
 export const FLAG_STAND: V3 = [HALL.x0 + 7, HALL.floorY, -5.2];
-export const QUEST_REACH = { pick: 2.4, drape: 6.5 };
+export const QUEST_REACH = { pick: 2.4, drape: 8.6 };
 /** Görev adımına göre yakındaki etkileşim (saf; test edilir) */
 export function questInteract(q: Quest, x: number, z: number): { id: 'quest:pick' | 'quest:drape'; label: string } | null {
   if (q === 'start' && Math.hypot(x - FLAG_STAND[0], z - FLAG_STAND[2]) < QUEST_REACH.pick) return { id: 'quest:pick', label: 'Bayrağı al' };
