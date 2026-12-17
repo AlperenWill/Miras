@@ -20,7 +20,7 @@ export function heightAt(x: number, z: number): number {
   let h = 26 + (noise(x * 0.012, z * 0.012) - 0.5) * 18 + (noise(x * 0.05, z * 0.05) - 0.5) * 5;
   h += 9 * Math.pow(1 - Math.abs(noise(x * 0.03, z * 0.03) * 2 - 1), 3) * noise(x * 0.008 + 3, z * 0.008);   // ridged gürültü: keskin sırtlar   // sırt sırt aşınmış tüf (Güllüdere/Kızılçukur gibi)
   const v1 = Math.abs(z - 40 - 25 * Math.sin(x * 0.012)), v2 = Math.abs(x - 90 - 30 * Math.sin(z * 0.015));   // iki vadi kanalı
-  h -= 22 * Math.exp(-((v1 / 38) ** 2)) + 20 * Math.exp(-((v2 / 34) ** 2));
+  h -= 30 * Math.exp(-((v1 / 34) ** 2)) + 28 * Math.exp(-((v2 / 30) ** 2));   // derin vadiler
   const td = Math.hypot(x - TOWN.x, z - TOWN.z); if (td < TOWN.r + 30) { const k = Math.max(0, Math.min(1, (TOWN.r + 30 - td) / 30)); h += (TOWN.y - h) * k * 0.85; }   // Göreme kasabası: vadi tabanında düzlük
   const ld = Math.hypot(x - LANDING.x, z - LANDING.z); if (ld < 60) { const k = Math.max(0, Math.min(1, (60 - ld) / 25)); h += (LANDING.y - h) * k; }   // iniş tarlası
   const ud = Math.hypot(x - UCHISAR.x, z - UCHISAR.z); h = Math.max(h, 26 + UCHISAR.h * Math.exp(-((ud / UCHISAR.r) ** 4)));   // Uçhisar kalesi
