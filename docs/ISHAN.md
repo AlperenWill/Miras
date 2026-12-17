@@ -33,7 +33,8 @@ Kullanıcının paylaştığı fotoğraflara göre görünüm bugünkü (restora
 - Kasnakta pencereler arasında sütunceler.
 - Giriş yapılarında ahşap kapı ve kemerli alınlık.
 - İçeride gri-bej duvar, tuğla yamaları, paye kemerleri, apsiste sütunlar arası kemerler ve ışıklı pencereler.
-- Köyde beyaz duvarlı, kırmızı çatılı evler; vadide kayalık, tepeleri karlı yamaçlar.
+- Köyde beyaz duvarlı, kırmızı çatılı evler. Kilise geniş, hafif dalgalı bir vadi tabanında; uzakta karlı dağ halkası (çukur görünümü kaldırıldı).
+- Dokular: iri kesme taş sıraları, alaturka kiremit, panelli ahşap kapı, ot dokusu.
 Bunların ölçü ve sayıları ölçülmedi; temsilîdir.
 
 ## Temsilî olanlar

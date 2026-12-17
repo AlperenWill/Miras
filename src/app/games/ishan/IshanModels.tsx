@@ -18,11 +18,16 @@ const merge = (parts: THREE.BufferGeometry[]) => mergeGeometries(parts.map((g) =
 const at = (g: THREE.BufferGeometry, x: number, y: number, z: number) => { g.translate(x, y, z); return g; };
 const H = 12, T = 1.2;
 
-export interface Mats { stone: THREE.MeshStandardMaterial; roof: THREE.MeshStandardMaterial; cone: THREE.MeshStandardMaterial; white: THREE.MeshStandardMaterial; plaster: THREE.MeshStandardMaterial; fresco: THREE.MeshStandardMaterial; grass: THREE.MeshStandardMaterial; wood: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial; earth: THREE.MeshStandardMaterial }
+export interface Mats { stone: THREE.MeshStandardMaterial; roof: THREE.MeshStandardMaterial; cone: THREE.MeshStandardMaterial; door: THREE.MeshStandardMaterial; white: THREE.MeshStandardMaterial; plaster: THREE.MeshStandardMaterial; fresco: THREE.MeshStandardMaterial; grass: THREE.MeshStandardMaterial; wood: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial; earth: THREE.MeshStandardMaterial }
 export function useMats(): Mats {
   return useMemo(() => {
-    const st = stoneTex('ishan-tas2', ['#d8c7a4', '#cfba95', '#c8ad86', '#ddd0b4', '#c3a47e'], [36, 14], [74, 60]);
-    const rf = canvasTex(256, 256, (g, r) => { g.fillStyle = '#6e2f20'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 16) for (let x = (y / 16) % 2 ? -12 : 0; x < 256; x += 24) { const v = r() * 30 | 0; g.fillStyle = `rgb(${150 + v},${68 + v / 2 | 0},${46 + v / 3 | 0})`; g.fillRect(x + 1, y + 1, 22, 13); g.fillStyle = 'rgba(255,220,200,.12)'; g.fillRect(x + 1, y + 1, 22, 3); } });
+    const st = stoneTex('ishan-tas3', ['#d9c8a6', '#d1bc98', '#cbb18b', '#ddd1b6', '#c6aa83', '#d4c2a0'], [66, 20], [120, 110]);
+    const rf = canvasTex(256, 256, (g, r) => { g.fillStyle = '#4a1d12'; g.fillRect(0, 0, 256, 256);
+      for (let x = 0; x < 256; x += 16) for (let y = 0; y < 256; y += 28) { const v = r() * 34 - 17, base = [168 + v, 78 + v * 0.6, 52 + v * 0.4], gr = g.createLinearGradient(x, 0, x + 16, 0);
+        gr.addColorStop(0, `rgb(${base[0] * 0.55 | 0},${base[1] * 0.55 | 0},${base[2] * 0.55 | 0})`); gr.addColorStop(0.45, `rgb(${base[0] * 1.12 | 0},${base[1] * 1.12 | 0},${base[2] * 1.1 | 0})`); gr.addColorStop(1, `rgb(${base[0] * 0.6 | 0},${base[1] * 0.6 | 0},${base[2] * 0.6 | 0})`);
+        g.fillStyle = gr; g.beginPath(); g.moveTo(x + 1, y); g.lineTo(x + 15, y); g.lineTo(x + 15, y + 26); g.quadraticCurveTo(x + 8, y + 31, x + 1, y + 26); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(30,10,5,.35)'; g.fillRect(x + 1, y + 26, 14, 2); if (r() < 0.12) { g.fillStyle = `rgba(90,95,70,${0.2 + r() * 0.2})`; g.fillRect(x + 2, y + 4, 12, 10 + r() * 14); } }
+      for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,230,210'},${r() * 0.12})`; g.fillRect(r() * 256, r() * 256, 1.5, 1.5); } });
     // külah: koyu yeşilimsi taş pullar
     const cn = canvasTex(256, 256, (g, r) => { g.fillStyle = '#3c423a'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 16) for (let x = (y / 16) % 2 ? -8 : 0; x < 256; x += 16) { const v = r() * 22 | 0; g.fillStyle = `rgb(${80 + v},${90 + v},${80 + v})`; g.beginPath(); g.arc(x + 8, y + 4, 7.5, 0, Math.PI); g.lineTo(x + 0.5, y); g.lineTo(x + 15.5, y); g.fill(); } });
     const pl = canvasTex(512, 512, (g, r) => { g.fillStyle = '#b9ae9b'; g.fillRect(0, 0, 512, 512);
@@ -39,12 +44,19 @@ export function useMats(): Mats {
         g.fillStyle = 'rgba(240,230,210,.9)'; g.beginPath(); g.moveTo(cx - 25, cy); g.quadraticCurveTo(cx - 110, cy - 60, cx - 90, cy + 70); g.closePath(); g.fill(); g.beginPath(); g.moveTo(cx + 25, cy); g.quadraticCurveTo(cx + 110, cy - 60, cx + 90, cy + 70); g.closePath(); g.fill(); }
       g.fillStyle = '#d9b553'; g.fillRect(500, 20, 24, 110); g.fillRect(470, 50, 84, 22); for (let i = 0; i < 10; i++) { g.fillStyle = ['#c0392b', '#2e86c1', '#27ae60'][i % 3]; g.beginPath(); g.arc(476 + (i % 5) * 18, 36 + Math.floor(i / 5) * 50, 4, 0, 7); g.fill(); }
       for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(200,190,170,${0.3 + r() * 0.4})`; g.beginPath(); g.ellipse(r() * 1024, 200 + r() * 312, 8 + r() * 40, 6 + r() * 25, r() * 3, 0, 7); g.fill(); } });
-    const gr = canvasTex(128, 128, (g, r) => { g.fillStyle = '#dcdcd4'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 900; i++) { const v = 170 + r() * 85 | 0; g.fillStyle = `rgba(${v},${v},${v - 10},.7)`; g.fillRect(r() * 128, r() * 128, 2, 3); } }); gr.repeat.set(1, 1);
+    const dr = canvasTex(128, 224, (g, r) => { g.fillStyle = '#9a6434'; g.fillRect(0, 0, 128, 224);
+      for (let i = 0; i < 160; i++) { g.strokeStyle = `rgba(${r() < 0.5 ? '70,40,20' : '200,150,100'},.25)`; g.beginPath(); const x = r() * 128; g.moveTo(x, 0); g.lineTo(x + (r() - 0.5) * 4, 224); g.stroke(); }
+      for (let row = 0; row < 6; row++) for (let col = 0; col < 3; col++) { const x = 10 + col * 37, y = 10 + row * 35; g.fillStyle = 'rgba(60,30,12,.45)'; g.fillRect(x, y, 34, 32); g.fillStyle = 'rgba(210,160,100,.25)'; g.fillRect(x + 3, y + 3, 28, 26); g.fillStyle = '#2a2420'; g.beginPath(); g.arc(x + 17, y + 16, 2, 0, 7); g.fill(); }
+      g.fillStyle = '#1f1a16'; for (const y of [96, 128]) { g.beginPath(); g.moveTo(58, y); g.lineTo(70, y - 10); g.lineTo(70, y + 10); g.closePath(); g.fill(); } });
+    const gr = canvasTex(256, 256, (g, r) => { g.fillStyle = '#d6d8cc'; g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 18; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '170,150,120' : '235,240,215'},${0.15 + r() * 0.2})`; g.beginPath(); g.ellipse(r() * 256, r() * 256, 12 + r() * 30, 8 + r() * 20, r() * 3, 0, 7); g.fill(); }
+      g.lineWidth = 1.2; for (let i = 0; i < 2600; i++) { const x = r() * 256, y = r() * 256, v = 150 + r() * 105 | 0, l = 3 + r() * 6; g.strokeStyle = `rgba(${v},${v + 8},${v - 25},.75)`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 3, y - l); g.stroke(); } }); gr.repeat.set(1, 1);
     return {
       stone: weather(new THREE.MeshStandardMaterial({ map: st.map, bumpMap: st.bump, bumpScale: 0.6, roughness: 0.9 })),
       roof: new THREE.MeshStandardMaterial({ map: rf, roughness: 0.8, side: THREE.DoubleSide }),
       cone: new THREE.MeshStandardMaterial({ map: cn, roughness: 0.85 }),
       white: new THREE.MeshStandardMaterial({ color: '#ece8df', roughness: 0.95 }),
+      door: new THREE.MeshStandardMaterial({ map: dr, roughness: 0.7 }),
       plaster: new THREE.MeshStandardMaterial({ map: pl, roughness: 0.95, side: THREE.DoubleSide }),
       fresco: new THREE.MeshStandardMaterial({ map: fr, roughness: 0.9, side: THREE.BackSide }),
       grass: new THREE.MeshStandardMaterial({ map: gr, roughness: 1, vertexColors: true }),
@@ -57,21 +69,19 @@ export function useMats(): Mats {
 
 /* ===================== arazi ===================== */
 export function Terrain({ m }: { m: Mats }) {
-  const g = useMemo(() => { const p = new THREE.PlaneGeometry(400, 400, 100, 100); p.rotateX(-Math.PI / 2); const a = p.attributes.position as THREE.BufferAttribute, uv = p.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i), d = Math.max(Math.abs(x) - BOUNDS.x1, Math.abs(z) - BOUNDS.z1, 0); a.setY(i, groundY(x, z) + d * d * 0.02 + d * 0.4 + Math.sin(x * 0.07 + z * 0.05) * Math.min(3, d * 0.1) + Math.sin(x * 0.11 - z * 0.09) * Math.sin(z * 0.13) * Math.min(18, d * 0.25) - 0.02); uv.setXY(i, uv.getX(i) * 60, uv.getY(i) * 60); }
+  const g = useMemo(() => { const p = new THREE.PlaneGeometry(1600, 1600, 200, 200); p.rotateX(-Math.PI / 2); const a = p.attributes.position as THREE.BufferAttribute, uv = p.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i), d = Math.max(Math.abs(x) - BOUNDS.x1, Math.abs(z) - BOUNDS.z1, 0); a.setY(i, groundY(x, z) + d * 0.1 + Math.sin(x * 0.03 + z * 0.02) * Math.min(4, d * 0.06) + Math.sin(x * 0.011 - z * 0.009) * Math.sin(z * 0.013) * Math.min(14, d * 0.08) - 0.02); uv.setXY(i, uv.getX(i) * 240, uv.getY(i) * 240); }
     p.computeVertexNormals();
-    const col = new Float32Array(a.count * 3), c = new THREE.Color(), grassC = new THREE.Color('#8a9a58'), dryC = new THREE.Color('#8d7a5e'), rockC = new THREE.Color('#7b756f'), snowC = new THREE.Color('#f3f5f8'), nrm = p.attributes.normal as THREE.BufferAttribute;
+    const col = new Float32Array(a.count * 3), c = new THREE.Color(), grassC = new THREE.Color('#7d9a50'), dryC = new THREE.Color('#9c8a64'), rockC = new THREE.Color('#857d72'), snowC = new THREE.Color('#f3f5f8'), nrm = p.attributes.normal as THREE.BufferAttribute;
     for (let i = 0; i < a.count; i++) { const y = a.getY(i), steep = 1 - nrm.getY(i), n = Math.sin(a.getX(i) * 0.3) * Math.sin(a.getZ(i) * 0.27);
-      c.copy(grassC).lerp(dryC, THREE.MathUtils.smoothstep(y + n * 2, 1.2, 12)).lerp(rockC, Math.min(1, THREE.MathUtils.smoothstep(y, 20, 90) + steep * 1.5)).lerp(snowC, THREE.MathUtils.smoothstep(y + n * 25, 170, 220) * (steep < 0.5 ? 1 : 0.4)); col.set([c.r, c.g, c.b], i * 3); }
+      c.copy(grassC).lerp(dryC, 0.6 * THREE.MathUtils.smoothstep(y + n * 6, 2, 30)).lerp(rockC, Math.min(1, THREE.MathUtils.smoothstep(y, 50, 120) + steep * 1.5)).lerp(snowC, THREE.MathUtils.smoothstep(y + n * 25, 170, 220) * (steep < 0.5 ? 1 : 0.4)); col.set([c.r, c.g, c.b], i * 3); }
     p.setAttribute('color', new THREE.BufferAttribute(col, 3)); return p; }, []);
   const trees = useMemo(() => { const r = rng(17), tr: THREE.BufferGeometry[] = [], cr: THREE.BufferGeometry[] = [];
-    for (let i = 0; i < 40; i++) { const x = (r() - 0.5) * 120, z = (r() - 0.5) * 100; if (Math.abs(x) < 46 && Math.abs(z) < 34 && (inChurch(x, z, 6) || r() < 0.6)) continue; const s = 1 + r() * 0.6, y = groundY(x, z);
+    for (let i = 0; i < 90; i++) { const x = (r() - 0.5) * 240, z = (r() - 0.5) * 200; if (Math.abs(x) < 46 && Math.abs(z) < 34 && (inChurch(x, z, 6) || r() < 0.6)) continue; const s = 1 + r() * 0.6, y = groundY(x, z) + Math.max(0, Math.abs(x) - BOUNDS.x1, Math.abs(z) - BOUNDS.z1) * 0.1;
       tr.push(at(new THREE.CylinderGeometry(0.22 * s, 0.35 * s, 3.6 * s, 7), x, y + 1.8 * s, z)); for (let k = 0; k < 5; k++) cr.push(at(new THREE.IcosahedronGeometry((1.6 + r() * 0.8) * s, 2), x + (r() - 0.5) * 3 * s, y + (4.4 + r() * 1.8) * s, z + (r() - 0.5) * 3 * s)); }
     return { tr: merge(tr), cr: merge(cr) }; }, []);
-  const mts = useMemo(() => [
-    { p: [-260, -20, -120] as [number, number, number], g: mountainGeo(220, 260, 3, 0.85, '#5f6c45') }, { p: [240, -20, -160] as [number, number, number], g: mountainGeo(260, 300, 5, 0.8, '#5f6c45') },
-    { p: [40, -20, -300] as [number, number, number], g: mountainGeo(260, 340, 7, 0.75, '#5f6c45') }, { p: [-120, -20, 280] as [number, number, number], g: mountainGeo(240, 260, 9, 0.85, '#66704a') }, { p: [220, -20, 260] as [number, number, number], g: mountainGeo(220, 240, 11, 0.85, '#66704a') },
-  ], []);
+  const mts = useMemo(() => { const r = rng(23); return Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * Math.PI * 2 + r() * 0.15, d = 560 + r() * 220;
+    return { p: [Math.cos(a) * d, 10, Math.sin(a) * d] as [number, number, number], g: mountainGeo(260 + r() * 120, 200 + r() * 170, 30 + i, 0.74, '#6e7148') }; }); }, []);
   return <group>
     <group userData={{ noCast: true }}><mesh geometry={g} material={m.grass} receiveShadow />{mts.map((mm, i) => <mesh key={i} geometry={mm.g} position={mm.p}><meshStandardMaterial vertexColors roughness={1} /></mesh>)}</group>
     <mesh geometry={trees.tr} material={m.wood} castShadow />
@@ -123,7 +133,7 @@ export function Church({ m }: { m: Mats }) {
     for (const [x0, z0, x1, z1] of PORCHES) { const w = x1 - x0, d = z1 - z0; stone.push(at(bx(w, 5, d, 3), (x0 + x1) / 2, 2.5, (z0 + z1) / 2)); const rf = new THREE.BoxGeometry(w + 0.6, 0.22, d + 0.6); roof.push(at(rf, (x0 + x1) / 2, 5.2, (z0 + z1) / 2));
       // dış yüzde kapı: batıdaki giriş batıya, ötekiler kuzeye/güneye bakar
       const west = x1 <= CROSS.x0, fx = west ? x0 - 0.05 : (x0 + x1) / 2, fz = west ? (z0 + z1) / 2 : (z0 > 0 ? z1 + 0.05 : z0 - 0.05), ry = west ? -Math.PI / 2 : (z0 > 0 ? 0 : Math.PI);
-      const door = bx(1.5, 2.6, 0.1, 1); door.rotateY(ry); wood.push(at(door, fx, 1.3, fz));
+      const door = new THREE.BoxGeometry(1.5, 2.6, 0.1); door.rotateY(ry); wood.push(at(door, fx, 1.3, fz));
       const tym = new THREE.CircleGeometry(0.75, 14, 0, Math.PI); tym.rotateY(ry); stone.push(at(tym, fx + (west ? -0.03 : 0), 2.6, fz + (west ? 0 : (z0 > 0 ? 0.03 : -0.03))));
       for (const rr of [0.85, 1.0]) { const ar = new THREE.TorusGeometry(rr, 0.07, 5, 14, Math.PI); ar.rotateY(ry); stone.push(at(ar, fx, 2.6, fz)); } }
     { const [x0, z0, x1, z1] = CHAPEL, w = x1 - x0, d = z1 - z0; for (const [px, pz, sw, sd, hh] of [[x0 + 0.4, (z0 + z1) / 2, 0.8, d, 4], [x1 - 0.4, (z0 + z1) / 2, 0.8, d, 3.2], [(x0 + x1) / 2, z0 + 0.4, w, 0.8, 3.6]] as const) stone.push(at(bx(sw, hh, sd, 3), px, hh / 2, pz));
@@ -134,7 +144,7 @@ export function Church({ m }: { m: Mats }) {
     <mesh geometry={g.stone} material={m.stone} castShadow receiveShadow />
     <mesh geometry={g.roof} material={m.roof} castShadow receiveShadow />
     <mesh geometry={g.cone} material={m.cone} castShadow />
-    <mesh geometry={g.wood} castShadow><meshStandardMaterial color="#a8703c" roughness={0.7} /></mesh>
+    <mesh geometry={g.wood} material={m.door} castShadow />
     <mesh geometry={g.plaster} material={m.plaster} receiveShadow />
     <mesh geometry={g.dark} material={m.dark} />
   </group>;
