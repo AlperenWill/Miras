@@ -2,33 +2,44 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { useStore } from '../state/store';
 import { PALETTE } from './theme';
+import { GLOBE_X, GLOBE_Z, WORLD_R, onGlobe } from '../geo/globe';
+
+const RINGS = 200;      // merkezden karşı kutba halka sayısı
+const SEGMENTS = 256;   // çevre bölümü
 
 /**
- * Dünyanın düz tepesinin yarıçapı. Normal bakışta görünen her şey bu düz alanda kalır, harita düz görünür.
- * Bütün dünya ülkeleri Türkiye merkezli bir diske izdüşürülür (scripts/build-neighbors.mjs, yarıçap ≈ 1208).
+ * Deniz: haritanın düz düzlemini saran küre (src/geo/globe.ts). Normal bakışta Türkiye'nin altı düz görünür,
+ * uzaklaşınca dünya tam bir küredir. Süs yok; yalnızca şekil.
  */
-const GLOBE_FLAT = 1225;
-/** Kenarın aşağı kıvrılma yarıçapı: yalnızca uzaklaşınca dünya yuvarlak görünür. */
-const RIM = 380;
-
-/** Kesit profili (alttan üste, LatheGeometry normalleri dışa baksın): alt eksen → kıvrık kenar → düz tepe. */
-function profile(): THREE.Vector2[] {
-  const pts = [new THREE.Vector2(0, -2 * RIM)];
-  const n = 64;
-  for (let i = 0; i <= n; i++) {
-    const t = -Math.PI / 2 + (i / n) * Math.PI;   // -90° → 90°: kenar düz tepeye teğet birleşir, kırık çizgi olmaz
-    pts.push(new THREE.Vector2(GLOBE_FLAT + RIM * Math.cos(t), -RIM + RIM * Math.sin(t)));
+function buildSea(): THREE.BufferGeometry {
+  const pos: number[] = [], nor: number[] = [], idx: number[] = [], p: number[] = [];
+  for (let i = 0; i <= RINGS; i++) {
+    const r = (i / RINGS) * WORLD_R;
+    for (let j = 0; j <= SEGMENTS; j++) {
+      const a = (j / SEGMENTS) * Math.PI * 2;
+      onGlobe(GLOBE_X + Math.cos(a) * r, GLOBE_Z + Math.sin(a) * r, -0.02, p);
+      pos.push(p[0], p[1], p[2]); nor.push(p[3], p[4], p[5]);
+    }
   }
-  pts.push(new THREE.Vector2(GLOBE_FLAT * 0.5, 0), new THREE.Vector2(0, 0));
-  return pts;
+  const row = SEGMENTS + 1;
+  for (let i = 0; i < RINGS; i++)
+    for (let j = 0; j < SEGMENTS; j++) {
+      const a = i * row + j, b = a + row, c = b + 1, d = a + 1;
+      idx.push(a, d, b, b, d, c);   // dışa bakan yüz (yukarıdan bakınca saat yönünün tersi)
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setIndex(idx);
+  g.computeBoundingSphere();
+  return g;
 }
 
-/** Deniz: üstü düz, kenarları yumuşakça aşağı kıvrılan yuvarlak dünya. Süs yok; yalnızca şekil. */
 export function Globe() {
   const level = useStore((s) => s.level);
-  const geo = useMemo(() => new THREE.LatheGeometry(profile(), 256), []);
+  const geo = useMemo(buildSea, []);
   return (
-    <mesh geometry={geo} position={[0, -0.02, 0]} onClick={(e) => e.delta < 6 && level === 'region' && useStore.getState().back()}>
+    <mesh geometry={geo} onClick={(e) => e.delta < 6 && level === 'region' && useStore.getState().back()}>
       <meshStandardMaterial color={PALETTE.sea} roughness={1} />
     </mesh>
   );

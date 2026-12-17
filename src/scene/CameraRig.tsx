@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { CameraControls } from '@react-three/drei';
@@ -7,6 +7,7 @@ import { useStore } from '../state/store';
 import { loadTopology, provinceFeatures, regionGeometry } from '../geo/topology';
 import { worldBounds } from '../geo/shapes';
 import { elevationToHeight, toWorld } from '../geo/projection';
+import { GLOBE_CENTER_Y, GLOBE_X, GLOBE_Z } from '../geo/globe';
 import { ELEVATION } from '../data/regions';
 import { prefersReducedMotion } from './theme';
 
@@ -64,7 +65,7 @@ export function CameraRig() {
       if (cancelled) return;
       if (level === 'country') {
         c.minDistance = 20;
-        c.maxDistance = 3600;   // en uzakta bütün dünya diski görünür
+        c.maxDistance = 1700;   // en uzakta bütün dünya küresi görünür
         c.maxPolarAngle = Math.PI * 0.42;
         const [a, b] = toWorld(25.66, 42.11);
         const [cc, d] = toWorld(44.83, 35.81);
@@ -121,6 +122,8 @@ export function CameraRig() {
   // uzakta bütün dünya sisin içinde kaybolmaz ve derinlik hassasiyeti (z-fighting) korunur
   const fog = useThree((s) => s.scene.fog) as THREE.Fog | null;
   const farRef = useRef(false);
+  const globeOn = useRef(false);
+  const tgt = useMemo(() => new THREE.Vector3(), []);
   useEffect(() => () => document.documentElement.classList.remove('map-far'), []);
   useFrame(() => {
     const c = ref.current;
@@ -130,6 +133,22 @@ export function CameraRig() {
     // dünya görünümünde bölge adları üst üste biner: gizle
     const far = d > 420;
     if (far !== farRef.current) { farRef.current = far; document.documentElement.classList.toggle('map-far', far); }
+    // Ülke görünümünde uzaklaştıkça dönme merkezi küre merkezine kayar ve alt açı serbest kalır: dünya her yönden döndürülür
+    if (level === 'country') {
+      const w = THREE.MathUtils.smoothstep(d, 350, 1100);
+      if (w > 0 || globeOn.current) {
+        globeOn.current = w > 0;
+        // küre görünümünde imlece yaklaşma kapalı: boşluğa doğru yaklaşınca hedef küreden kopmasın
+        c.dollyToCursor = w === 0;
+        c.getTarget(tgt);
+        const k = Math.min(1, w * 0.2);
+        const tx = tgt.x + (GLOBE_X - tgt.x) * k, tz = tgt.z + (GLOBE_Z - tgt.z) * k, ty = w * GLOBE_CENTER_Y;
+        if (Math.abs(tx - tgt.x) + Math.abs(ty - tgt.y) + Math.abs(tz - tgt.z) > 1e-3) c.moveTo(tx, ty, tz, false);
+        c.maxPolarAngle = Math.PI * (0.42 + 0.53 * w);
+        // yaklaşırken kamera kürenin altında/arkasında kalmasın: açı sınırı daralınca kamerayı üste taşı
+        if (c.polarAngle > c.maxPolarAngle + 1e-3) c.rotatePolarTo(c.maxPolarAngle, false);
+      }
+    }
     const near = Math.max(0.05, d * 0.02);
     if (Math.abs(cam.near - near) > near * 0.05) { cam.near = near; cam.updateProjectionMatrix(); }
   });

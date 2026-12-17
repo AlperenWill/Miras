@@ -5,6 +5,7 @@ import { TurkeyMap } from './TurkeyMap';
 import { SiteMarkers } from './SiteMarkers';
 import { PALETTE } from './theme';
 import { Globe } from './Globe';
+import { WorldLand } from './WorldLand';
 
 // Keşif modu (modeller, partiküller, ses, bilgi kartı) ilk ekran paketinde yer almaz.
 const ExploreMode = lazy(() => import('./explore/ExploreMode'));
@@ -19,8 +20,9 @@ export function Experience() {
       <directionalLight position={[-30, 60, 25]} intensity={1.5} color="#fffaf0" />
       <directionalLight position={[40, 20, -30]} intensity={0.4} color="#d6e8ee" />
 
-      {/* Deniz: üstü düz, kenarları kıvrık yuvarlak dünya (normal bakışta düz görünür) */}
+      {/* Dünya küresi: deniz + bütün ülkeler (Türkiye'nin altı düz; uzaklaşınca tam küre) */}
       <Globe />
+      <WorldLand />
 
       <TurkeyMap />
       <SiteMarkers />
