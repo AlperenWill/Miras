@@ -21,8 +21,12 @@ src/app/games/ayasofya/
   HagiaSophiaGame.tsx  ana yönetici: serbest yürüyüş, birinci şahıs kamera, rehber Elif Hoca, inceleme, göz uyumu, kalite, post-processing, arayüz
   walk.ts              yürünebilir alan (zemin + güney galeri), rampa, rehber turu, figürler, kamera çarpışması (saf, test edilir)
   Outside.tsx          dış mekân: avlu, dış narteks revakı, payandalar, pencereli kasnak + kubbe, şerefeli minareler, şadırvan, bahçe
-  HagiaScene.tsx       kabuk (kubbe, pandantif, yarım kubbeler, apsis, narteks), galeriler, sütunlar, pencereler, ışık huzmeleri,
-                       mozaik panoları (doku akışı), mihrap, minber, omphalion, ölçek figürleri, ışıklar
+  Interior.tsx         iç kabuk (v6, sıfırdan): iki katlı kemerli arkadlar, geri çekilmiş timpanon, dört eksedra, ayaklar,
+                       mermer kaplama + aşı boyası bantları, galeri döşemesi/tavanı, kubbe, madalyon, pandantif serafimleri, yarım kubbeler
+  archWall.ts          yol (doğru/yay) boyunca kemer açıklıklı kalın duvar üreticisi; kemerli cam paneli
+  ornament.ts          tuval dokuları: mermer kaplama panoları, aşı boyası, hat levhaları, kubbe madalyonu, serafim
+  HagiaScene.tsx       galeri dış pencereleri, sütunlar, pencereler, ışık huzmeleri, mozaik panoları (doku akışı),
+                       hat levhaları, mihrap, minber, omphalion, ölçek figürleri, ışıklar
   materials.ts         altın mozaik shader'ı, prosedürel mermerler (yeşil Tesalya, porfir, beyaz), pano çizimleri
   hagia.ts             ölçüler, güneş, pencereler, huzme hesabı, bölgeler, pozlama, ilgi noktaları (saf, test edilir)
   AudioManager.ts      bölgeye göre yankı (akustik), ortam sesi, adım, isteğe bağlı sentez müzik
@@ -133,3 +137,18 @@ Doğrulanamayanlar: hat levhalarının çapı ve hattatı, toplam sütun sayıs�
 - **Işık:** Avluda drei `Sky` ve oyuncuyu izleyen gölgeli güneş kullanılıyor. İçeride mevcut ışık sistemi (huzmeler, avizeler, ortam haritası) korunuyor.
 - **İç mekân:** Mermer kaplama, ayak ve narteks zemini daha sık tekrarlanıyor; damarlar artık iri görünmüyor. Yan nef ve galeri duvarlarında gün ışığı alan pencereler, narteksin batı duvarında küçük pencereler var. Galeri döşemesi artık mermer.
 - **Dürüstlük:** Plan ve ölçüler stilizedir. Rampa çizilmez; kat geçişi ekran kararmasıyla yapılır. Yalnızca güney galeri yürünebilir. Kare hızı gerçek telefonlarda ölçülmedi.
+
+## İç mekân v6 (sıfırdan yeniden kuruldu)
+Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`Interior.tsx`):
+- **Kuzey/güney arkadları:** zeminde 5, galeride 7 kemer; yeşil mermer sütunlar arkadlardan türetilir (`hagia.ts` → `columns()`).
+- **Timpanon** kemerin arkasına çekildi; 7 + 5 pencere açıklığı gerçekten duvarda kesik.
+- **Dört eksedra:** zeminde 3 (porfir sütunlu), galeride 7 kemer, üstte yarım konk. Yürüyüş çarpışması eksedralara girmeye izin verir.
+- **Duvarlar:** galeri hizasına kadar kitap açılımlı mermer kaplama, üstte aşı boyası; silmeler beyaz mermer.
+- **Kubbe:** 40 kaburga, 40 pencere, ortada hat madalyonu; pandantiflerde altı kanatlı serafimler.
+- **Hat levhaları:** Allah, Muhammed, dört halife, Hasan, Hüseyin. Yazı sistem yazı tipiyle basit bir canlandırmadır;
+  Kazasker Mustafa İzzet Efendi'nin özgün hattı kopyalanmadı. Levhaların hangi duvarda durduğu **doğrulanmadı**.
+- **Mermer dokusu** dikişsiz gürültüyle yeniden üretildi ("eş yükselti çizgisi" görüntüsü kalktı). `marbleTextures` Dolmabahçe'de de
+  kullanıldığı için orada da görünüm değişir.
+- Ölçüler yaklaşıktır. Performans bu sürümde **ölçülmedi**.
+- Düzeltilen hata: dıştaki kubbe kasnağı silindirinin alt kapağı içeriden kubbeyi örtüyordu (`Outside.tsx`, artık kapaksız).
+

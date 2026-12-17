@@ -85,11 +85,20 @@ export function marbleTextures(kind: keyof typeof PAL, n = MARBLE_RES) {
   const key = `${kind}${n}`; if (cache.has(key)) return cache.get(key)!;
   const p = PAL[kind], r = rng(p.seed), col = new Uint8ClampedArray(n * n * 4), hei = new Float32Array(n * n);
   const ph = Array.from({ length: 6 }, () => r() * T);
+  // dikişsiz değer gürültüsü (periyot = ızgara boyu): düzgün sinüslerin verdiği "eş yükselti çizgisi" görünümünü kırar
+  const grids = [4, 8, 16, 32, 64].map((g) => ({ g, v: Float32Array.from({ length: g * g }, () => r() * 2 - 1) }));
+  const vnoise = (gr: { g: number; v: Float32Array }, fx: number, fy: number) => {
+    const X = fx * gr.g, Y = fy * gr.g, x0 = Math.floor(X), y0 = Math.floor(Y), tx = X - x0, ty = Y - y0, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+    const at = (a: number, b: number) => gr.v[((b % gr.g) + gr.g) % gr.g * gr.g + ((a % gr.g) + gr.g) % gr.g];
+    return (at(x0, y0) * (1 - sx) + at(x0 + 1, y0) * sx) * (1 - sy) + (at(x0, y0 + 1) * (1 - sx) + at(x0 + 1, y0 + 1) * sx) * sy;
+  };
+  const turb = (fx: number, fy: number) => grids.reduce((acc, gr, k) => acc + Math.abs(vnoise(gr, fx, fy)) / (1 << k), 0);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const u = (x / n) * T, v = (y / n) * T;
     // türbülans: tam sayı frekanslı sinüslerle bozulmuş damar alanı (dikişsiz)
     const w = Math.sin(u * 2 + ph[0]) * 1.3 + Math.sin(v * 3 + ph[1]) * 1.1 + Math.sin((u + v) * 4 + ph[2]) * 0.6 + Math.sin(u * 7 - v * 5 + ph[3]) * 0.35;
-    let vein = Math.abs(Math.sin(u * p.f + v * 2 + w * 1.6)); vein = Math.pow(1 - vein, kind === 'porphyry' ? 2 : 7);
+    const tb = turb(x / n, y / n), fade = 0.35 + 0.65 * Math.max(0, vnoise(grids[0], y / n + 0.37, x / n + 0.11) + 0.5);
+    let vein = Math.abs(Math.sin(u * p.f + v * 2 + w * 0.9 + tb * 5.5)); vein = Math.pow(1 - vein, kind === 'porphyry' ? 2 : 9) * (kind === 'porphyry' ? 1 : fade);
     const blot = Math.sin(u * 3 + w) * Math.sin(v * 2 - w * 0.7) * 0.5 + 0.5;
     const speck = kind === 'porphyry' ? (r() < 0.06 ? 1 : 0) : 0, g = (r() - 0.5) * 10, i = (y * n + x) * 4;
     for (let c = 0; c < 3; c++) {

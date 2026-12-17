@@ -7,7 +7,7 @@
  * narteksin güney ucundaki rampa kapısından ekran kararıp geçilir (rampa çizilmez, ölçüleri kısaltılmış bir kurgudur).
  * Koordinatlar hagia.ts ile aynıdır: +x doğu (apsis), +z güney, metre.
  */
-import { APSE, AISLE_Z, GALLERY_Y, MINBAR, MIHRAB, NARTHEX, NAVE_X, PIERS, POIS, R, columns, type Poi, type V3 } from './hagia';
+import { APSE, AISLE_Z, EXEDRA_A, EXEDRA_GAP, GALLERY_Y, MINBAR, MIHRAB, NARTHEX, NAVE_X, PIERS, POIS, R, columns, type Poi, type V3 } from './hagia';
 import { makeNav, type Nav, type V2 } from '../shared/nav';
 export type { V2 };
 
@@ -61,7 +61,8 @@ export function structural(level: Level, x: number, z: number, pad: number): boo
   if (Math.abs(z) < R) for (const sx of [-1, 1]) {
     const dx = x - sx * R; if (sx * dx <= 0) continue;
     const d = Math.hypot(dx, z), gap = sx < 0 ? DOOR_HALF : APSE.r;
-    if (Math.abs(d - R) < 0.5 + pad && Math.abs(z) > gap - pad) return false;
+    const inExedra = Math.abs(Math.abs(Math.atan2(z, sx * dx)) - EXEDRA_A) < EXEDRA_GAP - (0.5 + pad) / R;   // eksedra açıklığı: duvar yok
+    if (Math.abs(d - R) < 0.5 + pad && Math.abs(z) > gap - pad && !inExedra) return false;
   }
   // dört büyük ayak (7 × 6 m)
   if (PIERS.some((p) => Math.abs(x - p[0]) < 3.5 + pad && Math.abs(z - p[2]) < 3 + pad)) return false;

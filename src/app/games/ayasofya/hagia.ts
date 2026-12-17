@@ -44,8 +44,8 @@ export function domeWindows(): { pos: V3; n: V3; angle: number }[] {
 export function tympanumWindows(): { pos: V3; n: V3 }[] {
   const out: { pos: V3; n: V3 }[] = [];
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 7; i++) out.push({ pos: [-10.5 + i * 3.5, 29, s * (R - 0.05)], n: [0, 0, s] });
-    for (let i = 0; i < 5; i++) out.push({ pos: [-7 + i * 3.5, 34.5, s * (R - 0.05)], n: [0, 0, s] });
+    for (let i = 0; i < 7; i++) out.push({ pos: [-10.5 + i * 3.5, 29, s * (TYMP_Z + 0.1)], n: [0, 0, s] });
+    for (let i = 0; i < 5; i++) out.push({ pos: [-7 + i * 3.5, 34.5, s * (TYMP_Z + 0.1)], n: [0, 0, s] });
   }
   return out;
 }
@@ -69,21 +69,48 @@ export function shafts(hour: number): Shaft[] {
   return out;
 }
 
-/* ---------- sütunlar (stilize yerleşim; gerçek yapıda yaygın olarak 107 sütun sayılır) ---------- */
+/* ---------- plan: eksedralar ve arkadlar ----------
+ * Doğu ve batı yarım kubbelerin altında ikişer eksedra (köşelerde yarım daire nişler): merkezleri büyük yarım dairenin üzerinde,
+ * yarıçapları EXEDRA_R. Nişin duvarı iki dairenin kesişim noktaları arasında dışa doğru uzanır. */
+export const EXEDRA_R = 5.5;
+export const EXEDRA_A = 0.82;                                        // yarım kubbe merkezinden, eksenden açı
+export const EXEDRA_SPRING = 19.5;                                   // niş yarım kubbesinin üzengisi
+export const EXEDRA_HALF = Math.PI - Math.acos(EXEDRA_R / (2 * R));  // niş yayının yarı açısı (niş merkezinden)
+export const EXEDRA_GAP = 2 * Math.asin(EXEDRA_R / (2 * R));         // büyük duvardaki açıklığın yarı açısı
+export interface Exedra { sx: number; sz: number; c: [number, number]; theta: number }
+export function exedrae(): Exedra[] {
+  const out: Exedra[] = [];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const dx = sx * Math.cos(EXEDRA_A), dz = sz * Math.sin(EXEDRA_A);
+    out.push({ sx, sz, c: [sx * R + R * dx, R * dz], theta: Math.atan2(dz, dx) });
+  }
+  return out;
+}
+/** Niş yayı üzerindeki nokta: t = 0…1 */
+export const exedraPoint = (e: Exedra, t: number): [number, number] => { const a = e.theta - EXEDRA_HALF + 2 * EXEDRA_HALF * t; return [e.c[0] + Math.cos(a) * EXEDRA_R, e.c[1] + Math.sin(a) * EXEDRA_R]; };
+/** Nef arkadları (kuzey/güney, ayaklar arasında x = ±BAY): zeminde 5 kemer / 4 sütun, galeride 7 kemer / 6 sütun */
+export const BAY = 12;
+export const ARCADE = { ground: { arches: 5, spring: 10 }, gallery: { arches: 7, spring: 20.9, parapet: 1.1 }, top: 23.8 } as const;
+export const EXEDRA_ARCADE = { ground: { arches: 3, spring: 9 }, gallery: { arches: 7, spring: 17.6 } } as const;
+/** Timpanon duvarı büyük kemerin içinde geri çekilmiştir: kemer alnı derin görünür */
+export const TYMP_Z = R + 2.2;
+
+/* ---------- sütunlar (arkadlardan türetilir; gerçek yapıda yaygın olarak 107 sütun sayılır, burada 76) ---------- */
 export type Marble = 'verd' | 'porphyry' | 'white';
 export interface Column { pos: V3; h: number; r: number; kind: Marble }
 export function columns(): Column[] {
-  const out: Column[] = [];
+  const out: Column[] = [], g = ARCADE.ground.arches, u = ARCADE.gallery.arches;
   for (const s of [-1, 1]) {
-    for (const x of [-9.3, -3.1, 3.1, 9.3]) out.push({ pos: [x, 0, s * R], h: 10.4, r: 0.62, kind: 'verd' });               // nef arkadları: yeşil Tesalya mermeri
-    for (let i = 0; i < 6; i++) out.push({ pos: [-11.6 + i * 4.64, GALLERY_Y, s * R], h: 7.6, r: 0.42, kind: 'verd' });       // galeri arkadı
+    for (let i = 1; i < g; i++) out.push({ pos: [-BAY + (2 * BAY * i) / g, 0, s * R], h: ARCADE.ground.spring - 0.2, r: 0.62, kind: 'verd' });     // nef: yeşil Tesalya mermeri
+    for (let i = 1; i < u; i++) out.push({ pos: [-BAY + (2 * BAY * i) / u, GALLERY_Y, s * R], h: ARCADE.gallery.spring - GALLERY_Y - 0.2, r: 0.42, kind: 'verd' });
     for (const x of [-22, -10, 2, 14, 24]) out.push({ pos: [x, 0, s * 23], h: 9.6, r: 0.5, kind: 'white' });                  // yan nef
     for (const x of [-22, -10, 2, 14, 24]) out.push({ pos: [x, GALLERY_Y, s * 23.5], h: 7.2, r: 0.4, kind: 'white' });        // galeri içi
   }
-  // eksedralar: dört köşede ikişer porfir sütun (yarım kubbelerin altındaki nişler)
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const a of [0.62, 1.02]) {
-    out.push({ pos: [sx * (R + Math.cos(a) * R * 0.98), 0, sz * Math.sin(a) * R * 0.98], h: 10.4, r: 0.6, kind: 'porphyry' });
-    out.push({ pos: [sx * (R + Math.cos(a) * R * 0.98), GALLERY_Y, sz * Math.sin(a) * R * 0.98], h: 7.6, r: 0.42, kind: 'verd' });
+  // eksedralar: zeminde iki porfir sütun, galeride altı yeşil sütun (niş yayı üzerinde)
+  for (const e of exedrae()) {
+    const eg = EXEDRA_ARCADE.ground.arches, eu = EXEDRA_ARCADE.gallery.arches;
+    for (let i = 1; i < eg; i++) { const [x, z] = exedraPoint(e, i / eg); out.push({ pos: [x, 0, z], h: EXEDRA_ARCADE.ground.spring - 0.2, r: 0.6, kind: 'porphyry' }); }
+    for (let i = 1; i < eu; i++) { const [x, z] = exedraPoint(e, i / eu); out.push({ pos: [x, GALLERY_Y, z], h: EXEDRA_ARCADE.gallery.spring - GALLERY_Y - 0.2, r: 0.34, kind: 'verd' }); }
   }
   return out;
 }
@@ -119,6 +146,7 @@ const SRC = {
 export const MIHRAB: V3 = [34.6, 0, 1.6];
 export const MINBAR: V3 = [26.5, 0, 8];
 export const APSE = { half: 0.37, r: R * Math.sin(0.37), cx: R + R * Math.cos(0.37), springY: ARCH_Y - R * Math.sin(0.37) } as const;
+const PORPHYRY_AT: V3 = (([x, z]) => [x, 4.5, z] as V3)(exedraPoint(exedrae()[2], 1 / 3));
 export const POIS: Poi[] = [
   { id: 'imparator-kapisi', kind: 'mimari', rail: 'zemin', name: 'İmparator Kapısı', era: 'Bizans · 6. yüzyıl', pos: [-31.5, 4.2, 0], radius: 2.6,
     text: 'Narteksten ana mekâna açılan orta kapı yalnızca imparatora ayrılmıştı. Karanlık narteksten buradan geçen göz, kubbenin altındaki ışıkla bir an kamaşır.', source: SRC.whe },
@@ -126,14 +154,14 @@ export const POIS: Poi[] = [
     text: 'Kubbenin tepesi zeminden yaklaşık 55 metre yüksekte; çapı kaynaklara göre 31–32 metre. Eteğindeki 40 pencere, kubbeyi ışıkta yüzüyormuş gibi gösterir. 537’de tamamlanan ilk kubbe çökünce 562’de daha dik biçimde yeniden yapıldı.', source: SRC.brit },
   { id: 'pandantif', kind: 'mimari', rail: 'zemin', name: 'Pandantifler', era: 'Bizans · 6. yüzyıl', pos: [10.5, 33, -10.5], radius: 4.5,
     text: 'Yuvarlak kubbeyi kare mekâna oturtan dört küresel üçgen. Bu ölçekte ilk kez burada kullanıldı; kubbenin yükü dört büyük ayağa buradan aktarılır.', source: SRC.brit },
-  { id: 'yesil-sutun', kind: 'sutun', rail: 'zemin', name: 'Yeşil Tesalya sütunları', era: 'Bizans · 6. yüzyıl', pos: [-3.1, 4.5, R], radius: 1.6,
+  { id: 'yesil-sutun', kind: 'sutun', rail: 'zemin', name: 'Yeşil Tesalya sütunları', era: 'Bizans · 6. yüzyıl', pos: [-2.4, 4.5, R], radius: 1.6,
     text: 'Nefin iki yanındaki arkadları yeşil damarlı Tesalya mermerinden (verd antique) sütunlar taşır. Sütunlar ve mermerler imparatorluğun dört bir yanından getirildi.', source: SRC.live },
-  { id: 'porfir', kind: 'sutun', rail: 'zemin', name: 'Porfir sütunlar', era: 'Bizans · 6. yüzyıl', pos: [R + Math.cos(0.62) * R * 0.98, 4.5, -Math.sin(0.62) * R * 0.98], radius: 1.7,
+  { id: 'porfir', kind: 'sutun', rail: 'zemin', name: 'Porfir sütunlar', era: 'Bizans · 6. yüzyıl', pos: PORPHYRY_AT, radius: 1.7,
     text: 'Köşelerdeki yarım daire nişlerde (eksedra) koyu mor porfir sütunlar durur. Porfir, Mısır’dan çıkarılan ve imparatorlukla özdeşleşen bir taştı.', source: SRC.whe },
   { id: 'omphalion', kind: 'mimari', rail: 'zemin', name: 'Omphalion', era: 'Bizans', pos: [9, 0.05, 8.5], radius: 2.6, zoomFrom: [7.5, 1.7, 3.5],
     text: 'Zemindeki renkli mermer dairelerden oluşan bu kare, Bizans imparatorlarının taç giyme törenlerinde durduğu yer olarak kabul edilir.', source: SRC.whe },
   { id: 'hat-levha', kind: 'osmanli', rail: 'zemin', name: 'Hat levhaları', era: 'Osmanlı · 19. yüzyıl', pos: [R - 0.9, 21.5, -(R - 0.9)], radius: 4,
-    text: 'Galeri hizasına asılı sekiz dev yuvarlak levha 19. yüzyılda eklendi. Levhalar bu modelde yalnızca yerleri ve boyutlarıyla gösterilir; üzerlerindeki hat yazısı yeniden üretilmemiştir.', source: SRC.unesco },
+    text: 'Galeri hizasına asılı sekiz dev yuvarlak levha 19. yüzyılda eklendi. Üzerlerinde Allah, Muhammed, dört halife (Ebubekir, Ömer, Osman, Ali), Hasan ve Hüseyin adları yazar. Buradaki yazılar sade bir canlandırmadır; Kazasker Mustafa İzzet Efendi’nin özgün hattı kopyalanmamıştır.', source: SRC.unesco },
   { id: 'apsis-mozaigi', kind: 'mozaik', rail: 'zemin', name: 'Apsis mozaiği: Meryem ve Çocuk İsa', era: 'Bizans · 9. yüzyıl', pos: [34.4, 23, 0], radius: 3.6,
     text: 'Apsis yarım kubbesindeki mozaik, zeminden yaklaşık 30 metre yüksektedir ve figür yaklaşık 4 metre boyundadır. Altın zemin, pencerelerden gelen ışıkla gün boyunca farklı parlar.', source: SRC.live },
   { id: 'mihrap', kind: 'osmanli', rail: 'zemin', name: 'Mihrap', era: 'Osmanlı', pos: [MIHRAB[0] - 0.6, 3, MIHRAB[2]], radius: 2.6,

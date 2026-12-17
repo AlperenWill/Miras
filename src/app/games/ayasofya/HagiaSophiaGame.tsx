@@ -30,7 +30,8 @@ import {
   DOORS, EXTRAS, GUIDE, LEVEL_Y, START, STOP_RADIUS, TOUR, ceiling, eye3, guideGoal, guideStep, nearestDoor, nearestPoi, poiLevel, slide, walkable,
   type Door, type Level, type Role, type V2,
 } from './walk';
-import { Atmosphere, Columns, Furnishings, Galleries, GodRays, Lighting, Mosaics, Shell, Windows, type Tier } from './HagiaScene';
+import { Atmosphere, Columns, Furnishings, Galleries, GodRays, Lighting, Mosaics, Windows, type Tier } from './HagiaScene';
+import { Shell } from './Interior';
 import { Outside } from './Outside';
 import { setMarbleRes } from './materials';
 import { hagiaAudio } from './AudioManager';

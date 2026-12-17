@@ -111,6 +111,7 @@ function Sadirvan({ m }: { m: Mats }) {
 
 export function Outside({ hi, low }: { hi: boolean; low: boolean }) {
   const m = useMemo(() => makeMats(hi), [hi]);
+  const drumGeo = useMemo(() => uvScale(new THREE.CylinderGeometry(R + 1.05, R + 1.2, 4.2, 48, 1, true), (Math.PI * 2 * (R + 1.2)) / 4, 4.2 / 4), []);
   const W = useMemo(() => { const t = facadeTex(); const wall = new THREE.MeshStandardMaterial({ map: t, roughness: 0.88 }), none = new THREE.MeshBasicMaterial({ visible: false });
     return { wall, none, main: [wall, none, wall, none, wall, wall], upper: [wall, wall, wall, none, wall, wall], bG: buttressGeo() }; }, []);
   const drum = useMemo(() => {   // kasnak: 40 pencere + aralarında payanda dişleri
@@ -160,13 +161,12 @@ export function Outside({ hi, low }: { hi: boolean; low: boolean }) {
         </group>
       ))}
       {/* kubbe: kasnak + pencereler + kurşun kubbe + alem; yarım kubbeler */}
-      <mesh geometry={scyl(R + 1.05, R + 1.2, 4.2, 48)} material={W.wall} position={[0, RING_Y - 0.4, 0]} castShadow />
+      {/* kapaksız: alt kapak içeriden kubbeyi örtüyordu */}
+      <mesh geometry={drumGeo} material={W.wall} position={[0, RING_Y - 0.4, 0]} castShadow />
       <primitive object={drum.win} /><primitive object={drum.rib} />
       <mesh material={m.lead} position={[0, RING_Y + 1.6, 0]} scale={[1, DOME_RISE / R, 1]} castShadow><sphereGeometry args={[R + 1, 48, 18, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
       <Alem y={APEX_Y + 2.4} s={2.2} m={m} />
       {[-1, 1].map((s) => <mesh key={`h${s}`} material={m.lead} position={[s * R, ARCH_Y + 0.4, 0]} castShadow><sphereGeometry args={[R + 0.9, 40, 12, s > 0 ? Math.PI / 2 : -Math.PI / 2, Math.PI, 0, Math.PI / 2]} /></mesh>)}
-      {/* eksedra yarım kubbeleri (köşelerde, küçük) */}
-      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <mesh key={`e${sx}${sz}`} material={m.lead} position={[sx * (R + 6), 26.2, sz * 9]} castShadow><sphereGeometry args={[5.4, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>))}
 
       {[[-40, -36], [-40, 36], [38, -34], [38, 34]].map(([x, z], i) => <Minaret key={i} x={x} z={z} m={m} />)}
       <Sadirvan m={m} />
