@@ -83,7 +83,7 @@ function Game({ onExit }: { onExit: () => void }) {
 
   return (
     <div className="fixed inset-0 select-none overflow-hidden bg-[#f3c9a0]" style={{ touchAction: 'none' }} {...fpl.handlers}>
-      <Canvas dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }} camera={{ fov: 55, near: 0.5, far: 2500, position: [60, 80, 220] }}
+      <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }} camera={{ fov: 55, near: 0.5, far: 2500, position: [60, 80, 220] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.95; }}>
         {adaptive(G) && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
         <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky={'#f3c9a0'} sun={'#ffc98a'} ground={'#d9b896'} sunDir={[0.8, 0.1, -0.6]} /><Polish tier={tier} /><GameVR opts={vrOpts(open, close)} /></Suspense>
@@ -122,12 +122,19 @@ function WindRow({ name, dir, on, range }: { name: string; dir: [number, number]
 }
 
 /* ---------- 3B dünya ---------- */
+/** Tüf detay dokusu: ince katman çizgileri + gözenek gürültüsü (renk çarpanı ve kabartma olarak kullanılır) */
+const _rock: Record<string, THREE.CanvasTexture> = {};
+function rockTex(bands = true) {
+  const key = bands ? 'b' : 'n'; if (_rock[key]) return _rock[key]; const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d')!, img = g.createImageData(N, N), r = rng(9);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const band = !bands ? 0.5 : 0.5 + 0.5 * Math.sin((y + Math.sin(x * 0.049) * 9) * 0.0982 * 4), v = 210 + band * 18 + (r() - 0.5) * 46; const i = (y * N + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.max(0, Math.min(255, v)); img.data[i + 3] = 255; }
+  g.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return (_rock[key] = t);
+}
 function World({ tier }: { tier: Tier }) {
   return (
     <group>
-      <Sunrise />
+      <Sunrise shadows={tier !== 'low'} hi={tier === 'high'} />
       <Terrain tier={tier} />
-      <Chimneys n={tier === 'low' ? 350 : tier === 'medium' ? 700 : 1100} />
+      <Chimneys n={tier === 'low' ? 260 : tier === 'medium' ? 520 : 800} />
       <Uchisar />
       <Town n={tier === 'low' ? 90 : 190} />
       <Mountains />
@@ -140,7 +147,7 @@ function World({ tier }: { tier: Tier }) {
 }
 function Terrain({ tier }: { tier: Tier }) {
   const geo = useMemo(() => {
-    const N = tier === 'high' ? 200 : tier === 'medium' ? 150 : 100, g = new THREE.PlaneGeometry(1600, 1600, N, N); g.rotateX(-Math.PI / 2);
+    const N = tier === 'high' ? 320 : tier === 'medium' ? 220 : 120, g = new THREE.PlaneGeometry(1600, 1600, N, N); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), tuff = new THREE.Color('#e8d3b0'), rose = new THREE.Color('#d9a38c'), vine = new THREE.Color('#8f9a58'), white = new THREE.Color('#f6f1e8'), street = new THREE.Color('#9d9286'), r = rng(3);
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = heightAt(x, z); p.setY(i, y);
       c.copy(tuff).lerp(rose, Math.max(0, Math.sin(x * 0.01 + z * 0.006)) * 0.45);
@@ -150,28 +157,30 @@ function Terrain({ tier }: { tier: Tier }) {
       else if (y < 14 && r() < 0.7) c.lerp(vine, 0.5); c.multiplyScalar(0.92 + r() * 0.1); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
   }, [tier]);
-  return <mesh geometry={geo}><meshStandardMaterial vertexColors roughness={0.95} flatShading /></mesh>;
+  const tex = useMemo(() => { const t = rockTex(false).clone(); t.repeat.set(36, 36); t.needsUpdate = true; return t; }, []);
+  return <mesh geometry={geo} receiveShadow><meshStandardMaterial vertexColors map={tex} bumpMap={tex} bumpScale={0.35} roughness={0.92} /></mesh>;
 }
 /** Peribacaları: koni gövde + koyu bazalt şapka; noktaların çevresinde (özellikle Paşabağı ve Göreme) yoğun */
 function Chimneys({ n }: { n: number }) {
   const a = useRef<THREE.InstancedMesh>(null), b = useRef<THREE.InstancedMesh>(null);
   // peribacası profili (birim yükseklik): geniş etek → bel → hafif şişkinlik → ince boyun; yüzey gürültüyle aşınmış, tüf katmanları renk bandı
   const geo = useMemo(() => {
-    const prof: [number, number][] = [[3.6, 0], [3.0, 0.08], [2.2, 0.2], [1.55, 0.38], [1.35, 0.52], [1.45, 0.64], [1.2, 0.78], [0.9, 0.9], [0.75, 0.97], [0.05, 1]];
-    const g = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 14).toNonIndexed() as THREE.BufferGeometry, q = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(q.count * 3);
+    const prof: [number, number][] = [[3.8, 0], [3.3, 0.04], [2.8, 0.1], [2.2, 0.2], [1.8, 0.3], [1.55, 0.4], [1.38, 0.5], [1.42, 0.58], [1.45, 0.65], [1.3, 0.74], [1.1, 0.82], [0.92, 0.9], [0.8, 0.95], [0.6, 0.985], [0.05, 1]];
+    const g = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 28) as THREE.BufferGeometry, q = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(q.count * 3);
     const bands = ['#efdcbc', '#e7c9a6', '#f3e5cb', '#dcb898', '#ecd6b2'].map((c) => new THREE.Color(c)), c = new THREE.Color();
     for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), a = Math.atan2(z, x), k = 1 + 0.09 * Math.sin(a * 5 + y * 9) + 0.05 * Math.sin(a * 11 - y * 17); q.setX(i, x * k); q.setZ(i, z * k);
       c.copy(bands[Math.floor(y * 9) % bands.length]).multiplyScalar(0.94 + 0.08 * Math.sin(a * 3 + y * 40)); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
   }, []);
-  const cap = useMemo(() => { const g = new THREE.SphereGeometry(1.25, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.55); g.scale(1.25, 0.75, 1.15); g.translate(0, 0.1, 0); return g; }, []);
-  useEffect(() => { const r = rng(11), o = new THREE.Object3D(), centers = [...SPOTS.map((s) => s.at), [60, 60], [-20, -120], [200, -20]] as [number, number][]; let k = 0;
-    for (let i = 0; i < n * 3 && k < n; i++) { const c = centers[Math.floor(r() * centers.length)], ang = r() * 6.28, d = 8 + Math.pow(r(), 0.7) * 120, x = c[0] + Math.cos(ang) * d, z = c[1] + Math.sin(ang) * d;
+  const cap = useMemo(() => { const g = new THREE.SphereGeometry(1.25, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.55); g.scale(1.25, 0.75, 1.15); g.translate(0, 0.1, 0); return g; }, []);
+  useEffect(() => { const r = rng(11), o = new THREE.Object3D(), centers = [...SPOTS.filter((s) => s.id !== 'kasaba').map((s) => s.at), [-20, -120], [200, -20], [120, 140], [-120, -40], [260, 80]] as [number, number][]; let k = 0;
+    for (let i = 0; i < n * 3 && k < n; i++) { const c = centers[Math.floor(r() * centers.length)], ang = r() * 6.28, d = 6 + Math.pow(r(), 1.6) * 130, x = c[0] + Math.cos(ang) * d, z = c[1] + Math.sin(ang) * d;
       if (Math.hypot(x - UCHISAR.x, z - UCHISAR.z) < UCHISAR.r * 0.9 || Math.hypot(x - START.x, z - START.z) < 18 || Math.hypot(x - TOWN.x, z - TOWN.z) < TOWN.r * 0.8 || Math.hypot(x - LANDING.x, z - LANDING.z) < LANDING.r + 10) continue;
-      const h = 6 + r() * 16, w = 0.6 + r() * 0.7, y = heightAt(x, z) - 0.5; o.position.set(x, y, z); o.rotation.set(0, r() * 6, 0); o.scale.set(w, h, w); o.updateMatrix(); a.current?.setMatrixAt(k, o.matrix);
+      const tall = r() < 0.25, h = tall ? 16 + r() * 18 : 4 + r() * 12, w = tall ? 0.55 + r() * 0.3 : 0.7 + r() * 0.9, y = heightAt(x, z) - 0.5; o.position.set(x, y, z); o.rotation.set(0, r() * 6, 0); o.scale.set(w, h, w); o.updateMatrix(); a.current?.setMatrixAt(k, o.matrix);
       o.position.set(x, y + h - 0.15, z); o.scale.set(w * 0.9, w * (0.8 + r() * 0.5), w * 0.9); o.updateMatrix(); b.current?.setMatrixAt(k, o.matrix); k++; }
     for (const m of [a.current, b.current]) if (m) { m.count = k; m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); } }, [n]);
-  return (<><instancedMesh ref={a} args={[geo, undefined, n]}><meshStandardMaterial vertexColors roughness={0.95} /></instancedMesh><instancedMesh ref={b} args={[cap, undefined, n]}><meshStandardMaterial color="#5e5048" roughness={0.85} flatShading /></instancedMesh></>);
+  const tex = useMemo(() => { const t = rockTex().clone(); t.repeat.set(3, 6); t.needsUpdate = true; return t; }, []);
+  return (<><instancedMesh ref={a} args={[geo, undefined, n]} castShadow receiveShadow><meshStandardMaterial vertexColors map={tex} bumpMap={tex} bumpScale={1.2} roughness={0.9} /></instancedMesh><instancedMesh ref={b} args={[cap, undefined, n]} castShadow><meshStandardMaterial color="#5a4b42" roughness={0.8} bumpMap={tex} bumpScale={1.5} /></instancedMesh></>);
 }
 /** Uçhisar: arazinin tepesi zaten kaya; üstüne oyuk pencereler (koyu, instanced) */
 function Uchisar() {
@@ -228,7 +237,7 @@ function balloonTex([kind, cols]: [Pat, string[]]) {
 /** Öteki balonlar: desen başına bir instanced gövde + ortak sepet. Bir kısmı yerde şişirilir (iniş tarlası ve kasaba çevresi). */
 function OtherBalloons({ n }: { n: number }) {
   const K = PATTERNS.length, per = Math.ceil(n / K);
-  const mats = useMemo(() => PATTERNS.map((p) => new THREE.MeshStandardMaterial({ map: balloonTex(p), roughness: 0.65, side: THREE.DoubleSide })), []);
+  const mats = useMemo(() => PATTERNS.map((p) => new THREE.MeshStandardMaterial({ map: balloonTex(p), roughness: 0.5, metalness: 0.02, side: THREE.DoubleSide })), []);
   const seeds = useMemo(() => { const r = rng(21); return Array.from({ length: per * K }, (_, i) => { const ground = i % 7 === 3; const c = ground ? (i % 2 ? LANDING : TOWN) : null;
     return { x: c ? c.x + (r() - 0.5) * 70 : (r() - 0.5) * 520, z: c ? c.z + (r() - 0.5) * 70 + (c === TOWN ? 70 : 0) : (r() - 0.5) * 520, agl: ground ? 0 : 15 + r() * 240, s: 0.75 + r() * 0.45, ground, ph: r() * 6 }; }); }, [per, K]);
   const env = useRef<(THREE.InstancedMesh | null)[]>([]), bas = useRef<THREE.InstancedMesh>(null), o = useMemo(() => new THREE.Object3D(), []);
@@ -240,13 +249,13 @@ function OtherBalloons({ n }: { n: number }) {
       env.current[i % K]?.setMatrixAt(Math.floor(i / K), o.matrix); bas.current?.setMatrixAt(i, o.matrix); });
     for (const m of env.current) if (m) m.instanceMatrix.needsUpdate = true; if (bas.current) bas.current.instanceMatrix.needsUpdate = true; });
   return (<>
-    {mats.map((m, k) => <instancedMesh key={k} ref={(el) => { env.current[k] = el; }} args={[ENV, m, per]} frustumCulled={false} />)}
+    {mats.map((m, k) => <instancedMesh key={k} ref={(el) => { env.current[k] = el; }} args={[ENV, m, per]} frustumCulled={false} castShadow />)}
     <instancedMesh ref={bas} args={[BASKET, undefined, per * K]} frustumCulled={false}><meshStandardMaterial color="#7a5a34" roughness={1} /></instancedMesh>
   </>);
 }
 
 /** Gün doğumu: güneş zamanla yükselir; gök, ışık ve sis rengi pembeden altına döner */
-function Sunrise() {
+function Sunrise({ shadows, hi }: { shadows: boolean; hi: boolean }) {
   const sky = useRef<THREE.Mesh>(null), sun = useRef<THREE.DirectionalLight>(null), hemi = useRef<THREE.HemisphereLight>(null), { scene } = useThree();
   const fog = useMemo(() => new THREE.Fog('#f3c3a4', 300, 1500), []), a = useMemo(() => new THREE.Color('#f2bea6'), []), b = useMemo(() => new THREE.Color('#f6d3ae'), []);
   useEffect(() => { scene.fog = fog; return () => { scene.fog = null; }; }, [scene, fog]);
@@ -257,17 +266,18 @@ function Sunrise() {
       c.copy(hz).lerp(pk, Math.min(1, h * 4)).lerp(tp, Math.max(0, Math.min(1, (h - 0.2) * 1.6))); c.lerp(new THREE.Color('#fff0cf'), toward ** 6 * Math.max(0, 1 - h * 3) * 0.8); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; }, []);
   const disc = useRef<THREE.Mesh>(null), { camera } = useThree();
-  useFrame(() => { const k = Math.min(1, live.t / 420), e = 0.015 + k * 0.2, p: [number, number, number] = [Math.cos(e) * 0.8 * 400, Math.sin(e) * 400, -Math.cos(e) * 0.6 * 400];
+  useFrame(() => { const k = Math.min(1, live.t / 420), e = 0.11 + k * 0.2, p: [number, number, number] = [Math.cos(e) * 0.8 * 400, Math.sin(e) * 400, -Math.cos(e) * 0.6 * 400];
     sky.current?.position.copy(camera.position); if (disc.current) { disc.current.position.set(camera.position.x + p[0] * 5, camera.position.y + p[1] * 5, camera.position.z + p[2] * 5); disc.current.lookAt(camera.position); }
-    if (sun.current) { sun.current.position.set(...p); sun.current.intensity = 1.4 + k * 1.3; sun.current.color.setRGB(1, 0.7 + k * 0.2, 0.48 + k * 0.3); }
-    if (hemi.current) hemi.current.intensity = 0.7 + k * 0.35;
+    if (sun.current) { const b = live.b; sun.current.position.set(b.x + p[0], b.y + p[1], b.z + p[2]); sun.current.target.position.set(b.x, b.y - 60, b.z); sun.current.target.updateMatrixWorld(); sun.current.intensity = 3.2 + k * 1.2; sun.current.color.setRGB(1, 0.7 + k * 0.2, 0.48 + k * 0.3); }
+    if (hemi.current) hemi.current.intensity = 0.42 + k * 0.25;
     fog.color.copy(a).lerp(b, k); });
   return (<>
     <mesh ref={sky} geometry={dome} renderOrder={-1}><meshBasicMaterial vertexColors side={THREE.BackSide} fog={false} depthWrite={false} /></mesh>
     <mesh ref={disc} renderOrder={-1}><circleGeometry args={[28, 32]} /><meshBasicMaterial color="#fff1c8" fog={false} toneMapped={false} depthWrite={false} /></mesh>
     <hemisphereLight ref={hemi} args={['#ffe2d0', '#8a6a52', 0.8]} />
-    <directionalLight ref={sun} position={[320, 6, -240]} intensity={1.6} color="#ffb27a" />
-    <ambientLight intensity={0.18} />
+    <directionalLight ref={sun} position={[320, 6, -240]} intensity={1.6} color="#ffb27a" castShadow={shadows} shadow-mapSize={[hi ? 4096 : 2048, hi ? 4096 : 2048]} shadow-bias={-0.0004} shadow-normalBias={0.6}
+      shadow-camera-left={-260} shadow-camera-right={260} shadow-camera-top={260} shadow-camera-bottom={-260} shadow-camera-near={10} shadow-camera-far={1200} />
+    <ambientLight intensity={0.06} />
   </>);
 }
 
@@ -293,9 +303,9 @@ function Town({ n }: { n: number }) {
       o.position.set(x, heightAt(x, z) + h / 2 - 0.5, z); o.rotation.set(0, 0, 0); o.scale.set(1.1 + r() * 0.6, h, 1.1 + r() * 0.6); o.updateMatrix(); tree.current?.setMatrixAt(t++, o.matrix); }
     if (tree.current) { tree.current.count = t; tree.current.instanceMatrix.needsUpdate = true; tree.current.computeBoundingSphere(); }  }, [n, T]);
   return (<group>
-    <instancedMesh ref={box} args={[BOX, houseMats, n]} />
-    <instancedMesh ref={roof} args={[roofGeo, undefined, n]}><meshStandardMaterial color="#b4553a" roughness={0.9} flatShading /></instancedMesh>
-    <instancedMesh ref={tree} args={[undefined, undefined, T]}><coneGeometry args={[0.5, 1, 6]} /><meshStandardMaterial color="#5f7a3a" roughness={1} flatShading /></instancedMesh>
+    <instancedMesh ref={box} args={[BOX, houseMats, n]} castShadow receiveShadow />
+    <instancedMesh ref={roof} args={[roofGeo, undefined, n]} castShadow><meshStandardMaterial color="#b4553a" roughness={0.75} /></instancedMesh>
+    <instancedMesh ref={tree} args={[undefined, undefined, T]} castShadow><coneGeometry args={[0.5, 1, 12]} /><meshStandardMaterial color="#5f7a3a" roughness={1} flatShading /></instancedMesh>
     <mesh geometry={road}><meshStandardMaterial color="#6d655d" roughness={1} polygonOffset polygonOffsetFactor={-2} /></mesh>
   </group>);
 }
@@ -306,8 +316,8 @@ function Mountains() {
     const g = new THREE.CylinderGeometry(900, 1250, 1, 160, 1, true).toNonIndexed() as THREE.BufferGeometry, p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (y > 0) { const a = Math.atan2(z, x); p.setY(i, 30 + 80 * Math.abs(Math.sin(a * 3.1)) * Math.abs(Math.sin(a * 7.3 + 1)) + 40 * Math.abs(Math.sin(a * 13))); } else p.setY(i, -40); }
     g.computeVertexNormals(); return g; }, []);
-  const erc = useMemo(() => { const g = new THREE.ConeGeometry(560, 420, 48, 6).toNonIndexed() as THREE.BufferGeometry, p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), rock = new THREE.Color('#ad98ae'), snow = new THREE.Color('#f8f2f4');
-    for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)); p.setX(i, p.getX(i) * (1 + 0.06 * Math.sin(a * 9))); const k = (y + 210) / 420; c.copy(rock).lerp(snow, Math.max(0, Math.min(1, (k - 0.62) * 4 + 0.4 * Math.sin(a * 11)))); col.set([c.r, c.g, c.b], i * 3); }
+  const erc = useMemo(() => { const g = new THREE.ConeGeometry(560, 420, 64, 8), p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), rock = new THREE.Color('#ad98ae'), snow = new THREE.Color('#f8f2f4');
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)); const k = (y + 210) / 420; c.copy(rock).lerp(snow, Math.max(0, Math.min(1, (k - 0.6) * 5 + 0.12 * Math.sin(a * 5)))); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }, []);
   return (<group>
     <mesh geometry={geo}><meshBasicMaterial color="#c8afb6" fog={false} side={THREE.DoubleSide} /></mesh>
