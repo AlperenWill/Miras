@@ -320,11 +320,12 @@ for k in range(3):
         mr.quad_n('traverten', [(xa, ya + ch, zi), (xb_, yb + ch, zi), (xb_, yb + ch, zo), (xa, ya + ch, zo)], (-(yb - ya), xb_ - xa, 0))
         mr.quad_n('traverten', [(xa, ya, zi), (xa, ya + ch, zi), (xa, ya + ch, zo), (xa, ya, zo)], (-1, 0, 0))
         mr.quad_n('traverten', [(xb_, yb, zi), (xb_, yb + ch, zi), (xb_, yb + ch, zo), (xb_, yb, zo)], (1, 0, 0))
-# hitabet kürsüsü (fotoğraf 6): ikinci sahanlıkta, üst kolun önünde uzun alçak traverten blok + ince taşan üst levha + taban silmesi
-KU = D['KURSU']; ky = KU['y']; kw = KU['halfW']
-mr.box('traverten', KU['x0'], KU['x1'], ky, ky + KU['h'], -kw, kw, skip=('-y',))   # arka yüz de kapalı: üst koldan bakınca içi boş görünmesin
-mr.box('traverten', KU['x0'] - 0.15, KU['x1'], ky + KU['h'], ky + KU['h'] + 0.16, -kw - 0.15, kw + 0.15)
-mr.box('traverten', KU['x0'] - 0.08, KU['x1'] + 0.08, ky, ky + 0.22, -kw - 0.08, kw + 0.08, skip=('-y',))
+# hitabet kürsüsü (fotoğraf 6): üst kolun önüne taşan traverten blok merdivenle bütün; gövde kolun içine gömülür,
+# üst levha 11. basamağın hizasında (KURSU.top) ve KURSU.back'te o basamağın basışıyla birleşir; arkası ayrı duvar değil
+KU = D['KURSU']; ky = KU['y']; kw = KU['halfW']; kb = KU['back']; kt = KU['top']
+mr.box('traverten', KU['x0'], kb, ky, kt - 0.16, -kw, kw, skip=('-y', '+x'))
+mr.box('traverten', KU['x0'] - 0.15, kb, kt - 0.16, kt, -kw - 0.15, kw + 0.15, skip=('+x',))
+mr.box('traverten', KU['x0'] - 0.08, KU['x1'] + 0.3, ky, ky + 0.22, -kw - 0.08, kw + 0.08, skip=('-y', '+x'))
 # mangal terasları: orta ve üst kolun iki yanında kaideye kadar uzanan yüksek kesme taş kütle; üstünde cepheye paralel beşer koyu bronz çanak
 BW = D['BRAZIER_WALL']
 BOWL = [(0, 0), (0.55, 0), (0.55, 0.12), (0.32, 0.2), (0.28, 0.75), (0.45, 0.85), (0.9, 0.95), (1.5, 1.2), (1.95, 1.6), (2.02, 1.72), (1.9, 1.72), (1.4, 1.32), (0, 1.22)]
