@@ -72,7 +72,7 @@ function toNormal(h: Float32Array, n: number, k: number) {
 }
 const tex = (d: Uint8ClampedArray, n: number, srgb: boolean) => { const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 16; t.needsUpdate = true; return t; };
 const PAL = {
-  verd: { base: [34, 74, 58], vein: [176, 205, 186], dark: [12, 30, 24], seed: 3, f: 5 },
+  verd: { base: [86, 102, 94], vein: [178, 188, 178], dark: [44, 56, 50], seed: 3, f: 5 },
   porphyry: { base: [92, 34, 52], vein: [196, 160, 170], dark: [48, 14, 28], seed: 7, f: 9 },
   white: { base: [226, 222, 214], vein: [128, 134, 146], dark: [196, 192, 186], seed: 11, f: 4 },
   floor: { base: [198, 192, 180], vein: [120, 126, 140], dark: [170, 164, 152], seed: 13, f: 3 },

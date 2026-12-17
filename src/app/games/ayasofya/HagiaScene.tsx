@@ -146,23 +146,32 @@ export function Furnishings({ tier }: { tier: Tier }) {
   // sıra: önce dört ana ayak (dört halife), sonra yarım kubbe yanları (doğuda kıbleye bakınca sağda Allah, solda Muhammed; batıda Hasan ve Hüseyin — yerleşim doğrulanmadı)
   const roundelMats = useMemo(() => [3, 2, 5, 4, 6, 7, 1, 0].map((n) => new THREE.MeshStandardMaterial({ map: roundelTexture(ROUNDEL_NAMES[n], tier === 'low' ? 512 : 1024), transparent: true, alphaTest: 0.5, roughness: 0.45, metalness: 0.25, side: THREE.DoubleSide })), [tier]);
   const lamps = useMemo(() => {
-    // geniş çaplı, alçak asılı, üç halkalı avizeler; ampuller emissive (ton eşleme dışı, bloom eşiğinin üstünde)
-    const centers: V3[] = [[-17, 4.6, 0], [0, 5, 0], [16, 4.6, 0], [0, 4.6, -9.5], [0, 4.6, 9.5], [-9, 4.4, -8], [-9, 4.4, 8], [9, 4.4, -8], [9, 4.4, 8]];
-    const tiers: [number, number, number][] = [[4.6, 0, tier === 'low' ? 24 : 56], [3.1, 0.45, tier === 'low' ? 16 : 38], [1.6, 0.9, tier === 'low' ? 8 : 18]];   // yarıçap, yükseklik farkı, ampul
-    const per = tiers.reduce((n, t) => n + t[2], 0);
-    const torus = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.012, 5, 48).rotateX(Math.PI / 2), M.bronze, centers.length * tiers.length);
-    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 6, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.6, 0.8), toneMapped: false }), centers.length * per);
+    // fotoğraflardaki gibi: altın halkalı, kıvrık kollu, alev biçimli lambalı avizeler; nefte büyük, yan neflerde küçük ve alçak
+    const big: V3[] = [[-17, 4.6, 0], [0, 5, 0], [16, 4.6, 0], [0, 4.6, -9.5], [0, 4.6, 9.5], [-9, 4.4, -8], [-9, 4.4, 8], [9, 4.4, -8], [9, 4.4, 8]];
+    const small: V3[] = []; for (const sz of [-1, 1]) for (const x of [-9, -3, 3, 9]) small.push([x, 3.6, sz * 22.5]);
+    const centers = [...big.map((c) => ({ c, s: 1 })), ...small.map((c) => ({ c, s: 0.45 }))];
+    const tiers: [number, number, number][] = [[4.6, 0, tier === 'low' ? 20 : 44], [3.1, 0.5, tier === 'low' ? 14 : 30], [1.6, 1.0, tier === 'low' ? 8 : 14]];   // yarıçap, yükseklik farkı, lamba
+    const per = tiers.reduce((n, t) => n + t[2], 0), ARMS = 8;
+    const torus = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.022, 6, 64).rotateX(Math.PI / 2), M.gold, centers.length * tiers.length);
+    // kollar: halkadan göbeğe kıvrılan çeyrek yaylar
+    const arms = new THREE.InstancedMesh(new THREE.TubeGeometry(new THREE.CubicBezierCurve3(new THREE.Vector3(4.6, 0, 0), new THREE.Vector3(3.2, 0.1, 0), new THREE.Vector3(0.6, 0.3, 0), new THREE.Vector3(0.15, 1.6, 0)), 16, 0.022, 5), M.gold, centers.length * ARMS);
+    const bulbs = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.2, 7).translate(0, 0.1, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.7, 0.75), toneMapped: false }), centers.length * per);
     const chains = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 4).translate(0, 0.5, 0), M.bronze, centers.length);
-    let bi = 0;
-    centers.forEach((c, i) => {
-      chains.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(c[0], c[1] + 1, c[2]), new THREE.Quaternion(), new THREE.Vector3(1, 22, 1)));
+    const hubs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 10, 8).scale(1, 2.2, 1), M.gold, centers.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let bi = 0;
+    centers.forEach(({ c, s }, i) => {
+      chains.setMatrixAt(i, m4.compose(new THREE.Vector3(c[0], c[1] + 1.4 * s, c[2]), q.identity(), new THREE.Vector3(1, 30, 1)));
+      hubs.setMatrixAt(i, m4.compose(new THREE.Vector3(c[0], c[1] - 0.25 * s, c[2]), q.identity(), new THREE.Vector3(s, s, s)));
       tiers.forEach(([rad, dy, n], k) => {
-        torus.setMatrixAt(i * tiers.length + k, new THREE.Matrix4().compose(new THREE.Vector3(c[0], c[1] + dy, c[2]), new THREE.Quaternion(), new THREE.Vector3(rad, 4, rad)));
-        for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + k; bulbs.setMatrixAt(bi++, new THREE.Matrix4().makeTranslation(c[0] + Math.cos(a) * rad, c[1] + dy - 0.14, c[2] + Math.sin(a) * rad)); }
+        torus.setMatrixAt(i * tiers.length + k, m4.compose(new THREE.Vector3(c[0], c[1] + dy * s, c[2]), q.identity(), new THREE.Vector3(rad * s, s, rad * s)));
+        for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + k; bulbs.setMatrixAt(bi++, m4.makeTranslation(c[0] + Math.cos(a) * rad * s, c[1] + dy * s + 0.02, c[2] + Math.sin(a) * rad * s)); }
       });
+      for (let k = 0; k < ARMS; k++) {   // kıvrık kol: dış halkadan göbeğe
+        arms.setMatrixAt(i * ARMS + k, m4.compose(new THREE.Vector3(c[0], c[1], c[2]), q.setFromEuler(e.set(0, (k / ARMS) * Math.PI * 2, 0)), new THREE.Vector3(s, s, s)));
+      }
     });
-    return { torus, bulbs, chains, rings: centers };
-  }, [M.bronze, tier]);
+    return { torus, bulbs, chains, arms, hubs, rings: centers.map((x) => x.c) };
+  }, [M.bronze, M.gold, tier]);
   return (
     <group>
       {/* hat levhaları: yeşil zemin, altın çerçeve ve yazı (sade yazı tipi; özgün hat değil) */}
@@ -197,7 +206,7 @@ export function Furnishings({ tier }: { tier: Tier }) {
       </group>
       {/* İmparator Kapısı: bronz kaplı kanatlar (açık) */}
       {[-1, 1].map((s) => <mesh key={s} material={M.bronze} position={[-33.3, 3.6, s * 2.9]} rotation={[0, s * 0.5, 0]} castShadow><boxGeometry args={[0.16, 7.2, 2]} /></mesh>)}
-      <primitive object={lamps.torus} /><primitive object={lamps.bulbs} /><primitive object={lamps.chains} />
+      <primitive object={lamps.torus} /><primitive object={lamps.bulbs} /><primitive object={lamps.chains} /><primitive object={lamps.arms} /><primitive object={lamps.hubs} />
       {lamps.rings.slice(0, tier === 'low' ? 1 : 5).map((r, i) => <pointLight key={i} position={[r[0], r[1] - 0.4, r[2]]} color="#FFD700" intensity={14} distance={22} decay={1.7} />)}
     </group>
   );

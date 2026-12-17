@@ -14,11 +14,11 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { APSE, ARCADE, ARCH_Y, AISLE_Z, BAY, DOME_RISE, EXEDRA_ARCADE, EXEDRA_A, EXEDRA_GAP, EXEDRA_HALF, EXEDRA_R, EXEDRA_SPRING, GALLERY_Y, NARTHEX, NAVE_X, PEND_R, R, RING_Y, TYMP_Z, exedrae, tympanumWindows } from './hagia';
 import { archPane, archWall, arc, line, type Opening, type Path } from './archWall';
 import { goldMosaic, marble, plaster } from './materials';
-import { medallionTexture, ochreTexture, revetmentTexture, seraphTexture } from './ornament';
+import { laceTexture, medallionTexture, ochreTexture, railingTexture, revetmentTexture, seraphTexture } from './ornament';
 import type { Tier } from './HagiaScene';
 
 const SEG: Record<Tier, number> = { low: 24, medium: 40, high: 64 };
-type Key = 'rev' | 'och' | 'cor' | 'gold' | 'plaster' | 'slab';
+type Key = 'rev' | 'och' | 'cor' | 'gold' | 'plaster' | 'slab' | 'rail';
 type Bucket = Record<Key, THREE.BufferGeometry[]>;
 const CORNICE = [GALLERY_Y, GALLERY_Y + 0.5] as const;
 
@@ -74,16 +74,19 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
   const seg = SEG[tier];
   const M = useMemo(() => {
     const ds = <T extends THREE.Material>(m: T) => { m.side = THREE.DoubleSide; return m; };
+    // fotoğraflardaki hardal sarısı: tam metal altın yerine yarı mat (mozaiğin üstü büyük ölçüde boyalı)
+    const tone = (m: THREE.MeshStandardMaterial, c: string) => { m.color.set(c); m.metalness = 0.55; m.roughness = 0.45; return m; };
     return {
-      domeGold: goldMosaic({ tess: [640, 150], side: THREE.BackSide, detail, lod: [8, 34], pattern: 1 }),
-      pendGold: goldMosaic({ tess: [220, 220], side: THREE.DoubleSide, detail, lod: [8, 34], color: '#cf9a36' }),
-      semiGold: goldMosaic({ tess: [320, 160], side: THREE.BackSide, detail, lod: [8, 34], color: '#c9953a', pattern: 2 }),
-      archGold: goldMosaic({ tess: [5, 5], side: THREE.DoubleSide, detail, lod: [8, 34], color: '#b98a3a' }),
+      domeGold: tone(goldMosaic({ tess: [640, 150], side: THREE.BackSide, detail, lod: [8, 34], pattern: 1 }), '#e3b24a'),
+      pendGold: tone(goldMosaic({ tess: [220, 220], side: THREE.DoubleSide, detail, lod: [8, 34], color: '#cf9a36' }), '#d9a743'),
+      semiGold: tone(goldMosaic({ tess: [320, 160], side: THREE.BackSide, detail, lod: [8, 34], color: '#c9953a', pattern: 2 }), '#dcaa44'),
+      archGold: tone(goldMosaic({ tess: [5, 5], side: THREE.DoubleSide, detail, lod: [8, 34], color: '#b98a3a' }), '#cf9e40'),
       rev: ds(new THREE.MeshStandardMaterial({ map: revetmentTexture(), roughness: 0.42, metalness: 0, envMapIntensity: 0.55 })),
       och: ds(new THREE.MeshStandardMaterial({ map: ochreTexture(), roughness: 0.92, metalness: 0, envMapIntensity: 0.4 })),
-      cor: ds(marble('white', [1, 1], 0.45)),
+      cor: ds(new THREE.MeshStandardMaterial({ map: laceTexture(), roughness: 0.7, metalness: 0, envMapIntensity: 0.5 })),
+      rail: new THREE.MeshStandardMaterial({ map: railingTexture(), color: '#ffffff', alphaTest: 0.5, roughness: 0.5, metalness: 0.6, side: THREE.DoubleSide }),
       floor: marble('floor', [6, 16], 0.16), carpet: carpetMaterial(),
-      slabTop: ds(marble('floor', [1, 1], 0.3)), slabUnder: ds(plaster('#6b5a44')),
+      slabTop: ds(marble('floor', [1, 1], 0.3)), slabUnder: ds(tone(goldMosaic({ tess: [3, 3], detail: false }), '#8f7136')),
       glass: new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1d6').multiplyScalar(1.6), toneMapped: false, side: THREE.DoubleSide }),
       medal: new THREE.MeshStandardMaterial({ map: medallionTexture(tier === 'low' ? 512 : 1024), roughness: 0.5, metalness: 0.3, side: THREE.DoubleSide }),
       seraph: new THREE.MeshStandardMaterial({ map: seraphTexture(), transparent: true, roughness: 0.6, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide }),
@@ -92,7 +95,7 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
   }, [detail, tier]);
 
   const G = useMemo(() => {
-    const b: Bucket = { rev: [], och: [], cor: [], gold: [], plaster: [], slab: [] };
+    const b: Bucket = { rev: [], och: [], cor: [], gold: [], plaster: [], slab: [], rail: [] };
     const panes: { pos: THREE.Vector3; rotY: number; w: number; h: number }[] = [];
     const tymTop = (s: number) => ARCH_Y + Math.sqrt(Math.max(0, R * R - (s - BAY) * (s - BAY))) + 0.2;
     for (const sz of [-1, 1]) {
@@ -153,11 +156,15 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
       const a = (sx > 0 ? 0 : Math.PI) + k * 0.5, e = 0.13, rr = R - 0.1;
       panes.push({ pos: new THREE.Vector3(sx * R + Math.cos(a) * Math.cos(e) * rr, ARCH_Y + Math.sin(e) * rr + 0.4, Math.sin(a) * Math.cos(e) * rr), rotY: Math.atan2(-Math.cos(a), -Math.sin(a)), w: 1.3, h: 2.6 });
     }
+    // galeri korkulukları: silmenin üstünde, nefe bakan yüzde (kuzey/güney arkadı ve eksedralar)
+    const RAIL = { y0: CORNICE[1], y1: CORNICE[1] + 1.1, thick: 0, uv: [1.2, 1.1] as [number, number] };
+    for (const sz of [-1, 1]) b.rail.push(archWall(line(-BAY, sz * (R - 0.8), BAY, sz * (R - 0.8)), RAIL));
+    for (const e of exedrae()) b.rail.push(archWall(arc(e.c[0], e.c[1], EXEDRA_R - 0.62, e.theta - EXEDRA_HALF, e.theta + EXEDRA_HALF), RAIL));
     const merge = (k: Key) => (b[k].length ? mergeGeometries(b[k].map((g) => (g.index ? g.toNonIndexed() : g)).map((g) => { if (!g.attributes.normal) g.computeVertexNormals(); return g; }))! : null);
     // pencere camları (batı ve apsis): tek InstancedMesh
     const glass = mergeGeometries(panes.map((w) => archPane(w.w, w.h).rotateY(w.rotY).translate(w.pos.x, w.pos.y, w.pos.z).toNonIndexed()))!;
     return {
-      rev: merge('rev'), och: merge('och'), cor: merge('cor'), gold: merge('gold'), glass,
+      rev: merge('rev'), och: merge('och'), rail: merge('rail'), cor: merge('cor'), gold: merge('gold'), glass,
       floorTop: slab(GALLERY_Y, 0), floorUnder: slab(GALLERY_Y - 0.5, 0),
       ceilUnder: slab(ARCADE.top - 0.4, 0.9), ceilTop: slab(ARCADE.top, 0.9),
       dome: new THREE.SphereGeometry(R, seg, Math.round(seg / 3), 0, Math.PI * 2, 0, Math.PI / 2).scale(1, DOME_RISE / R, 1),
@@ -187,6 +194,7 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
       {G.och && <mesh geometry={G.och} material={M.och} />}
       {G.cor && <mesh geometry={G.cor} material={M.cor} />}
       {G.gold && <mesh geometry={G.gold} material={M.archGold} />}
+      {G.rail && <mesh geometry={G.rail} material={M.rail} />}
       <mesh geometry={G.glass} material={M.glass} />
       {/* galeri döşemesi ve tavanı */}
       <mesh geometry={G.floorTop} material={M.slabTop} /><mesh geometry={G.floorUnder} material={M.slabUnder} />

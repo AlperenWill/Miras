@@ -152,3 +152,13 @@ Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`In
 - Ölçüler yaklaşıktır. Performans bu sürümde **ölçülmedi**.
 - Düzeltilen hata: dıştaki kubbe kasnağı silindirinin alt kapağı içeriden kubbeyi örtüyordu (`Outside.tsx`, artık kapaksız).
 
+
+## İç mekân v7 (16 iç fotoğrafa göre)
+- **Duvar kaplaması** (`ornament.ts` → `revetmentTexture`): gri-yeşil dalgalı damarlı, kitap açılımlı levhalar; arada dar mor porfir panolar;
+  gri oymalı "dantel" bordürler; altta krem bloklar ve benekli süpürgelik.
+- **Silmeler** dantel dokulu gri taş (`laceTexture`). Galeri kenarlarında koyu demir **ajur korkuluk** (`railingTexture`).
+- **Üst yüzeyler** hardal sarısı (`ochreTexture`, dökülmüş lekeler ve soluk lacivert rozetler); kubbe/konk/kemer altın tonları ayarlandı;
+  yan nef tavanları koyu altın.
+- **Avizeler:** 9 büyük + 8 küçük (yan neflerde); 3 halka, alev biçimli ampuller, Bezier kollar, küçük göbek.
+- **Sütunlar:** `verd` paleti gri-yeşile çekildi. Bu da `marbleTextures` üzerinden Dolmabahçe'yi etkiler.
+- Henüz yok: beyaz mermer müezzin mahfilleri, apsis vitrayı ve mavi hat kuşağı. Performans **ölçülmedi**.
