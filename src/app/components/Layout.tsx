@@ -90,7 +90,7 @@ export function Layout() {
         </div>
       </main>
 
-      <AssistantWidget />
+      {!fullBleed && <AssistantWidget />}
     </div>
   );
 }

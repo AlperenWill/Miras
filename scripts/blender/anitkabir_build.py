@@ -223,10 +223,17 @@ mz.box('traverten', ax0 - 0.45, ax1 + 0.45, TOP + 1.85, TOP + 2.35, -az - 0.45, 
 mz.box('tas', ax0 - 0.3, ax1 + 0.3, TOP + 2.35, TOP + 2.6, -az - 0.3, az + 0.3, skip=('-y',), mats={'+y': 'traverten'})
 # kurşun kaplı alçak kırma çatı
 def hip(part, mat, x0, x1, z0, z1, y, rise):
-    L, S = x1 - x0, z1 - z0; r = (L - S) / 2; cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    L, S = x1 - x0, z1 - z0; cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
     A, B_, C, Dd = (x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)
-    R1, R2 = (cx - r, y + rise, cz), (cx + r, y + rise, cz)
-    for pts in ([A, R1, R2, B_], [C, R2, R1, Dd], [Dd, R1, A], [B_, R2, C]):
+    if L >= S:   # mahya x boyunca
+        r = (L - S) / 2; R1, R2 = (cx - r, y + rise, cz), (cx + r, y + rise, cz)
+        faces = ([A, R1, R2, B_], [C, R2, R1, Dd], [Dd, R1, A], [B_, R2, C])
+    else:        # mahya z boyunca (uzun yan revak); eskiden ters dönüp dev piramit oluyordu
+        r = (S - L) / 2; R1, R2 = (cx, y + rise, cz - r), (cx, y + rise, cz + r)
+        for pts, n in (([A, R1, B_], (0, 1, -1)), ([C, R2, Dd], (0, 1, 1)), ([Dd, R2, R1, A], (-1, 1, 0)), ([B_, R1, R2, C], (1, 1, 0))):
+            part.poly_n(mat, pts, n)
+        return
+    for pts in faces:
         part.poly(mat, pts)
 hip(mz, 'cati_acik', ax0 - 0.1, ax1 + 0.1, -az - 0.1, az + 0.1, TOP + 2.6, 0.45)   # fotoğraf 5, 11: neredeyse düz, açık gri kurşun
 
