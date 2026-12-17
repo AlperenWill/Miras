@@ -1,6 +1,6 @@
 /** Kapadokya balonu: katman seçerek her noktaya ulaşılabilir; zemine çarpmaz; sınırda geri itilir */
 import { describe, expect, it } from 'vitest';
-import { BOUND, LAYERS, SPOTS, START, heightAt, layerAt, nearSpot, step, wind, type Balloon } from '../src/app/games/kapadokya/flight';
+import { BOUND, LANDING, LAYERS, SPOTS, START, heightAt, landed, layerAt, nearSpot, step, wind, type Balloon } from '../src/app/games/kapadokya/flight';
 
 /** Basit pilot: her 5 sn'de hedefe en çok yaklaştıran katmanı seçer, o katmanın ortasına yükselir/alçalır */
 function fly(target: [number, number], maxT = 900) {
@@ -21,6 +21,12 @@ describe('Kapadokya balon uçuşu', () => {
   });
   it('her noktaya katman seçerek 15 dakikadan kısa sürede ulaşılır', () => {
     for (const s of SPOTS) expect(fly(s.at), s.id).toBeLessThan(900);
+  });
+  it('iniş tarlasına ulaşılır ve kapakla inilir', () => {
+    expect(fly([LANDING.x, LANDING.z])).toBeLessThan(900);
+    let b: Balloon = { x: LANDING.x - 30, z: LANDING.z, y: heightAt(LANDING.x, LANDING.z) + 15, vy: 0 };
+    for (let t = 0; t < 12; t += 0.1) b = step(b, -1, 0.1, t);
+    expect(landed(b)).toBe(true);
   });
   it('sınırın dışında rüzgâr merkeze iter; nokta yakınında “görüldü”', () => {
     const [wx] = wind(BOUND + 60, 0, 20); expect(wx).toBeLessThan(0);

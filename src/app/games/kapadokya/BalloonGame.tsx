@@ -13,13 +13,13 @@ import { PHOTOS } from './photos';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
-import { PerformanceMonitor, Sky } from '@react-three/drei';
+import { PerformanceMonitor } from '@react-three/drei';
 import { create } from 'zustand';
 import { ArrowDown, ArrowLeft, ArrowUp, Flame, MapPin, Move, Search, Wind } from 'lucide-react';
 import { applyFp, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
 import { ActionDock, Controls, EndSheet, Hint, Hud, InfoSheet, Objective, RoundAction, GameMenu, StartSheet, ToolPanel, TopBar } from '../shared/hud/Hud';
-import { LAYERS, SPOTS, START, UCHISAR, heightAt, layerAt, nearSpot, step, wind, type Balloon, type Spot } from './flight';
+import { LANDING, LAYERS, SPOTS, START, TOWN, UCHISAR, heightAt, landed, layerAt, nearSpot, step, wind, type Balloon, type Spot } from './flight';
 import { speakTr } from '../shared/voice';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { adaptive, initialTier, useSettings } from '../shared/hud/settings';
@@ -49,8 +49,8 @@ class BalloonAudio {
 const audio = new BalloonAudio();
 
 /* ---------- durum ---------- */
-interface S { started: boolean; paused: boolean; seen: string[]; card: Spot | null; near: Spot | null; agl: number; layer: number; endShown: boolean; set: (p: Partial<S>) => void }
-const INITIAL = { started: false, paused: false, seen: [] as string[], card: null, near: null, agl: 0, layer: 0, endShown: false };
+interface S { started: boolean; paused: boolean; seen: string[]; card: Spot | null; near: Spot | null; agl: number; layer: number; endShown: boolean; landed: boolean; set: (p: Partial<S>) => void }
+const INITIAL = { started: false, paused: false, seen: [] as string[], card: null, near: null, agl: 0, layer: 0, endShown: false, landed: false };
 const useDb = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
 const live = { b: { ...START } as Balloon, input: 0, t: 0, view: { yaw: 0, pitch: -0.15 }, burn: false, vrIn: 0 };
 
@@ -90,7 +90,7 @@ function Game({ onExit }: { onExit: () => void }) {
       </Canvas>
       <Hud theme={THEME}>
         <TopBar onExit={onExit}
-          objective={S.started ? <Objective icon={<MapPin size={15} />} label={next ? `Sıradaki: ${next.name}` : 'Bütün noktalar görüldü'} done={S.seen.length} total={SPOTS.length} /> : undefined}
+          objective={S.started ? <Objective icon={<MapPin size={15} />} label={next ? `Sıradaki: ${next.name}` : S.landed ? 'Balon indi' : 'İniş tarlasına in (bayrak)'} done={S.seen.length} total={SPOTS.length} /> : undefined}
           right={<GameMenu onPause={(v) => S.set({ paused: v })} help={<Controls items={CONTROLS} />} onRestart={restart} onExit={onExit} />} />
         {S.started && <>
           {/* rüzgâr katmanları: hangi yükseklikte rüzgâr nereye eser (oklar kameraya göre) */}
@@ -107,9 +107,9 @@ function Game({ onExit }: { onExit: () => void }) {
         </>}
         {S.card && <InfoSheet kicker={`Kapadokya · ${S.seen.indexOf(S.card.id) + 1}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} photo={PHOTOS[S.card.id]} onClose={close} onListen={() => audio.speak(`${S.card!.name}. ${S.card!.text}`)} />}
         {!S.started && <StartSheet kicker="Nevşehir · Göreme · UNESCO Dünya Mirası" title="Gün Doğumunda Balon"
-          intro={<>Balonun dümeni yok: brülörle yüksel, kapakla alçal. Her yükseklikte rüzgâr başka yöne eser. Doğru katmanı yakala, beş noktanın üstünden geç.</>}
+          intro={<>Balonun dümeni yok: brülörle yüksel, kapakla alçal. Her yükseklikte rüzgâr başka yöne eser. Doğru katmanı yakala, her noktanın üstünden geç, sonunda bayraklı tarlaya in.</>}
           controls={CONTROLS} note="Arazi stilizedir, mesafeler kısaltılmıştır. Rüzgâr katmanları oyun için basitleştirilmiştir." cta="Havalan" ctaIcon={<Flame size={18} />} onStart={start} onExit={onExit} />}
-        {S.started && S.seen.length === SPOTS.length && !S.endShown && !S.card && <EndSheet kicker="Beş noktanın hepsi" title="Rüzgârı okumayı öğrendin" text="Dümensiz bir balonla vadileri gezdin. Gerçek pilotlar da yönü böyle, yüksekliği değiştirerek seçer." onStay={() => S.set({ endShown: true })} stayLabel="Uçmaya devam" onExit={onExit} onRestart={restart} badge={<Flame size={24} />} />}
+        {S.started && S.landed && !S.endShown && !S.card && <EndSheet kicker={`${SPOTS.length} nokta · güvenli iniş`} title="Rüzgârı okumayı öğrendin" text="Dümensiz bir balonla vadileri gezip tarlaya indin. Gerçek pilotlar da yönü yüksekliği değiştirerek seçer; inişten sonra yer ekibi balonu römorka yükler." onStay={() => S.set({ endShown: true })} stayLabel="Uçmaya devam" onExit={onExit} onRestart={restart} badge={<Flame size={24} />} />}
       </Hud>
     </div>
   );
@@ -125,15 +125,14 @@ function WindRow({ name, dir, on, range }: { name: string; dir: [number, number]
 function World({ tier }: { tier: Tier }) {
   return (
     <group>
-      <Sky sunPosition={[400, 40, -300]} turbidity={8} rayleigh={2.5} mieCoefficient={0.006} mieDirectionalG={0.9} />
-      <fog attach="fog" args={['#f1c9a6', 300, 1400]} />
-      <hemisphereLight args={['#ffe6cc', '#8a6a52', 0.9]} />
-      <directionalLight position={[400, 120, -300]} intensity={2.2} color="#ffc98a" />
-      <ambientLight intensity={0.2} />
+      <Sunrise />
       <Terrain tier={tier} />
       <Chimneys n={tier === 'low' ? 350 : tier === 'medium' ? 700 : 1100} />
       <Uchisar />
-      <OtherBalloons n={tier === 'low' ? 10 : 24} />
+      <Town n={tier === 'low' ? 90 : 190} />
+      <Mountains />
+      <Landing />
+      <OtherBalloons n={tier === 'low' ? 18 : tier === 'medium' ? 36 : 54} />
       <PlayerBalloon />
       <Controller />
     </group>
@@ -142,9 +141,13 @@ function World({ tier }: { tier: Tier }) {
 function Terrain({ tier }: { tier: Tier }) {
   const geo = useMemo(() => {
     const N = tier === 'high' ? 200 : tier === 'medium' ? 150 : 100, g = new THREE.PlaneGeometry(1600, 1600, N, N); g.rotateX(-Math.PI / 2);
-    const p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), tuff = new THREE.Color('#e8d3b0'), rose = new THREE.Color('#d9a38c'), vine = new THREE.Color('#9a9a5a'), r = rng(3);
+    const p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), tuff = new THREE.Color('#e8d3b0'), rose = new THREE.Color('#d9a38c'), vine = new THREE.Color('#8f9a58'), white = new THREE.Color('#f6f1e8'), street = new THREE.Color('#9d9286'), r = rng(3);
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = heightAt(x, z); p.setY(i, y);
-      c.copy(tuff).lerp(rose, Math.max(0, Math.sin(x * 0.01 + z * 0.006)) * 0.6); if (y < 12 && r() < 0.8) c.lerp(vine, 0.55); c.multiplyScalar(0.92 + r() * 0.1); col.set([c.r, c.g, c.b], i * 3); }
+      c.copy(tuff).lerp(rose, Math.max(0, Math.sin(x * 0.01 + z * 0.006)) * 0.45);
+      c.lerp(rose, Math.exp(-(((x - 150) ** 2 + (z - 60) ** 2) / 5000)) * 0.8);   // Kızılçukur: pembe/kızıl kayalar
+      c.lerp(white, Math.max(0, Math.sin(x * 0.35 + Math.sin(z * 0.08) * 3)) * Math.max(0, Math.min(1, (20 - y) / 10)) * 0.7);   // vadi tabanında beyaz, dalgalı tüf sırtları
+      const tw = Math.hypot(x - TOWN.x, z - TOWN.z); if (tw < TOWN.r + 5) c.lerp(street, 0.75 * Math.min(1, (TOWN.r + 5 - tw) / 12));   // kasaba: gri taş sokak zemini
+      else if (y < 14 && r() < 0.7) c.lerp(vine, 0.5); c.multiplyScalar(0.92 + r() * 0.1); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
   }, [tier]);
   return <mesh geometry={geo}><meshStandardMaterial vertexColors roughness={0.95} flatShading /></mesh>;
@@ -164,7 +167,7 @@ function Chimneys({ n }: { n: number }) {
   const cap = useMemo(() => { const g = new THREE.SphereGeometry(1.25, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.55); g.scale(1.25, 0.75, 1.15); g.translate(0, 0.1, 0); return g; }, []);
   useEffect(() => { const r = rng(11), o = new THREE.Object3D(), centers = [...SPOTS.map((s) => s.at), [60, 60], [-20, -120], [200, -20]] as [number, number][]; let k = 0;
     for (let i = 0; i < n * 3 && k < n; i++) { const c = centers[Math.floor(r() * centers.length)], ang = r() * 6.28, d = 8 + Math.pow(r(), 0.7) * 120, x = c[0] + Math.cos(ang) * d, z = c[1] + Math.sin(ang) * d;
-      if (Math.hypot(x - UCHISAR.x, z - UCHISAR.z) < UCHISAR.r * 0.9 || Math.hypot(x - START.x, z - START.z) < 18) continue;
+      if (Math.hypot(x - UCHISAR.x, z - UCHISAR.z) < UCHISAR.r * 0.9 || Math.hypot(x - START.x, z - START.z) < 18 || Math.hypot(x - TOWN.x, z - TOWN.z) < TOWN.r * 0.8 || Math.hypot(x - LANDING.x, z - LANDING.z) < LANDING.r + 10) continue;
       const h = 6 + r() * 16, w = 0.6 + r() * 0.7, y = heightAt(x, z) - 0.5; o.position.set(x, y, z); o.rotation.set(0, r() * 6, 0); o.scale.set(w, h, w); o.updateMatrix(); a.current?.setMatrixAt(k, o.matrix);
       o.position.set(x, y + h - 0.15, z); o.scale.set(w * 0.9, w * (0.8 + r() * 0.5), w * 0.9); o.updateMatrix(); b.current?.setMatrixAt(k, o.matrix); k++; }
     for (const m of [a.current, b.current]) if (m) { m.count = k; m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); } }, [n]);
@@ -181,9 +184,13 @@ function Uchisar() {
   return <instancedMesh ref={ref} args={[undefined, undefined, N]}><boxGeometry args={[1, 1.2, 1]} /><meshBasicMaterial color="#3b2b22" /></instancedMesh>;
 }
 /** Balon gövdesi: armut biçimli (Lathe), dilimli renkli doku */
-function envelopeGeo() { const pts: THREE.Vector2[] = []; for (let i = 0; i <= 20; i++) { const t = i / 20, y = t * 20, r = t < 0.25 ? 2 + t * 22 : 7.5 * Math.sin(Math.PI * Math.min(1, 0.32 + t * 0.78)) + 0.4; pts.push(new THREE.Vector2(Math.max(0.01, i === 20 ? 0.01 : r), y)); } return new THREE.LatheGeometry(pts, 24); }
+function envelopeGeo() {   // ağız (dar) → konik alt → küresel üst; gerçek sıcak hava balonu kesiti
+  const pts: THREE.Vector2[] = [], R0 = 7.5, yc = 12, a0 = -0.95; pts.push(new THREE.Vector2(1.1, 0));
+  for (let i = 1; i <= 6; i++) { const t = i / 6, ex = R0 * Math.cos(a0), ey = yc + R0 * Math.sin(a0); pts.push(new THREE.Vector2(1.1 + (ex - 1.1) * t, ey * t - 0.4 * Math.sin(t * Math.PI))); }
+  for (let i = 1; i <= 22; i++) { const a = a0 + (Math.PI / 2 - a0) * (i / 22); pts.push(new THREE.Vector2(Math.max(0.01, R0 * Math.cos(a)), yc + R0 * Math.sin(a))); }
+  return new THREE.LatheGeometry(pts, 32); }
 function stripeTex(colors: string[]) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d')!; colors.forEach((col, i) => { g.fillStyle = col; g.fillRect((i * 256) / colors.length, 0, 256 / colors.length + 1, 64); }); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, 26, 256, 8); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(3, 1); return t; }
-const ENV = envelopeGeo();
+const ENV = envelopeGeo(), BOX = new THREE.BoxGeometry(1, 1, 1), BASKET = new THREE.BoxGeometry(1.5, 1.1, 1.5).translate(0, -1.0, 0);
 function PlayerBalloon() {
   const g = useRef<THREE.Group>(null), flame = useRef<THREE.Mesh>(null), tex = useMemo(() => stripeTex(['#e8483f', '#f2c230', '#2e7d8f', '#f2efe6']), []);
   useFrame(({ clock }) => { const b = live.b; if (!g.current) return; g.current.position.set(b.x, b.y, b.z); g.current.rotation.z = Math.sin(clock.elapsedTime * 0.6) * 0.015;
@@ -200,15 +207,127 @@ function PlayerBalloon() {
     </group>
   );
 }
+/** Balon desenleri: dikey dilim, yatay bant, zikzak, baklava — dikiş çizgileriyle (fotoğraflardaki gibi) */
+type Pat = 'v' | 'h' | 'z' | 'd';
+const PATTERNS: [Pat, string[]][] = [
+  ['v', ['#e8483f', '#f7f3ea']], ['h', ['#2f6fd0', '#f2c230', '#e8483f', '#f7f3ea']], ['z', ['#f08a24', '#f7f3ea', '#3a7bd5']],
+  ['v', ['#f2c230', '#e8483f', '#43a047', '#3a7bd5']], ['d', ['#8e44ad', '#f2c230']], ['h', ['#ff7f50', '#f7f3ea', '#e8483f']],
+  ['z', ['#e8483f', '#f2c230']], ['v', ['#3a7bd5', '#f7f3ea']],
+];
+function balloonTex([kind, cols]: [Pat, string[]]) {
+  const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!;
+  g.fillStyle = cols[0]; g.fillRect(0, 0, W, H);
+  if (kind === 'v') { const n = 16; for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; g.fillRect((i * W) / n, 0, W / n + 1, H); } }
+  if (kind === 'h') { const n = cols.length * 2; for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; g.fillRect(0, (i * H) / n, W, H / n + 1); } }
+  if (kind === 'z') { g.fillStyle = cols[1]; g.fillRect(0, H * 0.42, W, H * 0.28); g.fillStyle = cols[2 % cols.length]; g.beginPath(); for (let x = 0; x <= W; x += 32) { g.lineTo(x, H * (x / 32 % 2 ? 0.5 : 0.62)); } g.lineTo(W, H * 0.7); g.lineTo(0, H * 0.7); g.fill(); }
+  if (kind === 'd') { g.fillStyle = cols[1]; for (let x = 0; x < W; x += 64) for (let y = 0; y < H; y += 64) { g.beginPath(); g.moveTo(x + 32, y); g.lineTo(x + 64, y + 32); g.lineTo(x + 32, y + 64); g.lineTo(x, y + 32); g.fill(); } }
+  g.fillStyle = 'rgba(0,0,0,.16)'; for (let i = 0; i < 16; i++) g.fillRect((i * W) / 16, 0, 2, H);   // dikiş (gore) çizgileri
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 0, W, H * 0.06);   // ağız kenarı
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+/** Öteki balonlar: desen başına bir instanced gövde + ortak sepet. Bir kısmı yerde şişirilir (iniş tarlası ve kasaba çevresi). */
 function OtherBalloons({ n }: { n: number }) {
-  const env = useRef<THREE.InstancedMesh>(null), seeds = useMemo(() => { const r = rng(21); return Array.from({ length: n }, () => ({ x: (r() - 0.5) * 500, z: (r() - 0.5) * 500, agl: 20 + r() * 220, s: 0.7 + r() * 0.5 })); }, [n]);
-  const o = useMemo(() => new THREE.Object3D(), []), cols = ['#e8483f', '#f2c230', '#3a7bd5', '#43a047', '#8e44ad', '#ff7f50', '#ffffff'];
-  useEffect(() => { const m = env.current; if (!m) return; const c = new THREE.Color(), r = rng(4); for (let i = 0; i < n; i++) m.setColorAt(i, c.set(cols[Math.floor(r() * cols.length)])); if (m.instanceColor) m.instanceColor.needsUpdate = true; }, [n]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useFrame((_, raw) => { const m = env.current; if (!m) return; const dt = Math.min(raw, 0.05);
-    seeds.forEach((q, i) => { const [wx, wz] = wind(q.x, q.z, q.agl, live.t); q.x += wx * dt * 0.8; q.z += wz * dt * 0.8; if (Math.hypot(q.x, q.z) > 420) { q.x *= -0.8; q.z *= -0.8; }
-      o.position.set(q.x, heightAt(q.x, q.z) + q.agl + 4, q.z); o.scale.setScalar(q.s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
-    m.instanceMatrix.needsUpdate = true; });
-  return <instancedMesh ref={env} args={[ENV, undefined, n]} frustumCulled={false}><meshStandardMaterial roughness={0.7} /></instancedMesh>;
+  const K = PATTERNS.length, per = Math.ceil(n / K);
+  const mats = useMemo(() => PATTERNS.map((p) => new THREE.MeshStandardMaterial({ map: balloonTex(p), roughness: 0.65, side: THREE.DoubleSide })), []);
+  const seeds = useMemo(() => { const r = rng(21); return Array.from({ length: per * K }, (_, i) => { const ground = i % 7 === 3; const c = ground ? (i % 2 ? LANDING : TOWN) : null;
+    return { x: c ? c.x + (r() - 0.5) * 70 : (r() - 0.5) * 520, z: c ? c.z + (r() - 0.5) * 70 + (c === TOWN ? 70 : 0) : (r() - 0.5) * 520, agl: ground ? 0 : 15 + r() * 240, s: 0.75 + r() * 0.45, ground, ph: r() * 6 }; }); }, [per, K]);
+  const env = useRef<(THREE.InstancedMesh | null)[]>([]), bas = useRef<THREE.InstancedMesh>(null), o = useMemo(() => new THREE.Object3D(), []);
+  useFrame(({ clock }, raw) => { const dt = Math.min(raw, 0.05);
+    seeds.forEach((q, i) => {
+      if (!q.ground) { const [wx, wz] = wind(q.x, q.z, q.agl, live.t); q.x += wx * dt * 0.8; q.z += wz * dt * 0.8; if (Math.hypot(q.x, q.z) > 420) { q.x *= -0.8; q.z *= -0.8; } }
+      const gy = heightAt(q.x, q.z), inflate = q.ground ? 0.55 + 0.45 * Math.min(1, Math.max(0, (live.t - q.ph * 8) / 40)) : 1;   // yerdekiler yavaş yavaş dolar
+      o.position.set(q.x, gy + q.agl + (q.ground ? 4.2 * q.s * inflate : 4) + Math.sin(clock.elapsedTime * 0.3 + q.ph) * (q.ground ? 0 : 0.6), q.z); o.rotation.set(0, q.ph, 0); o.scale.set(q.s, q.s * inflate, q.s); o.updateMatrix();
+      env.current[i % K]?.setMatrixAt(Math.floor(i / K), o.matrix); bas.current?.setMatrixAt(i, o.matrix); });
+    for (const m of env.current) if (m) m.instanceMatrix.needsUpdate = true; if (bas.current) bas.current.instanceMatrix.needsUpdate = true; });
+  return (<>
+    {mats.map((m, k) => <instancedMesh key={k} ref={(el) => { env.current[k] = el; }} args={[ENV, m, per]} frustumCulled={false} />)}
+    <instancedMesh ref={bas} args={[BASKET, undefined, per * K]} frustumCulled={false}><meshStandardMaterial color="#7a5a34" roughness={1} /></instancedMesh>
+  </>);
+}
+
+/** Gün doğumu: güneş zamanla yükselir; gök, ışık ve sis rengi pembeden altına döner */
+function Sunrise() {
+  const sky = useRef<THREE.Mesh>(null), sun = useRef<THREE.DirectionalLight>(null), hemi = useRef<THREE.HemisphereLight>(null), { scene } = useThree();
+  const fog = useMemo(() => new THREE.Fog('#f3c3a4', 300, 1500), []), a = useMemo(() => new THREE.Color('#f2bea6'), []), b = useMemo(() => new THREE.Color('#f6d3ae'), []);
+  useEffect(() => { scene.fog = fog; return () => { scene.fog = null; }; }, [scene, fog]);
+  // gök kubbesi: ufukta şeftali, ortada pembe, tepede yumuşak mavi; güneş tarafı daha parlak (fotoğraflardaki gün doğumu)
+  const dome = useMemo(() => { const g = new THREE.SphereGeometry(2200, 48, 24), q = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(q.count * 3), c = new THREE.Color(),
+      hz = new THREE.Color('#f7c48f'), pk = new THREE.Color('#eeb0b2'), tp = new THREE.Color('#9ab8dc'), sd = new THREE.Vector3(0.8, 0, -0.6).normalize(), v = new THREE.Vector3();
+    for (let i = 0; i < q.count; i++) { v.set(q.getX(i), q.getY(i), q.getZ(i)).normalize(); const h = Math.max(0, v.y), toward = Math.max(0, v.x * sd.x + v.z * sd.z);
+      c.copy(hz).lerp(pk, Math.min(1, h * 4)).lerp(tp, Math.max(0, Math.min(1, (h - 0.2) * 1.6))); c.lerp(new THREE.Color('#fff0cf'), toward ** 6 * Math.max(0, 1 - h * 3) * 0.8); col.set([c.r, c.g, c.b], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; }, []);
+  const disc = useRef<THREE.Mesh>(null), { camera } = useThree();
+  useFrame(() => { const k = Math.min(1, live.t / 420), e = 0.015 + k * 0.2, p: [number, number, number] = [Math.cos(e) * 0.8 * 400, Math.sin(e) * 400, -Math.cos(e) * 0.6 * 400];
+    sky.current?.position.copy(camera.position); if (disc.current) { disc.current.position.set(camera.position.x + p[0] * 5, camera.position.y + p[1] * 5, camera.position.z + p[2] * 5); disc.current.lookAt(camera.position); }
+    if (sun.current) { sun.current.position.set(...p); sun.current.intensity = 1.4 + k * 1.3; sun.current.color.setRGB(1, 0.7 + k * 0.2, 0.48 + k * 0.3); }
+    if (hemi.current) hemi.current.intensity = 0.7 + k * 0.35;
+    fog.color.copy(a).lerp(b, k); });
+  return (<>
+    <mesh ref={sky} geometry={dome} renderOrder={-1}><meshBasicMaterial vertexColors side={THREE.BackSide} fog={false} depthWrite={false} /></mesh>
+    <mesh ref={disc} renderOrder={-1}><circleGeometry args={[28, 32]} /><meshBasicMaterial color="#fff1c8" fog={false} toneMapped={false} depthWrite={false} /></mesh>
+    <hemisphereLight ref={hemi} args={['#ffe2d0', '#8a6a52', 0.8]} />
+    <directionalLight ref={sun} position={[320, 6, -240]} intensity={1.6} color="#ffb27a" />
+    <ambientLight intensity={0.18} />
+  </>);
+}
+
+/** Göreme kasabası: krem/şeftali renkli düz damlı taş evler, bir kısmı kiremit çatılı; kavaklar ve kasabadan çıkan yol */
+function Town({ n }: { n: number }) {
+  const box = useRef<THREE.InstancedMesh>(null), roof = useRef<THREE.InstancedMesh>(null), tree = useRef<THREE.InstancedMesh>(null), T = Math.round(n * 0.7);
+  const win = useMemo(() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = '#5a4535'; g.fillRect(8, 18, 12, 16); g.fillRect(40, 18, 12, 16); g.fillRect(26, 40, 12, 24); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, 0, 64, 5);   // pencereler, kapı, saçak gölgesi
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }, []);
+  const houseMats = useMemo(() => { const w = new THREE.MeshStandardMaterial({ map: win, roughness: 0.95 }), top = new THREE.MeshStandardMaterial({ roughness: 1 }); return [w, w, top, top, w, w]; }, [win]);   // pencere yalnız yan yüzlerde
+  const roofGeo = useMemo(() => new THREE.ConeGeometry(0.75, 0.45, 4).rotateY(Math.PI / 4).translate(0, 0.22, 0), []);
+  const road = useMemo(() => { const pts: THREE.Vector3[] = []; for (let i = 0; i <= 60; i++) { const t = i / 60, x = TOWN.x - 70 + t * 330, z = TOWN.z + 10 + Math.sin(t * 5) * 22 - t * 40; pts.push(new THREE.Vector3(x, 0, z)); }
+    const pos: number[] = [], idx: number[] = []; pts.forEach((p, i) => { const q = pts[Math.min(i + 1, pts.length - 1)], r = pts[Math.max(i - 1, 0)], dx = q.x - r.x, dz = q.z - r.z, l = Math.hypot(dx, dz) || 1, nx = -dz / l * 3, nz = dx / l * 3;
+      for (const s of [1, -1]) { const x = p.x + nx * s, z = p.z + nz * s; pos.push(x, heightAt(x, z) + 0.35, z); } if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }, []);
+  useEffect(() => { const r = rng(17), o = new THREE.Object3D(), c = new THREE.Color(), cols = ['#fbf3e4', '#f6e2c8', '#fff8ee', '#f3d4b4', '#efe6d6', '#f7d9bd'];
+    let k = 0, rk = 0; for (let i = 0; i < n * 4 && k < n; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * TOWN.r, x = TOWN.x + Math.cos(a) * d, z = TOWN.z + Math.sin(a) * d;
+      const w = 4 + r() * 5, h = 3 + r() * (r() < 0.2 ? 6 : 3), dp = 4 + r() * 5, y = heightAt(x, z) - 0.6, ry = Math.round(r() * 4) * Math.PI / 2 + (r() - 0.5) * 0.3;
+      o.position.set(x, y + h / 2, z); o.rotation.set(0, ry, 0); o.scale.set(w, h, dp); o.updateMatrix(); box.current?.setMatrixAt(k, o.matrix); box.current?.setColorAt(k, c.set(cols[Math.floor(r() * cols.length)]).multiplyScalar(0.92 + r() * 0.1));
+      if (r() < 0.35) { o.position.set(x, y + h, z); o.scale.set(w * 1.05, Math.min(w, dp) * 0.9, dp * 1.05); o.updateMatrix(); roof.current?.setMatrixAt(rk++, o.matrix); } k++; }
+    for (const m of [box.current, roof.current]) if (m) { m.count = m === box.current ? k : rk; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }
+    let t = 0; for (let i = 0; i < T * 4 && t < T; i++) { const a = r() * 6.28, d = TOWN.r * (0.5 + r() * 1.2), x = TOWN.x + Math.cos(a) * d, z = TOWN.z + Math.sin(a) * d, h = 7 + r() * 6;
+      o.position.set(x, heightAt(x, z) + h / 2 - 0.5, z); o.rotation.set(0, 0, 0); o.scale.set(1.1 + r() * 0.6, h, 1.1 + r() * 0.6); o.updateMatrix(); tree.current?.setMatrixAt(t++, o.matrix); }
+    if (tree.current) { tree.current.count = t; tree.current.instanceMatrix.needsUpdate = true; tree.current.computeBoundingSphere(); }  }, [n, T]);
+  return (<group>
+    <instancedMesh ref={box} args={[BOX, houseMats, n]} />
+    <instancedMesh ref={roof} args={[roofGeo, undefined, n]}><meshStandardMaterial color="#b4553a" roughness={0.9} flatShading /></instancedMesh>
+    <instancedMesh ref={tree} args={[undefined, undefined, T]}><coneGeometry args={[0.5, 1, 6]} /><meshStandardMaterial color="#5f7a3a" roughness={1} flatShading /></instancedMesh>
+    <mesh geometry={road}><meshStandardMaterial color="#6d655d" roughness={1} polygonOffset polygonOffsetFactor={-2} /></mesh>
+  </group>);
+}
+
+/** Ufuk: karlı Erciyes ve çevredeki sıradağlar; uzak olduğundan sisten etkilenmez, pus rengiyle boyanır */
+function Mountains() {
+  const geo = useMemo(() => {
+    const g = new THREE.CylinderGeometry(900, 1250, 1, 160, 1, true).toNonIndexed() as THREE.BufferGeometry, p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (y > 0) { const a = Math.atan2(z, x); p.setY(i, 30 + 80 * Math.abs(Math.sin(a * 3.1)) * Math.abs(Math.sin(a * 7.3 + 1)) + 40 * Math.abs(Math.sin(a * 13))); } else p.setY(i, -40); }
+    g.computeVertexNormals(); return g; }, []);
+  const erc = useMemo(() => { const g = new THREE.ConeGeometry(560, 420, 48, 6).toNonIndexed() as THREE.BufferGeometry, p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), rock = new THREE.Color('#ad98ae'), snow = new THREE.Color('#f8f2f4');
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)); p.setX(i, p.getX(i) * (1 + 0.06 * Math.sin(a * 9))); const k = (y + 210) / 420; c.copy(rock).lerp(snow, Math.max(0, Math.min(1, (k - 0.62) * 4 + 0.4 * Math.sin(a * 11)))); col.set([c.r, c.g, c.b], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }, []);
+  return (<group>
+    <mesh geometry={geo}><meshBasicMaterial color="#c8afb6" fog={false} side={THREE.DoubleSide} /></mesh>
+    <mesh geometry={erc} position={[1500, 160, 800]}><meshBasicMaterial vertexColors fog={false} /></mesh>
+  </group>);
+}
+
+/** İniş tarlası: beyaz çarpı işaret, bayrak direği ve yer ekibinin römorklu aracı */
+function Landing() {
+  const y = heightAt(LANDING.x, LANDING.z);
+  return (<group position={[LANDING.x, y, LANDING.z]}>
+    {[0.78, -0.78].map((r) => <mesh key={r} rotation={[-Math.PI / 2, 0, r]} position={[0, 0.3, 0]}><planeGeometry args={[30, 3]} /><meshBasicMaterial color="#ffffff" polygonOffset polygonOffsetFactor={-2} /></mesh>)}
+    <mesh position={[0, 6, 0]}><cylinderGeometry args={[0.15, 0.15, 12, 6]} /><meshStandardMaterial color="#eeeeee" /></mesh>
+    <mesh position={[1.6, 10.8, 0]}><boxGeometry args={[3.2, 2, 0.05]} /><meshBasicMaterial color={THEME.accent} toneMapped={false} /></mesh>
+    <group position={[18, 0, 10]} rotation-y={0.6}>
+      <mesh position={[0, 1.2, 0]}><boxGeometry args={[5, 1.6, 2.2]} /><meshStandardMaterial color="#f4f4f0" /></mesh>
+      <mesh position={[0.9, 2.4, 0]}><boxGeometry args={[2.2, 1, 2]} /><meshStandardMaterial color="#2c3e50" /></mesh>
+      <mesh position={[-5.2, 1, 0]}><boxGeometry args={[4, 1.2, 2.2]} /><meshStandardMaterial color="#8a6a3e" /></mesh>
+    </group>
+  </group>);
 }
 
 /* ---------- uçuş + kamera ---------- */
@@ -221,10 +340,13 @@ function Controller() {
     const b = live.b, agl = b.y - heightAt(b.x, b.z), layer = Math.max(0, layerAt(agl));
     if (Math.abs(agl - st.current.agl) > 1 || layer !== st.current.layer) { st.current.agl = agl; st.current.layer = layer; S.set({ agl, layer }); }
     const sp = S.started ? nearSpot(b) : null;
+    if (S.started && !S.landed && S.seen.length === SPOTS.length && landed(b)) S.set({ landed: true });
     if ((sp?.id ?? '') !== st.current.spot) { st.current.spot = sp?.id ?? ''; S.set({ near: sp }); }   // kart kendiliğinden açılmaz: "İncele" (E)
     // kamera: başlıkta dışarıdan; uçuşta sepetin içinden birinci şahıs
     if (!S.started) { _c.set(b.x + 30, b.y + 14, b.z + 40); cam.current.lerp(_c, 1 - Math.exp(-dt * 3)); camera.position.copy(cam.current); camera.lookAt(_t.set(b.x, b.y + 4, b.z)); }
-    else if (!useXr.getState().on) applyFp(camera, b.x + 0.25, b.y + 1.55, b.z + 0.2, live.view, Math.sin(live.t * 0.6) * 0.03);
+    else if (!useXr.getState().on) {   // aşağı bakınca sepetin kenarından dışarı eğil: vadi ve kasaba görünür
+      const lean = Math.max(0, Math.min(1, (-live.view.pitch - 0.2) / 0.6)), fx = -Math.sin(live.view.yaw), fz = -Math.cos(live.view.yaw);
+      applyFp(camera, b.x + fx * 0.95 * lean, b.y + 1.55 + 0.15 * lean, b.z + fz * 0.95 * lean, live.view, Math.sin(live.t * 0.6) * 0.03); }
     // VR: gözlük sepetle birlikte gider (rig, balonun yer değiştirmesi kadar kaydırılır)
     const rig = useXr.getState().on ? camera.parent : null;
     if (rig && st.current.vr) rig.position.add(_d.set(b.x - st.current.vr[0], b.y - st.current.vr[1], b.z - st.current.vr[2]));
