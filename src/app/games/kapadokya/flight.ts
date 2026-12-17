@@ -12,11 +12,16 @@ function noise(x: number, z: number) { const xi = Math.floor(x), zi = Math.floor
 
 export const BOUND = 340;
 export const UCHISAR = { x: -170, z: 70, h: 62, r: 34 } as const;
+/** Göreme kasabası (vadi tabanı) ve iniş tarlası: oyun sonunda balon buraya indirilir */
+export const TOWN = { x: 40, z: 40, r: 60, y: 12 } as const;
+export const LANDING = { x: -40, z: 200, r: 45, y: 20 } as const;
 /** Tüf platosu + vadiler (Güvercinlik, Kızılçukur/Güllüdere) + Uçhisar kayası */
 export function heightAt(x: number, z: number): number {
   let h = 26 + (noise(x * 0.012, z * 0.012) - 0.5) * 16 + (noise(x * 0.05, z * 0.05) - 0.5) * 4;
   const v1 = Math.abs(z - 40 - 25 * Math.sin(x * 0.012)), v2 = Math.abs(x - 90 - 30 * Math.sin(z * 0.015));   // iki vadi kanalı
   h -= 22 * Math.exp(-((v1 / 38) ** 2)) + 20 * Math.exp(-((v2 / 34) ** 2));
+  const td = Math.hypot(x - TOWN.x, z - TOWN.z); if (td < TOWN.r + 30) { const k = Math.max(0, Math.min(1, (TOWN.r + 30 - td) / 30)); h += (TOWN.y - h) * k * 0.85; }   // Göreme kasabası: vadi tabanında düzlük
+  const ld = Math.hypot(x - LANDING.x, z - LANDING.z); if (ld < 60) { const k = Math.max(0, Math.min(1, (60 - ld) / 25)); h += (LANDING.y - h) * k; }   // iniş tarlası
   const ud = Math.hypot(x - UCHISAR.x, z - UCHISAR.z); h = Math.max(h, 26 + UCHISAR.h * Math.exp(-((ud / UCHISAR.r) ** 4)));   // Uçhisar kalesi
   return h;
 }
@@ -61,7 +66,15 @@ export const SPOTS: Spot[] = [
     text: 'Kayalara oyulmuş yüzlerce güvercinlik. Köylüler güvercin gübresini bağ ve bahçelerinde gübre olarak kullanırdı.' },
   { id: 'uchisar', name: 'Uçhisar Kalesi', at: [UCHISAR.x, UCHISAR.z], source: WIKI('Uçhisar Kalesi', 'U%C3%A7hisar_Kalesi'),
     text: 'Bölgenin en yüksek noktalarından biri olan, içi oyulmuş dev kaya. Odaları ve tünelleriyle bir zamanlar kale ve sığınak olarak kullanıldı.' },
+  { id: 'kasaba', name: 'Göreme Kasabası', at: [TOWN.x, TOWN.z], source: WIKI('Göreme', 'G%C3%B6reme'),
+    text: 'Vadinin tabanına kurulmuş kasaba. Bazı ev ve pansiyonlar hâlâ peribacalarının ve kayaların içine oyulmuş odaları kullanır. Balon turlarının çoğu sabah buradan ve çevresinden kalkar.' },
+  { id: 'kizilcukur', name: 'Kızılçukur Vadisi', at: [150, 60], source: WIKI('Kızılçukur Vadisi', 'K%C4%B1z%C4%B1l%C3%A7ukur_Vadisi'),
+    text: 'Kayalarındaki pembe ve kızıl tonlarla bilinir; gün doğumu ve batımında renk daha da belirginleşir. İçinde kayaya oyulmuş kiliseler bulunur.' },
+  { id: 'askvadisi', name: 'Aşk Vadisi', at: [-70, -140], source: WIKI('Göreme Millî Parkı', 'G%C3%B6reme_Mill%C3%AE_Park%C4%B1'),
+    text: 'Uzun ve ince, uçları sert şapkalı peribacalarıyla tanınan vadi. Yürüyüş yolları ve balon rotalarının sevilen duraklarından biridir.' },
 ];
 export const START: Balloon = { x: 40, y: heightAt(40, 150) + 1.2, z: 150, vy: 0 };
 /** Bir noktanın "görüldü" sayılması: yatayda 55 m içinde ve zeminden 170 m'den alçakta */
+/** İniş: tarlada ve zemine değmiş (zeminden 3 m'den alçak) */
+export const landed = (b: Balloon) => Math.hypot(b.x - LANDING.x, b.z - LANDING.z) < LANDING.r && b.y - heightAt(b.x, b.z) < 3;
 export function nearSpot(b: Balloon): Spot | null { for (const s of SPOTS) if (Math.hypot(b.x - s.at[0], b.z - s.at[1]) < 55 && b.y - heightAt(b.x, b.z) < 170) return s; return null; }
