@@ -151,8 +151,7 @@ const BODY: Record<Variant, string> = {
     float v2 = abs(vnoise(vec3(u * 3.2, y * 2.6, tone * 5.0 + 3.0)) - 0.5);
     col = mix(col, vec3(0.78, 0.79, 0.80), clamp(smoothstep(0.016, 0.0, v1) * 0.75 + smoothstep(0.008, 0.0, v2) * 0.45, 0.0, 1.0));
     vec2 jf = abs(fract(sl) - 0.5); col *= 1.0 - 0.35 * smoothstep(0.492, 0.5, max(jf.x, jf.y));
-    col = mix(col, vec3(0.80, 0.76, 0.66), step(y, 0.3) * step(-0.5, y));              // krem süpürgelik
-    diffuseColor.rgb = col;
+    diffuseColor.rgb = col * diffuse;   // renk tonu: beyaz = mavimsi siyah (hol), yeşil = koyu yeşil mermer (geçit pilastrları)
   `,
   // Şeref Holü tavanı (fotoğraf 2): holü enine kesen kırmızı kirişler arasında ince beyaz ve açık kırmızı çizgiler;
   // iki uzun kenarda mavi-yeşil kilim kuşağı
@@ -315,6 +314,8 @@ export function createMaterials() {
     mosaic: proceduralMaterial('mosaic', '#ffffff', { roughness: 0.5 }),
     hallWall: proceduralMaterial('stone', '#eee6d6', { roughness: 0.6 }),
     tiger: proceduralMaterial('tiger', '#ffffff', { roughness: 0.18 }),
+    verde: proceduralMaterial('tiger', '#9ad6b4', { roughness: 0.15 }),                                         // fotoğraf 9-10: koyu yeşil damarlı pilastr
+    ashlar: proceduralMaterial('stone', '#ecc888', { roughness: 0.88, emissive: '#8a6a3c', emissiveIntensity: 0.75 }),   // fotoğraf 9-10: sarı kesme traverten
     gallery: proceduralMaterial('gallery', '#ffffff', { roughness: 0.35 }),
     whiteMarble: new THREE.MeshStandardMaterial({ color: '#f1ede4', roughness: 0.3 }),
     glass: new THREE.MeshStandardMaterial({ color: '#cfe0e6', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.18, depthWrite: false }),

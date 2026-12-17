@@ -19,6 +19,8 @@ export const PODIUM_H = STAIRS.steps * STAIRS.rise;                  // 6,72 m
 export const STAIRS_DEPTH = STAIRS.steps * STAIRS.tread;             // 16,8 m
 export const STAIR_X0 = PLAZA.w / 2;                                 // merdivenin başladığı yer
 export const TERRACE_X = STAIR_X0 + STAIRS_DEPTH;                    // merdivenin bittiği, terasın başladığı yer
+/** Fotoğraf 1/7/11: merdivenin iki yanında meydan köşesine uzanan alçak traverten duvar; üstünde cepheye paralel beş mangal */
+export const BRAZIER_WALL = { x0: STAIR_X0 - 0.6, x1: STAIR_X0 + 7, z0: STAIRS.width / 2 + 0.2, z1: PLAZA.d / 2 - 2.5, h: 3.4 };
 
 const LEN = 57.35, WID = 41.65;
 export const MAUSOLEUM = {
@@ -54,7 +56,8 @@ export function stairSteps(): Box[] {
 const B_DEPTH = 12;
 export const BUILDING_H = 8.5;
 const FAR_Z = -(PLAZA.d / 2 + B_DEPTH / 2), NEAR_Z = -FAR_Z, SIDE_X = -(PLAZA.w / 2 + B_DEPTH / 2);
-export const LION_ROAD = { length: 262, width: 12, x: -10, startZ: -(PLAZA.d / 2 + B_DEPTH + 2), lions: 24 };
+export const LION_ROAD = { length: 262, width: 12, x: 0,   // fotoğraf 11: uzun kenarın tam ortasından girer
+  startZ: -(PLAZA.d / 2 + B_DEPTH + 2), lions: 24 };
 
 /** Meydanı çevreleyen galerili binalar. portico: sütunlu cephenin baktığı yön */
 export function buildings(): { name: string; pos: V3; size: V3; portico: '+z' | '-z' | '+x' }[] {
@@ -62,7 +65,7 @@ export function buildings(): { name: string; pos: V3; size: V3; portico: '+z' | 
     ({ name, pos: [(x0 + x1) / 2, 0, z] as V3, size: [x1 - x0, BUILDING_H, B_DEPTH] as V3, portico });
   return [
     b('uzak-sol', SIDE_X - B_DEPTH / 2, LION_ROAD.x - 14, FAR_Z, '+z'),
-    b('uzak-sag', LION_ROAD.x + 14, 46, FAR_Z, '+z'),
+    b('uzak-sag', LION_ROAD.x + 14, 62, FAR_Z, '+z'),
     b('yakin-sol', SIDE_X - B_DEPTH / 2, -14, NEAR_Z, '-z'),
     b('yakin-sag', 14, 62, NEAR_Z, '-z'),
     { name: 'yan', pos: [SIDE_X, 0, 0], size: [B_DEPTH, BUILDING_H, PLAZA.d], portico: '+x' },
@@ -165,6 +168,7 @@ export function walkColliders(): Rect[] {
     for (const g of gallery(b)) if (g.kind === 'pillar') add(g.pos[0], g.pos[2], g.scale[0], g.scale[2]);
   }
   for (const t of towers()) add(t.pos[0], t.pos[2], TOWER.w, TOWER.d);
+  { const W = BRAZIER_WALL; for (const sg of [-1, 1]) add((W.x0 + W.x1) / 2, sg * (W.z0 + W.z1) / 2, W.x1 - W.x0, W.z1 - W.z0); }
   for (const c of mausoleumColumns()) add(c[0], c[2], MAUSOLEUM.colSize + 0.3, MAUSOLEUM.colSize + 0.3);
   for (const p of lionPedestals()) add(p[0], p[2], LION_PED.across, LION_PED.along);   // aslan kaideleri
   // Şeref Holü duvarları, payeler ve lahit: interior.ts → hallColliders (allColliders ikisini birleştirir)
@@ -188,7 +192,7 @@ export interface Pose { target: V3; distance: number; azimuth: number; polar: nu
 const roadMidZ = LION_ROAD.startZ - LION_ROAD.length / 2;
 export const POSES: Record<string, Pose> = {
   // fotoğraftaki açı: Çankaya tarafından, mozole sağda
-  overview: { target: [25, 0, -25], distance: 330, azimuth: 0.2, polar: 0.92 },
+  overview: { target: [22, 4, -18], distance: 250, azimuth: -Math.PI / 2 + 0.2, polar: 1.0 },   // fotoğraf 1/7: anıt önden, meydan tarafından
   entrance: { target: [FRONT_X, PODIUM_H + 7, 0], distance: 62, azimuth: -Math.PI / 2 + 0.25, polar: 1.36 },
   mozole: { target: [MAUSOLEUM.x - 8, PODIUM_H + 6, 0], distance: 135, azimuth: -0.75, polar: 1.1 },
   'aslanli-yol': { target: [LION_ROAD.x, 0, roadMidZ + 50], distance: 150, azimuth: 0.35, polar: 1.05 },

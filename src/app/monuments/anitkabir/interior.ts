@@ -39,8 +39,9 @@ export const HALL = {
   wall: 1.2,
   /** ortadaki büyük geçit ve iki yanındaki dar geçitler (fotoğrafa göre; ölçüler temsilî). Yazılar yan geçitlerin dış duvarındadır. */
   door: { w: 5.4, h: 11.5 }, sideDoor: { w: 2.6, h: 9, z: 6.4 },
-  niche: { depth: 6.5, halfW: 5.5, h: 12 },
-  window: { halfW: 4, y0: 0.8, y1: 11.8 },
+  /** fotoğraf 2: arka duvarda beyaz çerçeveli derin niş, içinde kemerli kafesli pencere */
+  niche: { depth: 4.2, halfW: 4.2, h: 12.6 },
+  window: { halfW: 2.4, y0: 1.2, y1: 11.4 },
   beams: 27,
 } as const;
 export const SARCOPHAGUS: V3 = [HALL.x1 - 3.4, PODIUM_H, 0];
@@ -59,8 +60,9 @@ export function hallColliders(): Rect[] {
   for (const [a, b] of dz) out.push([front, a, x0, b]);
   for (const s of [-1, 1]) out.push([front, s > 0 ? halfW : -hz - 0.3, x1 + 1.2, s > 0 ? hz + 0.3 : -halfW]);   // yan pencere duvarları
   out.push([x1, -hz, x1 + 1.2, hz]);                                                                       // arka duvar
-  for (const x of pierXs().slice(1, -1)) for (const s of [-1, 1]) out.push([x - pier / 2, s * pierZ - pier / 2, x + pier / 2, s * pierZ + pier / 2]);
-  for (const s of [-1, 1]) out.push([x1 - niche.depth, s * niche.halfW - 0.3, x1, s * niche.halfW + 0.3]);  // niş yan duvarları
+  // fotoğraf 2: tek nefli hol; yan duvarlar paye hattında dolu (alçak ışıklı pencere nişleri duvar yüzünde)
+  for (const s of [-1, 1]) out.push([x0, s * pierZ - pier / 2, x1, s * pierZ + pier / 2]);
+  for (const s of [-1, 1]) out.push([x1 - niche.depth, s > 0 ? niche.halfW : -pierZ, x1, s > 0 ? pierZ : -niche.halfW]);  // niş yanındaki arka duvar
   out.push([SARCOPHAGUS[0] - 1.9, -4.4, SARCOPHAGUS[0] + 1.9, 4.4]);                                        // lahit ve basamakları
   return out;
 }

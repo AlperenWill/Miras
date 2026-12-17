@@ -12,7 +12,7 @@ import { pinnedQuality } from '../useDeviceProfile';
 import data from '../data/ankara-anitkabir.json';
 import { walkInput } from '../walkInput';
 import {
-  FLAGPOLE, GALLERY, type GalleryPart, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
+  BRAZIER_WALL, FLAGPOLE, GALLERY, type GalleryPart, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
   STAIR_X0, TOWER, WALK, buildings, gallery, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
 } from './layout';
 import { applyNight, createMaterials, flagTexture, type Materials } from './materials';
@@ -168,18 +168,21 @@ function Mausoleum({ m, quality, night }: { m: Materials; quality: Quality; nigh
           {[-1, 1].map((s) => <Block key={'k' + s} pos={[hx0 - 0.15, PODIUM_H + dh / 2, s * (dw / 2 + 0.3)]} size={[0.5, dh, 0.6]} mat={m.bronze} />)}
           <Block pos={[hx0 - 0.15, PODIUM_H + dh + 0.3, 0]} size={[0.5, 0.6, dw + 1.2]} mat={m.bronze} />
           {/* yazılar artık yan geçitlerin içinde (HallShell); cephede altın levha yok */}
-          {[-1, 1].map((s) => <Block key={'r' + s} pos={[STAIR_X0 - 0.07, PODIUM_H * 0.5, s * (STAIRS.width / 2 + 3)]} size={[0.14, PODIUM_H * 0.7, 5]} mat={m.travertineLight} />)}
         </>
       )}
 
-      {/* mangal çanakları (fotoğraf 1 ve 7): merdiveni kuşatan iki yan duvarın üstünde beşer koyu bronz çanak; gece yanar */}
-      {[-1, 1].flatMap((s) => [0.1, 0.3, 0.5, 0.7, 0.9].map((f, i) => (
-        <group key={'b' + s + f} position={[STAIR_X0 + STAIRS_DEPTH * f, PODIUM_H, s * (STAIRS.width / 2 + 3)]}>
+      {/* mangal duvarları ve çanaklar (fotoğraf 1, 7, 11): merdivenin iki yanında meydan köşesine uzanan alçak duvar; üstünde cepheye paralel beşer koyu bronz çanak; gece yanar */}
+      {[-1, 1].map((s) => { const W = BRAZIER_WALL, cz = s * (W.z0 + W.z1) / 2, L = W.z1 - W.z0, D = W.x1 - W.x0, cx = (W.x0 + W.x1) / 2; return <group key={'w' + s}>
+        <Block pos={[cx, W.h / 2, cz]} size={[D, W.h, L]} mat={m.travertine} cast />
+        <Block pos={[cx, W.h + 0.12, cz]} size={[D + 0.3, 0.24, L + 0.3]} mat={m.travertineLight} />
+      </group>; })}
+      {[-1, 1].flatMap((s) => [0, 1, 2, 3, 4].map((i) => { const W = BRAZIER_WALL, z = s * (W.z0 + 3 + i * ((W.z1 - W.z0 - 6) / 4)); return (
+        <group key={'b' + s + i} position={[W.x0 + 2.4, W.h + 0.24, z]}>
           <mesh geometry={BOWL} material={m.bronze} scale={0.5} castShadow />
           {night && <mesh geometry={BLOB} material={m.flame} position={[0, 1.0, 0]} scale={[0.35, 0.55, 0.35]} />}
-          {night && i === 0 && quality !== 'low' && <pointLight position={[0, 4, 0]} color="#ffa64a" intensity={900} distance={70} decay={2} />}
+          {night && i === 2 && quality !== 'low' && <pointLight position={[0, 4, 0]} color="#ffa64a" intensity={900} distance={70} decay={2} />}
         </group>
-      )))}
+      ); }))}
     </group>
   );
 }
