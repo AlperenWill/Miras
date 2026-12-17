@@ -50,7 +50,7 @@ export function TowerExterior({ shadows = false, segments = 64 }: { shadows?: bo
   const mats = useMemo(() => {
     const t = facadeTextures();
     return {
-      rubble: new THREE.MeshStandardMaterial({ map: t.rubble, normalMap: t.rubbleN, roughness: 0.95, normalScale: new THREE.Vector2(1.1, 1.1) }),
+      rubble: heightTint(new THREE.MeshStandardMaterial({ map: t.rubble, normalMap: t.rubbleN, roughness: 0.95, normalScale: new THREE.Vector2(1.1, 1.1) })),
       ashlar: new THREE.MeshStandardMaterial({ map: t.ashlar, normalMap: t.ashlarN, roughness: 0.85, normalScale: new THREE.Vector2(0.7, 0.7) }),
       lead: new THREE.MeshStandardMaterial({ color: '#a3adb2', roughness: 0.5, metalness: 0.25 }),
       glass: new THREE.MeshStandardMaterial({ color: '#46535d', roughness: 0.18, metalness: 0.15 }),
@@ -80,6 +80,10 @@ export function TowerExterior({ shadows = false, segments = 64 }: { shadows?: bo
     for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + Math.PI / 12, r = bodyR(Y.band);
       P.glass.push(onRing(archFill(0.95, 2.2), a, r + 0.01, Y.band)); P.frame.push(onRing(box(0.06, 2.0, 0.04), a, r + 0.03, Y.band + 1.0));
       P.ashlar.push(onRing(archFrame(0.95, 2.2, 0.32, 0.18), a, r - 0.02, Y.band - 0.02), onRing(box(1.5, 0.16, 0.28), a, r + 0.08, Y.band - 0.08)); }
+    // gövdeyi bölen iki soluk yatay taş bandı (fotoğraflarda gövdenin ~1/3 ve ~2/3'ünde; yükseklik tahmin)
+    for (const y of [15.6, 29.8]) P.ashlar.push(at(cyl(bodyR(y) + 0.04, bodyR(y) + 0.04, 0.2, seg, false), 0, y, 0));
+    // küçük kare mazgallar (fotoğraflardaki dar açıklıklar; yerleri temsilî)
+    for (let k = 0; k < 14; k++) { const a = k * 2.39 + 0.7, y = 9 + ((k * 5.3) % 30); if (Math.abs(((a - door + Math.PI * 9) % (Math.PI * 2)) - Math.PI) < 0.3) continue; P.dark.push(onRing(box(0.32, 0.42, 0.05), a, bodyR(y) + 0.005, y)); }
     // silme
     P.ashlar.push(at(cyl(8.36, R.bodyTop, 0.45, seg, false), 0, Y.bodyTop + 0.22, 0), at(cyl(8.4, 8.4, 0.16, seg, false), 0, Y.bodyTop + 0.5, 0));
     // krem kesme taş kat: plasterler arasında büyük, kayıtlı camlı kemerler
@@ -125,5 +129,18 @@ export function TowerExterior({ shadows = false, segments = 64 }: { shadows?: bo
   );
 }
 const at = (g: THREE.BufferGeometry, x: number, y: number, z: number) => { g.translate(x, y, z); return g; };
+/**
+ * Gövde rengi yüksekliğe göre: fotoğraflarda alt 5–8 m daha koyu ve gri, yukarısı sıcak bej (ton oranları tahmin).
+ * Doku aynı kalır; yalnızca nesne yüksekliğine göre renk çarpanı uygulanır (ek doku/çizim çağrısı yok).
+ */
+function heightTint(m: THREE.MeshStandardMaterial) {
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vTY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTY = transformed.y;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTY;').replace('#include <map_fragment>',
+      '#include <map_fragment>\ndiffuseColor.rgb *= mix(vec3(0.80, 0.80, 0.81), vec3(1.08, 1.0, 0.88), smoothstep(3.0, 14.0, vTY)) * mix(1.0, 1.05, smoothstep(30.0, 42.0, vTY));');
+  };
+  m.customProgramCacheKey = () => 'galata-rubble-tint';
+  return m;
+}
 
 export { scaledUV };
