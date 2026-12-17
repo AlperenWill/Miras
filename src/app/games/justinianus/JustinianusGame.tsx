@@ -44,7 +44,7 @@ let toastTimer = 0;
 function toast(text: string, tone: 'ok' | 'bad' | 'info', ms = 3200) { useJust.getState().set({ toast: text, toastTone: tone }); clearTimeout(toastTimer); if (ms > 0) toastTimer = window.setTimeout(() => useJust.getState().set({ toast: null }), ms); }
 function resetFlood() { flood.t = -1; floodState.level = 0; floodState.reset++; useJust.getState().set({ phase: 'idle', level: 0 }); }
 function startFlood() { const s = useJust.getState(); if (s.phase === 'run') return; flood.t = 0; floodState.reset++; s.set({ phase: 'run', level: 0 }); audio.tone(true); toast('Taşkın başladı! Su yükselmeden köprünün tabliyesine çık.', 'bad', 4000); }
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, step: 0, fly: null as null | [number, number, number] };
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
 const pause = { on: false };
 const keys = new Set<string>();
 
@@ -188,7 +188,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, len) * (wading ? 0.75 : 1), y = live.view.yaw, f = -wy, s = wx;
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
     const [nx, nz] = slide([live.x, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
-    live.step += moved; if (live.step > 0.72) { live.step = 0; audio.step(1000); } live.bob += moved * 2.4;
+    live.bob += moved * 2.4;
     const near = S.started ? nearestSpot(live.x, live.z) : null; if ((near?.id ?? '') !== nearId.current) { nearId.current = near?.id ?? ''; S.set({ near }); }
     const ng = S.started && Math.hypot(live.x - GAUGE.c[0], live.z - GAUGE.c[1]) < GAUGE.reach; if (ng !== S.nearGauge) S.set({ nearGauge: ng });
     // taşkın: seviye eğrisi, sürüklenme ve atlatma

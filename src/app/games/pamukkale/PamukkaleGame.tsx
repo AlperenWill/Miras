@@ -162,11 +162,11 @@ function DryPools() {
 /* ---------- hareket + kamera ---------- */
 const _e = new THREE.Euler(0, 0, 0, 'YXZ'), _m = new THREE.Matrix4(), _l = new THREE.Vector3(), _q = new THREE.Quaternion();
 function Controller() {
-  const { camera } = useThree(), st = useRef({ step: 0, bob: 0, grade: 0, head: NaN, near: '', spot: '' });
+  const { camera } = useThree(), st = useRef({ bob: 0, grade: 0, head: NaN, near: '', spot: '' });
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState();
-    const moved = walkFree(live, st.current, routeAt, ROUTE_LEN, dt, WALK(), 2, S.started && !S.card && !pause.on), R = routeAt(live.s), P = roamPos(routeAt, live);
-    st.current.step += Math.abs(moved); if (st.current.step > 0.75) { st.current.step = 0; audio.step(R.barefoot); } st.current.bob += Math.abs(moved) * 2.2;
+    const moved = walkFree(live, st.current, routeAt, ROUTE_LEN, dt, WALK(), 2, S.started && !S.card && !pause.on), P = roamPos(routeAt, live);
+    st.current.bob += Math.abs(moved) * 2.2;
     const np = S.started ? nearDry(live.s, S.filled) : null; if ((np?.id ?? '') !== st.current.near) { st.current.near = np?.id ?? ''; S.set({ near: np }); }
     const sp = S.started ? nearSpot(live.s) : null; if ((sp?.id ?? '') !== st.current.spot) { st.current.spot = sp?.id ?? ''; S.set({ spot: sp }); }   // kart kendiliğinden açılmaz: "İncele" (E)
     

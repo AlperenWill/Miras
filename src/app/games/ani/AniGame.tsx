@@ -136,11 +136,11 @@ function Controller() {
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState();
     if (!S.started) { camera.position.set(70, 30, -270); camera.quaternion.copy(_q.setFromRotationMatrix(_m.lookAt(camera.position, _l.set(0, 4, -120), THREE.Object3D.DEFAULT_UP))); return; }
-    if (nav.to !== null) { const d = nav.to - live.s, st = Math.sign(d) * Math.min(Math.abs(d), nav.speed * dt); live.s += st; live.v = 0; if (Math.abs(st) > 0) audio.step(650);
+    if (nav.to !== null) { const d = nav.to - live.s, st = Math.sign(d) * Math.min(Math.abs(d), nav.speed * dt); live.s += st; live.v = 0;
       if (Math.abs(nav.to - live.s) < 0.01) { const sh = nearShot(live.s), R = routeAt(live.s), hd = Math.atan2(-R.dir[0], -R.dir[1]); cs.current.head = hd; nav.to = null;
         if (sh) { live.yaw = wrapA(Math.atan2(-(sh.target[0] - R.p[0]), -(sh.target[2] - R.p[2])) - hd); } } }   // varınca yapıya dön (dar dikey ekranda da kadrajda kalsın)
     if (nav.turn) { const k = Math.sign(nav.turn) * Math.min(Math.abs(nav.turn), dt * 4); live.yaw += k; nav.turn -= k; }
-    if (stepWalk(camera, live, cs.current, { ROUTE_LEN, routeAt }, dt, !S.card && !S.albumOpen && nav.to === null && !pause.on, moveSpeed(), 1.65, 5)) audio.step(650);
+    stepWalk(camera, live, cs.current, { ROUTE_LEN, routeAt }, dt, !S.card && !S.albumOpen && nav.to === null && !pause.on, moveSpeed(), 1.65, 5);
     const n = nearShot(live.s);
     // bakış yukarı-aşağı tamamen oyuncunun: kamera hedefe kendiliğinden eğilmez
     camera.getWorldDirection(_f); camera.getWorldPosition(_wp); const framed = !!n && aimError([_wp.x, _wp.z], [_f.x, _f.z], [n.target[0], n.target[2]]) < AIM_TOL;

@@ -44,7 +44,7 @@ function toast(t: string, ms = 2600) { useGir.getState().set({ toast: t }); clea
 function toggleBoat() { const s = useGir.getState();
   if (!s.boat) { live.x = BOAT_START[0]; live.z = BOAT_START[1]; boatState.on = true; s.set({ boat: true }); audio.tone(true); toast(s.lapDone ? 'Kayıktasın. İstediğin gibi dolaş; iskeleye dönüp inebilirsin.' : 'Kayıktasın: önce doğudaki Hamza Taşı önündeki şamandıraya git, sonra adanın çevresini dolaş.', 4200); }
   else { live.x = BOARD_AT[0]; live.z = BOARD_AT[1] - 1; boatState.on = false; s.set({ boat: false }); audio.tone(true); } }
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, step: 0, fly: null as null | [number, number, number] };
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
 const pause = { on: false };
 const keys = new Set<string>();
 
@@ -191,7 +191,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
     if (S.boat) { dx *= 1.9; dz *= 1.9; }
     const [nx, nz] = S.boat ? boatSlide([live.x, live.z], dx, dz) : slide([live.x, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
-    live.step += moved; if (live.step > 0.72) { live.step = 0; audio.step(1000); } live.bob += moved * 2.4;
+    live.bob += moved * 2.4;
     // kayık: konum/yön modele; iskele ucunda bin-in; şamandıra sırası
     if (S.boat) { boatState.x = live.x; boatState.z = live.z; boatState.yaw = live.view.yaw;
       if (!S.lapDone) { const nx2 = LAP[S.lap]; if (Math.hypot(live.x - nx2.at[0], live.z - nx2.at[1]) < LAP_REACH) { const lap = S.lap + 1; lapState.next = lap; audio.tone(true);

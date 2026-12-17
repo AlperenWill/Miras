@@ -36,7 +36,7 @@ type Card = Pick<Spot, 'id' | 'name' | 'kicker' | 'text' | 'source'>;
 interface S { started: boolean; card: Card | null; seen: string[]; near: Spot | null; relief: number; got: string[]; atView: boolean; viewed: boolean; endShown: boolean; toast: string | null; set: (p: Partial<S>) => void }
 const INITIAL = { started: false, card: null, seen: [] as string[], near: null, relief: -1, got: [] as string[], atView: false, viewed: false, endShown: false, toast: null as string | null };
 const useAs = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.08 }, speed: 0, bob: 0, step: 0, fly: null as null | [number, number, number] };
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.08 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
 const pause = { on: false };
 const keys = new Set<string>();
 function takeRelief(k: number) { const s = useAs.getState(), r = RELIEFS[k]; if (s.got.includes(r.id)) return; const got = [...s.got, r.id];
@@ -169,7 +169,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, len), y = live.view.yaw, f = -wy, s = wx;
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
     const [nx, nz] = slide([live.x, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
-    live.step += moved; if (live.step > 0.7) { live.step = 0; audio.step(900); } live.bob += moved * 2.4;
+    live.bob += moved * 2.4;
     const near = S.started ? nearestSpot(live.x, live.z) : null; if ((near?.id ?? '') !== nearId.current) { nearId.current = near?.id ?? ''; S.set({ near }); }
     const rl = S.started ? nearRelief(live.x, live.z, S.got) : -1; if (rl !== rId.current) { rId.current = rl; S.set({ relief: rl }); }
     const av = S.started && atView(live.x, live.z); if (av !== S.atView) S.set({ atView: av });

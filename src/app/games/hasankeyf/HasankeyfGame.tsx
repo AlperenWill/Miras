@@ -41,7 +41,7 @@ const useHk = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
 const yawOf = (dx: number, dz: number) => Math.atan2(-dx, -dz);
 const firstDir = () => { const [a, b] = [ROAD[0], ROAD[1]]; return yawOf(b[0] - a[0], b[1] - a[1]); };
 const live = {
-  x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.04 }, speed: 0, bob: 0, step: 0, fly: null as null | [number, number, number],
+  x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.04 }, speed: 0, bob: 0, fly: null as null | [number, number, number],
   veh: { x: TOMB0[0], z: TOMB0[1], yaw: firstDir(), speed: 0, pitch: 0, stall: 0, shake: 0 },
   tomb: [TOMB0[0], TOMB0[1]] as V2, water: { y: RIVER.y },
 };
@@ -252,7 +252,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, len), y = live.view.yaw, f = -wy, s = wx;
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
     const [nx, nz] = slide([live.x, live.z], dx, dz, live.water.y, live.tomb), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
-    live.step += moved; if (live.step > 0.74) { live.step = 0; audio.step(900); } live.bob += moved * 2.4;
+    live.bob += moved * 2.4;
     const near = S.started ? nearestSpot(live.x, live.z) : null; const nearOk = near && (near.id !== 'park' || S.phase !== 'walk') ? near : null;
     if ((nearOk?.id ?? '') !== nearId.current) { nearId.current = nearOk?.id ?? ''; S.set({ near: nearOk }); }
     const atDrive = S.phase === 'walk' && Math.hypot(live.x - DRIVE_AT[0], live.z - DRIVE_AT[1]) < 4; if (atDrive !== S.atDrive) S.set({ atDrive });

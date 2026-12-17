@@ -34,7 +34,7 @@ const audio = new WalkAudio({ freq: 520, gain: 0.06 }, 'any');
 interface S { started: boolean; card: Spot | null; seen: string[]; near: Spot | null; map: boolean; endShown: boolean; board: 'bin' | 'in' | null; riding: boolean; set: (p: Partial<S>) => void }
 const INITIAL = { started: false, card: null, seen: [] as string[], near: null, map: false, endShown: false, board: null as 'bin' | 'in' | null, riding: false };
 const useYuzen = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, step: 0, fly: null as null | [number, number, number], ride: null as null | { lx: number; lz: number } };
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, fly: null as null | [number, number, number], ride: null as null | { lx: number; lz: number } };
 const pause = { on: false };
 const keys = new Set<string>();
 
@@ -185,14 +185,13 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     if (live.ride) {   // adadayken: yerel konum adanın üstünde kalır, dünya konumu adayla birlikte kayar
       const { c } = islandAt(0, sim.t), r = ISLANDS[0].r, nlx = live.ride.lx + dx, nlz = live.ride.lz + dz;
       if (onIsland(nlx, live.ride.lz, r)) live.ride.lx = nlx; if (onIsland(live.ride.lx, nlz, r)) live.ride.lz = nlz;
-      const nx = c[0] + live.ride.lx, nz = c[1] + live.ride.lz, moved = Math.hypot(dx, dz); live.speed = dt > 0 ? moved / dt : 0; live.x = nx; live.z = nz; live.step += moved; live.bob += moved * 2.4;
+      const nx = c[0] + live.ride.lx, nz = c[1] + live.ride.lz, moved = Math.hypot(dx, dz); live.speed = dt > 0 ? moved / dt : 0; live.x = nx; live.z = nz; live.bob += moved * 2.4;
       gy = ISLAND_Y + islandBob(0, sim.t);
     } else {
       let nx = live.x, nz = live.z; if (walkableShore(nx + dx, nz)) nx += dx; if (walkableShore(nx, nz + dz)) nz += dz;
-      const moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0; live.step += moved; live.bob += moved * 2.4;
+      const moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0; live.bob += moved * 2.4;
       gy = groundY(live.x, live.z);
     }
-    if (live.step > 0.72) { live.step = 0; audio.step(live.ride ? 500 : 900); }
     // iskele / ada: binme ve inme istemi
     let bd: 'bin' | 'in' | null = null; const dk = S.started ? dockedAt(sim.t) : null;
     if (dk && !live.ride && Math.hypot(live.x - dk.b[0], live.z - dk.b[1]) < 4) bd = 'bin';

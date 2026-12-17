@@ -166,14 +166,14 @@ function World({ tier, saver }: { tier: Tier; saver: boolean }) {
 const _e = new THREE.Euler(0, 0, 0, 'YXZ'), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _l = new THREE.Vector3();
 function Controller({ saver }: { saver: boolean }) {
   const { camera } = useThree();
-  const st = useRef({ step: 0, bob: 0, grade: 0, head: NaN });
+  const st = useRef({ bob: 0, grade: 0, head: NaN });
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState();
     const P0 = roamPos(routeAt, live); if (Math.hypot(live.input, live.strafe) > 0.1) live.goal = null;
     if (live.goal !== null) { const d = live.goal - live.s; if (Math.abs(d) < 0.3) live.goal = null; else { live.s = Math.max(0, Math.min(ROUTE_LEN, live.s + Math.sign(d) * Math.min(WALK() * 1.4, Math.abs(d) * 1.5 + 0.8) * dt)); live.o *= Math.exp(-dt * 2); } }
     walkFree(live, st.current, routeAt, ROUTE_LEN, dt, WALK(), 2.5, S.started && !pause.on && live.goal === null);
     const P = roamPos(routeAt, live), moved = Math.hypot(P[0] - P0[0], P[2] - P0[2]);
-    st.current.step += Math.abs(moved); if (st.current.step > 0.8) { st.current.step = 0; audio.step(); } st.current.bob += Math.abs(moved) * 2.2;
+    st.current.bob += Math.abs(moved) * 2.2;
     // zaman pencereleri
     let all = 0;
     let near: Window | null = null;
