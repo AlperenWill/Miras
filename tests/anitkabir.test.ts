@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from '../src/app/monuments/data/ankara-anitkabir.json';
 import { COL_Z, DOORS, EXHIBITS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
-import { FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, FLIGHTS, KURSU, STAIR_X0, TERRACE_X, WALK, flightX0, groundHeight, landingY, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
+import { FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, FLIGHTS, KURSU, STAIR_X0, TERRACE_X, WALK, flightX0, groundHeight, lionPedestals, BRAZIER_WALL, PODIUM_H as PH, landingY, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
 
 describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
   it('bilinen ölçü ve sayılar', () => {
@@ -18,6 +18,20 @@ describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
   it('merdiven meydandan mozole terasına ulaşır', () => {
     const s = stairSteps(), last = s[s.length - 1];
     expect(last.pos[1] + last.size[1] / 2).toBeCloseTo(PODIUM_H, 5);
+  });
+  it('her aslan kendi kaidesinde (yan yana çift yok)', () => {
+    const P = lionPedestals();
+    expect(P).toHaveLength(24);
+    lions().forEach((l, i) => { expect(l.pos[0]).toBe(P[i][0]); expect(l.pos[2]).toBe(P[i][2]); });
+  });
+  it('merdiven: alt kol en geniş ve terasların önünden geçer; teraslar yüksek; üst kol cephe genişliğinde', () => {
+    expect(FLIGHTS.halfW[0]).toBeGreaterThan(BRAZIER_WALL.z0);
+    expect(FLIGHTS.halfW[0]).toBeGreaterThan(FLIGHTS.halfW[1]);
+    expect(FLIGHTS.halfW[1]).toBeGreaterThan(FLIGHTS.halfW[2]);
+    expect(Math.abs(FLIGHTS.halfW[2] * 2 - MAUSOLEUM.wid)).toBeLessThan(2);
+    expect(BRAZIER_WALL.x0).toBe(flightX0(1));
+    expect(BRAZIER_WALL.h).toBeGreaterThan(PH - 1);
+    expect(FLIGHTS.n.reduce((a, b) => a + b, 0)).toBe(42);
   });
   it('aslanlar ve yol ağaçsız alanda kalır', () => {
     for (const l of lions()) expect(isClear(l.pos[0], l.pos[2])).toBe(false);

@@ -134,10 +134,10 @@ function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality;
       <planeGeometry args={[11.6, 0.8]} />
     </mesh>
   );
-  const flames = [-1, 1].flatMap((s) => [0, 1, 2, 3, 4].map((i) => { const W = BRAZIER_WALL, z = s * (W.z0 + 3 + i * ((W.z1 - W.z0 - 6) / 4)); return (
-    <group key={'b' + s + i} position={[W.x0 + 2.4, W.h + 0.24, z]}>
+  const flames = [-1, 1].flatMap((s) => [0, 1, 2, 3, 4].map((i) => { const W = BRAZIER_WALL, z = s * (W.z0 + 1.6 + i * ((W.z1 - W.z0 - 3.2) / 4)); return (
+    <group key={'b' + s + i} position={[W.x0 + 2.0, W.h + 0.24, z]}>
       {!glb && <mesh geometry={BOWL} material={m.bronze} scale={0.5} castShadow />}
-      {night && <mesh geometry={BLOB} material={m.flame} position={[0, glb ? 1.45 : 1.0, 0]} scale={glb ? [0.55, 0.8, 0.55] : [0.35, 0.55, 0.35]} />}
+      {night && <mesh geometry={BLOB} material={m.flame} position={[0, glb ? 1.1 : 1.0, 0]} scale={glb ? [0.42, 0.62, 0.42] : [0.35, 0.55, 0.35]} />}
       {night && i === 2 && quality !== 'low' && <pointLight position={[0, 4, 0]} color="#ffa64a" intensity={900} distance={70} decay={2} />}
     </group>
   ); }));
@@ -147,7 +147,6 @@ function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality;
     <group>
       {/* kaide (72 × 52 m) ve merdiveni kuşatan kabartma duvarları */}
       <Block pos={[(podium.x0 + podium.x1) / 2, PODIUM_H / 2, 0]} size={[podium.x1 - podium.x0, PODIUM_H, podium.halfW * 2]} mat={m.travertine} cast />
-      {[-1, 1].map((s) => <Block key={s} pos={[stairX, PODIUM_H / 2, s * (STAIRS.width / 2 + 3)]} size={[STAIRS_DEPTH, PODIUM_H, 6]} mat={m.travertineDark} cast />)}
 
       {lvl === 2 ? (
         <>
