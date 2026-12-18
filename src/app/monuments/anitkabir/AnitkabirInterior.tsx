@@ -211,8 +211,10 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
 /** Sembolik lahit grubu: kaide → sehpa → lahit (taban silmesi, gövde, taşan kapak) ve defne çelengi */
 function Sarcophagus({ m, floorY, plinth, x1 }: { m: Materials; floorY: number; plinth: THREE.BufferGeometry; x1: number }) {
   const [L, H, W] = SARC_SIZE, sx = SARCOPHAGUS[0], y0 = floorY + SARC_PLINTH.h, y1 = y0 + SARC_STAND.h;
-  const stand = useMemo(() => { const g = new THREE.BoxGeometry(SARC_STAND.len, SARC_STAND.h, SARC_STAND.halfW * 2); const p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setZ(i, p.getZ(i) * 0.77); if (p.getX(i) < 0) p.setX(i, p.getX(i) + 1.2); }   // alttaki kaideyle aynı biçim: eğik ön ve yanlar
+  // üst taş alttakinin üst yüzünü tamamen kaplar: tabanı kaidenin üst kenarlarına oturur, yanları ve önü eğimle lahde yükselir (tek kütle)
+  const BOT_L = SARC_PLINTH.len - 1.2, BOT_HW = SARC_PLINTH.halfW * 0.77, TOP_L = SARC_STAND.len - 1.2, TOP_HW = SARC_STAND.halfW * 0.77;
+  const stand = useMemo(() => { const g = new THREE.BoxGeometry(BOT_L, SARC_STAND.h, BOT_HW * 2); const p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setZ(i, p.getZ(i) * TOP_HW / BOT_HW); if (p.getX(i) < 0) p.setX(i, BOT_L / 2 - TOP_L); }
     g.computeVertexNormals(); return g; }, []);
   // defne çelengi: halka üzerinde iki sıra yaprak, altta kurdele
   const wreath = useMemo(() => {
@@ -224,15 +226,15 @@ function Sarcophagus({ m, floorY, plinth, x1 }: { m: Materials; floorY: number; 
   const leafMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5f6b34', roughness: 0.55, metalness: 0.35 }), []);
   const ribbon = useMemo(() => new THREE.MeshStandardMaterial({ color: '#b3122a', roughness: 0.7 }), []);
   useEffect(() => () => { stand.dispose(); wreath.leaf.dispose(); leafMat.dispose(); ribbon.dispose(); }, [stand, wreath, leafMat, ribbon]);
-  const wx = x1 - SARC_STAND.len - 0.9;
+  const wx = x1 - (BOT_L + TOP_L) / 2;   // eğik ön yüzün ortası
   return <group>
     <mesh geometry={plinth} material={m.whiteMarble} position={[x1 - SARC_PLINTH.len / 2, floorY + SARC_PLINTH.h / 2, 0]} receiveShadow castShadow />
-    <mesh geometry={stand} material={m.whiteMarble} position={[x1 - SARC_STAND.len / 2, y0 + SARC_STAND.h / 2, 0]} receiveShadow castShadow />
+    <mesh geometry={stand} material={m.whiteMarble} position={[x1 - BOT_L / 2, y0 + SARC_STAND.h / 2, 0]} receiveShadow castShadow />
     <B p={[sx, y1 + 0.07, 0]} s={[L + 0.2, 0.14, W + 0.2]} m={m.redMarble} />
     <B p={[sx, y1 + H / 2, 0]} s={[L, H - 0.2, W]} m={m.redMarble} />
     <B p={[sx, y1 + H - 0.08, 0]} s={[L + 0.26, 0.16, W + 0.26]} m={m.redMarble} />
     {/* çelenk kaidenin üstünde yatay durur, kapıya doğru hafifçe kalkık */}
-    <group position={[wx, y0 + 0.06, 0]} rotation-z={0.3}>
+    <group position={[wx, y0 + SARC_STAND.h / 2 + 0.05, 0]} rotation-z={Math.atan2(SARC_STAND.h, BOT_L - TOP_L)}>
       <mesh material={leafMat} rotation-x={-Math.PI / 2}><torusGeometry args={[wreath.R, 0.07, 8, 40]} /></mesh>
       <Inst geo={wreath.leaf} mat={leafMat} items={wreath.items} />
       <mesh material={ribbon} position={[-wreath.R + 0.02, 0.05, 0]} scale={[0.22, 0.05, 0.4]} geometry={BOX} />
