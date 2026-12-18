@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { CameraControls, Environment, Html, PerformanceMonitor, Sky } from '@react-three/drei';
-import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { Bloom, EffectComposer, GodRays, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import CameraControlsImpl from 'camera-controls';
 import { sculptLion, toGeometry, type RawLion } from './lionSculpt';
@@ -587,6 +587,10 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
     </>
   );
 }
+function SunDisc({ time, onMesh }: { time: TimeOfDay; onMesh: (m: THREE.Mesh | null) => void }) {
+  const d = new THREE.Vector3(...TIMES[time].sun).normalize().multiplyScalar(1400);
+  return <mesh ref={onMesh} position={[d.x + 30, d.y, d.z]}><sphereGeometry args={[40, 24, 12]} /><meshBasicMaterial color="#fff6e0" fog={false} toneMapped={false} /></mesh>;
+}
 /** Gökyüzünde daire çizen kuş sürüsü: tek InstancedMesh, kanat çırpma köşe ölçeğiyle */
 function Birds() {
   const ref = useRef<THREE.InstancedMesh>(null!);
@@ -792,6 +796,7 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
   const time = useMonumentStore((s) => s.timeOfDay);
   const walking = useMonumentStore((s) => s.mode === 'walk');
   const level = useMonumentStore((s) => s.level);
+  const xr = useMonumentStore((s) => s.xr);
   const q: Quality = saver ? 'low' : quality;
   const night = time === 'gece';
   const m = useMemo(() => createMaterials(), []);
@@ -801,11 +806,11 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
   useEffect(() => () => Object.values(m).forEach((x) => x.dispose()), [m]);
   return (
     <>
-      <Atmosphere time={time} effects={q !== 'low' && level === 'out'} shadows={q !== 'low' && !night} indoor={level !== 'out'} hdri={q !== 'low'} shadowRes={q === 'high' ? 2 : 1} />
+      <Atmosphere time={time} effects={q !== 'low' && level === 'out'} shadows={false} indoor={level !== 'out'} hdri={q !== 'low'} shadowRes={q === 'high' ? 2 : 1} />
       {/* müzedeyken dış dünya çizilmez: müze zemini meydanın altında (dış zemin içeriden görünmesin) ve GPU yalnız müzeyi çizer */}
       {level === 'out' ? (
         <>
-          <BlenderAnitkabir night={night} onReady={onGlb} />
+          <BlenderAnitkabir night={night} reflect={q !== 'low' && !xr} onReady={onGlb} />
           <Mausoleum m={m} quality={q} night={night} glb={glb} />
           <HallInterior m={m} night={night} lite={q === 'low'} glb={glb} />
           <MuseumDoor m={m} />
@@ -835,6 +840,8 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
   const time = useMonumentStore((s) => s.timeOfDay);
   const walking = useMonumentStore((s) => s.mode === 'walk');
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
+  const level = useMonumentStore((s) => s.level);
+  const [sunMesh, setSunMesh] = useState<THREE.Mesh | null>(null);
   const toEntrance = () => { const s = useMonumentStore.getState(); if (s.mode !== 'orbit') return; s.selectPoint(null); s.setCameraTarget('entrance'); };
   return (
     <div
@@ -856,10 +863,12 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
         {/* FPS düşerse kalite bir kademe iner (yüksek → orta → düşük) */}
         {!pinnedQuality && <PerformanceMonitor onDecline={() => { const s = useMonumentStore.getState(); s.setQuality(s.quality === 'high' ? 'medium' : 'low'); }} />}
         <World onPointClick={onPointClick} />
+        {/* huzme kaynağı: güneş yönünde uzak parlak disk (yalnızca gündüz, dışarıda) */}
+        {quality !== 'low' && !xr && time !== 'gece' && level === 'out' && <SunDisc time={time} onMesh={setSunMesh} />}
         {quality !== 'low' && !xr && (
           <EffectComposer multisampling={quality === 'high' ? 4 : 0}>
-            {/* ortam gölgelemesi: köşe, derz ve dip kararması (yalnızca yüksek kalite) */}
-            {quality === 'high' ? <N8AO aoRadius={2.0} distanceFalloff={1.5} intensity={1.2} halfRes /> : <></>}
+            {/* gökyüzünde hafif güneş huzmesi (gündüz, dışarıda) */}
+            {sunMesh && time !== 'gece' ? <GodRays sun={sunMesh} samples={40} density={0.9} decay={0.93} weight={0.25} exposure={0.22} clampMax={1} blur /> : <></>}
             <Bloom intensity={0.2} luminanceThreshold={1.0} luminanceSmoothing={0.3} mipmapBlur />
             <Vignette offset={0.3} darkness={0.5} />
             <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />

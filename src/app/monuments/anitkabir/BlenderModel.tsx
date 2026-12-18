@@ -6,42 +6,53 @@
  */
 import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import * as THREE from 'three';
-import { useGLTF, useTexture } from '@react-three/drei';
+import { MeshReflectorMaterial, useGLTF, useTexture } from '@react-three/drei';
 
 const BASE = import.meta.env.BASE_URL;
 export const MODEL_URL = `${BASE}anitkabir/anitkabir.glb`;
 const LM_URL = `${BASE}anitkabir/hol-lightmap.jpg`;
-/** dış parçaların Blender'da pişirilmiş ortam kapanması (AO=1 ile anitkabir_build.py), ikinci UV'de */
-const AO_URL = `${BASE}anitkabir/dis-ao.webp`;
 /** pişirmede ışık haritası 1/ölçek ile sıkıştırıldı (hol-lightmap.json) */
 export const HOL_LM_SCALE = 0.2041;
 
-function Model({ night, onReady }: { night: boolean; onReady: () => void }) {
+/** meydan döşemesi yansıtıcı düzleme çevrilir: ağ float'a açılır (meshopt nicemlemesi düğüm matrisinde) ve yerel +z normale döndürülür */
+function floorGeo(me: THREE.Mesh) {
+  const src = me.geometry, pos = src.getAttribute('position'), uv = src.getAttribute('uv'), v = new THREE.Vector3();
+  me.updateWorldMatrix(true, false);
+  const P = new Float32Array(pos.count * 3), U = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(me.matrixWorld); P.set([v.x, -v.z, v.y], i * 3); if (uv) U.set([uv.getX(i), uv.getY(i)], i * 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+  if (src.index) g.setIndex(Array.from(src.index.array)); g.computeVertexNormals(); return g;
+}
+
+function Model({ night, reflect, onReady }: { night: boolean; reflect: boolean; onReady: () => void }) {
   const { scene } = useGLTF(MODEL_URL, false, true);
-  const [lm, ao] = useTexture([LM_URL, AO_URL]);
+  const lm = useTexture(LM_URL);
   const root = useMemo(() => {
     lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.channel = 1; lm.needsUpdate = true;
-    ao.flipY = false; ao.colorSpace = THREE.NoColorSpace; ao.channel = 1; ao.anisotropy = 4; ao.needsUpdate = true;
     const mats = new Set<THREE.MeshStandardMaterial>();
+    let floor: { geo: THREE.BufferGeometry; map: THREE.Texture | null; mesh: THREE.Mesh } | null = null;
     scene.traverse((o) => {
       const me = o as THREE.Mesh; if (!me.isMesh) return;
       const isHall = me.name.startsWith('hol') || me.parent?.name === 'hol';
-      me.castShadow = !isHall && !/meydan|yol/.test(me.name + (me.parent?.name ?? ''));
-      me.receiveShadow = true;
+      // yapılarda gölge ve ortam kapanması yok: revak ve kule içleri kapkara oluyordu
+      me.castShadow = false; me.receiveShadow = false;
+      const m0 = me.material as THREE.MeshStandardMaterial;
+      if (!floor && !Array.isArray(me.material) && m0.name === 'meydan') floor = { geo: floorGeo(me), map: m0.map, mesh: me };
       for (const m of (Array.isArray(me.material) ? me.material : [me.material]) as THREE.MeshStandardMaterial[]) {
         for (const t of [m.map, m.normalMap]) if (t) t.anisotropy = 8;
         if (isHall && me.geometry.attributes.uv1) {
           // holün ışığı pişirildi: iç mekânda güneş/gölge yok, ışık haritası verir
           const c = m.clone(); c.lightMap = lm; c.userData.hall = true; me.material = c; mats.add(c);
         } else {
-          // dış cepheler: Blender AO'su köşe/oyuk gölgesini verir, güneş ve gölgesi dinamik kalır
-          if (me.geometry.attributes.uv1) { m.aoMap = ao; m.aoMapIntensity = 0.6; m.needsUpdate = true; }   // 1 iken revak içi duvarlar simsiyah kalıyordu (bazı yüzlerde AO 0)
           mats.add(m);
         }
       }
     });
-    return { scene, mats };
-  }, [scene, lm, ao]);
+    return { scene, mats, floor: floor as { geo: THREE.BufferGeometry; map: THREE.Texture | null; mesh: THREE.Mesh } | null };
+  }, [scene, lm]);
+  // yansıma açıkken özgün meydan ağı gizlenir, yerine aynı dokulu yansıtıcı düzlem çizilir
+  useEffect(() => { const f = root.floor; if (f) f.mesh.visible = !reflect; }, [root, reflect]);
+  useEffect(() => () => root.floor?.geo.dispose(), [root]);
   useEffect(() => {
     for (const m of root.mats) {
       if (m.userData.hall) m.lightMapIntensity = (night ? 0.4 : 1) * Math.PI / HOL_LM_SCALE;
@@ -50,7 +61,13 @@ function Model({ night, onReady }: { night: boolean; onReady: () => void }) {
     }
   }, [root, night]);
   useEffect(() => { onReady(); }, [onReady]);
-  return <primitive object={root.scene} />;
+  const f = root.floor;
+  return <>
+    <primitive object={root.scene} />
+    {reflect && f && <mesh geometry={f.geo} rotation-x={-Math.PI / 2}>
+      <MeshReflectorMaterial map={f.map} color={night ? '#9a9a9a' : '#ffffff'} roughness={0.7} metalness={0} mirror={0.5} mixStrength={night ? 0.6 : 1.1} mixBlur={1} blur={[400, 120]} resolution={512} depthScale={0} />
+    </mesh>}
+  </>;
 }
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -61,8 +78,8 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
 }
 
 /** Blender modeli: yüklenince onReady çağrılır, kod sahnesi kendi sabit parçalarını gizler */
-export function BlenderAnitkabir({ night, onReady }: { night: boolean; onReady: () => void }) {
-  return <Boundary><Suspense fallback={null}><Model night={night} onReady={onReady} /></Suspense></Boundary>;
+export function BlenderAnitkabir({ night, reflect = false, onReady }: { night: boolean; reflect?: boolean; onReady: () => void }) {
+  return <Boundary><Suspense fallback={null}><Model night={night} reflect={reflect} onReady={onReady} /></Suspense></Boundary>;
 }
 
 /* Aslanlı Yol aslanı: Blender'da yontulmuş tek parça yatan aslan (scripts/blender/lion_build.py), köşe renginde pişmiş ortam kapanması */

@@ -462,6 +462,15 @@ def vplane(part, m, c, w, h, rot, uv=True):
            (c[0] + t[0] * w / 2, c[1] + h / 2, c[2] + t[2] * w / 2), (c[0] - t[0] * w / 2, c[1] + h / 2, c[2] - t[2] * w / 2)]
     part.quad_n(m, pts, n, [(0, 0), (1, 0), (1, 1), (0, 1)] if uv else None)
 T = D['TOWER']; PH = G['pillar'] / 2
+def under_roof(p, y):
+    # nokta bir binanın (revak dahil) çatı izdüşümünde ve saçak yüksekliğinin altında mı
+    PO = G['porch']
+    for bd in D['buildings']:
+        w, h, d_ = bd['size']; X, _, Z = bd['pos']; along = bd['portico'] != '+x'; sg = -1 if bd['portico'] == '-z' else 1
+        sx = w + 2 * PH + 1 if along else w + PO + 1; sz_ = d_ + PO + 1 if along else d_ + 2 * PH + 1
+        cx, cz = (X, Z + sg * PO / 2) if along else (X + PO / 2, Z)
+        if abs(p[0] - cx) < sx / 2 and abs(p[1] - cz) < sz_ / 2 and y < h + 0.25: return True
+    return False
 def tower_box(t):
     # kule, içinde durduğu binanın ucuyla aynı hizadaysa binanın uzatılmış ucuna (köşe payesinin dış yüzüne) kadar genişler
     x, _, z = t['pos']; bx = [x - T['w'] / 2, x + T['w'] / 2, z - T['d'] / 2, z + T['d'] / 2]
@@ -525,7 +534,15 @@ for t, (X0, X1, Z0, Z1) in zip(D['towers'], TBOX):
     A = [(X0 - 0.3, yb_, Z0 - 0.3), (X1 + 0.3, yb_, Z0 - 0.3), (X1 + 0.3, yb_, Z1 + 0.3), (X0 - 0.3, yb_, Z1 + 0.3)]
     for i in range(4): kl.poly('cati', [A[(i + 1) % 4], A[i], (x, yt, z)])
     kl.lathe('bronz', [(0, 0), (0.12, 0), (0.1, 1.2), (0.0, 2.0)], (x, yt - 0.1, z), 8)
-    # kule yüzlerinde pencere yok (düz taş; koyu cam kare kulelerde yapay duruyordu)
+    # dört yüzde dar uzun pencere; revak çatısı altına düşen yüz (müze kapısının üstü) atlanır, yoksa pencere revak tavanına gömülür
+    for rot in (0, math.pi / 2, math.pi, -math.pi / 2):
+        n = (math.sin(rot), 0, math.cos(rot))
+        c = (x + n[0] * (hx_ + 0.02), T['h'] * 0.6, z + n[2] * (hz_ + 0.02))
+        if under_roof((c[0] + n[0] * 1.5, c[2] + n[2] * 1.5), c[1] - 1.5): continue
+        vplane(kl, 'pencere', c, 1.1, 2.8, rot)
+        c2 = (x + n[0] * (hx_ + 0.04), T['h'] * 0.6, z + n[2] * (hz_ + 0.04))
+        for dy, hh_ in ((-1.45, 0.12), (1.45, 0.12)):
+            kl.cbox('beyaz_mermer', (c2[0], c2[1] + dy, c2[2]), (1.3 if abs(n[2]) > 0.5 else 0.1, hh_, 0.1 if abs(n[2]) > 0.5 else 1.3))
 
 # ------------------------------------------------------------------ 6) ASLANLI YOL (fotoğraf 9)
 yl = Part('yol'); LR = D['LION_ROAD']; LP = D['LION_PED']
