@@ -204,3 +204,6 @@ Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`In
   Ek yük yaklaşık 25–30 bin üçgen. Ölçülmedi.
 - **Doğrulanmayanlar:** renkler genel bilgiye göre seçildi, bir dış fotoğrafla karşılaştırılmadı. Performans ölçülmedi.
   Model dosyası 2,4 MB. Bu düzeltme modeli fotoğraf gerçekliğine taşımaz. Geometri aynı kaldı.
+- **Kubbe kasnağı:** kasnaktaki 40 payanda (gerçekteki 40 pencereyle aynı sayı) teğet yönde %40 inceltildi. Üstleri artık düz sütun gibi
+  kubbenin üstüne taşmıyor; dışa doğru 2 m alçalan eğimli bir yüzeyle bitiyor. Pencere halkası uzaktan seçiliyor.
+  Eğim ve genişlik oranı gözle seçildi, ölçüye dayanmıyor.
