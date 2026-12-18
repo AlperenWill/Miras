@@ -115,8 +115,6 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
         // pencere: ince beyaz kayıtlarla 3 x 2 bölmeli; cam levha yok, buzlu ışık doğrudan görünür
         for (const dx of [-sn.w / 6, sn.w / 6]) mull.push({ p: [x + dx, yc, s * (zb - 0.07)], s: [0.05, sn.h - 0.1, 0.05] });
         mull.push({ p: [x, yc + 0.35, s * (zb - 0.07)], s: [sn.w - 0.1, 0.05, 0.05] });
-        // fotoğraf 2, sol duvar: camın önünde, bir yanda dar altın kafes paravan
-        if (s < 0) screen.push({ p: [x - s * (sn.w / 2 - 0.62), yc, s * (zb - 0.3)], s: [0.95, sn.h - 0.35, 0.012] });
         // oyuğun gerisini kapatan duvar parçası
         lower.push({ p: [x, floorY + sn.y0 + sn.h / 2, s * (wz + sn.depth + (pier - sn.depth) / 2)], s: [sn.w, sn.h, pier - sn.depth] });
       }
@@ -183,7 +181,6 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       </group>)}
       {/* oyuk çerçevesi kodda: pişirilmiş modelin ince yüzlerindeki ışık haritası lekelerini örter */}
       <Inst mat={m.tombWhite} items={items.jamb} />
-      {items.glow.map((g, i) => <mesh key={'g' + i} material={glass.side} position={g.p} rotation-y={g.p[2] < 0 ? 0 : Math.PI}><planeGeometry args={[g.s[0], g.s[1]]} /></mesh>)}
       <Inst mat={glass.gold} items={items.screen} />
       {/* siyah meşaleler: ince gövde, geniş sığ huni çanak */}
       <Inst geo={CYL} mat={m.ironBlack} items={items.tFoot} /><Inst geo={CYL} mat={m.ironBlack} items={items.tStem} /><Inst geo={cup} mat={m.ironBlack} items={items.tCup} />
