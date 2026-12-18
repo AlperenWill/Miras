@@ -47,11 +47,15 @@ export const HALL = {
   beams: 27,
 } as const;
 /** fotoğraf 2: lahit holün ekseninde düz durur (uzun kenarı hol boyunca); girişten dar yüzü görünür */
-export const SARCOPHAGUS: V3 = [HALL.x1 - 1.2, PODIUM_H, 0];
-/** lahdin oturduğu geniş beyaz kaide: arka duvardan `len` m öne taşar */
-export const SARC_PLINTH = { len: 8, halfW: 4.4, h: 0.5 };
-/** fotoğraf 2: pencerenin dibinde, kaide üstünde duran küçük kırmızı mermer blok (ölçü fotoğraftan göz kararı) */
-export const SARC_SIZE: V3 = [1.2, 0.95, 1.15];
+export const SARCOPHAGUS: V3 = [HALL.x1 - 1.95, PODIUM_H, 0];
+/** lahdin oturduğu geniş beyaz kaide: arka duvardan `len` m öne taşar, yanları ve önü pahlı */
+export const SARC_PLINTH = { len: 8, halfW: 4.4, h: 0.9 };
+/** kaidenin üstünde lahdi taşıyan dar, yüksek beyaz sehpa (fotoğraf 2: "stand") */
+export const SARC_STAND = { len: 3.6, halfW: 1.5, h: 0.8 };
+/** kırmızı mermer sembolik lahit (uzunluk × yükseklik × en, m; gerçek ölçü doğrulanmadı, fotoğraftan oranlandı) */
+export const SARC_SIZE: V3 = [3.4, 1.5, 2.2];
+/** lahdin üst yüzünün yüksekliği */
+export const SARC_TOP = HALL.floorY + SARC_PLINTH.h + SARC_STAND.h + SARC_SIZE[1];
 /** Paye sıraları: her yanda 10 paye, aralarında 9 galeri bölmesi (çapraz tonoz) */
 export const pierXs = () => Array.from({ length: HALL.bays + 1 }, (_, i) => HALL.x0 + (i * (HALL.x1 - HALL.x0)) / HALL.bays);
 /** 12 meşale: payelerin ortaya bakan yüzünde, her yanda 6 */

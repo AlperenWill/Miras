@@ -233,11 +233,15 @@ function PlazaAndBuildings({ m, quality, glb }: { m: Materials; quality: Quality
   const flagBase = useMemo(() => Float32Array.from(flagGeo.attributes.position.array), [flagGeo]);
   useEffect(() => () => flagGeo.dispose(), [flagGeo]);
   // bayrak kumaşı: direkte sabit kenar; uca doğru büyüyen yürüyen dalga, rüzgâr esintisi, uçta yerçekimi sarkması ve kıvrım
-  useFrame(({ clock }) => {
+  // dalga fazı karede birikir: hız esintiyle değişse de faz sıçramaz (eskiden t × hız idi; oyun uzun açık kalınca bayrak çılgınca sallanıyordu)
+  const flagPhase = useRef(0);
+  useFrame(({ clock }, dt) => {
     const g = flagGeo, pos = g.attributes.position as THREE.BufferAttribute, t = clock.elapsedTime, gust = 0.65 + 0.35 * Math.sin(t * 0.37) * Math.sin(t * 0.91 + 1.3);
+    flagPhase.current = (flagPhase.current + Math.min(dt, 0.1) * 3.6 * (0.8 + gust * 0.4)) % (Math.PI * 200);
+    const ph = flagPhase.current;
     for (let i = 0; i < pos.count; i++) {
       const u = flagBase[i * 3] / 10.5, y = flagBase[i * 3 + 1], k = Math.pow(u, 1.25);
-      const w1 = Math.sin(u * 8.5 - t * 3.6 * (0.8 + gust * 0.4) + y * 0.35), w2 = Math.sin(u * 17 - t * 6.1 + y * 0.9) * 0.28, w3 = Math.sin(u * 3.1 - t * 1.7) * 0.5;
+      const w1 = Math.sin(u * 8.5 - ph + y * 0.35), w2 = Math.sin(u * 17 - t * 6.1 + y * 0.9) * 0.28, w3 = Math.sin(u * 3.1 - t * 1.7) * 0.5;
       pos.setZ(i, k * gust * (w1 * 0.95 + w2 + w3) * 1.15);
       pos.setY(i, y - u * u * (0.45 - 0.2 * gust) + k * Math.sin(u * 9 - t * 3.4) * 0.1);   // uçta sarkma + hafif kıvrım
     }
@@ -291,7 +295,8 @@ function PlazaAndBuildings({ m, quality, glb }: { m: Materials; quality: Quality
    mermer platform, üstünde beşik çatı biçimli iri pembe granit blok; meydana bakan yüzünde kazınmış yazı. Ölçüler temsilîdir. */
 const TOMB_BLOCK = (() => {
   const w = 0.8, s = new THREE.Shape([new THREE.Vector2(-w, 0), new THREE.Vector2(w, 0), new THREE.Vector2(w, 1.15), new THREE.Vector2(0, 1.62), new THREE.Vector2(-w, 1.15)]);
-  return new THREE.ExtrudeGeometry(s, { depth: 3.2, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }).translate(0, 0, -1.6);
+  // fotoğraf (Commons "Mausoleum of Ismet Inonu.jpg"): mahya meydan boyunca (x) uzanır; revaktan bakınca beşik çatılı dar alın yüzü görünür
+  return new THREE.ExtrudeGeometry(s, { depth: 3.2, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }).translate(0, 0, -1.6).rotateY(Math.PI / 2);
 })();
 const TOMB_RAMP = (() => {
   const s = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(1.9, 0), new THREE.Vector2(0, 0.5)]);
@@ -304,15 +309,15 @@ function textTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => vo
 function InonuTomb({ m }: { m: Materials }) {
   const [x, , z] = INONU.pos, top = 0.5, bx = x - 0.4;
   const tex = useMemo(() => ({
-    stone: textTex(1024, 320, (g) => {
+    stone: textTex(640, 320, (g) => {
       const cut = (txt: string, cx: number, y: number, size: number, align: CanvasTextAlign = 'center') => {
         g.textAlign = align; g.font = `600 ${size}px "Times New Roman", Georgia, serif`;
         g.fillStyle = 'rgba(255,236,228,0.45)'; g.fillText(txt, cx, y + 2);    // kazı kenarındaki ışık
         g.fillStyle = 'rgba(58,30,26,0.92)'; g.fillText(txt, cx, y);
       };
       g.textBaseline = 'middle';
-      cut('İSMET İNÖNÜ', 800, 130, 58); cut('1884 – 1973', 800, 200, 44);
-      cut('TÜRKİYE CUMHURİYETİ’NİN İKİNCİ', 90, 130, 26, 'left'); cut('CUMHURBAŞKANI', 90, 168, 26, 'left');
+      cut('TÜRKİYE CUMHURİYETİ’NİN', 320, 70, 30); cut('İKİNCİ CUMHURBAŞKANI', 320, 112, 30);
+      cut('İSMET İNÖNÜ', 320, 200, 64); cut('1884 – 1973', 320, 268, 46);
     }),
     plaque: textTex(512, 420, (g) => {
       g.fillStyle = '#b08d3c'; g.fillRect(0, 0, 512, 420); g.strokeStyle = '#5c4515'; g.lineWidth = 10; g.strokeRect(12, 12, 488, 396);
@@ -327,12 +332,13 @@ function InonuTomb({ m }: { m: Materials }) {
       <Block pos={[x, top / 2, z]} size={[5.2, top, 5.8]} mat={m.tombWhite} cast />
       <mesh geometry={TOMB_RAMP} material={m.tombWhite} position={[x + 2.6, 0, z]} castShadow receiveShadow />
       {/* pembe granit blok ve ince kaidesi */}
-      <Block pos={[bx, top + 0.06, z]} size={[1.9, 0.12, 3.6]} mat={m.pinkGranite} cast />
+      <Block pos={[bx, top + 0.06, z]} size={[3.6, 0.12, 1.9]} mat={m.pinkGranite} cast />
       <mesh geometry={TOMB_BLOCK} material={m.pinkGranite} position={[bx, top + 0.12, z]} castShadow receiveShadow />
-      <mesh position={[bx + 0.85, top + 0.72, z]} rotation-y={Math.PI / 2}>
-        <planeGeometry args={[3.0, 0.94]} />
+      {/* yazı iki alın yüzünde: revaka ve mozoleye bakan */}
+      {[-1, 1].map((sd) => <mesh key={sd} position={[bx + sd * 1.645, top + 0.7, z]} rotation-y={sd * Math.PI / 2}>
+        <planeGeometry args={[1.5, 0.75]} />
         <meshStandardMaterial map={tex.stone} transparent roughness={0.5} depthWrite={false} polygonOffset polygonOffsetFactor={-2} />
-      </mesh>
+      </mesh>)}
       {/* revak sütunundaki bilgi levhası */}
       <mesh position={[INONU.stoneX, 1.7, z + 2.02]} rotation-y={Math.PI}><planeGeometry args={[0.8, 0.66]} /><meshStandardMaterial map={tex.plaque} metalness={0.5} roughness={0.45} /></mesh>
     </group>
@@ -583,9 +589,9 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
   useFrame((_, dt) => {
     const w = walker.cur, inside = !!w && w.x > HALL.front && w.x < HALL.x1 + 1 && Math.abs(w.z) < 16 && w.level === 'out';
     const target = inside ? 0.05 : 1, cur = (scene as unknown as { __envK?: number }).__envK ?? 1, k = cur + (target - cur) * Math.min(1, dt * 4);
-    (scene as unknown as { __envK?: number }).__envK = k; scene.environmentIntensity = k * (time === 'gece' ? 0.3 : 0.35);
+    (scene as unknown as { __envK?: number }).__envK = k; scene.environmentIntensity = k * (time === 'gece' ? 0.3 : 0.6);
     if (sun.current) sun.current.intensity = indoor ? 0 : t.sunI * (0.12 + 0.88 * k);
-    if (hemi.current && !indoor) hemi.current.intensity = (hdri ? t.hemiI * 0.3 : t.hemiI) * (0.2 + 0.8 * k);
+    if (hemi.current && !indoor) hemi.current.intensity = (hdri ? t.hemiI * 0.45 : t.hemiI) * (0.2 + 0.8 * k);
   });
   useEffect(() => {
     const l = sun.current; l.target.position.set(30, 0, 0); l.target.updateMatrixWorld();
@@ -597,7 +603,7 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
       {/* gerçek gökyüzü fotoğrafı (HDRI) hem arka plan hem ortam ışığı; hemisfer ışığı onun yanında kısılır */}
       {hdri && !indoor && (
         <Suspense fallback={null}>
-          <Environment files={`${import.meta.env.BASE_URL}anitkabir/${HDRI[time]}`} background={time === 'gece'} backgroundIntensity={0.8} environmentIntensity={time === 'gece' ? 0.3 : 0.35} />
+          <Environment files={`${import.meta.env.BASE_URL}anitkabir/${HDRI[time]}`} background={time === 'gece'} backgroundIntensity={0.8} environmentIntensity={time === 'gece' ? 0.3 : 0.6} />
         </Suspense>
       )}
       {!indoor && time !== 'gece' && <SkyDome time={time} />}
@@ -881,7 +887,7 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
         {quality !== 'low' && !xr && (
           <EffectComposer multisampling={quality === 'high' ? 4 : 0}>
             {/* ortam gölgelemesi: köşe, derz ve dip kararması (yalnızca yüksek kalite) */}
-            {quality === 'high' ? <N8AO aoRadius={2.5} distanceFalloff={1.5} intensity={2.2} halfRes /> : <></>}
+            {quality === 'high' ? <N8AO aoRadius={2.0} distanceFalloff={1.5} intensity={1.2} halfRes /> : <></>}
             <Bloom intensity={0.2} luminanceThreshold={1.0} luminanceSmoothing={0.3} mipmapBlur />
             <Vignette offset={0.3} darkness={0.5} />
             <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />

@@ -29,7 +29,9 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   // S eğrisi ve ayrık ton
   c = clamp(c, 0.0, 1.0);
   c = mix(c, c * c * (3.0 - 2.0 * c), contrast);
-  c += (l - 0.45) * vec3(0.05, 0.015, -0.05) * split;
+  // ayrık ton çarpanla: koyu gölgelerde kırmızı/yeşil sıfıra inip yalnız mavi kalmasın (eskiden toplama idi, gölgeler laciverde dönüyordu)
+  c *= 1.0 + (l - 0.45) * vec3(0.1, 0.03, -0.1) * split;
+  c = max(c, vec3(l * 0.06));
   outputColor = vec4(clamp(c, 0.0, 1.0), inputColor.a);
 }`;
 
