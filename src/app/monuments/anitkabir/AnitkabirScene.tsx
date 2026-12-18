@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { CameraControls, Environment, Html, PerformanceMonitor } from '@react-three/drei';
+import { CameraControls, Environment, Html, PerformanceMonitor, Sky } from '@react-three/drei';
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import CameraControlsImpl from 'camera-controls';
@@ -542,40 +542,12 @@ const TIMES: Record<TimeOfDay, { sun: V3; sunColor: string; sunI: number; sky: s
   gece: { sun: [0.35, 0.8, 0.4], sunColor: '#8fa6d8', sunI: 0.3, sky: '#2a3757', ground: '#0d0e14', hemiI: 0.45, bg: '#0b1020', fog: 0.0022 },
 };
 /** Gökyüzü kubbesi (gündüz): fotoğraflardaki gibi açık ufuk, mavi tepe ve yumuşak bulutlar. HDRI yalnızca ışık için kalır. */
-const SKY: Record<Exclude<TimeOfDay, 'gece'>, { zenith: string; horizon: string; cloud: string }> = {
-  sabah: { zenith: '#86aedb', horizon: '#eedccb', cloud: '#fff3e6' },
-  ogle: { zenith: '#3f7fcf', horizon: '#c9dcec', cloud: '#ffffff' },
-  aksam: { zenith: '#5a74a6', horizon: '#f0bd92', cloud: '#ffe0c4' },
+/** Gökyüzü: fiziksel atmosfer saçılımı (Preetham) — güneş yönü sahnedeki güneş ışığıyla aynı; sabah ve akşam ufukta kızıllık, öğlen açık mavi */
+const SKY: Record<Exclude<TimeOfDay, 'gece'>, { turbidity: number; rayleigh: number; mie: number }> = {
+  sabah: { turbidity: 6, rayleigh: 1.6, mie: 0.006 },
+  ogle: { turbidity: 3.5, rayleigh: 0.9, mie: 0.004 },
+  aksam: { turbidity: 8, rayleigh: 2.4, mie: 0.008 },
 };
-function SkyDome({ time }: { time: Exclude<TimeOfDay, 'gece'> }) {
-  const ref = useRef<THREE.Mesh>(null!);
-  const mat = useMemo(() => new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, cl: { value: new THREE.Color() }, t: { value: 0 } },
-    vertexShader: /* glsl */ `varying vec3 vDir; void main() { vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
-    fragmentShader: /* glsl */ `
-      uniform vec3 zen, hor, cl; uniform float t; varying vec3 vDir;
-      float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-      float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
-      void main() {
-        vec3 d = normalize(vDir); float y = max(d.y, 0.0);
-        vec3 col = mix(hor, zen, pow(y, 0.32));
-        col = mix(col, hor * 1.04, smoothstep(0.12, 0.0, y));                    // ufukta pus
-        vec2 uv = d.xz / (y + 0.12) * 1.4 + vec2(t * 0.004, 0.0);
-        float c = smoothstep(0.46, 0.72, fbm(uv)) * smoothstep(0.02, 0.2, y);
-        col = mix(col, cl * (0.86 + 0.2 * fbm(uv * 2.0 + 3.0)), c * 0.85);
-        col = mix(col, hor * 0.82, smoothstep(0.0, -0.06, d.y));                // ufkun altı (uzak arazi pusu)
-        gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  }), []);
-  useEffect(() => { const s = SKY[time]; mat.uniforms.zen.value.set(s.zenith); mat.uniforms.hor.value.set(s.horizon); mat.uniforms.cl.value.set(s.cloud); }, [mat, time]);
-  useFrame(({ camera, clock }) => { ref.current.position.copy(camera.position); mat.uniforms.t.value = clock.elapsedTime; });
-  return <mesh ref={ref} material={mat} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[1500, 32, 16]} /></mesh>;
-}
 const HDRI: Record<TimeOfDay, string> = { sabah: 'aarfontein_sunrise_1k.hdr', ogle: 'countrytrax_midday_1k.hdr', aksam: 'farm_sunset_1k.hdr', gece: 'dikhololo_night_1k.hdr' };
 function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time: TimeOfDay; effects: boolean; shadows: boolean; indoor: boolean; hdri: boolean; shadowRes: number }) {
   const t = TIMES[time], { scene } = useThree();
@@ -606,7 +578,7 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
           <Environment files={`${import.meta.env.BASE_URL}anitkabir/${HDRI[time]}`} background={time === 'gece'} backgroundIntensity={0.8} environmentIntensity={time === 'gece' ? 0.3 : 0.6} />
         </Suspense>
       )}
-      {!indoor && time !== 'gece' && <SkyDome time={time} />}
+      {!indoor && time !== 'gece' && <Sky distance={1500} sunPosition={t.sun} turbidity={SKY[time].turbidity} rayleigh={SKY[time].rayleigh} mieCoefficient={SKY[time].mie} mieDirectionalG={0.8} />}
       <hemisphereLight ref={hemi} args={indoor ? ['#f2e4cc', '#3a3026', 0.55] : [t.sky, t.ground, hdri ? t.hemiI * 0.3 : t.hemiI]} />
       <directionalLight
         ref={sun} position={[t.sun[0] * 300 + 30, t.sun[1] * 300, t.sun[2] * 300]} color={t.sunColor} intensity={indoor ? 0 : t.sunI}

@@ -4,7 +4,6 @@
  */
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { useThree } from '@react-three/fiber';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { MAUSOLEUM, PODIUM_H, mausoleumColumns, type V3 } from './layout';
 import { COL_Z, DOORS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SARC_STAND, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
@@ -78,7 +77,7 @@ export function HallShell({ m, glb = false }: { m: Materials; glb?: boolean }) {
       {plaques}
       {/* yan cephe: sütun araları korkuluk + bronz kayıtlı yüksek pencere + üst kuşak (sütunla hol arasında koridor YOK) */}
       <Inst mat={m.travertineLight} items={win3.para} /><Inst mat={m.travertineLight} items={win3.band} />
-      <Inst mat={m.glass} items={win3.glass} /><Inst mat={m.bronze} items={win3.mull} />
+      <Inst mat={m.bronze} items={win3.mull} />
       {/* arka duvar: ortada Ankara Kalesi'ne bakan büyük pencere */}
       {[-1, 1].map((s) => <B key={'a' + s} p={[x1 + 0.6, y0 + H / 2, s * (win.halfW + (hz - win.halfW) / 2)]} s={[1.2, H, hz - win.halfW]} m={m.travertineLight} />)}
       <B p={[x1 + 0.6, y0 + win.y0 / 2, 0]} s={[1.2, win.y0, win.halfW * 2]} m={m.travertineLight} />
@@ -100,7 +99,7 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
   const H = ceilY - floorY, nTop = sn.y0 + sn.h;
   const items = useMemo(() => {
     const nx: number[] = []; for (let i = 1; i < xs.length - 2; i++) nx.push((xs[i] + xs[i + 1]) / 2);   // 7 bölmede birer oyuk pencere
-    const mull: { p: V3; s: V3 }[] = [], pane: { p: V3; s: V3 }[] = [], screen: { p: V3; s: V3 }[] = [];
+    const mull: { p: V3; s: V3 }[] = [], screen: { p: V3; s: V3 }[] = [];
     const lower: { p: V3; s: V3 }[] = [], sill: { p: V3; s: V3 }[] = [], jamb: { p: V3; s: V3 }[] = [], glow: { p: V3; s: V3 }[] = [];
     const tStem: { p: V3; s: V3 }[] = [], tFoot: { p: V3; s: V3 }[] = [], tFlame: { p: V3; s: V3 }[] = [], tCup: { p: V3; s: V3 }[] = [];
     for (const s of [-1, 1]) {
@@ -113,10 +112,9 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
         jamb.push({ p: [x, floorY + sn.y0 + 0.03, s * (wz + sn.depth / 2)], s: [sn.w, 0.06, sn.depth] });
         const yc = floorY + sn.y0 + sn.h / 2, zb = wz + sn.depth;
         glow.push({ p: [x, yc, s * (zb - 0.02)], s: [sn.w + 0.04, sn.h + 0.04, 1] });   // oyuğu tam kapatsın: kenardan dışarısı görünmesin
-        // cam: ince beyaz kayıtlarla 3 x 2 bölmeli, buzlu ışık önünde yansıtan cam levha
+        // pencere: ince beyaz kayıtlarla 3 x 2 bölmeli; cam levha yok, buzlu ışık doğrudan görünür
         for (const dx of [-sn.w / 6, sn.w / 6]) mull.push({ p: [x + dx, yc, s * (zb - 0.07)], s: [0.05, sn.h - 0.1, 0.05] });
         mull.push({ p: [x, yc + 0.35, s * (zb - 0.07)], s: [sn.w - 0.1, 0.05, 0.05] });
-        pane.push({ p: [x, yc, s * (zb - 0.11)], s: [sn.w - 0.1, sn.h - 0.1, 0.01] });
         // fotoğraf 2, sol duvar: camın önünde, bir yanda dar altın kafes paravan
         if (s < 0) screen.push({ p: [x - s * (sn.w / 2 - 0.62), yc, s * (zb - 0.3)], s: [0.95, sn.h - 0.35, 0.012] });
         // oyuğun gerisini kapatan duvar parçası
@@ -129,22 +127,9 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       tStem.push({ p: [t[0], floorY + 1.3, z], s: [0.045, 2.5, 0.045] });
       tCup.push({ p: [t[0], floorY + 2.6, z], s: [1, 1, 1] });
       tFlame.push({ p: [t[0], floorY + 2.95, z], s: [0.2, 0.5, 0.2] }); }
-    return { lower, sill, jamb, glow, mull, pane, screen, tStem, tFoot, tCup, tFlame };
+    return { lower, sill, jamb, glow, mull, screen, tStem, tFoot, tCup, tFlame };
   }, [xs, x0, x1, floorY, wz, pierZ, pier, sn, nTop]);
   const glass = useMemo(() => windowGlass(), []);
-  // gerçek cam: holün ortasından bir kez küp yansıma çekilir; camlar meşaleleri, duvarları ve tavanı yansıtır
-  const { gl, scene } = useThree();
-  const probe = useMemo(() => { const rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
-    const cam = new THREE.CubeCamera(0.1, 120, rt); cam.position.set(cx, floorY + 2.4, 0); return { rt, cam }; }, [cx, floorY]);
-  useEffect(() => {
-    let n = 0;
-    const shot = () => { if (gl.xr.isPresenting) return;   // VR oturumunda ek çizim yapma
-      const panes = [glass.pane, glass.archPane]; panes.forEach((p) => { p.visible = false; });
-      probe.cam.update(gl, scene); panes.forEach((p) => { p.visible = true; p.envMap = probe.rt.texture; p.needsUpdate = true; }); };
-    const id = window.setInterval(() => { shot(); if (++n >= 3) window.clearInterval(id); }, 1200);   // model geç yüklenebilir: birkaç kez çek
-    return () => window.clearInterval(id);
-  }, [gl, scene, probe, glass, glb, night]);
-  useEffect(() => () => probe.rt.dispose(), [probe]);
   // pencereden görünen dış ortam: gündüz öğle, gece gece HDRI'si (dış sahneyle aynı dosyalar, tarayıcı önbelleğinden gelir)
   useEffect(() => {
     let tex: THREE.DataTexture | null = null, dead = false;
@@ -199,7 +184,7 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       {/* oyuk çerçevesi kodda: pişirilmiş modelin ince yüzlerindeki ışık haritası lekelerini örter */}
       <Inst mat={m.tombWhite} items={items.jamb} />
       {items.glow.map((g, i) => <mesh key={'g' + i} material={glass.frost} position={g.p} rotation-y={g.p[2] < 0 ? 0 : Math.PI}><planeGeometry args={[g.s[0], g.s[1]]} /></mesh>)}
-      <Inst mat={m.tombWhite} items={items.mull} /><Inst mat={glass.pane} items={items.pane} /><Inst mat={glass.gold} items={items.screen} />
+      <Inst mat={m.tombWhite} items={items.mull} /><Inst mat={glass.gold} items={items.screen} />
       {/* siyah meşaleler: ince gövde, geniş sığ huni çanak */}
       <Inst geo={CYL} mat={m.ironBlack} items={items.tFoot} /><Inst geo={CYL} mat={m.ironBlack} items={items.tStem} /><Inst geo={cup} mat={m.ironBlack} items={items.tCup} />
       {night && <Inst geo={CYL} mat={flameMat} items={items.tFlame} />}
@@ -208,7 +193,6 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
         {!glb && <mesh geometry={glass.arch} material={m.tombWhite} castShadow receiveShadow />}
         <mesh material={glass.sky} position={[0, 0, -0.35]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
         <mesh material={glass.grille} position={[0, 0, -0.12]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
-        <mesh material={glass.archPane} position={[0, 0, 0.06]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
       </group>
       {/* fotoğraf 2: pahlı geniş beyaz kaide, üstünde yüksek beyaz sehpa ve iri kırmızı mermer lahit; önünde kapıya dönük çelenk */}
       <Sarcophagus m={m} floorY={floorY} plinth={plinth} x1={x1} />
@@ -296,9 +280,6 @@ function windowGlass() {
     sky: outsideView(skyTex),
     grille: new THREE.MeshStandardMaterial({ color: '#7fb5b5', roughness: 0.5, metalness: 0.1, emissive: '#3d7a7c', emissiveIntensity: 0.5, alphaMap: grilleA, alphaTest: 0.5, side: THREE.DoubleSide }),
     gold: new THREE.MeshStandardMaterial({ color: '#d8b04e', roughness: 0.4, metalness: 0.25, emissive: '#6a4e14', emissiveIntensity: 0.5, alphaMap: grilleB, alphaTest: 0.5, side: THREE.DoubleSide }),
-    // yan oyuk camı: hafif yeşilimsi, yarı ayna; holün küp yansıması (HallInterior) buzlu ışığın önünde görünür
-    pane: new THREE.MeshPhysicalMaterial({ color: '#d4e2de', roughness: 0.02, metalness: 0.8, transparent: true, opacity: 0.5, envMapIntensity: 1.4, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false }),
-    archPane: new THREE.MeshPhysicalMaterial({ color: '#e8f2f0', roughness: 0.03, metalness: 0.3, transparent: true, opacity: 0.12, envMapIntensity: 1.0, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false }),
   };
 }
 
