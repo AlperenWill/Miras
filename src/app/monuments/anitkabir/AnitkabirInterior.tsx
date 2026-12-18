@@ -212,7 +212,7 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
 function Sarcophagus({ m, floorY, plinth, x1 }: { m: Materials; floorY: number; plinth: THREE.BufferGeometry; x1: number }) {
   const [L, H, W] = SARC_SIZE, sx = SARCOPHAGUS[0], y0 = floorY + SARC_PLINTH.h, y1 = y0 + SARC_STAND.h;
   const stand = useMemo(() => { const g = new THREE.BoxGeometry(SARC_STAND.len, SARC_STAND.h, SARC_STAND.halfW * 2); const p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) { p.setX(i, p.getX(i) * 1.08); p.setZ(i, p.getZ(i) * 1.12); }   // tabana doğru hafif genişler
+    void p;   // kaideyle aynı taş: düz kenar, aynı malzeme
     g.computeVertexNormals(); return g; }, []);
   // defne çelengi: halka üzerinde iki sıra yaprak, altta kurdele
   const wreath = useMemo(() => {
@@ -224,10 +224,10 @@ function Sarcophagus({ m, floorY, plinth, x1 }: { m: Materials; floorY: number; 
   const leafMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5f6b34', roughness: 0.55, metalness: 0.35 }), []);
   const ribbon = useMemo(() => new THREE.MeshStandardMaterial({ color: '#b3122a', roughness: 0.7 }), []);
   useEffect(() => () => { stand.dispose(); wreath.leaf.dispose(); leafMat.dispose(); ribbon.dispose(); }, [stand, wreath, leafMat, ribbon]);
-  const wx = sx - SARC_STAND.len / 2 - 1.2;
+  const wx = x1 - SARC_STAND.len - 1.2;
   return <group>
     <mesh geometry={plinth} material={m.whiteMarble} position={[x1 - SARC_PLINTH.len / 2, floorY + SARC_PLINTH.h / 2, 0]} receiveShadow castShadow />
-    <mesh geometry={stand} material={m.tombWhite} position={[sx, y0 + SARC_STAND.h / 2, 0]} receiveShadow castShadow />
+    <mesh geometry={stand} material={m.whiteMarble} position={[x1 - SARC_STAND.len / 2, y0 + SARC_STAND.h / 2, 0]} receiveShadow castShadow />
     <B p={[sx, y1 + 0.07, 0]} s={[L + 0.2, 0.14, W + 0.2]} m={m.redMarble} />
     <B p={[sx, y1 + H / 2, 0]} s={[L, H - 0.2, W]} m={m.redMarble} />
     <B p={[sx, y1 + H - 0.08, 0]} s={[L + 0.26, 0.16, W + 0.26]} m={m.redMarble} />

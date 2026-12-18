@@ -51,7 +51,7 @@ export const SARCOPHAGUS: V3 = [HALL.x1 - 1.95, PODIUM_H, 0];
 /** lahdin oturduğu geniş beyaz kaide: arka duvardan `len` m öne taşar, yanları ve önü pahlı */
 export const SARC_PLINTH = { len: 8, halfW: 4.4, h: 0.9 };
 /** kaidenin üstünde lahdi taşıyan dar, yüksek beyaz sehpa (fotoğraf 2: "stand") */
-export const SARC_STAND = { len: 3.6, halfW: 1.5, h: 0.8 };
+export const SARC_STAND = { len: 3.9, halfW: 2.4, h: 0.8 };
 /** kırmızı mermer sembolik lahit (uzunluk × yükseklik × en, m; gerçek ölçü doğrulanmadı, fotoğraftan oranlandı) */
 export const SARC_SIZE: V3 = [3.4, 1.5, 2.2];
 /** lahdin üst yüzünün yüksekliği */
