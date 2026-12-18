@@ -35,7 +35,7 @@ function Model({ night, onReady }: { night: boolean; onReady: () => void }) {
           const c = m.clone(); c.lightMap = lm; c.userData.hall = true; me.material = c; mats.add(c);
         } else {
           // dış cepheler: Blender AO'su köşe/oyuk gölgesini verir, güneş ve gölgesi dinamik kalır
-          if (me.geometry.attributes.uv1) { m.aoMap = ao; m.aoMapIntensity = 1; m.needsUpdate = true; }
+          if (me.geometry.attributes.uv1) { m.aoMap = ao; m.aoMapIntensity = 0.6; m.needsUpdate = true; }   // 1 iken revak içi duvarlar simsiyah kalıyordu (bazı yüzlerde AO 0)
           mats.add(m);
         }
       }
