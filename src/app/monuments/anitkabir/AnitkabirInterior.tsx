@@ -5,6 +5,7 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { MAUSOLEUM, PODIUM_H, mausoleumColumns, type V3 } from './layout';
 import { COL_Z, DOORS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SARC_STAND, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
 import type { Materials } from './materials';
@@ -144,6 +145,15 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
     return () => window.clearInterval(id);
   }, [gl, scene, probe, glass, glb, night]);
   useEffect(() => () => probe.rt.dispose(), [probe]);
+  // pencereden görünen dış ortam: gündüz öğle, gece gece HDRI'si (dış sahneyle aynı dosyalar, tarayıcı önbelleğinden gelir)
+  useEffect(() => {
+    let tex: THREE.DataTexture | null = null, dead = false;
+    new RGBELoader().load(`${import.meta.env.BASE_URL}anitkabir/${night ? 'dikhololo_night_1k.hdr' : 'countrytrax_midday_1k.hdr'}`, (t) => {
+      if (dead) { t.dispose(); return; }
+      tex = t; const u = (glass.sky as THREE.ShaderMaterial).uniforms; u.map.value = t; u.has.value = 1; u.exposure.value = night ? 0.8 : 1.6;
+    });
+    return () => { dead = true; tex?.dispose(); const u = (glass.sky as THREE.ShaderMaterial).uniforms; u.has.value = 0; u.map.value = null; };
+  }, [glass, night]);
   const flameMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffb347' }), []);
   const cup = useMemo(() => new THREE.LatheGeometry([[0, -0.12], [0.04, -0.12], [0.06, 0], [0.3, 0.16], [0.46, 0.26], [0.47, 0.29], [0.44, 0.29], [0.28, 0.2], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y)), 20), []);
   // pahlı beyaz kaide: üst yüzü yanlardan ve önden içeri çekik
@@ -241,6 +251,24 @@ function Sarcophagus({ m, floorY, plinth, x1 }: { m: Materials; floorY: number; 
     </group>
   </group>;
 }
+/** Arka pencereden dışarısı: pencere bir kapı gibi davranır, bakış yönüne göre gerçek dış ortam fotoğrafı (equirect HDRI) örneklenir.
+ *  HDRI yüklenene kadar açık gökyüzü degradesi görünür. */
+function outsideView(fallback: THREE.Texture) {
+  return new THREE.ShaderMaterial({
+    uniforms: { map: { value: null as THREE.Texture | null }, fallback: { value: fallback }, has: { value: 0 }, exposure: { value: 1.6 } },
+    vertexShader: `varying vec3 vW; varying vec2 vUv; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform sampler2D map; uniform sampler2D fallback; uniform float has; uniform float exposure; varying vec3 vW; varying vec2 vUv;
+      void main() {
+        vec3 d = normalize(vW - cameraPosition); d.y -= 0.32; d = normalize(d);   // tepe üstündeyiz: ufuk ve şehir pencerenin alt yarısına iner
+        vec2 uv = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830989 + 0.5);
+        vec3 c = has > 0.5 ? texture2D(map, uv).rgb * exposure : texture2D(fallback, vUv).rgb;
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    toneMapped: true,
+  });
+}
 /** Hol camları (fotoğraf 2): yan oyuklarda buzlu beyaz ışık, arka pencerede mavi-yeşil gökyüzü ışığı, önlerinde ayrı duran kafesler
  *  ve ortam haritasını yansıtan ince cam levha. Kemer çerçevesi gerçek kalınlıkta (ExtrudeGeometry). */
 function windowGlass() {
@@ -254,7 +282,7 @@ function windowGlass() {
   const frostTex = canvasTex(64, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.6, '#f7f6f2'); gr.addColorStop(1, '#e9e6de'); g.fillStyle = gr; g.fillRect(0, 0, 64, 256); });
   const skyTex = canvasTex(64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#e6f6f4'); gr.addColorStop(1, '#bfe2df'); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); });
   // arka pencere kafesi: halka + baklava, siyah zemin üzerine beyaz çizgi = görünen kısım
-  const grilleA = canvasTex(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#fff'; g.lineWidth = 18;
+  const grilleA = canvasTex(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#fff'; g.lineWidth = 11;
     g.beginPath(); g.arc(128, 128, 96, 0, 7); g.stroke(); for (const [x, y] of [[0, 0], [256, 0], [0, 256], [256, 256]]) { g.beginPath(); g.arc(x, y, 96, 0, 7); g.stroke(); }
     g.beginPath(); g.moveTo(128, 30); g.lineTo(226, 128); g.lineTo(128, 226); g.lineTo(30, 128); g.closePath(); g.stroke(); });
   grilleA.wrapS = grilleA.wrapT = THREE.RepeatWrapping; grilleA.repeat.set(hw * 2 / 0.6, Hh / 0.6); grilleA.colorSpace = THREE.NoColorSpace;
@@ -265,7 +293,7 @@ function windowGlass() {
   return {
     arch,
     frost: new THREE.MeshBasicMaterial({ map: frostTex, toneMapped: false }),
-    sky: new THREE.MeshBasicMaterial({ map: skyTex, toneMapped: false }),
+    sky: outsideView(skyTex),
     grille: new THREE.MeshStandardMaterial({ color: '#7fb5b5', roughness: 0.5, metalness: 0.1, emissive: '#3d7a7c', emissiveIntensity: 0.5, alphaMap: grilleA, alphaTest: 0.5, side: THREE.DoubleSide }),
     gold: new THREE.MeshStandardMaterial({ color: '#d8b04e', roughness: 0.4, metalness: 0.25, emissive: '#6a4e14', emissiveIntensity: 0.5, alphaMap: grilleB, alphaTest: 0.5, side: THREE.DoubleSide }),
     // yan oyuk camı: hafif yeşilimsi, yarı ayna; holün küp yansıması (HallInterior) buzlu ışığın önünde görünür
