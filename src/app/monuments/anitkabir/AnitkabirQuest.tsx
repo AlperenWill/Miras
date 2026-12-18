@@ -7,11 +7,10 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useMonumentStore } from '../store';
-import { FLAG_STAND, HALL, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE } from './interior';
+import { FLAG_STAND, HALL, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SARC_TOP } from './interior';
 import { flagTexture } from './materials';
 
-const SARC_TOP = HALL.floorY + SARC_PLINTH.h + SARC_SIZE[1];
-const FLAG_W = 2.4, FLAG_L = 1.6;           // 3:2 bayrak: boyu lahit boyunca, eni lahdin üstünden iki yana sarkar
+const FLAG_W = 4.6, FLAG_L = 3.3;           // 3:2 bayrak: boyu lahit boyunca, eni lahdin üstünden iki yana sarkar
 
 /** Katlı bayrak: kırmızı kumaş blok, üstünde ay-yıldızlı yüz */
 function FoldedFlag({ scale = 1 }: { scale?: number }) {
@@ -66,7 +65,7 @@ function DrapedFlag() {
       const d = Math.max(0, Math.abs(a) - hw);                                    // lahdin kenarından aşağı sarkan kısım
       let x = Math.sign(a) * (d > 0 ? hw + 0.03 + d * 0.04 * Math.sin(L * 3 + 1) + 0.012 * d * Math.sin(L * 11) : Math.abs(a)) * (0.55 + 0.45 * e);
       if (a === 0) x = 0;
-      let y = SARC_TOP + 0.13 + (d > 0 ? -d : 0) + breath * (1 + d);
+      let y = SARC_TOP + 0.03 + (d > 0 ? -d : 0) + breath * (1 + d);
       y += 0.018 * e * Math.sin(L * 9 + a * 5) * (d > 0 ? 1.4 : 0.5);              // kıvrımlar
       const lift = (1 - e) * 1.6, billow = Math.sin(L * 1.7 + t * 3.0) * 0.25 + 0.75;   // havadan iniş
       y += lift * billow * (1 - Math.min(1, d * 0.6));

@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { CameraControls, Environment, Html, PerformanceMonitor } from '@react-three/drei';
+import { CameraControls, Environment, Html, PerformanceMonitor, Sky } from '@react-three/drei';
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import CameraControlsImpl from 'camera-controls';
@@ -233,11 +233,15 @@ function PlazaAndBuildings({ m, quality, glb }: { m: Materials; quality: Quality
   const flagBase = useMemo(() => Float32Array.from(flagGeo.attributes.position.array), [flagGeo]);
   useEffect(() => () => flagGeo.dispose(), [flagGeo]);
   // bayrak kumaşı: direkte sabit kenar; uca doğru büyüyen yürüyen dalga, rüzgâr esintisi, uçta yerçekimi sarkması ve kıvrım
-  useFrame(({ clock }) => {
+  // dalga fazı karede birikir: hız esintiyle değişse de faz sıçramaz (eskiden t × hız idi; oyun uzun açık kalınca bayrak çılgınca sallanıyordu)
+  const flagPhase = useRef(0);
+  useFrame(({ clock }, dt) => {
     const g = flagGeo, pos = g.attributes.position as THREE.BufferAttribute, t = clock.elapsedTime, gust = 0.65 + 0.35 * Math.sin(t * 0.37) * Math.sin(t * 0.91 + 1.3);
+    flagPhase.current = (flagPhase.current + Math.min(dt, 0.1) * 3.6 * (0.8 + gust * 0.4)) % (Math.PI * 200);
+    const ph = flagPhase.current;
     for (let i = 0; i < pos.count; i++) {
       const u = flagBase[i * 3] / 10.5, y = flagBase[i * 3 + 1], k = Math.pow(u, 1.25);
-      const w1 = Math.sin(u * 8.5 - t * 3.6 * (0.8 + gust * 0.4) + y * 0.35), w2 = Math.sin(u * 17 - t * 6.1 + y * 0.9) * 0.28, w3 = Math.sin(u * 3.1 - t * 1.7) * 0.5;
+      const w1 = Math.sin(u * 8.5 - ph + y * 0.35), w2 = Math.sin(u * 17 - t * 6.1 + y * 0.9) * 0.28, w3 = Math.sin(u * 3.1 - t * 1.7) * 0.5;
       pos.setZ(i, k * gust * (w1 * 0.95 + w2 + w3) * 1.15);
       pos.setY(i, y - u * u * (0.45 - 0.2 * gust) + k * Math.sin(u * 9 - t * 3.4) * 0.1);   // uçta sarkma + hafif kıvrım
     }
@@ -291,7 +295,8 @@ function PlazaAndBuildings({ m, quality, glb }: { m: Materials; quality: Quality
    mermer platform, üstünde beşik çatı biçimli iri pembe granit blok; meydana bakan yüzünde kazınmış yazı. Ölçüler temsilîdir. */
 const TOMB_BLOCK = (() => {
   const w = 0.8, s = new THREE.Shape([new THREE.Vector2(-w, 0), new THREE.Vector2(w, 0), new THREE.Vector2(w, 1.15), new THREE.Vector2(0, 1.62), new THREE.Vector2(-w, 1.15)]);
-  return new THREE.ExtrudeGeometry(s, { depth: 3.2, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }).translate(0, 0, -1.6);
+  // fotoğraf (Commons "Mausoleum of Ismet Inonu.jpg"): mahya meydan boyunca (x) uzanır; revaktan bakınca beşik çatılı dar alın yüzü görünür
+  return new THREE.ExtrudeGeometry(s, { depth: 3.2, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }).translate(0, 0, -1.6).rotateY(Math.PI / 2);
 })();
 const TOMB_RAMP = (() => {
   const s = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(1.9, 0), new THREE.Vector2(0, 0.5)]);
@@ -304,15 +309,15 @@ function textTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => vo
 function InonuTomb({ m }: { m: Materials }) {
   const [x, , z] = INONU.pos, top = 0.5, bx = x - 0.4;
   const tex = useMemo(() => ({
-    stone: textTex(1024, 320, (g) => {
+    stone: textTex(640, 320, (g) => {
       const cut = (txt: string, cx: number, y: number, size: number, align: CanvasTextAlign = 'center') => {
         g.textAlign = align; g.font = `600 ${size}px "Times New Roman", Georgia, serif`;
         g.fillStyle = 'rgba(255,236,228,0.45)'; g.fillText(txt, cx, y + 2);    // kazı kenarındaki ışık
         g.fillStyle = 'rgba(58,30,26,0.92)'; g.fillText(txt, cx, y);
       };
       g.textBaseline = 'middle';
-      cut('İSMET İNÖNÜ', 800, 130, 58); cut('1884 – 1973', 800, 200, 44);
-      cut('TÜRKİYE CUMHURİYETİ’NİN İKİNCİ', 90, 130, 26, 'left'); cut('CUMHURBAŞKANI', 90, 168, 26, 'left');
+      cut('TÜRKİYE CUMHURİYETİ’NİN', 320, 70, 30); cut('İKİNCİ CUMHURBAŞKANI', 320, 112, 30);
+      cut('İSMET İNÖNÜ', 320, 200, 64); cut('1884 – 1973', 320, 268, 46);
     }),
     plaque: textTex(512, 420, (g) => {
       g.fillStyle = '#b08d3c'; g.fillRect(0, 0, 512, 420); g.strokeStyle = '#5c4515'; g.lineWidth = 10; g.strokeRect(12, 12, 488, 396);
@@ -327,12 +332,13 @@ function InonuTomb({ m }: { m: Materials }) {
       <Block pos={[x, top / 2, z]} size={[5.2, top, 5.8]} mat={m.tombWhite} cast />
       <mesh geometry={TOMB_RAMP} material={m.tombWhite} position={[x + 2.6, 0, z]} castShadow receiveShadow />
       {/* pembe granit blok ve ince kaidesi */}
-      <Block pos={[bx, top + 0.06, z]} size={[1.9, 0.12, 3.6]} mat={m.pinkGranite} cast />
+      <Block pos={[bx, top + 0.06, z]} size={[3.6, 0.12, 1.9]} mat={m.pinkGranite} cast />
       <mesh geometry={TOMB_BLOCK} material={m.pinkGranite} position={[bx, top + 0.12, z]} castShadow receiveShadow />
-      <mesh position={[bx + 0.85, top + 0.72, z]} rotation-y={Math.PI / 2}>
-        <planeGeometry args={[3.0, 0.94]} />
+      {/* yazı iki alın yüzünde: revaka ve mozoleye bakan */}
+      {[-1, 1].map((sd) => <mesh key={sd} position={[bx + sd * 1.645, top + 0.7, z]} rotation-y={sd * Math.PI / 2}>
+        <planeGeometry args={[1.5, 0.75]} />
         <meshStandardMaterial map={tex.stone} transparent roughness={0.5} depthWrite={false} polygonOffset polygonOffsetFactor={-2} />
-      </mesh>
+      </mesh>)}
       {/* revak sütunundaki bilgi levhası */}
       <mesh position={[INONU.stoneX, 1.7, z + 2.02]} rotation-y={Math.PI}><planeGeometry args={[0.8, 0.66]} /><meshStandardMaterial map={tex.plaque} metalness={0.5} roughness={0.45} /></mesh>
     </group>
@@ -536,40 +542,12 @@ const TIMES: Record<TimeOfDay, { sun: V3; sunColor: string; sunI: number; sky: s
   gece: { sun: [0.35, 0.8, 0.4], sunColor: '#8fa6d8', sunI: 0.3, sky: '#2a3757', ground: '#0d0e14', hemiI: 0.45, bg: '#0b1020', fog: 0.0022 },
 };
 /** Gökyüzü kubbesi (gündüz): fotoğraflardaki gibi açık ufuk, mavi tepe ve yumuşak bulutlar. HDRI yalnızca ışık için kalır. */
-const SKY: Record<Exclude<TimeOfDay, 'gece'>, { zenith: string; horizon: string; cloud: string }> = {
-  sabah: { zenith: '#86aedb', horizon: '#eedccb', cloud: '#fff3e6' },
-  ogle: { zenith: '#3f7fcf', horizon: '#c9dcec', cloud: '#ffffff' },
-  aksam: { zenith: '#5a74a6', horizon: '#f0bd92', cloud: '#ffe0c4' },
+/** Gökyüzü: fiziksel atmosfer saçılımı (Preetham) — güneş yönü sahnedeki güneş ışığıyla aynı; sabah ve akşam ufukta kızıllık, öğlen açık mavi */
+const SKY: Record<Exclude<TimeOfDay, 'gece'>, { turbidity: number; rayleigh: number; mie: number }> = {
+  sabah: { turbidity: 6, rayleigh: 1.6, mie: 0.006 },
+  ogle: { turbidity: 3.5, rayleigh: 0.9, mie: 0.004 },
+  aksam: { turbidity: 8, rayleigh: 2.4, mie: 0.008 },
 };
-function SkyDome({ time }: { time: Exclude<TimeOfDay, 'gece'> }) {
-  const ref = useRef<THREE.Mesh>(null!);
-  const mat = useMemo(() => new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, cl: { value: new THREE.Color() }, t: { value: 0 } },
-    vertexShader: /* glsl */ `varying vec3 vDir; void main() { vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
-    fragmentShader: /* glsl */ `
-      uniform vec3 zen, hor, cl; uniform float t; varying vec3 vDir;
-      float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-      float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
-      void main() {
-        vec3 d = normalize(vDir); float y = max(d.y, 0.0);
-        vec3 col = mix(hor, zen, pow(y, 0.32));
-        col = mix(col, hor * 1.04, smoothstep(0.12, 0.0, y));                    // ufukta pus
-        vec2 uv = d.xz / (y + 0.12) * 1.4 + vec2(t * 0.004, 0.0);
-        float c = smoothstep(0.46, 0.72, fbm(uv)) * smoothstep(0.02, 0.2, y);
-        col = mix(col, cl * (0.86 + 0.2 * fbm(uv * 2.0 + 3.0)), c * 0.85);
-        col = mix(col, hor * 0.82, smoothstep(0.0, -0.06, d.y));                // ufkun altı (uzak arazi pusu)
-        gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  }), []);
-  useEffect(() => { const s = SKY[time]; mat.uniforms.zen.value.set(s.zenith); mat.uniforms.hor.value.set(s.horizon); mat.uniforms.cl.value.set(s.cloud); }, [mat, time]);
-  useFrame(({ camera, clock }) => { ref.current.position.copy(camera.position); mat.uniforms.t.value = clock.elapsedTime; });
-  return <mesh ref={ref} material={mat} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[1500, 32, 16]} /></mesh>;
-}
 const HDRI: Record<TimeOfDay, string> = { sabah: 'aarfontein_sunrise_1k.hdr', ogle: 'countrytrax_midday_1k.hdr', aksam: 'farm_sunset_1k.hdr', gece: 'dikhololo_night_1k.hdr' };
 function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time: TimeOfDay; effects: boolean; shadows: boolean; indoor: boolean; hdri: boolean; shadowRes: number }) {
   const t = TIMES[time], { scene } = useThree();
@@ -583,9 +561,9 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
   useFrame((_, dt) => {
     const w = walker.cur, inside = !!w && w.x > HALL.front && w.x < HALL.x1 + 1 && Math.abs(w.z) < 16 && w.level === 'out';
     const target = inside ? 0.05 : 1, cur = (scene as unknown as { __envK?: number }).__envK ?? 1, k = cur + (target - cur) * Math.min(1, dt * 4);
-    (scene as unknown as { __envK?: number }).__envK = k; scene.environmentIntensity = k * (time === 'gece' ? 0.3 : 0.35);
+    (scene as unknown as { __envK?: number }).__envK = k; scene.environmentIntensity = k * (time === 'gece' ? 0.3 : 0.6);
     if (sun.current) sun.current.intensity = indoor ? 0 : t.sunI * (0.12 + 0.88 * k);
-    if (hemi.current && !indoor) hemi.current.intensity = (hdri ? t.hemiI * 0.3 : t.hemiI) * (0.2 + 0.8 * k);
+    if (hemi.current && !indoor) hemi.current.intensity = (hdri ? t.hemiI * 0.45 : t.hemiI) * (0.2 + 0.8 * k);
   });
   useEffect(() => {
     const l = sun.current; l.target.position.set(30, 0, 0); l.target.updateMatrixWorld();
@@ -597,10 +575,10 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
       {/* gerçek gökyüzü fotoğrafı (HDRI) hem arka plan hem ortam ışığı; hemisfer ışığı onun yanında kısılır */}
       {hdri && !indoor && (
         <Suspense fallback={null}>
-          <Environment files={`${import.meta.env.BASE_URL}anitkabir/${HDRI[time]}`} background={time === 'gece'} backgroundIntensity={0.8} environmentIntensity={time === 'gece' ? 0.3 : 0.35} />
+          <Environment files={`${import.meta.env.BASE_URL}anitkabir/${HDRI[time]}`} background={time === 'gece'} backgroundIntensity={0.8} environmentIntensity={time === 'gece' ? 0.3 : 0.6} />
         </Suspense>
       )}
-      {!indoor && time !== 'gece' && <SkyDome time={time} />}
+      {!indoor && time !== 'gece' && <Sky distance={1500} sunPosition={t.sun} turbidity={SKY[time].turbidity} rayleigh={SKY[time].rayleigh} mieCoefficient={SKY[time].mie} mieDirectionalG={0.8} />}
       <hemisphereLight ref={hemi} args={indoor ? ['#f2e4cc', '#3a3026', 0.55] : [t.sky, t.ground, hdri ? t.hemiI * 0.3 : t.hemiI]} />
       <directionalLight
         ref={sun} position={[t.sun[0] * 300 + 30, t.sun[1] * 300, t.sun[2] * 300]} color={t.sunColor} intensity={indoor ? 0 : t.sunI}
@@ -881,7 +859,7 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
         {quality !== 'low' && !xr && (
           <EffectComposer multisampling={quality === 'high' ? 4 : 0}>
             {/* ortam gölgelemesi: köşe, derz ve dip kararması (yalnızca yüksek kalite) */}
-            {quality === 'high' ? <N8AO aoRadius={2.5} distanceFalloff={1.5} intensity={2.2} halfRes /> : <></>}
+            {quality === 'high' ? <N8AO aoRadius={2.0} distanceFalloff={1.5} intensity={1.2} halfRes /> : <></>}
             <Bloom intensity={0.2} luminanceThreshold={1.0} luminanceSmoothing={0.3} mipmapBlur />
             <Vignette offset={0.3} darkness={0.5} />
             <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />

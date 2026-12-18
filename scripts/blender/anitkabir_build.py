@@ -28,9 +28,9 @@ sc = bpy.context.scene
 MATS = {
     'tas':          ('tas', SIZES['tas'], None, 0.85, 0, 1.0, None),
     'cati_acik':    ('cati', SIZES['cati'], (1.7, 1.72, 1.78), 0.5, 0.5, 0.6, None),
-    'tas_golge':    ('tas', SIZES['tas'], (0.55, 0.5, 0.45), 0.85, 0, 1.0, None),   # revak içi: gölgede kalan cella cephesi
+    'tas_golge':    ('tas', SIZES['tas'], (0.36, 0.3, 0.24), 0.85, 0, 1.0, None),   # revak içi: gölgede kalan cella cephesi
     'tas_koyu':     ('tas', SIZES['tas'], (0.86, 0.84, 0.8), 0.85, 0, 1.0, None),
-    'paye':         ('paye', 4.2, None, 0.82, 0, 1.0, None),                # mozole payeleri: iri sıralar
+    'paye':         ('paye', SIZES['paye'], None, 0.82, 0, 1.0, None),                # mozole payeleri: iri sıralar
     'revak_paye':   ('paye', SIZES['paye'], None, 0.82, 0, 1.0, None),
     'traverten':    ('traverten', SIZES['traverten'], None, 0.7, 0, 0.6, None),
     'traverten_sicak': ('traverten', SIZES['traverten'], (0.9, 0.76, 0.66), 0.7, 0, 0.6, None),
@@ -52,6 +52,7 @@ MATS = {
     'bronz':        (None, None, (0.09, 0.075, 0.06), 0.45, 0.7, 0, None),
     'demir':        (None, None, (0.03, 0.03, 0.035), 0.5, 0.5, 0, None),
     'cam':          (None, None, (0.05, 0.07, 0.09), 0.08, 0.2, 0, None),
+    'kaide_eski':   ('beyaz_mermer', SIZES['beyaz_mermer'], None, 0.25, 0, 0.3, None),   # silinir (yukarıdaki not)
     'isik':         (None, None, (1, 1, 1), 1, 0, 0, ((1.0, 0.985, 0.95), 1.0)),   # hol yan oyuklarının ışıklı arkası
 }
 _imgs = {}
@@ -400,7 +401,6 @@ ry('beyaz_mermer', FL, xb, hx1, -nhw, nhw, 1)
 rx('beyaz_mermer', hx1, -win['halfW'], win['halfW'], FL, fy + win['y0'], -1)
 rx('beyaz_mermer', hx1, -win['halfW'], win['halfW'], fy + win['y1'], fy + nh, -1)
 # pahlı beyaz kaide ve küçük kırmızı lahit
-PL_ = D['SARC_PLINTH']; SS = D['SARC_SIZE']; SX = D['SARCOPHAGUS'][0]
 def chamfer_box(m, x0, x1, y0, y1, z0, z1, ix, iz):
     bot = [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)]
     top = [(x0 + ix, y1, z0 + iz), (x1, y1, z0 + iz), (x1, y1, z1 - iz), (x0 + ix, y1, z1 - iz)]
@@ -408,7 +408,10 @@ def chamfer_box(m, x0, x1, y0, y1, z0, z1, ix, iz):
     for i in range(4):
         j = (i + 1) % 4
         hl.poly(m, [bot[i], bot[j], top[j], top[i]])
-chamfer_box('beyaz_mermer', hx1 - PL_['len'], hx1, fy, fy + PL_['h'], -PL_['halfW'], PL_['halfW'], 1.2, PL_['halfW'] * 0.23)
+# Kaide ve lahit artık oyunda kodla çizilir (yüksek basamaklı kaide, iri lahit). Eski küçük sürüm yalnız ışık haritası
+# paketlemesi değişmesin diye geçici malzemeyle kurulur, UV'ler atandıktan sonra silinir (hol-lightmap.jpg yeniden pişirilmeden geçerli kalır).
+PL_ = {'len': 8, 'halfW': 4.4, 'h': 0.5}; SS = [1.2, 0.95, 1.15]; SX = hx1 - 1.2
+chamfer_box('kaide_eski', hx1 - PL_['len'], hx1, fy, fy + PL_['h'], -PL_['halfW'], PL_['halfW'], 1.2, PL_['halfW'] * 0.23)
 hl.box('lahit', SX - SS[0] / 2, SX + SS[0] / 2, fy + PL_['h'], fy + PL_['h'] + SS[1], -SS[2] / 2, SS[2] / 2, skip=('-y',))
 # kemerli pencere çerçevesi (kalın beyaz kemer; arkadaki cam ve kafes oyunda çizilir)
 def arch_frame(m, x, y0, y1, hw_, t=0.3, depth=0.42, n=24):
@@ -458,16 +461,44 @@ def vplane(part, m, c, w, h, rot, uv=True):
     pts = [(c[0] - t[0] * w / 2, c[1] - h / 2, c[2] - t[2] * w / 2), (c[0] + t[0] * w / 2, c[1] - h / 2, c[2] + t[2] * w / 2),
            (c[0] + t[0] * w / 2, c[1] + h / 2, c[2] + t[2] * w / 2), (c[0] - t[0] * w / 2, c[1] + h / 2, c[2] - t[2] * w / 2)]
     part.quad_n(m, pts, n, [(0, 0), (1, 0), (1, 1), (0, 1)] if uv else None)
+T = D['TOWER']; PH = G['pillar'] / 2
+def tower_box(t):
+    # kule, içinde durduğu binanın ucuyla aynı hizadaysa binanın uzatılmış ucuna (köşe payesinin dış yüzüne) kadar genişler
+    x, _, z = t['pos']; bx = [x - T['w'] / 2, x + T['w'] / 2, z - T['d'] / 2, z + T['d'] / 2]
+    for bd in D['buildings']:
+        w, _, d_ = bd['size']; X, _, Z = bd['pos']; along = bd['portico'] != '+x'
+        if not (X - w / 2 - 0.1 <= x <= X + w / 2 + 0.1 and Z - d_ / 2 - 0.1 <= z <= Z + d_ / 2 + 0.1): continue
+        if along:
+            if abs(bx[0] - (X - w / 2)) < 0.2: bx[0] -= PH
+            if abs(bx[1] - (X + w / 2)) < 0.2: bx[1] += PH
+        else:
+            if abs(bx[2] - (Z - d_ / 2)) < 0.2: bx[2] -= PH
+            if abs(bx[3] - (Z + d_ / 2)) < 0.2: bx[3] += PH
+    return bx
+TBOX = [tower_box(t) for t in D['towers']]
+def in_tower(c, m=0.3): return any(b[0] - m < c[0] < b[1] + m and b[2] - m < c[2] < b[3] + m for b in TBOX)
 for bd in D['buildings']:
     w, h, d_ = bd['size']; x, _, z = bd['pos']; along = bd['portico'] != '+x'; sg = -1 if bd['portico'] == '-z' else 1
     ph = h - G['slab']
-    rv.box('tas', x - w / 2, x + w / 2, 0, ph, z - d_ / 2, z + d_ / 2, skip=('-y', '+y'))
-    rv.box('traverten', x - w / 2 - 0.1, x + w / 2 + 0.1, 0, 0.5, z - d_ / 2 - 0.1, z + d_ / 2 + 0.1, skip=('-y', '+y'))
+    # uçlar köşe payesinin dış yüzüne kadar uzar: paye yapıdan dışarı taşmaz, saçak ve tavan kirişi payeyi örter
+    ex, ez = (PH, 0) if along else (0, PH)
+    rv.box('tas', x - w / 2 - ex, x + w / 2 + ex, 0, ph, z - d_ / 2 - ez, z + d_ / 2 + ez, skip=('-y', '+y'))
+    rv.box('traverten', x - w / 2 - 0.1 - ex, x + w / 2 + 0.1 + ex, 0, 0.5, z - d_ / 2 - 0.1 - ez, z + d_ / 2 + 0.1 + ez, skip=('-y', '+y'))
+    pil = [pp for pp in bd['parts'] if pp['kind'] == 'pillar']
     for pp in bd['parts']:
         k, c, s = pp['kind'], pp['pos'], pp['scale']
+        if k in ('window', 'sill') and in_tower(c): continue          # kule cephesine düşen revak penceresi yok (müze kapısı vb. düz taşa oturur)
         if k == 'pillar': rv.cbox('revak_paye', c, s, skip=('-y', '+y'))
-        elif k == 'floor': rv.cbox('traverten_sicak', c, s, skip=('-y',))
-        elif k == 'ceiling': rv.cbox('tas', c, s, mats={'-y': 'tavan_aski', '+y': 'tas'})
+        elif k in ('floor', 'ceiling'):
+            # revak tavanı ve döşemesi: uzunlukta payelerin dış yüzleri arası, derinlikte duvardan payenin dış yüzüne
+            if along:
+                po = max(p['pos'][2] for p in pil) + PH if sg > 0 else min(p['pos'][2] for p in pil) - PH; wall = z + sg * d_ / 2
+                a, b = sorted((wall, po)); c2, s2 = (c[0], c[1], (a + b) / 2), (w + 2 * PH, s[1], b - a)
+            else:
+                po = max(p['pos'][0] for p in pil) + PH; wall = x + w / 2
+                c2, s2 = ((wall + po) / 2, c[1], c[2]), (po - wall, s[1], d_ + 2 * PH)
+            if k == 'floor': rv.cbox('traverten_sicak', c2, s2, skip=('-y',))
+            else: rv.cbox('tas', c2, s2, mats={'-y': 'tavan_aski', '+y': 'tas'})
         elif k == 'sill':
             # beyaz mermer söve: pencere çevresinde kalın çerçeve, içe doğru derin
             rv.cbox('beyaz_mermer', c, s)
@@ -478,27 +509,28 @@ for bd in D['buildings']:
         elif k == 'mat': rv.cbox('koyu_tas', c, s, skip=('-y',))
     # çatı: revak dahil gri kırma çatı (fotoğraf 5), altında taş saçak silmesi
     PO = G['porch']
-    sx = w + 1 if along else w + PO + 1; sz_ = d_ + PO + 1 if along else d_ + 1
+    sx = w + 2 * PH + 1 if along else w + PO + 1; sz_ = d_ + PO + 1 if along else d_ + 2 * PH + 1
     cxr, czr = (x, z + sg * PO / 2) if along else (x + PO / 2, z)
     rv.box('traverten', cxr - sx / 2, cxr + sx / 2, h - 0.05, h + 0.25, czr - sz_ / 2, czr + sz_ / 2, skip=('+y',))
     hip(rv, 'cati', cxr - sx / 2, cxr + sx / 2, czr - sz_ / 2, czr + sz_ / 2, h + 0.25, 3.0)
-kl = Part('kuleler'); T = D['TOWER']
-for t in D['towers']:
+kl = Part('kuleler')
+for t, (X0, X1, Z0, Z1) in zip(D['towers'], TBOX):
     x, _, z = t['pos']
-    kl.box('tas', x - T['w'] / 2, x + T['w'] / 2, 0, T['h'] - 0.6, z - T['d'] / 2, z + T['d'] / 2, skip=('-y', '+y'))
-    kl.box('traverten', x - T['w'] / 2 - 0.12, x + T['w'] / 2 + 0.12, 0, 0.6, z - T['d'] / 2 - 0.12, z + T['d'] / 2 + 0.12, skip=('-y', '+y'))
-    kl.box('traverten', x - T['w'] / 2 - 0.4, x + T['w'] / 2 + 0.4, T['h'] - 0.6, T['h'], z - T['d'] / 2 - 0.4, z + T['d'] / 2 + 0.4)
+    kl.box('tas', X0, X1, 0, T['h'] - 0.6, Z0, Z1, skip=('-y', '+y'))
+    kl.box('traverten', X0 - 0.12, X1 + 0.12, 0, 0.6, Z0 - 0.12, Z1 + 0.12, skip=('-y', '+y'))
+    kl.box('traverten', X0 - 0.4, X1 + 0.4, T['h'] - 0.6, T['h'], Z0 - 0.4, Z1 + 0.4)
     # piramit çatı + mızrak
-    yb_ = T['h']; yt = T['h'] + T['roofH']; e = T['w'] / 2 + 0.3
-    A = [(x - e, yb_, z - e), (x + e, yb_, z - e), (x + e, yb_, z + e), (x - e, yb_, z + e)]
+    yb_ = T['h']; yt = T['h'] + T['roofH']
+    x, z = (X0 + X1) / 2, (Z0 + Z1) / 2; hx_, hz_ = (X1 - X0) / 2, (Z1 - Z0) / 2   # genişleyen kutunun ortası (pencereler ve çatı buna göre)
+    A = [(X0 - 0.3, yb_, Z0 - 0.3), (X1 + 0.3, yb_, Z0 - 0.3), (X1 + 0.3, yb_, Z1 + 0.3), (X0 - 0.3, yb_, Z1 + 0.3)]
     for i in range(4): kl.poly('cati', [A[(i + 1) % 4], A[i], (x, yt, z)])
     kl.lathe('bronz', [(0, 0), (0.12, 0), (0.1, 1.2), (0.0, 2.0)], (x, yt - 0.1, z), 8)
     # dört yüzde dar uzun pencere
     for rot in (0, math.pi / 2, math.pi, -math.pi / 2):
         n = (math.sin(rot), 0, math.cos(rot))
-        c = (x + n[0] * (T['w'] / 2 + 0.02), T['h'] * 0.6, z + n[2] * (T['d'] / 2 + 0.02))
+        c = (x + n[0] * (hx_ + 0.02), T['h'] * 0.6, z + n[2] * (hz_ + 0.02))
         vplane(kl, 'pencere', c, 1.1, 2.8, rot)
-        c2 = (x + n[0] * (T['w'] / 2 + 0.04), T['h'] * 0.6, z + n[2] * (T['d'] / 2 + 0.04))
+        c2 = (x + n[0] * (hx_ + 0.04), T['h'] * 0.6, z + n[2] * (hz_ + 0.04))
         for dy, hh_ in ((-1.45, 0.12), (1.45, 0.12)):
             kl.cbox('beyaz_mermer', (c2[0], c2[1] + dy, c2[2]), (1.3 if abs(n[2]) > 0.5 else 0.1, hh_, 0.1 if abs(n[2]) > 0.5 else 1.3))
 
@@ -561,6 +593,8 @@ if 'hol' in objs:
     pos = place(lo); print('lightmap texel/m', round(lo * RES, 1))
     for (f, u_, v_, mu, mv, w, h), (ox, oy) in zip(rects, pos):
         for l in f.loops: l[lm].uv = (ox + (l.vert.co[u_] - mu) * lo, oy + (l.vert.co[v_] - mv) * lo)
+    gone = {i for i, m in enumerate(hall.data.materials) if m and m.name.split('.')[0] in ('kaide_eski', 'lahit')}
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in gone], context='FACES')
     bm.to_mesh(hall.data); bm.free()
     hall.data.uv_layers.active = hall.data.uv_layers['UVMap']
 

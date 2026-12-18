@@ -4,8 +4,9 @@
  */
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { MAUSOLEUM, PODIUM_H, mausoleumColumns, type V3 } from './layout';
-import { COL_Z, DOORS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
+import { COL_Z, DOORS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SARC_STAND, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
 import type { Materials } from './materials';
 import { GENCLIGE_HITABE, ONUNCU_YIL } from './inscriptions';
 
@@ -76,7 +77,7 @@ export function HallShell({ m, glb = false }: { m: Materials; glb?: boolean }) {
       {plaques}
       {/* yan cephe: sütun araları korkuluk + bronz kayıtlı yüksek pencere + üst kuşak (sütunla hol arasında koridor YOK) */}
       <Inst mat={m.travertineLight} items={win3.para} /><Inst mat={m.travertineLight} items={win3.band} />
-      <Inst mat={m.glass} items={win3.glass} /><Inst mat={m.bronze} items={win3.mull} />
+      <Inst mat={m.bronze} items={win3.mull} />
       {/* arka duvar: ortada Ankara Kalesi'ne bakan büyük pencere */}
       {[-1, 1].map((s) => <B key={'a' + s} p={[x1 + 0.6, y0 + H / 2, s * (win.halfW + (hz - win.halfW) / 2)]} s={[1.2, H, hz - win.halfW]} m={m.travertineLight} />)}
       <B p={[x1 + 0.6, y0 + win.y0 / 2, 0]} s={[1.2, win.y0, win.halfW * 2]} m={m.travertineLight} />
@@ -98,7 +99,7 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
   const H = ceilY - floorY, nTop = sn.y0 + sn.h;
   const items = useMemo(() => {
     const nx: number[] = []; for (let i = 1; i < xs.length - 2; i++) nx.push((xs[i] + xs[i + 1]) / 2);   // 7 bölmede birer oyuk pencere
-    const mull: { p: V3; s: V3 }[] = [], pane: { p: V3; s: V3 }[] = [], screen: { p: V3; s: V3 }[] = [];
+    const mull: { p: V3; s: V3 }[] = [], screen: { p: V3; s: V3 }[] = [];
     const lower: { p: V3; s: V3 }[] = [], sill: { p: V3; s: V3 }[] = [], jamb: { p: V3; s: V3 }[] = [], glow: { p: V3; s: V3 }[] = [];
     const tStem: { p: V3; s: V3 }[] = [], tFoot: { p: V3; s: V3 }[] = [], tFlame: { p: V3; s: V3 }[] = [], tCup: { p: V3; s: V3 }[] = [];
     for (const s of [-1, 1]) {
@@ -111,10 +112,9 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
         jamb.push({ p: [x, floorY + sn.y0 + 0.03, s * (wz + sn.depth / 2)], s: [sn.w, 0.06, sn.depth] });
         const yc = floorY + sn.y0 + sn.h / 2, zb = wz + sn.depth;
         glow.push({ p: [x, yc, s * (zb - 0.02)], s: [sn.w + 0.04, sn.h + 0.04, 1] });   // oyuğu tam kapatsın: kenardan dışarısı görünmesin
-        // cam: ince beyaz kayıtlarla 3 x 2 bölmeli, buzlu ışık önünde yansıtan cam levha
+        // pencere: ince beyaz kayıtlarla 3 x 2 bölmeli; cam levha yok, buzlu ışık doğrudan görünür
         for (const dx of [-sn.w / 6, sn.w / 6]) mull.push({ p: [x + dx, yc, s * (zb - 0.07)], s: [0.05, sn.h - 0.1, 0.05] });
         mull.push({ p: [x, yc + 0.35, s * (zb - 0.07)], s: [sn.w - 0.1, 0.05, 0.05] });
-        pane.push({ p: [x, yc, s * (zb - 0.11)], s: [sn.w - 0.1, sn.h - 0.1, 0.01] });
         // fotoğraf 2, sol duvar: camın önünde, bir yanda dar altın kafes paravan
         if (s < 0) screen.push({ p: [x - s * (sn.w / 2 - 0.62), yc, s * (zb - 0.3)], s: [0.95, sn.h - 0.35, 0.012] });
         // oyuğun gerisini kapatan duvar parçası
@@ -127,9 +127,18 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       tStem.push({ p: [t[0], floorY + 1.3, z], s: [0.045, 2.5, 0.045] });
       tCup.push({ p: [t[0], floorY + 2.6, z], s: [1, 1, 1] });
       tFlame.push({ p: [t[0], floorY + 2.95, z], s: [0.2, 0.5, 0.2] }); }
-    return { lower, sill, jamb, glow, mull, pane, screen, tStem, tFoot, tCup, tFlame };
+    return { lower, sill, jamb, glow, mull, screen, tStem, tFoot, tCup, tFlame };
   }, [xs, x0, x1, floorY, wz, pierZ, pier, sn, nTop]);
   const glass = useMemo(() => windowGlass(), []);
+  // pencereden görünen dış ortam: gündüz öğle, gece gece HDRI'si (dış sahneyle aynı dosyalar, tarayıcı önbelleğinden gelir)
+  useEffect(() => {
+    let tex: THREE.DataTexture | null = null, dead = false;
+    new RGBELoader().load(`${import.meta.env.BASE_URL}anitkabir/${night ? 'dikhololo_night_1k.hdr' : 'countrytrax_midday_1k.hdr'}`, (t) => {
+      if (dead) { t.dispose(); return; }
+      tex = t; const u = (glass.sky as THREE.ShaderMaterial).uniforms; u.map.value = t; u.has.value = 1; u.exposure.value = night ? 0.8 : 1.6;
+    });
+    return () => { dead = true; tex?.dispose(); const u = (glass.sky as THREE.ShaderMaterial).uniforms; u.has.value = 0; u.map.value = null; };
+  }, [glass, night]);
   const flameMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffb347' }), []);
   const cup = useMemo(() => new THREE.LatheGeometry([[0, -0.12], [0.04, -0.12], [0.06, 0], [0.3, 0.16], [0.46, 0.26], [0.47, 0.29], [0.44, 0.29], [0.28, 0.2], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y)), 20), []);
   // pahlı beyaz kaide: üst yüzü yanlardan ve önden içeri çekik
@@ -150,7 +159,6 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       {/* yan duvarlar: üst kısım tek parça, altta oyuk pencereler arasında mermer */}
       {[-1, 1].map((s) => <B key={'sw' + s} p={[cx, floorY + nTop + (H - nTop) / 2, s * pierZ]} s={[len, H - nTop, pier]} m={m.tiger} />)}
       <Inst mat={m.tiger} items={items.lower} /><Inst mat={m.tiger} items={items.sill} />
-      <Inst mat={m.tombWhite} items={items.jamb} />
       {/* tavan: düz, kırmızı-beyaz enine çizgiler; ortaya yakın iki renkli şerit */}
       <mesh geometry={BOX} material={m.mosaic} position={[cx, ceilY + 0.05, 0]} scale={[len, 0.1, nave * 2 + pier]} />
       {/* arka duvar: nişin iki yanı ve üstü siyah mermer */}
@@ -165,8 +173,6 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       {[-1, 1].map((s) => <B key={'nw' + s} p={[x1 - 0.03, floorY + niche.h / 2, s * (win.halfW + (niche.halfW - win.halfW) / 2)]} s={[0.06, niche.h, niche.halfW - win.halfW]} m={m.tombWhite} />)}
       <B p={[x1 - 0.03, floorY + win.y0 / 2, 0]} s={[0.06, win.y0, win.halfW * 2]} m={m.tombWhite} />
       <B p={[x1 - 0.03, floorY + win.y1 + (niche.h - win.y1) / 2, 0]} s={[0.06, niche.h - win.y1, win.halfW * 2]} m={m.tombWhite} />
-      <mesh geometry={plinth} material={m.whiteMarble} position={[x1 - SARC_PLINTH.len / 2, floorY + SARC_PLINTH.h / 2, 0]} receiveShadow castShadow />
-      <B p={[SARCOPHAGUS[0], floorY + SARC_PLINTH.h + SARC_SIZE[1] / 2, 0]} s={SARC_SIZE} m={m.redMarble} />
     </group>
   );
   return (
@@ -175,8 +181,10 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       {[[0, door.w], [-HALL.sideDoor.z, HALL.sideDoor.w], [HALL.sideDoor.z, HALL.sideDoor.w]].map(([z, w], i) => <group key={'r' + i} position={[x0 + 1.9, floorY + 0.045, z]}>
         <mesh geometry={BOX} material={m.dark} scale={[3.2, 0.01, w + 1.2]} /><mesh geometry={BOX} material={m.redMarble} position={[0, 0.006, 0]} scale={[2.7, 0.01, w + 0.7]} />
       </group>)}
+      {/* oyuk çerçevesi kodda: pişirilmiş modelin ince yüzlerindeki ışık haritası lekelerini örter */}
+      <Inst mat={m.tombWhite} items={items.jamb} />
       {items.glow.map((g, i) => <mesh key={'g' + i} material={glass.frost} position={g.p} rotation-y={g.p[2] < 0 ? 0 : Math.PI}><planeGeometry args={[g.s[0], g.s[1]]} /></mesh>)}
-      <Inst mat={m.tombWhite} items={items.mull} /><Inst mat={glass.pane} items={items.pane} /><Inst mat={glass.gold} items={items.screen} />
+      <Inst mat={m.tombWhite} items={items.mull} /><Inst mat={glass.gold} items={items.screen} />
       {/* siyah meşaleler: ince gövde, geniş sığ huni çanak */}
       <Inst geo={CYL} mat={m.ironBlack} items={items.tFoot} /><Inst geo={CYL} mat={m.ironBlack} items={items.tStem} /><Inst geo={cup} mat={m.ironBlack} items={items.tCup} />
       {night && <Inst geo={CYL} mat={flameMat} items={items.tFlame} />}
@@ -185,15 +193,65 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
         {!glb && <mesh geometry={glass.arch} material={m.tombWhite} castShadow receiveShadow />}
         <mesh material={glass.sky} position={[0, 0, -0.35]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
         <mesh material={glass.grille} position={[0, 0, -0.12]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
-        <mesh material={glass.pane} position={[0, 0, 0.06]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
       </group>
-      {/* pahlı beyaz kaide, pencerenin dibinde küçük lahit, önünde halka */}
-      <mesh material={m.brass} position={[x1 - niche.depth - 2.2, floorY + SARC_PLINTH.h + 0.05, 0]} rotation-x={-Math.PI / 2}><torusGeometry args={[0.32, 0.07, 8, 24]} /></mesh>
-      <spotLight position={[SARCOPHAGUS[0] - 5, floorY + 9, 0]} target-position={[SARCOPHAGUS[0], floorY + 1, 0]} color="#fff0d8" intensity={night ? 1200 : 500} angle={0.4} penumbra={0.9} distance={20} decay={2} />
+      {/* fotoğraf 2: pahlı geniş beyaz kaide, üstünde yüksek beyaz sehpa ve iri kırmızı mermer lahit; önünde kapıya dönük çelenk */}
+      <Sarcophagus m={m} floorY={floorY} plinth={plinth} x1={x1} />
+      <spotLight position={[SARCOPHAGUS[0] - 6, floorY + 10, 0]} target-position={[SARCOPHAGUS[0], floorY + 2, 0]} color="#fff0d8" intensity={night ? 1400 : 650} angle={0.42} penumbra={0.9} distance={24} decay={2} />
       <hemisphereLight args={['#eef2fa', '#7d7f86', night ? 0.5 : 0.7]} position={[cx, floorY + 6, 0]} />
 
     </group>
   );
+}
+/** Sembolik lahit grubu: kaide → sehpa → lahit (taban silmesi, gövde, taşan kapak) ve defne çelengi */
+function Sarcophagus({ m, floorY, plinth, x1 }: { m: Materials; floorY: number; plinth: THREE.BufferGeometry; x1: number }) {
+  const [L, H, W] = SARC_SIZE, sx = SARCOPHAGUS[0], y0 = floorY + SARC_PLINTH.h, y1 = y0 + SARC_STAND.h;
+  // üst taş alttakinin üst yüzünü tamamen kaplar: tabanı kaidenin üst kenarlarına oturur, yanları ve önü eğimle lahde yükselir (tek kütle)
+  const BOT_L = SARC_PLINTH.len - 1.2, BOT_HW = SARC_PLINTH.halfW * 0.77, TOP_L = SARC_STAND.len - 1.2, TOP_HW = SARC_STAND.halfW * 0.77;
+  const stand = useMemo(() => { const g = new THREE.BoxGeometry(BOT_L, SARC_STAND.h, BOT_HW * 2); const p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setZ(i, p.getZ(i) * TOP_HW / BOT_HW); if (p.getX(i) < 0) p.setX(i, BOT_L / 2 - TOP_L); }
+    g.computeVertexNormals(); return g; }, []);
+  // defne çelengi: halka üzerinde iki sıra yaprak, altta kurdele
+  const wreath = useMemo(() => {
+    const leaf = new THREE.SphereGeometry(1, 8, 6), items: { p: V3; s: V3; r?: number }[] = [], R = 0.62;
+    for (let i = 0; i < 44; i++) { const a = (i / 44) * Math.PI * 2, rr = R + (i % 2 ? 0.07 : -0.07);
+      items.push({ p: [Math.cos(a) * rr, 0.03 + (i % 3) * 0.015, Math.sin(a) * rr], s: [0.16, 0.045, 0.07], r: -a + (i % 2 ? 0.5 : -0.5) }); }
+    return { leaf, items, R };
+  }, []);
+  const leafMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5f6b34', roughness: 0.55, metalness: 0.35 }), []);
+  const ribbon = useMemo(() => new THREE.MeshStandardMaterial({ color: '#b3122a', roughness: 0.7 }), []);
+  useEffect(() => () => { stand.dispose(); wreath.leaf.dispose(); leafMat.dispose(); ribbon.dispose(); }, [stand, wreath, leafMat, ribbon]);
+  const wx = x1 - (BOT_L + TOP_L) / 2;   // eğik ön yüzün ortası
+  return <group>
+    <mesh geometry={plinth} material={m.whiteMarble} position={[x1 - SARC_PLINTH.len / 2, floorY + SARC_PLINTH.h / 2, 0]} receiveShadow castShadow />
+    <mesh geometry={stand} material={m.whiteMarble} position={[x1 - BOT_L / 2, y0 + SARC_STAND.h / 2, 0]} receiveShadow castShadow />
+    <B p={[sx, y1 + 0.07, 0]} s={[L + 0.2, 0.14, W + 0.2]} m={m.redMarble} />
+    <B p={[sx, y1 + H / 2, 0]} s={[L, H - 0.2, W]} m={m.redMarble} />
+    <B p={[sx, y1 + H - 0.08, 0]} s={[L + 0.26, 0.16, W + 0.26]} m={m.redMarble} />
+    {/* çelenk kaidenin üstünde yatay durur, kapıya doğru hafifçe kalkık */}
+    <group position={[wx, y0 + SARC_STAND.h / 2 + 0.05, 0]} rotation-z={Math.atan2(SARC_STAND.h, BOT_L - TOP_L)}>
+      <mesh material={leafMat} rotation-x={-Math.PI / 2}><torusGeometry args={[wreath.R, 0.07, 8, 40]} /></mesh>
+      <Inst geo={wreath.leaf} mat={leafMat} items={wreath.items} />
+      <mesh material={ribbon} position={[-wreath.R + 0.02, 0.05, 0]} scale={[0.22, 0.05, 0.4]} geometry={BOX} />
+    </group>
+  </group>;
+}
+/** Arka pencereden dışarısı: pencere bir kapı gibi davranır, bakış yönüne göre gerçek dış ortam fotoğrafı (equirect HDRI) örneklenir.
+ *  HDRI yüklenene kadar açık gökyüzü degradesi görünür. */
+function outsideView(fallback: THREE.Texture) {
+  return new THREE.ShaderMaterial({
+    uniforms: { map: { value: null as THREE.Texture | null }, fallback: { value: fallback }, has: { value: 0 }, exposure: { value: 1.6 } },
+    vertexShader: `varying vec3 vW; varying vec2 vUv; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform sampler2D map; uniform sampler2D fallback; uniform float has; uniform float exposure; varying vec3 vW; varying vec2 vUv;
+      void main() {
+        vec3 d = normalize(vW - cameraPosition); d.y -= 0.32; d = normalize(d);   // tepe üstündeyiz: ufuk ve şehir pencerenin alt yarısına iner
+        vec2 uv = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830989 + 0.5);
+        vec3 c = has > 0.5 ? texture2D(map, uv).rgb * exposure : texture2D(fallback, vUv).rgb;
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    toneMapped: true,
+  });
 }
 /** Hol camları (fotoğraf 2): yan oyuklarda buzlu beyaz ışık, arka pencerede mavi-yeşil gökyüzü ışığı, önlerinde ayrı duran kafesler
  *  ve ortam haritasını yansıtan ince cam levha. Kemer çerçevesi gerçek kalınlıkta (ExtrudeGeometry). */
@@ -206,9 +264,9 @@ function windowGlass() {
   const arch = new THREE.ExtrudeGeometry(outer, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2, curveSegments: 28 });
   arch.translate(0, 0, 0.02);
   const frostTex = canvasTex(64, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.6, '#f7f6f2'); gr.addColorStop(1, '#e9e6de'); g.fillStyle = gr; g.fillRect(0, 0, 64, 256); });
-  const skyTex = canvasTex(64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#d6f0ee'); gr.addColorStop(0.45, '#8cc4c6'); gr.addColorStop(1, '#5b8f99'); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); });
+  const skyTex = canvasTex(64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#e6f6f4'); gr.addColorStop(1, '#bfe2df'); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); });
   // arka pencere kafesi: halka + baklava, siyah zemin üzerine beyaz çizgi = görünen kısım
-  const grilleA = canvasTex(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#fff'; g.lineWidth = 18;
+  const grilleA = canvasTex(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#fff'; g.lineWidth = 11;
     g.beginPath(); g.arc(128, 128, 96, 0, 7); g.stroke(); for (const [x, y] of [[0, 0], [256, 0], [0, 256], [256, 256]]) { g.beginPath(); g.arc(x, y, 96, 0, 7); g.stroke(); }
     g.beginPath(); g.moveTo(128, 30); g.lineTo(226, 128); g.lineTo(128, 226); g.lineTo(30, 128); g.closePath(); g.stroke(); });
   grilleA.wrapS = grilleA.wrapT = THREE.RepeatWrapping; grilleA.repeat.set(hw * 2 / 0.6, Hh / 0.6); grilleA.colorSpace = THREE.NoColorSpace;
@@ -219,24 +277,60 @@ function windowGlass() {
   return {
     arch,
     frost: new THREE.MeshBasicMaterial({ map: frostTex, toneMapped: false }),
-    sky: new THREE.MeshBasicMaterial({ map: skyTex, toneMapped: false }),
-    grille: new THREE.MeshStandardMaterial({ color: '#4d8a8c', roughness: 0.5, metalness: 0.1, emissive: '#1e4a4e', emissiveIntensity: 0.6, alphaMap: grilleA, alphaTest: 0.5, side: THREE.DoubleSide }),
+    sky: outsideView(skyTex),
+    grille: new THREE.MeshStandardMaterial({ color: '#7fb5b5', roughness: 0.5, metalness: 0.1, emissive: '#3d7a7c', emissiveIntensity: 0.5, alphaMap: grilleA, alphaTest: 0.5, side: THREE.DoubleSide }),
     gold: new THREE.MeshStandardMaterial({ color: '#d8b04e', roughness: 0.4, metalness: 0.25, emissive: '#6a4e14', emissiveIntensity: 0.5, alphaMap: grilleB, alphaTest: 0.5, side: THREE.DoubleSide }),
-    pane: new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.14, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.03, depthWrite: false }),
   };
 }
 
 /* =========================================================
    MÜZE
    ========================================================= */
-/** Misak-ı Millî Kulesi'ndeki müze kapısı (dışarıdan görünür) */
+/** Bronz çift kanatlı kapı dokusu: her kanatta dört gömme pano (pahlı kenar ışığı/gölgesi), çivi sıraları, halka tokmaklar */
+let doorTexCache: THREE.CanvasTexture | null = null;
+function doorTex() {
+  if (doorTexCache) return doorTexCache;
+  doorTexCache = canvasTex(512, 768, (g) => {
+    const bg = g.createLinearGradient(0, 0, 512, 768); bg.addColorStop(0, '#8a6a3a'); bg.addColorStop(0.5, '#6e5230'); bg.addColorStop(1, '#5a4226');
+    g.fillStyle = bg; g.fillRect(0, 0, 512, 768);
+    for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '40,28,14' : '190,150,90'},${Math.random() * 0.12})`; g.fillRect(Math.random() * 512, Math.random() * 768, 2, 2); }
+    for (const lx of [0, 256]) {
+      for (let r = 0; r < 4; r++) {
+        const x = lx + 34, y = 34 + r * 178, w = 188, h = r === 1 ? 150 : 150;
+        g.fillStyle = 'rgba(30,20,10,.35)'; g.fillRect(x, y, w, h);
+        g.fillStyle = 'rgba(230,190,120,.35)'; g.fillRect(x, y + h - 6, w, 6); g.fillRect(x + w - 6, y, 6, h);   // alt-sağ pah: ışık
+        g.fillStyle = 'rgba(20,12,4,.55)'; g.fillRect(x, y, w, 6); g.fillRect(x, y, 6, h);                    // üst-sol pah: gölge
+        g.strokeStyle = 'rgba(210,170,100,.5)'; g.lineWidth = 3; g.strokeRect(x + 26, y + 26, w - 52, h - 52);
+        g.fillStyle = 'rgba(235,200,130,.8)'; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(x + 14 + (k % 2) * (w - 28), y + 14 + (k >> 1) * (h - 28), 5, 0, 7); g.fill(); }
+      }
+    }
+    g.fillStyle = '#2a1d0e'; g.fillRect(253, 0, 6, 768);                                    // kanat arası
+    for (const hx of [226, 286]) { g.strokeStyle = '#e2bf78'; g.lineWidth = 8; g.beginPath(); g.arc(hx, 400, 22, 0, 7); g.stroke(); g.fillStyle = '#c9a25a'; g.beginPath(); g.arc(hx, 378, 10, 0, 7); g.fill(); }
+  });
+  return doorTexCache;
+}
+/** Traverten kasalı bronz kapı (w × h); yüzü +z yönüne bakar */
+function BronzeDoor({ w, h, m }: { w: number; h: number; m: Materials }) {
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: doorTex(), metalness: 0.55, roughness: 0.42, color: '#ffffff' }), []);
+  useEffect(() => () => mat.dispose(), [mat]);
+  const f = 0.32;
+  return <group>
+    <mesh geometry={BOX} material={mat} position={[0, h / 2, 0.04]} scale={[w, h, 0.08]} castShadow receiveShadow />
+    {[-1, 1].map((s) => <mesh key={s} geometry={BOX} material={m.travertine} position={[s * (w / 2 + f / 2), (h + f) / 2, 0.12]} scale={[f, h + f, 0.24]} castShadow receiveShadow />)}
+    <mesh geometry={BOX} material={m.travertine} position={[0, h + f / 2, 0.12]} scale={[w + 2 * f, f, 0.24]} castShadow receiveShadow />
+    <mesh geometry={BOX} material={m.travertine} position={[0, h + f + 0.06, 0.16]} scale={[w + 2 * f + 0.3, 0.12, 0.32]} castShadow receiveShadow />
+  </group>;
+}
+/** Misak-ı Millî Kulesi'ndeki müze kapısı (dışarıdan görünür): kule duvarına oturan bronz kapı, üstünde duvara kazınmış altın yazı */
 export function MuseumDoor({ m }: { m: Materials }) {
   const d = DOORS[0];
-  const tex = useMemo(() => canvasTex(1024, 128, (g) => { g.fillStyle = '#2a241d'; g.fillRect(0, 0, 1024, 128); g.fillStyle = '#e8c977'; g.font = 'bold 44px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ATATÜRK VE KURTULUŞ SAVAŞI MÜZESİ', 512, 66); }), []);
-  return <group position={[d.at[0], 0, d.at[1] + 0.25]}>   {/* revakın arka duvarının önünde */}
-    <mesh geometry={BOX} material={m.brass} position={[0, 1.9, -0.05]} scale={[2.6, 3.8, 0.12]} />
-    <mesh geometry={BOX} material={m.travertineDark} position={[0, 4.05, -0.02]} scale={[3.4, 0.5, 0.3]} />
-    <mesh position={[0, 4.75, -0.2]} rotation-y={Math.PI}><planeGeometry args={[5.6, 0.7]} /><meshBasicMaterial map={tex} toneMapped={false} /></mesh>
+  const tex = useMemo(() => canvasTex(1024, 128, (g) => { g.clearRect(0, 0, 1024, 128); g.font = 'bold 50px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(40,28,10,.6)'; g.fillText('ATATÜRK VE KURTULUŞ SAVAŞI MÜZESİ', 514, 68); g.fillStyle = '#e8c977'; g.fillText('ATATÜRK VE KURTULUŞ SAVAŞI MÜZESİ', 512, 66); }), []);
+  useEffect(() => () => tex.dispose(), [tex]);
+  // kapı kulenin meydana bakan duvarına (z = d.at + 0.6) yaslanır, yüzü meydana (-z) döner
+  return <group position={[d.at[0], 0.14, d.at[1] + 0.6]} rotation-y={Math.PI}>
+    <BronzeDoor w={2.6} h={3.8} m={m} />
+    <mesh position={[0, 5.05, 0.03]}><planeGeometry args={[5.6, 0.7]} /><meshStandardMaterial map={tex} transparent metalness={0.6} roughness={0.35} polygonOffset polygonOffsetFactor={-2} /></mesh>
   </group>;
 }
 /** Oda kabuğu: içten görünen kutu */
@@ -249,19 +343,13 @@ function Room({ x0, x1, z0, z1, y, h, wall, floor, ceil }: { x0: number; x1: num
     {[[x0 - 0.15, cz], [x1 + 0.15, cz]].map(([x, z], i) => <mesh key={'x' + i} geometry={BOX} material={wall} position={[x, y + h / 2, z]} scale={[0.3, h, d]} receiveShadow />)}
   </group>;
 }
-/** Kapı (bronz kanat + üstünde yazı levhası) */
-function DoorSign({ at, facing, label, y }: { at: [number, number]; facing: number; label: string; y: number }) {
+/** Müze içi kapı: girişteki bronz kapının aynısı, üstünde yazı levhası */
+function DoorSign({ at, facing, label, y, m }: { at: [number, number]; facing: number; label: string; y: number; m: Materials }) {
   const tex = useMemo(() => canvasTex(512, 96, (g) => { g.fillStyle = '#1f1b17'; g.fillRect(0, 0, 512, 96); g.fillStyle = '#f2e6c8'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 256, 50); }), [label]);
+  useEffect(() => () => tex.dispose(), [tex]);
   return <group position={[at[0], y, at[1]]} rotation-y={facing}>
-    {/* taş kasa (söve + lento), iki bronz kanat, aralarında derz, tutamaklar */}
-    {[-1, 1].map((s) => <mesh key={'s' + s} geometry={BOX} position={[s * 1.2, 1.65, 0.04]} scale={[0.22, 3.3, 0.18]}><meshStandardMaterial color="#d8ccb4" roughness={0.8} /></mesh>)}
-    <mesh geometry={BOX} position={[0, 3.36, 0.04]} scale={[2.62, 0.22, 0.2]}><meshStandardMaterial color="#d8ccb4" roughness={0.8} /></mesh>
-    {[-1, 1].map((s) => <group key={'k' + s} position={[s * 0.545, 0, 0]}>
-      <mesh geometry={BOX} position={[0, 1.62, 0]} scale={[1.07, 3.24, 0.08]}><meshStandardMaterial color="#5e4527" metalness={0.7} roughness={0.38} /></mesh>
-      {[0.95, 2.35].map((yy) => <mesh key={yy} geometry={BOX} position={[0, yy, 0.045]} scale={[0.78, yy < 2 ? 1.3 : 1.15, 0.02]}><meshStandardMaterial color="#7a5c34" metalness={0.75} roughness={0.32} /></mesh>)}
-      <mesh geometry={BOX} position={[-s * 0.4, 1.55, 0.08]} scale={[0.05, 0.42, 0.05]}><meshStandardMaterial color="#c9a65a" metalness={0.9} roughness={0.25} /></mesh>
-    </group>)}
-    <mesh position={[0, 3.82, 0.07]}><planeGeometry args={[2.6, 0.5]} /><meshBasicMaterial map={tex} toneMapped={false} /></mesh>
+    <group position={[0, 0, -0.12]}><BronzeDoor w={2.2} h={3.2} m={m} /></group>
+    <mesh position={[0, 4.0, 0.14]}><planeGeometry args={[2.6, 0.5]} /><meshBasicMaterial map={tex} toneMapped={false} /></mesh>
   </group>;
 }
 
@@ -397,8 +485,8 @@ export function Museum({ m, level }: { m: Materials; level: Level }) {
       <Room x0={M.x0} x1={M.x1} z0={M.z0} z1={M.z1} y={M.y} h={M.h} wall={m.plaster} floor={m.museumFloor} ceil={m.plaster} />
       {SHOWCASES.map((s) => <ShowcaseObj key={s.id} s={s} m={m} />)}
       <Muse1Dressing m={m} />
-      <DoorSign at={[M.x0 + 0.2, mid]} facing={Math.PI / 2} label="Çıkış" y={M.y} />
-      <DoorSign at={[M.x1 - 0.2, mid]} facing={-Math.PI / 2} label="Panoramalar →" y={M.y} />
+      <DoorSign at={[M.x0 + 0.2, mid]} facing={Math.PI / 2} label="Çıkış" y={M.y} m={m} />
+      <DoorSign at={[M.x1 - 0.2, mid]} facing={-Math.PI / 2} label="Panoramalar →" y={M.y} m={m} />
       {[0.25, 0.5, 0.75].map((k) => <pointLight key={k} position={[M.x0 + (M.x1 - M.x0) * k, M.y + 6, mid]} color="#fff0d8" intensity={500} distance={30} decay={2} />)}
     </group>;
   }
@@ -416,8 +504,8 @@ export function Museum({ m, level }: { m: Materials; level: Level }) {
     {VAULTS.map((v) => <VaultBay key={v.i} v={v} m={m} />)}
     {PANORAMAS.map((p) => <PanoramaRoom key={p.id} p={p} wall={m.plaster} />)}
     <Library m={m} />
-    <DoorSign at={[M.x0 + 0.2, -MUSE2_DOOR_Z]} facing={Math.PI / 2} label="← 1. bölüm" y={y} />
-    <DoorSign at={[M.x0 + 0.2, MUSE2_DOOR_Z]} facing={Math.PI / 2} label="Çıkış" y={y} />
+    <DoorSign at={[M.x0 + 0.2, -MUSE2_DOOR_Z]} facing={Math.PI / 2} label="← 1. bölüm" y={y} m={m} />
+    <DoorSign at={[M.x0 + 0.2, MUSE2_DOOR_Z]} facing={Math.PI / 2} label="Çıkış" y={y} m={m} />
     {/* ışık: halka koridor ve panoramalar (resimler hafif öz ışıklı) */}
     {/* halka koridor: tonozların altından yumuşak, eşit ışık (duvara 2,5 m'den yüksekteki güçlü lamba duvar ve tonozu yakıyordu) */}
     {[[M.x0 + 2.5, 0], [midX, M.z1 - 2.5], [midX, M.z0 + 2.5], [M.x1 - 2.5, 0]].map(([x, z], i) => <pointLight key={'h' + i} position={[x, y + 6.4, z]} color="#ffe8c8" intensity={110} distance={24} decay={1.6} />)}
