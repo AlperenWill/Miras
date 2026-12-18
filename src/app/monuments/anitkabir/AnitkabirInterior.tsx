@@ -135,9 +135,9 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
     let tex: THREE.DataTexture | null = null, dead = false;
     new RGBELoader().load(`${import.meta.env.BASE_URL}anitkabir/${night ? 'dikhololo_night_1k.hdr' : 'countrytrax_midday_1k.hdr'}`, (t) => {
       if (dead) { t.dispose(); return; }
-      tex = t; const u = (glass.sky as THREE.ShaderMaterial).uniforms; u.map.value = t; u.has.value = 1; u.exposure.value = night ? 0.8 : 1.6;
+      tex = t; for (const mm of [glass.sky, glass.side]) { const u = mm.uniforms; u.map.value = t; u.has.value = 1; u.exposure.value = night ? 0.8 : 1.6; }
     });
-    return () => { dead = true; tex?.dispose(); const u = (glass.sky as THREE.ShaderMaterial).uniforms; u.has.value = 0; u.map.value = null; };
+    return () => { dead = true; tex?.dispose(); for (const mm of [glass.sky, glass.side]) { mm.uniforms.has.value = 0; mm.uniforms.map.value = null; } };
   }, [glass, night]);
   const flameMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffb347' }), []);
   const cup = useMemo(() => new THREE.LatheGeometry([[0, -0.12], [0.04, -0.12], [0.06, 0], [0.3, 0.16], [0.46, 0.26], [0.47, 0.29], [0.44, 0.29], [0.28, 0.2], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y)), 20), []);
@@ -145,7 +145,7 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
   const plinth = useMemo(() => { const g = new THREE.BoxGeometry(SARC_PLINTH.len, SARC_PLINTH.h, SARC_PLINTH.halfW * 2); const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setZ(i, p.getZ(i) * 0.77); if (p.getX(i) < 0) p.setX(i, p.getX(i) + 1.2); }
     g.computeVertexNormals(); return g; }, []);
-  useEffect(() => () => { Object.values(glass).forEach((g) => { if (g instanceof THREE.Material) { const mm = g as THREE.MeshBasicMaterial; mm.map?.dispose(); mm.alphaMap?.dispose(); g.dispose(); } else g.dispose(); }); cup.dispose(); plinth.dispose(); flameMat.dispose(); }, [glass, cup, plinth, flameMat]);
+  useEffect(() => () => { Object.values(glass).forEach((g) => { if (g instanceof THREE.Material) { const mm = g as unknown as THREE.MeshBasicMaterial; mm.map?.dispose(); mm.alphaMap?.dispose(); g.dispose(); } else g.dispose(); }); cup.dispose(); plinth.dispose(); flameMat.dispose(); }, [glass, cup, plinth, flameMat]);
   const nx0 = x1 - niche.depth;                                       // nişin ağzı (arka duvarın hol yüzü)
   const fr = 0.45;                                                    // niş ağzındaki düz beyaz çerçeve
   // Blender modeli (BlenderModel.tsx) yüklenene ya da yüklenemezse gösterilen kod kabuğu
@@ -183,8 +183,8 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       </group>)}
       {/* oyuk çerçevesi kodda: pişirilmiş modelin ince yüzlerindeki ışık haritası lekelerini örter */}
       <Inst mat={m.tombWhite} items={items.jamb} />
-      {items.glow.map((g, i) => <mesh key={'g' + i} material={glass.frost} position={g.p} rotation-y={g.p[2] < 0 ? 0 : Math.PI}><planeGeometry args={[g.s[0], g.s[1]]} /></mesh>)}
-      <Inst mat={m.tombWhite} items={items.mull} /><Inst mat={glass.gold} items={items.screen} />
+      {items.glow.map((g, i) => <mesh key={'g' + i} material={glass.side} position={g.p} rotation-y={g.p[2] < 0 ? 0 : Math.PI}><planeGeometry args={[g.s[0], g.s[1]]} /></mesh>)}
+      <Inst mat={glass.gold} items={items.screen} />
       {/* siyah meşaleler: ince gövde, geniş sığ huni çanak */}
       <Inst geo={CYL} mat={m.ironBlack} items={items.tFoot} /><Inst geo={CYL} mat={m.ironBlack} items={items.tStem} /><Inst geo={cup} mat={m.ironBlack} items={items.tCup} />
       {night && <Inst geo={CYL} mat={flameMat} items={items.tFlame} />}
@@ -237,13 +237,13 @@ function Sarcophagus({ m, floorY, plinth, x1 }: { m: Materials; floorY: number; 
 }
 /** Arka pencereden dışarısı: pencere bir kapı gibi davranır, bakış yönüne göre gerçek dış ortam fotoğrafı (equirect HDRI) örneklenir.
  *  HDRI yüklenene kadar açık gökyüzü degradesi görünür. */
-function outsideView(fallback: THREE.Texture) {
+function outsideView(fallback: THREE.Texture, tilt = 0) {
   return new THREE.ShaderMaterial({
-    uniforms: { map: { value: null as THREE.Texture | null }, fallback: { value: fallback }, has: { value: 0 }, exposure: { value: 1.6 } },
+    uniforms: { map: { value: null as THREE.Texture | null }, fallback: { value: fallback }, has: { value: 0 }, exposure: { value: 1.6 }, tilt: { value: tilt } },
     vertexShader: `varying vec3 vW; varying vec2 vUv; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform sampler2D map; uniform sampler2D fallback; uniform float has; uniform float exposure; varying vec3 vW; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D map; uniform sampler2D fallback; uniform float has; uniform float exposure; uniform float tilt; varying vec3 vW; varying vec2 vUv;
       void main() {
-        vec3 d = normalize(vW - cameraPosition); d.y -= 0.32; d = normalize(d);   // tepe üstündeyiz: ufuk ve şehir pencerenin alt yarısına iner
+        vec3 d = normalize(vW - cameraPosition); d.y -= tilt; d = normalize(d);   // yüksek pencerede ufuk aşağı indirilir (tepe üstündeyiz)
         vec2 uv = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830989 + 0.5);
         vec3 c = has > 0.5 ? texture2D(map, uv).rgb * exposure : texture2D(fallback, vUv).rgb;
         gl_FragColor = vec4(c, 1.0);
@@ -263,7 +263,6 @@ function windowGlass() {
   outer.holes.push(hole);
   const arch = new THREE.ExtrudeGeometry(outer, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2, curveSegments: 28 });
   arch.translate(0, 0, 0.02);
-  const frostTex = canvasTex(64, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.6, '#f7f6f2'); gr.addColorStop(1, '#e9e6de'); g.fillStyle = gr; g.fillRect(0, 0, 64, 256); });
   const skyTex = canvasTex(64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#e6f6f4'); gr.addColorStop(1, '#bfe2df'); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); });
   // arka pencere kafesi: halka + baklava, siyah zemin üzerine beyaz çizgi = görünen kısım
   const grilleA = canvasTex(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#fff'; g.lineWidth = 11;
@@ -276,8 +275,8 @@ function windowGlass() {
   grilleB.wrapS = grilleB.wrapT = THREE.RepeatWrapping; grilleB.repeat.set(4, 12); grilleB.colorSpace = THREE.NoColorSpace;
   return {
     arch,
-    frost: new THREE.MeshBasicMaterial({ map: frostTex, toneMapped: false }),
-    sky: outsideView(skyTex),
+    sky: outsideView(skyTex, 0.32),
+    side: outsideView(skyTex),   // yan oyuklar: göz hizasında, ufuk düz
     grille: new THREE.MeshStandardMaterial({ color: '#7fb5b5', roughness: 0.5, metalness: 0.1, emissive: '#3d7a7c', emissiveIntensity: 0.5, alphaMap: grilleA, alphaTest: 0.5, side: THREE.DoubleSide }),
     gold: new THREE.MeshStandardMaterial({ color: '#d8b04e', roughness: 0.4, metalness: 0.25, emissive: '#6a4e14', emissiveIntensity: 0.5, alphaMap: grilleB, alphaTest: 0.5, side: THREE.DoubleSide }),
   };
