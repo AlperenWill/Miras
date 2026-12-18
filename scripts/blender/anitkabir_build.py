@@ -28,9 +28,9 @@ sc = bpy.context.scene
 MATS = {
     'tas':          ('tas', SIZES['tas'], None, 0.85, 0, 1.0, None),
     'cati_acik':    ('cati', SIZES['cati'], (1.7, 1.72, 1.78), 0.5, 0.5, 0.6, None),
-    'tas_golge':    ('tas', SIZES['tas'], (0.55, 0.5, 0.45), 0.85, 0, 1.0, None),   # revak içi: gölgede kalan cella cephesi
+    'tas_golge':    ('tas', SIZES['tas'], (0.36, 0.3, 0.24), 0.85, 0, 1.0, None),   # revak içi: gölgede kalan cella cephesi
     'tas_koyu':     ('tas', SIZES['tas'], (0.86, 0.84, 0.8), 0.85, 0, 1.0, None),
-    'paye':         ('paye', 4.2, None, 0.82, 0, 1.0, None),                # mozole payeleri: iri sıralar
+    'paye':         ('paye', SIZES['paye'], None, 0.82, 0, 1.0, None),                # mozole payeleri: iri sıralar
     'revak_paye':   ('paye', SIZES['paye'], None, 0.82, 0, 1.0, None),
     'traverten':    ('traverten', SIZES['traverten'], None, 0.7, 0, 0.6, None),
     'traverten_sicak': ('traverten', SIZES['traverten'], (0.9, 0.76, 0.66), 0.7, 0, 0.6, None),

@@ -4,6 +4,7 @@
  */
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { useThree } from '@react-three/fiber';
 import { MAUSOLEUM, PODIUM_H, mausoleumColumns, type V3 } from './layout';
 import { COL_Z, DOORS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
 import type { Materials } from './materials';
@@ -130,6 +131,19 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
     return { lower, sill, jamb, glow, mull, pane, screen, tStem, tFoot, tCup, tFlame };
   }, [xs, x0, x1, floorY, wz, pierZ, pier, sn, nTop]);
   const glass = useMemo(() => windowGlass(), []);
+  // gerçek cam: holün ortasından bir kez küp yansıma çekilir; camlar meşaleleri, duvarları ve tavanı yansıtır
+  const { gl, scene } = useThree();
+  const probe = useMemo(() => { const rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
+    const cam = new THREE.CubeCamera(0.1, 120, rt); cam.position.set(cx, floorY + 2.4, 0); return { rt, cam }; }, [cx, floorY]);
+  useEffect(() => {
+    let n = 0;
+    const shot = () => { if (gl.xr.isPresenting) return;   // VR oturumunda ek çizim yapma
+      const panes = [glass.pane, glass.archPane]; panes.forEach((p) => { p.visible = false; });
+      probe.cam.update(gl, scene); panes.forEach((p) => { p.visible = true; p.envMap = probe.rt.texture; p.needsUpdate = true; }); };
+    const id = window.setInterval(() => { shot(); if (++n >= 3) window.clearInterval(id); }, 1200);   // model geç yüklenebilir: birkaç kez çek
+    return () => window.clearInterval(id);
+  }, [gl, scene, probe, glass, glb, night]);
+  useEffect(() => () => probe.rt.dispose(), [probe]);
   const flameMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffb347' }), []);
   const cup = useMemo(() => new THREE.LatheGeometry([[0, -0.12], [0.04, -0.12], [0.06, 0], [0.3, 0.16], [0.46, 0.26], [0.47, 0.29], [0.44, 0.29], [0.28, 0.2], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y)), 20), []);
   // pahlı beyaz kaide: üst yüzü yanlardan ve önden içeri çekik
@@ -150,7 +164,6 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       {/* yan duvarlar: üst kısım tek parça, altta oyuk pencereler arasında mermer */}
       {[-1, 1].map((s) => <B key={'sw' + s} p={[cx, floorY + nTop + (H - nTop) / 2, s * pierZ]} s={[len, H - nTop, pier]} m={m.tiger} />)}
       <Inst mat={m.tiger} items={items.lower} /><Inst mat={m.tiger} items={items.sill} />
-      <Inst mat={m.tombWhite} items={items.jamb} />
       {/* tavan: düz, kırmızı-beyaz enine çizgiler; ortaya yakın iki renkli şerit */}
       <mesh geometry={BOX} material={m.mosaic} position={[cx, ceilY + 0.05, 0]} scale={[len, 0.1, nave * 2 + pier]} />
       {/* arka duvar: nişin iki yanı ve üstü siyah mermer */}
@@ -175,6 +188,8 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       {[[0, door.w], [-HALL.sideDoor.z, HALL.sideDoor.w], [HALL.sideDoor.z, HALL.sideDoor.w]].map(([z, w], i) => <group key={'r' + i} position={[x0 + 1.9, floorY + 0.045, z]}>
         <mesh geometry={BOX} material={m.dark} scale={[3.2, 0.01, w + 1.2]} /><mesh geometry={BOX} material={m.redMarble} position={[0, 0.006, 0]} scale={[2.7, 0.01, w + 0.7]} />
       </group>)}
+      {/* oyuk çerçevesi kodda: pişirilmiş modelin ince yüzlerindeki ışık haritası lekelerini örter */}
+      <Inst mat={m.tombWhite} items={items.jamb} />
       {items.glow.map((g, i) => <mesh key={'g' + i} material={glass.frost} position={g.p} rotation-y={g.p[2] < 0 ? 0 : Math.PI}><planeGeometry args={[g.s[0], g.s[1]]} /></mesh>)}
       <Inst mat={m.tombWhite} items={items.mull} /><Inst mat={glass.pane} items={items.pane} /><Inst mat={glass.gold} items={items.screen} />
       {/* siyah meşaleler: ince gövde, geniş sığ huni çanak */}
@@ -185,7 +200,7 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
         {!glb && <mesh geometry={glass.arch} material={m.tombWhite} castShadow receiveShadow />}
         <mesh material={glass.sky} position={[0, 0, -0.35]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
         <mesh material={glass.grille} position={[0, 0, -0.12]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
-        <mesh material={glass.pane} position={[0, 0, 0.06]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
+        <mesh material={glass.archPane} position={[0, 0, 0.06]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
       </group>
       {/* pahlı beyaz kaide, pencerenin dibinde küçük lahit, önünde halka */}
       <mesh material={m.brass} position={[x1 - niche.depth - 2.2, floorY + SARC_PLINTH.h + 0.05, 0]} rotation-x={-Math.PI / 2}><torusGeometry args={[0.32, 0.07, 8, 24]} /></mesh>
@@ -222,7 +237,9 @@ function windowGlass() {
     sky: new THREE.MeshBasicMaterial({ map: skyTex, toneMapped: false }),
     grille: new THREE.MeshStandardMaterial({ color: '#4d8a8c', roughness: 0.5, metalness: 0.1, emissive: '#1e4a4e', emissiveIntensity: 0.6, alphaMap: grilleA, alphaTest: 0.5, side: THREE.DoubleSide }),
     gold: new THREE.MeshStandardMaterial({ color: '#d8b04e', roughness: 0.4, metalness: 0.25, emissive: '#6a4e14', emissiveIntensity: 0.5, alphaMap: grilleB, alphaTest: 0.5, side: THREE.DoubleSide }),
-    pane: new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.14, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.03, depthWrite: false }),
+    // yan oyuk camı: hafif yeşilimsi, yarı ayna; holün küp yansıması (HallInterior) buzlu ışığın önünde görünür
+    pane: new THREE.MeshPhysicalMaterial({ color: '#d4e2de', roughness: 0.02, metalness: 0.8, transparent: true, opacity: 0.5, envMapIntensity: 1.4, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false }),
+    archPane: new THREE.MeshPhysicalMaterial({ color: '#d8e6e4', roughness: 0.03, metalness: 0.4, transparent: true, opacity: 0.22, envMapIntensity: 1.0, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false }),
   };
 }
 

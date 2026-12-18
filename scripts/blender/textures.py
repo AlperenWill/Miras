@@ -64,7 +64,7 @@ def tint(base, t, *cols):
 TEX_SIZE = {}
 
 # ---------------------------------------------------------------- kesme sarı taş (fotoğraf 1, 3, 7, 9)
-def ashlar(name, N=2048, size=4.0, rows=None, col_a=(201, 168, 112), col_b=(176, 140, 86), seed=1, joint_col=(222, 205, 170), rough_face=1.0):
+def ashlar(name, N=2048, size=4.0, rows=None, col_a=(201, 168, 112), col_b=(176, 140, 86), seed=1, joint_col=(222, 205, 170), rough_face=1.0, tone_amt=0.55, mid_col=(216, 188, 136)):
     """Sıralı kesme taş: her sıra farklı yükseklik, blok boyları değişken, yüzeyler kaba yontulu (fotoğraf 7'deki paye taşları)."""
     r = np.random.default_rng(seed)
     px = N / size
@@ -107,8 +107,8 @@ def ashlar(name, N=2048, size=4.0, rows=None, col_a=(201, 168, 112), col_b=(176,
     edge = np.clip((dist - j) / 0.05, 0, 1)               # kenarlarda yuvarlanma
     h = np.where(dist < j, 0.0, 0.6 + 0.4 * edge ** 0.5 * (0.5 + rough_face * (face - 0.5)))
     h -= (pits > 0.82) * 0.15 * rough_face
-    t = np.clip(0.15 + 0.55 * tone + 0.35 * (big - 0.5) + 0.25 * (mid - 0.5) + 0.12 * (fine - 0.5), 0, 1)
-    col = tint(None, t, col_b, col_a, (216, 188, 136))
+    t = np.clip(0.15 + (0.55 - tone_amt) / 2 + tone_amt * tone + 0.35 * (big - 0.5) + 0.25 * (mid - 0.5) + 0.12 * (fine - 0.5), 0, 1)
+    col = tint(None, t, col_b, col_a, mid_col)
     col *= (0.92 + 0.12 * face)[..., None]
     # koyu lekeler ve kireç beyazlıkları
     stain = band(N, 4, 16, seed + 6)
@@ -392,8 +392,10 @@ def window_tex(name='pencere', W=512, H=1024):
 
 if __name__ == '__main__':
     import json
-    ashlar('tas', size=4.0)
-    ashlar('paye', size=3.0, rows=[0.5, 0.55, 0.5, 0.45, 0.5, 0.5], seed=7)
+    # fotoğraf 1: mozole ve revaklar açık, soluk bej traverten; bloklar arasında belirgin ton farkı yok (tuğla gibi durmasın)
+    ashlar('tas', size=4.0, col_a=(214, 194, 156), col_b=(196, 174, 134), mid_col=(222, 204, 168), joint_col=(206, 192, 162), tone_amt=0.2)
+    # payeler: iri, yüksek sıralar; neredeyse tek parça görünür
+    ashlar('paye', size=4.2, rows=[1.3, 1.1, 1.2, 1.0], seed=7, col_a=(218, 198, 160), col_b=(202, 180, 140), mid_col=(224, 206, 170), joint_col=(200, 186, 156), tone_amt=0.15, rough_face=0.6)
     slabs('traverten', size=4.8)
     slabs('basamak', size=4.0, cols_n=3, rows_n=10, base=(232, 224, 206), seed=13, pitted=True, joint=0.005)
     marble('mavi_mermer', base=(84, 90, 104), vein=(230, 233, 238), seed=20, slab=(3.0, 6.0), size=6.0, amps=(0.8, 0.8, 0.7), stripes=3)
