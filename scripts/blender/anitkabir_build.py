@@ -525,14 +525,7 @@ for t, (X0, X1, Z0, Z1) in zip(D['towers'], TBOX):
     A = [(X0 - 0.3, yb_, Z0 - 0.3), (X1 + 0.3, yb_, Z0 - 0.3), (X1 + 0.3, yb_, Z1 + 0.3), (X0 - 0.3, yb_, Z1 + 0.3)]
     for i in range(4): kl.poly('cati', [A[(i + 1) % 4], A[i], (x, yt, z)])
     kl.lathe('bronz', [(0, 0), (0.12, 0), (0.1, 1.2), (0.0, 2.0)], (x, yt - 0.1, z), 8)
-    # dört yüzde dar uzun pencere
-    for rot in (0, math.pi / 2, math.pi, -math.pi / 2):
-        n = (math.sin(rot), 0, math.cos(rot))
-        c = (x + n[0] * (hx_ + 0.02), T['h'] * 0.6, z + n[2] * (hz_ + 0.02))
-        vplane(kl, 'pencere', c, 1.1, 2.8, rot)
-        c2 = (x + n[0] * (hx_ + 0.04), T['h'] * 0.6, z + n[2] * (hz_ + 0.04))
-        for dy, hh_ in ((-1.45, 0.12), (1.45, 0.12)):
-            kl.cbox('beyaz_mermer', (c2[0], c2[1] + dy, c2[2]), (1.3 if abs(n[2]) > 0.5 else 0.1, hh_, 0.1 if abs(n[2]) > 0.5 else 1.3))
+    # kule yüzlerinde pencere yok (düz taş; koyu cam kare kulelerde yapay duruyordu)
 
 # ------------------------------------------------------------------ 6) ASLANLI YOL (fotoğraf 9)
 yl = Part('yol'); LR = D['LION_ROAD']; LP = D['LION_PED']
