@@ -207,3 +207,6 @@ Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`In
 - **Kubbe kasnağı:** kasnaktaki 40 payanda (gerçekteki 40 pencereyle aynı sayı) teğet yönde %40 inceltildi. Üstleri artık düz sütun gibi
   kubbenin üstüne taşmıyor; dışa doğru 2 m alçalan eğimli bir yüzeyle bitiyor. Pencere halkası uzaktan seçiliyor.
   Eğim ve genişlik oranı gözle seçildi, ölçüye dayanmıyor.
+- **Kubbe eteği:** her pencerenin üstüne kurşun kaplı küçük bir kemer eklendi (40 adet, toplam yaklaşık 1700 üçgen). Kemerler içe doğru yükselip
+  kubbeye bağlanıyor; ön yüzleri korniş malzemesinde. Böylece etek düz bir halka değil, gerçekteki gibi dalgalı. Kemer yüksekliği (0,85 m)
+  ve derinliği (2,2 m) gözle seçildi. Model dosyası 2,4 MB.
