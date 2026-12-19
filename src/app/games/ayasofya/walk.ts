@@ -7,7 +7,7 @@
  * narteksin güney ucundaki rampa kapısından ekran kararıp geçilir (rampa çizilmez, ölçüleri kısaltılmış bir kurgudur).
  * Koordinatlar hagia.ts ile aynıdır: +x doğu (apsis), +z güney, metre.
  */
-import { APSE, AISLE_Z, MAHFILS, EXEDRA_A, EXEDRA_GAP, GALLERY_Y, MINBAR, MIHRAB, NARTHEX, NAVE_X, PIERS, POIS, R, columns, type Poi, type V3 } from './hagia';
+import { APSE, AISLE_Z, MAHFILS, EXEDRA_A, EXEDRA_GAP, GALLERY_Y, MINBAR, MIHRAB, NARTHEX, NAVE_X, PIERS, narthexVaultY, POIS, R, columns, type Poi, type V3 } from './hagia';
 import { makeNav, type Nav, type V2 } from '../shared/nav';
 export type { V2 };
 
@@ -87,11 +87,12 @@ export function walkable(level: Level, x: number, z: number): boolean {
   return segDist(x, z, ...MINBAR_SEG) > 0.85 + BODY;
 }
 export const camClear = (level: Level, x: number, z: number) => structural(level, x, z, 0.15) || (level === 'zemin' && x < FACADE_X - 0.5 && x > YARD.x0 - 20 && Math.abs(z) < YARD.z + 20);
+const NARTHEX_CAM_MIN = 6.4;
 /** Kamera tavanı: yan nefler galeri döşemesinin altında, narteks alçak, orta mekân çok yüksek */
 export function ceiling(level: Level, x: number, z: number): number {
   if (level === 'galeri') return 23.6;
   if (x < FACADE_X - 0.5) return 80;
-  if (x < NARTHEX.x1) return NARTHEX.h - 0.4;
+  if (x < NARTHEX.x1) return Math.max(NARTHEX_CAM_MIN, narthexVaultY(x, z) - 0.9);   // tonozun altında kalır
   return Math.abs(z) > R + 0.6 ? GALLERY_Y - 0.7 : 40;
 }
 const navs = new Map<Level, Nav>();

@@ -15,6 +15,17 @@ export const AISLE_Z = 30;                    // dış duvar
 export const NAVE_X = 2 * R;                  // yarım kubbelerle birlikte nef yarı uzunluğu (31 m)
 // iki narteks: dış (x0…mid) ve iç (mid…x1); batı cephesi dış modelin (Sketchfab, CC BY) cephesiyle aynı hizada
 export const NARTHEX = { x0: -57, mid: -50, x1: -33, h: 9.5 } as const;
+/** Narteks tonozları: her iki narteks 9 bölmeli çapraz tonozla örtülü (gerçekte de 9 bölme; ölçüler yaklaşık).
+ *  Tonoz, iki kesişen beşik tonozun birleşimidir: y = spring + rise · max(√(1−(x/a)²), √(1−(z/b)²)). Köşelerde `spring`, ortada `h − 0,05`. */
+export const NARTHEX_VAULT = { spring: 7.2, bays: 9, z: 28, rooms: [[NARTHEX.x0, NARTHEX.mid - 0.5], [NARTHEX.mid + 0.5, NARTHEX.x1]] as [number, number][] } as const;
+export function narthexVaultY(x: number, z: number): number {
+  const V = NARTHEX_VAULT, rise = NARTHEX.h - 0.05 - V.spring, bay = (2 * V.z) / V.bays;
+  const room = V.rooms.find(([a, b]) => x >= a && x <= b); if (!room) return V.spring;
+  const a = (room[1] - room[0]) / 2, lx = (x - (room[0] + a)) / a;
+  const k = Math.min(V.bays - 1, Math.max(0, Math.floor((z + V.z) / bay))), lz = (z + V.z - (k + 0.5) * bay) / (bay / 2);
+  const e = (t: number) => Math.sqrt(Math.max(0, 1 - Math.min(1, t * t)));
+  return V.spring + rise * Math.max(e(lx), e(lz));
+}
 export const DOME_WINDOWS = 40;
 /** Yapının ekseni: apsis güneydoğuya bakar (pusula ~123°) */
 export const AXIS_BEARING = 123;

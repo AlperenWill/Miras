@@ -11,7 +11,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { APSE, ARCADE, ARCH_Y, AISLE_Z, BAY, DOME_RISE, EXEDRA_ARCADE, EXEDRA_A, EXEDRA_GAP, EXEDRA_HALF, EXEDRA_R, EXEDRA_SPRING, GALLERY_Y, NARTHEX, NAVE_X, PEND_R, R, RING_Y, TYMP_Z, exedrae, tympanumWindows } from './hagia';
+import { APSE, ARCADE, ARCH_Y, AISLE_Z, BAY, DOME_RISE, EXEDRA_ARCADE, EXEDRA_A, EXEDRA_GAP, EXEDRA_HALF, EXEDRA_R, EXEDRA_SPRING, GALLERY_Y, NARTHEX, NARTHEX_VAULT, NAVE_X, narthexVaultY, PEND_R, R, RING_Y, TYMP_Z, exedrae, tympanumWindows } from './hagia';
 import { archPane, archWall, arc, line, type Opening, type Path } from './archWall';
 import { goldMosaic, marble, plaster } from './materials';
 import { blueBandTexture, laceTexture, medallionTexture, ochreTexture, railingTexture, revetmentTexture, seraphTexture, stainedGlassTexture } from './ornament';
@@ -92,14 +92,15 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
       band: (() => { const t = blueBandTexture(); t.repeat.set(-2, 1); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, metalness: 0.1, side: THREE.BackSide }); })(),
       medal: new THREE.MeshStandardMaterial({ map: medallionTexture(tier === 'low' ? 512 : 1024), roughness: 0.5, metalness: 0.3, side: THREE.DoubleSide }),
       seraph: new THREE.MeshStandardMaterial({ map: seraphTexture(), transparent: true, roughness: 0.6, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide }),
-      narthex: (() => { const m = plaster('#6e5a42'); m.side = THREE.BackSide; const none = new THREE.MeshBasicMaterial({ visible: false });
+      narthex: (() => { const m = plaster('#b3a184'); m.side = THREE.BackSide; const none = new THREE.MeshBasicMaterial({ visible: false });
         // tavan: narteksin tonozları altın mozaik kaplıdır; burada düz kutu yüzü altın mozaikle kaplanır (24 × 56 m, ~4 cm taş)
-        const top = tone(goldMosaic({ tess: [600, 1400], side: THREE.BackSide, detail, lod: [8, 34], color: '#b98a3a' }), '#7d5c2a'); top.roughness = 0.62; top.emissiveIntensity = 0.25;
-        return [none, none, top, m, m, m]; })(),
+        const top = tone(goldMosaic({ tess: [1, 1], side: THREE.DoubleSide, detail, lod: [8, 34], color: '#b99a52' }), '#8c7340'); top.roughness = 0.6; top.emissiveIntensity = 0.2;
+        m.userData.vault = top; return [none, none, none, m, m, m]; })(),
     };
   }, [detail, tier]);
 
   const G = useMemo(() => {
+    const vault = narthexVaultGeometry(), vaultArch = narthexArchGeometry();
     const b: Bucket = { rev: [], och: [], cor: [], gold: [], plaster: [], slab: [], rail: [] };
     type Pane = { pos: THREE.Vector3; rotY: number; w: number; h: number };
     const panes: Pane[] = [], vit: Pane[] = [];
@@ -173,7 +174,7 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
     const vitray = mergeGeometries(vit.map((w) => { const g = archPane(w.w, w.h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / w.w + 0.5, uv.getY(i) / w.h + 0.5); return g.rotateY(w.rotY).translate(w.pos.x, w.pos.y, w.pos.z).toNonIndexed(); }))!;
     // apsis duvarında, alt ve üst pencereler arasında lacivert yazı kuşağı
     const band = new THREE.CylinderGeometry(APSE.r - 0.43, APSE.r - 0.43, 0.9, 32, 1, true, 0, Math.PI);
-    return {
+    return { vault, vaultArch,
       rev: merge('rev'), och: merge('och'), rail: merge('rail'), cor: merge('cor'), gold: merge('gold'), glass, vitray, band,
       floorTop: slab(GALLERY_Y, 0), floorUnder: slab(GALLERY_Y - 0.5, 0),
       ceilUnder: slab(ARCADE.top - 0.4, 0.9), ceilTop: slab(ARCADE.top, 0.9),
@@ -232,11 +233,45 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
       {/* dış ve iç narteks arasındaki duvar: ortada kapı */}
       {[-1, 1].map((s) => <mesh key={`m${s}`} material={M.rev} position={[NARTHEX.mid, NARTHEX.h / 2, s * 15]}><boxGeometry args={[1, NARTHEX.h, 26.2]} /></mesh>)}
       <mesh material={M.rev} position={[NARTHEX.mid, 8.1, 0]}><boxGeometry args={[1, 2.8, 3.9]} /></mesh>
+      {/* narteks tonozları (altın mozaik) ve bölmeler arasındaki kuşak kemerleri */}
+      <mesh geometry={G.vault} material={(M.narthex[3] as THREE.Material).userData.vault} />
+      <mesh geometry={G.vaultArch} material={M.slabTop} />
     </group>
   );
 }
 
 /* ---------- yardımcılar ---------- */
+/** Narteks tonozları: oda başına ızgara (bölme başına 24 × 24), uv dünya metresi / 0,04 → mozaik taşı ≈ 4 cm (tess 1).
+ *  Izgara, sırtların (x/a = ±z/b köşegenleri) üstünden geçtiği için köşeli kırımlar bölme ızgarasıyla yakalanır. */
+function narthexVaultGeometry() {
+  const V = NARTHEX_VAULT, N = 24, pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (const [x0, x1] of V.rooms) {
+    const base = pos.length / 3, nx = N, nz = N * V.bays;
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+      const x = x0 + (x1 - x0) * (i / nx), z = -V.z + 2 * V.z * (j / nz);
+      pos.push(x, narthexVaultY(x, z), z); uv.push(x / 0.04, z / 0.04);
+    }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const a = base + j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
+      // köşegen, sırt yönüne göre seçilir (bölmenin çeyreğine göre): kırım düz görünür
+      const qi = (i % nx) < nx / 2, qj = (j % N) < N / 2;
+      if (qi === qj) idx.push(a, d, b, a, c, d); else idx.push(a, c, b, b, c, d);
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  const ng = g.toNonIndexed(); ng.computeVertexNormals(); return ng;
+}
+/** Bölmeler arasındaki kuşak kemerleri: tonoz kesitinin altında 0,5 m geniş, 0,3 m kalın şerit */
+function narthexArchGeometry() {
+  const V = NARTHEX_VAULT, parts: THREE.BufferGeometry[] = [], bay = (2 * V.z) / V.bays;
+  for (const [x0, x1] of V.rooms) for (let k = 1; k < V.bays; k++) {
+    const z = -V.z + k * bay, pts: THREE.Vector2[] = [];
+    for (let i = 0; i <= 24; i++) { const x = x0 + (x1 - x0) * (i / 24); pts.push(new THREE.Vector2(x, narthexVaultY(x, z) - 0.02)); }
+    const inner = pts.map((p) => new THREE.Vector2(p.x, p.y - 0.3)).reverse(), shape = new THREE.Shape([...pts, ...inner]);
+    parts.push(new THREE.ExtrudeGeometry(shape, { depth: 0.5, bevelEnabled: false }).translate(0, 0, z - 0.25));
+  }
+  return mergeGeometries(parts)!;
+}
 function pendentiveGeometry(n: number) {
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   const P = (i: number, j: number) => { const x = -R + (2 * R * i) / n, z = -R + (2 * R * j) / n; return [x, ARCH_Y + Math.sqrt(Math.max(0, PEND_R * PEND_R - x * x - z * z)), z]; };

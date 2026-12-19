@@ -283,3 +283,11 @@ Yöntem önceki ölçümle aynı: `vite build` + `vite preview`, Playwright, 390
 - **Halı:** desen 90° çevrildi: nişlerin ucu artık doğuya (+x, mihrap yönü) bakar, saf çizgileri kuzey–güney uzanır (bir saf ≈ 1,2 m). Niş kenarları ve saf çizgisi daha belirgin. Gerçekte mihrap yapı eksenine göre birkaç derece döndüktür; bu sadeleştirme doğrulanmış ölçü değildir.
 - **Narteks tavanı:** düz turuncu sıva yerine koyu altın mozaik (gerçekte tonozlar altın mozaik kaplıdır; burada düz yüzey, tonoz biçimi yok).
 - Yeni geometri yok; yalnızca dokular değişti. Yükün değişmesi beklenmez (ölçülmedi).
+
+## Narteks tonozları v15
+
+- Dış ve iç narteksin düz tavanı yerine **9 bölmeli çapraz tonoz** (gerçekte de iki narteks 9 bölmelidir; ölçüler yaklaşık). Yüzey iki kesişen beşik tonozun birleşimi: `y = 7,2 + 2,25 · max(√(1−(x/a)²), √(1−(z/b)²))` (`hagia.ts → narthexVaultY`). Köşegen sırtlar ızgara köşegenleriyle hizalı, kırımlar keskin.
+- Kaplama koyu altın mozaik (≈ 4 cm taş, GPU'da). Bölmeler arasında beyaz mermer kuşak kemerleri.
+- Narteks uç duvarları koyu kahveden açık taş rengine.
+- Kamera tavanı tonoza uyar (`walk.ts → ceiling`: tonozun 0,9 m altı, en az 6,4 m); kamera kemerlere girmez.
+- Tahmini ek yük: ≈ 21 bin üçgen + kemerler, 2 çizim çağrısı, yalnızca iç mekânda. Hesap; ölçülmedi.
