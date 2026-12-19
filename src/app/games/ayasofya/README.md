@@ -210,3 +210,9 @@ Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`In
 - **Kubbe eteği:** her pencerenin üstüne kurşun kaplı küçük bir kemer eklendi (40 adet, toplam yaklaşık 1700 üçgen). Kemerler içe doğru yükselip
   kubbeye bağlanıyor; ön yüzleri korniş malzemesinde. Böylece etek düz bir halka değil, gerçekteki gibi dalgalı. Kemer yüksekliği (0,85 m)
   ve derinliği (2,2 m) gözle seçildi. Model dosyası 2,4 MB.
+- **Minareler:** şerefelerin korkuluğu modelde 1,5 m'lik dolu mermer bir halkaydı. Önüne oymalı korkuluk bandı giydirildi:
+  8 panelli, baklava kafesli, delikler koyu gölge olarak boyalı (6 şerefe, toplam 768 üçgen). Gerçekte korkuluk delikli taş
+  paneldir; burada delikler yalnızca dokuda, arkası dolu. Minare gövdesindeki iri, gri derzli taş dokusu da açık kireçtaşı
+  rengi ve ince derzli bir dokuyla değiştirildi. Minarelerin sayısı, şerefe sayısı ve malzemesi (batıda iki kalın, iki şerefeli;
+  kuzeydoğuda ince beyaz; güneydoğuda kırmızı tuğla) modelde zaten vardı, değiştirilmedi. Desen gözle seçildi, belirli bir
+  şerefe örnek alınmadı.
