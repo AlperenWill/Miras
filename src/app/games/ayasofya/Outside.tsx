@@ -12,7 +12,7 @@
 import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import { Alem, WindowRow, cobble, grass, makeMats, pointedWindow, sbox, scyl, uvScale, withRepeat, type Mats } from '../topkapi/kit';
+import { Alem, WindowRow, grass, makeMats, pointedWindow, sbox, scyl, uvScale, withRepeat, type Mats } from '../topkapi/kit';
 import { Birds } from '../topkapi/Courtyards';
 import { AISLE_Z, ARCH_Y, DOME_RISE, DOME_WINDOWS, NARTHEX, R, RING_Y, APEX_Y } from './hagia';
 import { DOOR_HALF, FACADE_DOOR, FACADE_X, SADIRVAN, YARD, yardTrees, type Tree } from './walk';
@@ -89,10 +89,44 @@ function GrassTufts({ low }: { low: boolean }) {
   }, [low]);
   return <primitive object={mesh} />;
 }
+/** Avlu döşemesi: düzensiz genişlikte kireçtaşı plakalar, ince koyu derz, plaka başına ton farkı ve aşınma lekeleri (4 × 4 m, dikişsiz) */
+function slabTex(): THREE.Texture | null {
+  if (typeof document === 'undefined') return null;
+  const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'); if (!g) return null;
+  let sd = 41; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  g.fillStyle = '#6f675c'; g.fillRect(0, 0, S, S);
+  const rows = 6, rh = S / rows;
+  for (let j = 0; j < rows; j++) {
+    let x = -r() * 80;
+    while (x < S) {
+      const w = 60 + r() * 90, v = 0.86 + r() * 0.14, base = [Math.round(214 * v), Math.round(204 * v), Math.round(186 * v)];
+      g.fillStyle = `rgb(${base})`; for (const ox of [-S, 0, S]) g.fillRect(x + ox + 1.5, j * rh + 1.5, w - 3, rh - 3);   // yatay dikişsiz
+      for (let k = 0; k < 14; k++) {   // aşınma, leke
+        const cx = x + r() * w, cy = j * rh + 4 + r() * (rh - 8), d = r() < 0.5 ? 255 : 60;
+        g.fillStyle = `rgba(${d},${d},${d},${0.03 + r() * 0.05})`; g.beginPath(); g.ellipse(((cx % S) + S) % S, cy, 4 + r() * 18, 3 + r() * 10, r() * 3, 0, 6.283); g.fill();
+      }
+      x += w; if (x > S - 50 && x < S) x = S;   // son plaka çok dar kalmasın
+    }
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t;
+}
+/** Çınar kabuğu: açık krem zemin üzerinde zeytin-gri yamalar (çınarın dökülen kabuğu) */
+function barkTex(): THREE.Texture | null {
+  if (typeof document === 'undefined') return null;
+  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'); if (!g) return null;
+  let sd = 13; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  g.fillStyle = '#cfc6a8'; g.fillRect(0, 0, S, S);
+  const PAL = ['#8a8466', '#9c9a78', '#6f6b55', '#b4ac8a', '#a39270'];
+  for (let i = 0; i < 160; i++) {
+    const x = r() * S, y = r() * S, w = 8 + r() * 26, h = 6 + r() * 18; g.fillStyle = PAL[Math.floor(r() * PAL.length)];
+    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { g.beginPath(); g.ellipse(x + ox, y + oy, w, h, r() * 0.6 - 0.3, 0, 6.283); g.fill(); }
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 2); return t;
+}
 function Ground() {
   const M = useMemo(() => {
-    const c = withRepeat(cobble(), 22, 37), g = withRepeat(grass(), 18, 15);
-    return { pave: new THREE.MeshStandardMaterial({ map: c.map, normalMap: c.normal, roughness: 0.9, color: '#d6cfc2' }), grass: new THREE.MeshStandardMaterial({ map: g.map, roughness: 0.95, color: '#a7b48c', vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1 }), far: new THREE.MeshStandardMaterial({ color: '#b3ab9c', roughness: 1 }), soil: new THREE.MeshStandardMaterial({ color: '#5b4230', roughness: 1 }) };
+    const g = withRepeat(grass(), 18, 15), slab = slabTex(); if (slab) slab.repeat.set((YARD.x1 - YARD.x0) / 4, YARD.z / 2);
+    return { pave: new THREE.MeshStandardMaterial({ map: slab, roughness: 0.9, color: '#ece6da' }), grass: new THREE.MeshStandardMaterial({ map: g.map, roughness: 0.95, color: '#a7b48c', vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1 }), far: new THREE.MeshStandardMaterial({ color: '#b3ab9c', roughness: 1 }), soil: new THREE.MeshStandardMaterial({ color: '#5b4230', roughness: 1 }) };
   }, []);
   const W = YARD.x1 - YARD.x0;
   return (
@@ -168,7 +202,7 @@ function Trees({ list, detail = 2 }: { list: Tree[]; detail?: number }) {
   const meshes = useMemo(() => {
     const T = list, servi = T.filter((t) => t.kind === 'servi'), cinar = T.filter((t) => t.kind === 'cinar');
     const cyp = cypressGeometry(), solid = leafTex(false), card = leafTex(true);
-    const leaf = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, map: solid }), bark = new THREE.MeshStandardMaterial({ color: '#7a6e5c', roughness: 1 });
+    const leaf = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, map: solid }), bark = new THREE.MeshStandardMaterial({ map: barkTex(), color: '#d8d2c4', roughness: 1 });
     const cardMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, map: card, alphaTest: 0.45, vertexColors: true });
     const s = new THREE.InstancedMesh(cyp.g, leaf, servi.length), tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.5, 5.5, 8).translate(0, 2.75, 0), bark, cinar.length), cr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, detail), leaf, cinar.length * 6);
     const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(); let sd = 11; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);

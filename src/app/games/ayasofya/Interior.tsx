@@ -92,7 +92,10 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
       band: (() => { const t = blueBandTexture(); t.repeat.set(-2, 1); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, metalness: 0.1, side: THREE.BackSide }); })(),
       medal: new THREE.MeshStandardMaterial({ map: medallionTexture(tier === 'low' ? 512 : 1024), roughness: 0.5, metalness: 0.3, side: THREE.DoubleSide }),
       seraph: new THREE.MeshStandardMaterial({ map: seraphTexture(), transparent: true, roughness: 0.6, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide }),
-      narthex: (() => { const m = plaster('#6e5a42'); m.side = THREE.BackSide; const none = new THREE.MeshBasicMaterial({ visible: false }); return [none, none, m, m, m, m]; })(),
+      narthex: (() => { const m = plaster('#6e5a42'); m.side = THREE.BackSide; const none = new THREE.MeshBasicMaterial({ visible: false });
+        // tavan: narteksin tonozları altın mozaik kaplıdır; burada düz kutu yüzü altın mozaikle kaplanır (24 × 56 m, ~4 cm taş)
+        const top = tone(goldMosaic({ tess: [600, 1400], side: THREE.BackSide, detail, lod: [8, 34], color: '#b98a3a' }), '#7d5c2a'); top.roughness = 0.62; top.emissiveIntensity = 0.25;
+        return [none, none, top, m, m, m]; })(),
     };
   }, [detail, tier]);
 
@@ -251,8 +254,13 @@ function carpetMaterial() {
   g.fillStyle = '#1c6f68'; g.fillRect(0, 0, 512, 512);
   let sd = 21; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 9000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(0,40,40,.06)'; g.fillRect(r() * 512, r() * 512, 2, 2); }
-  g.fillStyle = 'rgba(12,70,66,.6)'; g.fillRect(0, 0, 512, 6); g.fillStyle = 'rgba(233,196,106,.3)'; g.fillRect(0, 8, 512, 2);   // saf çizgisi
-  for (let x = 0; x < 512; x += 64) { g.fillStyle = 'rgba(12,70,66,.35)'; g.beginPath(); g.moveTo(x + 8, 512); g.lineTo(x + 8, 300); g.arc(x + 32, 300, 24, Math.PI, 0); g.lineTo(x + 56, 512); g.lineWidth = 3; g.strokeStyle = 'rgba(12,70,66,.4)'; g.stroke(); }   // seccade kemerleri
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 50); t.anisotropy = 16;
+  g.setTransform(0, 1, -1, 0, 512, 0);   // desen 90° döner: nişlerin ucu +x (doğu, kıble), saf çizgileri kuzey–güney
+  g.fillStyle = 'rgba(10,60,56,.75)'; g.fillRect(0, 0, 512, 8); g.fillStyle = 'rgba(233,196,106,.55)'; g.fillRect(0, 10, 512, 3);   // saf çizgisi
+  for (let x = 0; x < 512; x += 64) {   // her namaz yeri: sivri kemerli niş, açık kenar + koyu iç + küçük çiçek
+    g.beginPath(); g.moveTo(x + 8, 506); g.lineTo(x + 8, 250); g.quadraticCurveTo(x + 10, 200, x + 32, 176); g.quadraticCurveTo(x + 54, 200, x + 56, 250); g.lineTo(x + 56, 506);
+    g.fillStyle = 'rgba(8,62,58,.28)'; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(150,215,205,.38)'; g.stroke(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(233,196,106,.4)'; g.stroke();
+    g.fillStyle = 'rgba(233,196,106,.45)'; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.beginPath(); g.ellipse(x + 32 + Math.cos(a) * 6, 230 + Math.sin(a) * 6, 4, 2, a, 0, 6.283); g.fill(); }
+  }  // seccade kemerleri
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(59, 14); t.anisotropy = 16;   // bir saf ≈ 1,2 m derin, niş ≈ 0,55 m geniş
   return new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.75, metalness: 0, sheen: 0.3, sheenColor: new THREE.Color('#2A9D8F'), sheenRoughness: 0.6, envMapIntensity: 0.3 });
 }

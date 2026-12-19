@@ -275,3 +275,11 @@ Yöntem önceki ölçümle aynı: `vite build` + `vite preview`, Playwright, 390
 - Orta kalitede girişteki ilk ölçüm (237) gölge güncellemesine göre 237–311 arasında oynuyor; karşılaştırması güvenilir değil.
 - İlk sürümde (servi 20×20, 9000/3000 tutam) orta kalitede avlu 625 bin üçgendi; servi 14×14'e, tutamlar 6000/1500'e indirildi.
 - **Gerçek telefonda kare hızı (FPS) ölçülmedi.** SwiftShader süreleri gerçek bir GPU'yu temsil etmez.
+
+## Ayrıntı düzeltmeleri v14
+
+- **Avlu yolu:** yuvarlak arnavut kaldırımı (plastik düğme gibi görünüyordu) yerine düzensiz genişlikte kireçtaşı plakalar; plaka başına ton farkı, aşınma lekeleri, ince derz. Tuvalde üretilir (512², 4 × 4 m döşer).
+- **Çınar gövdesi:** çınarın dökülen kabuğuna benzeyen krem zemin üzerinde zeytin-gri yamalar.
+- **Halı:** desen 90° çevrildi: nişlerin ucu artık doğuya (+x, mihrap yönü) bakar, saf çizgileri kuzey–güney uzanır (bir saf ≈ 1,2 m). Niş kenarları ve saf çizgisi daha belirgin. Gerçekte mihrap yapı eksenine göre birkaç derece döndüktür; bu sadeleştirme doğrulanmış ölçü değildir.
+- **Narteks tavanı:** düz turuncu sıva yerine koyu altın mozaik (gerçekte tonozlar altın mozaik kaplıdır; burada düz yüzey, tonoz biçimi yok).
+- Yeni geometri yok; yalnızca dokular değişti. Yükün değişmesi beklenmez (ölçülmedi).
