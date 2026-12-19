@@ -65,21 +65,90 @@ function Flowers({ low }: { low: boolean }) {
   }, [low]);
   return <><primitive object={meshes.st} /><primitive object={meshes.fl} /></>;
 }
+/** Yaprak dokusu (tuvalde üretilir, gri tonlu; renk örnek/köşe renginden gelir). `card`: saydam yaprak kümesi; değilse döşenen dolu yaprak yüzeyi */
+function leafTex(card: boolean): THREE.Texture | null {
+  if (typeof document === 'undefined') return null;
+  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'); if (!g) return null;
+  let sd = card ? 3 : 7; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  if (!card) { g.fillStyle = '#4a4a4a'; g.fillRect(0, 0, S, S); }
+  const n = card ? 320 : 1400;
+  for (let i = 0; i < n; i++) {
+    const a = r() * 6.283, d = Math.sqrt(r()) * S * 0.42, x = card ? S / 2 + Math.cos(a) * d : r() * S, y = card ? S / 2 + Math.sin(a) * d * 0.9 : r() * S;
+    const v = Math.round(90 + (i / n) * 120 + r() * 40), sz = card ? 7 + r() * 9 : 3 + r() * 4, rot = r() * 6.283;
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    for (const ox of card ? [0] : [-S, 0, S]) for (const oy of card ? [0] : [-S, 0, S]) {
+      if (!card && (Math.abs(x + ox - S / 2) > S / 2 + 8 || Math.abs(y + oy - S / 2) > S / 2 + 8)) continue;
+      g.save(); g.translate(x + ox, y + oy); g.rotate(rot); g.beginPath(); g.ellipse(0, 0, sz, sz * 0.55, 0, 0, 6.283); g.fill(); g.restore();
+    }
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (!card) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 5); }
+  return t;
+}
+interface Card { p: THREE.Vector3; n: THREE.Vector3; s: number; c: THREE.Color }
+/** Yaprak kartları tek geometride: her kart iki yüzlü (ters sarımlı ikinci yüz), normaller taç merkezinden dışarı — taç hacimli ışık alır */
+function cardGeometry(cards: Card[], r: () => number) {
+  const pos: number[] = [], nor: number[] = [], uv: number[] = [], col: number[] = [], q = new THREE.Quaternion(), e = new THREE.Euler(), a = new THREE.Vector3(), b = new THREE.Vector3();
+  for (const k of cards) {
+    q.setFromEuler(e.set(r() * 6.3, r() * 6.3, r() * 6.3)); a.set(k.s, 0, 0).applyQuaternion(q); b.set(0, k.s, 0).applyQuaternion(q);
+    const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [k.p.x + a.x * i + b.x * j, k.p.y + a.y * i + b.y * j, k.p.z + a.z * i + b.z * j]);
+    for (const tri of [[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]]) for (const v of tri) {
+      pos.push(...P[v]); nor.push(k.n.x, k.n.y, k.n.z); uv.push(v === 1 || v === 2 ? 1 : 0, v >= 2 ? 1 : 0); col.push(k.c.r, k.c.g, k.c.b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeBoundingSphere(); return g;
+}
+/** Servi gövdesi: profil boyunca yumrulu (sarmal dalgalı) yüzey; dikiş kapalı kalsın diye gürültü açının sin/cos'u ile */
+function cypressGeometry() {
+  const prof = [[0, 0], [0.55, 0.4], [0.9, 1.8], [0.95, 3.4], [0.8, 5.4], [0.5, 7.4], [0.2, 8.8], [0, 9.4]];
+  const at = (y: number) => { for (let i = 1; i < prof.length; i++) if (y <= prof[i][1]) { const t = (y - prof[i - 1][1]) / (prof[i][1] - prof[i - 1][1]); return prof[i - 1][0] + (prof[i][0] - prof[i - 1][0]) * t; } return 0; };
+  const pts: THREE.Vector2[] = []; for (let i = 0; i <= 20; i++) { const y = 9.4 * i / 20; pts.push(new THREE.Vector2(at(y), y)); }
+  const g = new THREE.LatheGeometry(pts, 20), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ang = Math.atan2(z, x);
+    const k = 1 + 0.1 * Math.sin(3 * ang + y * 1.7) + 0.07 * Math.sin(5 * ang - y * 2.3 + 1) + 0.06 * Math.sin(y * 4.1);
+    p.setXYZ(i, x * k, y, z * k);
+  }
+  g.computeVertexNormals(); return { g, at };
+}
 function Trees({ list, detail = 2 }: { list: Tree[]; detail?: number }) {
   const meshes = useMemo(() => {
     const T = list, servi = T.filter((t) => t.kind === 'servi'), cinar = T.filter((t) => t.kind === 'cinar');
-    const prof = [[0, 0], [0.55, 0.4], [0.9, 1.8], [0.95, 3.4], [0.8, 5.4], [0.5, 7.4], [0.2, 8.8], [0, 9.4]].map(([x, y]) => new THREE.Vector2(x, y));
-    const leaf = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 }), bark = new THREE.MeshStandardMaterial({ color: '#5a4636', roughness: 1 });
-    const s = new THREE.InstancedMesh(new THREE.LatheGeometry(prof, 16), leaf, servi.length), tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.5, 5.5, 8).translate(0, 2.75, 0), bark, cinar.length), cr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, detail), leaf, cinar.length * 6);
-    const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(); let sd = 11; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-    servi.forEach((t, i) => { s.setMatrixAt(i, M4.compose(new THREE.Vector3(t.x, 0, t.z), q.setFromAxisAngle(Y, r() * 6), new THREE.Vector3(t.s, t.s * (0.9 + r() * 0.25), t.s))); s.setColorAt(i, c.setHSL(0.3 + r() * 0.03, 0.35, 0.17 + r() * 0.05)); });
+    const cyp = cypressGeometry(), solid = leafTex(false), card = leafTex(true);
+    const leaf = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, map: solid }), bark = new THREE.MeshStandardMaterial({ color: '#7a6e5c', roughness: 1 });
+    const cardMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, map: card, alphaTest: 0.45, vertexColors: true });
+    const s = new THREE.InstancedMesh(cyp.g, leaf, servi.length), tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.5, 5.5, 8).translate(0, 2.75, 0), bark, cinar.length), cr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, detail), leaf, cinar.length * 6);
+    const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(); let sd = 11; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    const cards: Card[] = [], dir = () => { const u = r() * 2 - 1, a = r() * 6.283, h = Math.sqrt(1 - u * u); return new THREE.Vector3(Math.cos(a) * h, u, Math.sin(a) * h); };
+    servi.forEach((t, i) => {
+      const sy = t.s * (0.9 + r() * 0.25), col = new THREE.Color().setHSL(0.3 + r() * 0.03, 0.35, 0.17 + r() * 0.05);
+      s.setMatrixAt(i, M4.compose(new THREE.Vector3(t.x, 0, t.z), q.setFromAxisAngle(Y, r() * 6), new THREE.Vector3(t.s, sy, t.s))); s.setColorAt(i, col);
+      for (let j = 0; j < 26; j++) {   // kenarı kıran küçük yaprak kartları
+        const y = 0.8 + r() * 7.6, a = r() * 6.283, rr = cyp.at(y) * t.s * (0.95 + r() * 0.2), n = new THREE.Vector3(Math.cos(a), 0.25, Math.sin(a)).normalize();
+        cards.push({ p: new THREE.Vector3(t.x + Math.cos(a) * rr, y * sy, t.z + Math.sin(a) * rr), n, s: 0.45 * t.s * (0.8 + r() * 0.4), c: col.clone().multiplyScalar(0.55 + r() * 0.2 + (y / 8.4) * 0.12) });
+      }
+    });
     let k = 0;
     cinar.forEach((t, i) => { tr.setMatrixAt(i, M4.compose(new THREE.Vector3(t.x, 0, t.z), q.identity(), new THREE.Vector3(t.s * 1.2, t.s, t.s * 1.2)));
-      for (let b = 0; b < 6; b++) { const a = (b / 6) * Math.PI * 2 + r(), d = b === 5 ? 0 : 2.2 * t.s, Rr = (2.4 + r() * 1.2) * t.s; cr.setMatrixAt(k, M4.compose(new THREE.Vector3(t.x + Math.cos(a) * d, (5.6 + (b === 5 ? 2.2 : r() * 1.4)) * t.s, t.z + Math.sin(a) * d), q.setFromAxisAngle(Y, r() * 6), new THREE.Vector3(Rr, Rr * 0.78, Rr))); cr.setColorAt(k++, c.setHSL(0.24 + r() * 0.04, 0.32, 0.2 + r() * 0.06)); } });
-    for (const im of [s, tr, cr]) { im.castShadow = true; im.receiveShadow = true; }
-    return { s, tr, cr };
+      for (let b = 0; b < 6; b++) {
+        const a = (b / 6) * Math.PI * 2 + r(), d = b === 5 ? 0 : 2.2 * t.s, Rr = (2.4 + r() * 1.2) * t.s, ctr = new THREE.Vector3(t.x + Math.cos(a) * d, (5.6 + (b === 5 ? 2.2 : r() * 1.4)) * t.s, t.z + Math.sin(a) * d);
+        const col = new THREE.Color().setHSL(0.24 + r() * 0.04, 0.32, 0.2 + r() * 0.06);
+        cr.setMatrixAt(k, M4.compose(ctr, q.setFromAxisAngle(Y, r() * 6), new THREE.Vector3(Rr * 0.82, Rr * 0.64, Rr * 0.82))); cr.setColorAt(k++, col);
+        for (let j = 0; j < 14; j++) {   // dış kabukta yaprak kümeleri: yuvarlak top görüntüsünü kırar
+          const n = dir(); if (n.y < -0.4) n.y = -n.y * 0.5;
+          n.normalize(); const p = ctr.clone().add(new THREE.Vector3(n.x * Rr, n.y * Rr * 0.78, n.z * Rr).multiplyScalar(0.8 + r() * 0.25));
+          cards.push({ p, n: n.clone().lerp(Y, 0.2).normalize(), s: (0.9 + r() * 0.5) * t.s, c: col.clone().multiplyScalar(0.6 + r() * 0.2 + Math.max(0, n.y) * 0.3) });
+        }
+      }
+    });
+    const cm = new THREE.Mesh(cardGeometry(cards, r), cardMat);
+    for (const im of [s, tr, cr, cm]) { im.castShadow = true; im.receiveShadow = true; }
+    return { s, tr, cr, cm };
   }, [list, detail]);
-  return <><primitive object={meshes.s} /><primitive object={meshes.tr} /><primitive object={meshes.cr} /></>;
+  return <><primitive object={meshes.s} /><primitive object={meshes.tr} /><primitive object={meshes.cr} /><primitive object={meshes.cm} /></>;
 }
 /** Şerefeli minare: kaide, ince gövde, iki şerefe (balkon + korkuluk), kurşun kalem külah, alem */
 function Minaret({ x, z, m }: { x: number; z: number; m: Mats }) {

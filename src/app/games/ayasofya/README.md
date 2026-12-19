@@ -242,3 +242,10 @@ yaklaşığıyla (9 Mbit/s, 150 ms) ölçüldü. Karşılaştırma: `8430683` (�
 - İndirme: 2,94 MB → 3,02 MB (model 2,32 → 2,40 MB). Oyun 1,1 sn'de açılıyor, dış model dahil her şey 7–9 sn'de iniyor (iki sürümde aynı).
 - Orta kalitede girişten bakışta değer kareden kareye 430–570 bin arasında oynuyor (gölge haritası her karede güncellenmiyor); güvenilir karşılaştırma yok.
 - **Ölçülmeyen:** gerçek telefonda kare hızı (FPS), ısınma ve pil. Yazılımsal GPU'daki kare süreleri gerçek GPU'yu temsil etmez.
+
+## Ağaçlar ve gökyüzü v12
+
+- **Servi:** düz koni yerine yumrulu gövde (20×20 parçalı, sarmal dalgalı yüzey) + tuvalde üretilen yaprak dokusu + kenarı kıran 26 küçük yaprak kartı.
+- **Çınar:** her taç topu küçültüldü, dış kabuğuna 14'er saydam yaprak kümesi kartı eklendi (normaller taç merkezinden dışarı; alphaTest, gölgeye de yansır). Gövde rengi çınar kabuğuna yakın gri-bej.
+- Bütün yaprak kartları tek geometride: +1 çizim çağrısı (+1 gölge). Tahmini yük: yaklaşık +32 bin üçgen (hesap, ölçülmedi).
+- Gökyüzü: `turbidity 5 → 3`, `rayleigh 1,5 → 1,8`, `mieCoefficient 0,004 → 0,003` (daha az süt beyazı pus).
