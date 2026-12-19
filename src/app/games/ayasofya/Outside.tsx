@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { Alem, WindowRow, cobble, grass, makeMats, pointedWindow, sbox, scyl, uvScale, withRepeat, type Mats } from '../topkapi/kit';
 import { Birds } from '../topkapi/Courtyards';
 import { AISLE_Z, ARCH_Y, DOME_RISE, DOME_WINDOWS, NARTHEX, R, RING_Y, APEX_Y } from './hagia';
-import { DOOR_HALF, FACADE_DOOR, FACADE_X, SADIRVAN, YARD, yardTrees } from './walk';
+import { DOOR_HALF, FACADE_DOOR, FACADE_X, SADIRVAN, YARD, yardTrees, type Tree } from './walk';
 
 const Y = new THREE.Vector3(0, 1, 0);
 /** Ayasofya'nın dış sıvası: sıcak toprak/pembe tonu, ince kat silmeleri, hafif lekeler (4 m'de bir tekrar) */
@@ -42,7 +42,7 @@ function buttressGeo() {
 function Ground() {
   const M = useMemo(() => {
     const c = withRepeat(cobble(), 22, 37), g = withRepeat(grass(), 18, 15);
-    return { pave: new THREE.MeshStandardMaterial({ map: c.map, normalMap: c.normal, roughness: 0.9, color: '#d6cfc2' }), grass: new THREE.MeshStandardMaterial({ map: g.map, roughness: 0.95, color: '#9fae86', polygonOffset: true, polygonOffsetFactor: -1 }), far: new THREE.MeshStandardMaterial({ color: '#8a8a72', roughness: 1 }), soil: new THREE.MeshStandardMaterial({ color: '#5b4230', roughness: 1 }) };
+    return { pave: new THREE.MeshStandardMaterial({ map: c.map, normalMap: c.normal, roughness: 0.9, color: '#d6cfc2' }), grass: new THREE.MeshStandardMaterial({ map: g.map, roughness: 0.95, color: '#9fae86', polygonOffset: true, polygonOffsetFactor: -1 }), far: new THREE.MeshStandardMaterial({ color: '#b3ab9c', roughness: 1 }), soil: new THREE.MeshStandardMaterial({ color: '#5b4230', roughness: 1 }) };
   }, []);
   const W = YARD.x1 - YARD.x0;
   return (
@@ -65,12 +65,12 @@ function Flowers({ low }: { low: boolean }) {
   }, [low]);
   return <><primitive object={meshes.st} /><primitive object={meshes.fl} /></>;
 }
-function Trees() {
+function Trees({ list, detail = 2 }: { list: Tree[]; detail?: number }) {
   const meshes = useMemo(() => {
-    const T = yardTrees(), servi = T.filter((t) => t.kind === 'servi'), cinar = T.filter((t) => t.kind === 'cinar');
+    const T = list, servi = T.filter((t) => t.kind === 'servi'), cinar = T.filter((t) => t.kind === 'cinar');
     const prof = [[0, 0], [0.55, 0.4], [0.9, 1.8], [0.95, 3.4], [0.8, 5.4], [0.5, 7.4], [0.2, 8.8], [0, 9.4]].map(([x, y]) => new THREE.Vector2(x, y));
     const leaf = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 }), bark = new THREE.MeshStandardMaterial({ color: '#5a4636', roughness: 1 });
-    const s = new THREE.InstancedMesh(new THREE.LatheGeometry(prof, 16), leaf, servi.length), tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.5, 5.5, 8).translate(0, 2.75, 0), bark, cinar.length), cr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), leaf, cinar.length * 6);
+    const s = new THREE.InstancedMesh(new THREE.LatheGeometry(prof, 16), leaf, servi.length), tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.5, 5.5, 8).translate(0, 2.75, 0), bark, cinar.length), cr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, detail), leaf, cinar.length * 6);
     const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(); let sd = 11; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
     servi.forEach((t, i) => { s.setMatrixAt(i, M4.compose(new THREE.Vector3(t.x, 0, t.z), q.setFromAxisAngle(Y, r() * 6), new THREE.Vector3(t.s, t.s * (0.9 + r() * 0.25), t.s))); s.setColorAt(i, c.setHSL(0.3 + r() * 0.03, 0.35, 0.17 + r() * 0.05)); });
     let k = 0;
@@ -78,7 +78,7 @@ function Trees() {
       for (let b = 0; b < 6; b++) { const a = (b / 6) * Math.PI * 2 + r(), d = b === 5 ? 0 : 2.2 * t.s, Rr = (2.4 + r() * 1.2) * t.s; cr.setMatrixAt(k, M4.compose(new THREE.Vector3(t.x + Math.cos(a) * d, (5.6 + (b === 5 ? 2.2 : r() * 1.4)) * t.s, t.z + Math.sin(a) * d), q.setFromAxisAngle(Y, r() * 6), new THREE.Vector3(Rr, Rr * 0.78, Rr))); cr.setColorAt(k++, c.setHSL(0.24 + r() * 0.04, 0.32, 0.2 + r() * 0.06)); } });
     for (const im of [s, tr, cr]) { im.castShadow = true; im.receiveShadow = true; }
     return { s, tr, cr };
-  }, []);
+  }, [list, detail]);
   return <><primitive object={meshes.s} /><primitive object={meshes.tr} /><primitive object={meshes.cr} /></>;
 }
 /** Şerefeli minare: kaide, ince gövde, iki şerefe (balkon + korkuluk), kurşun kalem külah, alem */
@@ -197,18 +197,54 @@ function FacadeInside() {
     </group>
   );
 }
+/** Avlu sınırı: alçak taş kaide + mermer harpuşta, üstünde demir parmaklık; 7 m'de bir taş baba. Batıda ortada giriş açıklığı.
+ *  Gerçek bahçe de Sultanahmet tarafında parmaklıklı alçak duvarla çevrilidir; ölçüler yaklaşıktır. */
+const GATE = 4;
+const WALL_SEGS: [number, number, number, number][] = [
+  [YARD.x0 - 1, GATE, YARD.x0 - 1, YARD.z + 1], [YARD.x0 - 1, -GATE, YARD.x0 - 1, -YARD.z - 1],
+  [YARD.x0 - 1, YARD.z + 1, YARD.x1 + 1, YARD.z + 1], [YARD.x0 - 1, -YARD.z - 1, YARD.x1 + 1, -YARD.z - 1],
+];
+const PLINTH = 1.1, RAIL = 2.1, BAR_GAP = 0.24, POST_GAP = 7;
+function YardWall({ m }: { m: Mats }) {
+  const meshes = useMemo(() => {
+    const segs = WALL_SEGS.map(([x0, z0, x1, z1]) => ({ x0, z0, x1, z1, L: Math.hypot(x1 - x0, z1 - z0), a: Math.atan2(-(z1 - z0), x1 - x0) }));
+    const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
+    const nBars = segs.reduce((s, g) => s + Math.floor(g.L / BAR_GAP), 0), nPosts = segs.reduce((s, g) => s + Math.max(1, Math.round(g.L / POST_GAP)) + 2, 0);
+    const plinth = segs.map((g) => { const o = new THREE.Mesh(sbox(g.L, PLINTH, 1.2), m.stone); o.position.set((g.x0 + g.x1) / 2, PLINTH / 2, (g.z0 + g.z1) / 2); o.rotation.y = g.a; o.castShadow = o.receiveShadow = true; return o; }), cope = new THREE.InstancedMesh(box(1, 0.16, 1.45), m.marble, segs.length);
+    const rails = new THREE.InstancedMesh(box(1, 0.07, 0.07), m.iron, segs.length * 2), bars = new THREE.InstancedMesh(box(0.045, RAIL, 0.045), m.iron, nBars);
+    const tips = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.18, 4), m.iron, nBars);
+    const posts = new THREE.InstancedMesh(box(0.9, PLINTH + RAIL + 0.3, 0.9), m.stone, nPosts), caps = new THREE.InstancedMesh(new THREE.ConeGeometry(0.62, 0.55, 4).rotateY(Math.PI / 4), m.marble, nPosts);
+    const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+    let b = 0, p = 0;
+    segs.forEach((g, i) => { q.setFromAxisAngle(Y, g.a); const cx = (g.x0 + g.x1) / 2, cz = (g.z0 + g.z1) / 2, dx = (g.x1 - g.x0) / g.L, dz = (g.z1 - g.z0) / g.L;
+      cope.setMatrixAt(i, M4.compose(v.set(cx, PLINTH + 0.08, cz), q, new THREE.Vector3(g.L, 1, 1)));
+      for (const [k, y] of [[0, PLINTH + 0.35], [1, PLINTH + RAIL - 0.25]] as const) rails.setMatrixAt(i * 2 + k, M4.compose(v.set(cx, y, cz), q, new THREE.Vector3(g.L, 1, 1)));
+      for (let t = BAR_GAP / 2; t < g.L; t += BAR_GAP, b++) { const x = g.x0 + dx * t, z = g.z0 + dz * t;
+        bars.setMatrixAt(b, M4.compose(v.set(x, PLINTH + RAIL / 2, z), q, one)); tips.setMatrixAt(b, M4.compose(v.set(x, PLINTH + RAIL + 0.08, z), q, one)); }
+      for (let t = 0; t <= g.L + 0.01; t += g.L / Math.max(1, Math.round(g.L / POST_GAP)), p++) { if (p >= nPosts) break; const x = g.x0 + dx * t, z = g.z0 + dz * t, h = PLINTH + RAIL + 0.3;
+        posts.setMatrixAt(p, M4.compose(v.set(x, h / 2, z), q, one)); caps.setMatrixAt(p, M4.compose(v.set(x, h + 0.27, z), q, one)); } });
+    bars.count = tips.count = b; posts.count = caps.count = p;
+    for (const im of [cope, posts, caps]) { im.castShadow = true; im.receiveShadow = true; }
+    return [...plinth, cope, rails, bars, tips, posts, caps];
+  }, [m]);
+  return <>{meshes.map((o, i) => <primitive key={i} object={o} />)}</>;
+}
+/** Duvar dışındaki çınar sırası: ufku kapatır (gerçekte Sultanahmet tarafı ağaçlıdır); yürünemez, çarpışma yok */
+const OUTER_TREES: Tree[] = (() => { const out: Tree[] = []; let sd = 5; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  for (let x = YARD.x0 + 2; x < YARD.x1 + 6; x += 9) for (const s of [-1, 1]) out.push({ x: x + (r() - 0.5) * 3, z: s * (YARD.z + 9 + r() * 4), kind: 'cinar', s: 1 + r() * 0.35 });
+  for (let z = -YARD.z; z <= YARD.z; z += 9) if (Math.abs(z) > 10) out.push({ x: YARD.x0 - 10 - r() * 4, z: z + (r() - 0.5) * 3, kind: 'cinar', s: 1 + r() * 0.35 });
+  return out; })();
 export function Outside({ hi, low, outside }: { hi: boolean; low: boolean; outside: boolean }) {
   const m = useMemo(() => makeMats(hi), [hi]);
   const shell = <CodeShell hi={hi} />;
   return (
     <group>
       <Ground />
-      {/* avlu duvarı: batıda kapılı alçak duvar, kuzey/güneyde yan duvarlar */}
-      {[-1, 1].map((s) => <mesh key={`w${s}`} geometry={sbox(2, 3.6, YARD.z - 4)} material={m.stone} position={[YARD.x0 - 1, 1.8, s * (YARD.z + 4) / 2]} castShadow receiveShadow />)}
-      {[-1, 1].map((s) => <mesh key={`s${s}`} geometry={sbox(YARD.x1 - YARD.x0 + 2, 3.6, 2)} material={m.stone} position={[(YARD.x0 + YARD.x1) / 2, 1.8, s * (YARD.z + 1)]} castShadow receiveShadow />)}
+      <YardWall m={m} />
       <group visible={outside}><Fallback fallback={shell}><Suspense fallback={shell}><ShellModel /></Suspense></Fallback></group>
       <group visible={!outside}><FacadeInside /></group>
-      <Trees />
+      <Trees list={yardTrees()} />
+      <Trees list={OUTER_TREES} detail={1} />
       <Flowers low={low} />
       <Birds n={low ? 10 : 22} cx={-10} cz={0} y={62} />
     </group>

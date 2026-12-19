@@ -216,3 +216,11 @@ Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`In
   rengi ve ince derzli bir dokuyla değiştirildi. Minarelerin sayısı, şerefe sayısı ve malzemesi (batıda iki kalın, iki şerefeli;
   kuzeydoğuda ince beyaz; güneydoğuda kırmızı tuğla) modelde zaten vardı, değiştirilmedi. Desen gözle seçildi, belirli bir
   şerefe örnek alınmadı.
+
+## Avlu v11
+- **Avlu sınırı:** 3,6 m'lik dolu taş duvar kaldırıldı. Yerine 1,1 m taş kaide + mermer harpuşta, üstünde 2,1 m demir parmaklık
+  (mızrak uçlu, 24 cm aralıklı) ve 7 m'de bir külahlı taş baba geldi. Batıda ortada giriş açıklığı aynı yerde.
+  Gerçek bahçe de Sultanahmet tarafında parmaklıklı alçak duvarla çevrilidir; yükseklikler ve aralıklar yaklaşık, ölçülmedi.
+- **Duvar dışı:** zeytin rengi boş zemin açık taş döşeme rengine çevrildi; kuzey, güney ve batıya çınar sırası eklendi (27 ağaç,
+  yürünemez alan, çarpışma yok). Uzak ağaçlar daha az yüzeyle çizilir.
+- **Ek yük (hesap, ölçülmedi):** parmaklık yaklaşık 18 bin, dış çınarlar yaklaşık 13 bin üçgen; çoğu instanced, az draw call.
