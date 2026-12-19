@@ -224,3 +224,21 @@ Kullanıcının referans fotoğraflarına göre iç kabuk yeniden yazıldı (`In
 - **Duvar dışı:** zeytin rengi boş zemin açık taş döşeme rengine çevrildi; kuzey, güney ve batıya çınar sırası eklendi (27 ağaç,
   yürünemez alan, çarpışma yok). Uzak ağaçlar daha az yüzeyle çizilir.
 - **Ek yük (hesap, ölçülmedi):** parmaklık yaklaşık 18 bin, dış çınarlar yaklaşık 13 bin üçgen; çoğu instanced, az draw call.
+
+## Ölçüm: dış mekân değişikliklerinin yükü (v10–v11)
+Yöntem: yayın derlemesi (`vite build` + `vite preview`), başsız Chromium, telefon ekranı 390×844 @2x, yazılımsal GPU (SwiftShader).
+WebGL çizim komutları sarmalanıp kare başına çizim çağrısı ve üçgen sayısı sayıldı (gölge geçişi dahil). İndirme "hızlı 4G"
+yaklaşığıyla (9 Mbit/s, 150 ms) ölçüldü. Karşılaştırma: `8430683` (önce) ve `5374dcd` (sonra). Değerler birkaç karenin ortancası.
+
+| Görünüm | Kalite | Çizim çağrısı (önce → sonra) | Üçgen (önce → sonra) |
+|---|---|---|---|
+| Avlu, binaya bakış | orta | 81 → 98 | 377 bin → 444 bin |
+| Avlu, batı kapısına bakış | orta | 61 → 75 | 196 bin → 261 bin |
+| İç mekân | orta | 189 → 195 | 201 bin → 223 bin |
+| Girişten binaya | düşük | 174 → 185 | 309 bin → 354 bin |
+| Avlu, binaya bakış | düşük | 35 → 44 | 197 bin → 240 bin |
+| Avlu, batı kapısına bakış | düşük | 15 → 23 | 22 bin → 64 bin |
+
+- İndirme: 2,94 MB → 3,02 MB (model 2,32 → 2,40 MB). Oyun 1,1 sn'de açılıyor, dış model dahil her şey 7–9 sn'de iniyor (iki sürümde aynı).
+- Orta kalitede girişten bakışta değer kareden kareye 430–570 bin arasında oynuyor (gölge haritası her karede güncellenmiyor); güvenilir karşılaştırma yok.
+- **Ölçülmeyen:** gerçek telefonda kare hızı (FPS), ısınma ve pil. Yazılımsal GPU'daki kare süreleri gerçek GPU'yu temsil etmez.
