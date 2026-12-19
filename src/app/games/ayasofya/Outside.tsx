@@ -39,17 +39,67 @@ function buttressGeo() {
   return uvScale(new THREE.ExtrudeGeometry(s, { depth: 4, bevelEnabled: false }).translate(0, 0, -2), 0.25, 0.25);
 }
 
+/** Basit değer gürültüsü (fBm, 3 oktav) — çimdeki büyük ölçekli renk lekeleri ve ot tutamlarının yoğunluğu için */
+function fbm(x: number, z: number) {
+  const h = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const n = (x: number, z: number) => { const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), w = fz * fz * (3 - 2 * fz);
+    return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - w) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * w; };
+  return n(x * 0.08, z * 0.08) * 0.55 + n(x * 0.21 + 7, z * 0.21) * 0.3 + n(x * 0.6, z * 0.6 + 3) * 0.15;
+}
+const LAWN = { x: -92, w: 54, d: 44, z: 30 } as const;
+/** Çim alanı: 1 m'lik ızgara, köşe renkleriyle kuru/koyu lekeler (doku tekrarı göze batmasın) */
+function lawn(s: number) {
+  const g = new THREE.PlaneGeometry(LAWN.w, LAWN.d, LAWN.w, LAWN.d), p = g.attributes.position, col: number[] = [];
+  const dry = new THREE.Color(1.25, 1.12, 0.78), lush = new THREE.Color(0.78, 0.98, 0.74), c = new THREE.Color();   // malzeme rengini çarpan katsayılar
+  for (let i = 0; i < p.count; i++) { const x = LAWN.x + p.getX(i), z = s * LAWN.z - p.getY(i), v = fbm(x, z); c.copy(lush).lerp(dry, Math.max(0, Math.min(1, (v - 0.35) * 1.6))).multiplyScalar(0.9 + fbm(z * 3, x * 3) * 0.2); col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g;
+}
+/** Ot yaprağı dokusu: saydam zeminde ince sivri yapraklar (gri tonlu, renk örnekten gelir) */
+function bladeTex(): THREE.Texture | null {
+  if (typeof document === 'undefined') return null;
+  const W = 128, H = 64, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); if (!g) return null;
+  let sd = 9; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 46; i++) {
+    const x = 4 + r() * (W - 8), h = H * (0.45 + r() * 0.55), lean = (r() - 0.5) * 18, w = 1.6 + r() * 1.8, v = Math.round(120 + r() * 110);
+    const gr = g.createLinearGradient(0, H, 0, H - h); gr.addColorStop(0, `rgb(${v * 0.55},${v * 0.55},${v * 0.55})`); gr.addColorStop(1, `rgb(${v},${v},${v})`);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x - w, H); g.quadraticCurveTo(x + lean * 0.4, H - h * 0.6, x + lean, H - h); g.quadraticCurveTo(x + lean * 0.4 + w * 0.5, H - h * 0.6, x + w, H); g.fill();
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+/** Ot tutamları: çapraz üç kart; normaller yukarı (zeminle aynı ışığı alır), iki yüz için ters sarımlı ikinci üçgenler. Gölge düşürmez. */
+function GrassTufts({ low }: { low: boolean }) {
+  const mesh = useMemo(() => {
+    const pos: number[] = [], uv: number[] = [];
+    for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI, cx = Math.cos(a) * 0.5, cz = Math.sin(a) * 0.5;
+      const P = [[-cx, 0, -cz], [cx, 0, cz], [cx, 1, cz], [-cx, 1, -cz]], U = [[0, 0], [1, 0], [1, 1], [0, 1]];
+      for (const v of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) { pos.push(...P[v]); uv.push(...U[v]); } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    const mat = new THREE.MeshStandardMaterial({ map: bladeTex(), alphaTest: 0.5, roughness: 0.95 });
+    const n = low ? 3000 : 9000, im = new THREE.InstancedMesh(geo, mat, n), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), dry = new THREE.Color('#9aa648'), lush = new THREE.Color('#5f9a32');
+    let sd = 17, k = 0; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+    for (let t = 0; t < n * 3 && k < n; t++) {
+      const s = r() < 0.5 ? -1 : 1, x = LAWN.x + (r() - 0.5) * (LAWN.w - 1), z = s * (LAWN.z + (r() - 0.5) * (LAWN.d - 1));
+      if (Math.abs(z) < 9 || r() > 0.55 + fbm(z * 2, x * 2) * 0.6) continue;   // yol kenarındaki çiçek tarhı boş; yoğunluk lekeli
+      const w = 0.25 + r() * 0.3, h = 0.1 + r() * 0.16, v = fbm(x, z);
+      im.setMatrixAt(k, M4.compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(Y, r() * 6.3), new THREE.Vector3(w, h, w)));
+      im.setColorAt(k++, c.copy(lush).lerp(dry, Math.max(0, Math.min(1, (v - 0.35) * 1.6))).multiplyScalar(0.6 + r() * 0.25));
+    }
+    im.count = k; im.receiveShadow = true; return im;
+  }, [low]);
+  return <primitive object={mesh} />;
+}
 function Ground() {
   const M = useMemo(() => {
     const c = withRepeat(cobble(), 22, 37), g = withRepeat(grass(), 18, 15);
-    return { pave: new THREE.MeshStandardMaterial({ map: c.map, normalMap: c.normal, roughness: 0.9, color: '#d6cfc2' }), grass: new THREE.MeshStandardMaterial({ map: g.map, roughness: 0.95, color: '#9fae86', polygonOffset: true, polygonOffsetFactor: -1 }), far: new THREE.MeshStandardMaterial({ color: '#b3ab9c', roughness: 1 }), soil: new THREE.MeshStandardMaterial({ color: '#5b4230', roughness: 1 }) };
+    return { pave: new THREE.MeshStandardMaterial({ map: c.map, normalMap: c.normal, roughness: 0.9, color: '#d6cfc2' }), grass: new THREE.MeshStandardMaterial({ map: g.map, roughness: 0.95, color: '#a7b48c', vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1 }), far: new THREE.MeshStandardMaterial({ color: '#b3ab9c', roughness: 1 }), soil: new THREE.MeshStandardMaterial({ color: '#5b4230', roughness: 1 }) };
   }, []);
   const W = YARD.x1 - YARD.x0;
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.06, 0]} material={M.far} receiveShadow><planeGeometry args={[700, 700]} /></mesh>
       <mesh rotation-x={-Math.PI / 2} position={[(YARD.x0 + YARD.x1) / 2, -0.02, 0]} material={M.pave} receiveShadow><planeGeometry args={[W, YARD.z * 2]} /></mesh>
-      {[-1, 1].map((s) => <mesh key={s} rotation-x={-Math.PI / 2} position={[-92, 0.0, s * 30]} material={M.grass} receiveShadow><planeGeometry args={[54, 44]} /></mesh>)}
+      {[-1, 1].map((s) => <mesh key={s} rotation-x={-Math.PI / 2} position={[-92, 0.0, s * 30]} material={M.grass} geometry={lawn(s)} receiveShadow />)}
       {[-1, 1].map((s) => <mesh key={`b${s}`} position={[-92, 0.04, s * 7.6]} material={M.soil}><boxGeometry args={[54, 0.08, 1.4]} /></mesh>)}
     </group>
   );
@@ -314,6 +364,7 @@ export function Outside({ hi, low, outside }: { hi: boolean; low: boolean; outsi
       <group visible={!outside}><FacadeInside /></group>
       <Trees list={yardTrees()} />
       <Trees list={OUTER_TREES} detail={1} />
+      <GrassTufts low={low} />
       <Flowers low={low} />
       <Birds n={low ? 10 : 22} cx={-10} cz={0} y={62} />
     </group>

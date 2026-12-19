@@ -249,3 +249,10 @@ yaklaşığıyla (9 Mbit/s, 150 ms) ölçüldü. Karşılaştırma: `8430683` (�
 - **Çınar:** her taç topu küçültüldü, dış kabuğuna 14'er saydam yaprak kümesi kartı eklendi (normaller taç merkezinden dışarı; alphaTest, gölgeye de yansır). Gövde rengi çınar kabuğuna yakın gri-bej.
 - Bütün yaprak kartları tek geometride: +1 çizim çağrısı (+1 gölge). Tahmini yük: yaklaşık +32 bin üçgen (hesap, ölçülmedi).
 - Gökyüzü: `turbidity 5 → 3`, `rayleigh 1,5 → 1,8`, `mieCoefficient 0,004 → 0,003` (daha az süt beyazı pus).
+
+## Zemin v13
+
+- **Çim alanı:** 1 m'lik ızgara; köşe renkleriyle büyük ölçekli kuru/koyu lekeler (değer gürültüsü). Aynı dokunun tekrarı artık göze batmıyor.
+- **Ot tutamları:** çapraz üç kartlık tutamlar, tuvalde üretilen saydam ot dokusu (alphaTest). Masaüstü 9000, düşük kalite 3000 tutam; gölge düşürmez. Tek çizim çağrısı.
+- Çime normal haritası denendi; zemin karardığı için kaldırıldı.
+- Tahmini yük: en çok 9000 × 12 = 108 bin üçgen (hepsi aynı anda ekranda olmaz). Hesap; telefonda ölçülmedi.
