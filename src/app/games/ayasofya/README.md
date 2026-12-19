@@ -291,3 +291,12 @@ Yöntem önceki ölçümle aynı: `vite build` + `vite preview`, Playwright, 390
 - Narteks uç duvarları koyu kahveden açık taş rengine.
 - Kamera tavanı tonoza uyar (`walk.ts → ceiling`: tonozun 0,9 m altı, en az 6,4 m); kamera kemerlere girmez.
 - Tahmini ek yük: ≈ 21 bin üçgen + kemerler, 2 çizim çağrısı, yalnızca iç mekânda. Hesap; ölçülmedi.
+
+## Müezzin mahfilleri v16
+
+- Baştan kuruldu (`HagiaScene.tsx → buildMahfil`). Önceki hâli ince "tahta gibi" kemer duvarları, kemerlere oturmayan sütunlar ve kırık görünen korkuluktu.
+- Köşelerde ve kenarlarda **kaideli, başlıklı (abaküslü) mermer sütunlar**; bütün kemerler aynı üzengi yüksekliğinden sütun başlıklarına oturur. Üstte 0,36 m kalın kemerli kuşak.
+- Taşan döşeme + altında silme; köşe babaları ve küpeşte.
+- **Delikli mermer korkuluk:** sekiz köşeli yıldız ve baklava delikli panolar (tuvalde üretilir, alphaTest), 0,9 m'de bir tekrar eder.
+- Merdiven yok (gerçekte mahfile merdivenle çıkılır). Konumlar hâlâ fotoğraflardan kestirildi, doğrulanmadı.
+- Yük: birkaç bin üçgen ve mahfil başına +1 çizim çağrısı (hesap, ölçülmedi).

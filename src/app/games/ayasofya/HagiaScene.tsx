@@ -138,21 +138,9 @@ export function Mosaics({ detail, tier }: { detail: boolean; tier: Tier }) {
 export function Furnishings({ tier }: { tier: Tier }) {
   const M = useMemo(() => ({ white: marble('white', [1, 2], 0.25), gold: new THREE.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: 0.3 }), green: new THREE.MeshStandardMaterial({ color: '#143524', roughness: 0.6 }), wood: wood(), lead: lead(), porph: marble('porphyry', [1, 1], 0.15), verd: marble('verd', [1, 1], 0.15), bronze: new THREE.MeshStandardMaterial({ color: '#5a4630', metalness: 0.8, roughness: 0.45 }), niche: new THREE.MeshStandardMaterial({ color: '#3a2e22', roughness: 0.8 }) }), []);
   const mihrabG = useMemo(() => ({ frame: pointedWindow(2.4, 5.3), niche: pointedWindow(1.9, 4.9) }), []);
-  // müezzin mahfilleri: dört yanı kemerli (sütunlu) beyaz mermer kaide, üstte döşeme ve kemerli korkuluk
-  const mahfils = useMemo(() => MAHFILS.map((m) => {
-    const hw = m.w / 2, hd = m.d / 2, parts: THREE.BufferGeometry[] = [], cols: THREE.BufferGeometry[] = [];
-    const sides: [number, number, number, number, number][] = [[-hw, -hd, hw, -hd, m.arches], [hw, hd, -hw, hd, m.arches], [hw, -hd, hw, hd, Math.max(1, Math.round(m.arches * m.d / m.w))], [-hw, hd, -hw, -hd, Math.max(1, Math.round(m.arches * m.d / m.w))]];
-    for (const [ax, az, bx, bz, n] of sides) {
-      const p = line(ax, az, bx, bz), L = p.length, wA = (L - 0.5) / n;
-      parts.push(archWall(p, { y0: 0, y1: m.h, thick: 0.3, uv: [2, 2], openings: [{ s0: 0.25, s1: L - 0.25, yBot: 0, ySpring: m.h - 0.35 - wA / 2, arches: n }] }));
-      const k = Math.max(3, Math.round(L / 0.45)), wP = (L - 0.3) / k;   // korkuluk: sık küçük kemerler
-      parts.push(archWall(p, { y0: m.h + 0.2, y1: m.h + 1.15, thick: 0.14, uv: [2, 2], openings: [{ s0: 0.15, s1: L - 0.15, yBot: m.h + 0.4, ySpring: m.h + 0.85 - wP / 2, arches: k }] }));
-      for (let i = 1; i < n; i++) { const [x, z] = p.at(0.25 + i * wA); cols.push(new THREE.CylinderGeometry(0.14, 0.17, m.h - 0.35 - wA / 2, 10).translate(x, (m.h - 0.35 - wA / 2) / 2, z)); }
-    }
-    parts.push(new THREE.BoxGeometry(m.w + 0.3, 0.2, m.d + 0.3).translate(0, m.h + 0.1, 0));
-    const g = mergeGeometries([...parts, ...cols].map((x) => { const y = x.index ? x.toNonIndexed() : x; y.deleteAttribute('normal'); y.computeVertexNormals(); return y; }))!;
-    return { m, g };
-  }), []);
+  // müezzin mahfilleri: köşelerde ve kenarlarda başlıklı mermer sütunlar, üstlerinde kemerli kuşak, saçaklı döşeme, delikli mermer korkuluk
+  const mahfils = useMemo(() => MAHFILS.map((m) => buildMahfil(m)), []);
+  const mahfilRail = useMemo(() => new THREE.MeshStandardMaterial({ map: mahfilPanelTexture(), color: '#f3efe6', alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.4, metalness: 0 }), []);
   const roundels = useMemo(() => {
     const out: { pos: V3; rot: number }[] = [];
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) out.push({ pos: [sx * (R - 0.9), 21.5, sz * (R - 0.9)], rot: Math.atan2(-sx, -sz) });
@@ -214,7 +202,12 @@ export function Furnishings({ tier }: { tier: Tier }) {
         ))}
       </group>
       {/* müezzin mahfilleri (konum doğrulanmadı) */}
-      {mahfils.map(({ m, g }, i) => <mesh key={i} geometry={g} material={M.white} position={[m.c[0], 0, m.c[1]]} rotation={[0, m.rot, 0]} castShadow receiveShadow />)}
+      {mahfils.map(({ m, g, rail }, i) => (
+        <group key={i} position={[m.c[0], 0, m.c[1]]} rotation={[0, m.rot, 0]}>
+          <mesh geometry={g} material={M.white} castShadow receiveShadow />
+          <mesh geometry={rail} material={mahfilRail} castShadow />
+        </group>
+      ))}
       {/* minber */}
       <group position={MINBAR} rotation={[0, -Math.PI / 2 - 0.22, 0]}>
         {Array.from({ length: 9 }, (_, i) => <mesh key={i} material={M.white} position={[0, 0.3 + i * 0.6, 3.6 - i * 0.8]} castShadow><boxGeometry args={[1.3, 0.6 + i * 0.02, 0.8]} /></mesh>)}
@@ -274,3 +267,53 @@ export function Atmosphere({ outside, sky = outside }: { outside: boolean; sky?:
   return null;
 }
 export { APEX_Y };
+
+/** Mahfil korkuluğu: Osmanlı mermer şebekesi — çerçeve içinde sekiz köşeli yıldız ve baklava delikleri (saydam), 256 × 256, 0,9 m'lik pano */
+let _mahfilPanel: THREE.Texture | null = null;
+function mahfilPanelTexture(): THREE.Texture | null {
+  if (_mahfilPanel || typeof document === 'undefined') return _mahfilPanel;
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); if (!g) return null;
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, S, S);
+  g.fillStyle = 'rgba(120,110,95,.18)'; g.fillRect(0, 22, S, 3); g.fillRect(0, S - 25, S, 3); g.fillRect(20, 0, 3, S); g.fillRect(S - 23, 0, 3, S);   // çerçeve kabartma gölgesi
+  g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000';   // tam opak kalemle kes (saydam kalem deliği yarım açar)
+  const star = (cx: number, cy: number, r: number) => { g.beginPath(); for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2 + Math.PI / 16, rr = k % 2 ? r * 0.62 : r; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+  const diamond = (cx: number, cy: number, r: number) => { g.beginPath(); g.moveTo(cx, cy - r); g.lineTo(cx + r * 0.55, cy); g.lineTo(cx, cy + r); g.lineTo(cx - r * 0.55, cy); g.closePath(); g.fill(); };
+  for (const [x, y] of [[80, 80], [176, 80], [80, 176], [176, 176]]) star(x, y, 36);
+  diamond(128, 128, 30); for (const [x, y] of [[128, 50], [128, 206], [50, 128], [206, 128]]) diamond(x, y, 16);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8;
+  return (_mahfilPanel = t);
+}
+/** Mahfil geometrisi (yerel eksenler: x genişlik, z derinlik). Beyaz mermer gövde tek geometri, korkuluk panoları ayrı. */
+function buildMahfil(m: (typeof MAHFILS)[number]) {
+  const hw = m.w / 2, hd = m.d / 2, nS = Math.max(1, Math.round(m.arches * m.d / m.w));
+  const sides: [number, number, number, number, number][] = [[-hw, -hd, hw, -hd, m.arches], [hw, -hd, hw, hd, nS], [hw, hd, -hw, hd, m.arches], [-hw, hd, -hw, -hd, nS]];
+  const maxR = Math.max(m.w / m.arches, m.d / nS) / 2, spring = m.h - 0.3 - maxR;   // bütün kemerler aynı üzengi yüksekliğinde
+  const parts: THREE.BufferGeometry[] = [], rail: THREE.BufferGeometry[] = [], cols = new Map<string, [number, number]>();
+  for (const [ax, az, bx, bz, n] of sides) {
+    const p = line(ax, az, bx, bz), L = p.length;
+    for (let i = 0; i <= n; i++) { const [x, z] = p.at((i * L) / n); cols.set(`${x.toFixed(2)},${z.toFixed(2)}`, [x, z]); }
+    // kemerli kuşak: sütun başlıklarından döşemeye; açıklıklar kuşağın altını tümüyle keser
+    parts.push(archWall(p, { y0: spring, y1: m.h, thick: 0.36, uv: [1.5, 1.5], step: 0.25, openings: [{ s0: 0, s1: L, yBot: spring - 1, ySpring: spring, arches: n }] }));
+    // korkuluk panoları: döşeme kenarından 0,12 m içeride, 0,95 m yüksek; uv.x metre / 0,9 (pano tekrar eder)
+    const q = line(ax * (1 - 0.12 / hw), az * (1 - 0.12 / hd), bx * (1 - 0.12 / hw), bz * (1 - 0.12 / hd)), Lq = q.length, [x0, z0] = q.at(0), [x1, z1] = q.at(Lq), y0 = m.h + 0.22, y1 = y0 + 0.95, u = Math.max(1, Math.round(Lq / 0.9));
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.Float32BufferAttribute([x0, y0, z0, x1, y0, z1, x1, y1, z1, x0, y0, z0, x1, y1, z1, x0, y1, z0], 3));
+    pg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, u, 0, u, 1, 0, 0, u, 1, 0, 1], 2)); pg.computeVertexNormals(); rail.push(pg);
+    // küpeşte
+    const ang = Math.atan2(-(z1 - z0), x1 - x0);
+    parts.push(new THREE.BoxGeometry(Lq + 0.16, 0.1, 0.16).rotateY(ang).translate((x0 + x1) / 2, y1 + 0.05, (z0 + z1) / 2));
+  }
+  const capH = 0.3, baseH = 0.22, shaft = spring - capH - baseH;
+  for (const [x, z] of cols.values()) {
+    parts.push(new THREE.BoxGeometry(0.42, baseH, 0.42).translate(x, baseH / 2, z));                                   // kaide
+    parts.push(new THREE.CylinderGeometry(0.13, 0.15, shaft, 14).translate(x, baseH + shaft / 2, z));                  // gövde
+    parts.push(new THREE.CylinderGeometry(0.24, 0.14, capH - 0.08, 8).translate(x, spring - 0.08 - (capH - 0.08) / 2, z));   // başlık
+    parts.push(new THREE.BoxGeometry(0.46, 0.08, 0.46).translate(x, spring - 0.04, z));                                 // abaküs
+  }
+  // döşeme, altında ince silme, korkuluk köşe babaları
+  parts.push(new THREE.BoxGeometry(m.w + 0.5, 0.22, m.d + 0.5).translate(0, m.h + 0.11, 0));
+  parts.push(new THREE.BoxGeometry(m.w + 0.3, 0.1, m.d + 0.3).translate(0, m.h - 0.05, 0));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(new THREE.BoxGeometry(0.2, 1.1, 0.2).translate(sx * (hw - 0.12), m.h + 0.22 + 0.55, sz * (hd - 0.12)));
+  const prep = (x: THREE.BufferGeometry) => { const y = x.index ? x.toNonIndexed() : x; for (const k of Object.keys(y.attributes)) if (k !== 'position' && k !== 'uv') y.deleteAttribute(k); y.computeVertexNormals(); return y; };
+  return { m, g: mergeGeometries(parts.map(prep))!, rail: mergeGeometries(rail)! };
+}
