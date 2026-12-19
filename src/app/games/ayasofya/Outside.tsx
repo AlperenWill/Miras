@@ -76,7 +76,7 @@ function GrassTufts({ low }: { low: boolean }) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
     const mat = new THREE.MeshStandardMaterial({ map: bladeTex(), alphaTest: 0.5, roughness: 0.95 });
-    const n = low ? 3000 : 9000, im = new THREE.InstancedMesh(geo, mat, n), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), dry = new THREE.Color('#9aa648'), lush = new THREE.Color('#5f9a32');
+    const n = low ? 1500 : 6000, im = new THREE.InstancedMesh(geo, mat, n), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), dry = new THREE.Color('#9aa648'), lush = new THREE.Color('#5f9a32');
     let sd = 17, k = 0; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
     for (let t = 0; t < n * 3 && k < n; t++) {
       const s = r() < 0.5 ? -1 : 1, x = LAWN.x + (r() - 0.5) * (LAWN.w - 1), z = s * (LAWN.z + (r() - 0.5) * (LAWN.d - 1));
@@ -155,8 +155,8 @@ function cardGeometry(cards: Card[], r: () => number) {
 function cypressGeometry() {
   const prof = [[0, 0], [0.55, 0.4], [0.9, 1.8], [0.95, 3.4], [0.8, 5.4], [0.5, 7.4], [0.2, 8.8], [0, 9.4]];
   const at = (y: number) => { for (let i = 1; i < prof.length; i++) if (y <= prof[i][1]) { const t = (y - prof[i - 1][1]) / (prof[i][1] - prof[i - 1][1]); return prof[i - 1][0] + (prof[i][0] - prof[i - 1][0]) * t; } return 0; };
-  const pts: THREE.Vector2[] = []; for (let i = 0; i <= 20; i++) { const y = 9.4 * i / 20; pts.push(new THREE.Vector2(at(y), y)); }
-  const g = new THREE.LatheGeometry(pts, 20), p = g.attributes.position;
+  const pts: THREE.Vector2[] = []; for (let i = 0; i <= 14; i++) { const y = 9.4 * i / 14; pts.push(new THREE.Vector2(at(y), y)); }
+  const g = new THREE.LatheGeometry(pts, 14), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ang = Math.atan2(z, x);
     const k = 1 + 0.1 * Math.sin(3 * ang + y * 1.7) + 0.07 * Math.sin(5 * ang - y * 2.3 + 1) + 0.06 * Math.sin(y * 4.1);
@@ -364,7 +364,7 @@ export function Outside({ hi, low, outside }: { hi: boolean; low: boolean; outsi
       <group visible={!outside}><FacadeInside /></group>
       <Trees list={yardTrees()} />
       <Trees list={OUTER_TREES} detail={1} />
-      <GrassTufts low={low} />
+      <group visible={outside}><GrassTufts low={low} /></group>
       <Flowers low={low} />
       <Birds n={low ? 10 : 22} cx={-10} cz={0} y={62} />
     </group>

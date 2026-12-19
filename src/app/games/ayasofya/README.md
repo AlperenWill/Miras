@@ -245,7 +245,7 @@ yaklaşığıyla (9 Mbit/s, 150 ms) ölçüldü. Karşılaştırma: `8430683` (�
 
 ## Ağaçlar ve gökyüzü v12
 
-- **Servi:** düz koni yerine yumrulu gövde (20×20 parçalı, sarmal dalgalı yüzey) + tuvalde üretilen yaprak dokusu + kenarı kıran 26 küçük yaprak kartı.
+- **Servi:** düz koni yerine yumrulu gövde (14×14 parçalı, sarmal dalgalı yüzey) + tuvalde üretilen yaprak dokusu + kenarı kıran 26 küçük yaprak kartı.
 - **Çınar:** her taç topu küçültüldü, dış kabuğuna 14'er saydam yaprak kümesi kartı eklendi (normaller taç merkezinden dışarı; alphaTest, gölgeye de yansır). Gövde rengi çınar kabuğuna yakın gri-bej.
 - Bütün yaprak kartları tek geometride: +1 çizim çağrısı (+1 gölge). Tahmini yük: yaklaşık +32 bin üçgen (hesap, ölçülmedi).
 - Gökyüzü: `turbidity 5 → 3`, `rayleigh 1,5 → 1,8`, `mieCoefficient 0,004 → 0,003` (daha az süt beyazı pus).
@@ -253,6 +253,25 @@ yaklaşığıyla (9 Mbit/s, 150 ms) ölçüldü. Karşılaştırma: `8430683` (�
 ## Zemin v13
 
 - **Çim alanı:** 1 m'lik ızgara; köşe renkleriyle büyük ölçekli kuru/koyu lekeler (değer gürültüsü). Aynı dokunun tekrarı artık göze batmıyor.
-- **Ot tutamları:** çapraz üç kartlık tutamlar, tuvalde üretilen saydam ot dokusu (alphaTest). Masaüstü 9000, düşük kalite 3000 tutam; gölge düşürmez. Tek çizim çağrısı.
+- **Ot tutamları:** çapraz üç kartlık tutamlar, tuvalde üretilen saydam ot dokusu (alphaTest). Orta/yüksek kalitede 6000, düşük kalitede 1500 tutam; gölge düşürmez, yalnızca avludayken çizilir. Tek çizim çağrısı.
 - Çime normal haritası denendi; zemin karardığı için kaldırıldı.
-- Tahmini yük: en çok 9000 × 12 = 108 bin üçgen (hepsi aynı anda ekranda olmaz). Hesap; telefonda ölçülmedi.
+
+## Ölçüm: ağaç ve zemin değişikliklerinin yükü (v12–v13)
+
+Yöntem önceki ölçümle aynı: `vite build` + `vite preview`, Playwright, 390×844 @2x telefon görünümü, yazılımla WebGL (SwiftShader), 9 Mbit/s ve 150 ms ağ. Sayılar bir karedeki çizim çağrıları ve üçgenlerdir (gölge geçişi dahil). `9c8d04b` (önce) ile bu sürüm (sonra) karşılaştırıldı.
+
+| Görünüm | Kalite | Çizim çağrısı | Üçgen (bin) |
+|---|---|---|---|
+| Giriş, yapıya bakış | orta | 237 → 316 | 571 → 693 |
+| Avlu, yapıya bakış | orta | 98 → 103 | 444 → 562 |
+| Avlu, batı kapısına bakış | orta | 75 → 80 | 261 → 383 |
+| Çim, yapıya bakış | orta | 272 → 277 | 577 → 694 |
+| İç mekân | orta | 195 → 198 | 223 → 253 |
+| Avlu, yapıya bakış | düşük | 44 → 47 | 240 → 283 |
+| Avlu, batı kapısına bakış | düşük | 23 → 26 | 64 → 112 |
+| Çim, yapıya bakış | düşük | 183 → 186 | 354 → 397 |
+
+- İndirme boyutu değişmedi (3,02 MB): dokular tarayıcıda üretilir. Oyun 1,1–1,2 s'de hazır.
+- Orta kalitede girişteki ilk ölçüm (237) gölge güncellemesine göre 237–311 arasında oynuyor; karşılaştırması güvenilir değil.
+- İlk sürümde (servi 20×20, 9000/3000 tutam) orta kalitede avlu 625 bin üçgendi; servi 14×14'e, tutamlar 6000/1500'e indirildi.
+- **Gerçek telefonda kare hızı (FPS) ölçülmedi.** SwiftShader süreleri gerçek bir GPU'yu temsil etmez.
