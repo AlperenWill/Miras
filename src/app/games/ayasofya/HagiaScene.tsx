@@ -155,11 +155,12 @@ export function Columns({ tier }: { tier: Tier }) {
 
 /* ---------- pencereler: 40 kubbe + 24 timpanon, tek InstancedMesh; parlaklık güneşe göre ---------- */
 export function Windows({ hour }: { hour: number }) {
-  const list = useMemo(() => [...domeWindows().map((w) => ({ ...w, size: [1.25, 2.5] as const })), ...tympanumWindows().map((w) => ({ ...w, size: [1.7, 3.1] as const }))], []);
+  // kubbe pencereleri hafifçe aşağı eğik (kasnak kubbe eğrisinde): alttan bakınca 40 pencerelik ışık halkası seçilir
+  const list = useMemo(() => [...domeWindows().map((w) => ({ ...w, size: [1.25, 2.5] as const, tilt: 0.35 })), ...tympanumWindows().map((w) => ({ ...w, size: [1.7, 3.1] as const, tilt: 0 }))], []);
   const mesh = useMemo(() => {
     const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide }), list.length);
     list.forEach((w, i) => {
-      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.atan2(-w.n[0], -w.n[2]), 0));
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(w.tilt, Math.atan2(-w.n[0], -w.n[2]), 0, 'YXZ'));
       m.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(w.pos[0] - w.n[0] * 0.12, w.pos[1], w.pos[2] - w.n[2] * 0.12), q, new THREE.Vector3(w.size[0], w.size[1], 1)));
       m.setColorAt(i, new THREE.Color(1, 1, 1));
     });
@@ -169,47 +170,78 @@ export function Windows({ hour }: { hour: number }) {
     const s = sunVector(hour), day = Math.max(0, Math.min(1, s[1] * 4)), c = new THREE.Color();
     list.forEach((w, i) => {
       const d = Math.max(0, (w.n[0] * s[0] + w.n[1] * s[1] + w.n[2] * s[2]) / Math.hypot(...w.n));
-      const k = 0.35 + day * (0.9 + d * 2.6);   // gökyüzü ışığı + doğrudan güneş (bloom eşiğini aşar)
-      mesh.setColorAt(i, c.setRGB(k * 0.878, k * 0.969, k * 0.98));   // #E0F7FA
+      const k = 0.25 + day * (0.75 + d * 2.4);   // gökyüzü ışığı + doğrudan güneş (yalnızca güneşe bakanlar bloom eşiğini aşar)
+      // gökyüzü camı serin-nötr; güneş vuran camlar sıcak beyaza kayar
+      mesh.setColorAt(i, c.setRGB(k * (0.86 + d * 0.12), k * (0.92 + d * 0.04), k * (0.96 - d * 0.06)));
     });
     mesh.instanceColor!.needsUpdate = true;
   }, [hour, list, mesh]);
   return <primitive object={mesh} />;
 }
 
-/* ---------- ışık huzmeleri (god rays), zemin havuzları, toz ---------- */
-let _fade: THREE.CanvasTexture | null = null;
-const fadeTex = () => { if (_fade) return _fade; const c = document.createElement('canvas'); c.width = 4; c.height = 64; const g = c.getContext('2d')!, gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.6, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 64); return (_fade = new THREE.CanvasTexture(c)); };
+/* ---------- ışık huzmeleri (god rays), zemin havuzları, toz ----------
+ * Huzme: açık uçlu koni, katkılı (additive). Kenarlarda saydamlaşır (bakış · normal) → sert silindir çizgisi yerine hacim hissi;
+ * pencereden zemine doğru söner, hafif "toz bantları" taşır. Havuz: yumuşak kenarlı elips (radyal doku). */
+let _pool: THREE.CanvasTexture | null = null;
+const poolTex = () => { if (_pool) return _pool; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!, gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return (_pool = new THREE.CanvasTexture(c)); };
+const beamMaterial = () => new THREE.ShaderMaterial({
+  uniforms: { uColor: { value: new THREE.Color('#ffeccc') }, uOpacity: { value: 0.14 } },
+  vertexShader: `varying float vV; varying float vEdge; varying vec3 vCol; varying vec3 vW;
+    void main() {
+      mat3 m = mat3(modelMatrix * instanceMatrix); vec3 sc = vec3(dot(m[0], m[0]), dot(m[1], m[1]), dot(m[2], m[2]));
+      vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0); vec3 n = normalize(m * (normal / sc));
+      vEdge = abs(dot(n, normalize(cameraPosition - wp.xyz))); vV = uv.y; vW = wp.xyz;
+      #ifdef USE_INSTANCING_COLOR
+        vCol = instanceColor;
+      #else
+        vCol = vec3(1.0);
+      #endif
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }`,
+  fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying float vV; varying float vEdge; varying vec3 vW; varying vec3 vCol;
+    void main() {
+      // pencere ucunda yumuşak başlar (alttan bakınca kubbe önünde "parmak" uçları görünmesin), zemine doğru söner
+      float along = mix(0.45, 1.0, vV) * smoothstep(0.0, 0.15, vV) * (1.0 - smoothstep(0.62, 1.0, vV) * 0.85);
+      float dust = 0.82 + 0.18 * sin(vW.y * 0.9 + vW.x * 0.35) * sin(vW.z * 0.6 - vW.y * 0.4);
+      float a = uOpacity * along * pow(vEdge, 1.6) * dust;
+      gl_FragColor = vec4(uColor * vCol, a);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+});
 const MAX_SHAFTS = 64, UP = new THREE.Vector3(0, 1, 0);
 export function GodRays({ hour, enabled, motes }: { hour: number; enabled: boolean; motes: boolean }) {
   const { beams, pools } = useMemo(() => {
-    const b = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5, 1.25, 1, 8, 1, true),
-      new THREE.MeshBasicMaterial({ color: '#e0f7fa', alphaMap: fadeTex(), transparent: true, opacity: 0.035, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide, toneMapped: false }), MAX_SHAFTS);
-    const p = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: '#d6f3f7', transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), MAX_SHAFTS);
+    const b = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 1.35, 1, 12, 1, true), beamMaterial(), MAX_SHAFTS);
+    const p = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: '#fff0d8', map: poolTex(), transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), MAX_SHAFTS);
     b.frustumCulled = p.frustumCulled = false; return { beams: b, pools: p };
   }, []);
   const list = useMemo(() => shafts(hour), [hour]);
   useEffect(() => {
     const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(), m = new THREE.Matrix4(), c = new THREE.Color(); let np = 0;
     const use = list.slice().sort((x, y) => y.strength - x.strength).slice(0, MAX_SHAFTS);
+    // alçak güneşte demet daha sıcak ve daha görünür (daha uzun hava yolu)
+    const low = 1 - Math.min(1, Math.max(0, sunVector(hour)[1] - 0.2) * 1.6);
+    (beams.material as THREE.ShaderMaterial).uniforms.uColor.value.setRGB(1, 0.92 - low * 0.08, 0.8 - low * 0.18);
     use.forEach((s, i) => {
       a.set(...s.from); b.set(...s.to); d.copy(a).sub(b); const len = d.length();
       q.setFromUnitVectors(UP, d.normalize()); beams.setMatrixAt(i, m.compose(a.clone().add(b).multiplyScalar(0.5), q, new THREE.Vector3(1, len, 1)));
-      beams.setColorAt(i, c.setScalar(0.35 + s.strength * 0.65));
-      if (s.to[1] < 0.3) { const el = Math.max(0.2, Math.abs(d.y)); pools.setMatrixAt(np, m.compose(new THREE.Vector3(s.to[0], 0.03, s.to[2]), new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(d.x, d.z)), new THREE.Vector3(1.5, 1, 1.5 / el))); pools.setColorAt(np++, c.setScalar(0.4 + s.strength * 0.6)); }
+      beams.setColorAt(i, c.setScalar((0.3 + s.strength * 0.7) * (1 + low * 0.4)));
+      if (s.to[1] < 0.3) { const el = Math.max(0.2, Math.abs(d.y)); pools.setMatrixAt(np, m.compose(new THREE.Vector3(s.to[0], 0.03, s.to[2]), new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(d.x, d.z)), new THREE.Vector3(1.7, 1, 1.7 / el))); pools.setColorAt(np++, c.setRGB(0.4 + s.strength * 0.6, (0.4 + s.strength * 0.6) * 0.96, (0.4 + s.strength * 0.6) * 0.88)); }
     });
     beams.count = enabled ? use.length : 0; pools.count = np;
     beams.instanceMatrix.needsUpdate = pools.instanceMatrix.needsUpdate = true; if (beams.instanceColor) beams.instanceColor.needsUpdate = true; if (pools.instanceColor) pools.instanceColor.needsUpdate = true;
-  }, [list, beams, pools, enabled]);
+  }, [list, beams, pools, enabled, hour]);
   return <group><primitive object={beams} /><primitive object={pools} />{motes && enabled && <Motes />}</group>;
 }
-/** Huzmelerin içinde süzülen toz: nefin ortasındaki hacimde yavaşça dönen noktalar */
+/** Huzmelerin içinde süzülen toz: nefin ortasındaki hacimde yavaşça dönen noktalar (soluk; yalnızca ışıkta seçilir gibi) */
 function Motes() {
   const ref = useRef<THREE.Points>(null!);
   const geo = useMemo(() => { const n = 900, a = new Float32Array(n * 3); let s = 9; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < n; i++) a.set([(r() - 0.5) * 44, 1 + r() * 34, (r() - 0.5) * 26], i * 3); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); return g; }, []);
   useFrame(({ clock }) => { ref.current.rotation.y = Math.sin(clock.elapsedTime * 0.02) * 0.3; ref.current.position.y = Math.sin(clock.elapsedTime * 0.11) * 0.6; });
-  return <points ref={ref} geometry={geo}><pointsMaterial color="#fff2d6" size={0.06} sizeAttenuation transparent opacity={0.75} depthWrite={false} blending={THREE.AdditiveBlending} /></points>;
+  return <points ref={ref} geometry={geo}><pointsMaterial color="#f3e2c0" size={0.045} sizeAttenuation transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} /></points>;
 }
 
 /* ---------- mozaik panoları (doku akışı: uzaktan 256 px, yaklaşınca 1024 px) ---------- */
@@ -251,7 +283,7 @@ export function Furnishings({ tier }: { tier: Tier }) {
     const tiers: [number, number, number][] = [[4.6, 0, tier === 'low' ? 16 : 34], [3.1, 0.5, tier === 'low' ? 10 : 22], [1.6, 1, tier === 'low' ? 6 : 12]];   // yarıçap, yükseklik farkı, ampul
     const per = tiers.reduce((n, t) => n + t[2], 0);
     const torus = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.012, 5, 48).rotateX(Math.PI / 2), M.bronze, centers.length * tiers.length);
-    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.9, 0.9), toneMapped: false }), centers.length * per);
+    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.12, 0.48), toneMapped: false }), centers.length * per);
     const chains = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 4).translate(0, 0.5, 0), M.bronze, centers.length);
     let bi = 0;
     centers.forEach((c, i) => {
@@ -295,16 +327,19 @@ export function Furnishings({ tier }: { tier: Tier }) {
       {/* İmparator Kapısı: bronz kaplı kanatlar (açık) */}
       {[-1, 1].map((s) => <mesh key={s} material={M.bronze} position={[-33.3, 3.6, s * 2.9]} rotation={[0, s * 0.5, 0]} castShadow><boxGeometry args={[0.16, 7.2, 2]} /></mesh>)}
       <primitive object={lamps.torus} /><primitive object={lamps.bulbs} /><primitive object={lamps.chains} />
-      {lamps.rings.slice(0, tier === 'low' ? 1 : 5).map((r, i) => <pointLight key={i} position={[r[0], r[1] - 0.4, r[2]]} color="#FFD700" intensity={14} distance={22} decay={1.7} />)}
+      {lamps.rings.slice(0, tier === 'low' ? 1 : 5).map((r, i) => <pointLight key={i} position={[r[0], r[1] - 0.4, r[2]]} color="#ffc27a" intensity={14} distance={22} decay={1.7} />)}
     </group>
   );
 }
 
-/* ---------- ışık: güneş + gökyüzü dolgusu + ortam haritası ---------- */
+/* ---------- ışık: güneş + gökyüzü dolgusu + ortam haritası ----------
+ * İç mekân loş tutulur: dolgu (IBL + yarım küre + ortam) düşük ve sıcak-nötr; ışığın asıl kaynağı kubbe kasnağı halkası
+ * ve pencerelerden giren güneş demeti. Böylece kemer altları ve köşeler gölgede kalır, zemin havuzları öne çıkar. */
 export function Lighting({ hour, shadows, focus, outside }: { hour: number; shadows: boolean; focus: number; outside: boolean }) {
   const sun = useRef<THREE.SpotLight>(null!), mih = useRef<THREE.SpotLight>(null!);
   const s = sunVector(hour), day = Math.max(0, Math.min(1, s[1] * 4)), warm = 1 - Math.min(1, s[1] * 1.6);
-  const color = useMemo(() => new THREE.Color().setHSL(0.09 + 0.03 * (1 - warm), 0.55 + 0.3 * warm, 0.62 + 0.18 * (1 - warm)), [warm]);
+  // güneş rengi: öğlen beyaza yakın, sabah/akşam sıcak (doygunluk sınırlı)
+  const color = useMemo(() => new THREE.Color().setHSL(0.09 + 0.02 * (1 - warm), 0.35 + 0.35 * warm, 0.7 + 0.12 * (1 - warm)), [warm]);
   useEffect(() => {
     // güneş, kubbenin içinden zemine düşen geniş bir demet olarak modellenir (kabuk gölge üretmez; sütunlar ve insanlar üretir)
     sun.current.position.set(s[0] * 70, Math.max(8, s[1] * 70) + 8, s[2] * 70); sun.current.target.position.set(-s[0] * 6, 0, -s[2] * 6); sun.current.target.updateMatrixWorld();
@@ -312,20 +347,22 @@ export function Lighting({ hour, shadows, focus, outside }: { hour: number; shad
   }, [s]);
   return (
     <group>
+      {/* ortam haritası: altın ve cilalı mermer yansımaları bunu görür. Alt yarı koyu (zemin), yukarıda pencere halkası parlak */}
       <Environment resolution={64} frames={1} key={Math.round(hour * 2)}>
-        <color attach="background" args={['#4a3a28']} />
-        {[0, 1, 2, 3].map((i) => <Lightformer key={i} form="rect" intensity={0.9 + day * 0.8} color="#ffd9a6" position={[Math.cos(i * Math.PI / 2) * 10, 3, Math.sin(i * Math.PI / 2) * 10]} scale={[8, 8, 1]} target={[0, 0, 0]} />)}
-        <Lightformer form="ring" intensity={2.2 * day + 0.3} color="#fff1d8" position={[0, 12, 0]} rotation-x={Math.PI / 2} scale={12} />
-        <Lightformer form="rect" intensity={3.5 * day} color={color} position={[s[0] * 10, Math.max(2, s[1] * 10), s[2] * 10]} scale={[6, 6, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={0.5} color="#ffc98a" position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[20, 20, 1]} />
+        <color attach="background" args={['#1c150e']} />
+        {[0, 1, 2, 3].map((i) => <Lightformer key={i} form="rect" intensity={0.35 + day * 0.35} color="#e8cfa8" position={[Math.cos(i * Math.PI / 2) * 10, 4, Math.sin(i * Math.PI / 2) * 10]} scale={[8, 5, 1]} target={[0, 0, 0]} />)}
+        <Lightformer form="ring" intensity={1.6 * day + 0.25} color="#f4ead8" position={[0, 12, 0]} rotation-x={Math.PI / 2} scale={12} />
+        <Lightformer form="rect" intensity={2.6 * day} color={color} position={[s[0] * 10, Math.max(2, s[1] * 10), s[2] * 10]} scale={[5, 5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={0.4} color="#a8865c" position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[20, 20, 1]} />
       </Environment>
-      <hemisphereLight args={['#E0F7FA', '#5a4a1e', 0.18 + day * 0.4]} />
-      <ambientLight intensity={0.22} color="#FFD700" />
+      {/* sıcak-nötr gökyüzü dolgusu (eskiden camgöbeği/sarı: her yeri altın sarısına boyuyordu) */}
+      <hemisphereLight args={['#e9ddc6', '#5e4830', 0.1 + day * 0.24]} />
+      <ambientLight intensity={0.05} color="#ffe6c2" />
       {/* dış mekân güneşi OutdoorSun'da. Kubbe demetinin gölgesi avludayken çizilmez; ışık ve castShadow sabit kalır (shader yeniden derlenmesin) */}
-      <spotLight ref={sun} shadow-autoUpdate={!outside} angle={0.42} penumbra={0.8} intensity={day * 3800} distance={170} decay={2} color="#E0F7FA"
-        castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0006} />
-      <spotLight ref={mih} position={[MIHRAB[0] - 9, 14, MIHRAB[2] - 1]} angle={0.3} penumbra={0.7} intensity={focus * 900} distance={30} decay={2} color="#ffe0b0" />
-      <pointLight position={[-37.5, 6.5, 0]} intensity={14} distance={16} decay={2} color="#ffb877" />
+      <spotLight ref={sun} shadow-autoUpdate={!outside} angle={0.42} penumbra={0.85} intensity={day * 3400} distance={170} decay={2} color={color}
+        castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0006} shadow-normalBias={0.03} />
+      <spotLight ref={mih} position={[MIHRAB[0] - 9, 14, MIHRAB[2] - 1]} angle={0.3} penumbra={0.7} intensity={focus * 700} distance={30} decay={2} color="#ffdcae" />
+      <pointLight position={[-37.5, 6.5, 0]} intensity={10} distance={16} decay={2} color="#ffb877" />
     </group>
   );
 }
@@ -334,11 +371,12 @@ export function Lighting({ hour, shadows, focus, outside }: { hour: number; shad
 export function Atmosphere({ outside }: { outside: boolean }) {
   const { scene } = useThree();
   // tek bir sis nesnesi: değiştirmek yerine rengi/yoğunluğu güncellenir (yeni nesne shader'ları yeniden derletebilir)
-  const fog = useMemo(() => new THREE.FogExp2('#c4d8ea', 0.0045), []);
+  const fog = useMemo(() => new THREE.FogExp2('#c9d7e4', 0.0032), []);
   useEffect(() => { scene.fog = fog; return () => { scene.fog = null; }; }, [scene, fog]);
   useEffect(() => {
+    // içeride hafif sıcak toz pusu: uzak apsis biraz yumuşar (hava perspektifi); dışarıda daha berrak hava
     scene.background = new THREE.Color(outside ? '#a9c9e8' : '#0d0906');
-    fog.color.set(outside ? '#c4d8ea' : '#1a120b'); fog.density = outside ? 0.0045 : 0.0012;
+    fog.color.set(outside ? '#c9d7e4' : '#4a3b2a'); fog.density = outside ? 0.0032 : 0.004;
   }, [scene, fog, outside]);
   return null;
 }
