@@ -2,7 +2,7 @@
  * Anıtkabir iç mekânları (çizim): Şeref Holü kabuğu ve içi (v2), Atatürk ve Kurtuluş Savaşı Müzesi.
  * Ölçü ve kaynak notları: interior.ts. Müze yalnızca ziyaretçi içerideyken çizilir (dışarıda GPU harcamaz).
  */
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { MAUSOLEUM, PODIUM_H, mausoleumColumns, type V3 } from './layout';
@@ -486,12 +486,29 @@ function Library({ m }: { m: Materials }) {
   </group>;
 }
 
-/** 1. bölümün duvar ve tavan donanımı: ahşap lambri, süpürgelik, çerçeveli fotoğraflar, tavan ışık panelleri (temsilî) */
+/** Müze 1 duvar tabloları: tonoz panolarındaki gerçek dönem fotoğrafları (Commons); çerçeve fotoğrafın en-boy oranına uyar */
+const FRAME_PHOTOS = Object.keys(PHOTOS).filter((k) => k.startsWith('tonoz-') && k !== 'tonoz-0');   // 0: günümüz fotoğrafı, tabloda değil
+const FRAME_BLANK = (() => { const t = new THREE.DataTexture(new Uint8Array([217, 207, 186, 255]), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; })();   // yüklenene kadar: aynı shader (map'li) kalsın
+function FramedPhoto({ k, p, ry }: { k: string; p: V3; ry: number }) {
+  const [tex, setTex] = useState<THREE.Texture | null>(null);
+  useEffect(() => {
+    const ph = PHOTOS[k]; if (!ph) return;
+    let live = true, t: THREE.Texture | null = null;
+    new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}foto/${ph.file}`, (x) => { if (!live) { x.dispose(); return; } x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; t = x; setTex(x); });
+    return () => { live = false; t?.dispose(); };
+  }, [k]);
+  const img = tex?.image as { width: number; height: number } | undefined, a = img ? img.width / img.height : 0.78;
+  const w = Math.min(1.1, 1.1 * a), h = w / a;                    // en geniş 1,1 m, en yüksek 1,1 m
+  return <group position={p} rotation-y={ry}>
+    <mesh geometry={BOX} position={[0, 0, 0.03]} scale={[w + 0.14, h + 0.14, 0.05]}><meshStandardMaterial color="#2b2119" roughness={0.5} /></mesh>
+    <mesh position={[0, 0, 0.065]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={tex ?? FRAME_BLANK} roughness={0.8} /></mesh>
+  </group>;
+}
+/** 1. bölümün duvar ve tavan donanımı: ahşap lambri, süpürgelik, gerçek fotoğraflı çerçeveler, tavan ışık panelleri (temsilî) */
 function Muse1Dressing({ m }: { m: Materials }) {
   const M = MUSE1, L = M.x1 - M.x0, mid = (M.z0 + M.z1) / 2;
   const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: '#6a4b32', roughness: 0.55 }), []);
   const panel = useMemo(() => new THREE.MeshStandardMaterial({ color: '#fff7e8', emissive: '#fff1d6', emissiveIntensity: 1.2 }), []);
-  const photo = useMemo(() => canvasTex(256, 320, (g) => { const r = rnd(11); g.fillStyle = '#f1ead9'; g.fillRect(0, 0, 256, 320); g.fillStyle = '#3d362e'; g.fillRect(24, 24, 208, 220); const gr = g.createLinearGradient(0, 24, 0, 244); gr.addColorStop(0, '#8d8577'); gr.addColorStop(1, '#3a332b'); g.fillStyle = gr; g.fillRect(30, 30, 196, 208); g.fillStyle = '#2a241e'; g.beginPath(); g.ellipse(128, 120, 34, 44, 0, 0, 7); g.fill(); g.fillRect(84, 160, 88, 80); for (let l = 0; l < 3; l++) { g.fillStyle = '#5a5046'; g.fillRect(40, 262 + l * 16, 176 - r() * 60, 6); } }), []);
   const frames = useMemo(() => { const out: { x: number; z: number; ry: number }[] = []; for (const [z, ry] of [[M.z0 + 0.02, 0], [M.z1 - 0.02, Math.PI]] as const) for (let x = M.x0 + 3; x < M.x1 - 2; x += 3.8) { if (SHOWCASES.some((s) => Math.abs(s.at[0] - x) < 2.2 && Math.abs(s.at[1] - z) < 2.5)) continue; out.push({ x, z, ry }); } return out; }, [M]);
   return <group>
     {[M.z0 + 0.04, M.z1 - 0.04].map((z, i) => <group key={i}>
@@ -499,10 +516,7 @@ function Muse1Dressing({ m }: { m: Materials }) {
       <mesh geometry={BOX} material={m.bronze} position={[(M.x0 + M.x1) / 2, M.y + 1.12, z]} scale={[L, 0.05, 0.1]} />
     </group>)}
     {[M.x0 + 0.04, M.x1 - 0.04].map((x, i) => <mesh key={'e' + i} geometry={BOX} material={wood} position={[x, M.y + 0.55, mid]} scale={[0.08, 1.1, M.z1 - M.z0]} />)}
-    {frames.map((f, i) => <group key={'f' + i} position={[f.x, M.y + 2.6, f.z]} rotation-y={f.ry}>
-      <mesh geometry={BOX} position={[0, 0, 0.03]} scale={[1.0, 1.25, 0.05]}><meshStandardMaterial color="#2b2119" roughness={0.5} /></mesh>
-      <mesh position={[0, 0, 0.065]}><planeGeometry args={[0.86, 1.1]} /><meshStandardMaterial map={photo} roughness={0.8} /></mesh>
-    </group>)}
+    {frames.map((f, i) => <FramedPhoto key={'f' + i} k={FRAME_PHOTOS[i % FRAME_PHOTOS.length]} p={[f.x, M.y + 2.6, f.z]} ry={f.ry} />)}
     {Array.from({ length: Math.floor(L / 6) }, (_, i) => <mesh key={'p' + i} geometry={BOX} material={panel} position={[M.x0 + 3 + i * 6, M.y + M.h - 0.02, mid]} scale={[2.4, 0.03, 1.2]} />)}
   </group>;
 }
