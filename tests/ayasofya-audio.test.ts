@@ -9,8 +9,8 @@ describe('Ayasofya sesi', () => {
     expect(surfaceAt('apsis', 25, 0)).toBe('hali');
     expect(surfaceAt('narteks', -38, 0)).toBe('mermer');
     expect(surfaceAt('galeri', 0, 22)).toBe('mermer');
-    expect(surfaceAt('avlu', -80, 0)).toBe('tas');
-    expect(surfaceAt('avlu', -80, 25)).toBe('cim');
+    expect(surfaceAt('avlu', -95, 0)).toBe('tas');
+    expect(surfaceAt('avlu', -95, 25)).toBe('cim');
   });
   it('adım ritmi: durunca yok, yürürken ~2/sn, koşarken daha sık ve koşu sayılır', () => {
     expect(stepRate(0)).toBe(0);

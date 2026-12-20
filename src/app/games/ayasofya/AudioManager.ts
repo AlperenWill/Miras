@@ -15,6 +15,7 @@
  */
 import { speakTr } from '../shared/voice';
 import type { Zone } from './hagia';
+import { SADIRVAN } from './walk';
 
 const RT: Record<Zone, number> = { avlu: 0.5, nef: 7, apsis: 4, galeri: 1.8, narteks: 2.6 };
 /** Bölge akustiği: ön gecikme (sn), yankı seviyesi, kuyruk parlaklığı (0 boğuk … 1 parlak) */
@@ -27,7 +28,7 @@ const ROOM: Record<Zone, { pre: number; wet: number; bright: number }> = {
 export type Surface = 'hali' | 'mermer' | 'tas' | 'cim';
 /** Ayak altındaki zemin: nef ve apsiste halı; narteks ve galeri mermer; avluda yol taşı, yan tarhlar çim (Outside.tsx ile aynı sınırlar) */
 export function surfaceAt(zone: Zone, x: number, z: number): Surface {
-  if (zone === 'avlu') return Math.abs(z) > 8 && x > -104 && x < -50 ? 'cim' : 'tas';
+  if (zone === 'avlu') return Math.abs(z) > 8 && x > -119 && x < -65 ? 'cim' : 'tas';
   return zone === 'nef' || zone === 'apsis' ? 'hali' : 'mermer';
 }
 /** Adım sıklığı (adım/sn): yürürken ~2, koşarken ~2,7; durunca 0 */
@@ -162,12 +163,12 @@ class HagiaAudio {
       this.burst({ f: 430 * fr, q: 1.3, amp: 1.3 * v * k, dur: 0.09 * sh, at: 0.004, wet: 0.8, pan: side, buf: this.brown, rate: 3 });
       if (run) this.burst({ f: 1500, q: 0.8, amp: 0.04, dur: 0.08, at: 0.05, wet: 0.5, pan: side });   // koşarken taban sürtmesi
     } else if (surface === 'tas') {  // avlu taşı: kuru tık + taneli sürtme
-      this.burst({ f: 1900 * fr, q: 1.6, amp: 0.2 * v * k, dur: 0.04, wet: 0.5, pan: side });
-      this.burst({ f: 330 * fr, q: 1.1, amp: 0.45 * v * k, dur: 0.1 * sh, at: 0.004, wet: 0.35, pan: side, buf: this.brown, rate: 3 });
+      this.burst({ f: 1900 * fr, q: 1.6, amp: 0.16 * v * k, dur: 0.04, wet: 0.5, pan: side });
+      this.burst({ f: 330 * fr, q: 1.1, amp: 0.32 * v * k, dur: 0.1 * sh, at: 0.004, wet: 0.35, pan: side, buf: this.brown, rate: 3 });
       this.burst({ f: 3200, type: 'highpass', q: 0.6, amp: 0.025 * v * k, dur: 0.08, at: 0.02, pan: side });
     } else {                         // çim: yumuşak hışırtı + hafif gümleme
-      this.burst({ f: 2600 * fr, type: 'highpass', q: 0.5, amp: 0.05 * v * k, dur: 0.16 * sh, attack: 0.02, wet: 0.05, pan: side });
-      this.burst({ f: 160, type: 'lowpass', q: 0.7, amp: 0.12 * v * k, dur: 0.09, pan: side, buf: this.brown, rate: 2 });
+      this.burst({ f: 2600 * fr, type: 'highpass', q: 0.5, amp: 0.14 * v * k, dur: 0.16 * sh, attack: 0.02, wet: 0.05, pan: side });
+      this.burst({ f: 160, type: 'lowpass', q: 0.7, amp: 0.3 * v * k, dur: 0.09, pan: side, buf: this.brown, rate: 2 });
     }
   }
   /** Rastgele ortam olayları: kuşlar/güvercin (dışarı), fısıltı ve uzak adımlar (içeri) */
@@ -225,7 +226,7 @@ class HagiaAudio {
   /** Oyuncu konumu (her kare çağrılabilir; ~4 Hz işlenir): şadırvana uzaklıkla su sesi */
   setListener(x: number, z: number) {
     const ctx = this.ctx; if (!ctx) return; const t = ctx.currentTime; if (t - this.lastL < 0.25) return; this.lastL = t;
-    this.lastWater = Math.hypot(x + 62, z + 18); this.water(this.lastWater);
+    this.lastWater = Math.hypot(x - SADIRVAN.x, z - SADIRVAN.z); this.water(this.lastWater);
   }
   /** Rehber konuşurken ortam uğultusunu kıs */
   setDuck(on: boolean) { this.duck = on; if (this.ctx && this.crowd) this.crowd.gain.setTargetAtTime(on ? 0.5 : 1, this.ctx.currentTime, 0.6); }

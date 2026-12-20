@@ -9,7 +9,7 @@
  *  - yieldTo: oyuncu yaklaşınca yürüyen yavaşlar ve kenara çekilir, duran yarım adım açılır (walkable ile duvara girmez).
  *  - cull: figürü kameradan bağımsız gizlemek için (ör. içerideyken avludakiler).
  */
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -73,6 +73,8 @@ function Person({ e, i, player, o }: { e: Walker; i: number; player: PlayerRef; 
   const look = useMemo(() => new THREE.Vector3(), []), pt = useMemo(() => new THREE.Vector3(), []);
   const geo = useMemo(() => (o.lod ? farGeometry(e.palette) : null), [o.lod, e.palette]);
   const gk = e.group ? hash(e.group) : i;
+  // lod varken ayrıntılı karakter ilk kez yaklaşınca kurulur (uzakta kalanlar için doku/malzeme hiç üretilmez)
+  const [mounted, setMounted] = useState(!o.lod);
   useFrame(({ camera, clock }, raw) => {
     const dt = Math.min(raw, 0.05), r = rig.current, s = st.current, t = clock.elapsedTime;
     const d = camera.position.distanceTo(_v.set(r.x, r.y + 1, r.z));
@@ -120,14 +122,16 @@ function Person({ e, i, player, o }: { e: Walker; i: number; player: PlayerRef; 
       const tg = e.target;
       if (s.acting && tg && !(o.yieldTo && pd < 1.7)) {
         r.point = pt.set(tg[0], tg[1], tg[2]); r.look = look.set(tg[0], r.y + 1.6, tg[2]);
+        r.talking = true; r.mouth = 0;   // karakterde işaret pozu yalnızca "konuşma" katmanıyla açılır; ağız kapalı kalır
         if (!e.path) r.yaw += wrap(Math.atan2(-(tg[0] - r.x), -(tg[2] - r.z)) - r.yaw) * (1 - Math.exp(-dt * 2));
-      } else if (!e.talk) r.point = null;
+      } else if (!e.talk) { r.point = null; r.talking = false; }
     }
     /* uzak figür (lod): histerezisle geçiş; bacaklar yürüme fazıyla sallanır */
     if (o.lod) {
       s.full = s.full ? d < o.lod + 1.5 : d < o.lod - 1.5;
-      near.current.visible = s.full; far.current.visible = !s.full;
-      if (!s.full) {
+      if (s.full && !mounted) setMounted(true);
+      if (near.current) near.current.visible = s.full; far.current.visible = !s.full || !mounted;
+      if (!s.full || !mounted) {
         far.current.position.set(r.x, r.y, r.z); far.current.rotation.y = r.yaw;
         s.ph += dt * (2.2 + r.speed * 2.6) * (r.speed > 0.25 ? 1 : 0); const sw = r.speed > 0.25 ? Math.sin(s.ph) * 0.5 : 0;
         legL.current.rotation.x = sw; legR.current.rotation.x = -sw;
@@ -144,7 +148,7 @@ function Person({ e, i, player, o }: { e: Walker; i: number; player: PlayerRef; 
   });
   return (
     <group ref={root}>
-      <group ref={near}><Character rig={rig} palette={e.palette} /></group>
+      {mounted && <group ref={near}><Character rig={rig} palette={e.palette} /></group>}
       {geo && (
         <group ref={far} visible={false}>
           <mesh geometry={geo.body} material={FAR_MAT} />
