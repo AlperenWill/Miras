@@ -30,7 +30,8 @@ import {
   DOORS, EXTRAS, FACADE_X, GUIDE, LEVEL_Y, START, STOP_RADIUS, TOUR, ceiling, eye3, guideGoal, guideStep, nearestDoor, nearestPoi, poiLevel, slide, walkable,
   type Door, type Level, type Role, type V2,
 } from './walk';
-import { Atmosphere, Columns, Furnishings, Galleries, GodRays, Lighting, Mosaics, Shell, Windows, type Tier } from './HagiaScene';
+import { Atmosphere, Columns, Furnishings, Galleries, GodRays, Lighting, Mosaics, Windows, type Tier } from './HagiaScene';
+import { Shell } from './Interior';
 import { Outside } from './Outside';
 import { setMarbleRes } from './materials';
 import { RUN_FROM, hagiaAudio, stepRate, surfaceAt } from './AudioManager';
@@ -213,6 +214,7 @@ function Game({ onExit }: { onExit: () => void }) {
           <p className="mt-1 text-xs text-[#857b70]">Güneş ekinoks gününe göre hesaplanır; huzmeler pencerelerden o saatin açısıyla girer.</p>
           <button onClick={() => { hagiaAudio.unlock(); S.set({ music: !S.music }); }} aria-pressed={S.music} className={`mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg ${S.music ? 'bg-[#b07a2a] text-white' : 'bg-black/5'}`}><Music size={16} /> Ortam müziği (sentez): {S.music ? 'açık' : 'kapalı'}</button>
           <p className="mt-3 text-xs text-[#857b70]">Grafik kalitesi: ≡ Menü › Ayarlar</p>
+          <p className="mt-2 text-xs text-[#857b70]">Dış 3B model: <a className="underline" href="https://sketchfab.com/3d-models/04b270ff57b34b10a787eadb7081366e" target="_blank" rel="noreferrer">mikaillbayramm18</a>, <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> (sadeleştirildi)</p>
         </div>
       )}
 
@@ -244,7 +246,7 @@ function hintText(S: S) {
 /* ---------- 3B dünya ---------- */
 function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure: ExposureEffect }) {
   const started = useAya((s) => s.started), zone = useAya((s) => s.zone), hour = useAya((s) => s.hour);
-  const outside = zone === 'avlu';
+  const outside = zone === 'avlu', sky = outside || zone === 'narteks';   // narteks kapısından avlu ve gök görünür
   const playerRef = useRef({ x: live.player.x, y: 0, z: live.player.z });
   const gRig = useMemo(() => ({ current: live.guide }), []);
   // kademeye göre ziyaretçi sayısı (düşük 14, orta 32, yüksek 38); renk EXTRAS sırasına bağlı → kademe değişince kimse kıyafet değiştirmez
@@ -257,13 +259,13 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
   });
   return (
     <group>
-      <Atmosphere outside={outside} />
+      <Atmosphere outside={outside} sky={sky} />
       {/* İç–dış geçişinde ışık sayısı ve gölge ayarları sabit kalır (yalnızca şiddet/görünürlük değişir):
           ışık eklemek/çıkarmak bütün shader'ları yeniden derletir ve kapıdan girerken oyun donardı */}
-      <group visible={outside}><Sky sunPosition={new THREE.Vector3(...sunVector(hour)).multiplyScalar(1000).toArray()} turbidity={5} rayleigh={1.5} mieCoefficient={0.004} mieDirectionalG={0.82} distance={800} /></group>
+      <group visible={sky}><Sky sunPosition={new THREE.Vector3(...sunVector(hour)).multiplyScalar(1000).toArray()} turbidity={3} rayleigh={1.8} mieCoefficient={0.003} mieDirectionalG={0.82} distance={800} /></group>
       <Lighting hour={hour} shadows={prof.shadows} focus={zone === 'apsis' ? 1 : 0.15} outside={outside} />
       <OutdoorSun hour={hour} shadows={prof.shadows} outside={outside} />
-      <Outside hi={prof.tier === 'high'} low={prof.low} />
+      <Outside hi={prof.tier === 'high'} low={prof.low} outside={outside} />
       <Shell tier={prof.tier} detail={prof.tesserae} />
       <Windows hour={hour} />
       {stage >= 1 && <><Columns tier={prof.tier} /><Galleries /></>}

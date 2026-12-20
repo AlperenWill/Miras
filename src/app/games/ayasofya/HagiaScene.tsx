@@ -7,126 +7,24 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import { AISLE_Z, APEX_Y, APSE, ARCH_Y, DOME_RISE, GALLERY_Y, MIHRAB, MINBAR, NARTHEX, NAVE_X, PEND_R, PIERS, R, RING_Y, columns, domeWindows, shafts, sunVector, tympanumWindows, type V3 } from './hagia';
-import { PANELS, goldMosaic, lead, marble, panelTextures, plaster, wood } from './materials';
+import { AISLE_Z, APEX_Y, APSE, GALLERY_Y, MAHFILS, MIHRAB, MINBAR, NARTHEX, NAVE_X, R, columns, domeWindows, shafts, sunVector, tympanumWindows, type V3 } from './hagia';
+import { PANELS, goldMosaic, lead, marble, panelTextures, wood } from './materials';
+import { archPane, archWall, line } from './archWall';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { pointedWindow } from '../topkapi/kit';
+import { ROUNDEL_NAMES, roundelTexture } from './ornament';
 
 export type Tier = 'low' | 'medium' | 'high';
-const SEG: Record<Tier, number> = { low: 24, medium: 40, high: 64 };
-
-/* ---------- kabuk ---------- */
-function pendentiveGeometry(n: number) {
-  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
-  const P = (i: number, j: number) => { const x = -R + (2 * R * i) / n, z = -R + (2 * R * j) / n; return [x, ARCH_Y + Math.sqrt(Math.max(0, PEND_R * PEND_R - x * x - z * z)), z]; };
-  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const p = P(i, j); pos.push(...p); uv.push(i / n, j / n); }
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const c = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].map(([a, b]) => { const p = P(a, b); return Math.hypot(p[0], p[2]); });
-    if (Math.max(...c) < R) continue;   // kubbe halkasının içi: kubbe örter
-    const a = j * (n + 1) + i; idx.push(a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1);
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
-}
-/** Halı: düz turkuaz zemin üzerinde çok hafif saf çizgileri ve hav dokusu (512² canvas, dosya yok) */
-function carpetMaterial() {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d')!;
-  g.fillStyle = '#2A9D8F'; g.fillRect(0, 0, 512, 512);   // referans rengi
-  let sd = 21; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 9000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(0,40,40,.05)'; g.fillRect(r() * 512, r() * 512, 2, 2); }
-  g.fillStyle = 'rgba(15,90,84,.55)'; g.fillRect(0, 0, 512, 5); g.fillStyle = 'rgba(233,196,106,.35)'; g.fillRect(0, 6, 512, 1.5);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 50); t.anisotropy = 16;
-  return new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.6, metalness: 0, sheen: 0.25, sheenColor: new THREE.Color('#2A9D8F'), sheenRoughness: 0.6, envMapIntensity: 0.35 });
-}
 const scaleUV = (g: THREE.BufferGeometry, sx: number, sy: number) => { const u = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * sx, u.getY(i) * sy); return g; };
-
-export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
-  const seg = SEG[tier];
-  const M = useMemo(() => ({
-    domeGold: goldMosaic({ tess: [640, 150], side: THREE.BackSide, detail, lod: [8, 34], pattern: 1 }),
-    pendGold: goldMosaic({ tess: [220, 220], side: THREE.DoubleSide, detail, lod: [8, 34], color: '#cf9a36' }),
-    semiGold: goldMosaic({ tess: [320, 160], side: THREE.BackSide, detail, lod: [8, 34], color: '#c9953a', pattern: 2 }),
-    floor: marble('floor', [6, 16], 0.16), carpet: carpetMaterial(), pier: marble('white', [6, 18], 0.28), revet: marble('white', [22, 5], 0.3),
-    plaster: plaster('#a8977a'), plasterDark: plaster('#6a5a47'), ochre: plaster('#9c8663'),
-  }), [detail]);
-  useMemo(() => { M.revet.side = THREE.DoubleSide; M.plaster.side = THREE.DoubleSide; M.ochre.side = THREE.DoubleSide; }, [M]);
-  const G = useMemo(() => {
-    const tymp = new THREE.Shape(); tymp.moveTo(-R, 23); tymp.lineTo(R, 23); tymp.lineTo(R, ARCH_Y); tymp.absarc(0, ARCH_Y, R, 0, Math.PI, false); tymp.lineTo(-R, 23);
-    const sp = new THREE.Shape(); sp.moveTo(-APSE.r, APSE.springY); sp.lineTo(-APSE.r, ARCH_Y); sp.lineTo(APSE.r, ARCH_Y); sp.lineTo(APSE.r, APSE.springY); sp.absarc(0, APSE.springY, APSE.r, 0, Math.PI, false);
-    return {
-      dome: new THREE.SphereGeometry(R, seg, Math.round(seg / 3), 0, Math.PI * 2, 0, Math.PI / 2).scale(1, DOME_RISE / R, 1),
-      pend: pendentiveGeometry(Math.round(seg * 0.75)),
-      semiE: new THREE.SphereGeometry(R, seg, Math.round(seg / 3), Math.PI / 2, Math.PI, 0, Math.PI / 2),
-      semiW: new THREE.SphereGeometry(R, seg, Math.round(seg / 3), -Math.PI / 2, Math.PI, 0, Math.PI / 2),
-      conch: new THREE.SphereGeometry(APSE.r, 24, 10, Math.PI / 2, Math.PI, 0, Math.PI / 2),
-      tymp: new THREE.ShapeGeometry(tymp, seg), spandrel: new THREE.ShapeGeometry(sp, 24),
-    };
-  }, [seg]);
-  const g = APSE.half, dg = 0.13;
-  const cyl = (y0: number, y1: number, t0: number, t1: number, mat: THREE.Material, cx: number, key: string) => (
-    <mesh key={key} material={mat} position={[cx, (y0 + y1) / 2, 0]}><cylinderGeometry args={[R, R, y1 - y0, Math.max(6, Math.round((seg * (t1 - t0)) / Math.PI)), 1, true, t0, t1 - t0]} /></mesh>
-  );
-  return (
-    <group>
-      {/* zemin: içeride turkuaz halı (#2A9D8F, roughness 0,6); narteks mermer */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.5, 0, 0]} material={M.carpet} receiveShadow><planeGeometry args={[2 * NAVE_X + 9, 2 * AISLE_Z]} /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-38, 0, 0]} material={M.floor}><planeGeometry args={[10, 2 * AISLE_Z]} /></mesh>
-      {/* kubbe, kasnak, pandantifler */}
-      <mesh geometry={G.dome} material={M.domeGold} position={[0, RING_Y, 0]} />
-      <mesh position={[0, RING_Y, 0]} rotation={[Math.PI / 2, 0, 0]} material={M.pier}><torusGeometry args={[R - 0.1, 0.45, 6, seg]} /></mesh>
-      <mesh geometry={G.pend} material={M.pendGold} />
-      {/* yarım kubbeler ve altlarındaki yarım silindir duvarlar (batıda kapı, doğuda apsis açıklığı) */}
-      <mesh geometry={G.semiE} material={M.semiGold} position={[R, ARCH_Y, 0]} />
-      <mesh geometry={G.semiW} material={M.semiGold} position={[-R, ARCH_Y, 0]} />
-      {cyl(0, 12, 0, Math.PI / 2 - g, M.revet, R, 'e1')}{cyl(0, 12, Math.PI / 2 + g, Math.PI, M.revet, R, 'e2')}
-      {cyl(12, ARCH_Y, 0, Math.PI / 2 - g, M.ochre, R, 'e3')}{cyl(12, ARCH_Y, Math.PI / 2 + g, Math.PI, M.ochre, R, 'e4')}
-      {cyl(0, 12, Math.PI, 1.5 * Math.PI - dg, M.revet, -R, 'w1')}{cyl(0, 12, 1.5 * Math.PI + dg, 2 * Math.PI, M.revet, -R, 'w2')}
-      {cyl(12, ARCH_Y, Math.PI, 2 * Math.PI, M.ochre, -R, 'w3')}{cyl(7.2, 12, 1.5 * Math.PI - dg, 1.5 * Math.PI + dg, M.revet, -R, 'w4')}
-      {/* apsis: yarım silindir + konk + alınlık */}
-      <mesh material={M.revet} position={[APSE.cx, APSE.springY / 2, 0]}><cylinderGeometry args={[APSE.r, APSE.r, APSE.springY, 24, 1, true, 0, Math.PI]} /></mesh>
-      <mesh geometry={G.conch} material={M.semiGold} position={[APSE.cx, APSE.springY, 0]} />
-      <mesh geometry={G.spandrel} material={M.ochre} position={[APSE.cx, 0, 0]} rotation={[0, -Math.PI / 2, 0]} />
-      {/* kuzey ve güney: timpanon duvarları */}
-      {[-1, 1].map((s) => <mesh key={s} geometry={G.tymp} material={M.ochre} position={[0, 0, s * R]} rotation={[0, s > 0 ? Math.PI : 0, 0]} />)}
-      {/* dört büyük ayak */}
-      {PIERS.map((p, i) => <mesh key={i} material={M.pier} position={[p[0], ARCH_Y / 2, p[2]]} castShadow><boxGeometry args={[7, ARCH_Y, 6]} /></mesh>)}
-      {/* dış duvarlar */}
-      {[-1, 1].map((s) => (
-        <group key={s}>
-          <mesh material={M.revet} position={[0, 6, s * AISLE_Z]} rotation={[0, s > 0 ? Math.PI : 0, 0]}><planeGeometry args={[2 * NAVE_X, 12]} /></mesh>
-          <mesh material={M.plaster} position={[0, 18.5, s * AISLE_Z]} rotation={[0, s > 0 ? Math.PI : 0, 0]}><planeGeometry args={[2 * NAVE_X, 13]} /></mesh>
-          {[-1, 1].map((e) => <mesh key={e} material={M.plaster} position={[e * NAVE_X, 12.5, s * (R + AISLE_Z) / 2]} rotation={[0, -e * Math.PI / 2, 0]}><planeGeometry args={[AISLE_Z - R, 25]} /></mesh>)}
-        </group>
-      ))}
-      {/* narteks: karanlık, alçak tavanlı giriş */}
-      <mesh position={[(NARTHEX.x0 + NARTHEX.x1) / 2, NARTHEX.h / 2, 0]}><boxGeometry args={[NARTHEX.x1 - NARTHEX.x0, NARTHEX.h, 56]} /><primitive object={useMemo(() => { const m = plaster('#6e5a42'); m.side = THREE.BackSide; const none = new THREE.MeshBasicMaterial({ visible: false }); return [none, none, m, m, m, m]; }, [])} attach="material" /></mesh>
-      {[-1, 1].map((s) => <mesh key={s} material={M.plasterDark} position={[-32, NARTHEX.h / 2, s * 15.1]}><boxGeometry args={[2.1, NARTHEX.h, 26.2]} /></mesh>)}
-      <mesh material={M.plasterDark} position={[-32, 8.35, 0]}><boxGeometry args={[2.1, 2.3, 4]} /></mesh>
-    </group>
-  );
-}
 
 /* ---------- galeriler, kirişler ---------- */
 export function Galleries() {
-  const stone = useMemo(() => marble('white', [22, 2], 0.35), []);
-  const slab = useMemo(() => marble('floor', [24, 4], 0.3), []);
-  // galeri ve yan nef dış duvarlarında içeriden parlayan pencereler (gün ışığı)
-  const wins = useMemo(() => { const g = pointedWindow(1.6, 3.4), im = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1d6').multiplyScalar(1.7), toneMapped: false }), 66), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0;
+  // yan nef ve galeri dış duvarlarında içeriden parlayan pencereler (gün ışığı)
+  const wins = useMemo(() => { const g = archPane(1.6, 3.4), im = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff1d6').multiplyScalar(1.5), toneMapped: false, side: THREE.DoubleSide }), 66), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0;
     for (const s of [-1, 1]) for (const y of [4.2, 16.5]) for (let i = 0; i < 14; i++) im.setMatrixAt(k++, M4.compose(new THREE.Vector3(-30 + ((i + 0.5) / 14) * 60, y, s * (AISLE_Z - 0.03)), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s > 0 ? Math.PI : 0), new THREE.Vector3(1, 1, 1)));
-    for (let i = 0; i < 12; i++) if (i !== 5 && i !== 6) im.setMatrixAt(k++, M4.compose(new THREE.Vector3(NARTHEX.x0 + 0.03, 4.6, -26 + ((i + 0.5) / 12) * 52), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), new THREE.Vector3(0.8, 0.8, 0.8)));   // narteks batı duvarı (loş kalsın: küçük)
+    for (let i = 0; i < 12; i++) if (i < 4 || i > 7) im.setMatrixAt(k++, M4.compose(new THREE.Vector3(NARTHEX.x0 + 0.03, 4.6, -26 + ((i + 0.5) / 12) * 52), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), new THREE.Vector3(0.8, 0.8, 0.8)));   // narteks batı duvarı (loş kalsın: küçük)
     im.count = k; return im; }, []);
-  return (
-    <group>
-      {[-1, 1].map((s) => (
-        <group key={s}>
-          <mesh material={stone} position={[0, 11.7, s * R]} castShadow><boxGeometry args={[24, 2.6, 1.3]} /></mesh>
-          <mesh material={stone} position={[0, 21.8, s * R]}><boxGeometry args={[24, 2.4, 1.2]} /></mesh>
-          <mesh material={slab} position={[0, GALLERY_Y - 0.2, s * (R + AISLE_Z) / 2 + s * 0.3]}><boxGeometry args={[2 * NAVE_X, 0.4, AISLE_Z - R - 0.6]} /></mesh>
-          <mesh material={slab} position={[0, 24.2, s * (R + AISLE_Z) / 2]}><boxGeometry args={[2 * NAVE_X, 0.4, AISLE_Z - R]} /></mesh>
-          <mesh material={stone} position={[0, GALLERY_Y + 0.55, s * (R + 0.45)]}><boxGeometry args={[24, 1.1, 0.25]} /></mesh>
-        </group>
-      ))}
-      <primitive object={wins} />
-    </group>
-  );
+  return <primitive object={wins} />;
 }
 
 /* ---------- sütunlar: tür başına tek InstancedMesh ---------- */
@@ -157,10 +55,10 @@ export function Columns({ tier }: { tier: Tier }) {
 export function Windows({ hour }: { hour: number }) {
   const list = useMemo(() => [...domeWindows().map((w) => ({ ...w, size: [1.25, 2.5] as const })), ...tympanumWindows().map((w) => ({ ...w, size: [1.7, 3.1] as const }))], []);
   const mesh = useMemo(() => {
-    const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide }), list.length);
+    const m = new THREE.InstancedMesh(archPane(1.7, 3.1), new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide }), list.length);
     list.forEach((w, i) => {
       const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.atan2(-w.n[0], -w.n[2]), 0));
-      m.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(w.pos[0] - w.n[0] * 0.12, w.pos[1], w.pos[2] - w.n[2] * 0.12), q, new THREE.Vector3(w.size[0], w.size[1], 1)));
+      m.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(w.pos[0] - w.n[0] * 0.12, w.pos[1], w.pos[2] - w.n[2] * 0.12), q, new THREE.Vector3(w.size[0] / 1.7, w.size[1] / 3.1, 1)));
       m.setColorAt(i, new THREE.Color(1, 1, 1));
     });
     return m;
@@ -184,7 +82,7 @@ const MAX_SHAFTS = 64, UP = new THREE.Vector3(0, 1, 0);
 export function GodRays({ hour, enabled, motes }: { hour: number; enabled: boolean; motes: boolean }) {
   const { beams, pools } = useMemo(() => {
     const b = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.5, 1.25, 1, 8, 1, true),
-      new THREE.MeshBasicMaterial({ color: '#e0f7fa', alphaMap: fadeTex(), transparent: true, opacity: 0.035, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide, toneMapped: false }), MAX_SHAFTS);
+      new THREE.MeshBasicMaterial({ color: '#e0f7fa', alphaMap: fadeTex(), transparent: true, opacity: 0.013, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide, toneMapped: false }), MAX_SHAFTS);
     const p = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: '#d6f3f7', transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), MAX_SHAFTS);
     b.frustumCulled = p.frustumCulled = false; return { beams: b, pools: p };
@@ -238,53 +136,78 @@ export function Mosaics({ detail, tier }: { detail: boolean; tier: Tier }) {
 
 /* ---------- Osmanlı eklemeleri, omphalion, ölçek figürleri, kandiller ---------- */
 export function Furnishings({ tier }: { tier: Tier }) {
-  const M = useMemo(() => ({ white: marble('white', [1, 2], 0.25), gold: new THREE.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: 0.3 }), green: new THREE.MeshStandardMaterial({ color: '#143524', roughness: 0.6 }), wood: wood(), lead: lead(), porph: marble('porphyry', [1, 1], 0.15), verd: marble('verd', [1, 1], 0.15), bronze: new THREE.MeshStandardMaterial({ color: '#5a4630', metalness: 0.8, roughness: 0.45 }) }), []);
+  const M = useMemo(() => ({ white: marble('white', [1, 2], 0.25), gold: new THREE.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: 0.3 }), green: new THREE.MeshStandardMaterial({ color: '#143524', roughness: 0.6 }), wood: wood(), lead: lead(), porph: marble('porphyry', [1, 1], 0.15), verd: marble('verd', [1, 1], 0.15), bronze: new THREE.MeshStandardMaterial({ color: '#5a4630', metalness: 0.8, roughness: 0.45 }), niche: new THREE.MeshStandardMaterial({ color: '#3a2e22', roughness: 0.8 }) }), []);
+  const mihrabG = useMemo(() => ({ frame: pointedWindow(2.4, 5.3), niche: pointedWindow(1.9, 4.9) }), []);
+  // müezzin mahfilleri: köşelerde ve kenarlarda başlıklı mermer sütunlar, üstlerinde kemerli kuşak, saçaklı döşeme, delikli mermer korkuluk
+  const mahfils = useMemo(() => MAHFILS.map((m) => buildMahfil(m)), []);
+  const mahfilRail = useMemo(() => new THREE.MeshStandardMaterial({ map: mahfilPanelTexture(), color: '#f3efe6', alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.4, metalness: 0 }), []);
   const roundels = useMemo(() => {
     const out: { pos: V3; rot: number }[] = [];
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) out.push({ pos: [sx * (R - 0.9), 21.5, sz * (R - 0.9)], rot: Math.atan2(-sx, -sz) });
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const a = 0.78; out.push({ pos: [sx * (R + Math.cos(a) * (R - 0.6)), 21.5, sz * Math.sin(a) * (R - 0.6)], rot: Math.atan2(-sx * Math.cos(a), -sz * Math.sin(a)) }); }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const a = 0.5; out.push({ pos: [sx * (R + Math.cos(a) * (R - 1.6)), 19.5, sz * Math.sin(a) * (R - 1.6)], rot: Math.atan2(-sx * Math.cos(a), -sz * Math.sin(a)) }); }
     return out;
   }, []);
+  // sıra: önce dört ana ayak (dört halife), sonra yarım kubbe yanları (doğuda kıbleye bakınca sağda Allah, solda Muhammed; batıda Hasan ve Hüseyin — yerleşim doğrulanmadı)
+  const roundelMats = useMemo(() => [3, 2, 5, 4, 6, 7, 1, 0].map((n) => new THREE.MeshStandardMaterial({ map: roundelTexture(ROUNDEL_NAMES[n], tier === 'low' ? 512 : 1024), transparent: true, alphaTest: 0.5, roughness: 0.45, metalness: 0.25, side: THREE.DoubleSide })), [tier]);
   const lamps = useMemo(() => {
-    // geniş çaplı, alçak asılı, üç halkalı avizeler; ampuller emissive (ton eşleme dışı, bloom eşiğinin üstünde)
-    const centers: V3[] = [[-17, 4.6, 0], [0, 5, 0], [16, 4.6, 0], [0, 4.6, -9.5], [0, 4.6, 9.5], [-9, 4.4, -8], [-9, 4.4, 8], [9, 4.4, -8], [9, 4.4, 8]];
-    const tiers: [number, number, number][] = [[4.6, 0, tier === 'low' ? 16 : 34], [3.1, 0.5, tier === 'low' ? 10 : 22], [1.6, 1, tier === 'low' ? 6 : 12]];   // yarıçap, yükseklik farkı, ampul
-    const per = tiers.reduce((n, t) => n + t[2], 0);
-    const torus = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.012, 5, 48).rotateX(Math.PI / 2), M.bronze, centers.length * tiers.length);
-    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.9, 0.9), toneMapped: false }), centers.length * per);
+    // fotoğraflardaki gibi: altın halkalı, kıvrık kollu, alev biçimli lambalı avizeler; nefte büyük, yan neflerde küçük ve alçak
+    const big: V3[] = [[-17, 4.6, 0], [0, 5, 0], [16, 4.6, 0], [0, 4.6, -9.5], [0, 4.6, 9.5], [-9, 4.4, -8], [-9, 4.4, 8], [9, 4.4, -8], [9, 4.4, 8]];
+    const small: V3[] = []; for (const sz of [-1, 1]) for (const x of [-9, -3, 3, 9]) small.push([x, 3.6, sz * 22.5]);
+    const centers = [...big.map((c) => ({ c, s: 1 })), ...small.map((c) => ({ c, s: 0.45 }))];
+    const tiers: [number, number, number][] = [[4.6, 0, tier === 'low' ? 20 : 44], [3.1, 0.5, tier === 'low' ? 14 : 30], [1.6, 1.0, tier === 'low' ? 8 : 14]];   // yarıçap, yükseklik farkı, lamba
+    const per = tiers.reduce((n, t) => n + t[2], 0), ARMS = 8;
+    const torus = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.022, 6, 64).rotateX(Math.PI / 2), M.gold, centers.length * tiers.length);
+    // kollar: halkadan göbeğe kıvrılan çeyrek yaylar
+    const arms = new THREE.InstancedMesh(new THREE.TubeGeometry(new THREE.CubicBezierCurve3(new THREE.Vector3(4.6, 0, 0), new THREE.Vector3(3.2, 0.1, 0), new THREE.Vector3(0.6, 0.3, 0), new THREE.Vector3(0.15, 1.6, 0)), 16, 0.022, 5), M.gold, centers.length * ARMS);
+    const bulbs = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.2, 7).translate(0, 0.1, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.7, 0.75), toneMapped: false }), centers.length * per);
     const chains = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 4).translate(0, 0.5, 0), M.bronze, centers.length);
-    let bi = 0;
-    centers.forEach((c, i) => {
-      chains.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(c[0], c[1] + 1, c[2]), new THREE.Quaternion(), new THREE.Vector3(1, 22, 1)));
+    const hubs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 10, 8).scale(1, 2.2, 1), M.gold, centers.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let bi = 0;
+    centers.forEach(({ c, s }, i) => {
+      chains.setMatrixAt(i, m4.compose(new THREE.Vector3(c[0], c[1] + 1.4 * s, c[2]), q.identity(), new THREE.Vector3(1, 30, 1)));
+      hubs.setMatrixAt(i, m4.compose(new THREE.Vector3(c[0], c[1] - 0.25 * s, c[2]), q.identity(), new THREE.Vector3(s, s, s)));
       tiers.forEach(([rad, dy, n], k) => {
-        torus.setMatrixAt(i * tiers.length + k, new THREE.Matrix4().compose(new THREE.Vector3(c[0], c[1] + dy, c[2]), new THREE.Quaternion(), new THREE.Vector3(rad, 4, rad)));
-        for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + k; bulbs.setMatrixAt(bi++, new THREE.Matrix4().makeTranslation(c[0] + Math.cos(a) * rad, c[1] + dy - 0.14, c[2] + Math.sin(a) * rad)); }
+        torus.setMatrixAt(i * tiers.length + k, m4.compose(new THREE.Vector3(c[0], c[1] + dy * s, c[2]), q.identity(), new THREE.Vector3(rad * s, s, rad * s)));
+        for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + k; bulbs.setMatrixAt(bi++, m4.makeTranslation(c[0] + Math.cos(a) * rad * s, c[1] + dy * s + 0.02, c[2] + Math.sin(a) * rad * s)); }
       });
+      for (let k = 0; k < ARMS; k++) {   // kıvrık kol: dış halkadan göbeğe
+        arms.setMatrixAt(i * ARMS + k, m4.compose(new THREE.Vector3(c[0], c[1], c[2]), q.setFromEuler(e.set(0, (k / ARMS) * Math.PI * 2, 0)), new THREE.Vector3(s, s, s)));
+      }
     });
-    return { torus, bulbs, chains, rings: centers };
-  }, [M.bronze, tier]);
+    return { torus, bulbs, chains, arms, hubs, rings: centers.map((x) => x.c) };
+  }, [M.bronze, M.gold, tier]);
   return (
     <group>
-      {/* hat levhaları: yeri ve boyutu; yazı yeniden üretilmedi */}
-      {roundels.map((r, i) => (
-        <group key={i} position={r.pos} rotation={[0, r.rot, 0]}>
-          <mesh material={M.green}><circleGeometry args={[3.75, 40]} /></mesh>
-          <mesh material={M.gold} position={[0, 0, 0.02]}><ringGeometry args={[3.5, 3.75, 40]} /></mesh>
-        </group>
-      ))}
+      {/* hat levhaları: yeşil zemin, altın çerçeve ve yazı (sade yazı tipi; özgün hat değil) */}
+      {roundels.map((r, i) => <mesh key={i} position={r.pos} rotation={[0, r.rot, 0]} material={roundelMats[i]}><circleGeometry args={[3.75, 48]} /></mesh>)}
       {/* omphalion: renkli mermer daireler */}
       <group position={[9, 0.02, 8.5]} rotation={[-Math.PI / 2, 0, 0]}>
         <mesh material={M.white}><planeGeometry args={[5.6, 5.6]} /></mesh>
         <mesh material={M.porph} position={[0, 0, 0.005]}><circleGeometry args={[1.55, 40]} /></mesh>
         {[[-1.9, 1.9], [1.9, 1.9], [-1.9, -1.9], [1.9, -1.9], [0, 2.1], [0, -2.1], [2.1, 0], [-2.1, 0]].map(([x, y], i) => <mesh key={i} material={i % 2 ? M.verd : M.porph} position={[x, y, 0.005]}><circleGeometry args={[i < 4 ? 0.62 : 0.42, 24]} /></mesh>)}
       </group>
-      {/* mihrap: apsiste, eksenin biraz güneyinde ve kıbleye dönük */}
+      {/* mihrap: apsiste, eksenin biraz güneyinde ve kıbleye dönük; beyaz mermer çerçeve, altın kenarlı sivri kemerli niş, üstte altın yazı kuşağı */}
       <group position={MIHRAB} rotation={[0, -Math.PI / 2 - 0.22, 0]}>
-        <mesh material={M.white} position={[0, 2.6, 0]}><boxGeometry args={[3, 5.2, 0.5]} /></mesh>
-        <mesh material={M.gold} position={[0, 2.2, 0.27]}><planeGeometry args={[1.5, 3.6]} /></mesh>
-        <mesh material={M.gold} position={[0, 5.9, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[1.2, 1.5, 4]} /></mesh>
-        {[-1, 1].map((s) => <mesh key={s} material={M.bronze} position={[s * 2.2, 1.1, 0.6]}><cylinderGeometry args={[0.22, 0.3, 2.2, 10]} /></mesh>)}
+        <mesh material={M.white} position={[0, 3.9, 0]} castShadow><boxGeometry args={[3.8, 7.8, 0.7]} /></mesh>
+        <mesh material={M.gold} position={[0, 0.25, 0.352]} geometry={mihrabG.frame} />
+        <mesh material={M.niche} position={[0, 0.45, 0.356]} geometry={mihrabG.niche} />
+        <mesh material={M.gold} position={[0, 6.75, 0.36]}><planeGeometry args={[3.2, 0.8]} /></mesh>
+        <mesh material={M.green} position={[0, 6.75, 0.362]}><planeGeometry args={[2.9, 0.55]} /></mesh>
+        <mesh material={M.gold} position={[0, 8.2, 0]}><coneGeometry args={[0.9, 1.2, 4]} /></mesh>
+        {[-1, 1].map((s) => (
+          <group key={s} position={[s * 2.6, 0, 0.9]}>
+            <mesh material={M.bronze} position={[0, 1.4, 0]}><cylinderGeometry args={[0.2, 0.4, 2.8, 12]} /></mesh>
+            <mesh material={M.white} position={[0, 3.3, 0]}><cylinderGeometry args={[0.16, 0.16, 1.0, 10]} /></mesh>
+          </group>
+        ))}
       </group>
+      {/* müezzin mahfilleri (konum doğrulanmadı) */}
+      {mahfils.map(({ m, g, rail }, i) => (
+        <group key={i} position={[m.c[0], 0, m.c[1]]} rotation={[0, m.rot, 0]}>
+          <mesh geometry={g} material={M.white} castShadow receiveShadow />
+          <mesh geometry={rail} material={mahfilRail} castShadow />
+        </group>
+      ))}
       {/* minber */}
       <group position={MINBAR} rotation={[0, -Math.PI / 2 - 0.22, 0]}>
         {Array.from({ length: 9 }, (_, i) => <mesh key={i} material={M.white} position={[0, 0.3 + i * 0.6, 3.6 - i * 0.8]} castShadow><boxGeometry args={[1.3, 0.6 + i * 0.02, 0.8]} /></mesh>)}
@@ -294,7 +217,7 @@ export function Furnishings({ tier }: { tier: Tier }) {
       </group>
       {/* İmparator Kapısı: bronz kaplı kanatlar (açık) */}
       {[-1, 1].map((s) => <mesh key={s} material={M.bronze} position={[-33.3, 3.6, s * 2.9]} rotation={[0, s * 0.5, 0]} castShadow><boxGeometry args={[0.16, 7.2, 2]} /></mesh>)}
-      <primitive object={lamps.torus} /><primitive object={lamps.bulbs} /><primitive object={lamps.chains} />
+      <primitive object={lamps.torus} /><primitive object={lamps.bulbs} /><primitive object={lamps.chains} /><primitive object={lamps.arms} /><primitive object={lamps.hubs} />
       {lamps.rings.slice(0, tier === 'low' ? 1 : 5).map((r, i) => <pointLight key={i} position={[r[0], r[1] - 0.4, r[2]]} color="#FFD700" intensity={14} distance={22} decay={1.7} />)}
     </group>
   );
@@ -314,32 +237,83 @@ export function Lighting({ hour, shadows, focus, outside }: { hour: number; shad
     <group>
       <Environment resolution={64} frames={1} key={Math.round(hour * 2)}>
         <color attach="background" args={['#4a3a28']} />
-        {[0, 1, 2, 3].map((i) => <Lightformer key={i} form="rect" intensity={0.9 + day * 0.8} color="#ffd9a6" position={[Math.cos(i * Math.PI / 2) * 10, 3, Math.sin(i * Math.PI / 2) * 10]} scale={[8, 8, 1]} target={[0, 0, 0]} />)}
+        {[0, 1, 2, 3].map((i) => <Lightformer key={i} form="rect" intensity={0.45 + day * 0.45} color="#ffd9a6" position={[Math.cos(i * Math.PI / 2) * 10, 3, Math.sin(i * Math.PI / 2) * 10]} scale={[8, 8, 1]} target={[0, 0, 0]} />)}
         <Lightformer form="ring" intensity={2.2 * day + 0.3} color="#fff1d8" position={[0, 12, 0]} rotation-x={Math.PI / 2} scale={12} />
         <Lightformer form="rect" intensity={3.5 * day} color={color} position={[s[0] * 10, Math.max(2, s[1] * 10), s[2] * 10]} scale={[6, 6, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={0.5} color="#ffc98a" position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[20, 20, 1]} />
       </Environment>
-      <hemisphereLight args={['#E0F7FA', '#5a4a1e', 0.18 + day * 0.4]} />
-      <ambientLight intensity={0.22} color="#FFD700" />
+      <hemisphereLight args={['#E0F7FA', '#5a4a1e', 0.08 + day * 0.2]} />
+      <ambientLight intensity={0.06} color="#ffcf8a" />
       {/* dış mekân güneşi OutdoorSun'da. Kubbe demetinin gölgesi avludayken çizilmez; ışık ve castShadow sabit kalır (shader yeniden derlenmesin) */}
       <spotLight ref={sun} shadow-autoUpdate={!outside} angle={0.42} penumbra={0.8} intensity={day * 3800} distance={170} decay={2} color="#E0F7FA"
         castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0006} />
       <spotLight ref={mih} position={[MIHRAB[0] - 9, 14, MIHRAB[2] - 1]} angle={0.3} penumbra={0.7} intensity={focus * 900} distance={30} decay={2} color="#ffe0b0" />
       <pointLight position={[-37.5, 6.5, 0]} intensity={14} distance={16} decay={2} color="#ffb877" />
+      <pointLight position={[-53.5, 6.5, 0]} intensity={10} distance={14} decay={2} color="#ffb877" />
     </group>
   );
 }
 
 /** İç–dış geçiş: bölge değişince arka plan ve sis yoğunluğu anında değişir */
-export function Atmosphere({ outside }: { outside: boolean }) {
+export function Atmosphere({ outside, sky = outside }: { outside: boolean; sky?: boolean }) {
   const { scene } = useThree();
   // tek bir sis nesnesi: değiştirmek yerine rengi/yoğunluğu güncellenir (yeni nesne shader'ları yeniden derletebilir)
-  const fog = useMemo(() => new THREE.FogExp2('#c4d8ea', 0.0045), []);
+  const fog = useMemo(() => new THREE.FogExp2('#c4d8ea', 0.0018), []);
   useEffect(() => { scene.fog = fog; return () => { scene.fog = null; }; }, [scene, fog]);
   useEffect(() => {
-    scene.background = new THREE.Color(outside ? '#a9c9e8' : '#0d0906');
-    fog.color.set(outside ? '#c4d8ea' : '#1a120b'); fog.density = outside ? 0.0045 : 0.0012;
-  }, [scene, fog, outside]);
+    scene.background = new THREE.Color(sky ? '#a9c9e8' : '#0d0906');
+    fog.color.set(outside ? '#c4d8ea' : '#1a120b'); fog.density = outside ? 0.0018 : 0.0012;
+  }, [scene, fog, outside, sky]);
   return null;
 }
 export { APEX_Y };
+
+/** Mahfil korkuluğu: Osmanlı mermer şebekesi — çerçeve içinde sekiz köşeli yıldız ve baklava delikleri (saydam), 256 × 256, 0,9 m'lik pano */
+let _mahfilPanel: THREE.Texture | null = null;
+function mahfilPanelTexture(): THREE.Texture | null {
+  if (_mahfilPanel || typeof document === 'undefined') return _mahfilPanel;
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); if (!g) return null;
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, S, S);
+  g.fillStyle = 'rgba(120,110,95,.18)'; g.fillRect(0, 22, S, 3); g.fillRect(0, S - 25, S, 3); g.fillRect(20, 0, 3, S); g.fillRect(S - 23, 0, 3, S);   // çerçeve kabartma gölgesi
+  g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000';   // tam opak kalemle kes (saydam kalem deliği yarım açar)
+  const star = (cx: number, cy: number, r: number) => { g.beginPath(); for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2 + Math.PI / 16, rr = k % 2 ? r * 0.62 : r; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+  const diamond = (cx: number, cy: number, r: number) => { g.beginPath(); g.moveTo(cx, cy - r); g.lineTo(cx + r * 0.55, cy); g.lineTo(cx, cy + r); g.lineTo(cx - r * 0.55, cy); g.closePath(); g.fill(); };
+  for (const [x, y] of [[80, 80], [176, 80], [80, 176], [176, 176]]) star(x, y, 36);
+  diamond(128, 128, 30); for (const [x, y] of [[128, 50], [128, 206], [50, 128], [206, 128]]) diamond(x, y, 16);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8;
+  return (_mahfilPanel = t);
+}
+/** Mahfil geometrisi (yerel eksenler: x genişlik, z derinlik). Beyaz mermer gövde tek geometri, korkuluk panoları ayrı. */
+function buildMahfil(m: (typeof MAHFILS)[number]) {
+  const hw = m.w / 2, hd = m.d / 2, nS = Math.max(1, Math.round(m.arches * m.d / m.w));
+  const sides: [number, number, number, number, number][] = [[-hw, -hd, hw, -hd, m.arches], [hw, -hd, hw, hd, nS], [hw, hd, -hw, hd, m.arches], [-hw, hd, -hw, -hd, nS]];
+  const maxR = Math.max(m.w / m.arches, m.d / nS) / 2, spring = m.h - 0.3 - maxR;   // bütün kemerler aynı üzengi yüksekliğinde
+  const parts: THREE.BufferGeometry[] = [], rail: THREE.BufferGeometry[] = [], cols = new Map<string, [number, number]>();
+  for (const [ax, az, bx, bz, n] of sides) {
+    const p = line(ax, az, bx, bz), L = p.length;
+    for (let i = 0; i <= n; i++) { const [x, z] = p.at((i * L) / n); cols.set(`${x.toFixed(2)},${z.toFixed(2)}`, [x, z]); }
+    // kemerli kuşak: sütun başlıklarından döşemeye; açıklıklar kuşağın altını tümüyle keser
+    parts.push(archWall(p, { y0: spring, y1: m.h, thick: 0.36, uv: [1.5, 1.5], step: 0.25, openings: [{ s0: 0, s1: L, yBot: spring - 1, ySpring: spring, arches: n }] }));
+    // korkuluk panoları: döşeme kenarından 0,12 m içeride, 0,95 m yüksek; uv.x metre / 0,9 (pano tekrar eder)
+    const q = line(ax * (1 - 0.12 / hw), az * (1 - 0.12 / hd), bx * (1 - 0.12 / hw), bz * (1 - 0.12 / hd)), Lq = q.length, [x0, z0] = q.at(0), [x1, z1] = q.at(Lq), y0 = m.h + 0.22, y1 = y0 + 0.95, u = Math.max(1, Math.round(Lq / 0.9));
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.Float32BufferAttribute([x0, y0, z0, x1, y0, z1, x1, y1, z1, x0, y0, z0, x1, y1, z1, x0, y1, z0], 3));
+    pg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, u, 0, u, 1, 0, 0, u, 1, 0, 1], 2)); pg.computeVertexNormals(); rail.push(pg);
+    // küpeşte
+    const ang = Math.atan2(-(z1 - z0), x1 - x0);
+    parts.push(new THREE.BoxGeometry(Lq + 0.16, 0.1, 0.16).rotateY(ang).translate((x0 + x1) / 2, y1 + 0.05, (z0 + z1) / 2));
+  }
+  const capH = 0.3, baseH = 0.22, shaft = spring - capH - baseH;
+  for (const [x, z] of cols.values()) {
+    parts.push(new THREE.BoxGeometry(0.42, baseH, 0.42).translate(x, baseH / 2, z));                                   // kaide
+    parts.push(new THREE.CylinderGeometry(0.13, 0.15, shaft, 14).translate(x, baseH + shaft / 2, z));                  // gövde
+    parts.push(new THREE.CylinderGeometry(0.24, 0.14, capH - 0.08, 8).translate(x, spring - 0.08 - (capH - 0.08) / 2, z));   // başlık
+    parts.push(new THREE.BoxGeometry(0.46, 0.08, 0.46).translate(x, spring - 0.04, z));                                 // abaküs
+  }
+  // döşeme, altında ince silme, korkuluk köşe babaları
+  parts.push(new THREE.BoxGeometry(m.w + 0.5, 0.22, m.d + 0.5).translate(0, m.h + 0.11, 0));
+  parts.push(new THREE.BoxGeometry(m.w + 0.3, 0.1, m.d + 0.3).translate(0, m.h - 0.05, 0));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(new THREE.BoxGeometry(0.2, 1.1, 0.2).translate(sx * (hw - 0.12), m.h + 0.22 + 0.55, sz * (hd - 0.12)));
+  const prep = (x: THREE.BufferGeometry) => { const y = x.index ? x.toNonIndexed() : x; for (const k of Object.keys(y.attributes)) if (k !== 'position' && k !== 'uv') y.deleteAttribute(k); y.computeVertexNormals(); return y; };
+  return { m, g: mergeGeometries(parts.map(prep))!, rail: mergeGeometries(rail)! };
+}
