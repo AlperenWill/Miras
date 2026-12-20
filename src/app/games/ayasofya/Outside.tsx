@@ -11,9 +11,12 @@
  */
 import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Alem, WindowRow, grass, makeMats, pointedWindow, sbox, scyl, uvScale, withRepeat, type Mats } from '../topkapi/kit';
 import { Birds } from '../topkapi/Courtyards';
+import { weatherShell } from './outsideWeather';
+import { HERITAGE_TREES, MEKTEP, MUVAKKIT, OutsideHeritage } from './OutsideHeritage';
 import { AISLE_Z, ARCH_Y, DOME_RISE, DOME_WINDOWS, NARTHEX, R, RING_Y, APEX_Y } from './hagia';
 import { DOOR_HALF, FACADE_DOOR, FACADE_X, SADIRVAN, YARD, yardTrees, type Tree } from './walk';
 
@@ -329,7 +332,9 @@ function CodeShell({ hi }: { hi: boolean }) {
 const MODEL_URL = `${import.meta.env.BASE_URL}ayasofya/ayasofya-dis.glb`;
 function ShellModel() {
   const { scene } = useGLTF(MODEL_URL, false, true);
-  useEffect(() => { scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); }, [scene]);
+  useEffect(() => { scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    weatherShell(scene);   // sıvaya ve payandalara eskime katmanı (outsideWeather.ts)
+  }, [scene]);
   return <primitive object={scene} />;
 }
 class Fallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
@@ -386,7 +391,15 @@ function YardWall({ m }: { m: Mats }) {
 const OUTER_TREES: Tree[] = (() => { const out: Tree[] = []; let sd = 5; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   for (let x = YARD.x0 + 2; x < YARD.x1 + 6; x += 9) for (const s of [-1, 1]) out.push({ x: x + (r() - 0.5) * 3, z: s * (YARD.z + 9 + r() * 4), kind: 'cinar', s: 1 + r() * 0.35 });
   for (let z = -YARD.z; z <= YARD.z; z += 9) if (Math.abs(z) > 10) out.push({ x: YARD.x0 - 10 - r() * 4, z: z + (r() - 0.5) * 3, kind: 'cinar', s: 1 + r() * 0.35 });
-  return out; })();
+  // mektep ve muvakkithanenin yerini boşalt (OutsideHeritage.tsx)
+  return out.filter((t) => !(Math.abs(t.x - MEKTEP.x) < MEKTEP.w / 2 + 4 && Math.abs(t.z - MEKTEP.z) < MEKTEP.d / 2 + 4) && Math.hypot(t.x - MUVAKKIT.x, t.z - MUVAKKIT.z) > 8); })();
+/** Yalnızca geliştirme: `?debug&dbgcam` ile `window.__ayaCam = [x, y, z, hedefX, hedefY, hedefZ]` kamerayı serbest konuma alır (ekran görüntüsü için).
+ *  Oyun kamerasından sonra, efekt çiziminden (öncelik 1) önce çalışır. */
+const DBG_CAM = typeof location !== 'undefined' && location.search.includes('dbgcam');
+function DebugCam() {
+  useFrame(({ camera }) => { const v = (window as unknown as { __ayaCam?: number[] }).__ayaCam; if (v) { camera.position.set(v[0], v[1], v[2]); camera.lookAt(v[3], v[4], v[5]); } }, 0.5);
+  return null;
+}
 export function Outside({ hi, low, outside }: { hi: boolean; low: boolean; outside: boolean }) {
   const m = useMemo(() => makeMats(hi), [hi]);
   const shell = <CodeShell hi={hi} />;
@@ -394,13 +407,15 @@ export function Outside({ hi, low, outside }: { hi: boolean; low: boolean; outsi
     <group>
       <Ground />
       <YardWall m={m} />
-      <group visible={outside}><Fallback fallback={shell}><Suspense fallback={shell}><ShellModel /></Suspense></Fallback></group>
+      <group visible={outside}><Fallback fallback={shell}><Suspense fallback={shell}><ShellModel /></Suspense></Fallback><OutsideHeritage m={m} low={low} /></group>
       <group visible={!outside}><FacadeInside /></group>
       <Trees list={yardTrees()} />
       <Trees list={OUTER_TREES} detail={1} />
+      <group visible={outside}><Trees list={HERITAGE_TREES} detail={1} /></group>
       <group visible={outside}><GrassTufts low={low} /></group>
       <Flowers low={low} />
       <Birds n={low ? 10 : 22} cx={-10} cz={0} y={62} />
+      {DBG_CAM && <DebugCam />}
     </group>
   );
 }
