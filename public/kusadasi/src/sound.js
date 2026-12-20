@@ -3,7 +3,7 @@ import { buildings } from './layout.js';
 const shopNames=new Set(buildings.filter(b=>b.shop).map(b=>b.shop.name));
 
 export function atmosphere() {
-  let context, output, ambient, waves, wind, town, lastBird=0, nextStep=0, buffer;
+  let context, output, ambient, waves, wind, town, lastBird=0, buffer;
   function noise(seconds) {
     const result=context.createBuffer(1,Math.floor(context.sampleRate*seconds),context.sampleRate);
     const samples=result.getChannelData(0);
@@ -77,10 +77,6 @@ export function atmosphere() {
       if(active && !settings.muted && coast && now-lastBird>17){
         bird();
         lastBird=now+Math.random()*11;
-      }
-      if(active && !settings.muted && speed>.08 && now>=nextStep){
-        cue('lowpass',zone==='Mendirek'?470:island?680:1040,.14,.087,output);
-        nextStep=now+(speed>4?.26:.43);
       }
     },
   };

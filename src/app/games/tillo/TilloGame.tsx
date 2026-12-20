@@ -36,7 +36,7 @@ type Card = Pick<Spot, 'id' | 'name' | 'kicker' | 'text' | 'source'>;
 interface S { started: boolean; card: Card | null; seen: string[]; near: Spot | null; endShown: boolean; win: number; winFixed: boolean; lit: boolean; day: number; watching: boolean; atWin: boolean; panel: boolean; toast: string | null; set: (p: Partial<S>) => void }
 const INITIAL = { started: false, card: null, seen: [] as string[], near: null, endShown: false, win: OLD_WIN, winFixed: false, lit: false, day: dayOf(6, 1), watching: false, atWin: false, panel: false, toast: null as string | null };
 const useTil = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.04 }, speed: 0, bob: 0, step: 0, t: 0, beam: 0, fly: null as null | [number, number, number] };
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.04 }, speed: 0, bob: 0, t: 0, beam: 0, fly: null as null | [number, number, number] };
 const pause = { on: false };
 const keys = new Set<string>();
 let toastT: ReturnType<typeof setTimeout> | undefined;
@@ -231,7 +231,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, len), y = live.view.yaw, f = -wy, s = wx;
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
     const [nx, nz] = slide([live.x, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
-    live.step += moved; if (live.step > 0.7) { live.step = 0; audio.step(900); } live.bob += moved * 2.4;
+    live.bob += moved * 2.4;
     const near = S.started ? nearestSpot(live.x, live.z) : null; if ((near?.id ?? '') !== nearId.current) { nearId.current = near?.id ?? ''; S.set({ near }); }
     const atWin = Math.hypot(live.x - WIN_AT[0], live.z - WIN_AT[1]) < 1.3 || (live.x > 2.4 && Math.abs(live.z) < 3 && Math.abs(live.x) < 3.4 && Math.abs(live.z) < 3.4); if (atWin !== S.atWin) S.set({ atWin });
     const gy = groundY(live.x, live.z), sway = live.speed > 0.2 ? Math.sin(live.bob) * 0.03 : 0;

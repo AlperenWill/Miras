@@ -169,7 +169,7 @@ function Halos({ saver }: { saver: boolean }) {
 const _c = new THREE.Vector3(), _l = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
 function Controller() {
   const { camera, gl } = useThree();
-  const st = useRef({ step: 0, near: '', zone: '' as Zone | '', chimed: new Set<string>(), fov: 55, last: 0 }), cam = useRef({ p: new THREE.Vector3(0, 2.6, 18), q: new THREE.Quaternion() });
+  const st = useRef({ near: '', zone: '' as Zone | '', chimed: new Set<string>(), fov: 55, last: 0 }), cam = useRef({ p: new THREE.Vector3(0, 2.6, 18), q: new THREE.Quaternion() });
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState(), t = clock.elapsedTime, xr = gl.xr.isPresenting;
     // serbest yürüyüş: bakılan yöne W/S + A/D (joystick); Shift: koş. Yalnızca duvar, sütun, eşya ve düşme engeller (palace.supportAt).
@@ -185,7 +185,6 @@ function Controller() {
     if (idir) { const sp = moveSpeed() * Math.min(1, Math.hypot(live.input, live.strafe)) * dt; slideWalk(live, idir[0] * sp, idir[1] * sp); }
     const P = here(), r = live.rig, moved = Math.hypot(live.x - x0, live.z - z0);
     r.x = P[0]; r.y = P[1]; r.z = P[2]; r.speed = dt > 0 ? moved / dt : 0;   // ilk karede dt = 0 olabilir: NaN animasyonu kalıcı bozar
-    st.current.step += moved; if (st.current.step > 0.75) { st.current.step = 0; palaceAudio.step(routeAt(closestS(P)).surface); }
     // bölge, yakın nesne, kristal tınısı
     const z = zoneAt(P); if (z !== st.current.zone) { st.current.zone = z; S.set({ zone: z }); }
     const n = nearSparkleAt(P); if ((n?.id ?? '') !== st.current.near) { st.current.near = n?.id ?? ''; S.set({ near: n }); if (n && !st.current.chimed.has(n.id) && (n.material === 'kristal' || n.material === 'altin')) { st.current.chimed.add(n.id); palaceAudio.chime(n.pos); } }

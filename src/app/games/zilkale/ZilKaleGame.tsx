@@ -34,7 +34,7 @@ const SUN_DIR = new THREE.Vector3(0.5, 0.6, -0.6).normalize();
 interface S { started: boolean; card: Spot | null; seen: string[]; near: Spot | null; endShown: boolean; toast: string | null; set: (p: Partial<S>) => void }
 const INITIAL = { started: false, card: null, seen: [] as string[], near: null, endShown: false, toast: null as string | null };
 const useZil = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.02 }, speed: 0, bob: 0, step: 0 };
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.02 }, speed: 0, bob: 0 };
 const pause = { on: false };
 const keys = new Set<string>();
 let toastT: ReturnType<typeof setTimeout> | undefined;
@@ -174,7 +174,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, len), y = live.view.yaw, f = -wy, s = wx;
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
     const [nx, nz] = slide([live.x, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
-    live.step += moved; if (live.step > 0.7) { live.step = 0; audio.step(800); } live.bob += moved * 2.4;
+    live.bob += moved * 2.4;
     const near = S.started ? nearestSpot(live.x, live.z) : null; if ((near?.id ?? '') !== nearId.current) { nearId.current = near?.id ?? ''; S.set({ near }); }
     const sway = live.speed > 0.2 ? Math.sin(live.bob) * 0.03 : 0;
     applyFp(camera, live.x, groundY(live.x, live.z) + EYE, live.z, live.view, sway);

@@ -250,7 +250,7 @@ function Motes({ on }: { on: boolean }) {
 const _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new THREE.Vector3(), _l = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
 function Controller({ L }: { L: Layout }) {
   const { camera, gl } = useThree();
-  const st = useRef({ step: 0, bob: 0, key: '', last: 0 }), cam = useRef({ p: new THREE.Vector3(live.x, 1.62, live.z), q: new THREE.Quaternion() });
+  const st = useRef({ bob: 0, key: '', last: 0 }), cam = useRef({ p: new THREE.Vector3(live.x, 1.62, live.z), q: new THREE.Quaternion() });
   useEffect(() => { cam.current.p.set(live.x, 1.62, live.z); }, [L]);
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), S = useBz.getState(), t = clock.elapsedTime;
@@ -265,7 +265,7 @@ function Controller({ L }: { L: Layout }) {
       live.yaw -= live.turn * dt * 1.8;
       const sp = moveSpeed(), fx = -Math.sin(live.yaw), fz = -Math.cos(live.yaw), rx = Math.cos(live.yaw), rz = -Math.sin(live.yaw);
       const mx = (fx * fwd + rx * strafe) * sp * dt, mz = (fz * fwd + rz * strafe) * sp * dt, [nx, nz] = slide(L, [live.x, live.z], mx, mz), moved = Math.hypot(nx - live.x, nz - live.z);
-      live.x = nx; live.z = nz; st.current.bob += moved * 2.4; st.current.step += moved; if (st.current.step > 0.72) { st.current.step = 0; bazaarAudio.step(); }
+      live.x = nx; live.z = nz; st.current.bob += moved * 2.4;
       // yakındaki esnaf / dükkân kapısı → düğmeler
       const e = nearestEsnaf(L, live.x, live.z), sh = e ? null : shopAtDoor(L, live.x, live.z, 1.5), k = `${e?.id ?? ''}|${sh?.id ?? ''}`;
       if (k !== st.current.key) { st.current.key = k; S.set({ prompt: { esnaf: e?.id ?? null, shop: sh?.id ?? null } }); }

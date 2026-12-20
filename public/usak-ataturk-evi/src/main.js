@@ -30,7 +30,7 @@ function launch(){
   const touchDevice=matchMedia('(pointer:coarse)');
   const audio=createAudio(), points=[...exhibits,...guides];
   let saved=readSave(), data=saved||fresh(), p={...spawn}, mode='home', returnTo='home', current=null;
-  let started=false, mapFloor=0, elapsed=0, stride=0, previous=performance.now(), lastInterior=false;
+  let started=false, mapFloor=0, elapsed=0, previous=performance.now(), lastInterior=false;
   let cameraHeight=1.65;
   const floor=()=>p.y>=level/2?1:0;
   const inside=()=>Math.abs(p.x)<7 && Math.abs(p.z)<5.52;
@@ -153,10 +153,7 @@ function launch(){
       const speed=(m.run?7.2:3.6)*dt/normal;
       const dx=(m.x*Math.cos(p.yaw)-m.z*Math.sin(p.yaw))*speed;
       const dz=(-m.x*Math.sin(p.yaw)-m.z*Math.cos(p.yaw))*speed;
-      const oldX=p.x,oldZ=p.z;
       stepPlayer(p,dx,dz,solids);
-      stride+=Math.hypot(p.x-oldX,p.z-oldZ);
-      if(stride>.86){audio.step(inside());stride=0;}
       if(lastInterior!==inside()){lastInterior=inside();audio.room(lastInterior);}
       current=nearby();
       prompt.hidden=!current;

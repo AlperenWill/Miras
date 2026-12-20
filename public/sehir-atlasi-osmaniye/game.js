@@ -371,7 +371,7 @@ function journal(){
   // pause(): ortak ≡ menü (aşağıda, miras-ui bloğunda)
   $('menu').onclick=()=>mode==='play'?pause():null;
   let nextMusic=0,noteIndex=0;
-  let ctx,master,wind,enabled=false,volume=45,nextCall=0,step=0;
+  let ctx,master,wind,enabled=false,volume=45,nextCall=0;
   function chime(hz,length=.14,amp=.024,type='sine',end=hz){if(!ctx||!enabled)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,end),t+length);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+length);o.connect(g).connect(master);o.start();o.stop(t+length+.01)}
   function setAudio(val){try{if(val&&!ctx){ctx=new AudioContext();master=ctx.createGain();master.connect(ctx.destination);const buff=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),data=buff.getChannelData(0);let acc=0;for(let i=0;i<data.length;i++){acc=.97*acc+.03*(Math.random()*2-1);data[i]=acc}const src=ctx.createBufferSource();src.buffer=buff;src.loop=true;wind=ctx.createBiquadFilter();wind.type='lowpass';src.connect(wind).connect(master);src.start()}enabled=val;if(ctx){ctx.resume().catch(()=>{});master.gain.setTargetAtTime(val?volume/100:0,ctx.currentTime,.06)}$('audio').textContent=val?'Ses açık':'Ses kapalı'}catch{$('audio').textContent='Ses kullanılamıyor'}}
   $('audio').onclick=()=>setAudio(!enabled);
@@ -402,7 +402,7 @@ function journal(){
     yaw+=((keys.has('ArrowLeft')?1:0)-(keys.has('ArrowRight')?1:0))*dt*1.8;
     const gain=1-Math.exp(-12*dt);velocity.x+=((s*Math.cos(yaw)-f*Math.sin(yaw))*RUN()/l-velocity.x)*gain;velocity.z+=((-f*Math.cos(yaw)-s*Math.sin(yaw))*RUN()/l-velocity.z)*gain;
     const x=pos.x+velocity.x*dt,z=pos.z+velocity.z*dt;if(free(x,pos.z))pos.x=x;if(free(pos.x,z))pos.z=z;
-    vertical-=dt*9.8;alt=Math.max(0,alt+vertical*dt);if(!alt)vertical=0;const speed=Math.hypot(velocity.x,velocity.z);step+=speed*dt;if(step>1.6&&!alt){step=0;chime(104,.07,.052,'triangle',44)}
+    vertical-=dt*9.8;alt=Math.max(0,alt+vertical*dt);if(!alt)vertical=0;const speed=Math.hypot(velocity.x,velocity.z);
     cam.position.set(pos.x,1.63+alt+.016*Math.sin(time*9)*Math.min(1,speed),pos.z);cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);nearby()
   }
   // ---- Miras. Haritası ortak arayüzü (public/miras-ui): ≡ menü, görev rozeti, etkileşim istemi, ortak ayarlar ----

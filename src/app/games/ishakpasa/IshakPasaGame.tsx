@@ -137,9 +137,9 @@ function Controller() {
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState();
     if (!S.started) { camera.position.set(110, 26, 70); camera.quaternion.copy(_q.setFromRotationMatrix(_m.lookAt(camera.position, _l.set(0, 6, -6), THREE.Object3D.DEFAULT_UP))); return; }
-    if (nav.to !== null) { const d = nav.to - live.s, st = Math.sign(d) * Math.min(Math.abs(d), nav.speed * dt); live.s += st; live.v = 0; if (st) audio.step(800); if (Math.abs(nav.to - live.s) < 0.01) nav.to = null; }
+    if (nav.to !== null) { const d = nav.to - live.s, st = Math.sign(d) * Math.min(Math.abs(d), nav.speed * dt); live.s += st; live.v = 0; if (Math.abs(nav.to - live.s) < 0.01) nav.to = null; }
     if (nav.turn) { const k = Math.sign(nav.turn) * Math.min(Math.abs(nav.turn), dt * 4); live.yaw += k; nav.turn -= k; }
-    if (stepWalk(camera, live, cs.current, { ROUTE_LEN, routeAt }, dt, !S.card && !S.puzzle && !S.listOpen && nav.to === null && !pause.on, moveSpeed(), 1.65, 1.2)) audio.step(800);
+    stepWalk(camera, live, cs.current, { ROUTE_LEN, routeAt }, dt, !S.card && !S.puzzle && !S.listOpen && nav.to === null && !pause.on, moveSpeed(), 1.65, 1.2);
     const n = nav.to === null ? nearStop(live.s) : null, id = n?.id ?? '';   // yolculuk sırasında aradaki duraklar bulmaca açmaz
     const focus = S.puzzle ?? S.card;   // bulmaca/kart açıkken kamera panoya döner: tamamlanan motif görünür
     if (focus) { const [px, py, pz] = focus.panel.at, dx = px - camera.position.x, dz = pz - camera.position.z, want = wrapA(Math.atan2(-dx, -dz) - cs.current.head);

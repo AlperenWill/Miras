@@ -104,7 +104,7 @@
     let active = false, isLocked = false, isTalking = false, looking = false;
     let targetYaw = player.yaw, targetPitch = player.pitch, nearby = null;
     const saved = loadProgress(maps);
-    let progress = saved.levels[0], toastTimer = 0, audio = null, muted = false, masterGain = null, ambientGain = null, stepBuffer = null, footstepClock = 0, birdTimer = 0, marketUpdateTimer = 0;
+    let progress = saved.levels[0], toastTimer = 0, audio = null, muted = false, masterGain = null, ambientGain = null, stepBuffer = null, birdTimer = 0, marketUpdateTimer = 0;
     const marketVoices = [];
     let last = 0, walkTime = 0;
     const keys = {};
@@ -1065,10 +1065,6 @@
         if (mag < .01) { player.vx *= Math.exp(-12 * dt); player.vz *= Math.exp(-12 * dt); }
         movePlayer(player.vx * dt, player.vz * dt);
         const moving = Math.hypot(player.vx, player.vz) > .25;
-        if (moving) {
-          footstepClock += dt;
-          if (footstepClock >= .43) { footstepClock = 0; playFootstep(groundType(player.x, player.z)); }
-        } else footstepClock = Math.min(footstepClock, .12);
         player.bob += dt * (moving ? 9 : 2);
         const yawDelta = Math.atan2(Math.sin(targetYaw - player.yaw), Math.cos(targetYaw - player.yaw));
         player.yaw += yawDelta * (1 - Math.exp(-16 * dt));

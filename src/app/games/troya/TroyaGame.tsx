@@ -144,11 +144,11 @@ function World({ tier }: { tier: Tier }) {
 /* ---------- hareket + kamera ---------- */
 const _e = new THREE.Euler(0, 0, 0, 'YXZ'), _m = new THREE.Matrix4(), _l = new THREE.Vector3(), _q = new THREE.Quaternion();
 function Controller() {
-  const { camera } = useThree(), st = useRef({ step: 0, bob: 0, head: NaN, stop: '' });
+  const { camera } = useThree(), st = useRef({ bob: 0, head: NaN, stop: '' });
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState();
     const moved = walkFree(live, st.current, routeAt, ROUTE_LEN, dt, WALK(), 3, S.started && !S.card && !S.quiz && !pause.on), P = roamPos(routeAt, live);
-    st.current.step += Math.abs(moved); if (st.current.step > 0.78) { st.current.step = 0; audio.step(); } st.current.bob += Math.abs(moved) * 2.2;
+    st.current.bob += Math.abs(moved) * 2.2;
     const sp = S.started ? nearStop(live.s) : null;
     if ((sp?.id ?? '') !== st.current.stop) { st.current.stop = sp?.id ?? ''; S.set(sp ? { near: sp } : { near: null, quiz: null, wrong: null, card: null }); }   // yaklaşınca yalnızca "İncele" çıkar; uzaklaşınca açık kart/bilmece kapanır
     

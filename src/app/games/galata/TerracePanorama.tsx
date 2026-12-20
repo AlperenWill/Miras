@@ -14,6 +14,7 @@ import { isWater, toLocal } from './panorama';
 import { TOWER } from './dungeon';
 import { TowerExterior } from './TowerExterior';
 import { Skyline, Terrain, landHeight } from './Skyline';
+import SquareScene, { MEYDAN_CITY_R } from './SquareScene';
 
 const SUN_BEARING = 250, SUN_ELEV = 4;   // ekim–kasım gün batımına yakın (yaklaşık)
 const deg = Math.PI / 180;
@@ -42,7 +43,7 @@ function facadeTexture() {
  * Şehir dokusu: 3–6 katlı binalar (pencereli cephe, çoğunda kiremit kırma çatı). Gövde ve çatı ayrı InstancedMesh; tepeleri izler.
  * Cephe dokusu yan yüzlerde, düz damlarda dokusuz gri: yukarıdan bakınca damda pencere görünmez.
  */
-export function City({ count }: { count: number }) {
+export function City({ count, clearR = 0 }: { count: number; clearR?: number }) {
   const { body, roof } = useMemo(() => {
     const tex = facadeTexture(), side = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }), top = new THREE.MeshStandardMaterial({ color: '#b8ada0', roughness: 0.95 });
     const body = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), [side, side, top, top, side, side], count);
@@ -55,6 +56,7 @@ export function City({ count }: { count: number }) {
       const d = 70 + Math.pow(r(), 0.75) * 3600, a = r() * Math.PI * 2, x = Math.cos(a) * d, z = Math.sin(a) * d;
       if (isWater(x, z) || isWater(x + 14, z) || isWater(x, z + 14)) continue;
       if (KEEP_CLEAR.some(([cx, cz, rr]) => Math.hypot(x - cx, z - cz) < rr)) continue;   // anıt yapıların çevresi açık
+      if (d < clearR) continue;                                                           // kule çevresini meydan sahnesi (SquareScene) doldurur
       const w = 9 + r() * 10, dd = 8 + r() * 8, h = 9 + r() * 10 + (d < 500 ? 4 : 0), y = landHeight(x, z) - 1;
       q.setFromAxisAngle(up, Math.round(r() * 4) * (Math.PI / 2) + (r() - 0.5) * 0.4);
       body.setMatrixAt(k, mat.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(w, h, dd))); body.setColorAt(k, tones[Math.floor(r() * tones.length)]); k++;
@@ -62,7 +64,7 @@ export function City({ count }: { count: number }) {
     }
     for (const [m, n] of [[body, k], [roof, rk]] as const) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }
     return { body, roof };
-  }, [count]);
+  }, [count, clearR]);
   useEffect(() => () => { for (const m of [body, roof]) { m.geometry.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x.dispose()); } }, [body, roof]);
   return <><primitive object={body} /><primitive object={roof} /></>;
 }
@@ -115,7 +117,9 @@ export default function TerracePanorama({ shadows, blocks }: { shadows: boolean;
       <Terrain texture={ground} extent={EXTENT} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]}><planeGeometry args={[60000, 60000]} /><meshStandardMaterial color="#4f7f97" roughness={0.22} metalness={0.35} /></mesh>
       {/* binalar küçüldü (3–6 kat): sayısı kademeye göre 4 katı */}
-      <City count={Math.round(blocks * 4)} />
+      <City count={Math.round(blocks * 4)} clearR={MEYDAN_CITY_R + 12} />
+      {/* kulenin dibindeki sokaklar ve binalar (yalnızca binalar/çatılar; kalabalık ve eşya yok) */}
+      <SquareScene lite />
       <Skyline />
       <Ships />
       <TowerExterior shadows={shadows} />

@@ -293,7 +293,7 @@ const PANELS: Record<string, THREE.Mesh | null> = { kral: null, alay: null, ana:
 const _c = new THREE.Vector3(), _l = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
 function Controller() {
   const { camera } = useThree(); if (location.search.includes('debug')) (window as unknown as { __hcam: unknown }).__hcam = camera;
-  const cam = useRef({ p: new THREE.Vector3(-200, 90, 160), q: new THREE.Quaternion() }), st = useRef({ step: 0, au: 0, near: '' as string, dir: null as [number, number] | null });
+  const cam = useRef({ p: new THREE.Vector3(-200, 90, 160), q: new THREE.Quaternion() }), st = useRef({ au: 0, near: '' as string, dir: null as [number, number] | null });
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useDb.getState();
     // ritüel zaman akışı + konuşma başlangıcı
@@ -315,8 +315,7 @@ function Controller() {
     rg.x = P[0]; rg.y = P[1]; rg.z = P[2]; rg.speed = dt > 0 ? Math.abs(moved) / dt : 0;
     if (Math.abs(moved) > 1e-4) { const yw = Math.atan2(-R.dir[0] * Math.sign(moved), -R.dir[1] * Math.sign(moved)); rg.yaw += Math.atan2(Math.sin(yw - rg.yaw), Math.cos(yw - rg.yaw)) * (1 - Math.exp(-dt * 8)); }
     const bowing = GATES.find((g) => rit.phase[g.id] === 'bow'); rg.point = bowing ? new THREE.Vector3(bowing.at[0], R.p[1] + 1.2, bowing.at[1]) : null;   // sunu jesti: el kapıya uzanır
-    const nearestWall = distToWall(R.p[0], R.p[2]), stone = nearestWall < 9;
-    st.current.step += Math.abs(moved); if (st.current.step > 0.8) { st.current.step = 0; audio.step(stone); }
+    const nearestWall = distToWall(R.p[0], R.p[2]);
     // yakın kabartma
     const kral = GATES[2], nearKral = Math.abs(live.s - (kral.s - 3)) < 6 && rit.phase.kral !== 'closed' ? 'kral' : null, inYaz = live.s > YAZ_S - 6;
     const nr = nearKral ?? (inYaz ? (S.seen.includes('alay') ? 'ana' : 'alay') : null); if ((nr ?? '') !== st.current.near) { st.current.near = nr ?? ''; S.set({ nearRelief: nr }); }
