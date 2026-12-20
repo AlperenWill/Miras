@@ -30,7 +30,8 @@ import {
   DOORS, EXTRAS, GUIDE, LEVEL_Y, START, STOP_RADIUS, TOUR, ceiling, eye3, guideGoal, guideStep, nearestDoor, nearestPoi, poiLevel, slide, walkable,
   type Door, type Level, type Role, type V2,
 } from './walk';
-import { Atmosphere, Columns, Furnishings, Galleries, GodRays, Lighting, Mosaics, Shell, Windows, type Tier } from './HagiaScene';
+import { Atmosphere, Columns, Furnishings, Galleries, GodRays, Lighting, Mosaics, Windows, type Tier } from './HagiaScene';
+import { Shell } from './Interior';
 import { InteriorDetails } from './InteriorDetails';
 import { Outside } from './Outside';
 import { setMarbleRes } from './materials';
@@ -212,6 +213,7 @@ function Game({ onExit }: { onExit: () => void }) {
           <p className="mt-1 text-xs text-[#857b70]">Güneş ekinoks gününe göre hesaplanır; huzmeler pencerelerden o saatin açısıyla girer.</p>
           <button onClick={() => { hagiaAudio.unlock(); S.set({ music: !S.music }); }} aria-pressed={S.music} className={`mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg ${S.music ? 'bg-[#b07a2a] text-white' : 'bg-black/5'}`}><Music size={16} /> Ortam müziği (sentez): {S.music ? 'açık' : 'kapalı'}</button>
           <p className="mt-3 text-xs text-[#857b70]">Grafik kalitesi: ≡ Menü › Ayarlar</p>
+          <p className="mt-2 text-xs text-[#857b70]">Dış 3B model: <a className="underline" href="https://sketchfab.com/3d-models/04b270ff57b34b10a787eadb7081366e" target="_blank" rel="noreferrer">mikaillbayramm18</a>, <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> (sadeleştirildi)</p>
         </div>
       )}
 
@@ -243,7 +245,7 @@ function hintText(S: S) {
 /* ---------- 3B dünya ---------- */
 function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure: ExposureEffect }) {
   const started = useAya((s) => s.started), zone = useAya((s) => s.zone), hour = useAya((s) => s.hour);
-  const outside = zone === 'avlu';
+  const outside = zone === 'avlu', sky = outside || zone === 'narteks';   // narteks kapısından avlu ve gök görünür
   const playerRef = useRef({ x: live.player.x, y: 0, z: live.player.z });
   const gRig = useMemo(() => ({ current: live.guide }), []);
   const crowd = useMemo<Walker[]>(() => EXTRAS.filter((e) => !prof.low || !e.minTier).map((e, i) => ({ ...e, y: LEVEL_Y[e.level], palette: ROLE[e.role][i % ROLE[e.role].length] })), [prof.low]);
@@ -254,13 +256,13 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
   });
   return (
     <group>
-      <Atmosphere outside={outside} />
+      <Atmosphere outside={outside} sky={sky} />
       {/* İç–dış geçişinde ışık sayısı ve gölge ayarları sabit kalır (yalnızca şiddet/görünürlük değişir):
           ışık eklemek/çıkarmak bütün shader'ları yeniden derletir ve kapıdan girerken oyun donardı */}
-      <group visible={outside}><Sky sunPosition={new THREE.Vector3(...sunVector(hour)).multiplyScalar(1000).toArray()} turbidity={5} rayleigh={1.5} mieCoefficient={0.004} mieDirectionalG={0.82} distance={800} /></group>
+      <group visible={sky}><Sky sunPosition={new THREE.Vector3(...sunVector(hour)).multiplyScalar(1000).toArray()} turbidity={3} rayleigh={1.8} mieCoefficient={0.003} mieDirectionalG={0.82} distance={800} /></group>
       <Lighting hour={hour} shadows={prof.shadows} focus={zone === 'apsis' ? 1 : 0.15} outside={outside} />
       <OutdoorSun hour={hour} shadows={prof.shadows} outside={outside} />
-      <Outside hi={prof.tier === 'high'} low={prof.low} />
+      <Outside hi={prof.tier === 'high'} low={prof.low} outside={outside} />
       <Shell tier={prof.tier} detail={prof.tesserae} />
       <Windows hour={hour} />
       {stage >= 1 && <><Columns tier={prof.tier} /><Galleries /></>}
@@ -302,7 +304,7 @@ const _look = new THREE.Vector3(), _pt = new THREE.Vector3();
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 function Controller({ playerRef, exposure, composer }: { playerRef: React.MutableRefObject<{ x: number; y: number; z: number }>; exposure: ExposureEffect; composer: boolean }) {
   const { camera, gl } = useThree();
-  const st = useRef({ key: '', zone: '' as Zone | '', exp: EXPOSURE.avlu, bob: 0 });
+  const st = useRef({ key: '', zone: '' as Zone | '', exp: EXPOSURE.avlu, step: 0, bob: 0 });
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), S = useAya.getState(), lv = S.level, p = live.player, g = live.guide, cam = live.cam, t = clock.elapsedTime, Y0 = LEVEL_Y[lv];
     const xr = gl.xr.isPresenting;
@@ -315,7 +317,7 @@ function Controller({ playerRef, exposure, composer }: { playerRef: React.Mutabl
     if (!xr && !frozen && ml > 0.08) {
       const [nx, nz] = slide(lv, [p.x, p.z], (mx / ml) * speed * dt, (mz / ml) * speed * dt), moved = Math.hypot(nx - p.x, nz - p.z);
       p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz;
-      st.current.bob += moved * 3.1;
+      st.current.step += moved; st.current.bob += moved * 3.1; if (st.current.step > 0.75) { st.current.step = 0; hagiaAudio.footstep(); }
     } else p.speed = 0;
     if (!xr) p.yaw = cam.yaw; p.y = g.y = Y0;
     playerRef.current.x = p.x; playerRef.current.y = Y0; playerRef.current.z = p.z;
