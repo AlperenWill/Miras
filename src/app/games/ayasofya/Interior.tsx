@@ -189,10 +189,10 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
     };
   }, [seg, M.glass]);
 
-  // serafimler: dört pandantifin ortasında, pandantif küresine teğet
+  // serafimler: dört pandantifin ortasında, pandantif küresine teğet (7 m düzlem; eğrilik payı için 0,35 m önde)
   const seraphs = useMemo(() => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => {
     const d = 17.2 / Math.SQRT2, x = sx * d, z = sz * d, y = ARCH_Y + Math.sqrt(PEND_R * PEND_R - 17.2 * 17.2), n = new THREE.Vector3(-x, ARCH_Y - y, -z).normalize();
-    const pos = new THREE.Vector3(x, y, z).addScaledVector(n, 0.15), m = new THREE.Matrix4().lookAt(pos, pos.clone().add(n), new THREE.Vector3(0, 1, 0));
+    const pos = new THREE.Vector3(x, y, z).addScaledVector(n, 0.35), m = new THREE.Matrix4().lookAt(pos, pos.clone().add(n), new THREE.Vector3(0, 1, 0));
     return { open: sx > 0 && sz < 0, pos, q: new THREE.Quaternion().setFromRotationMatrix(m).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI)) };
   }), []);
   const medalY = RING_Y + DOME_RISE * Math.cos(Math.asin(4.2 / R)) - 0.12;
@@ -218,7 +218,7 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
       <mesh position={[0, RING_Y, 0]} rotation={[Math.PI / 2, 0, 0]} material={M.cor}><torusGeometry args={[R - 0.1, 0.45, 6, seg]} /></mesh>
       <mesh position={[0, medalY, 0]} rotation={[Math.PI / 2, 0, 0]} material={M.medal}><circleGeometry args={[4.2, seg]} /></mesh>
       <mesh geometry={G.pend} material={M.pendGold} />
-      {seraphs.map((s, i) => <mesh key={i} position={s.pos} quaternion={s.q} material={M.seraph[s.open ? 0 : 1]}><planeGeometry args={[5.2, 5.2]} /></mesh>)}
+      {seraphs.map((s, i) => <mesh key={i} position={s.pos} quaternion={s.q} material={M.seraph[s.open ? 0 : 1]}><planeGeometry args={[7, 7]} /></mesh>)}
       {/* büyük kemer silmeleri */}
       {[-1, 1].map((s) => <mesh key={`n${s}`} geometry={G.molding} material={M.cor} position={[0, ARCH_Y, s * (R - 0.05)]} />)}
       {[-1, 1].map((s) => <mesh key={`e${s}`} geometry={G.molding} material={M.cor} position={[s * (R - 0.05), ARCH_Y, 0]} rotation={[0, Math.PI / 2, 0]} />)}

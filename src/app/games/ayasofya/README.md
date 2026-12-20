@@ -300,3 +300,22 @@ Yöntem önceki ölçümle aynı: `vite build` + `vite preview`, Playwright, 390
 - **Delikli mermer korkuluk:** sekiz köşeli yıldız ve baklava delikli panolar (tuvalde üretilir, alphaTest), 0,9 m'de bir tekrar eder.
 - Merdiven yok (gerçekte mahfile merdivenle çıkılır). Konumlar hâlâ fotoğraflardan kestirildi, doğrulanmadı.
 - Yük: birkaç bin üçgen ve mahfil başına +1 çizim çağrısı (hesap, ölçülmedi).
+
+## v17 iç
+
+Yeni dosyalar `InteriorDetails.tsx` (nesneler) ve `interiorArt.ts` (canvas dokuları); `HagiaSophiaGame.tsx → World` içinde tek satırla bağlanır. Dosya indirilmez, ücretli kaynak kullanılmaz.
+
+- **Apsis mozaiği:** düz pano yerine yarım kubbenin eğrisine oturan küre parçası; tahtta oturan Meryem ve kucağında Çocuk İsa (stilize çizim, özgün mozaiğin kopyası değil).
+- **Serafimler:** dört pandantifte daha büyük (7 m). Yalnızca kuzeydoğudakinin yüzü açık; diğer üçünde Osmanlı örtüsü altın yıldız madalyonla gösterilir.
+- **Mermer kaplama:** levhalar kitap açılımlı (aynı bloktan kesilen iki levha, ortadaki dikişe göre ayna simetrik).
+- **İmparator Kapısı:** mermer söve ve lento; bronz kanatlarda çerçeveli panolar; timpanonda tahttaki İsa, önünde secdedeki imparator, madalyonlarda Meryem ve Cebrail (stilize).
+- **Deisis:** figürlü çizim (İsa ortada, solda Meryem, sağda Vaftizci Yahya), alt yarısı kayıp.
+- **Bergama küpleri:** nefin batı ucunda, girişin iki yanında, musluklu tek parça mermer küp.
+- **Hünkâr mahfili:** mihrabın solunda, sütunlar üstünde yaldızlı kafesli bölme, arkasında kırmızı perde.
+- **Terleyen sütun:** kuzeybatıda, alt kısmı bronz kaplı, ortasında delik.
+- **I. Mahmud kütüphanesi:** güney yan nefte bronz şebekeli bölme; içinde çinili duvar ve kitap dolapları.
+- **Avizeler:** dalın avizeleri korundu; ampullerin çevresine yarı saydam cam kandil kâseleri eklendi (düşük kalitede yok). Renkler sıcak: ampul `(1.8, 1.12, 0.48)`, ışık `#ffc27a`.
+- **Kuzey galeri:** artık yürünebilir; narteksin kuzey ucundaki rampa kapısından çıkılır (`walk.ts`). Rehber turu güneydeki rampayı kullanır.
+- Yeni engeller (küpler, terleyen sütun, hünkâr mahfili, kütüphane) yürüyüş modeline eklendi. Yeni bilgi kartları: serafimler, Bergama küpleri, hünkâr mahfili, terleyen sütun, I. Mahmud kütüphanesi, mermer kaplamalar.
+- **Doğrulanmadı:** küplerin, hünkâr mahfilinin, terleyen sütunun ve kütüphanenin tam konum ve ölçüleri (fotoğraf ve plan hatırasından kestirildi); İmparator Kapısı'ndaki imparatorun VI. Leon olduğu (kaynaklarda "büyük olasılıkla"); kapı kanatlarının süslemesi; kubbe madalyonunun 19. yüzyıla tarihlenmesi. Bu çalışma sırasında wikipedia sayfalarına ağdan ulaşılamadı; bilgiler bu kaynaklarla karşılaştırılmalı: [Vikipedi — Ayasofya](https://tr.wikipedia.org/wiki/Ayasofya), [Wikipedia — Hagia Sophia](https://en.wikipedia.org/wiki/Hagia_Sophia).
+- Ek yük: birkaç küçük mesh (≈ 20 çizim çağrısı) ve 3–4 canvas dokusu; hesap, ölçülmedi. Telefonda dikey ekran görüntüsü alındı; telefonda kare hızı ölçülmedi.

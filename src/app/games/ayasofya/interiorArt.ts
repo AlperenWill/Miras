@@ -165,7 +165,7 @@ export function latticeTexture(color = '#d2a548'): THREE.CanvasTexture | null {
   g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(n / 2, n / 2, 4, 0, T); g.fill();
   return finish(c, true, true);
 }
-/** Bronz kapı kanadı: çerçeveli dört pano, ortalarda haç/kabartma */
+/** Bronz kapı kanadı: çerçeveli dört pano, ortalarda baklava kabartma ve göbek */
 export function bronzeDoorTexture(): THREE.CanvasTexture | null {
   if (!hasDOM()) return null;
   const W = 256, H = 768, c = canvas(W, H), g = c.getContext('2d')!;
@@ -174,7 +174,9 @@ export function bronzeDoorTexture(): THREE.CanvasTexture | null {
   for (let k = 0; k < 4; k++) {
     const y = 30 + k * 182, h = 160;
     g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(28, y + 4, W - 52, h); g.fillStyle = '#7a6040'; g.fillRect(24, y, W - 48, h); g.fillStyle = '#4e3c28'; g.fillRect(36, y + 12, W - 72, h - 24);
-    g.fillStyle = '#9a7a4e'; g.fillRect(W / 2 - 7, y + 30, 14, h - 60); g.fillRect(W / 2 - 40, y + h / 2 - 7 - 20, 80, 14);   // haç kabartma
+    // ortada baklava çerçeve ve göbek (stilize; özgün kapı süslemesinin kopyası değil)
+    const cx = W / 2, cy = y + h / 2; g.strokeStyle = '#9a7a4e'; g.lineWidth = 8; g.beginPath(); g.moveTo(cx, cy - 52); g.lineTo(cx + 52, cy); g.lineTo(cx, cy + 52); g.lineTo(cx - 52, cy); g.closePath(); g.stroke();
+    g.fillStyle = '#b8955e'; g.beginPath(); g.arc(cx, cy, 13, 0, T); g.fill();
     for (const [x, yy] of [[34, y + 10], [W - 34, y + 10], [34, y + h - 10], [W - 34, y + h - 10]]) { g.fillStyle = '#b8955e'; g.beginPath(); g.arc(x, yy, 6, 0, T); g.fill(); }
   }
   return finish(c);
