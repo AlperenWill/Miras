@@ -11,9 +11,13 @@
  */
 import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Alem, WindowRow, grass, makeMats, pointedWindow, sbox, scyl, uvScale, withRepeat, type Mats } from '../topkapi/kit';
 import { Birds } from '../topkapi/Courtyards';
+import { weatherShell } from './outsideWeather';
+import { HERITAGE_TREES, MEKTEP, MUVAKKIT, OutsideHeritage } from './OutsideHeritage';
 import { AISLE_Z, ARCH_Y, DOME_RISE, DOME_WINDOWS, NARTHEX, R, RING_Y, APEX_Y } from './hagia';
 import { DOOR_HALF, FACADE_DOOR, FACADE_X, SADIRVAN, YARD, yardTrees, type Tree } from './walk';
 
@@ -138,13 +142,36 @@ function Ground() {
     </group>
   );
 }
+/** Lale tarhları: tek renkli kümeler (aralarda boşluk), boy/eğim farkı, sap + iki şerit yaprak. Tarh şeridi değişmedi (z ±7,6). */
 function Flowers({ low }: { low: boolean }) {
   const meshes = useMemo(() => {
-    const per = low ? 160 : 420, n = per * 2, fl = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 6, 4).scale(1, 1.5, 1).translate(0, 0.34, 0), new THREE.MeshStandardMaterial({ roughness: 0.6 }), n);
-    const st = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.34, 4).translate(0, 0.17, 0), new THREE.MeshStandardMaterial({ color: '#3f6b2a', roughness: 0.9 }), n);
-    const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), PAL = ['#d62828', '#f2c12e', '#f4efe6', '#e0559a'];
+    const per = low ? 160 : 420, n = per * 2;
+    const head = new THREE.CylinderGeometry(0.075, 0.05, 0.13, 6, 1).translate(0, 0.4, 0);   // kadeh biçimli çiçek
+    const leafG = new THREE.ConeGeometry(0.05, 0.3, 3).scale(1, 1, 0.25).translate(0, 0.15, 0);
+    const lg2 = leafG.clone().rotateZ(0.35).translate(0.03, 0, 0); leafG.rotateZ(-0.3).rotateY(1.9).translate(-0.02, 0, 0.01);
+    const stemG = new THREE.CylinderGeometry(0.008, 0.01, 0.34, 4).translate(0, 0.17, 0);
+    const plant = mergeGeometries([stemG, leafG, lg2])!;
+    const fl = new THREE.InstancedMesh(head, new THREE.MeshStandardMaterial({ roughness: 0.55 }), n);
+    const st = new THREE.InstancedMesh(plant, new THREE.MeshStandardMaterial({ color: '#4d7a34', roughness: 0.9 }), n);
+    const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(), PAL = ['#c81d25', '#e8b923', '#f1ece2', '#d94f8f', '#8e2a5a', '#e2672a'];
     let sd = 3; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < n; i++) { const s = i < per ? -1 : 1, p = new THREE.Vector3(-119 + r() * 54, 0.06, s * (7.6 + (r() - 0.5) * 1.2)), k = 0.8 + r() * 0.5; M4.compose(p, q, new THREE.Vector3(k, k, k)); fl.setMatrixAt(i, M4); st.setMatrixAt(i, M4); fl.setColorAt(i, c.set(PAL[Math.floor(r() * 4)])); }
+    let i = 0;
+    for (const s of [-1, 1]) {
+      const end = i + per; let x = -119 + r() * 1.5;
+      while (i < end && x < -65.5) {
+        const R = 0.5 + r() * 0.9, cnt = Math.round(R * (14 + r() * 10)), base = PAL[Math.floor(r() * PAL.length)], zc = s * (7.6 + (r() - 0.5) * 0.5);
+        for (let j = 0; j < cnt && i < end; j++) {
+          const gx = (r() + r() + r() - 1.5) * R, gz = (r() + r() - 1) * 0.55;   // yaklaşık normal dağılım
+          const p = new THREE.Vector3(x + R + gx, 0.06, Math.max(6.95, Math.min(8.25, Math.abs(zc + s * gz))) * s), k = 0.75 + r() * 0.5;
+          M4.compose(p, q.setFromEuler(e.set((r() - 0.5) * 0.25, r() * 6.3, (r() - 0.5) * 0.25)), new THREE.Vector3(k, k * (0.85 + r() * 0.3), k));
+          fl.setMatrixAt(i, M4); st.setMatrixAt(i, M4);
+          fl.setColorAt(i++, c.set(r() < 0.06 ? PAL[Math.floor(r() * PAL.length)] : base).multiplyScalar(0.85 + r() * 0.2));   // kümede tek tük başka renk
+        }
+        x += 2 * R + (r() < 0.25 ? 0.6 + r() * 1.4 : r() * 0.3);   // ara sıra boş kalan toprak
+      }
+      // kalan örnekleri görünmez yap
+      for (; i < end; i++) { M4.makeScale(0, 0, 0); fl.setMatrixAt(i, M4); st.setMatrixAt(i, M4); fl.setColorAt(i, c.set('#000')); }
+    }
     return { fl, st };
   }, [low]);
   return <><primitive object={meshes.st} /><primitive object={meshes.fl} /></>;
@@ -329,7 +356,9 @@ function CodeShell({ hi }: { hi: boolean }) {
 const MODEL_URL = `${import.meta.env.BASE_URL}ayasofya/ayasofya-dis.glb`;
 function ShellModel() {
   const { scene } = useGLTF(MODEL_URL, false, true);
-  useEffect(() => { scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); }, [scene]);
+  useEffect(() => { scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    weatherShell(scene);   // sıvaya ve payandalara eskime katmanı (outsideWeather.ts)
+  }, [scene]);
   return <primitive object={scene} />;
 }
 class Fallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
@@ -386,7 +415,16 @@ function YardWall({ m }: { m: Mats }) {
 const OUTER_TREES: Tree[] = (() => { const out: Tree[] = []; let sd = 5; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   for (let x = YARD.x0 + 2; x < YARD.x1 + 6; x += 9) for (const s of [-1, 1]) out.push({ x: x + (r() - 0.5) * 3, z: s * (YARD.z + 9 + r() * 4), kind: 'cinar', s: 1 + r() * 0.35 });
   for (let z = -YARD.z; z <= YARD.z; z += 9) if (Math.abs(z) > 10) out.push({ x: YARD.x0 - 10 - r() * 4, z: z + (r() - 0.5) * 3, kind: 'cinar', s: 1 + r() * 0.35 });
-  return out; })();
+  // mektep ve muvakkithanenin yerini boşalt (OutsideHeritage.tsx)
+  return out.filter((t) => !(Math.abs(t.x - MEKTEP.x) < MEKTEP.w / 2 + 4 && Math.abs(t.z - MEKTEP.z) < MEKTEP.d / 2 + 4) && Math.hypot(t.x - MUVAKKIT.x, t.z - MUVAKKIT.z) > 8); })();
+/** Yalnızca geliştirme: `?debug&dbgcam` ile `window.__ayaCam = [x, y, z, hedefX, hedefY, hedefZ]` kamerayı serbest konuma alır (ekran görüntüsü için).
+ *  Oyun kamerasından sonra, efekt çiziminden (öncelik 1) önce çalışır. */
+const DBG_CAM = typeof location !== 'undefined' && location.search.includes('dbgcam');
+function DebugCam() {
+  // öncelik > 0 otomatik çizimi kapatır; efekt katmanı olmayan düşük kademede kare boş kalmasın diye burada da çizilir
+  useFrame(({ gl, scene, camera }) => { const v = (window as unknown as { __ayaCam?: number[] }).__ayaCam; if (v) { camera.position.set(v[0], v[1], v[2]); camera.lookAt(v[3], v[4], v[5]); } gl.render(scene, camera); }, 0.5);
+  return null;
+}
 export function Outside({ hi, low, outside }: { hi: boolean; low: boolean; outside: boolean }) {
   const m = useMemo(() => makeMats(hi), [hi]);
   const shell = <CodeShell hi={hi} />;
@@ -394,13 +432,15 @@ export function Outside({ hi, low, outside }: { hi: boolean; low: boolean; outsi
     <group>
       <Ground />
       <YardWall m={m} />
-      <group visible={outside}><Fallback fallback={shell}><Suspense fallback={shell}><ShellModel /></Suspense></Fallback></group>
+      <group visible={outside}><Fallback fallback={shell}><Suspense fallback={shell}><ShellModel /></Suspense></Fallback><OutsideHeritage m={m} low={low} /></group>
       <group visible={!outside}><FacadeInside /></group>
       <Trees list={yardTrees()} />
       <Trees list={OUTER_TREES} detail={1} />
+      <group visible={outside}><Trees list={HERITAGE_TREES} detail={1} /></group>
       <group visible={outside}><GrassTufts low={low} /></group>
       <Flowers low={low} />
       <Birds n={low ? 10 : 22} cx={-10} cz={0} y={62} />
+      {DBG_CAM && <DebugCam />}
     </group>
   );
 }

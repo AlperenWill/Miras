@@ -319,3 +319,22 @@ Yeni dosyalar `InteriorDetails.tsx` (nesneler) ve `interiorArt.ts` (canvas dokul
 - Yeni engeller (küpler, terleyen sütun, hünkâr mahfili, kütüphane) yürüyüş modeline eklendi. Yeni bilgi kartları: serafimler, Bergama küpleri, hünkâr mahfili, terleyen sütun, I. Mahmud kütüphanesi, mermer kaplamalar.
 - **Doğrulanmadı:** küplerin, hünkâr mahfilinin, terleyen sütunun ve kütüphanenin tam konum ve ölçüleri (fotoğraf ve plan hatırasından kestirildi); İmparator Kapısı'ndaki imparatorun VI. Leon olduğu (kaynaklarda "büyük olasılıkla"); kapı kanatlarının süslemesi; kubbe madalyonunun 19. yüzyıla tarihlenmesi. Bu çalışma sırasında wikipedia sayfalarına ağdan ulaşılamadı; bilgiler bu kaynaklarla karşılaştırılmalı: [Vikipedi — Ayasofya](https://tr.wikipedia.org/wiki/Ayasofya), [Wikipedia — Hagia Sophia](https://en.wikipedia.org/wiki/Hagia_Sophia).
 - Ek yük: birkaç küçük mesh (≈ 20 çizim çağrısı) ve 3–4 canvas dokusu; hesap, ölçülmedi. Telefonda dikey ekran görüntüsü alındı; telefonda kare hızı ölçülmedi.
+
+## Dış mimari ve çevre v17 dış
+
+- **Cephe eskitmesi** (`outsideWeather.ts`): GLB'nin `plaster` ve `ashlar` malzemelerine dünya koordinatlı gölgelendirici katmanı eklenir. Bu katman pembe↔okr↔krem büyük lekeler, orta ölçekli alacalık, yağmur izleri ve zemine yakın kirlenme üretir. Sıvanın döküldüğü adacıklarda tuğla sıraları görünür (0,33 m sıra, 9 sırada bir 3 taş sıra: Bizans almaşık örgüsünü stilize eder). Model dokusu yalnız parlaklık ayrıntısı olarak kalır. GLB dosyası değişmedi.
+- **Kuzey–güney payandaları** (`OutsideHeritage.tsx → Buttresses`): Modeldeki ince eğik levhaların (5,6 m) üstüne daha kalın kütleler kondu. Ana payandalar 8,4 m genişlik, duvardan 9,2 m çıkıntı ve 31 m tepe; ara payandalar 5,2 m. Kesit kaide, dikey dış yüz ve eğik sırttan oluşur. Ölçüler fotoğraflardan kestirildi, doğrulanmadı.
+- **Timpanon dış yüzü:** Büyük kemerin içinde dışarıdan iç mekânın altın duvarı görünüyordu. Yerine pencere boşluklu (iç mekândaki 7 + 5 açıklıkla aynı) sıvalı bir yüz kondu.
+- **Türbeler:** Üç sekizgen padişah türbesi (II. Selim, III. Murad, III. Mehmed) ve vaftizhane–türbe binası zaten GLB'de vardı; yinelenmedi. Çevrelerine çimli hazire, mezar taşları (instanced; düşük kademede 24, yoksa 60) ve serviler eklendi. Hangi sekizgenin hangi padişaha ait olduğu modelde belirtilmiyor ve doğrulanmadı.
+- **Minareler:** Ayrım (güneydoğuda tek şerefeli kırmızı tuğla Fatih minaresi, kuzeydoğuda ince beyaz minare, batıda iki kalın beyaz minare) zaten v10'da modelde vardı; değiştirilmedi.
+- **III. Ahmed Çeşmesi** (1728–29): Kare plan, köşelerde yaldızlı bronz şebekeli sebiller, dört yüzde niş ve tekne, yeşil yazı kuşağı (yazı yok), geniş saçak, beş kubbe. Oyun koordinatında **(66, −58)**, yani apsisin kuzeydoğusunda. Görevde "güneydoğu" yazıyordu. Gerçekte çeşme Bâb-ı Hümâyun'un önündedir; yapının eksen açısı (123°) yüzünden oyunun +z = güney kabulüyle bu nokta kuzeydoğuya düşer. Konum **yaklaşık**.
+- **Sıbyan mektebi** (I. Mahmud, ~1742) (−84, 67) ve **muvakkithane** (−51, 64; sekizgen değil, kare oda + kuzeye yarım daire çıkıntı, güneş saati plakası). İkisinin de konumu **yaklaşıktır**; kesin yerleşim planı bulunamadı. Avlunun güney korkuluğunun üstünden görünürler. Oyuncu avludan çıkamadığı için çarpışma ve POI eklenmedi.
+- **Lale tarhları:** Eşit dağılmış tek sıra yerine tek renkli kümeler, aralarda boş toprak, boy ve eğim farkı, kadeh biçimli çiçek, sap ve iki yaprak. Tarh şeridi aynı yerde (z ±7,6). Çim ve ağaçlara dokunulmadı; onlar v12–v13'te yenilenmişti.
+- Geliştirme kancası: `?debug&dbgcam` ile `window.__ayaCam = [x, y, z, hx, hy, hz]` kamerayı serbest konuma alır (yalnız ekran görüntüsü için).
+- Yük (hesap, **ölçülmedi**): çeşme, mektep ve muvakkithane birkaç bin üçgen ve ≈ 40 çizim çağrısı; payandalar 8 ek çizim çağrısı; laleler önceki sayıyla aynı (160/420 × 2 örnek), örnek başına ≈ 50 üçgen. Hepsi yalnız avluda görünür. FPS ölçülmedi.
+
+Kaynaklar (konumlar için):
+- Türbeler güney tarafta; II. Selim Mimar Sinan, 1576–77; III. Murad 1595 (başka kaynakta 1599); III. Mehmed 1608; vaftizhanede I. Mustafa ve İbrahim: https://www.worldhistory.org/image/22374/hagia-sophia-with-the-sultans-tombs/
+- Türbelerin yapının güneydoğu köşesinde olması: https://www.atlasobscura.com/places/tombs-of-the-sultans
+- I. Mahmud dönemi eklemeleri (şadırvan 1740–41, sıbyan mektebi, imaret, kütüphane): https://islamansiklopedisi.org.tr/ayasofya
+- Bağlantılar arama sonuçlarından alındı; sayfalar bu ortamdan açılıp okunamadı.
