@@ -27,13 +27,13 @@ import { Joystick } from '../shared/Joystick';
 import { Crowd, type Walker } from '../shared/Crowd';
 import { EXPOSURE, POIS, adapt, sunVector, zoneAt, type Poi, type Zone } from './hagia';
 import {
-  DOORS, EXTRAS, GUIDE, LEVEL_Y, START, STOP_RADIUS, TOUR, ceiling, eye3, guideGoal, guideStep, nearestDoor, nearestPoi, poiLevel, slide, walkable,
+  DOORS, EXTRAS, FACADE_X, GUIDE, LEVEL_Y, START, STOP_RADIUS, TOUR, ceiling, eye3, guideGoal, guideStep, nearestDoor, nearestPoi, poiLevel, slide, walkable,
   type Door, type Level, type Role, type V2,
 } from './walk';
 import { Atmosphere, Columns, Furnishings, Galleries, GodRays, Lighting, Mosaics, Shell, Windows, type Tier } from './HagiaScene';
 import { Outside } from './Outside';
 import { setMarbleRes } from './materials';
-import { hagiaAudio } from './AudioManager';
+import { RUN_FROM, hagiaAudio, stepRate, surfaceAt } from './AudioManager';
 import { GameVR, useXr, vrNow, type GameVROpts } from '../shared/xr/GameVR';
 
 /* ---------- cihaz ve uyarlanabilir kalite ---------- */
@@ -124,6 +124,7 @@ function Game({ onExit }: { onExit: () => void }) {
   const G = useSettings(); useEffect(() => { hagiaAudio.setMuted(G.muted); }, [G.muted]);
   useEffect(() => { hagiaAudio.setMusic(S.music); }, [S.music]);
   useEffect(() => { hagiaAudio.setZone(S.zone); }, [S.zone]);
+  useEffect(() => { hagiaAudio.setDuck(!!S.talk); }, [S.talk]);   // rehber konuşurken uğultu kısılır
   useEffect(() => () => { hagiaAudio.dispose(); useAya.setState(INITIAL); resetLive(); }, []);
 
   const enter = useCallback((d: Door) => {
@@ -173,6 +174,7 @@ function Game({ onExit }: { onExit: () => void }) {
       hour: (h: number) => useAya.getState().set({ hour: h }),
       freeze: () => useAya.getState().set({ done: true, endShown: true }),
       state: () => ({ ...useAya.getState(), player: { ...live.player }, guide: { ...live.guide } }),
+      audio: hagiaAudio,
     };
   }, [inspect]);
 
@@ -245,7 +247,9 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
   const outside = zone === 'avlu';
   const playerRef = useRef({ x: live.player.x, y: 0, z: live.player.z });
   const gRig = useMemo(() => ({ current: live.guide }), []);
-  const crowd = useMemo<Walker[]>(() => EXTRAS.filter((e) => !prof.low || !e.minTier).map((e, i) => ({ ...e, y: LEVEL_Y[e.level], palette: ROLE[e.role][i % ROLE[e.role].length] })), [prof.low]);
+  // kademeye göre ziyaretçi sayısı (düşük 14, orta 32, yüksek 38); renk EXTRAS sırasına bağlı → kademe değişince kimse kıyafet değiştirmez
+  const crowd = useMemo<Walker[]>(() => EXTRAS.map((e, i) => ({ ...e, y: LEVEL_Y[e.level], palette: ROLE[e.role][i % ROLE[e.role].length] }))
+    .filter((e) => !e.minTier || (e.minTier === 'medium' ? !prof.low : prof.tier === 'high')), [prof.low, prof.tier]);
   const { camera } = useThree();
   useFrame(({ clock }) => {   // başlık ekranı: avlunun üstünden süzülen kamera
     if (started) return; const a = clock.elapsedTime * 0.035;
@@ -264,13 +268,17 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
       <Windows hour={hour} />
       {stage >= 1 && <><Columns tier={prof.tier} /><Galleries /></>}
       {stage >= 2 && <><Mosaics detail={prof.tesserae} tier={prof.tier} /><Furnishings tier={prof.tier} /><GodRays hour={hour} enabled={prof.rays && !outside} motes={prof.motes} /></>}
-      <Crowd list={crowd} player={playerRef} />
+      <Crowd list={crowd} player={playerRef} lod={LOD[prof.tier]} yieldTo walkable={crowdWalkable} cull={crowdCull} />
       <Character rig={gRig} palette={ELIF} castShadow={prof.shadows} />
       <GoalMarker />
       {started && <Controller playerRef={playerRef} exposure={exposure} composer={prof.bloom} />}
     </group>
   );
 }
+/** Ziyaretçiler: bu mesafeden uzakta basit figür (3 çizim çağrısı); oyuncuya yol verirken duvara girmez; içerideyken avludakiler (ve tersi) çizilmez */
+const LOD: Record<Tier, number> = { low: 12, medium: 16, high: 22 };
+const crowdWalkable = (x: number, z: number, y: number) => walkable(y > LEVEL_Y.galeri / 2 ? 'galeri' : 'zemin', x, z);
+const crowdCull = (x: number, _y: number, z: number, cam: THREE.Vector3) => (x > FACADE_X) === (cam.x > FACADE_X) || (Math.abs(cam.z) < 10 && Math.abs(z) < 12 && Math.abs(cam.x - FACADE_X) < 25);
 /** Avluda gölgeli güneş: oyuncuyu izler (gölge çözünürlüğü yakında harcanır) */
 function OutdoorSun({ hour, shadows, outside }: { hour: number; shadows: boolean; outside: boolean }) {
   const ref = useRef<THREE.DirectionalLight>(null!), s = sunVector(hour), day = Math.max(0, Math.min(1, s[1] * 4));
@@ -301,6 +309,7 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 function Controller({ playerRef, exposure, composer }: { playerRef: React.MutableRefObject<{ x: number; y: number; z: number }>; exposure: ExposureEffect; composer: boolean }) {
   const { camera, gl } = useThree();
   const st = useRef({ key: '', zone: '' as Zone | '', exp: EXPOSURE.avlu, bob: 0 });
+  const step = useRef(0);
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), S = useAya.getState(), lv = S.level, p = live.player, g = live.guide, cam = live.cam, t = clock.elapsedTime, Y0 = LEVEL_Y[lv];
     const xr = gl.xr.isPresenting;
@@ -313,8 +322,12 @@ function Controller({ playerRef, exposure, composer }: { playerRef: React.Mutabl
     if (!xr && !frozen && ml > 0.08) {
       const [nx, nz] = slide(lv, [p.x, p.z], (mx / ml) * speed * dt, (mz / ml) * speed * dt), moved = Math.hypot(nx - p.x, nz - p.z);
       p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz;
-      st.current.bob += moved * 3.1;
+      st.current.bob += dt * stepRate(p.speed) * Math.PI;   // yarım salınım = bir adım (yürürken ~2, koşarken ~2,7 adım/sn)
     } else p.speed = 0;
+    /* adım sesi: kamera salınımıyla aynı ritimde, ayak altındaki zemine göre */
+    const sn = Math.floor(st.current.bob / Math.PI);
+    if (sn !== step.current) { step.current = sn; if (p.speed > 0.3 && st.current.zone) hagiaAudio.footstep(surfaceAt(st.current.zone, p.x, p.z), p.speed > RUN_FROM); }
+    hagiaAudio.setListener(p.x, p.z);
     if (!xr) p.yaw = cam.yaw; p.y = g.y = Y0;
     playerRef.current.x = p.x; playerRef.current.y = Y0; playerRef.current.z = p.z;
 
