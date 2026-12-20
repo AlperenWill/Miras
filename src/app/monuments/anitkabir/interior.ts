@@ -103,15 +103,21 @@ export const MUSE2 = { x0: P.x0 + 1, x1: P.x1 - 1, z0: -P.halfW + 1, z1: P.halfW
 export const INNER = { x0: MUSE2.x0 + MUSE2.ring, x1: MUSE2.x1 - MUSE2.ring, z0: MUSE2.z0 + MUSE2.ring, z1: MUSE2.z1 - MUSE2.ring };
 
 export interface Panorama { id: string; title: string; w: number; h: number; c: [number, number]; r: number; theta: number; text: string }
-/** Üç panorama: resim yay biçiminde (yay uzunluğu = resmin genişliği), ziyaretçi merkezdeki seyir alanından bakar; önde maket */
+/**
+ * Üç panorama, üç ayrı oda: iç bölüm bir ara duvarla ikiye, arka yarısı da ortadan ikiye bölünür.
+ * Çanakkale ön odada (girişin karşısında), Sakarya ve Büyük Taarruz arka yarının iki odasında; her resim yay biçiminde,
+ * odanın kapısına sırtını dönen seyirciyi karşılar (yay uzunluğu = resmin genişliği). Önde maket, ortada seyir alanı.
+ */
+export const PANO_SPLIT = INNER.x0 + 24;                         // ön oda / arka odalar arası duvar (x)
 export const PANORAMAS: Panorama[] = (() => {
   const mk = (id: string, title: string, w: number, h: number, c: [number, number], r: number, facing: number, text: string): Panorama => ({ id, title, w, h, c, r, theta: facing, text });
+  const bx = (PANO_SPLIT + INNER.x1 - 11) / 2;                    // arka odaların ortası (kitaplığa kadar)
   return [
-    mk('canakkale', 'Çanakkale Kara ve Deniz Muharebeleri', 40, 6, [INNER.x0 + 12, 0], 13, Math.PI / 2,   // resim doğuda, açık yanı girişe bakar
+    mk('canakkale', 'Çanakkale Kara ve Deniz Muharebeleri', 40, 6, [PANO_SPLIT - 13.6, 0], 13, Math.PI / 2,   // giriş batıda, resim doğu yarıyı sarar
       'Panoramanın ölçüsü 6 × 40 m’dir. 1915 Çanakkale Muharebeleri’nin kara ve deniz cephelerini anlatır. Önündeki maket alanı resmi üç boyutlu gösterir. (Sahnedeki resim, gerçek panoramanın fotoğraflarından birleştirildi; maket temsilîdir.)'),
-    mk('sakarya', 'Sakarya Meydan Muharebesi', 30, 7, [INNER.x0 + 33, -9], 11, Math.PI,
+    mk('sakarya', 'Sakarya Meydan Muharebesi', 30, 7, [bx, INNER.z0 + 8], 10, 0,                            // kapı güney koridorda, resim kuzeye bakar
       'Panoramanın ölçüsü 7 × 30 m’dir. 1921 Sakarya Meydan Muharebesi’ni anlatır. (Sahnedeki resim, gerçek panoramanın fotoğraflarından birleştirildi; maket temsilîdir.)'),
-    mk('taarruz', 'Büyük Taarruz ve Başkomutan Meydan Muharebesi', 30, 7, [INNER.x0 + 33, 9], 11, 0,
+    mk('taarruz', 'Büyük Taarruz ve Başkomutan Meydan Muharebesi', 30, 7, [bx, INNER.z1 - 8], 10, Math.PI,  // kapı kuzey koridorda, resim güneye bakar
       'Panoramanın ölçüsü 7 × 30 m’dir. 1922 Büyük Taarruz ve Başkomutan Meydan Muharebesi’ni anlatır. (Sahnedeki resim, gerçek panoramanın fotoğraflarından birleştirildi; maket temsilîdir.)'),
   ];
 })();
@@ -119,18 +125,43 @@ export const PANORAMAS: Panorama[] = (() => {
 export const arcOf = (p: Panorama) => p.w / p.r;
 /** 4. bölüm: kitaplık odası (iç bölümün arka ucunda) */
 export const LIBRARY = { x0: INNER.x1 - 11, x1: INNER.x1, z0: -12, z1: 12 };
+/** Panorama odalarını ayıran duvarlar (x0, z0, x1, z1; kalınlık 0,6): ön oda | arka odalar, Sakarya | Taarruz (kitaplık önünde geçit bırakır) */
+export const PANO_WALLS: [number, number, number, number][] = [
+  [PANO_SPLIT - 0.3, INNER.z0, PANO_SPLIT + 0.3, INNER.z1],
+  [PANO_SPLIT, -0.3, LIBRARY.x0 - 4, 0.3],
+];
 
 /** 18 tonoz: halka koridorun bölmeleri (ön 4, arka 4, yanlar 5'er) */
-export interface Vault { i: number; c: [number, number]; w: number; d: number; wallSide: '-x' | '+x' | '-z' | '+z'; title: string }
+export interface Vault { i: number; c: [number, number]; w: number; d: number; wallSide: '-x' | '+x' | '-z' | '+z'; title: string; text: string }
 const VAULT_TITLES = [
   'Mondros ve işgaller', 'Samsun’a çıkış (19 Mayıs 1919)', 'Amasya Genelgesi', 'Erzurum ve Sivas kongreleri',
   'TBMM’nin açılışı (23 Nisan 1920)', 'Doğu ve Güney cepheleri', 'İnönü muharebeleri', 'Sakarya’dan Büyük Taarruz’a',
   'Mudanya ve Lozan', 'Cumhuriyet’in ilanı (29 Ekim 1923)', 'Halifeliğin kaldırılması', 'Hukuk ve medenî kanun',
   'Harf inkılabı', 'Eğitim ve kültür', 'Kadın hakları', 'Ekonomi ve sanayi', 'Soyadı kanunu', 'Dış politika: “Yurtta sulh, cihanda sulh”',
 ];
+const VAULT_TEXTS = [
+  '30 Ekim 1918’de imzalanan Mondros Ateşkesi’nin ardından İtilaf devletleri Anadolu’nun birçok yerini, 16 Mart 1920’de de İstanbul’u resmen işgal etti.',
+  'Mustafa Kemal, 9. Ordu Müfettişi olarak Bandırma vapuruyla 19 Mayıs 1919’da Samsun’a çıktı; bu gün Millî Mücadele’nin başlangıcı sayılır.',
+  '22 Haziran 1919’da yayımlanan Amasya Genelgesi “Milletin istiklalini yine milletin azim ve kararı kurtaracaktır” diyerek millî kongre çağrısı yaptı.',
+  'Erzurum (23 Temmuz–7 Ağustos 1919) ve Sivas (4–11 Eylül 1919) kongrelerinde vatanın bölünmezliği ve manda ile himayenin reddi kararlaştırıldı.',
+  'Türkiye Büyük Millet Meclisi 23 Nisan 1920’de Ankara’da açıldı; Mustafa Kemal meclis başkanlığına seçildi.',
+  'Doğu’da Kâzım Karabekir komutasındaki ordu 1920’de Ermeni cephesini kapattı (Gümrü Antlaşması); Güney’de Antep, Maraş ve Urfa halkı Fransız işgaline direndi.',
+  'Batı Cephesi’nde İsmet Bey komutasındaki birlikler Ocak ve Mart–Nisan 1921’de İnönü’de Yunan ordusunu durdurdu.',
+  '22 gün 22 gece süren Sakarya Meydan Muharebesi (1921) kazanıldı; 26 Ağustos 1922’de başlayan Büyük Taarruz Başkomutanlık Meydan Muharebesi ile sonuçlandı.',
+  'Mudanya Ateşkesi (11 Ekim 1922) silahları susturdu; 24 Temmuz 1923’te imzalanan Lozan Antlaşması yeni Türk devletinin bağımsızlığını uluslararası alanda tanıttı.',
+  'Cumhuriyet 29 Ekim 1923’te ilan edildi ve Mustafa Kemal ilk cumhurbaşkanı seçildi.',
+  'Saltanat 1 Kasım 1922’de, halifelik 3 Mart 1924’te kaldırıldı; aynı gün öğretim birliği (Tevhid-i Tedrisat) kanunu da kabul edildi.',
+  'Türk Medenî Kanunu 17 Şubat 1926’da kabul edildi; evlilik, miras ve tanıklıkta kadın ile erkeğe eşit haklar getirdi.',
+  'Yeni Türk harfleri 1 Kasım 1928’de kabul edildi; Millet Mektepleri’nde halka okuma yazma öğretildi.',
+  'Türk Tarih Kurumu (1931) ve Türk Dil Kurumu (1932) kuruldu; 1933’te İstanbul Darülfünunu yerine İstanbul Üniversitesi açıldı.',
+  'Kadınlar 1930’da belediye, 5 Aralık 1934’te milletvekili seçme ve seçilme hakkı kazandı; 1935 seçimlerinde meclise 18 kadın milletvekili girdi.',
+  '1923 İzmir İktisat Kongresi’nin ardından devlet eliyle sanayileşme başladı; Birinci Beş Yıllık Sanayi Planı ile Kayseri ve Nazilli gibi yerlerde fabrikalar kuruldu.',
+  'Soyadı Kanunu 21 Haziran 1934’te kabul edildi; TBMM 24 Kasım 1934’te Mustafa Kemal’e “Atatürk” soyadını verdi.',
+  '“Yurtta sulh, cihanda sulh” ilkesiyle Balkan Antantı (1934) ve Sadabat Paktı (1937) imzalandı; Montrö Sözleşmesi (1936) Boğazlar’ı Türk denetimine bıraktı.',
+];
 export const VAULTS: Vault[] = (() => {
   const out: Vault[] = [], R = MUSE2.ring, { x0, x1, z0, z1 } = MUSE2;
-  const push = (c: [number, number], w: number, d: number, wallSide: Vault['wallSide']) => out.push({ i: out.length, c, w, d, wallSide, title: VAULT_TITLES[out.length] });
+  const push = (c: [number, number], w: number, d: number, wallSide: Vault['wallSide']) => out.push({ i: out.length, c, w, d, wallSide, title: VAULT_TITLES[out.length], text: VAULT_TEXTS[out.length] });
   // yürüyüş sırası: ön koridor (girişten sağa) → sağ yan → arka → sol yan
   for (let k = 0; k < 4; k++) { const w = (z1 - z0) / 4; push([x0 + R / 2, z0 + w * (k + 0.5)], R, w, '-x'); }
   for (let k = 0; k < 5; k++) { const w = (INNER.x1 - INNER.x0) / 5; push([INNER.x0 + w * (k + 0.5), z1 - R / 2], w, R, '+z'); }
@@ -186,6 +217,7 @@ export function museumBlocked(lv: Level, x: number, z: number, r: number): boole
     if (nearBack && Math.abs(z) > 3) return true;
     if (nearSide) { const mid = (INNER.x0 + INNER.x1) / 2; if (Math.abs(x - mid) > 4) return true; }
   }
+  for (const [a0, b0, a1, b1] of PANO_WALLS) if (x > a0 - r && x < a1 + r && z > b0 - r && z < b1 + r) return true;
   // panorama maketleri: yayın önündeki 4,5 m'lik şerit
   for (const p of PANORAMAS) { const dx = x - p.c[0], dz = z - p.c[1], d = Math.hypot(dx, dz), a = Math.atan2(dx, dz); let da = a - p.theta; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < arcOf(p) / 2 + 0.05 && d > p.r - 4.5 - r && d < p.r + 0.6) return true; }
   // kitaplık duvarları (ön tarafta kapı)
@@ -217,7 +249,7 @@ export const EXHIBITS: Exhibit[] = [
     text: 'Türkiye Cumhuriyeti’nin ikinci Cumhurbaşkanı İsmet İnönü (1884–1973), 28 Aralık 1973’te devlet töreniyle Anıtkabir’e defnedildi. Kabri, Tören Meydanı’nın batısındaki sütunlu revakta, Atatürk’ün mozolesinin tam karşısındadır. Gri granit sembolik lahdin iç yüzünde “İsmet İnönü 1884–1973” yazar; naaşı altındaki mezar odasındadır.' },
   ...PANORAMAS.map((p): Exhibit => ({ id: 'pano-' + p.id, level: 'muze2', at: [p.c[0] + Math.sin(p.theta) * 2, 1, p.c[1] + Math.cos(p.theta) * 2], reach: 4.5, kicker: `Müze · 2. bölüm · ${p.h} × ${p.w} m`, title: p.title, text: p.text, source: SRC_MUSE })),
   ...VAULTS.map((v): Exhibit => ({ id: 'tonoz-' + v.i, level: 'muze2', at: [v.c[0], 1, v.c[1]], reach: 2.6, kicker: `Müze · 3. bölüm · ${v.i + 1}. tonoz`, title: v.title,
-    text: 'Panorama bölümünü çevreleyen koridorun 18 tonozunda Millî Mücadele ve inkılaplar konu konu anlatılır. (Bu sahnedeki pano başlıkları ve sırası temsilîdir.)', source: SRC_MUSE })),
+    text: v.text + ' (Bu sahnedeki pano sırası temsilîdir.)', source: SRC_MUSE })),
   { id: 'kitaplik', level: 'muze2', at: [(LIBRARY.x0 + LIBRARY.x1) / 2, 1, 0], reach: 4, kicker: 'Müze · 4. bölüm', title: 'Atatürk’ün kitapları', source: SRC_MUSE,
     text: 'Müzenin dördüncü bölümünde Atatürk’ün okuduğu kitaplardan bir bölümü sergilenir. (Raflar temsilîdir.)' },
   ...SHOWCASES.map((s): Exhibit => ({ id: 'vitrin-' + s.id, level: 'muze1', at: [s.at[0], 1, s.at[1]], reach: 3, kicker: 'Müze · 1. bölüm', title: s.title, text: s.text, source: SRC_MUSE })),

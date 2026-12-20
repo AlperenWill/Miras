@@ -6,8 +6,9 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { MAUSOLEUM, PODIUM_H, mausoleumColumns, type V3 } from './layout';
-import { COL_Z, DOORS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SARC_STAND, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
+import { COL_Z, DOORS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, PANO_WALLS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SARC_STAND, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
 import type { Materials } from './materials';
+import { PHOTOS } from './photos';
 import { GENCLIGE_HITABE, ONUNCU_YIL } from './inscriptions';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -403,16 +404,48 @@ function PanoramaRoom({ p, wall }: { p: Panorama; wall: THREE.Material }) {
   </group>;
 }
 /* ---------- 18 tonozlu halka koridor ---------- */
+const VP_W = 1024, VP_H = 608;
+function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, w: number, lh: number, maxY: number) {
+  let line = '';
+  for (const word of text.split(' ')) {
+    const t = line ? line + ' ' + word : word;
+    if (g.measureText(t).width > w && line) { if (y > maxY) { g.fillText(line + '…', x, y); return y; } g.fillText(line, x, y); y += lh; line = word; } else line = t;
+  }
+  if (line) g.fillText(line, x, y); return y;
+}
+/** Tonoz panosu: kırmızı başlık bandı; fotoğraf varsa solda fotoğraf + sağda metin, yoksa yalnız metin */
+function drawVaultPanel(c: HTMLCanvasElement, v: Vault, im?: HTMLImageElement) {
+  const g = c.getContext('2d')!, hasPh = !!PHOTOS['tonoz-' + v.i];
+  g.fillStyle = '#efe7d4'; g.fillRect(0, 0, VP_W, VP_H);
+  g.fillStyle = '#7a1d1d'; g.fillRect(0, 0, VP_W, 84);
+  g.fillStyle = '#fff'; g.font = 'bold 40px serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.fillText(`${v.i + 1}. ${v.title}`, 32, 44, VP_W - 64);
+  g.textBaseline = 'alphabetic'; g.fillStyle = '#2b241d';
+  if (hasPh) {
+    const bx = 32, by = 108, bw = 540, bh = VP_H - 140;
+    g.fillStyle = '#d9cfba'; g.fillRect(bx, by, bw, bh);
+    if (im) { const k = Math.min(bw / im.width, bh / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, bx + (bw - w) / 2, by + (bh - h) / 2, w, h); }
+    g.fillStyle = '#2b241d'; g.font = '27px sans-serif'; wrap(g, v.text, 600, 150, VP_W - 632, 38, VP_H - 60);
+  } else {
+    g.font = '44px sans-serif'; wrap(g, v.text, 64, 200, VP_W - 128, 64, VP_H - 60);
+  }
+}
+function vaultPanel(v: Vault) { const c = document.createElement('canvas'); c.width = VP_W; c.height = VP_H; drawVaultPanel(c, v); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 function VaultBay({ v, m }: { v: Vault; m: Materials }) {
   const vault = useMemo(() => groinVault(v.w, v.d, 1.8, 10), [v]), y = MUSE2.y;
-  const tex = useMemo(() => canvasTex(640, 384, (g) => { const r = rnd(v.i + 3); g.fillStyle = '#efe6d2'; g.fillRect(0, 0, 640, 384); g.fillStyle = '#7a1d1d'; g.fillRect(0, 0, 640, 64); g.fillStyle = '#fff'; g.font = 'bold 30px sans-serif'; g.fillText(`${v.i + 1}. ${v.title}`.slice(0, 40), 20, 42);
-    for (let k = 0; k < 3; k++) { const x = 24 + k * 205; g.fillStyle = '#3a342c'; g.fillRect(x, 90, 185, 140); const gr = g.createLinearGradient(x, 90, x, 230); gr.addColorStop(0, `rgb(${120 + r() * 60},${115 + r() * 50},${100 + r() * 40})`); gr.addColorStop(1, '#2d2822'); g.fillStyle = gr; g.fillRect(x + 6, 96, 173, 128); }
-    g.fillStyle = '#4a4036'; for (let l = 0; l < 4; l++) g.fillRect(24, 262 + l * 26, 560 - l * 60 * r(), 10); g.fillStyle = 'rgba(0,0,0,.35)'; g.font = '16px sans-serif'; g.fillText('temsilî pano', 520, 372); }), [v]);
+  const tex = useMemo(() => vaultPanel(v), [v]);
+  useEffect(() => {   // gerçek fotoğraf (Commons) yüklenince panoya basılır; fotoğrafı olmayan tonoz yalnız metin panosu kalır
+    const ph = PHOTOS['tonoz-' + v.i]; if (!ph) return;
+    let live = true; const im = Object.assign(new Image(), { src: `${import.meta.env.BASE_URL}foto/${ph.file}` });
+    im.decode().then(() => { if (!live) return; drawVaultPanel(tex.image as HTMLCanvasElement, v, im); tex.needsUpdate = true; }).catch(() => {});
+    return () => { live = false; };
+  }, [v, tex]);
   const side = v.wallSide, off = side === '-x' ? [-(v.w / 2) + 0.12, 0] : side === '+x' ? [v.w / 2 - 0.12, 0] : side === '-z' ? [0, -(v.d / 2) + 0.12] : [0, v.d / 2 - 0.12];
   const rot = side === '-x' ? Math.PI / 2 : side === '+x' ? -Math.PI / 2 : side === '-z' ? 0 : Math.PI;
+  const pw = Math.min(4.2, (side === '-x' || side === '+x' ? v.d : v.w) - 1);
   return <group position={[v.c[0], y, v.c[1]]}>
     <mesh geometry={vault} material={m.mosaic} position={[0, 4.6, 0]} />
-    <mesh position={[off[0], 2.2, off[1]]} rotation-y={rot}><planeGeometry args={[Math.min(4.2, (side === '-x' || side === '+x' ? v.d : v.w) - 1), 2.5]} /><meshStandardMaterial map={tex} roughness={0.8} /></mesh>
+    <mesh position={[off[0], 2.2, off[1]]} rotation-y={rot}><planeGeometry args={[pw, pw / (VP_W / VP_H)]} /><meshStandardMaterial map={tex} roughness={0.85} emissive="#ffffff" emissiveMap={tex} emissiveIntensity={0.15} /></mesh>
   </group>;
 }
 /* ---------- 1. bölüm vitrinleri ---------- */
@@ -473,20 +506,26 @@ function Muse1Dressing({ m }: { m: Materials }) {
     {Array.from({ length: Math.floor(L / 6) }, (_, i) => <mesh key={'p' + i} geometry={BOX} material={panel} position={[M.x0 + 3 + i * 6, M.y + M.h - 0.02, mid]} scale={[2.4, 0.03, 1.2]} />)}
   </group>;
 }
+/** Müze: iki bölüm de hep sahnede kalır, yalnızca görünürlüğü değişir — girişte bileşen kurulup doku/shader yeniden yüklenmez (donma olmaz) */
 export function Museum({ m, level }: { m: Materials; level: Level }) {
+  return <>
+    <group visible={level === 'muze1'}><Muse1 m={m} /></group>
+    <group visible={level === 'muze2'}><Muse2 m={m} /></group>
+  </>;
+}
+function Muse1({ m }: { m: Materials }) {
+  const M = MUSE1, mid = (M.z0 + M.z1) / 2;
+  return <group>
+    <Room x0={M.x0} x1={M.x1} z0={M.z0} z1={M.z1} y={M.y} h={M.h} wall={m.plaster} floor={m.museumFloor} ceil={m.plaster} />
+    {SHOWCASES.map((s) => <ShowcaseObj key={s.id} s={s} m={m} />)}
+    <Muse1Dressing m={m} />
+    <DoorSign at={[M.x0 + 0.2, mid]} facing={Math.PI / 2} label="Çıkış" y={M.y} m={m} />
+    <DoorSign at={[M.x1 - 0.2, mid]} facing={-Math.PI / 2} label="Panoramalar →" y={M.y} m={m} />
+    {[0.25, 0.5, 0.75].map((k) => <pointLight key={k} position={[M.x0 + (M.x1 - M.x0) * k, M.y + 6, mid]} color="#fff0d8" intensity={500} distance={30} decay={2} />)}
+  </group>;
+}
+function Muse2({ m }: { m: Materials }) {
   const ceil = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2a2622', roughness: 1 }), []);
-  if (level === 'muze1') {
-    const M = MUSE1, mid = (M.z0 + M.z1) / 2;
-    return <group>
-      <Room x0={M.x0} x1={M.x1} z0={M.z0} z1={M.z1} y={M.y} h={M.h} wall={m.plaster} floor={m.museumFloor} ceil={m.plaster} />
-      {SHOWCASES.map((s) => <ShowcaseObj key={s.id} s={s} m={m} />)}
-      <Muse1Dressing m={m} />
-      <DoorSign at={[M.x0 + 0.2, mid]} facing={Math.PI / 2} label="Çıkış" y={M.y} m={m} />
-      <DoorSign at={[M.x1 - 0.2, mid]} facing={-Math.PI / 2} label="Panoramalar →" y={M.y} m={m} />
-      {[0.25, 0.5, 0.75].map((k) => <pointLight key={k} position={[M.x0 + (M.x1 - M.x0) * k, M.y + 6, mid]} color="#fff0d8" intensity={500} distance={30} decay={2} />)}
-    </group>;
-  }
-  if (level !== 'muze2') return null;
   const M = MUSE2, I = INNER, h = M.h, y = M.y, midX = (I.x0 + I.x1) / 2;
   // iç bölüm duvarları (kapı açıklıklarıyla; museumBlocked ile aynı)
   const walls: { p: V3; s: V3 }[] = [
@@ -497,6 +536,8 @@ export function Museum({ m, level }: { m: Materials; level: Level }) {
   return <group>
     <Room x0={M.x0} x1={M.x1} z0={M.z0} z1={M.z1} y={y} h={h} wall={m.plaster} floor={m.museumFloor} ceil={ceil} />
     {walls.map((w, i) => <B key={i} p={w.p} s={w.s} m={m.plaster} />)}
+    {/* panorama odalarının ara duvarları */}
+    {PANO_WALLS.map(([a0, b0, a1, b1], i) => <B key={'pw' + i} p={[(a0 + a1) / 2, y + h / 2, (b0 + b1) / 2]} s={[a1 - a0, h, b1 - b0]} m={m.plaster} />)}
     {VAULTS.map((v) => <VaultBay key={v.i} v={v} m={m} />)}
     {PANORAMAS.map((p) => <PanoramaRoom key={p.id} p={p} wall={m.plaster} />)}
     <Library m={m} />
