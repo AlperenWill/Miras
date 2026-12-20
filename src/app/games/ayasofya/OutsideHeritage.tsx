@@ -37,10 +37,10 @@ const BUTTRESSES = [
 const WALL_Z = 34.5;   // modelde yan nef dış duvarı
 function Buttresses({ low }: { low: boolean }) {
   const meshes = useMemo(() => {
-    const mat = plasterMat(0.85), cap = new THREE.MeshStandardMaterial({ color: '#d9d2c2', roughness: 0.8 }), out: THREE.Object3D[] = [];
+    const mat = plasterMat(0.85), cap = weatherMaterial(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }), { spall: 0.2 }), out: THREE.Object3D[] = [];
     for (const b of BUTTRESSES) {
       const g = new THREE.ExtrudeGeometry(buttressShape(b.depth, b.foot, b.top), { depth: b.w, bevelEnabled: false });
-      // sırt başlığı: eğik yüzü örten açık taş şerit (kesit düzleminde; dışa-yukarı 0,11 m kaldırılır)
+      // sırt başlığı: eğik yüzü örten sıvalı şerit (kesit düzleminde; dışa-yukarı 0,11 m kaldırılır)
       const dx = 1.6 - (b.depth - 0.5), dy = b.top - 1.2 - (b.foot + 0.4), len = Math.hypot(dx, dy);
       const capG = new THREE.BoxGeometry(len + 0.3, 0.22, b.w + 0.3);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
@@ -75,6 +75,18 @@ function TympanumSkins() {
 }
 
 /* ---------- III. Ahmed Çeşmesi ---------- */
+/** Sebil şebekesi: koyu iç boşluk üstünde yaldızlı bronz kafes (canvas) */
+function latticeTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#2b2a24'; g.fillRect(0, 0, 64, 64);
+  g.strokeStyle = '#a88f55'; g.lineWidth = 5;
+  g.strokeRect(0, 0, 64, 64);
+  g.beginPath(); g.moveTo(32, 0); g.lineTo(32, 64); g.moveTo(0, 32); g.lineTo(64, 32); g.stroke();
+  g.lineWidth = 3; g.beginPath(); g.arc(32, 32, 14, 0, Math.PI * 2); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(12, 4); return t;
+}
 /** Kare plan, köşelerde dört yuvarlak sebil (bronz şebekeli), her yüzde bir çeşme nişi, yazı kuşağı, geniş saçak,
  *  kurşun örtü üzerinde beş küçük kubbe. Ölçüler (yaklaşık 10 × 10 m) fotoğraflardan kestirildi; ayrıntılar stilizedir. */
 export const AHMED_FOUNTAIN = { x: 66, z: -58, rot: 0.3, half: 5 } as const;
@@ -83,7 +95,7 @@ function AhmedFountain({ m }: { m: Mats }) {
     marble: new THREE.MeshStandardMaterial({ color: '#efe8da', roughness: 0.35 }),
     niche: new THREE.MeshStandardMaterial({ color: '#d8cdb6', roughness: 0.5 }),
     band: new THREE.MeshStandardMaterial({ color: '#2e5a52', roughness: 0.4 }),
-    bronze: new THREE.MeshStandardMaterial({ color: '#5a4a2a', roughness: 0.45, metalness: 0.7 }),
+    bronze: new THREE.MeshStandardMaterial({ map: latticeTex(), roughness: 0.5, metalness: 0.5 }),
     eave: new THREE.MeshStandardMaterial({ color: '#cfc3a6', roughness: 0.7, side: THREE.DoubleSide }),
   }), []);
   const H = 6.4, h = AHMED_FOUNTAIN.half;
