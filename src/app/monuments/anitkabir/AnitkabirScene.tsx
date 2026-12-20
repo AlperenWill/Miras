@@ -554,14 +554,15 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
   const sun = useRef<THREE.DirectionalLight>(null!), hemi = useRef<THREE.HemisphereLight>(null!);
   useEffect(() => {
     scene.background = indoor ? new THREE.Color('#141210') : hdri && time === 'gece' ? scene.background : new THREE.Color(t.bg);
-    // Üstel sis: uzaktaki ağaçları ve park sınırını yumuşatır, düşük poligonlu arka planı gizler
-    scene.fog = effects ? new THREE.FogExp2(t.bg, t.fog) : null;
+    // Üstel sis: uzaktaki ağaçları ve park sınırını yumuşatır, düşük poligonlu arka planı gizler.
+    // Sis nesnesi hep durur (müzede yoğunluk 0): sisin eklenip kaldırılması bütün shader'ları yeniden derletir (geçişte donma)
+    scene.fog = new THREE.FogExp2(t.bg, effects ? t.fog : 0);
   }, [scene, t, effects, indoor, hdri, time]);
   // holün içinde gökyüzü ortam ışığı kısılır: iç mekân fotoğraflardaki gibi loş ve ılık kalır
   useFrame((_, dt) => {
     const w = walker.cur, inside = !!w && w.x > HALL.front && w.x < HALL.x1 + 1 && Math.abs(w.z) < 16 && w.level === 'out';
     const target = inside ? 0.05 : 1, cur = (scene as unknown as { __envK?: number }).__envK ?? 1, k = cur + (target - cur) * Math.min(1, dt * 4);
-    (scene as unknown as { __envK?: number }).__envK = k; scene.environmentIntensity = k * (time === 'gece' ? 0.3 : 0.6);
+    (scene as unknown as { __envK?: number }).__envK = k; scene.environmentIntensity = indoor ? 0 : k * (time === 'gece' ? 0.3 : 0.6);
     if (sun.current) sun.current.intensity = indoor ? 0 : t.sunI * (0.12 + 0.88 * k);
     if (hemi.current && !indoor) hemi.current.intensity = (hdri ? t.hemiI * 0.45 : t.hemiI) * (0.2 + 0.8 * k);
   });
@@ -573,12 +574,13 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
     <>
       {/* müzede (kaide içinde, gün ışığı yok) güneş kapanır, ortam ışığı loşlaşır */}
       {/* gerçek gökyüzü fotoğrafı (HDRI) hem arka plan hem ortam ışığı; hemisfer ışığı onun yanında kısılır */}
-      {hdri && !indoor && (
+      {/* ortam haritası müzede de takılı kalır (yoğunluk 0): kaldırılsa tüm malzemeler yeniden derlenir */}
+      {hdri && (
         <Suspense fallback={null}>
           <Environment files={`${import.meta.env.BASE_URL}anitkabir/${HDRI[time]}`} background={time === 'gece'} backgroundIntensity={0.8} environmentIntensity={time === 'gece' ? 0.3 : 0.6} />
         </Suspense>
       )}
-      {!indoor && time !== 'gece' && <Sky distance={1500} sunPosition={t.sun} turbidity={SKY[time].turbidity} rayleigh={SKY[time].rayleigh} mieCoefficient={SKY[time].mie} mieDirectionalG={0.8} />}
+      {time !== 'gece' && <group visible={!indoor}><Sky distance={1500} sunPosition={t.sun} turbidity={SKY[time].turbidity} rayleigh={SKY[time].rayleigh} mieCoefficient={SKY[time].mie} mieDirectionalG={0.8} /></group>}
       <hemisphereLight ref={hemi} args={indoor ? ['#f2e4cc', '#3a3026', 0.55] : [t.sky, t.ground, hdri ? t.hemiI * 0.3 : t.hemiI]} />
       <directionalLight
         ref={sun} position={[t.sun[0] * 300 + 30, t.sun[1] * 300, t.sun[2] * 300]} color={t.sunColor} intensity={indoor ? 0 : t.sunI}
@@ -790,6 +792,45 @@ function DebugCam() {
   });
   return null;
 }
+/**
+ * Ön ısıtma: dış model ve müze kurulduktan sonra holün ve iki müze bölümünün shader'larını derler, dokularını GPU'ya yükler.
+ * Böylece hole ya da müzeye ilk girişte derleme/yükleme yüzünden kare donmaz. Görünürlük yalnız derleme anında değişir (çizim yok).
+ */
+function Prewarm({ out, muse }: { out: React.RefObject<THREE.Group>; muse: React.RefObject<THREE.Group> }) {
+  const gl = useThree((s) => s.gl), scene = useThree((s) => s.scene), camera = useThree((s) => s.camera);
+  const xr = useMonumentStore((s) => s.xr), low = useMonumentStore((s) => s.quality === 'low' || s.batterySaver);
+  const frames = useRef(0), done = useRef(false);
+  useFrame(() => {
+    if (done.current || ++frames.current < 20 || !out.current || !muse.current) return;   // birkaç kare bekle: modelin ilk çizimi otursun
+    done.current = true;
+    const parts = muse.current.children;                                   // Museum: [1. bölüm, 2. bölüm] grupları
+    const groups = [out.current, ...parts];
+    const saved = groups.map((g) => g.visible);
+    // efekt zinciri sahneyi bir hedef dokuya çizer: anahtar (ton eşleme / renk uzayı) aynı olsun diye derleme de bir hedefte yapılır
+    const rt = !low && !xr ? new THREE.WebGLRenderTarget(4, 4) : null, prevRT = gl.getRenderTarget();
+    try {
+      if (rt) gl.setRenderTarget(rt);
+      const run = (o: boolean, i: number) => {
+        out.current!.visible = o; parts.forEach((p, j) => (p.visible = j === i));
+        gl.compile(scene, camera);
+      };
+      run(true, -1);                                                       // dışarısı + hol (kamera dışındaki nesneler de)
+      parts.forEach((_, i) => run(false, i));                              // müze 1 ve müze 2 (kendi ışık sayılarıyla)
+      // dokuları önceden yükle
+      const seen = new Set<THREE.Texture>();
+      scene.traverse((o) => {
+        const mat = (o as THREE.Mesh).material; if (!mat) return;
+        for (const mm of Array.isArray(mat) ? mat : [mat]) for (const v of Object.values(mm)) {
+          if (v instanceof THREE.Texture && !seen.has(v) && !(v as THREE.Texture & { isRenderTargetTexture?: boolean }).isRenderTargetTexture && v.image) { seen.add(v); gl.initTexture(v); }
+        }
+      });
+    } finally {
+      groups.forEach((g, i) => (g.visible = saved[i]));
+      gl.setRenderTarget(prevRT); rt?.dispose();
+    }
+  });
+  return null;
+}
 function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
   const quality = useMonumentStore((s) => s.quality);
   const saver = useMonumentStore((s) => s.batterySaver);
@@ -802,14 +843,15 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
   const m = useMemo(() => createMaterials(), []);
   const [glb, setGlb] = useState(false);
   const onGlb = useCallback(() => setGlb(true), []);
+  const outRef = useRef<THREE.Group>(null!), museRef = useRef<THREE.Group>(null!);
   useEffect(() => applyNight(m, night), [m, night]);
   useEffect(() => () => Object.values(m).forEach((x) => x.dispose()), [m]);
   return (
     <>
       <Atmosphere time={time} effects={q !== 'low' && level === 'out'} shadows={false} indoor={level !== 'out'} hdri={q !== 'low'} shadowRes={q === 'high' ? 2 : 1} />
-      {/* müzedeyken dış dünya çizilmez: müze zemini meydanın altında (dış zemin içeriden görünmesin) ve GPU yalnız müzeyi çizer */}
-      {level === 'out' ? (
-        <>
+      {/* müzedeyken dış dünya çizilmez (gizlenir, sökülmez): müze zemini meydanın altında ve GPU yalnız müzeyi çizer.
+          Sökülüp yeniden kurulsaydı her girişte dokular yeniden yüklenir, shader'lar yeniden derlenirdi (donma). */}
+      <group ref={outRef} visible={level === 'out'}>
           <BlenderAnitkabir night={night} reflect={q !== 'low' && !xr} onReady={onGlb} />
           <Mausoleum m={m} quality={q} night={night} glb={glb} />
           <HallInterior m={m} night={night} lite={q === 'low'} glb={glb} />
@@ -821,8 +863,10 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
           {q !== 'low' && <Motes night={night} />}
           {q !== 'low' && !night && <Birds />}
           <QuestVisuals />
-        </>
-      ) : <Museum m={m} level={level} />}
+      </group>
+      {/* müze, dış model yüklendikten sonra arka planda kurulur ve hazır bekler */}
+      {(glb || level !== 'out') && <group ref={museRef}><Museum m={m} level={level} /></group>}
+      {glb && <Prewarm key={q} out={outRef} muse={museRef} />}   {/* kalite inerse (ışık/efekt değişir) yeniden ısıt */}
       {!walking && <Hotspots onPointClick={onPointClick} />}
       {walking && <Walker />}
       {DEBUG && <DebugCam />}
@@ -840,7 +884,6 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
   const time = useMonumentStore((s) => s.timeOfDay);
   const walking = useMonumentStore((s) => s.mode === 'walk');
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
-  const level = useMonumentStore((s) => s.level);
   const [sunMesh, setSunMesh] = useState<THREE.Mesh | null>(null);
   const toEntrance = () => { const s = useMonumentStore.getState(); if (s.mode !== 'orbit') return; s.selectPoint(null); s.setCameraTarget('entrance'); };
   return (
@@ -864,7 +907,7 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
         {!pinnedQuality && <PerformanceMonitor onDecline={() => { const s = useMonumentStore.getState(); s.setQuality(s.quality === 'high' ? 'medium' : 'low'); }} />}
         <World onPointClick={onPointClick} />
         {/* huzme kaynağı: güneş yönünde uzak parlak disk (yalnızca gündüz, dışarıda) */}
-        {quality !== 'low' && !xr && time !== 'gece' && level === 'out' && <SunDisc time={time} onMesh={setSunMesh} />}
+        {quality !== 'low' && !xr && time !== 'gece' && <SunDisc time={time} onMesh={setSunMesh} />}
         {quality !== 'low' && !xr && (
           <EffectComposer multisampling={quality === 'high' ? 4 : 0}>
             {/* gökyüzünde hafif güneş huzmesi (gündüz, dışarıda) */}
