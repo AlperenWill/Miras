@@ -338,3 +338,26 @@ Kaynaklar (konumlar için):
 - Türbelerin yapının güneydoğu köşesinde olması: https://www.atlasobscura.com/places/tombs-of-the-sultans
 - I. Mahmud dönemi eklemeleri (şadırvan 1740–41, sıbyan mektebi, imaret, kütüphane): https://islamansiklopedisi.org.tr/ayasofya
 - Bağlantılar arama sonuçlarından alındı; sayfalar bu ortamdan açılıp okunamadı.
+
+## v17: ses, ziyaretçiler ve performans
+- **Adım sesleri artık çalıyor.** `footstep()` tanımlıydı ama hiçbir yerden çağrılmıyordu; adım sesi hiç yoktu. Şimdi kamera salınımıyla aynı ritimde çalıyor: yürürken ~2,1, koşarken ~2,7 adım/sn. Zemin sesi bölgeye göre değişiyor: nef ve apsiste halı (boğuk, az yankı), narteks ve galeride mermer (topuk tıkı, uzun yankı), avlu yolunda taş, yan tarhlarda çim. Koşarken adım daha sert. Sol ve sağ ayak hafifçe ayrı kanallarda duyuluyor.
+- **Yankı:** Dürtü yanıtında ön gecikme, erken yansımalar ve zamanla kararan bir kuyruk var (tizler daha önce sönüyor). Bütün kısa sesler tek bir gönderme yolundan geçiyor; bölge değişince bu yol ~1 sn'de yeni bölgeye kayıyor, eski bölgenin kuyruğu kendiliğinden sönüyor. Açılışta yalnızca bulunulan bölgenin yankısı üretiliyor, diğerleri birer birer sonradan geliyor. `unlock` süresi 262 ms'den 97–101 ms'ye indi (headless Chromium'da ölçüldü).
+- **Ortam sesi:** Avluda rüzgâr, şehir uğultusu, yaprak hışırtısı, serçe cıvıltıları ve ara sıra güvercin var. Su sesi şadırvana yaklaştıkça artıyor. İçeride söz içermeyen bir ziyaretçi uğultusu yankıya karışıyor (formantlı gürültü ve hece zarfıyla sentezlendi); ara ara fısıltı ve uzaktan adım sesleri geliyor. Elif Hoca konuşurken uğultu kısılıyor. Sekme gizlenince ses durduruluyor. Ses dosyası yok. Ezan sentezlenmedi.
+- **Ziyaretçiler:** Sayı düşük kademede 10'dan 14'e, ortada 14'ten 32'ye, yüksekte 17'den 38'e çıktı. Fotoğraf çekenler (kolu kalkık, elde telefon), kubbeyi ya da bir eseri gösterenler, birlikte yürüyüp birlikte duran çift, aile ve tur grubu eklendi (`walk.ts` → `EXTRAS`: `act`, `target`, `group`). Oyuncu yaklaşınca yürüyen yavaşlayıp kenara çekiliyor, duran ise yarım adım açılıyor (duvara girmiyor). Bu davranışlar `shared/Crowd.tsx` içinde isteğe bağlı; Topkapı ve Mudurnu'daki davranış değişmedi.
+- **Performans:** 12 / 16 / 22 m'den (düşük / orta / yüksek) uzaktaki ziyaretçi, ~35 parçalı karakter yerine 3 parçalı basit bir figürle çiziliyor. Ayrıntılı karakter yalnızca figüre ilk yaklaşıldığında kuruluyor. Avludayken içerideki figürler (ve tersi) çizilmiyor; kapı ekseni bu kuralın dışında. Kademe değişince figürlerin kıyafeti değişmiyor (eskiden değişiyor ve malzemeler yeniden kuruluyordu). `PerformanceMonitor` ayarına dokunulmadı.
+
+Ölçüm: masaüstü **headless Chromium + SwiftShader** (yazılım GPU), 390×844 @2x, `?q=` ile sabit kademe. ÖNCE = `a2a7949`, SONRA = bu dal. Telefonda ÖLÇÜLMEDİ. Kare süresi (sw ms) yazılım çizicide alındığı için gürültülü; asıl göstergesi çizim çağrısı.
+
+| görünüm | kademe | çağrı önce → sonra | bin üçgen önce → sonra | sw ms önce → sonra |
+|---|---|---|---|---|
+| giriş (avlu, cepheye) | düşük | 191 → 162 | 410 → 407 | 317 → 233 |
+| iç (nef) | düşük | 107 → 72 | 138 → 134 | 150 → 133 |
+| çim | düşük | 189 → 154 | 405 → 401 | 333 → 267 |
+| giriş | orta | 319 → 293 | 701 → 698 | 950 → 733 |
+| iç | orta | 201 → 175 | 220 → 218 | 550 → 483 |
+| çim | orta | 280 → 216 | 702 → 695 | 950 → 967 |
+| giriş | yüksek | 568 → 580 | 1222 → 1224 | 1600 → 1350 |
+| iç | yüksek | 348 → 296 | 388 → 383 | 1467 → 1067 |
+| çim | yüksek | 498 → 370 | 1222 → 1208 | 2017 → 1667 |
+
+Ziyaretçi sayısı iki katından fazlasına çıktığı hâlde çizim çağrısı yalnızca yüksek kademenin giriş görünümünde arttı (+12). JS yığını düşükte 60 → 68 MB, ortada 86 → 86 MB, yüksekte 81 → 92 MB oldu (tek ölçüm). Ses seviyeleri analizörle ölçüldü (tepe değerler: adım 0,14–0,4; ortam içeride −38…−42 dBFS RMS, avluda −28 dBFS). Kulakla dinlenip ayarlanmadı.

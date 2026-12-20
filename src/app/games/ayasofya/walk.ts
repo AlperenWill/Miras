@@ -152,7 +152,8 @@ export function guideGoal(l: Level, i: number): { at: V2; door: Door | null } {
 
 /* ---------- arka plan figürleri ---------- */
 export type Role = 'ziyaretci' | 'gorevli' | 'imam';
-export interface Extra { id: string; level: Level; role: Role; at: V2; yaw: number; path?: V2[]; talk?: boolean; minTier?: 'medium' }
+/** act: 'gaze' esere uzanıp bakar, 'photo' telefonla çeker (target: baktığı nokta); group: birlikte yürür; minTier: o kademeden itibaren görünür */
+export interface Extra { id: string; level: Level; role: Role; at: V2; yaw: number; path?: V2[]; talk?: boolean; minTier?: 'medium' | 'high'; act?: 'gaze' | 'photo'; target?: V3; group?: string }
 export const EXTRAS: Extra[] = [
   { id: 'a1', level: 'zemin', role: 'ziyaretci', at: [-95, -2], yaw: -Math.PI / 2, path: [[-119, -2.2], [-65, -2.2], [-65, 2.2], [-119, 2.2]] },
   { id: 'a2', level: 'zemin', role: 'ziyaretci', at: [-85, -24], yaw: 0.5, talk: true },
@@ -169,8 +170,30 @@ export const EXTRAS: Extra[] = [
   { id: 'i7', level: 'zemin', role: 'gorevli', at: [-27.5, 4], yaw: -Math.PI / 2 },
   { id: 'i8', level: 'zemin', role: 'ziyaretci', at: [16, -4], yaw: 1.2, talk: true, minTier: 'medium' },
   { id: 'g1', level: 'galeri', role: 'ziyaretci', at: [-10, 27.5], yaw: Math.PI, talk: true },
-  { id: 'g2', level: 'galeri', role: 'ziyaretci', at: [6, 21], yaw: 0, path: [[-20, 21], [20, 21]], minTier: 'medium' },
+  { id: 'g2', level: 'galeri', role: 'ziyaretci', at: [6, 21], yaw: 0, path: [[-20, 21], [20, 21]], minTier: 'medium', group: 'galeri' },
   { id: 'g3', level: 'galeri', role: 'ziyaretci', at: [28.4, 24.6], yaw: -Math.PI / 2 },
+  // v17: fotoğraf çeken, yukarı bakan ve grup halinde yürüyen ziyaretçiler (düşük kademede yalnızca minTier'siz olanlar)
+  { id: 'a6', level: 'zemin', role: 'ziyaretci', at: [-105, -5.4], yaw: -Math.PI / 2, path: [[-117, -5.4], [-67, -5.4]], group: 'cift', minTier: 'medium' },
+  { id: 'a7', level: 'zemin', role: 'ziyaretci', at: [-105, -4.4], yaw: -Math.PI / 2, path: [[-117, -4.4], [-67, -4.4]], group: 'cift', minTier: 'medium' },
+  { id: 'a8', level: 'zemin', role: 'ziyaretci', at: [-91, 4.6], yaw: -Math.PI / 2, act: 'photo', target: [-57, 14, 0] },
+  { id: 'a9', level: 'zemin', role: 'ziyaretci', at: [-73, 5.2], yaw: -1.3, act: 'gaze', target: [-20, 60, 0], minTier: 'medium' },
+  { id: 'a10', level: 'zemin', role: 'ziyaretci', at: [-76, 38], yaw: -Math.PI / 2, path: [[-82, 38], [-70, 38], [-70, 50], [-82, 50]], group: 'aile' },
+  { id: 'a11', level: 'zemin', role: 'ziyaretci', at: [-77.2, 38], yaw: -Math.PI / 2, path: [[-82, 38], [-70, 38], [-70, 50], [-82, 50]], group: 'aile', minTier: 'medium' },
+  { id: 'a12', level: 'zemin', role: 'ziyaretci', at: [-78.4, 38], yaw: -Math.PI / 2, path: [[-82, 38], [-70, 38], [-70, 50], [-82, 50]], group: 'aile', minTier: 'high' },
+  { id: 'a13', level: 'zemin', role: 'ziyaretci', at: [-103, 20], yaw: -1.24, act: 'photo', target: [-45, 30, 0], minTier: 'high' },
+  { id: 'n2', level: 'zemin', role: 'ziyaretci', at: [-35.6, 3.8], yaw: -Math.PI / 2, act: 'gaze', target: [-31.5, 6.5, 0], minTier: 'medium' },
+  { id: 'n3', level: 'zemin', role: 'ziyaretci', at: [-37, 12], yaw: Math.PI, path: [[-37, 8], [-37, 18]], minTier: 'high' },
+  { id: 'i9', level: 'zemin', role: 'ziyaretci', at: [-10, -7], yaw: -Math.PI / 2, act: 'photo', target: [34, 18, 0], minTier: 'medium' },
+  { id: 'i10', level: 'zemin', role: 'ziyaretci', at: [-1, -4], yaw: -Math.PI / 2, act: 'gaze', target: [0, 50, 0] },
+  { id: 'i11', level: 'zemin', role: 'ziyaretci', at: [0.4, -2.8], yaw: 2.5, act: 'gaze', target: [0, 50, 0], minTier: 'medium' },
+  { id: 'i12', level: 'zemin', role: 'ziyaretci', at: [-10, -10.8], yaw: -Math.PI / 2, path: [[-18, -10.8], [2, -10.8], [2, -13.2], [-15.5, -13.2]], group: 'tur', act: 'gaze', target: [0, 30, 0] },
+  { id: 'i13', level: 'zemin', role: 'ziyaretci', at: [-11.2, -10.8], yaw: -Math.PI / 2, path: [[-18, -10.8], [2, -10.8], [2, -13.2], [-15.5, -13.2]], group: 'tur', minTier: 'medium' },
+  { id: 'i14', level: 'zemin', role: 'ziyaretci', at: [-12.4, -10.8], yaw: -Math.PI / 2, path: [[-18, -10.8], [2, -10.8], [2, -13.2], [-15.5, -13.2]], group: 'tur', act: 'photo', target: [0, 20, 0], minTier: 'high' },
+  { id: 'i15', level: 'zemin', role: 'ziyaretci', at: [22, -5], yaw: -1.4, act: 'photo', target: [34.4, 20, 0], minTier: 'medium' },
+  { id: 'i16', level: 'zemin', role: 'ziyaretci', at: [-8, -24], yaw: -Math.PI / 2, path: [[-24, -24], [8, -24], [8, -26], [-24, -26]], minTier: 'high' },
+  { id: 'g4', level: 'galeri', role: 'ziyaretci', at: [-16.5, 24], yaw: Math.PI, act: 'photo', target: [-14, GALLERY_Y + 2.7, 29.8], minTier: 'medium' },
+  { id: 'g5', level: 'galeri', role: 'ziyaretci', at: [2, 17.2], yaw: 0, act: 'gaze', target: [0, 45, 0], minTier: 'medium' },
+  { id: 'g6', level: 'galeri', role: 'ziyaretci', at: [6, 22], yaw: 0, path: [[-20, 22], [20, 22]], group: 'galeri', minTier: 'high' },
 ];
 /** Ses ve pozlama bölgesi için 3B göz konumu */
 export const eye3 = (l: Level, x: number, z: number): V3 => [x, LEVEL_Y[l] + 1.68, z];
