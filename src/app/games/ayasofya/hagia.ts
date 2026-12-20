@@ -114,16 +114,65 @@ const SRC = {
   unesco: { title: 'UNESCO — Historic Areas of Istanbul', url: 'https://whc.unesco.org/en/list/356/' },
   deesis: { title: 'hagiasophia.com — Deesis Mosaic', url: 'https://www.hagiasophia.com/hagia-sophia-mosaics' },
   comn: { title: 'hagiasophia.com — Comnenus Mosaic', url: 'https://www.hagiasophia.com/comnenus' },
+  trwiki: { title: 'Vikipedi — Ayasofya', url: 'https://tr.wikipedia.org/wiki/Ayasofya' },
+  hs: { title: 'Wikipedia — Hagia Sophia', url: 'https://en.wikipedia.org/wiki/Hagia_Sophia' },
+  hsr: { title: 'Wikipedia — Hagia Sophia: Mosaics (Seraphim)', url: 'https://en.wikipedia.org/wiki/Hagia_Sophia#Mosaics' },
   utah: { title: 'University of Utah, Marriott Library — South gallery imperial portrait mosaics', url: 'https://collections.lib.utah.edu/ark:/87278/s62n8fht' },
 };
+/* ---------- iç ayrıntılar (v17): yerleşim sabitleri. Konumlar yaklaşıktır; plan stilize olduğu için ölçüler bu modele uyarlanmıştır. ---------- */
+/** Bergama küpleri: nefin batı ucunda, İmparator Kapısı'nın iki yanında (III. Murad döneminde Bergama'dan getirildi) */
+export const URNS: V3[] = [[-25.2, 0, -6.2], [-25.2, 0, 6.2]];
+export const URN_R = 0.95;
+/** Hünkâr mahfili: mihrabın solunda (kuzeydoğu eksedrası önünde), sütunlar üstünde yaldızlı kafesli bölme; yüzü nefe dönük */
+export const LODGE = { x: 23.1, z: -8.2, rot: -0.75, w: 6, d: 3 } as const;
+/** Terleyen (dilek) sütunu: kuzeybatıda, alt kısmı bronz kaplı, ortasında delik */
+export const WEEPING: V3 = [-28.2, 0, -20.5];
+/** I. Mahmud kütüphanesi (1739): güney yan nefte bronz şebekeli bölüm (x0..x1, z0..z1; konum yaklaşık) */
+export const LIBRARY = { x0: 8.6, x1: 19, z0: 23.9, z1: 29.4, h: 4.2 } as const;
+/** Avizeler: alçakta asılı, cam kandilli halkalar. rings: [yarıçap, yükseklik farkı, kandil sayısı]; top: zincirin bağlandığı yükseklik */
+export interface Chandelier { pos: V3; rings: [number, number, number][]; top: number }
+export const CHANDELIERS: Chandelier[] = [
+  { pos: [0, 4.6, 0], rings: [[7, 0, 56], [4.6, 0.55, 36], [2.3, 1.1, 18]], top: 40 },
+  ...([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).map(([sx, sz]) => ({ pos: [sx * 10.5, 4.3, sz * 7.5] as V3, rings: [[3.2, 0, 28], [1.7, 0.5, 14]] as [number, number, number][], top: 30 })),
+  { pos: [-21, 4.3, 0], rings: [[3.4, 0, 28], [1.8, 0.5, 14]], top: 30 },
+  { pos: [21, 4.3, 0], rings: [[3.4, 0, 28], [1.8, 0.5, 14]], top: 30 },
+  ...([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).map(([sx, sz]) => ({ pos: [sx * 6, 3.6, sz * 26] as V3, rings: [[1.6, 0, 14]] as [number, number, number][], top: GALLERY_Y - 0.4 })),
+];
+/** Küçük iç engeller (yürüyüş): daire [x, z, yarıçap] */
+export const INTERIOR_DISCS: [number, number, number][] = [...URNS.map((u) => [u[0], u[2], URN_R] as [number, number, number]), [WEEPING[0], WEEPING[2], 0.7]];
+/** Dönük dikdörtgen içinde mi (hünkâr mahfili) */
+export function inLodge(x: number, z: number, pad: number) {
+  const dx = x - LODGE.x, dz = z - LODGE.z, c = Math.cos(LODGE.rot), s = Math.sin(LODGE.rot);
+  const lx = dx * c - dz * s, lz = dx * s + dz * c;   // yerel eksen: x boyu, z derinlik
+  return Math.abs(lx) < LODGE.w / 2 + pad && Math.abs(lz) < LODGE.d / 2 + pad;
+}
+export const inLibrary = (x: number, z: number, pad: number) => x > LIBRARY.x0 - pad && x < LIBRARY.x1 + pad && z > LIBRARY.z0 - pad && z < LIBRARY.z1 + pad;
+/** Hat levhaları: [konum, dönüş, ad (Türkçe), Arapça yazı]. Hangi levhanın hangi ayakta olduğu bu çalışmada doğrulanmadı. */
+export interface Roundel { pos: V3; rot: number; name: string; ar: string }
+export function roundels(): Roundel[] {
+  const out: Roundel[] = [];
+  // ana ayaklar (kubbe karesinin köşeleri): dört halife
+  const caliph: Record<string, [string, string]> = { '1,-1': ['Ebubekir', 'أبو بكر'], '1,1': ['Ömer', 'عمر'], '-1,-1': ['Osman', 'عثمان'], '-1,1': ['Ali', 'علي'] };
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const [name, ar] = caliph[`${sx},${sz}`]; out.push({ pos: [sx * (R - 0.9), 21.5, sz * (R - 0.9)], rot: Math.atan2(-sx, -sz), name, ar }); }
+  // doğu eksedrası: Allah ve Hz. Muhammed (apsisin iki yanı); batı: Hz. Hasan ve Hz. Hüseyin
+  const ex: Record<string, [string, string]> = { '1,-1': ['Allah', 'الله'], '1,1': ['Hz. Muhammed', 'محمد'], '-1,-1': ['Hz. Hasan', 'الحسن'], '-1,1': ['Hz. Hüseyin', 'الحسين'] };
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const a = 0.78, [name, ar] = ex[`${sx},${sz}`]; out.push({ pos: [sx * (R + Math.cos(a) * (R - 0.6)), 21.5, sz * Math.sin(a) * (R - 0.6)], rot: Math.atan2(-sx * Math.cos(a), -sz * Math.sin(a)), name, ar }); }
+  return out;
+}
+/** Kubbe madalyonu: Nur suresi 35. ayet (harekesiz yazım) */
+export const NUR_35 = 'الله نور السماوات والأرض مثل نوره كمشكاة فيها مصباح المصباح في زجاجة الزجاجة كأنها كوكب دري يوقد من شجرة مباركة زيتونة لا شرقية ولا غربية يكاد زيتها يضيء ولو لم تمسسه نار نور على نور يهدي الله لنوره من يشاء ويضرب الله الأمثال للناس والله بكل شيء عليم';
+export const DOME_MEDALLION_R = 5;   // m (yaklaşık; ölçü doğrulanmadı)
+/** Serafim: dört pandantifin üst kısmında. Kuzeydoğudakinin yüzü 2009'da açıldı; diğerleri örtülü (bu modelde altın yıldızla) */
+export const SERAPH = { d: 18.2, y: ARCH_Y + 12, open: [1, -1] as [number, number] } as const;
+
 export const MIHRAB: V3 = [34.6, 0, 1.6];
 export const MINBAR: V3 = [26.5, 0, 8];
 export const APSE = { half: 0.37, r: R * Math.sin(0.37), cx: R + R * Math.cos(0.37), springY: ARCH_Y - R * Math.sin(0.37) } as const;
 export const POIS: Poi[] = [
   { id: 'imparator-kapisi', kind: 'mimari', rail: 'zemin', name: 'İmparator Kapısı', era: 'Bizans · 6. yüzyıl', pos: [-31.5, 4.2, 0], radius: 2.6,
-    text: 'Narteksten ana mekâna açılan orta kapı yalnızca imparatora ayrılmıştı. Karanlık narteksten buradan geçen göz, kubbenin altındaki ışıkla bir an kamaşır.', source: SRC.whe },
+    text: 'Narteksten ana mekâna açılan orta kapı yalnızca imparatora ayrılmıştı. Karanlık narteksten buradan geçen göz, kubbenin altındaki ışıkla bir an kamaşır. Kapının üstündeki mozaikte tahtta oturan İsa’nın önünde secdeye kapanmış bir imparator (büyük olasılıkla VI. Leon) ve iki yanda madalyonlar içinde Meryem ile Cebrail görülür.', source: SRC.whe },
   { id: 'kubbe', kind: 'mimari', rail: 'zemin', name: 'Ana kubbe', era: 'Bizans · 537 / 562', pos: [0, RING_Y + 6, 0], radius: 9, zoomFrom: [0, 1.7, 0.01],
-    text: 'Kubbenin tepesi zeminden yaklaşık 55 metre yüksekte; çapı kaynaklara göre 31–32 metre. Eteğindeki 40 pencere, kubbeyi ışıkta yüzüyormuş gibi gösterir. 537’de tamamlanan ilk kubbe çökünce 562’de daha dik biçimde yeniden yapıldı.', source: SRC.brit },
+    text: 'Kubbenin tepesi zeminden yaklaşık 55 metre yüksekte; çapı kaynaklara göre 31–32 metre. Eteğindeki 40 pencere, kubbeyi ışıkta yüzüyormuş gibi gösterir. 537’de tamamlanan ilk kubbe çökünce 562’de daha dik biçimde yeniden yapıldı. Ortadaki büyük hat madalyonunda Nur suresinin 35. ayeti (“Allah göklerin ve yerin nurudur…”) yazılıdır; 19. yüzyıl onarımında eklendi.', source: SRC.brit },
   { id: 'pandantif', kind: 'mimari', rail: 'zemin', name: 'Pandantifler', era: 'Bizans · 6. yüzyıl', pos: [10.5, 33, -10.5], radius: 4.5,
     text: 'Yuvarlak kubbeyi kare mekâna oturtan dört küresel üçgen. Bu ölçekte ilk kez burada kullanıldı; kubbenin yükü dört büyük ayağa buradan aktarılır.', source: SRC.brit },
   { id: 'yesil-sutun', kind: 'sutun', rail: 'zemin', name: 'Yeşil Tesalya sütunları', era: 'Bizans · 6. yüzyıl', pos: [-3.1, 4.5, R], radius: 1.6,
@@ -133,7 +182,7 @@ export const POIS: Poi[] = [
   { id: 'omphalion', kind: 'mimari', rail: 'zemin', name: 'Omphalion', era: 'Bizans', pos: [9, 0.05, 8.5], radius: 2.6, zoomFrom: [7.5, 1.7, 3.5],
     text: 'Zemindeki renkli mermer dairelerden oluşan bu kare, Bizans imparatorlarının taç giyme törenlerinde durduğu yer olarak kabul edilir.', source: SRC.whe },
   { id: 'hat-levha', kind: 'osmanli', rail: 'zemin', name: 'Hat levhaları', era: 'Osmanlı · 19. yüzyıl', pos: [R - 0.9, 21.5, -(R - 0.9)], radius: 4,
-    text: 'Galeri hizasına asılı sekiz dev yuvarlak levha 19. yüzyılda eklendi. Levhalar bu modelde yalnızca yerleri ve boyutlarıyla gösterilir; üzerlerindeki hat yazısı yeniden üretilmemiştir.', source: SRC.unesco },
+    text: 'Galeri hizasına asılı, çapı yaklaşık 7,5 metre olan sekiz yuvarlak levha 19. yüzyılda (1847–1849 onarımı) eklendi. Üzerlerinde Allah, Hz. Muhammed, dört halife (Ebubekir, Ömer, Osman, Ali) ile Hz. Hasan ve Hz. Hüseyin’in adları yazılıdır. Modelde adlar basit bir yazı karakteriyle yazılmıştır; hattatın istifi yeniden üretilmedi.', source: SRC.unesco },
   { id: 'apsis-mozaigi', kind: 'mozaik', rail: 'zemin', name: 'Apsis mozaiği: Meryem ve Çocuk İsa', era: 'Bizans · 9. yüzyıl', pos: [34.4, 23, 0], radius: 3.6,
     text: 'Apsis yarım kubbesindeki mozaik, zeminden yaklaşık 30 metre yüksektedir ve figür yaklaşık 4 metre boyundadır. Altın zemin, pencerelerden gelen ışıkla gün boyunca farklı parlar.', source: SRC.live },
   { id: 'mihrap', kind: 'osmanli', rail: 'zemin', name: 'Mihrap', era: 'Osmanlı', pos: [MIHRAB[0] - 0.6, 3, MIHRAB[2]], radius: 2.6,
@@ -146,7 +195,20 @@ export const POIS: Poi[] = [
     text: 'İsa, IX. Konstantinos Monomakhos ile İmparatoriçe Zoe arasında. Pano ilk yapıldığında büyük olasılıkla Zoe’nin ilk eşini gösteriyordu; imparatorun yüzü sonradan değiştirildi.', source: SRC.utah },
   { id: 'komnenos', kind: 'mozaik', rail: 'galeri', name: 'Komnenos mozaiği', era: 'Bizans · yaklaşık 1118–1134', pos: [30.8, GALLERY_Y + 2.7, 25.5], radius: 2.6,
     text: 'Meryem ve Çocuk İsa, II. İoannes Komnenos ile İmparatoriçe Eirene arasında; yan duvarda oğulları Aleksios. Zoe panosunun hemen yanındadır.', source: SRC.comn },
+  { id: 'seraf', kind: 'mozaik', rail: 'zemin', name: 'Serafim (altı kanatlı melekler)', era: 'Bizans · 13–14. yüzyıl (doğu ikisi); batı ikisi 19. yüzyıl boyaması', pos: [SERAPH.d / Math.SQRT2, SERAPH.y, -SERAPH.d / Math.SQRT2], radius: 3.4,
+    text: 'Dört pandantifin üst kısmında altı kanatlı melek (serafim) tasvirleri var. Osmanlı döneminde yüzleri örtüldü. 2009’daki restorasyonda kuzeydoğu pandantifteki serafın yüzü açıldı; diğerlerinin yüzü hâlâ örtülüdür. Bu modelde örtüler altın yıldızlarla gösterilir.', source: SRC.hsr },
+  { id: 'bergama-kupleri', kind: 'osmanli', rail: 'zemin', name: 'Bergama küpleri', era: 'Helenistik dönem · 16. yüzyılda getirildi', pos: [URNS[1][0], 1.2, URNS[1][2]], radius: 1.6,
+    text: 'Tek parça mermerden oyulmuş iki büyük küp, III. Murad döneminde (1574–1595) Bergama’dan getirilip nefin batı ucuna, girişin iki yanına konuldu. Helenistik döneme tarihlenir; içlerine konan su musluklardan dağıtılırdı. Modeldeki boyutlar yaklaşıktır.', source: SRC.trwiki },
+  { id: 'hunkar-mahfili', kind: 'osmanli', rail: 'zemin', name: 'Hünkâr mahfili', era: 'Osmanlı · 1847–1849', pos: [LODGE.x, 3.8, LODGE.z], radius: 2.8,
+    text: 'Mihrabın solunda, sütunlar üzerinde yükselen yaldızlı kafesli bölme. Padişah namazı burada, kalabalıktan ayrı kılardı. Bugünkü mahfil Sultan Abdülmecid döneminde Fossati kardeşlerin onarımı sırasında yapıldı.', source: SRC.trwiki },
+  { id: 'terleyen-sutun', kind: 'sutun', rail: 'zemin', name: 'Terleyen sütun', era: 'Bizans · efsane', pos: [WEEPING[0], 1.5, WEEPING[2]], radius: 1.4,
+    text: 'Kuzeybatıdaki bu sütunun alt kısmı bronz levhalarla kaplıdır ve ortasında bir delik vardır. Taşın sürekli nemli olması yüzyıllardır efsanelere konu olmuş; ziyaretçiler başparmağını deliğe koyup dilek tutar. Dilek sütunu ya da Aziz Gregorios sütunu da denir.', source: SRC.hs },
+  { id: 'mahmud-kutuphanesi', kind: 'osmanli', rail: 'zemin', name: 'I. Mahmud Kütüphanesi', era: 'Osmanlı · 1739', pos: [(LIBRARY.x0 + LIBRARY.x1) / 2, 2, LIBRARY.z0], radius: 2.8,
+    text: 'Sultan I. Mahmud’un 1739’da güney yan nefte yaptırdığı kütüphane, bronz şebekeli bir bölmenin arkasındadır. İçinde çinili okuma salonu ve kitap dolapları bulunur; kitaplar bugün Süleymaniye Kütüphanesi’ndedir. Modelde konum ve ölçü yaklaşıktır.', source: SRC.trwiki },
+  { id: 'mermer-kaplama', kind: 'mimari', rail: 'zemin', name: 'Mermer kaplamalar', era: 'Bizans · 6. yüzyıl', pos: [-12, 2.2, 18.5], radius: 2.2,
+    text: 'Alt duvarlar ince kesilmiş mermer levhalarla kaplıdır. Aynı bloktan art arda kesilen levhalar kitap sayfası gibi açılarak yan yana konur; damarlar simetrik desenler oluşturur. Çerçeve şeritleri farklı renkte taşlardandır.', source: SRC.brit },
 ];
+
 
 /** Hedef ne kadar uzaksa görüş açısı o kadar daralır (dürbün etkisi) */
 export const inspectFov = (dist: number, radius: number) => Math.max(9, Math.min(42, (2 * Math.atan((radius * 1.25) / Math.max(1, dist)) * 180) / Math.PI));

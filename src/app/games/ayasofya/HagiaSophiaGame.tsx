@@ -31,6 +31,7 @@ import {
   type Door, type Level, type Role, type V2,
 } from './walk';
 import { Atmosphere, Columns, Furnishings, Galleries, GodRays, Lighting, Mosaics, Shell, Windows, type Tier } from './HagiaScene';
+import { InteriorDetails } from './InteriorDetails';
 import { Outside } from './Outside';
 import { setMarbleRes } from './materials';
 import { hagiaAudio } from './AudioManager';
@@ -264,6 +265,7 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
       <Windows hour={hour} />
       {stage >= 1 && <><Columns tier={prof.tier} /><Galleries /></>}
       {stage >= 2 && <><Mosaics detail={prof.tesserae} tier={prof.tier} /><Furnishings tier={prof.tier} /><GodRays hour={hour} enabled={prof.rays && !outside} motes={prof.motes} /></>}
+      {stage >= 2 && <InteriorDetails tier={prof.tier} detail={prof.tesserae} />}
       <Crowd list={crowd} player={playerRef} />
       <Character rig={gRig} palette={ELIF} castShadow={prof.shadows} />
       <GoalMarker />

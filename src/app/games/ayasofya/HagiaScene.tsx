@@ -7,9 +7,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import { AISLE_Z, APEX_Y, APSE, ARCH_Y, DOME_RISE, GALLERY_Y, MIHRAB, MINBAR, NARTHEX, NAVE_X, PEND_R, PIERS, R, RING_Y, columns, domeWindows, shafts, sunVector, tympanumWindows, type V3 } from './hagia';
+import { AISLE_Z, APEX_Y, APSE, ARCH_Y, CHANDELIERS, DOME_RISE, GALLERY_Y, MIHRAB, MINBAR, NARTHEX, NAVE_X, PEND_R, PIERS, R, RING_Y, columns, domeWindows, roundels as roundelList, shafts, sunVector, tympanumWindows, type V3 } from './hagia';
 import { PANELS, goldMosaic, lead, marble, panelTextures, plaster, wood } from './materials';
 import { pointedWindow } from '../topkapi/kit';
+import { mosaicTextures, omphalionTexture, roundelTexture, type MosaicArt } from './ornament';
+import { bronzeDoorMaterial } from './InteriorDetails';
 
 export type Tier = 'low' | 'medium' | 'high';
 const SEG: Record<Tier, number> = { low: 24, medium: 40, high: 64 };
@@ -213,12 +215,14 @@ function Motes() {
 }
 
 /* ---------- mozaik panoları (doku akışı: uzaktan 256 px, yaklaşınca 1024 px) ---------- */
+const PANEL_ART: Record<string, MosaicArt | undefined> = { deisis: 'deesis', kapi: 'imperialGate' };
 function Panel({ id, pos, rotY, tilt = 0, detail, hiRes }: { id: string; pos: V3; rotY: number; tilt?: number; detail: boolean; hiRes: number }) {
   const { camera } = useThree();
   const [res, setRes] = useState(256);
   const p = PANELS[id];
   const mat = useMemo(() => goldMosaic({ tess: [p.w * 70, p.h * 70], tilt: 0.45, lod: [1.5, 7], detail }), [p, detail]);
-  useEffect(() => { const t = panelTextures(id, res); mat.map = t.map; mat.metalnessMap = t.metal; mat.color.set('#ffffff'); mat.needsUpdate = true; return () => { t.map.dispose(); t.metal.dispose(); }; }, [id, res, mat]);
+  // v17: Deisis ve İmparator Kapısı için ayrıntılı stilize çizim (ornament.ts); diğerleri eski pano çizimi
+  useEffect(() => { const art = PANEL_ART[id], t = (art && mosaicTextures(art, res)) || panelTextures(id, res); mat.map = t.map; mat.metalnessMap = t.metal; mat.color.set('#ffffff'); mat.needsUpdate = true; return () => { t.map.dispose(); t.metal.dispose(); }; }, [id, res, mat]);
   const v = useMemo(() => new THREE.Vector3(...pos), [pos]);
   useFrame(() => { if (res < hiRes && camera.position.distanceTo(v) < 16) setRes(hiRes); });
   return <mesh material={mat} position={pos} rotation={[tilt, rotY, 0]}><planeGeometry args={[p.w, p.h]} /></mesh>;
@@ -230,7 +234,7 @@ export function Mosaics({ detail, tier }: { detail: boolean; tier: Tier }) {
       <Panel id="deisis" pos={[-14, GALLERY_Y + 2.75, AISLE_Z - 0.06]} rotY={Math.PI} detail={detail} hiRes={hi} />
       <Panel id="zoe" pos={[NAVE_X - 0.06, GALLERY_Y + 2.7, 19.5]} rotY={-Math.PI / 2} detail={detail} hiRes={hi} />
       <Panel id="komnenos" pos={[NAVE_X - 0.06, GALLERY_Y + 2.7, 25.5]} rotY={-Math.PI / 2} detail={detail} hiRes={hi} />
-      <Panel id="apsis" pos={[APSE.cx + APSE.r * 0.72, 23, 0]} rotY={-Math.PI / 2} tilt={0} detail={detail} hiRes={hi} />
+      {/* apsis mozaiği v17'de yarım kubbeye oturan eğri yama olarak InteriorDetails'te */}
       <Panel id="kapi" pos={[-33.08, 8.3, 0]} rotY={-Math.PI / 2} detail={detail} hiRes={hi} />
     </group>
   );
@@ -238,45 +242,24 @@ export function Mosaics({ detail, tier }: { detail: boolean; tier: Tier }) {
 
 /* ---------- Osmanlı eklemeleri, omphalion, ölçek figürleri, kandiller ---------- */
 export function Furnishings({ tier }: { tier: Tier }) {
-  const M = useMemo(() => ({ white: marble('white', [1, 2], 0.25), gold: new THREE.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: 0.3 }), green: new THREE.MeshStandardMaterial({ color: '#143524', roughness: 0.6 }), wood: wood(), lead: lead(), porph: marble('porphyry', [1, 1], 0.15), verd: marble('verd', [1, 1], 0.15), bronze: new THREE.MeshStandardMaterial({ color: '#5a4630', metalness: 0.8, roughness: 0.45 }) }), []);
-  const roundels = useMemo(() => {
-    const out: { pos: V3; rot: number }[] = [];
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) out.push({ pos: [sx * (R - 0.9), 21.5, sz * (R - 0.9)], rot: Math.atan2(-sx, -sz) });
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const a = 0.78; out.push({ pos: [sx * (R + Math.cos(a) * (R - 0.6)), 21.5, sz * Math.sin(a) * (R - 0.6)], rot: Math.atan2(-sx * Math.cos(a), -sz * Math.sin(a)) }); }
-    return out;
-  }, []);
-  const lamps = useMemo(() => {
-    // geniş çaplı, alçak asılı, üç halkalı avizeler; ampuller emissive (ton eşleme dışı, bloom eşiğinin üstünde)
-    const centers: V3[] = [[-17, 4.6, 0], [0, 5, 0], [16, 4.6, 0], [0, 4.6, -9.5], [0, 4.6, 9.5], [-9, 4.4, -8], [-9, 4.4, 8], [9, 4.4, -8], [9, 4.4, 8]];
-    const tiers: [number, number, number][] = [[4.6, 0, tier === 'low' ? 16 : 34], [3.1, 0.5, tier === 'low' ? 10 : 22], [1.6, 1, tier === 'low' ? 6 : 12]];   // yarıçap, yükseklik farkı, ampul
-    const per = tiers.reduce((n, t) => n + t[2], 0);
-    const torus = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.012, 5, 48).rotateX(Math.PI / 2), M.bronze, centers.length * tiers.length);
-    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.9, 0.9), toneMapped: false }), centers.length * per);
-    const chains = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 4).translate(0, 0.5, 0), M.bronze, centers.length);
-    let bi = 0;
-    centers.forEach((c, i) => {
-      chains.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(c[0], c[1] + 1, c[2]), new THREE.Quaternion(), new THREE.Vector3(1, 22, 1)));
-      tiers.forEach(([rad, dy, n], k) => {
-        torus.setMatrixAt(i * tiers.length + k, new THREE.Matrix4().compose(new THREE.Vector3(c[0], c[1] + dy, c[2]), new THREE.Quaternion(), new THREE.Vector3(rad, 4, rad)));
-        for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + k; bulbs.setMatrixAt(bi++, new THREE.Matrix4().makeTranslation(c[0] + Math.cos(a) * rad, c[1] + dy - 0.14, c[2] + Math.sin(a) * rad)); }
-      });
-    });
-    return { torus, bulbs, chains, rings: centers };
-  }, [M.bronze, tier]);
+  const M = useMemo(() => ({ white: marble('white', [1, 2], 0.25), gold: new THREE.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: 0.3 }), green: new THREE.MeshStandardMaterial({ color: '#143524', roughness: 0.6 }), wood: wood(), lead: lead(), porph: marble('porphyry', [1, 1], 0.15), verd: marble('verd', [1, 1], 0.15), bronze: new THREE.MeshStandardMaterial({ color: '#5a4630', metalness: 0.8, roughness: 0.45 }), edge: new THREE.MeshStandardMaterial({ color: '#1f6f66', roughness: 0.85 }) }), []);
+  // hat levhaları (v17: adlar yazılı; hattatın istifi değil)
+  const roundels = useMemo(() => roundelList().map((r) => { const map = roundelTexture(r.ar); return { ...r, mat: map ? new THREE.MeshStandardMaterial({ map, roughness: 0.6, metalness: 0.2 }) : M.green }; }), [M.green]);
+  const omph = useMemo(() => { const map = omphalionTexture(tier === 'low' ? 512 : 1024); return map ? new THREE.MeshStandardMaterial({ map, roughness: 0.3, metalness: 0, envMapIntensity: 0.8 }) : M.white; }, [tier, M.white]);
+  const doorMat = useMemo(bronzeDoorMaterial, []);
   return (
     <group>
-      {/* hat levhaları: yeri ve boyutu; yazı yeniden üretilmedi */}
+      {/* hat levhaları: Allah, Hz. Muhammed, dört halife, Hz. Hasan ve Hz. Hüseyin (yerleri hagia.ts roundels) */}
       {roundels.map((r, i) => (
         <group key={i} position={r.pos} rotation={[0, r.rot, 0]}>
-          <mesh material={M.green}><circleGeometry args={[3.75, 40]} /></mesh>
+          <mesh material={r.mat}><circleGeometry args={[3.75, 48]} /></mesh>
           <mesh material={M.gold} position={[0, 0, 0.02]}><ringGeometry args={[3.5, 3.75, 40]} /></mesh>
         </group>
       ))}
-      {/* omphalion: renkli mermer daireler */}
+      {/* omphalion: halıda açık bırakılmış opus sectile kare (renkli taş daireler); kenarında halı bordürü */}
       <group position={[9, 0.02, 8.5]} rotation={[-Math.PI / 2, 0, 0]}>
-        <mesh material={M.white}><planeGeometry args={[5.6, 5.6]} /></mesh>
-        <mesh material={M.porph} position={[0, 0, 0.005]}><circleGeometry args={[1.55, 40]} /></mesh>
-        {[[-1.9, 1.9], [1.9, 1.9], [-1.9, -1.9], [1.9, -1.9], [0, 2.1], [0, -2.1], [2.1, 0], [-2.1, 0]].map(([x, y], i) => <mesh key={i} material={i % 2 ? M.verd : M.porph} position={[x, y, 0.005]}><circleGeometry args={[i < 4 ? 0.62 : 0.42, 24]} /></mesh>)}
+        <mesh material={omph} receiveShadow><planeGeometry args={[5.6, 5.6]} /></mesh>
+        {[0, 1, 2, 3].map((k) => <mesh key={k} material={M.edge} rotation={[0, 0, (k * Math.PI) / 2]} position={[Math.cos((k * Math.PI) / 2) * 2.95, Math.sin((k * Math.PI) / 2) * 2.95, 0.03]}><boxGeometry args={[0.3, 6.2, 0.06]} /></mesh>)}
       </group>
       {/* mihrap: apsiste, eksenin biraz güneyinde ve kıbleye dönük */}
       <group position={MIHRAB} rotation={[0, -Math.PI / 2 - 0.22, 0]}>
@@ -293,9 +276,9 @@ export function Furnishings({ tier }: { tier: Tier }) {
         <mesh material={M.gold} position={[0, 9.9, -3.3]}><sphereGeometry args={[0.16, 8, 6]} /></mesh>
       </group>
       {/* İmparator Kapısı: bronz kaplı kanatlar (açık) */}
-      {[-1, 1].map((s) => <mesh key={s} material={M.bronze} position={[-33.3, 3.6, s * 2.9]} rotation={[0, s * 0.5, 0]} castShadow><boxGeometry args={[0.16, 7.2, 2]} /></mesh>)}
-      <primitive object={lamps.torus} /><primitive object={lamps.bulbs} /><primitive object={lamps.chains} />
-      {lamps.rings.slice(0, tier === 'low' ? 1 : 5).map((r, i) => <pointLight key={i} position={[r[0], r[1] - 0.4, r[2]]} color="#FFD700" intensity={14} distance={22} decay={1.7} />)}
+      {[-1, 1].map((s) => <mesh key={s} material={doorMat} position={[-33.3, 3.6, s * 2.9]} rotation={[0, s * 0.5, 0]} castShadow><boxGeometry args={[0.16, 7.2, 2]} /></mesh>)}
+      {/* avizelerin kendisi InteriorDetails'te (cam kandilli halkalar); ışıkları burada */}
+      {CHANDELIERS.map((c) => c.pos).slice(0, tier === 'low' ? 1 : 5).map((r, i) => <pointLight key={i} position={[r[0], r[1] - 0.4, r[2]]} color="#FFD700" intensity={14} distance={22} decay={1.7} />)}
     </group>
   );
 }

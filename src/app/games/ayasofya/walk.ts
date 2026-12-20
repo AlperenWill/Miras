@@ -7,7 +7,7 @@
  * narteksin güney ucundaki rampa kapısından ekran kararıp geçilir (rampa çizilmez, ölçüleri kısaltılmış bir kurgudur).
  * Koordinatlar hagia.ts ile aynıdır: +x doğu (apsis), +z güney, metre.
  */
-import { APSE, AISLE_Z, GALLERY_Y, MINBAR, MIHRAB, NARTHEX, NAVE_X, PIERS, POIS, R, columns, type Poi, type V3 } from './hagia';
+import { APSE, AISLE_Z, GALLERY_Y, INTERIOR_DISCS, MINBAR, MIHRAB, NARTHEX, NAVE_X, PIERS, POIS, R, columns, inLibrary, inLodge, type Poi, type V3 } from './hagia';
 import { makeNav, type Nav, type V2 } from '../shared/nav';
 export type { V2 };
 
@@ -46,7 +46,7 @@ const MINBAR_SEG: [V2, V2] = [[MINBAR[0] - MINBAR_DIR[0] * 3.3, MINBAR[2] - MINB
 
 /** Yapısal sınırlar (duvarlar); `pad` kadar içeride kalır. Sütun gibi küçük engeller burada yoktur (kamera için de kullanılır). */
 export function structural(level: Level, x: number, z: number, pad: number): boolean {
-  if (level === 'galeri') return z > R + 0.55 + pad && z < AISLE_Z - 0.5 - pad && Math.abs(x) < NAVE_X - 0.5 - pad;   // yalnızca güney galeri
+  if (level === 'galeri') return Math.abs(z) > R + 0.55 + pad && Math.abs(z) < AISLE_Z - 0.5 - pad && Math.abs(x) < NAVE_X - 0.5 - pad;   // güney ve kuzey galeri (batı galerisi modelde yok)
   // kapılı iki duvar: batı cephesi (x −43…−42) ve narteks–nef duvarı (x −33,05…−30,95); kalınlık + pad içinde yalnızca kapı açıklığı
   if (Math.abs(x - FACADE_X) < 0.5 + pad || Math.abs(x - (NARTHEX.x1 + 1)) < 1.05 + pad) return Math.abs(z) < DOOR_HALF - pad;
   if (x < FACADE_X) return x > YARD.x0 + pad && Math.abs(z) < YARD.z - pad;                                         // avlu
@@ -76,6 +76,8 @@ export function walkable(level: Level, x: number, z: number): boolean {
     return !yardTrees().some((t) => Math.hypot(x - t.x, z - t.z) < (t.kind === 'cinar' ? 0.7 : 0.45) + BODY);
   }
   if (GROUND_COLS.some((c) => Math.hypot(x - c.pos[0], z - c.pos[2]) < c.r + BODY)) return false;
+  // v17 iç ayrıntılar: Bergama küpleri, terleyen sütun, hünkâr mahfili, I. Mahmud kütüphanesi
+  if (INTERIOR_DISCS.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + BODY) || inLodge(x, z, BODY) || inLibrary(x, z, BODY)) return false;
   return segDist(x, z, ...MINBAR_SEG) > 0.85 + BODY;
 }
 export const camClear = (level: Level, x: number, z: number) => structural(level, x, z, 0.15) || (level === 'zemin' && x < FACADE_X - 0.5 && x > YARD.x0 - 20 && Math.abs(z) < YARD.z + 20);
@@ -87,7 +89,7 @@ export function ceiling(level: Level, x: number, z: number): number {
   return Math.abs(z) > R + 0.6 ? GALLERY_Y - 0.7 : 40;
 }
 const navs = new Map<Level, Nav>();
-const nav = (l: Level) => { let n = navs.get(l); if (!n) { n = makeNav({ walkable: (x, z) => walkable(l, x, z), bounds: l === 'galeri' ? { x0: -31, x1: 31, z0: 15, z1: 30, cell: 0.5 } : { x0: -108, x1: 36, z0: -56, z1: 56, cell: 0.75 } }); navs.set(l, n); } return n; };
+const nav = (l: Level) => { let n = navs.get(l); if (!n) { n = makeNav({ walkable: (x, z) => walkable(l, x, z), bounds: l === 'galeri' ? { x0: -31, x1: 31, z0: -30, z1: 30, cell: 0.5 } : { x0: -108, x1: 36, z0: -56, z1: 56, cell: 0.75 } }); navs.set(l, n); } return n; };
 export const slide = (l: Level, p: V2, dx: number, dz: number) => nav(l).slide(p, dx, dz);
 export const guideStep = (l: Level, p: V2, goal: V2, dt: number, speed: number) => nav(l).step(p, goal, dt, speed);
 export const clearLine = (l: Level, a: V2, b: V2) => nav(l).clearLine(a, b);
@@ -98,6 +100,9 @@ export interface Door { id: string; level: Level; at: V2; r: number; to: Level; 
 export const DOORS: Door[] = [
   { id: 'rampa-cik', level: 'zemin', at: [-40.4, 25.6], r: 1.7, to: 'galeri', spawn: [-27, 22], yaw: -Math.PI / 2, label: 'Rampadan üst galeriye çık', wait: [-38.6, 23.4] },
   { id: 'rampa-in', level: 'galeri', at: [-30, 22.5], r: 1.3, to: 'zemin', spawn: [-38.4, 22.4], yaw: 0, label: 'Rampadan zemine in', wait: [-27.6, 20.6] },
+  // kuzey galeri: narteksin kuzey ucundan (rehber turu güneydekini kullanır; liste sırası önemli)
+  { id: 'rampa-cik-k', level: 'zemin', at: [-40.4, -25.6], r: 1.7, to: 'galeri', spawn: [-27, -22], yaw: -Math.PI / 2, label: 'Rampadan kuzey galeriye çık', wait: [-38.6, -23.4] },
+  { id: 'rampa-in-k', level: 'galeri', at: [-30, -22.5], r: 1.3, to: 'zemin', spawn: [-38.4, -22.4], yaw: Math.PI, label: 'Rampadan zemine in', wait: [-27.6, -20.6] },
 ];
 export const nearestDoor = (l: Level, x: number, z: number) => DOORS.find((d) => d.level === l && Math.hypot(d.at[0] - x, d.at[1] - z) < d.r) ?? null;
 export const START: { level: Level; at: V2; yaw: number } = { level: 'zemin', at: [-97, 0], yaw: -Math.PI / 2 };   // kapı ekseninde: düz yürüyünce revak sütununa takılmadan girilir
