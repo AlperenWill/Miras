@@ -87,7 +87,12 @@ export function revetmentTexture() {
     parts.forEach(([a, wm, porph], i) => {
       const x = X(a), w = X(wm);
       if (porph) { slab(g, x, top + B, w, h - 2 * B, '#5e3440', '#2e141d', r, 0.4); g.strokeStyle = 'rgba(210,200,180,0.5)'; g.lineWidth = 3; g.strokeRect(x + w * 0.12, top + B + w * 0.12, w * 0.76, h - 2 * B - w * 0.24); }
-      else { const [b, v] = tones[(i + k) % tones.length]; slab(g, x, top + B, w, h - 2 * B, b, v, r, 1.6); }
+      else {   // kitap açılımı: aynı bloktan kesilen iki levha, damarlar ortadaki dikişe göre ayna simetrik
+        const [b, v] = tones[(i + k) % tones.length], hw = Math.round(w / 2), y = top + B, hh = h - 2 * B;
+        slab(g, x, y, hw, hh, b, v, r, 1.6);
+        g.save(); g.translate(2 * x + 2 * hw, 0); g.scale(-1, 1); g.drawImage(c, x, y, hw, hh, x, y, hw, hh); g.restore();
+        g.fillStyle = 'rgba(40,40,36,0.35)'; g.fillRect(x + hw - 1, y, 2, hh);
+      }
     });
   };
   panelRow(2.85, 8.3, 0);
@@ -161,8 +166,9 @@ export function medallionTexture(res = 1024) {
   return finish(c, false);
 }
 
-/** Pandantif serafimi: altı kanat (üç çift), ortada yüz; altın zemin üzerine boyalı (dış kısım saydam) */
-export function seraphTexture(res = 512) {
+/** Pandantif serafimi: altı kanat (üç çift), ortada yüz; altın zemin üzerine boyalı (dış kısım saydam).
+ *  covered: Osmanlı döneminde yüzler altın yıldız madalyonla örtülmüştü; kuzeydoğudaki yüz 2009'da açıldı (diğerleri örtülü). */
+export function seraphTexture(res = 512, covered = false) {
   const [c, g] = canvas(res, res), m = res / 2;
   const wing = (a: number, len: number, col: string) => {
     g.save(); g.translate(m, m); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(0, 0);
@@ -177,8 +183,17 @@ export function seraphTexture(res = 512) {
     wing(s > 0 ? 0.05 : Math.PI - 0.05, L * 0.95, '#6d3b3b');     // orta çift (kızıl)
     wing(s > 0 ? 0.75 : Math.PI - 0.75, L * 0.9, '#3f5a48');      // alt çift (yeşil)
   }
-  g.fillStyle = '#e1c4a0'; g.beginPath(); g.ellipse(m, m, res * 0.055, res * 0.07, 0, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = '#d8b25a'; g.lineWidth = res * 0.012; g.beginPath(); g.arc(m, m, res * 0.09, 0, Math.PI * 2); g.stroke();
+  if (covered) {   // altın yıldız madalyon (sekiz köşe), ortada koyu göbek
+    g.fillStyle = '#d9b04c'; g.strokeStyle = '#7a5418'; g.lineWidth = res * 0.006; g.beginPath();
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 - Math.PI / 2, rr = res * (i % 2 ? 0.07 : 0.11); g.lineTo(m + Math.cos(a) * rr, m + Math.sin(a) * rr); }
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#a8792a'; g.beginPath(); g.arc(m, m, res * 0.035, 0, Math.PI * 2); g.fill();
+  } else {         // açık yüz: uzun oval, iri koyu gözler, hâle
+    g.fillStyle = '#e1c4a0'; g.beginPath(); g.ellipse(m, m, res * 0.055, res * 0.07, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#3a2618'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(m + s * res * 0.022, m - res * 0.01, res * 0.011, res * 0.007, 0, 0, Math.PI * 2); g.fill(); }
+    g.strokeStyle = 'rgba(120,70,50,0.7)'; g.lineWidth = res * 0.004; g.beginPath(); g.moveTo(m, m - res * 0.005); g.lineTo(m, m + res * 0.025); g.moveTo(m - res * 0.012, m + res * 0.042); g.lineTo(m + res * 0.012, m + res * 0.042); g.stroke();
+    g.strokeStyle = '#d8b25a'; g.lineWidth = res * 0.012; g.beginPath(); g.arc(m, m, res * 0.09, 0, Math.PI * 2); g.stroke();
+  }
   return finish(c, false);
 }
 
