@@ -203,82 +203,135 @@ def marble(name, N=2048, size=3.0, base=(44, 50, 62), vein=(214, 220, 228), dens
 def bigslab_marble(name, **kw):
     marble(name, **kw)
 
-# ---------------------------------------------------------------- hol zemini (fotoğraf 10): kırmızı cilalı mermer, üç sıra siyah-beyaz haç kakma, yanda mavimsi gri şerit
+# ---------------------------------------------------------------- Şeref Holü (Commons/Flickr fotoğraflarına göre)
+def grid_img(W, H, base, seed, amt=0.12):
+    t = band(W, 8, 60, seed, m=H); f = band(W, 100, 400, seed + 1, m=H)
+    return np.asarray(base, float) / 255 * (1 - amt / 2 + amt * t + amt * 0.6 * (f - 0.5))[..., None]
+
+def slab_floor(W, H, px, tones, lo, hi, row, seed):
+    """Şaşırtmalı dikdörtgen levhalar: levha başına ton, içinde bulut ve damar; (renk, derz maskesi)"""
+    r = np.random.default_rng(seed); yy, xx = np.mgrid[0:H, 0:W] / px
+    tone = np.zeros((H, W)); joint = np.zeros((H, W), bool)
+    for k in range(int(H / px / row) + 1):
+        sel = (yy >= k * row) & (yy < (k + 1) * row)
+        cuts = np.cumsum(r.uniform(lo, hi, int(W / px / lo) + 2)) - r.uniform(0, hi)
+        x = xx[sel]; i = np.searchsorted(cuts, x); tone[sel] = r.uniform(0, 1, len(cuts) + 1)[i]
+        dx = np.minimum(np.abs(x - cuts[np.clip(i, 0, len(cuts) - 1)]), np.abs(x - cuts[np.clip(i - 1, 0, len(cuts) - 1)]))
+        joint[sel] = (dx < 0.6 / px) | (yy[sel] - k * row < 1.0 / px)
+    cloud = band(W, 6, 40, seed + 1, m=H); fine = band(W, 60, 300, seed + 2, m=H)
+    v = band(W, 5, 30, seed + 3, m=H); vein = np.clip(1 - np.abs(v - 0.5) / 0.012, 0, 1) * band(W, 3, 9, seed + 4, m=H)
+    col = tint(None, np.clip(0.55 * tone + 0.5 * cloud - 0.05 + 0.2 * (fine - 0.5), 0, 1), *tones)
+    return col, joint, vein
+
+# zemin: koyu kırmızı-kahve cilalı mermer; duvar boyunca siyah-beyaz yol ve dişli kenar süsü; koç boynuzu / yaba kakmaları
 def hall_floor(len_x, wid_z, name='hol_zemin', N=4096):
-    W = N; H = int(N * wid_z / len_x) // 4 * 4
-    px = W / len_x
-    w1 = noise(W, 2.5, 31, m=H); w2 = noise(W, 2.0, 32, m=H); w3 = band(W, 30, 200, 33, m=H)
-    cloud = band(W, 4, 20, 34, m=H)
-    # kırmızı-turuncu, damarlı (Afyon kırmızısı benzeri)
-    t = np.clip(0.5 + 0.6 * (cloud - 0.5) + 0.3 * (w2 - 0.5), 0, 1)
-    col = tint(None, t, (122, 38, 32), (156, 62, 48), (188, 104, 80), (146, 52, 44))
-    vf = w1 * 7 + 2 * w2 + 0.3 * w3
-    veins = np.clip(1 - np.abs(np.sin(vf * math.pi * 2.6)) / 0.06, 0, 1) ** 1.6 * (0.4 + 0.8 * band(W, 2, 6, 35, m=H))
-    col = col * (1 - 0.5 * veins[..., None]) + np.array([0.86, 0.72, 0.62]) * 0.5 * veins[..., None]
-    yy, xx = np.mgrid[0:H, 0:W] / px
-    zc = yy - wid_z / 2                                  # hol eksenine uzaklık (m)
-    # büyük levha derzleri (1,5 m)
-    jm = (np.minimum(xx % 1.5, 1.5 - xx % 1.5) < 0.004) | (np.minimum(yy % 1.5, 1.5 - yy % 1.5) < 0.004)
-    col = np.where(jm[..., None], col * 0.75, col)
+    W = N; H = int(N * wid_z / len_x) // 4 * 4; px = W / len_x
+    col, joint, vein = slab_floor(W, H, px, ((70, 26, 22), (98, 38, 30), (122, 54, 42), (88, 40, 34)), 0.9, 1.9, 0.75, 31)
+    col = col * (1 - 0.35 * vein[..., None]) + np.array([0.72, 0.56, 0.48]) * 0.35 * vein[..., None]
+    col = np.where(joint[..., None], col * 0.62, col)
     img = to_img(np.clip(col, 0, 1)).convert('RGB'); d = ImageDraw.Draw(img)
-    def P(x, z): return (x * px, (z + wid_z / 2) * px)
+    BLK, WHT, RED = (20, 20, 23), (222, 216, 204), (112, 42, 33)
     def rect(x0, z0, x1, z1, fill):
-        a = P(x0, z0); b = P(x1, z1); d.rectangle([min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])], fill=fill)
-    # yan şerit: duvar boyunca mavimsi gri desenli bant (fotoğraf 10 sağ alt)
-    bw = 1.3
+        a, b, c, e = x0 * px, (z0 + wid_z / 2) * px, x1 * px, (z1 + wid_z / 2) * px
+        d.rectangle([min(a, c), min(b, e), max(a, c), max(b, e)], fill=fill)
+    hw = wid_z / 2
     for s in (-1, 1):
-        z0, z1 = (wid_z / 2 - bw, wid_z / 2) if s > 0 else (-wid_z / 2, -wid_z / 2 + bw)
-        rect(0, z0, len_x, z1, (74, 80, 96))
-        # içinde açık-koyu verev çizgi deseni
-        for x in np.arange(0, len_x, 0.5):
-            for k in range(3):
-                zz = z0 + 0.25 + k * 0.4
-                a = P(x, zz); b = P(x + 0.25, zz + 0.2)
-                d.polygon([a, (b[0], a[1]), b, (a[0], b[1])][:3], fill=(150, 156, 170))
-        rect(0, z0 + (bw - 0.06 if s < 0 else 0), len_x, z0 + (bw if s < 0 else 0.06), (30, 30, 36))
-    # üç sıra haç kakma: siyah çerçeve içinde beyaz-siyah basamaklı haç
-    def cross(cx, cz, s=0.95):
-        u = s / 7
-        rect(cx - s / 2, cz - s / 2, cx + s / 2, cz + s / 2, (22, 22, 26))
-        rect(cx - s / 2 + u * 0.6, cz - s / 2 + u * 0.6, cx + s / 2 - u * 0.6, cz + s / 2 - u * 0.6, (150, 44, 34))
-        for (a, b) in ((3.5, 0.5), (2.5, 1.5)):
-            rect(cx - a * u, cz - b * u, cx + a * u, cz + b * u, (236, 232, 222))
-            rect(cx - b * u, cz - a * u, cx + b * u, cz + a * u, (236, 232, 222))
-        rect(cx - 0.5 * u, cz - 0.5 * u, cx + 0.5 * u, cz + 0.5 * u, (22, 22, 26))
-        rect(cx - 2.5 * u, cz - 0.25 * u, cx + 2.5 * u, cz + 0.25 * u, (22, 22, 26))
-        rect(cx - 0.25 * u, cz - 2.5 * u, cx + 0.25 * u, cz + 2.5 * u, (22, 22, 26))
-    for zz in (-4.6, 0, 4.6):
-        for x in np.arange(2.5, len_x - 8, 4.5):
-            cross(x, zz, 1.1 if zz == 0 else 0.95)
-    img = img.filter(ImageFilter.GaussianBlur(0.6))
-    img.save(f'{OUT}/{name}_c.jpg', quality=90)
+        rect(0, s * (hw - 0.55), len_x, s * hw, RED)                                     # duvar dibinde kırmızı şerit, siyah dişler
+        for x in np.arange(0, len_x, 0.5): rect(x, s * (hw - 0.55), x + 0.25, s * (hw - 0.3), BLK)
+        for i, x in enumerate(np.arange(0, len_x, 0.45)): rect(x, s * (hw - 0.85), x + 0.45, s * (hw - 0.6), BLK if i % 2 else WHT)   # atlamalı siyah-beyaz yol
+    def yaba(cx, cz, s=1.0):
+        """uzunlamasına siyah dikdörtgen içinde beyaz 'yaba' (çatal) motifi: fotoğraftaki siyah-beyaz basamaklı kakma"""
+        rect(cx - 1.35 * s, cz - 0.62 * s, cx + 1.35 * s, cz + 0.62 * s, BLK)
+        rect(cx - 1.1 * s, cz - 0.07 * s, cx + 1.1 * s, cz + 0.07 * s, WHT)
+        for e in (-1, 1):
+            rect(cx + e * 0.42 * s, cz - 0.45 * s, cx + e * 0.56 * s, cz + 0.45 * s, WHT)
+            for f in (-1, 1): rect(cx + e * 0.42 * s, cz + f * 0.45 * s, cx + e * 1.1 * s, cz + f * 0.31 * s, WHT)
+        rect(cx - 0.14 * s, cz - 0.3 * s, cx + 0.14 * s, cz + 0.3 * s, WHT)
+    for x in np.linspace(5.5, len_x - 10.5, 5):
+        for s in (-1, 1): yaba(x, s * (hw - 2.1))
+    # orta girişte dört yöne koç boynuzu
+    for sx, sz in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        cx, cz = 3.0 + sx * 1.1, sz * 1.1
+        for f in (-1, 1):
+            if sz == 0: rect(cx - 0.3, cz + f * 0.5, cx + 0.3, cz + f * 0.36, BLK); rect(cx + sx * 0.3, cz + f * 0.5, cx + sx * 0.16, cz + f * 0.14, BLK)
+            else: rect(cx + f * 0.5, cz - 0.3, cx + f * 0.36, cz + 0.3, BLK); rect(cx + f * 0.5, cz + sz * 0.3, cx + f * 0.14, cz + sz * 0.16, BLK)
+        rect(cx - (0.5 if sz == 0 else 0.07), cz - (0.5 if sz else 0.07), cx + (0.5 if sz == 0 else 0.07), cz + (0.5 if sz else 0.07), BLK)
+    img.filter(ImageFilter.GaussianBlur(0.5)).save(f'{OUT}/{name}_c.jpg', quality=90)
     print('tex', name, img.size)
 
-# ---------------------------------------------------------------- hol tavanı (fotoğraf 10): bordo enine şeritler, ince beyaz çizgiler, iki boyuna renkli kuşak
-def hall_ceiling(len_x, wid_z, name='hol_tavan', N=2048):
-    W = N; H = int(N * wid_z / len_x) // 4 * 4; px = W / len_x
-    img = Image.new('RGB', (W, H), (150, 40, 52)); d = ImageDraw.Draw(img)
-    beams = 27; step = len_x / beams
-    for i in range(beams):
-        x0 = i * step * px
-        d.rectangle([x0, 0, x0 + step * px * 0.62, H], fill=(124, 30, 44))          # koyu bordo kiriş
-        d.rectangle([x0 + step * px * 0.62, 0, x0 + step * px * 0.70, H], fill=(214, 196, 196))   # ince açık çizgi
-        d.rectangle([x0 + step * px * 0.70, 0, x0 + step * px, H], fill=(176, 92, 104))
-    # iki boyuna kuşak (mavi-yeşil-mor), kenara yakın
-    for zc in (wid_z * 0.22, wid_z * 0.78):
-        y = zc * px; bwid = 0.7 * px
-        for k, c in enumerate([(70, 96, 150), (60, 140, 140), (120, 80, 140), (70, 96, 150)]):
-            d.rectangle([0, y - bwid / 2 + k * bwid / 4, W, y - bwid / 2 + (k + 1) * bwid / 4], fill=c)
-        for i in range(int(len_x / 0.5)):
-            x = i * 0.5 * px
-            d.polygon([(x, y - bwid / 2), (x + 0.25 * px, y), (x, y + bwid / 2)], fill=(200, 190, 150))
-    # kenar frizleri
-    for y in (0, H - 0.35 * px):
-        d.rectangle([0, y, W, y + 0.35 * px], fill=(90, 26, 36))
-    a = np.asarray(img, float) / 255
-    a *= (0.92 + 0.12 * band(W, 20, 120, 41, m=H))[..., None]
-    to_img(a).save(f'{OUT}/{name}_c.jpg', quality=90)
-    print('tex', name, img.size)
+GOLD, DRED, NAVY, IVORY = (190, 142, 58), (92, 18, 20), (24, 34, 58), (214, 190, 146)
+def mosaicize(img, cell, seed, joint=0.75):
+    """tessera görünümü: küçük kareler, kare başına ton ve parıltı farkı"""
+    a = np.asarray(img, float) / 255; H, W = a.shape[:2]; r = np.random.default_rng(seed)
+    gy, gx = np.mgrid[0:H, 0:W] // cell
+    a = a[np.minimum(gy * cell + cell // 2, H - 1), np.minimum(gx * cell + cell // 2, W - 1)]
+    a *= r.uniform(0.72, 1.18, (H // cell + 1, W // cell + 1))[gy, gx][..., None]
+    yy, xx = np.mgrid[0:H, 0:W]
+    return np.where(((yy % cell == 0) | (xx % cell == 0))[..., None], a * joint, a)
+def rosette(d, cx, cy, r, c1, c2, c3):
+    for k in range(4):
+        a = k * math.pi / 2; x, y = cx + math.cos(a) * r * 0.55, cy + math.sin(a) * r * 0.55
+        d.ellipse([x - r * 0.45, y - r * 0.45, x + r * 0.45, y + r * 0.45], fill=c1)
+    d.polygon([(cx - r, cy), (cx, cy - r), (cx + r, cy), (cx, cy + r)], outline=c1, width=max(2, int(r * 0.12)))
+    d.ellipse([cx - r * 0.35, cy - r * 0.35, cx + r * 0.35, cy + r * 0.35], fill=c2); d.ellipse([cx - r * 0.15, cy - r * 0.15, cx + r * 0.15, cy + r * 0.15], fill=c3)
+
+# iki kiriş arasındaki kaset (hol eninde 2 m'lik döşenen parça): bordo zemin, altın çerçeve, rozetler
+def hall_ceiling(name='hol_tavan', W=1024, H=512):
+    img = Image.new('RGB', (W, H), DRED); d = ImageDraw.Draw(img)
+    for y in (0, H - 56): d.rectangle([0, y, W, y + 56], fill=NAVY)
+    for y in (56, H - 70): d.rectangle([0, y, W, y + 14], fill=GOLD)
+    for x in range(0, W, 64):
+        for y in (28, H - 28): d.polygon([(x, y), (x + 32, y - 20), (x + 64, y), (x + 32, y + 20)], fill=(150, 44, 36)); d.ellipse([x + 24, y - 8, x + 40, y + 8], fill=GOLD)
+    for cx in (256, 768): rosette(d, cx, H / 2, 110, GOLD, (150, 44, 36), IVORY)
+    for cx in (0, 512, 1024): rosette(d, cx, H / 2, 58, (150, 100, 44), NAVY, GOLD)
+    to_img(mosaicize(img, 8, 41)).save(f'{OUT}/{name}_c.jpg', quality=88); print('tex', name)
+# kiriş yüzü: altın zeminde kilim kuşağı (boyuna 2 m döşenir)
+def beam_tex(name='hol_kiris', W=1024, H=256):
+    img = Image.new('RGB', (W, H), GOLD); d = ImageDraw.Draw(img)
+    for y in (0, H - 34): d.rectangle([0, y, W, y + 34], fill=DRED)
+    for y in (34, H - 44): d.rectangle([0, y, W, y + 10], fill=NAVY)
+    for i, x in enumerate(range(0, W, 128)):
+        c = ((130, 30, 28), NAVY)[i % 2]; cx, cy = x + 64, H / 2
+        d.polygon([(cx - 60, cy), (cx, cy - 60), (cx + 60, cy), (cx, cy + 60)], fill=c); d.polygon([(cx - 34, cy), (cx, cy - 34), (cx + 34, cy), (cx, cy + 34)], fill=IVORY); d.polygon([(cx - 16, cy), (cx, cy - 16), (cx + 16, cy), (cx, cy + 16)], fill=c)
+    to_img(mosaicize(img, 8, 42)).save(f'{OUT}/{name}_c.jpg', quality=88); print('tex', name)
+# nişin tonozu: altın mozaik, kenarda kırmızı-lacivert bordür, ortada dört yapraklı motif (fotoğraf: Sinan Doğan)
+def gold_vault(name='altin_mozaik', W=1536, H=704):
+    img = Image.new('RGB', (W, H), (196, 146, 44)); d = ImageDraw.Draw(img)
+    for k, (m_, c) in enumerate(((0, (40, 34, 34)), (14, (150, 50, 34)), (52, (40, 44, 60)), (62, (196, 146, 44)))): d.rectangle([m_, m_, W - m_, H - m_], fill=c)
+    for x in range(24, W - 24, 44):
+        for y in (33, H - 33): d.polygon([(x, y), (x + 14, y - 14), (x + 28, y), (x + 14, y + 14)], fill=(214, 170, 80))
+    for y in range(60, H - 60, 44):
+        for x in (33, W - 33): d.polygon([(x - 14, y + 14), (x, y), (x + 14, y + 14), (x, y + 28)], fill=(214, 170, 80))
+    rosette(d, W / 2, H / 2, 120, (96, 30, 26), (40, 44, 60), (214, 170, 80))
+    for sx in (-1, 1):
+        rosette(d, W / 2 + sx * 430, H / 2, 40, (96, 30, 26), (40, 44, 60), (214, 170, 80))
+        for sy in (-1, 1): rosette(d, W / 2 + sx * 300, H / 2 + sy * 190, 30, (96, 30, 26), (40, 44, 60), (214, 170, 80))
+    to_img(mosaicize(img, 6, 43, 0.8)).save(f'{OUT}/{name}_c.jpg', quality=90); print('tex', name)
+# revak tavanı freski: kaset içinde açık gri, kiremit ve sarı (Vikipedi: 40 pano)
+def fresco(name='fresk', W=1024, H=768):
+    TILE, GREY, YEL = (150, 62, 40), (196, 192, 182), (206, 160, 76)
+    img = Image.new('RGB', (W, H), GREY); d = ImageDraw.Draw(img)
+    for m_, c in ((26, TILE), (70, YEL), (84, GREY), (100, TILE)): d.rectangle([m_, m_, W - m_, H - m_], fill=c)
+    for x in range(100, W - 100, 48):
+        for y in (48, H - 48): d.polygon([(x, y), (x + 20, y - 16), (x + 40, y), (x + 20, y + 16)], fill=YEL)
+    for y in range(100, H - 100, 48):
+        for x in (48, W - 48): d.polygon([(x, y), (x + 16, y + 20), (x, y + 40), (x - 16, y + 20)], fill=YEL)
+    cx, cy = W / 2, H / 2
+    for r, c in ((300, YEL), (262, TILE), (220, GREY), (150, TILE), (96, YEL), (48, TILE)): d.polygon([(cx - r * 1.2, cy), (cx, cy - r * 0.9), (cx + r * 1.2, cy), (cx, cy + r * 0.9)], fill=c)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = cx + sx * 320, cy + sy * 205; d.rectangle([x - 56, y - 56, x + 56, y + 56], fill=YEL); d.rectangle([x - 40, y - 40, x + 40, y + 40], fill=TILE); d.polygon([(x - 30, y), (x, y - 30), (x + 30, y), (x, y + 30)], fill=GREY)
+    a = np.asarray(img, float) / 255 * (0.86 + 0.24 * band(W, 10, 90, 44, m=H))[..., None]
+    to_img(a).filter(ImageFilter.GaussianBlur(0.8)).save(f'{OUT}/{name}_c.jpg', quality=88); print('tex', name)
+# galeri zemini (bir bölme): beyaz mermer, siyah şeritten koç boynuzları
+def gallery_floor(name='galeri_zemin', W=1024, H=704):
+    a = grid_img(W, H, (226, 218, 204), 45, 0.1); img = to_img(np.clip(a, 0, 1)); d = ImageDraw.Draw(img); K = (28, 28, 32); BEJ = (198, 174, 140)
+    d.rectangle([0, 0, W, H], outline=BEJ, width=60); d.rectangle([70, 70, W - 70, H - 70], outline=K, width=22)
+    cx, cy = W // 2, H // 2; d.rectangle([cx - 150, cy - 90, cx + 150, cy + 90], outline=K, width=26)
+    for sx in (-1, 1):
+        x = cx + sx * 150; d.line([(x, cy), (x + sx * 90, cy)], fill=K, width=26)
+        for sy in (-1, 1): d.line([(x + sx * 90, cy), (x + sx * 90, cy + sy * 150), (x + sx * 200, cy + sy * 150), (x + sx * 200, cy + sy * 60), (x + sx * 145, cy + sy * 60)], fill=K, width=26, joint='curve')
+    img.save(f'{OUT}/{name}_c.jpg', quality=88); print('tex', name)
 
 # ---------------------------------------------------------------- revak tavanındaki kilim panoları (fotoğraf 7)
 def kilim(name='kilim', W=1024, H=512):
@@ -332,21 +385,23 @@ def plaza(w, d_, name='meydan', N=4096):
     for z in np.arange(-d_ / 2, d_ / 2, 1.2): line(-w / 2, z, w / 2, z, jc)
     # kenar bordürü (fotoğraf 11: koyu çift çizgi)
     rect(-w / 2 + 1, -d_ / 2 + 1, w / 2 - 1, d_ / 2 - 1, outline=(140, 132, 122), width=int(0.25 * px))
-    # halı: ortada uzun dikdörtgen, açık zemin üzerinde çarpı motifleri
-    hx, hz = w * 0.36, d_ * 0.36
-    rect(-hx, -hz, hx, hz, fill=(236, 232, 224), outline=(120, 112, 104), width=int(0.3 * px))
-    rect(-hx + 1.2, -hz + 1.2, hx - 1.2, hz - 1.2, outline=(150, 140, 130), width=int(0.12 * px))
-    for x in np.arange(-hx + 2.4, hx - 1.8, 1.8):
-        for z in np.arange(-hz + 2.4, hz - 1.8, 1.8):
-            c = P(x, z); r = 0.3 * px
-            d.line([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=(130, 120, 112), width=max(2, int(0.07 * px)))
-            d.line([c[0] - r, c[1] + r, c[0] + r, c[1] - r], fill=(130, 120, 112), width=max(2, int(0.07 * px)))
-    # merkez madalyon
-    for k, (s, fill, ol) in enumerate([(7.5, (226, 218, 206), (110, 100, 92)), (6.2, (236, 230, 220), (110, 100, 92)), (4.2, (220, 210, 196), (100, 60, 56))]):
-        rect(-s, -s * 0.75, s, s * 0.75, fill=fill, outline=ol, width=int(0.18 * px))
-    for k, r in enumerate([3.4, 2.4, 1.3, 0.5]):
-        c = [(120, 60, 56), (226, 218, 206), (90, 70, 66), (200, 90, 80)][k]
-        d.polygon([P(-r * 1.3, 0), P(0, -r * 0.8), P(r * 1.3, 0), P(0, r * 0.8)], fill=c)
+    # 373 kilim motifli orta alan (Commons fotoğrafı, 2020): açık taş yollarla ayrılmış, koyu arduvaz çerçeveli panolar; içleri küçük kesme taş
+    hx, hz = w * 0.40, d_ * 0.38; nx, nz = 11, 7; pw, pd = 2 * hx / nx, 2 * hz / nz; gap = 0.55
+    SL, PK, CR, LT = (96, 101, 106), (204, 166, 156), (226, 219, 205), (238, 233, 224)
+    r = np.random.default_rng(373); bw, bh = 0.36, 0.2
+    rect(-hx - gap, -hz - gap, hx + gap, hz + gap, fill=LT, outline=SL, width=int(0.3 * px))
+    for i in range(nx):
+        for j in range(nz):
+            x0, z0 = -hx + i * pw + gap, -hz + j * pd + gap; x1, z1 = x0 + pw - 2 * gap, z0 + pd - 2 * gap; kind = (i * 3 + j * 5) % 4
+            rect(x0, z0, x1, z1, fill=SL); bx, bz = x0 + 0.3, z0 + 0.3; W2, D2 = x1 - x0 - 0.6, z1 - z0 - 0.6
+            for m_ in range(int(D2 / bh)):
+                for n_ in range(int(W2 / bw)):
+                    u, v = (n_ + 0.5) * bw / W2 * 2 - 1, (m_ + 0.5) * bh / D2 * 2 - 1; q = abs(u) + abs(v); c = CR
+                    if kind == 0: c = SL if 0.42 < q < 0.56 else PK if q < 0.22 or q > 1.5 else CR
+                    elif kind == 1: c = PK if 0.6 < q < 0.76 else SL if abs(u) < 0.12 and abs(v) < 0.45 or abs(v) < 0.12 and abs(u) < 0.3 else CR
+                    elif kind == 2: c = SL if abs(abs(u) - abs(v)) < 0.09 and q < 1.3 else PK if q < 0.3 else CR
+                    else: c = PK if (abs(abs(u) - 0.5) + abs(v)) < 0.3 else SL if 0.3 < abs(abs(u) - 0.5) + abs(v) < 0.42 else CR
+                    k_ = r.uniform(0.9, 1.05); rect(bx + n_ * bw, bz + m_ * bh, bx + (n_ + 1) * bw - 0.03, bz + (m_ + 1) * bh - 0.03, fill=tuple(int(min(255, e * k_)) for e in c))
     img.save(f'{OUT}/{name}_c.jpg', quality=88)
     print('tex', name, img.size)
 
@@ -393,24 +448,39 @@ def window_tex(name='pencere', W=512, H=1024):
 
 if __name__ == '__main__':
     import json
+    ONLY = set(sys.argv[2:])                               # isteğe bağlı: yalnız adı verilen dokular yeniden üretilir
+    if ONLY:
+        if os.path.exists(f'{OUT}/sizes.json'): TEX_SIZE.update(json.load(open(f'{OUT}/sizes.json')))
+        def _only(fn, default=None):
+            import inspect
+            d_ = inspect.signature(fn).parameters.get('name')
+            def g(*a, **k):
+                nm = k.get('name') or (a[0] if a and isinstance(a[0], str) else (d_.default if d_ else None))
+                return fn(*a, **k) if nm in ONLY else None
+            return g
+        for k_ in ('ashlar', 'slabs', 'marble', 'lion_paving', 'roof', 'granite', 'kilim', 'window_tex', 'hall_floor', 'hall_ceiling', 'beam_tex', 'gold_vault', 'fresco', 'gallery_floor', 'plaza'): globals()[k_] = _only(globals()[k_])
     # fotoğraf 1: mozole ve revaklar açık, soluk bej traverten; bloklar arasında belirgin ton farkı yok (tuğla gibi durmasın)
-    ashlar('tas', size=4.0, col_a=(214, 194, 156), col_b=(196, 174, 134), mid_col=(222, 204, 168), joint_col=(206, 192, 162), tone_amt=0.2)
-    # payeler: iri, yüksek sıralar; neredeyse tek parça görünür
-    ashlar('paye', size=4.2, rows=[1.3, 1.1, 1.2, 1.0], seed=7, col_a=(218, 198, 160), col_b=(202, 180, 140), mid_col=(224, 206, 170), joint_col=(200, 186, 156), tone_amt=0.15, rough_face=0.6)
+    ashlar('tas', size=4.0, col_a=(230, 194, 132), col_b=(212, 168, 104), mid_col=(240, 212, 160), joint_col=(212, 178, 124), tone_amt=0.3)
+    # payeler (Commons fotoğrafları): altın sarısı traverten, ince alçak sıralar, neredeyse görünmez derz
+    ashlar('paye', size=4.0, rows=[0.5, 0.42, 0.55, 0.45, 0.5, 0.4, 0.55, 0.63], seed=7, col_a=(236, 206, 150), col_b=(220, 182, 122), mid_col=(244, 220, 174), joint_col=(212, 180, 128), tone_amt=0.3, rough_face=0.5)
+    # Şeref Holü duvarı: gri-yeşil (Hasandere) mermer, dar yatay sıralar, taş taşa ton farkı
+    ashlar('hol_duvar', size=4.0, rows=[0.26, 0.2, 0.3, 0.22, 0.28, 0.2, 0.32, 0.24, 0.26, 0.2, 0.3, 0.22, 0.26, 0.24, 0.3, 0.2], seed=80, col_a=(112, 118, 106), col_b=(66, 76, 70), mid_col=(146, 146, 130), joint_col=(58, 64, 60), tone_amt=0.6, rough_face=0.25)
+    # bej mermer: söveler, niş, kaide
+    slabs('bej_mermer', size=4.0, cols_n=4, rows_n=6, base=(222, 202, 174), var=0.09, seed=85, pitted=False, joint=0.004, jointcol=(176, 154, 126))
     slabs('traverten', size=4.8)
     slabs('basamak', size=4.0, cols_n=3, rows_n=10, base=(232, 224, 206), seed=13, pitted=True, joint=0.005)
     marble('mavi_mermer', base=(84, 90, 104), vein=(230, 233, 238), seed=20, slab=(3.0, 6.0), size=6.0, amps=(0.8, 0.8, 0.7), stripes=3)
     marble('beyaz_mermer', base=(236, 234, 228), vein=(170, 172, 176), dens=0.8, seed=21, vein_amt=0.35, slab=None, rough=0.2)
     marble('yesil_mermer', base=(36, 48, 44), vein=(205, 215, 205), seed=22, slab=None, size=3.0, amps=(0.6, 0.6, 0.5), stripes=2)
-    marble('kirmizi_mermer', base=(150, 50, 40), vein=(214, 170, 150), dens=0.9, seed=23, vein_amt=0.5, slab=None, size=1.5)
+    marble('kirmizi_mermer', base=(122, 46, 38), vein=(196, 150, 130), dens=0.9, seed=23, vein_amt=0.4, slab=None, size=1.5)
     lion_paving()
     roof()
     granite()
     kilim()
     window_tex()
     L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'layout.json')))
-    H = L['HALL']; wz = H['pierZ'] - H['pier'] / 2
-    hall_floor(H['x1'] - H['x0'], 2 * wz)
-    hall_ceiling(H['x1'] - H['x0'], 2 * wz)
+    H = L['HALL']
+    hall_floor(H['x1'] - H['x0'], 2 * H['nave'])
+    hall_ceiling(); beam_tex(); gold_vault(); fresco(); gallery_floor()
     plaza(L['PLAZA']['w'], L['PLAZA']['d'])
     json.dump(TEX_SIZE, open(f'{OUT}/sizes.json', 'w'), ensure_ascii=False)

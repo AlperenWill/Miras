@@ -75,7 +75,7 @@ function DrapedFlag() {
     pos.needsUpdate = true; g.computeVertexNormals();
   });
   return (
-    <mesh position={[SARCOPHAGUS[0], 0, 0]} rotation-y={Math.PI / 2} receiveShadow castShadow>
+    <mesh frustumCulled={false} position={[SARCOPHAGUS[0], 0, 0]} rotation-y={Math.PI / 2} receiveShadow castShadow>{/* köşeler karede hesaplanır: ilk sınır küresi yerde kaldığı için kırpma kapalı */}
       <planeGeometry ref={geo} args={[1, 1, 48, 24]} />
       <meshPhysicalMaterial map={tex} side={THREE.DoubleSide} roughness={0.85} sheen={1} sheenRoughness={0.5} sheenColor={new THREE.Color('#ffb0a8')} />
     </mesh>

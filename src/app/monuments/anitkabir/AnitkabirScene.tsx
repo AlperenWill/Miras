@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { CameraControls, Environment, Html, PerformanceMonitor, Sky } from '@react-three/drei';
+import { CameraControls, Environment, Html, PerformanceMonitor, Sky, useTexture } from '@react-three/drei';
 import { Bloom, EffectComposer, GodRays, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import CameraControlsImpl from 'camera-controls';
@@ -112,6 +112,16 @@ const lodScale = (q: Quality) => (q === 'high' ? 1 : q === 'medium' ? 0.7 : 0.5)
 /* =========================================================
    MOZOLE (dış)
    ========================================================= */
+/** Merdivenin iki yanındaki duvarlarda Zühtü Müridoğlu'nun Başkomutanlık (solda) ve İlhan Koman'ın Sakarya (sağda) kabartmaları:
+ *  gerçek kabartmaların fotoğraflarından, kenarları duvar taşına erir (scripts/blender/kabartma.py) */
+function Reliefs({ night }: { night: boolean }) {
+  const [a, b] = useTexture(['kabartma-baskomutan', 'kabartma-sakarya'].map((n) => `${import.meta.env.BASE_URL}anitkabir/${n}.webp`));
+  const mats = useMemo(() => [a, b].map((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, transparent: true, roughness: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); }), [a, b]);
+  useEffect(() => { for (const m of mats) { m.emissive.set(night ? '#ff9a3c' : '#000000'); m.emissiveIntensity = night ? 0.35 : 0; } }, [mats, night]);
+  useEffect(() => () => mats.forEach((m) => m.dispose()), [mats]);
+  const W = BRAZIER_WALL, L = W.z1 - W.z0, h = W.h - 0.3;
+  return <>{[-1, 1].map((s, i) => <mesh key={s} material={mats[i]} position={[W.x0 - 0.02, h / 2, s * (W.z0 + W.z1) / 2]} rotation-y={-Math.PI / 2}><planeGeometry args={[L, h]} /></mesh>)}</>;
+}
 const M_CENTER: V3 = [MAUSOLEUM.x, PODIUM_H, 0];
 function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality; night: boolean; glb: boolean }) {
   // sütunlar yapının kimliği: genel görünümde de (LOD1) görünür, yalnızca çok uzakta tek bloğa iner
@@ -142,7 +152,7 @@ function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality;
     </group>
   ); }));
   // Blender modeli yüklüyse: taş, sütun, merdiven ve çanaklar modelden gelir; burada yalnız yazı, alev ve geçit kafesleri/yazıtları kalır
-  if (glb) return <group><HallShell m={m} glb />{kursu}{flames}</group>;
+  if (glb) return <group><HallShell m={m} glb />{kursu}{flames}<Suspense fallback={null}><Reliefs night={night} /></Suspense></group>;
   return (
     <group>
       {/* kaide (72 × 52 m) ve merdiveni kuşatan kabartma duvarları */}
@@ -484,13 +494,15 @@ function Hollow({ m }: { m: Materials }) {
     const [x0, z0, x1, z1] = ENTRY_HOLLOW, g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 64, 60).rotateX(-Math.PI / 2), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i) + (x0 + x1) / 2, z = p.getZ(i) + (z0 + z1) / 2;
-      p.setXYZ(i, x, terrainHeight(x, z) - (Math.abs(x) < ENTRY.halfW + 1 && z > ENTRY.z0 - 14 ? 0.9 : 0.32), z);   // merdivenin altında kalır
+      p.setXYZ(i, x, underPodium(x, z) ? -14 : terrainHeight(x, z) - (Math.abs(x) < ENTRY.halfW + 1 && z > ENTRY.z0 - 14 ? 0.9 : 0.32), z);   // merdivenin altında kalır
     }
     g.computeVertexNormals(); return g;
   }, []);
   return <mesh geometry={geo} material={m.grass} receiveShadow />;
 }
 
+/** Kaidenin içi boştur (holün zemin yansıması oraya çizilir): çimen orada aşağı çekilir */
+const underPodium = (x: number, z: number) => { const p = MAUSOLEUM.podium; return x > p.x0 + 8 && x < p.x1 - 8 && Math.abs(z) < p.halfW - 8; };
 /** Kaidenin yanlarında ve arkasında yükselen çimenli sırt (layout.terrainHeight ile aynı yükseklik: yürürken üstünde kalınır) */
 function Mound({ m }: { m: Materials }) {
   const geo = useMemo(() => {
@@ -499,7 +511,7 @@ function Mound({ m }: { m: Materials }) {
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i) + (x0 + x1) / 2, z = p.getZ(i), h = terrainHeight(x, z);
-      p.setXYZ(i, x, h > 0.02 ? h - 0.05 : -0.36, z);   // düz kısım meydan çimeninin altında kalır
+      p.setXYZ(i, x, underPodium(x, z) ? -14 : h > 0.02 ? h - 0.05 : -0.36, z);   // düz kısım meydan çimeninin altında kalır
     }
     g.computeVertexNormals();
     return g;
@@ -568,7 +580,7 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
   }, [scene, t, effects, indoor, hdri, time]);
   // holün içinde gökyüzü ortam ışığı kısılır: iç mekân fotoğraflardaki gibi loş ve ılık kalır
   useFrame((_, dt) => {
-    const w = walker.cur, inside = !!w && w.x > HALL.front && w.x < HALL.x1 + 1 && Math.abs(w.z) < 16 && w.level === 'out';
+    const w = walker.cur, inside = !!w && w.x > HALL.front && w.x < HALL.x1 + 1 && Math.abs(w.z) < HALL.halfW && w.level === 'out';
     const target = inside ? 0.05 : 1, cur = (scene as unknown as { __envK?: number }).__envK ?? 1, k = cur + (target - cur) * Math.min(1, dt * 4);
     (scene as unknown as { __envK?: number }).__envK = k; scene.environmentIntensity = indoor ? 0 : k * (time === 'gece' ? 0.3 : 0.6);
     if (sun.current) sun.current.intensity = indoor ? 0 : t.sunI * (0.12 + 0.88 * k);
@@ -860,7 +872,7 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
       {/* müzedeyken dış dünya çizilmez (gizlenir, sökülmez): müze zemini meydanın altında ve GPU yalnız müzeyi çizer.
           Sökülüp yeniden kurulsaydı her girişte dokular yeniden yüklenir, shader'lar yeniden derlenirdi (donma). */}
       <group ref={outRef} visible={level === 'out'}>
-          <BlenderAnitkabir night={night} reflect={q !== 'low' && !xr} onReady={onGlb} />
+          <BlenderAnitkabir night={night} reflect={q !== 'low' && !xr} mirror={q !== 'low'} onReady={onGlb} />
           <Mausoleum m={m} quality={q} night={night} glb={glb} />
           <HallInterior m={m} night={night} lite={q === 'low'} glb={glb} />
           <MuseumDoor m={m} />

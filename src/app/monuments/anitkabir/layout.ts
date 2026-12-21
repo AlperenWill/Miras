@@ -52,10 +52,14 @@ const BACK_X = MAUSOLEUM.x + LEN / 2;
 
 /* Şeref Holü ve müze (iç mekânlar): interior.ts */
 
+/** ortadaki iki sütunun eksen aralığı (temsilî; kaynak yalnız "daha geniş" der) */
+const MID_GAP = 6.7;
 /** 44 sütun: ön ve arka cephede 8'er (köşeler dahil), yan cephelerde 14'er */
 export function mausoleumColumns(): V3[] {
   const out: V3[] = [], hz = WID / 2 - 1, x0 = FRONT_X + 1, x1 = BACK_X - 1, y = PODIUM_H + MAUSOLEUM.colH / 2;
-  for (let i = 0; i < 8; i++) { const z = -hz + (i * 2 * hz) / 7; out.push([x0, y, z], [x1, y, z]); }
+  // ön ve arka cephede ortadaki aralık ötekilerden geniştir: ana girişi ve lahdin eksenini vurgular
+  const step = (2 * hz - MID_GAP) / 6;
+  for (let i = 0; i < 8; i++) { const z = i < 4 ? -hz + i * step : hz - (7 - i) * step; out.push([x0, y, z], [x1, y, z]); }
   for (let i = 1; i <= 14; i++) { const x = x0 + (i * (x1 - x0)) / 15; out.push([x, y, -hz], [x, y, hz]); }
   return out;
 }
@@ -221,7 +225,7 @@ export function groundHeight(x: number, z: number): number {
 }
 const smooth = (a: number, b: number, t: number) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
 /** Kaidenin yanları ve arkası Rasattepe'nin sırtı: çimenli toprak kaideye doğru yükselir, kaidenin üst bandı açıkta kalır (fotoğraf 5) */
-export const MOUND = { h: 3.2, flat: 4, slope: 34 };
+export const MOUND = { h: 1.2, flat: 4, slope: 34 };
 export function terrainHeight(x: number, z: number): number {
   if (z < ENTRY.z0) {   // Aslanlı Yol girişinin önü: merdivenle birlikte alçalır, yanlarda ve uzakta düzlüğe döner
     const t = Math.min(1, (ENTRY.z0 - z) / (ENTRY.z0 - ENTRY_Z1)), ax = Math.abs(x - LION_ROAD.x);

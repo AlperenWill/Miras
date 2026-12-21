@@ -95,3 +95,11 @@ Gerçek cihazda kontrol edilecekler:
 - [ ] Pil < %20 (Android Chrome): "Pil tasarrufu" etiketi ve gölgelerin kapanması. iOS bu API'yi desteklemez.
 - [ ] 10 dk kullanımda ısınma ve bellek (sekme belleği sabit kalmalı)
 - [ ] WebGL kapalıyken vaziyet planı yedeği ve bilgi kartları
+
+## Merdiven kabartmaları (Aralık 2026)
+Merdivenin iki yanındaki duvarlarda gerçek kabartmaların fotoğraflarından üretilen saydam kenarlı dokular kullanılır (`scripts/blender/kabartma.py`: perspektif düzeltme, renk eşitleme, kenar silme). Türev dosyalar da CC BY-SA 4.0'dır.
+- Solda Başkomutanlık Meydan Muharebesi (Zühtü Müridoğlu): `public/anitkabir/kabartma-baskomutan.webp` — fotoğraf [Ail Subway, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Ba%C5%9Fkomutanl%C4%B1k_Meydan_Muharebesi_R%C3%B6lyefi.jpg)
+- Sağda Sakarya Meydan Muharebesi (İlhan Koman): `public/anitkabir/kabartma-sakarya.webp` — fotoğraf [Canercangul, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Sakarya_Meydan_Muharebesi_R%C3%B6lyefi_2026-06-02_12.54.05_1790843699.JPG)
+
+## Holün ışığı ve zemini
+Hol ışığı Blender'da pişirilir (`BAKE=1 SAMPLES=32 RES=2048`, ~4 dk); çıkan `hol-lightmap.json` ölçeği `BlenderModel.tsx` içindeki `HOL_LM_SCALE` ile aynı olmalıdır. Hol geometrisi değişirse yeniden pişirilir. Zemin yansıması ek kamera kullanmaz: hol ağlarının ayna kopyası yarı saydam zeminin altında, yalnız hol içindeyken çizilir (düşük kalitede kapalı).
