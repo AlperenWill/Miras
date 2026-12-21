@@ -40,19 +40,15 @@ Aralık 2026'da sayfalar Firecrawl ile okundu. Karşılaştırmada düzeltilenle
 - Müze çıkışı Müdafaa-i Hukuk Kulesi'nden.
 
 ## Yaklaşık ya da temsilî olanlar
-- Holün iç ölçüleri yayımlanmamıştır ve bulunamadı. İç ölçüleri dış ölçülerden türettim (sütunlu blok 57,35 × 41,65 m, yükseklik 17 m, 44 sütun):
-  - orta hol yaklaşık 16 m genişlik, galeriler yaklaşık 10 m,
-  - galeri tonozlarının başlangıcı 7 m,
-  - hol tavanı 14,2 m,
-  - niş 11 × 6,5 m,
-  - pencere 8 × 11 m.
+- Mozole Aralık 2026'da kaynak ölçüleri ve fotoğraflarla baştan kuruldu.
+  - **Kaynaktan** ([Vikipedi — Anıtkabir](https://tr.wikipedia.org/wiki/An%C4%B1tkabir)): hol 18 m geniş, 27 kiriş, dört yanda 44 sütun ve tavanında 40 fresk paneli (kısa kenarda 7, uzun kenarda 13), ortadaki sütun aralığı daha geniş, galeriler 5 m yüksek ve dokuz çapraz tonozlu, her yanda yedi açıklık, lahit 3,45 m uzun, 1,62 m yüksek, altta 1,40 m, üstte 1,50 m geniş.
+  - **Fotoğraftan tahmin:** holün uzunluğu (~41 m), revak derinliği, nişin ve büyük pencerenin ölçüleri, kaidenin eğimi, çörten ve küçük pencere aralıkları, meşale boyu, galeri pencereleri, fresk ve zemin desenlerinin ayrıntıları.
 - Giriş, kullanıcının paylaştığı fotoğraflara göre kuruldu:
   - Kalın giriş duvarından üç derin geçit geçer: ortada büyük geçit (5,4 × 11,5 m), iki yanda dar geçitler (2,6 × 9 m). Aralarında iri payeler vardır. Ölçüler fotoğraftan tahmindir.
   - Geçitlerin tavanı kırmızı kasetlidir. Dış uçlarında açık duran bronz kafes kapılar vardır; cam yoktur.
   - Gençliğe Hitabe (solda) ve Onuncu Yıl Nutku (sağda) yan geçitlerin dış duvarlarına yazılıdır.
   - Gençliğe Hitabe tam metindir. Onuncu Yıl Nutku'ndan yalnızca açılış ve kapanış yazıldı. Onuncu Yıl metni Atatürk Ansiklopedisi ile karşılaştırıldı; Gençliğe Hitabe kaynakla karşılaştırılmadı.
   - Yazıların yeri kaynaklarda farklı anlatılıyor (giriş kapısının iki yanı ya da dış cephe); fotoğraf esas alındı.
-- Lahit ölçüsü 40 tondan hesaplandı: 1,6 × 1,45 × 6,4 m, kırmızı mermer ~2,7 t/m³.
 - Müzenin plan düzeni temsilîdir. İlk bölüm Misak-ı Millî Kulesi'nin yanındaki galerili yapıda, öteki bölümler kaide içindedir.
   - Müze zemini meydanın 0,9 m altına alındı; 7 m'lik panoramalar ancak böyle sığıyor.
   - Bölümler arasında kapıdan "ışınlanılır".

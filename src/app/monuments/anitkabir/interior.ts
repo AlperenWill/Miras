@@ -7,14 +7,15 @@
  *    üç derin geçit geçer (ortada büyük, iki yanda dar); dış uçlarında bronz kafes kapılar vardır, cam yoktur. Gençliğe Hitabe ve Onuncu Yıl
  *    Nutku yan geçitlerin dış duvarlarına yazılıdır (kullanıcının paylaştığı fotoğrafa göre; ölçüler temsilî).
  *  - Zemin kırmızı ağırlıklı, Türk halı/kilim motifli (koç boynuzu, "yaba") mermer döşemedir.
- *  - Yan duvarlar kaplan postu (beyaz) ve yeşil mermerle kaplıdır; tavan 27 kirişli, 16. yüzyıl motifli mozaiktir.
+ *  - Yan duvarlar yeşil (Hasandere) mermerle kaplıdır; tavan 27 kirişli, 16. yüzyıl motifli mozaiktir.
  *  - Yan duvarlarda altışar, toplam 12 bronz meşale vardır.
  *  - Girişin tam karşısında, büyük pencerenin bulunduğu nişte tek parça (40 t) kırmızı mermer sembolik lahit durur; niş beyaz Afyon
  *    mermeriyle kaplıdır, pencere Ankara Kalesi'ne bakar.
  *  - Müze Şeref Holü'nün altındadır, girişi Misak-ı Millî Kulesi'ndendir. 1. bölüm Atatürk'ün kişisel eşyaları; 2. bölüm üç panorama
  *    (Çanakkale 6×40 m, Sakarya 7×30 m, Büyük Taarruz 7×30 m); 3. bölüm panoramaları çevreleyen koridordaki 18 tonozda Millî Mücadele
  *    ve inkılaplar; 4. bölüm Atatürk'ün kitapları.
- * YAKLAŞIK olanlar: hol içi ölçüler yayımlanmamıştır; galeri/hol genişlikleri, niş ölçüsü ve müze plan düzeni dış ölçülerden (57,35 × 41,65 m,
+ * Kaynaktaki hol ölçüleri: hol 18 m geniş, galeriler 5 m yüksek ve dokuz tonozlu, her yanda yedi açıklık, lahit 3,45 × 1,62 × 1,40–1,50 m.
+ * YAKLAŞIK olanlar: revak derinliği, hol uzunluğu, niş ölçüsü ve müze plan düzeni dış ölçülerden (57,35 × 41,65 m,
  * 44 sütun) türetilmiş temsilî değerlerdir. Panorama resimleri gerçek panoramanın fotoğraflarından (Commons, CC BY-SA 2.0) birleştirilir; maketler temsilîdir; sergi nesneleri temsilîdir.
  */
 import { INONU, MAUSOLEUM, PODIUM_H, buildings, towers, walkColliders, type Rect, type V3 } from './layout';
@@ -25,53 +26,67 @@ const FRONT_X = MAUSOLEUM.x - LEN / 2, BACK_X = MAUSOLEUM.x + LEN / 2;
 export const COL_Z = WID / 2 - 1;
 
 /* ===================== Şeref Holü ===================== */
+/** Revak derinliği: sütunların iç yüzünden iç yapının (cella) duvarına. Dört cepheyi de dolaşır (tavanında 40 fresk: 7 + 7 + 13 + 13). */
+const WALKWAY = 4.25, COL_IN = 1 + MAUSOLEUM.colSize / 2;
 export const HALL = {
-  /** ön duvarın dış yüzü (önünde 3 m derin revak); duvar 3,2 m kalın, içinden üç derin geçit geçer */
-  front: FRONT_X + 3,
-  x0: FRONT_X + 5 + 1.2,
-  /** arka duvar arka sütun hattında; iç yüz */
-  x1: BACK_X - 1 - 0.6,
-  /** yan duvar (sütun araları pencereli) iç yüzü */
-  halfW: COL_Z - 0.3,
-  /** orta hol yarı genişliği ve paye sırası */
-  nave: 8, pierZ: 8.6, pier: 1.2, bays: 9,
-  floorY: PODIUM_H, ceilY: PODIUM_H + 14.2, galleryY: PODIUM_H + 7, vaultRise: 2.4,
+  /** ön duvarın dış yüzü (önünde revak); duvar 3,2 m kalın, içinden üç derin geçit geçer */
+  front: FRONT_X + COL_IN + WALKWAY,
+  x0: FRONT_X + COL_IN + WALKWAY + 3.2,
+  /** pencere düzlemi (arka duvarın iç yüzü); ardında 1,2 m duvar ve arka revak */
+  x1: BACK_X - COL_IN - WALKWAY - 1.2,
+  /** iç yapının (cella) dış yüzü: köşeden ikinci sütunun hizası (fotoğraf) */
+  cellaZ: 14.15,
+  /** galerinin dış duvarının iç yüzü */
+  halfW: 13.25,
+  /** hol 18 m genişliğinde (Vikipedi); pierZ: hol–galeri duvarının ekseni */
+  nave: 9, pierZ: 9.6, pier: 1.2, bays: 9,
+  /** galeri 5 m yüksek, bölme başına bir çapraz tonoz */
+  floorY: PODIUM_H, ceilY: PODIUM_H + 14.2, galleryY: PODIUM_H + 5, vaultRise: 1.45,
   wall: 1.2,
   /** ortadaki büyük geçit ve iki yanındaki dar geçitler (fotoğrafa göre; ölçüler temsilî). Yazılar yan geçitlerin dış duvarındadır. */
   door: { w: 5.4, h: 11.5 }, sideDoor: { w: 2.6, h: 9, z: 6.4 },
-  /** fotoğraf 2: arka duvarda beyaz çerçeveli derin niş, içinde kemerli kafesli pencere */
-  niche: { depth: 2, halfW: 2.45, h: 13 },
-  window: { halfW: 1.5, y0: 1.0, y1: 11.8 },
-  /** fotoğraf 2: yan duvarlarda yerden az yukarıda başlayan, içi gün ışığıyla aydınlık oyuk pencereler */
-  sideNiche: { w: 3.0, y0: 0.3, h: 3.0, depth: 0.9 },
-  beams: 27,
+  /** lahit nişi: holün üçte biri genişlikte, basık kemerli altın mozaik tonoz; h kemerin tepesi, rise kemer yüksekliği */
+  niche: { depth: 2.6, halfW: 2.95, h: 12.5, rise: 1.0, frame: 0.95 },
+  /** Ankara Kalesi'ne bakan büyük pencere (cam yok, bronz kafes); üstü basık kemer */
+  window: { halfW: 2.45, y0: 0.9, y1: 10.6, rise: 0.55 },
+  /** galerilere açılan yedişer mermer söveli açıklık */
+  portal: { w: 2.2, h: 3.7, frame: 0.42 },
+  /** galerinin revaka bakan pencereleri (her bölmede bir) */
+  galWin: { w: 1.5, y0: 0.9, y1: 3.3 },
+  beams: 27, beamW: 0.5, beamH: 0.7,
 } as const;
-/** fotoğraf 2: lahit holün ekseninde düz durur (uzun kenarı hol boyunca); girişten dar yüzü görünür */
+/** kırmızı mermer sembolik lahit (uzunluk × yükseklik × üst en, m): Vikipedi 3,45 × 1,62 × 1,50; altta en 1,40 */
+export const SARC_SIZE: V3 = [3.45, 1.62, 1.5];
+export const SARC_BOTTOM_W = 1.4;
+/** lahit nişin içinde, holün ekseninde durur; girişten dar yüzü görünür */
 export const SARCOPHAGUS: V3 = [HALL.x1 - 1.95, PODIUM_H, 0];
-/** lahdin oturduğu geniş beyaz kaide: arka duvardan `len` m öne taşar, yanları ve önü pahlı */
-export const SARC_PLINTH = { len: 8, halfW: 4.4, h: 0.9 };
-/** kaidenin üstünde lahdi taşıyan dar, yüksek beyaz sehpa (fotoğraf 2: "stand") */
-export const SARC_STAND = { len: 5.0, halfW: 2.4, h: 0.9 };
-/** kırmızı mermer sembolik lahit (uzunluk × yükseklik × en, m; gerçek ölçü doğrulanmadı, fotoğraftan oranlandı) */
-export const SARC_SIZE: V3 = [3.4, 1.5, 2.2];
+/** nişin önüne taşan alçak, geniş, eğimli bej mermer kaide (fotoğraf) */
+export const SARC_PLINTH = { len: 6.6, halfW: 4.7, h: 0.9 };
+/** lahdin altındaki siyah mermer taban */
+export const SARC_STAND = { len: 3.9, halfW: 0.95, h: 0.2 };
 /** lahdin üst yüzünün yüksekliği */
 export const SARC_TOP = HALL.floorY + SARC_PLINTH.h + SARC_STAND.h + SARC_SIZE[1];
 /** Paye sıraları: her yanda 10 paye, aralarında 9 galeri bölmesi (çapraz tonoz) */
 export const pierXs = () => Array.from({ length: HALL.bays + 1 }, (_, i) => HALL.x0 + (i * (HALL.x1 - HALL.x0)) / HALL.bays);
-/** 12 meşale: payelerin ortaya bakan yüzünde, her yanda 6 */
-export const torchPositions = (): V3[] => { const xs = pierXs().slice(2, 8), out: V3[] = []; for (const x of xs) for (const s of [-1, 1]) out.push([x, HALL.floorY + 3.4, s * (HALL.pierZ - HALL.pier / 2 - 0.15)]); return out; };
+/** galerilere açılan 7 açıklığın eksenleri (2.–8. bölmeler) */
+export const portalXs = () => { const xs = pierXs(); return Array.from({ length: 7 }, (_, i) => (xs[i + 1] + xs[i + 2]) / 2); };
+/** 12 meşale: açıklıkların arasında, her yanda 6; ayağı duvar dibinde */
+export const torchPositions = (): V3[] => pierXs().slice(2, 8).flatMap((x) => [-1, 1].map((s): V3 => [x, HALL.floorY, s * (HALL.nave - 0.3)]));
 
-/** Hol duvar çarpışmaları (dikdörtgenler) */
+/** Hol duvar çarpışmaları (dikdörtgenler). Galeriler ve dört yandaki revak yürünebilir. */
 export function hallColliders(): Rect[] {
-  const out: Rect[] = [], { front, x0, x1, halfW, pierZ, pier, door, niche } = HALL, hz = COL_Z;
+  const out: Rect[] = [], { front, x0, x1, halfW, cellaZ: cz, pierZ, pier, door, niche, nave, portal, sideDoor: sd } = HALL;
   // ön duvar: ortada büyük geçit, iki yanında dar geçitler
-  const { sideDoor: sd } = HALL, dz = [[-hz, -sd.z - sd.w / 2], [-sd.z + sd.w / 2, -door.w / 2], [door.w / 2, sd.z - sd.w / 2], [sd.z + sd.w / 2, hz]];
-  for (const [a, b] of dz) out.push([front, a, x0, b]);
-  for (const s of [-1, 1]) out.push([front, s > 0 ? halfW : -hz - 0.3, x1 + 1.2, s > 0 ? hz + 0.3 : -halfW]);   // yan pencere duvarları
-  out.push([x1, -hz, x1 + 1.2, hz]);                                                                       // arka duvar
-  // fotoğraf 2: tek nefli hol; yan duvarlar paye hattında dolu (alçak ışıklı pencere nişleri duvar yüzünde)
-  for (const s of [-1, 1]) out.push([x0, s * pierZ - pier / 2, x1, s * pierZ + pier / 2]);
-  for (const s of [-1, 1]) out.push([x1 - niche.depth, s > 0 ? niche.halfW : -pierZ, x1, s > 0 ? pierZ : -niche.halfW]);  // niş yanındaki arka duvar
+  for (const [a, b] of [[-cz, -sd.z - sd.w / 2], [-sd.z + sd.w / 2, -door.w / 2], [door.w / 2, sd.z - sd.w / 2], [sd.z + sd.w / 2, cz]]) out.push([front, a, x0, b]);
+  out.push([x1, -cz, x1 + 1.2, cz]);                                                                       // arka duvar
+  for (const s of [-1, 1]) {
+    const row = (xa: number, xb: number, za: number, zb: number) => out.push([xa, Math.min(s * za, s * zb), xb, Math.max(s * za, s * zb)]);
+    row(front, x1 + 1.2, halfW, cz);                                                                         // galeri dış duvarı
+    let from: number = x0;                                                                                    // hol–galeri duvarı: 7 açıklık
+    for (const x of portalXs()) { row(from, x - portal.w / 2, pierZ - pier / 2, pierZ + pier / 2); from = x + portal.w / 2; }
+    row(from, x1, pierZ - pier / 2, pierZ + pier / 2);
+    row(x1 - niche.depth, x1, niche.halfW, nave);                                                             // nişin iki yanı
+  }
   out.push([x1 - SARC_PLINTH.len, -SARC_PLINTH.halfW, x1, SARC_PLINTH.halfW]);                                // lahit ve kaidesi
   return out;
 }

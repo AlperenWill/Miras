@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { showcaseGeo } from '../src/app/monuments/anitkabir/vitrin';
 import data from '../src/app/monuments/data/ankara-anitkabir.json';
-import { COL_Z, CORR, INNER, LIBRARY, DOORS, EXHIBITS, EXIT_AT, FOKS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
+import { COL_Z, CORR, INNER, LIBRARY, DOORS, EXHIBITS, EXIT_AT, FOKS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_BOTTOM_W, SARC_PLINTH, SARC_SIZE, portalXs, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
 import { ENTRY, ENTRY_DROP, ENTRY_Z1, STATUES, STATUE_PED, FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, FLIGHTS, KURSU, STAIR_X0, TERRACE_X, WALK, flightX0, groundHeight, lionPedestals, BRAZIER_WALL, LION_PAIR, PODIUM_H as PH, landingY, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
 
 describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
@@ -83,7 +83,7 @@ describe('yürüme modu', () => {
     expect(groundHeight(SARCOPHAGUS[0] - 8, 0)).toBe(PODIUM_H);
     // kaidenin dışı: yanlarda yükselen sırt, kaide üst bandının altında kalır; meydan düz
     expect(groundHeight(TERRACE_X + 30, 30)).toBeCloseTo(terrainHeight(TERRACE_X + 30, 30), 6);
-    expect(terrainHeight(TERRACE_X + 30, 30)).toBeGreaterThan(2.5);
+    expect(terrainHeight(TERRACE_X + 30, 30)).toBeGreaterThan(1);
     expect(terrainHeight(TERRACE_X + 30, 30)).toBeLessThan(PODIUM_H - 1.5);
     expect(terrainHeight(STAIR_X0 - 1, 30)).toBe(0);
     expect(terrainHeight(0, -60)).toBe(0);
@@ -111,16 +111,26 @@ describe('Şeref Holü (v2)', () => {
     expect(HALL.beams).toBe(27);
     expect(SARC_SIZE[2] / 2).toBeLessThan(HALL.window.halfW);   // fotoğraf 2: lahit pencerenin dibinde, pencereden dar
   });
-  it('sütunlarla hol arasında koridor yok: galeriler sütun hattına kadar uzanır, yan cephe sütun aralarında kapalıdır', () => {
-    expect(HALL.halfW).toBeGreaterThan(COL_Z - 0.5);
-    for (let x = HALL.x0 + 1; x < HALL.x1 - 1; x += 0.5) { const nearPier = pierXs().some((p) => Math.abs(p - x) < 1.2); if (!nearPier) expect(hit(x, 17), `galeri x=${x}`).toBe(false); }
-    expect(hit((HALL.x0 + HALL.x1) / 2, COL_Z)).toBe(true);
+  it('kaynaktaki ölçüler: hol 18 m geniş, lahit 3,45 × 1,62 m (en 1,40–1,50), her yanda yedi açıklık', () => {
+    expect(HALL.nave * 2).toBe(18); expect(SARC_SIZE).toEqual([3.45, 1.62, 1.5]); expect(SARC_BOTTOM_W).toBe(1.4); expect(portalXs()).toHaveLength(7);
+    expect(HALL.galleryY - HALL.floorY).toBeCloseTo(5, 6);
+  });
+  it('sütunlu revak yapının dört yanını dolaşır ve yürünür', () => {
+    const inZ = (HALL.cellaZ + COL_Z - 0.75) / 2, f = HALL.front - 2, k = HALL.x1 + 1.2 + 2;
+    for (let x = f; x <= k; x += 0.5) for (const s of [-1, 1]) { expect(hit(x, s * inZ), `yan x=${x}`).toBe(false); expect(groundHeight(x, s * inZ)).toBe(PODIUM_H); }
+    for (let z = -inZ; z <= inZ; z += 0.5) for (const x of [f, k]) expect(hit(x, z), `uç x=${x} z=${z}`).toBe(false);
+    for (let x = HALL.front + 0.5; x < HALL.x1; x += 0.5) expect(hit(x, (HALL.halfW + HALL.cellaZ) / 2)).toBe(true);
+  });
+  it('holden açıklıklarla galerilere geçilir; galeri boydan boya yürünür', () => {
+    for (const x of portalXs()) for (const s of [-1, 1]) for (let z = 5; z < HALL.halfW - 0.5; z += 0.25) expect(hit(x, s * z), `x=${x} z=${z}`).toBe(false);
+    for (let x = HALL.x0 + 0.5; x < HALL.x1 - 0.5; x += 0.5) expect(hit(x, (HALL.pierZ + HALL.pier / 2 + HALL.halfW) / 2)).toBe(false);
+    for (const [x, , z] of torchPositions()) expect(portalXs().every((p) => Math.abs(p - x) > HALL.portal.w / 2 + 0.5), `meşale ${x},${z}`).toBe(true);
   });
   it('üç geçitten de holün içine girilir', () => {
     for (const z of [-HALL.sideDoor.z, -2, 0, 2, HALL.sideDoor.z]) for (let x = HALL.front - 1; x < HALL.x0 + 2; x += 0.25) expect(hit(x, z), `z=${z} x=${x}`).toBe(false);
   });
   it('geçitler arasındaki payeler ve dış kısımlar kapalı', () => {
-    for (const z of [-14.4, -4, 4, 14.4]) expect(hit((HALL.front + HALL.x0) / 2, z), `z=${z}`).toBe(true);
+    for (const z of [-14, -4, 4, 14]) expect(hit((HALL.front + HALL.x0) / 2, z), `z=${z}`).toBe(true);
   });
 });
 

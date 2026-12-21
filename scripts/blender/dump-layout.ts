@@ -9,6 +9,6 @@ const out = {
   BUILDING_H: L.BUILDING_H, GALLERY: L.GALLERY, buildings: L.buildings().map((b) => ({ ...b, parts: L.gallery(b) })),
   TOWER: L.TOWER, towers: L.towers(), LION_ROAD: L.LION_ROAD, STATUES: L.STATUES, STATUE_PED: L.STATUE_PED, ENTRY: L.ENTRY, LION_PED: L.LION_PED, lionPedestals: L.lionPedestals(), lions: L.lions(),
   FLAGPOLE: L.FLAGPOLE, INONU: L.INONU,
-  HALL: I.HALL, COL_Z: I.COL_Z, pierXs: I.pierXs(), torchPositions: I.torchPositions(), SARCOPHAGUS: I.SARCOPHAGUS, SARC_PLINTH: I.SARC_PLINTH, SARC_SIZE: I.SARC_SIZE,
+  HALL: I.HALL, COL_Z: I.COL_Z, pierXs: I.pierXs(), torchPositions: I.torchPositions(), SARCOPHAGUS: I.SARCOPHAGUS, SARC_PLINTH: I.SARC_PLINTH, SARC_STAND: I.SARC_STAND, SARC_BOTTOM_W: I.SARC_BOTTOM_W, portalXs: I.portalXs(), SARC_SIZE: I.SARC_SIZE,
 };
 process.stdout.write(JSON.stringify(out));
