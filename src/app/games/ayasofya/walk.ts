@@ -8,6 +8,7 @@
  * Koordinatlar hagia.ts ile aynıdır: +x doğu (apsis), +z güney, metre.
  */
 import { APSE, AISLE_Z, MAHFILS, EXEDRA_A, EXEDRA_GAP, GALLERY_Y, INTERIOR_DISCS, MINBAR, MIHRAB, NARTHEX, NAVE_X, PIERS, narthexVaultY, POIS, R, columns, inLibrary, inLodge, type Poi, type V3 } from './hagia';
+import { MINBAR_LEN } from './ottoman';
 import { makeNav, type Nav, type V2 } from '../shared/nav';
 export type { V2 };
 
@@ -47,7 +48,7 @@ const GROUND_COLS = columns().filter((c) => c.pos[1] === 0), GALLERY_COLS = colu
 /** Minber: basamakları kıbleye dönük uzun bir kapsül olarak engel */
 const MINBAR_DIR: V2 = [Math.sin(-Math.PI / 2 - 0.22), Math.cos(-Math.PI / 2 - 0.22)];
 function segDist(x: number, z: number, a: V2, b: V2) { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); }
-const MINBAR_SEG: [V2, V2] = [[MINBAR[0] - MINBAR_DIR[0] * 3.3, MINBAR[2] - MINBAR_DIR[1] * 3.3], [MINBAR[0] + MINBAR_DIR[0] * 4.0, MINBAR[2] + MINBAR_DIR[1] * 4.0]];
+const MINBAR_SEG: [V2, V2] = [[MINBAR[0] - MINBAR_DIR[0] * MINBAR_LEN.back, MINBAR[2] - MINBAR_DIR[1] * MINBAR_LEN.back], [MINBAR[0] + MINBAR_DIR[0] * MINBAR_LEN.front, MINBAR[2] + MINBAR_DIR[1] * MINBAR_LEN.front]];
 
 /** Yapısal sınırlar (duvarlar); `pad` kadar içeride kalır. Sütun gibi küçük engeller burada yoktur (kamera için de kullanılır). */
 export function structural(level: Level, x: number, z: number, pad: number): boolean {

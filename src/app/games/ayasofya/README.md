@@ -389,3 +389,11 @@ Ziyaretçi sayısı iki katından fazlasına çıktığı hâlde çizim çağrı
   - Hasan: [Hagia sophia symbol1 (cropped).jpg](https://commons.wikimedia.org/wiki/File:Hagia_sophia_symbol1_(cropped).jpg), Brian Jeffrey Beggerly, CC BY 2.0
 - Hasan fotoğrafındaki asma telleri silindi. Telin harfin üstünden geçtiği yerlerde küçük bir iz kalmış olabilir.
 - Ebubekir, Ömer, Osman ve Hüseyin hâlâ Amiri yazı tipiyle. Bunların karşıdan net fotoğrafı indirilemedi.
+
+## Osmanlı donanımı v21: yerler ve biçimler düzeltildi
+
+- **Büyük müezzin mahfili** kuzeyden (hünkâr mahfilinin yanından) **güneydoğu ayağın önüne**, omphalionun doğusuna taşındı; uzun yüzü nefe bakar. Dayanak: kullanıcının omphaliondan doğuya bakan fotoğrafı ve [Columbia MCID: Muezzin's Tribune](https://mcid.mcah.columbia.edu/node/1675). İkinci küçük mahfil kaldırıldı (yeri doğrulanamadı).
+- **Minber** (`ottoman.ts`): taçlı giriş kapısı, merdiven, altı kemerli üçgen yan panolar, altın korkuluk, dört sütunlu köşk ve ince uzun sekizgen külah. Kutu basamaklar ve kurşun koni kalktı.
+- **Mihrap**: sivri kemerli niş, kademeli kavsara, altın çerçeveli alınlık ve üstte taç dizisi. Tepedeki altın piramit kalktı (gerçekte yok).
+- **Şamdanlar**: tornalanmış bronz gövde, kalın mum. **Kandiller**: açık silindir yerine küçük yuvarlak cam kâse, alev daha küçük ve daha az parlak.
+- Ölçüler fotoğraflardan kestirildi, **ölçülmedi**. Telefonda kare hızına etkisi **ölçülmedi** (çizim çağrısı artışı küçük: her parça malzeme başına tek geometri).

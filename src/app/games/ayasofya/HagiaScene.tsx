@@ -7,11 +7,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
+import { kandilGeometry, mihrabGeometry, minberGeometry, samdanGeometry } from './ottoman';
 import { AISLE_Z, APEX_Y, GALLERY_Y, MAHFILS, MIHRAB, MINBAR, NARTHEX, NAVE_X, R, columns, domeWindows, shafts, sunVector, tympanumWindows, type V3 } from './hagia';
-import { PANELS, goldMosaic, lead, marble, panelTextures, wood } from './materials';
+import { PANELS, goldMosaic, marble, panelTextures } from './materials';
 import { archPane, archWall, line } from './archWall';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { pointedWindow } from '../topkapi/kit';
 import { ROUNDEL_NAMES, roundelTexture } from './ornament';
 import { mosaicTextures, type MosaicArt } from './interiorArt';
 import { bronzeDoorMaterial } from './InteriorDetails';
@@ -172,8 +172,8 @@ export function Mosaics({ detail, tier }: { detail: boolean; tier: Tier }) {
 
 /* ---------- Osmanlı eklemeleri, omphalion, ölçek figürleri, kandiller ---------- */
 export function Furnishings({ tier }: { tier: Tier }) {
-  const M = useMemo(() => ({ white: marble('white', [1, 2], 0.25), gold: new THREE.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: 0.3 }), green: new THREE.MeshStandardMaterial({ color: '#143524', roughness: 0.6 }), wood: wood(), lead: lead(), porph: marble('porphyry', [1, 1], 0.15), verd: marble('verd', [1, 1], 0.15), bronze: new THREE.MeshStandardMaterial({ color: '#5a4630', metalness: 0.8, roughness: 0.45 }), door: bronzeDoorMaterial(), niche: new THREE.MeshStandardMaterial({ color: '#3a2e22', roughness: 0.8 }) }), []);
-  const mihrabG = useMemo(() => ({ frame: pointedWindow(2.4, 5.3), niche: pointedWindow(1.9, 4.9) }), []);
+  const M = useMemo(() => ({ white: marble('white', [1, 2], 0.25), gold: new THREE.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: 0.3 }), porph: marble('porphyry', [1, 1], 0.15), verd: marble('verd', [1, 1], 0.15), bronze: new THREE.MeshStandardMaterial({ color: '#5a4630', metalness: 0.8, roughness: 0.45 }), door: bronzeDoorMaterial(), niche: new THREE.MeshStandardMaterial({ color: '#3a2e22', roughness: 0.8, side: THREE.DoubleSide }), candle: new THREE.MeshStandardMaterial({ color: '#f4ecd8', roughness: 0.6, emissive: '#3a2a10', emissiveIntensity: 0.3 }) }), []);
+  const ott = useMemo(() => ({ mihrab: mihrabGeometry(), minber: minberGeometry(), samdan: samdanGeometry() }), []);
   // müezzin mahfilleri: köşelerde ve kenarlarda başlıklı mermer sütunlar, üstlerinde kemerli kuşak, saçaklı döşeme, delikli mermer korkuluk
   const mahfils = useMemo(() => MAHFILS.map((m) => buildMahfil(m)), []);
   const mahfilRail = useMemo(() => new THREE.MeshStandardMaterial({ map: mahfilPanelTexture(), color: '#f3efe6', alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.4, metalness: 0 }), []);
@@ -195,9 +195,9 @@ export function Furnishings({ tier }: { tier: Tier }) {
     const torus = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.022, 6, 64).rotateX(Math.PI / 2), M.gold, centers.length * tiers.length);
     // kollar: halkadan göbeğe kıvrılan çeyrek yaylar
     const arms = new THREE.InstancedMesh(new THREE.TubeGeometry(new THREE.CubicBezierCurve3(new THREE.Vector3(4.6, 0, 0), new THREE.Vector3(3.2, 0.1, 0), new THREE.Vector3(0.6, 0.3, 0), new THREE.Vector3(0.15, 1.6, 0)), 16, 0.022, 5), M.gold, centers.length * ARMS);
-    const bulbs = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.2, 7).translate(0, 0.1, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.12, 0.48), toneMapped: false }), centers.length * per);
-    // cam kandil kâseleri: alevi saran yarı saydam yeşilimsi cam (düşük kademede yok)
-    const cups = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.075, 0.04, 0.2, 8, 1, true).translate(0, 0.06, 0), new THREE.MeshStandardMaterial({ color: '#cfe3d6', transparent: true, opacity: 0.45, roughness: 0.1, metalness: 0, emissive: '#ffc27a', emissiveIntensity: 0.35, depthWrite: false, side: THREE.DoubleSide }), centers.length * per);
+    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.03, 6, 5).scale(1, 1.8, 1).translate(0, 0.04, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 0.95, 0.42), toneMapped: false }), centers.length * per);
+    // cam kandil kâseleri: alevi saran küçük yuvarlak dipli cam kâse (düşük kademede yok)
+    const cups = new THREE.InstancedMesh(kandilGeometry(), new THREE.MeshStandardMaterial({ color: '#b9d2c2', transparent: true, opacity: 0.35, roughness: 0.15, metalness: 0, emissive: '#ffb066', emissiveIntensity: 0.2, depthWrite: false, side: THREE.DoubleSide }), centers.length * per);
     const chains = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 4).translate(0, 0.5, 0), M.bronze, centers.length);
     const hubs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 10, 8).scale(1, 2.2, 1), M.gold, centers.length);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let bi = 0;
@@ -224,34 +224,30 @@ export function Furnishings({ tier }: { tier: Tier }) {
         <mesh material={M.porph} position={[0, 0, 0.005]}><circleGeometry args={[1.55, 40]} /></mesh>
         {[[-1.9, 1.9], [1.9, 1.9], [-1.9, -1.9], [1.9, -1.9], [0, 2.1], [0, -2.1], [2.1, 0], [-2.1, 0]].map(([x, y], i) => <mesh key={i} material={i % 2 ? M.verd : M.porph} position={[x, y, 0.005]}><circleGeometry args={[i < 4 ? 0.62 : 0.42, 24]} /></mesh>)}
       </group>
-      {/* mihrap: apsiste, eksenin biraz güneyinde ve kıbleye dönük; beyaz mermer çerçeve, altın kenarlı sivri kemerli niş, üstte altın yazı kuşağı */}
+      {/* mihrap: apsiste, eksenin biraz güneyinde ve kıbleye dönük; mermer çerçeve, sivri kemerli niş ve kavsara, üstte taç; iki yanda bronz şamdan (ottoman.ts) */}
       <group position={MIHRAB} rotation={[0, -Math.PI / 2 - 0.22, 0]}>
-        <mesh material={M.white} position={[0, 3.9, 0]} castShadow><boxGeometry args={[3.8, 7.8, 0.7]} /></mesh>
-        <mesh material={M.gold} position={[0, 0.25, 0.352]} geometry={mihrabG.frame} />
-        <mesh material={M.niche} position={[0, 0.45, 0.356]} geometry={mihrabG.niche} />
-        <mesh material={M.gold} position={[0, 6.75, 0.36]}><planeGeometry args={[3.2, 0.8]} /></mesh>
-        <mesh material={M.green} position={[0, 6.75, 0.362]}><planeGeometry args={[2.9, 0.55]} /></mesh>
-        <mesh material={M.gold} position={[0, 8.2, 0]}><coneGeometry args={[0.9, 1.2, 4]} /></mesh>
+        <mesh geometry={ott.mihrab.white} material={M.white} castShadow receiveShadow />
+        <mesh geometry={ott.mihrab.gold} material={M.gold} />
+        <mesh geometry={ott.mihrab.dark} material={M.niche} />
         {[-1, 1].map((s) => (
-          <group key={s} position={[s * 2.6, 0, 0.9]}>
-            <mesh material={M.bronze} position={[0, 1.4, 0]}><cylinderGeometry args={[0.2, 0.4, 2.8, 12]} /></mesh>
-            <mesh material={M.white} position={[0, 3.3, 0]}><cylinderGeometry args={[0.16, 0.16, 1.0, 10]} /></mesh>
+          <group key={s} position={[s * 2.7, 0, 1.0]}>
+            <mesh geometry={ott.samdan.bronze} material={M.bronze} castShadow />
+            <mesh geometry={ott.samdan.candle} material={M.candle} />
           </group>
         ))}
       </group>
-      {/* müezzin mahfilleri (konum doğrulanmadı) */}
+      {/* büyük müezzin mahfili: güneydoğu ayağın önünde (ölçüler kestirildi) */}
       {mahfils.map(({ m, g, rail }, i) => (
         <group key={i} position={[m.c[0], 0, m.c[1]]} rotation={[0, m.rot, 0]}>
           <mesh geometry={g} material={M.white} castShadow receiveShadow />
           <mesh geometry={rail} material={mahfilRail} castShadow />
         </group>
       ))}
-      {/* minber */}
+      {/* minber: taçlı kapı, merdiven, kemerli yan panolar, köşk ve ince külah (ottoman.ts) */}
       <group position={MINBAR} rotation={[0, -Math.PI / 2 - 0.22, 0]}>
-        {Array.from({ length: 9 }, (_, i) => <mesh key={i} material={M.white} position={[0, 0.3 + i * 0.6, 3.6 - i * 0.8]} castShadow><boxGeometry args={[1.3, 0.6 + i * 0.02, 0.8]} /></mesh>)}
-        <mesh material={M.white} position={[0, 2.9, -3.3]} castShadow><boxGeometry args={[1.5, 5.8, 1.5]} /></mesh>
-        <mesh material={M.lead} position={[0, 8.1, -3.3]}><coneGeometry args={[1, 3.2, 8]} /></mesh>
-        <mesh material={M.gold} position={[0, 9.9, -3.3]}><sphereGeometry args={[0.16, 8, 6]} /></mesh>
+        <mesh geometry={ott.minber.white} material={M.white} castShadow receiveShadow />
+        <mesh geometry={ott.minber.gold} material={M.gold} />
+        <mesh geometry={ott.minber.dark} material={M.niche} />
       </group>
       {/* İmparator Kapısı: bronz kaplı kanatlar (açık) */}
       {[-1, 1].map((s) => <mesh key={s} material={M.door} position={[-33.3, 3.6, s * 2.9]} rotation={[0, s * 0.5, 0]} castShadow><boxGeometry args={[0.16, 7.2, 2]} /></mesh>)}
