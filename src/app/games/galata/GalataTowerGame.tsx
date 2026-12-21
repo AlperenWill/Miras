@@ -41,7 +41,7 @@ import TerracePanorama from './TerracePanorama';
 import TerraceDetails from './TerraceDetails';
 import SquareScene from './SquareScene';
 import { CAFE_SEATS, SHOPS, SHOPS_TO_SEE, STREETS, clampMeydan, seatPose } from './meydan';
-import CafeDrink, { type Drink } from './CafeDrink';
+import CafeDrink, { SIPS, type Drink } from './CafeDrink';
 import Fallback from './Fallback';
 import { FloorScene } from './FloorScene';
 import { FLOORS, FLOOR_SOURCE, ROOM_R, floorDef, itemCircles } from './floors';
@@ -104,7 +104,7 @@ function Game({ onExit }: { onExit: () => void }) {
   const [sit, setSit] = useState<number | null>(null), [drink, setDrink] = useState<Drink | null>(null), [sip, setSip] = useState(0);
   const sitDown = useCallback((i: number) => { const p = seatPose(i); Object.assign(fp, { x: p.x, z: p.z, yaw: p.yaw, pitch: -0.5, sit: true }); setSit(i); setDrink(null); setNear(null); }, []);
   const standUp = useCallback(() => { fp.sit = false; setSit(null); setDrink(null); setCard(null); galataAudio.hush(); }, []);
-  const order = useCallback((k: Drink) => { setDrink(k); setSip(0); galataAudio.chime(); const t = DRINK_TEXT[k]; setCard({ title: t.title, text: t.text, era: 'Kahvehane · kule meydanı', source: t.source }); galataAudio.speak(t.text); }, []);
+  const order = useCallback((k: Drink) => { setDrink(k); setSip(0); galataAudio.chime(); }, []);   // bilgi kartı yok: yalnız etkinlik
   useEffect(() => { fp.sit = false; setSit(null); setDrink(null); }, [g.chapter]);
   // alttaki panel (masa / asansör) açılınca imleç kendiliğinden serbest kalır, düğmelere tıklanabilir
   useEffect(() => { if ((sit !== null || lift) && document.pointerLockElement) document.exitPointerLock?.(); }, [sit, lift]);
@@ -167,7 +167,7 @@ function Game({ onExit }: { onExit: () => void }) {
       if (c === 'meydan' && sitRef.current !== null) {   // masada: 1 çay · 2 kahve · Boşluk/F yudumla · Q kalk
         if (e.code === 'Digit1' || e.code === 'Numpad1') order('cay');
         if (e.code === 'Digit2' || e.code === 'Numpad2') order('kahve');
-        if ((e.code === 'Space' || e.code === 'KeyF') && drinkRef.current) setSip((n) => n + 1);
+        if ((e.code === 'Space' || e.code === 'KeyF') && drinkRef.current) setSip((n) => Math.min(SIPS, n + 1));
         if (e.code === 'KeyQ') standUp();
       }
     };
@@ -247,14 +247,14 @@ function Game({ onExit }: { onExit: () => void }) {
         {g.chapter === 'teras' && allViews && <RoundAction label="Turu bitir" primary size={68} onClick={() => { g.complete(); setCard(null); go('son'); }}><Play size={26} /></RoundAction>}
         {(g.chapter === 'teras' || g.chapter === 'son') && <RoundAction label={zoom ? 'Dürbünü indir (Z)' : 'Dürbün (Z)'} primary={!allViews && g.chapter === 'teras'} size={58} onClick={toggleZoom}><Binoculars size={24} /></RoundAction>}
       </ActionDock>}
-      {g.chapter !== 'giris' && g.chapter !== 'son' && !card && <Hint>{hint}{g.chapter === 'teras' ? ' · E: tanı · Z: dürbün' : g.chapter === 'meydan' ? ' · E: dükkâna bak' : ' · E: incele'}</Hint>}
+      {g.chapter !== 'giris' && g.chapter !== 'son' && !card && sit === null && <Hint>{hint}{g.chapter === 'teras' ? ' · E: tanı · Z: dürbün' : g.chapter === 'meydan' ? ' · E: dükkâna bak' : ' · E: incele'}</Hint>}
 
       {g.chapter === 'meydan' && sit !== null && <div className="absolute inset-x-0 bottom-0 z-40 p-3 sm:bottom-6 sm:left-1/2 sm:w-[380px] sm:-translate-x-1/2" data-ui>
         <div className="rounded-3xl bg-[#f7f5f1]/95 p-4 shadow-xl ring-1 ring-black/10 backdrop-blur-md">
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1f1b17]"><Coffee size={16} />Kahvehane · masadasın<button onClick={standUp} className="ml-auto h-9 rounded-full px-3 text-xs ring-1 ring-black/10">Kalk{isTouch ? '' : ' (Q)'}</button></div>
           <div className="grid grid-cols-3 gap-2">
             {([['cay', 'Çay', '1'], ['kahve', 'Türk kahvesi', '2']] as [Drink, string, string][]).map(([k, l, key]) => <button key={k} onClick={() => order(k)} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${drink === k ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{l}{!isTouch && <span className="ml-1 text-[10px] opacity-50">{key}</span>}</button>)}
-            <button disabled={!drink} onClick={() => setSip((n) => n + 1)} className="h-11 rounded-xl bg-white text-sm font-semibold text-[#1f1b17] ring-1 ring-black/10 disabled:opacity-40">Yudumla{!isTouch && <span className="ml-1 text-[10px] opacity-50">Boşluk</span>}</button>
+            <button disabled={!drink || sip >= SIPS} onClick={() => setSip((n) => Math.min(SIPS, n + 1))} className="h-11 rounded-xl bg-white text-sm font-semibold text-[#1f1b17] ring-1 ring-black/10 disabled:opacity-40">{drink && sip >= SIPS ? 'Bitti' : 'Yudumla'}{!isTouch && !(drink && sip >= SIPS) && <span className="ml-1 text-[10px] opacity-50">Boşluk</span>}</button>
           </div>
           <p className="mt-2 text-[11px] text-black/50">{isTouch ? 'Etrafa bakabilirsin; yürümek için kalk.' : 'Klavye: 1 çay · 2 kahve · Boşluk yudumla · Q kalk. Fareyle de seçebilirsin.'}</p>
         </div>
@@ -323,10 +323,6 @@ const CONTROLS = [
 // ---------- VR (WebXR) ----------
 const inArea = (a: Area, x: number, z: number) => { const [cx, cz] = clampTo(a, [x, z]); return Math.abs(cx - x) < 1e-6 && Math.abs(cz - z) < 1e-6; };
 type Card = { title: string; era?: string; text: string; source?: { title: string; url: string } } | null;
-const DRINK_TEXT: Record<Drink, { title: string; text: string; source: { title: string; url: string } }> = {
-  cay: { title: 'Çay', text: 'Türkiye’de çay iki katlı çaydanlıkta demlenir; altta su kaynar, üstte demlik durur. İnce belli bardakta, tabağında şekerle gelir; demin koyuluğu suyla açılarak ayarlanır.', source: { title: 'Wikipedia — Turkish tea', url: 'https://en.wikipedia.org/wiki/Turkish_tea' } },
-  kahve: { title: 'Türk kahvesi', text: 'İnce çekilmiş kahve cezvede su (ve isteğe göre şeker) ile ağır ağır pişirilir, süzülmeden köpüğüyle fincana dökülür. Yanında bir bardak su ve çoğu zaman lokumla gelir. 2013’te UNESCO Somut Olmayan Kültürel Miras listesine girdi.', source: { title: 'UNESCO — Turkish coffee culture and tradition', url: 'https://ich.unesco.org/en/RL/turkish-coffee-culture-and-tradition-00645' } },
-};
 const katLabel = (n: number, id: string) => { if (id === 'asansor') return 'Asansör: kat seç'; const it = floorDef(n).items.find((x) => x.id === id); return it?.kind === 'kapi' ? (it.to === 'teras' ? 'Terasa çık' : 'Meydana çık') : `İncele: ${it?.name ?? ''}`; };
 function vrOpts(o: { liftRef: { current: boolean }; ride: (n: number) => void; go: (c: Chapter) => void; inspect: (id: string | null) => void; closeCard: () => void; nearRef: { current: string | null }; cardRef: { current: Card }; start: () => void }): GameVROpts {
   const C = () => useGalata.getState().chapter;
