@@ -286,16 +286,13 @@ export function meydanAtlas(specials: [string, VitrinKind, string][]): MeydanAtl
   { const x = 1792, y = 128; const gr = g.createLinearGradient(x, y, x, y + 128); gr.addColorStop(0, '#3a6ea5'); gr.addColorStop(1, '#f2b36b'); g.fillStyle = gr; g.fillRect(x, y, 128, 128); g.fillStyle = '#222'; g.fillRect(x + 56, y + 40, 16, 70); g.beginPath(); g.moveTo(x + 52, y + 42); g.lineTo(x + 64, y + 14); g.lineTo(x + 76, y + 42); g.fill(); a.poster = R(x, y, 128, 128); }
   { const x = 1920, y = 128; glassFill(x, y, 128, 128); a.glass = R(x, y, 128, 128); }
 
-  // --- kepenkler (256×256): oluklu metal, bazılarında grafiti
-  const graffiti = (x: number, y: number) => { const cols = ['#e04a8a', '#3fb6e0', '#f2d23c', '#53c26b', '#ffffff', '#ff7a2f']; g.lineWidth = 7; g.lineCap = 'round';
-    for (let i = 0; i < 3; i++) { g.strokeStyle = cols[(r() * cols.length) | 0]; g.beginPath(); let px = x + 30 + r() * 120, py = y + 90 + r() * 110; g.moveTo(px, py); for (let k = 0; k < 6; k++) { px += (r() - 0.3) * 40; py += (r() - 0.5) * 40; g.lineTo(px, py); } g.stroke(); } g.lineCap = 'butt'; };
+  // --- kepenkler (256×256): oluklu metal
   for (let k = 0; k < 8; k++) {
     const x = k * 256, y = 256, base = [['#8d8984'], ['#6d6660'], ['#9fa2a3'], ['#5e504b'], ['#7c8a86'], ['#a49b8c'], ['#4f5156'], ['#8a7d70']][k][0];
     g.fillStyle = base; g.fillRect(x, y, 256, 256);
     for (let yy = y; yy < y + 256; yy += 8) { g.fillStyle = 'rgba(255,255,255,.13)'; g.fillRect(x, yy, 256, 2); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, yy + 5, 256, 2); }
     g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, y, 256, 18); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y + 238, 256, 18);
     g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y, 10, 256); g.fillRect(x + 246, y, 10, 256);
-    if (k % 2 === 1 || k === 6) graffiti(x, y);
     a.shutter.push(R(x, y, 256, 256));
   }
   // --- genel vitrinler (256×256): sıcak ışıklı iç mekân

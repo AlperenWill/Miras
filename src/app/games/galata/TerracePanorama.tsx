@@ -12,13 +12,14 @@ import { isWater, toLocal } from './panorama';
 import { cityMapTexture } from './cityMap';
 import { Skyline, Terrain, landHeight } from './Skyline';
 import SquareScene from './SquareScene';
-import OsmCity, { OSM_R } from './OsmCity';
+import OsmCity, { OSM_R, OsmTrees } from './OsmCity';
 
 const SUN_BEARING = 250, SUN_ELEV = 4;   // ekim–kasım gün batımına yakın (yaklaşık)
 const deg = Math.PI / 180;
 export const SUN_DIR = new THREE.Vector3(Math.sin(SUN_BEARING * deg) * Math.cos(SUN_ELEV * deg), Math.sin(SUN_ELEV * deg), -Math.cos(SUN_BEARING * deg) * Math.cos(SUN_ELEV * deg));
 const EXTENT = 9000;
 const GROUND_URL = `${import.meta.env.BASE_URL}galata-kulesi/galata-zemin.jpg`;   // EXTENT m'lik kare, üst kenar kuzey
+const NEAR_URL = `${import.meta.env.BASE_URL}galata-kulesi/galata-zemin-yakin.jpg`, NEAR_EXTENT = 4800;   // ≈1,2 m/px; sokaklar, ağaçlar
 /** Gerçek binalar (OsmCity) 2300 m'ye kadar; ötesini silüet halkaları (CityBands) doldurur */
 const BAND_R0 = 2360, BAND_R1 = 4300, BAND_STEP = 120, BAND_H = 34;
 
@@ -128,11 +129,14 @@ function Ships() {
 export default function TerracePanorama({ shadows, blocks }: { shadows: boolean; blocks: number }) {
   const fallback = useMemo(() => cityMapTexture(EXTENT, blocks >= 1100 ? 2048 : 1024, OSM_R), [blocks]);
   // gerçek kuşbakışı zemin (binalar, parklar, sokaklar; scripts/galata_zemin.py); yüklenene kadar prosedürel doku
-  const [real, setReal] = useState<THREE.Texture | null>(null);
+  const [real, setReal] = useState<THREE.Texture | null>(null), [near, setNear] = useState<THREE.Texture | null>(null);
   useEffect(() => {
-    let dead = false, tex: THREE.Texture | null = null;
-    new THREE.TextureLoader().load(GROUND_URL, (t) => { tex = t; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (dead) t.dispose(); else setReal(t); });
-    return () => { dead = true; tex?.dispose(); };
+    let dead = false; const made: THREE.Texture[] = [];
+    const load = (url: string, set: (t: THREE.Texture) => void) => new THREE.TextureLoader().load(url, (t) => {
+      made.push(t); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; if (!dead) set(t);
+    });
+    load(GROUND_URL, setReal); load(NEAR_URL, setNear);
+    return () => { dead = true; made.forEach((t) => t.dispose()); };
   }, []);
   const ground = real ?? fallback;
   return (
@@ -141,9 +145,10 @@ export default function TerracePanorama({ shadows, blocks }: { shadows: boolean;
           Sis terastan uzağı görecek kadar açılır. */}
       <SquareScene shadows={shadows} fog={[350, 4300]} />
       {/* Meydanın ötesi: kıyıya göre şehir dokusu, binalar, tarihi yapılar, deniz, gemiler */}
-      <Terrain texture={ground} extent={EXTENT} />
+      <Terrain texture={ground} extent={EXTENT} near={near} nearExtent={NEAR_EXTENT} />
       <Water />
       <OsmCity max={Math.round(blocks * 20)} skip={nearMonument} />
+      <OsmTrees max={Math.round(blocks * 6)} />
       <CityBands />
       <Skyline />
       <Ships />
