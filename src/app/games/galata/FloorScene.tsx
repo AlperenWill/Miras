@@ -6,7 +6,7 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
-import { ELEVATOR_ANGLE, ROOM_H, ROOM_R, STAIR_ANGLE, TERRACE_DOORS, STAIR_LEN, STAIR_R, WALL_ITEM_R, floorDef, itemPos, type FloorDef, type FloorItem } from './floors';
+import { ELEVATOR_ANGLE, ROOM_H, ROOM_R, STAIR_ANGLE, STAIR_LEN, STAIR_R, WALL_ITEM_R, floorDef, itemPos, type FloorDef, type FloorItem } from './floors';
 import { cityMapTexture } from './cityMap';
 import { darkPanelTexture, engravingTexture, halicMapTexture, iznikTexture, kilimTexture, tshirtTexture } from './exhibitTextures';
 import { VIEWPOINTS, isWater, toLocal } from './panorama';
@@ -14,7 +14,7 @@ import { brickMaterial, embrasure, infoPanelTexture, merge, meterUV, plaqueTextu
 
 const TAU = Math.PI * 2;
 let parquetCache: THREE.CanvasTexture | null = null;
-function parquet() {
+export function parquet() {
   if (parquetCache) return parquetCache;
   const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d')!;
   let seed = 3; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -44,7 +44,7 @@ function Wall({ a, r = WALL_ITEM_R, y = 0, children }: { a: number; r?: number; 
 }
 
 /** Pencere nişi ölçüleri. Alt katlar: kalın duvara gömülü, içe doğru daralan tuğla tonozlu derin niş (fotoğraflardaki gibi).
- *  Üst katlar (sıvalı): daha sığ, geniş kemerli pencere. 8. kat: terasa açılan kemerli kapılar. Ölçüler temsilî. */
+ *  Üst katlar (sıvalı): daha sığ, geniş kemerli pencere. Kapı: meydana açılan giriş. Ölçüler temsilî. */
 const NICHE = {
   stone: { mouth: { w: 1.7, sill: 0.35, spring: 2.25 } as Opening, end: { w: 0.85, sill: 0.95, spring: 2.05 } as Opening, depth: 2.3 },
   plaster: { mouth: { w: 1.35, sill: 0.5, spring: 2.35 } as Opening, end: { w: 1.15, sill: 0.55, spring: 2.3 } as Opening, depth: 0.85 },
@@ -57,12 +57,11 @@ export function FloorScene({ floor, near }: { floor: number; near: string | null
   const { scene } = useThree();
   useEffect(() => { scene.background = new THREE.Color('#f2eee7'); scene.fog = null; return () => { scene.background = null; }; }, [scene]);
 
-  // pencere / kapı açıları: asansör, merdiven ve duvar eşyalarından uzak; 8. katta terasa açılan kapılar
+  // pencere / kapı açıları: asansör, merdiven ve duvar eşyalarından uzak
   const openings = useMemo(() => {
     const busy = [ELEVATOR_ANGLE, ELEVATOR_ANGLE + 0.55, STAIR_ANGLE - 0.3, STAIR_ANGLE + 0.3, ...f.items.filter((i) => i.angle !== undefined && i.kind !== 'kapi').map((i) => i.angle!)];
     const free = (a: number, gap: number) => busy.every((b) => angDist(a, b) > gap);
     const out: { a: number; kind: 'stone' | 'plaster' | 'door' }[] = [];
-    if (f.n === 8) return TERRACE_DOORS.map((a) => ({ a, kind: 'door' as const }));
     for (const it of f.items) if (it.kind === 'kapi') out.push({ a: it.angle!, kind: 'door' });
     for (let k = 0; k < 40 && out.length < f.windows + (f.items.some((i) => i.kind === 'kapi') ? 1 : 0); k++) {
       const a = (0.95 + k * 0.61) % TAU;
@@ -137,21 +136,17 @@ export function FloorScene({ floor, near }: { floor: number; near: string | null
       {G.sills && <mesh geometry={G.sills} material={W.sill} />}
       {G.caps && <mesh geometry={G.caps} material={M.view} />}
       {openings.map(({ a, kind }) => <Wall key={a} a={a} r={ROOM_R + NICHE[kind].depth - 0.03}><Mullion o={NICHE[kind].end} M={M} door={kind === 'door'} /></Wall>)}
-      {f.n === 8
-        ? <mesh position={[0, ROOM_H, 0]} material={M.ceil}><sphereGeometry args={[ROOM_R, 48, 16, 0, TAU, 0, Math.PI / 2]} /></mesh>
-        : <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, ROOM_H, 0]} material={M.ceil}><circleGeometry args={[ROOM_R, 72]} /></mesh>}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, ROOM_H, 0]} material={M.ceil}><circleGeometry args={[ROOM_R, 72]} /></mesh>
       <mesh geometry={G.track} material={M.steel} />
       <mesh geometry={G.heads} material={M.led} />
-      {f.n === 8 && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}><circleGeometry args={[1.2, 32]} /><meshStandardMaterial color="#8a7a66" roughness={0.6} /></mesh>}
-      {f.n === 8 && Array.from({ length: 16 }, (_, k) => <mesh key={k} rotation={[-Math.PI / 2, 0, (k / 16) * TAU]} position={[0, 0.014, 0]}><circleGeometry args={[k % 2 ? 0.7 : 1.15, 3, -0.08, 0.16]} /><meshStandardMaterial color={k % 2 ? '#c9b48e' : '#4a3a2c'} /></mesh>)}
       <Elevator M={M} />
-      <Stair M={M} top={f.n === 8} />
+      <Stair M={M} />
       <Wall a={ELEVATOR_ANGLE + 0.62} r={ROOM_R - 0.45}><Totem n={f.n} M={M} /></Wall>
       {f.items.map((it) => <Item key={it.id} it={it} f={f} M={M} hot={near === it.id} />)}
     </group>
   );
 }
-type Mats = Record<'front' | 'brick' | 'floor' | 'ceil' | 'gold' | 'steel' | 'white' | 'glass' | 'wood' | 'gravel' | 'view' | 'frame' | 'clay' | 'iron' | 'red' | 'hl' | 'led' | 'gravure', THREE.Material>;
+export type Mats = Record<'front' | 'brick' | 'floor' | 'ceil' | 'gold' | 'steel' | 'white' | 'glass' | 'wood' | 'gravel' | 'view' | 'frame' | 'clay' | 'iron' | 'red' | 'hl' | 'led' | 'gravure', THREE.Material>;
 
 /** Nişin dış ucundaki yeşil çerçeveli pencere (kemerli, ortada kayıt) ya da kapı kasası */
 function Mullion({ o, M, door }: { o: Opening; M: Mats; door: boolean }) {
@@ -167,11 +162,11 @@ function Mullion({ o, M, door }: { o: Opening; M: Mats; door: boolean }) {
   );
 }
 /** İki altın asansör kapısı; çevresindeki duvar eski İstanbul gravürüyle kaplı (fotoğraflardaki gibi) */
-function Elevator({ M }: { M: Mats }) {
+export function Elevator({ M, r = ROOM_R, h = ROOM_H }: { M: Mats; r?: number; h?: number }) {
   return (
-    <Wall a={ELEVATOR_ANGLE} r={ROOM_R - 0.2}>
-      <mesh position={[0, ROOM_H / 2, -0.06]} material={M.front}><boxGeometry args={[3.6, ROOM_H, 0.24]} /></mesh>
-      <mesh position={[0, ROOM_H / 2, 0.065]} material={M.gravure}><planeGeometry args={[3.5, ROOM_H]} /></mesh>
+    <Wall a={ELEVATOR_ANGLE} r={r - 0.2}>
+      <mesh position={[0, h / 2, -0.06]} material={M.front}><boxGeometry args={[3.6, h, 0.24]} /></mesh>
+      <mesh position={[0, h / 2, 0.065]} material={M.gravure}><planeGeometry args={[3.5, h]} /></mesh>
       {[-0.75, 0.75].map((x) => <group key={x} position={[x, 0, 0.07]}>
         <mesh position={[0, 1.12, 0]} material={M.steel}><boxGeometry args={[1.08, 2.3, 0.03]} /></mesh>
         <mesh position={[0, 1.1, 0.02]} material={M.gold}><boxGeometry args={[0.98, 2.2, 0.03]} /></mesh>
@@ -183,17 +178,16 @@ function Elevator({ M }: { M: Mats }) {
   );
 }
 /** Siyah çelik, düz kollu merdiven: ince basamaklar, iki yan kiriş, ince dikmeli korkuluk; tavandaki boşluktan üst kata geçer */
-function Stair({ M, top }: { M: Mats; top: boolean }) {
+function Stair({ M }: { M: Mats }) {
   const steps = 13, rise = ROOM_H / steps, run = STAIR_LEN / steps, w = 0.95, slope = Math.atan2(ROOM_H, STAIR_LEN), len = Math.hypot(ROOM_H, STAIR_LEN);
   return (
     <Wall a={STAIR_ANGLE} r={STAIR_R}>
-      {!top && Array.from({ length: steps }, (_, k) => <mesh key={k} position={[-STAIR_LEN / 2 + (k + 0.5) * run, (k + 1) * rise - 0.02, 0]} material={M.steel}><boxGeometry args={[run + 0.03, 0.04, w]} /></mesh>)}
-      {!top && [-1, 1].map((s) => <mesh key={s} position={[0, ROOM_H / 2 - 0.08, s * w / 2]} rotation={[0, 0, slope]} material={M.steel}><boxGeometry args={[len, 0.22, 0.03]} /></mesh>)}
-      {!top && <mesh position={[0, ROOM_H / 2 + 0.85, w / 2]} rotation={[0, 0, slope]} material={M.steel}><boxGeometry args={[len, 0.035, 0.035]} /></mesh>}
-      {!top && Array.from({ length: 10 }, (_, k) => { const x = -STAIR_LEN / 2 + (k + 0.5) * STAIR_LEN / 10, y = (x + STAIR_LEN / 2) * ROOM_H / STAIR_LEN; return <mesh key={k} position={[x, y + 0.45, w / 2]} material={M.steel}><boxGeometry args={[0.015, 0.9, 0.015]} /></mesh>; })}
+      {Array.from({ length: steps }, (_, k) => <mesh key={k} position={[-STAIR_LEN / 2 + (k + 0.5) * run, (k + 1) * rise - 0.02, 0]} material={M.steel}><boxGeometry args={[run + 0.03, 0.04, w]} /></mesh>)}
+      {[-1, 1].map((s) => <mesh key={s} position={[0, ROOM_H / 2 - 0.08, s * w / 2]} rotation={[0, 0, slope]} material={M.steel}><boxGeometry args={[len, 0.22, 0.03]} /></mesh>)}
+      <mesh position={[0, ROOM_H / 2 + 0.85, w / 2]} rotation={[0, 0, slope]} material={M.steel}><boxGeometry args={[len, 0.035, 0.035]} /></mesh>
+      {Array.from({ length: 10 }, (_, k) => { const x = -STAIR_LEN / 2 + (k + 0.5) * STAIR_LEN / 10, y = (x + STAIR_LEN / 2) * ROOM_H / STAIR_LEN; return <mesh key={k} position={[x, y + 0.45, w / 2]} material={M.steel}><boxGeometry args={[0.015, 0.9, 0.015]} /></mesh>; })}
       {/* üst kattan gelen merdivenin tavandaki boşluğu ve korkuluğu (her katta görünür) */}
       <mesh position={[0, ROOM_H - 0.01, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[STAIR_LEN * 0.55, w + 0.1]} /><meshBasicMaterial color="#d9d3c8" /></mesh>
-      {top && <mesh position={[0, 0.5, w / 2 + 0.05]} material={M.steel}><boxGeometry args={[STAIR_LEN, 1.0, 0.02]} /></mesh>}
     </Wall>
   );
 }
@@ -320,7 +314,7 @@ function ItemBody({ it, f, M }: { it: FloorItem; f: FloorDef; M: Mats }) {
       <mesh position={[0.5, 1.25, 0.3]} rotation={[-0.3, 0, 0]} material={M.steel}><boxGeometry args={[0.3, 0.22, 0.02]} /></mesh>
       <mesh position={[0, 1.8, -0.02]}><planeGeometry args={[1.1, 1.5]} /><meshStandardMaterial map={panel!} /></mesh>
     </group>;
-    case 'kapi': return <mesh position={[0, 0.015, 0.45]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[1.2, 0.9]} /><meshStandardMaterial color={it.to === 'teras' ? '#e9c46a' : '#cfc6b6'} roughness={0.9} /></mesh>;
+    case 'kapi': return <mesh position={[0, 0.015, 0.45]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[1.2, 0.9]} /><meshStandardMaterial color="#cfc6b6" roughness={0.9} /></mesh>;
   }
 }
 /** 3. kat ortasındaki silindir totem: üstte kule gravürü kavisli sarılı, altta pano */

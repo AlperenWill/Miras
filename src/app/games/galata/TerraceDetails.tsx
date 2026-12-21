@@ -8,9 +8,10 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
-import { BALCONY_R, TERRACE_INNER_R, TOWER_MODEL_URL } from './TowerExterior';
+import { BALCONY_R, TERRACE_INNER_R } from './TowerExterior';
 import { TOWER } from './dungeon';
 import { TERRACE_DOORS } from './floors';
+import { ARCHES } from './hall';
 import { merge, slabMaterial } from './interiorTextures';
 import { stoneTextures } from './textures';
 
@@ -18,49 +19,9 @@ const Y0 = TOWER.terraceY, RAIL_TOP = Y0 + 1.2, TAU = Math.PI * 2;
 /** Kapı açıklığı: modeldeki kemerli camın yeri (r 7,0; genişlik ~0,98 m; y 45,5–47,8). Eşik 0,5 m yüksekte; önüne iki basamak. */
 /** Blender'da kurulan teras parçaları: baba, demir, kupeste, kasa, basamak */
 export const TERRACE_PARTS_URL = `${import.meta.env.BASE_URL}galata-kulesi/galata-teras.glb`;
-const DOOR = { w: 0.98, sill: 0.5, h: 2.3, r: 7.0 };
-const angDist = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
-
-/** Kapı olan kemerlerin camını modelden çıkarır (bir kez; model önbellekte paylaşıldığı için meydanda da kapı açık görünür) */
-function useCutDoorGlass() {
-  const { scene } = useGLTF(TOWER_MODEL_URL, false);
-  useMemo(() => {
-    if (scene.userData.doorsCut) return;
-    scene.userData.doorsCut = true;
-    scene.updateMatrixWorld(true);
-    const v = new THREE.Vector3();
-    scene.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh || (m.material as THREE.Material).name !== 'glass') return;
-      const g = m.geometry, pos = g.attributes.position, idx = g.index;
-      const tri = (k: number) => (idx ? idx.getX(k) : k);
-      const keep: number[] = [], n = idx ? idx.count : pos.count;
-      for (let k = 0; k < n; k += 3) {
-        let cx = 0, cy = 0, cz = 0;
-        for (let j = 0; j < 3; j++) { v.fromBufferAttribute(pos, tri(k + j)).applyMatrix4(m.matrixWorld); cx += v.x; cy += v.y; cz += v.z; }
-        const a = Math.atan2(cz, cx), y = cy / 3;
-        if (y > Y0 && y < Y0 + 3.2 && TERRACE_DOORS.some((d) => angDist(a, d) < 0.09)) continue;
-        keep.push(tri(k), tri(k + 1), tri(k + 2));
-      }
-      g.setIndex(keep);
-    });
-  }, [scene]);
-}
-
-/** Kapının ardında görünen ışıklı iç mekân (açık sıva duvar, parke) */
-function interiorTexture() {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d')!;
-  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#d9cfbf'); gr.addColorStop(0.55, '#f1eadf'); gr.addColorStop(0.78, '#e6dccb'); gr.addColorStop(0.8, '#8d6a44'); gr.addColorStop(1, '#6e5034');
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 256);
-  const side = g.createLinearGradient(0, 0, 128, 0); side.addColorStop(0, 'rgba(40,30,20,.45)'); side.addColorStop(0.2, 'rgba(40,30,20,0)'); side.addColorStop(0.8, 'rgba(40,30,20,0)'); side.addColorStop(1, 'rgba(40,30,20,.45)');
-  g.fillStyle = side; g.fillRect(0, 0, 128, 256);
-  g.fillStyle = 'rgba(255,244,220,.9)'; g.fillRect(40, 28, 48, 3);   // tavan spotu
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-function archShape(w: number, h: number) { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(-w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, Math.PI, 0, true); s.lineTo(w / 2, 0); s.closePath(); return s; }
+const DOOR = { sill: 0.5, r: 7.0 };
 
 export default function TerraceDetails() {
-  useCutDoorGlass();
   const { scene: parts } = useGLTF(TERRACE_PARTS_URL);
   const built = useMemo(() => {
     // taş döşeme: halka, UV metre cinsinden (yay boyu × yarıçap); 48 m'de bir tekrar → dikişsiz
@@ -90,27 +51,23 @@ export default function TerraceDetails() {
     // güvenlik demiri: küpeşteden kalkan 32 kıvrık direk (babaların yanından) + üstte halka
     const bar: THREE.BufferGeometry[] = [new THREE.TorusGeometry(BALCONY_R - 0.2, 0.016, 5, 256).rotateX(Math.PI / 2).translate(0, RAIL_TOP + 0.92, 0)];
     for (let k = 0; k < 32; k++) bar.push(put('demir', (k / 32) * TAU + (k % 2 ? 0 : 0.035), BALCONY_R, RAIL_TOP + 0.1));
-    // kapılar: ışıklı iç, koyu ahşap kasa, taş basamaklar
-    const shape = archShape(DOOR.w, DOOR.h), inner: THREE.BufferGeometry[] = [], frame: THREE.BufferGeometry[] = [], sill: THREE.BufferGeometry[] = [];
-    for (const a of TERRACE_DOORS) {
-      inner.push(new THREE.ShapeGeometry(shape, 12).rotateY(Math.PI / 2 - a).translate(Math.cos(a) * (DOOR.r + 0.005), Y0 + DOOR.sill, Math.sin(a) * (DOOR.r + 0.005)));
-      frame.push(put('kasa', a, DOOR.r + 0.04, Y0 + DOOR.sill));
-      sill.push(put('basamak', a, TERRACE_INNER_R, Y0));
-    }
+    // bütün kemerlere koyu ahşap kasa, kapıların önüne taş basamaklar (iç mekân: TerraceHall)
+    const frame: THREE.BufferGeometry[] = [], sill: THREE.BufferGeometry[] = [];
+    for (const a of ARCHES) frame.push(put('kasa', a, DOOR.r + 0.04, Y0 + DOOR.sill));
+    for (const a of TERRACE_DOORS) sill.push(put('basamak', a, TERRACE_INNER_R, Y0));
     const st = stoneTextures();
     return {
-      geo: { floor: ring, rail, posts: merge(posts), bar: merge(bar), inner: merge(inner), frame: merge(frame), sill: merge(sill) },
+      geo: { floor: ring, rail, posts: merge(posts), bar: merge(bar), frame: merge(frame), sill: merge(sill) },
       mat: {
         floor: slabMaterial('#d6d0c6'),
         wood: new THREE.MeshStandardMaterial({ color: '#3b2a1e', roughness: 0.55 }),
         stone: new THREE.MeshStandardMaterial({ map: st.map, normalMap: st.normal, color: '#efe8dc', roughness: 0.9 }),
         iron: new THREE.MeshStandardMaterial({ color: '#1b1b1d', roughness: 0.45, metalness: 0.6 }),
-        inner: new THREE.MeshBasicMaterial({ map: interiorTexture() }),
         sill: new THREE.MeshStandardMaterial({ map: st.map, normalMap: st.normal, color: '#d8cfbe', roughness: 0.85 }),
       },
     };
   }, [parts]);
-  useEffect(() => () => { Object.values(built.geo).forEach((g) => g.dispose()); Object.values(built.mat).forEach((m) => m.dispose()); built.mat.inner.map?.dispose(); }, [built]);
+  useEffect(() => () => { Object.values(built.geo).forEach((g) => g.dispose()); Object.values(built.mat).forEach((m) => m.dispose()); }, [built]);
   const { geo: G, mat: M } = built;
   return (
     <group>
@@ -118,7 +75,6 @@ export default function TerraceDetails() {
       <mesh geometry={G.rail} material={M.wood} />
       <mesh geometry={G.posts} material={M.stone} />
       <mesh geometry={G.bar} material={M.iron} />
-      <mesh geometry={G.inner} material={M.inner} />
       <mesh geometry={G.frame} material={M.wood} />
       <mesh geometry={G.sill} material={M.sill} />
     </group>

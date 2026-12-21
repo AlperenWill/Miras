@@ -11,7 +11,7 @@ export interface FloorItem {
   /** Duvar boyunca açı (rad; 0 = +x, π/2 = +z/güney). Merkezde duran eşyalarda angle yok, at kullanılır. */
   angle?: number; at?: [number, number];
   /** kapi: nereye çıkar */
-  to?: 'meydan' | 'teras';
+  to?: 'meydan';
 }
 export interface FloorDef { n: number; name: string; plaster: boolean; windows: number; items: FloorItem[] }
 
@@ -76,9 +76,7 @@ export const FLOORS: FloorDef[] = [
   { n: 7, name: 'İstanbul maketi', plaster: true, windows: 8, items: [
     { id: 'k7-maket', kind: 'maket', at: [0, 0.4], name: 'İstanbul maketi', text: 'Cam fanusla çevrili büyük yuvarlak bir maket, tarihi yarımadayı, Haliç’i ve Galata’yı gösterir. Dokunmatik ekranlarla yapılar seçilip tanıtılır.' },
   ] },
-  { n: 8, name: 'Seyir terası salonu', plaster: true, windows: 0, items: [
-    { id: 'k8-teras', kind: 'kapi', angle: TERRACE_DOORS[0], name: 'Terasa çık', to: 'teras' },
-  ] },
+  { n: 8, name: 'Seyir terası salonu', plaster: true, windows: 0, items: [] },   // terasla aynı sahnede çizilir (TerraceHall)
 ];
 
 export const floorDef = (n: number) => FLOORS.find((f) => f.n === n) ?? FLOORS[1];

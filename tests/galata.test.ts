@@ -194,13 +194,12 @@ describe('Galata: bölüm başlangıcı (spawn)', () => {
 });
 
 describe('Galata: kule katları', () => {
-  it('-1 … 8 her kat bir kez; kimlikler benzersiz; 0. kattan meydana, 8. kattan terasa kapı var', async () => {
+  it('-1 … 8 her kat bir kez; kimlikler benzersiz; 0. kattan meydana kapı var', async () => {
     const F = await import('../src/app/games/galata/floors');
     expect(F.FLOORS.map((f) => f.n)).toEqual([-1, 0, 1, 2, 3, 4, 5, 6, 7, 8]);
     const ids = F.FLOORS.flatMap((f) => f.items.map((i) => i.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(F.floorDef(0).items.some((i) => i.kind === 'kapi' && i.to === 'meydan')).toBe(true);
-    expect(F.floorDef(8).items.some((i) => i.kind === 'kapi' && i.to === 'teras')).toBe(true);
     for (const f of F.FLOORS) for (const it of f.items) {
       expect(it.angle !== undefined || it.at !== undefined).toBe(true);
       const [x, z] = F.itemPos(it); expect(Math.hypot(x, z)).toBeLessThan(F.ROOM_R);
@@ -219,5 +218,33 @@ describe('Galata: kule katları', () => {
     s.restart(); s.setFloor(4); s.seeFloorItem('x'); s.seeFloorItem('x');
     expect(useGalata.getState().floor).toBe(4); expect(useGalata.getState().floorSeen).toEqual(['x']);
     s.restart(); expect(useGalata.getState().floor).toBe(0); expect(useGalata.getState().floorSeen).toEqual([]);
+  });
+});
+
+describe('Galata: 8. kat salonu ve teras tek mekân', () => {
+  it('asansörden her açık kapıya, oradan terasa ve geri yürünür; konum hiç sıçramaz', async () => {
+    const H = await import('../src/app/games/galata/hall');
+    const { TERRACE_DOORS } = await import('../src/app/games/galata/floors');
+    for (const a of TERRACE_DOORS) for (const off of [0, 0.4]) {
+      let p: F.XZ = [Math.cos(a) * 4 - Math.sin(a) * off, Math.sin(a) * 4 + Math.cos(a) * off];
+      const step = 0.05, go = (dir: number, n: number) => {
+        for (let k = 0; k < n; k++) {
+          const q = H.clampHall([p[0] + Math.cos(a) * dir * step, p[1] + Math.sin(a) * dir * step]);
+          expect(Math.hypot(q[0] - p[0], q[1] - p[1])).toBeLessThan(0.2);
+          expect(Math.abs(H.hallGround(...q) - H.hallGround(...p))).toBeLessThan(0.1);
+          p = q;
+        }
+      };
+      go(1, 100); expect(Math.hypot(...p)).toBeCloseTo(H.TERRACE_WALK[1]); expect(H.hallGround(...p)).toBe(0);
+      go(-1, 100); expect(Math.hypot(...p)).toBeLessThan(H.HALL_WALK); expect(H.hallGround(...p)).toBe(H.HALL_STEP);
+    }
+  });
+  it('camlı kemerden ve duvardan geçilmez', async () => {
+    const H = await import('../src/app/games/galata/hall');
+    for (const a of H.ARCHES.filter((x) => !H.isDoor(x)).concat(Math.PI / 2)) {
+      let p: F.XZ = [Math.cos(a) * 5, Math.sin(a) * 5];
+      for (let k = 0; k < 100; k++) p = H.clampHall([p[0] + Math.cos(a) * 0.05, p[1] + Math.sin(a) * 0.05]);
+      expect(Math.hypot(...p)).toBeCloseTo(H.HALL_WALK);
+    }
   });
 });

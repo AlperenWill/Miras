@@ -28,7 +28,9 @@ import { EXHIBITS } from './exhibits';
 import { VIEWPOINTS, bearingOf } from './panorama';
 import { WINDOWS } from './StaircaseMechanic';
 import { clampPitch } from './firstPerson';
-import { Player, doorway, fp, move, TERRACE_AREA, type PlayerEvent } from './Player';
+import { Player, doorway, fp, move, type PlayerEvent } from './Player';
+import { clampHall, hallGround } from './hall';
+import TerraceHall from './TerraceHall';
 import { GameVR, vrNow, type GameVROpts } from '../shared/xr/GameVR';
 import * as St from './StaircaseMechanic';
 import { DUNGEON_AREA, TOWER } from './dungeon';
@@ -41,7 +43,7 @@ import TerracePanorama from './TerracePanorama';
 import TerraceDetails from './TerraceDetails';
 import SquareScene from './SquareScene';
 import { CAFE_SEATS, SHOPS, SHOPS_TO_SEE, STREETS, clampMeydan, seatPose } from './meydan';
-import CafeDrink, { type Drink } from './CafeDrink';
+import CafeDrink, { SIPS, type Drink } from './CafeDrink';
 import Fallback from './Fallback';
 import { FloorScene } from './FloorScene';
 import { FLOORS, FLOOR_SOURCE, ROOM_R, floorDef, itemCircles } from './floors';
@@ -53,7 +55,7 @@ const INTRO_TEXT = 'Galata Kulesi 1348’de Cenevizliler tarafından yapıldı. 
 const SQUARE_TEXT = 'Kuledibi’ndesin. Sokaklar kalabalık; müzik aletçileri, simitçi, kahvehane. Bir dükkâna yaklaşıp vitrinine bakınca E ile incele. Hazır olunca kulenin kapısından içeri gir.';
 const shopStreet = (id: string) => STREETS.find((x) => x.id === id)?.name ?? 'Kuledibi meydanı';
 const STAIR_TEXT = 'Dar sarmal merdiveni yürüyerek çık. Yükseldikçe nefesin azalır; durunca, en çok da bir pencerenin önünde dinlenince yeniden dolar. Bir pencereye bakıp E’ye basarak dışarı bak.';
-const TERRACE_TEXT = 'Terasa ulaştın. Aşağıda başladığın meydan. Balkonda kulenin çevresinde yürü ve dört tarihi noktayı bul; birine bakınca E ile tanı. Dürbünle daha kolay seçersin.';
+const TERRACE_TEXT = 'Seyir katındasın. Kapılar açık, terasa yürü. Aşağıda başladığın meydan. Balkonda kulenin çevresinde yürü ve dört tarihi noktayı bul; birine bakınca E ile tanı. Dürbünle daha kolay seçersin.';
 const DIRS = ['kuzey', 'kuzeydoğu', 'doğu', 'güneydoğu', 'güney', 'güneybatı', 'batı', 'kuzeybatı'];
 const dirName = (b: number) => DIRS[Math.round(b / 45) % 8];
 
@@ -104,7 +106,7 @@ function Game({ onExit }: { onExit: () => void }) {
   const [sit, setSit] = useState<number | null>(null), [drink, setDrink] = useState<Drink | null>(null), [sip, setSip] = useState(0);
   const sitDown = useCallback((i: number) => { const p = seatPose(i); Object.assign(fp, { x: p.x, z: p.z, yaw: p.yaw, pitch: -0.5, sit: true }); setSit(i); setDrink(null); setNear(null); }, []);
   const standUp = useCallback(() => { fp.sit = false; setSit(null); setDrink(null); setCard(null); galataAudio.hush(); }, []);
-  const order = useCallback((k: Drink) => { setDrink(k); setSip(0); galataAudio.chime(); const t = DRINK_TEXT[k]; setCard({ title: t.title, text: t.text, era: 'Kahvehane · kule meydanı', source: t.source }); galataAudio.speak(t.text); }, []);
+  const order = useCallback((k: Drink) => { setDrink(k); setSip(0); galataAudio.chime(); }, []);   // bilgi kartı yok: yalnız etkinlik
   useEffect(() => { fp.sit = false; setSit(null); setDrink(null); }, [g.chapter]);
   // alttaki panel (masa / asansör) açılınca imleç kendiliğinden serbest kalır, düğmelere tıklanabilir
   useEffect(() => { if ((sit !== null || lift) && document.pointerLockElement) document.exitPointerLock?.(); }, [sit, lift]);
@@ -119,23 +121,27 @@ function Game({ onExit }: { onExit: () => void }) {
     if (c === 'kat') {
       if (id === 'asansor') { setLift(true); return; }
       const f = floorDef(useGalata.getState().floor), it = f.items.find((x) => x.id === id); if (!it) return;
-      if (it.kind === 'kapi') { go(it.to === 'teras' ? 'teras' : 'meydan'); return; }
+      if (it.kind === 'kapi') { go('meydan'); return; }
       useGalata.getState().seeFloorItem(it.id); galataAudio.chime(); narrate(it.name, it.text ?? '', { era: `${f.n}. kat · ${f.name}`, source: FLOOR_SOURCE }); return;
     }
     if (c === 'zindan') { onFindRef.current(id); setNear(null); return; }
     if (c === 'merdiven') { const w = WINDOWS.find((x) => x.id === id); if (!w) return; setWindows((ws) => ws.includes(w.id) ? ws : [...ws, w.id]); setNear(null); galataAudio.chime(); narrate(w.title, w.text, { era: w.era, source: w.source }); return; }
+    if (c === 'teras' && id === 'asansor') { setLift(true); return; }
     if (c === 'teras') { const i = VIEWPOINTS.findIndex((x) => x.id === id); if (i < 0) return; const v = VIEWPOINTS[i]; useGalata.getState().setViewpoint(i, v.id); setNear(null); galataAudio.chime(); narrate(v.name, v.text, { era: v.era, source: v.source }); return; }
     const e = EXHIBITS.find((x) => x.id === id); if (!e) return;
     useGalata.getState().seeExhibit(e.id); galataAudio.chime(); narrate(e.name, e.text, { era: e.era, source: e.source });
   }, [go, narrate, sitDown]);
   const ride = useCallback((n: number) => {
-    setLift(false); setNear(null); if (n === useGalata.getState().floor) return;
+    const onTop = useGalata.getState().chapter === 'teras';   // 8. kat salonu terasla aynı bölümdedir
+    setLift(false); setNear(null); if (n === (onTop ? 8 : useGalata.getState().floor)) return;
+    if (n === 8) { go('teras'); return; }
+    if (onTop) { useGalata.getState().setFloor(n); go('kat'); return; }
     setFade(true); setCard(null); galataAudio.hush();
     setTimeout(() => { useGalata.getState().setFloor(n); setTimeout(() => setFade(false), 120); }, 550);
-  }, []);
+  }, [go]);
   const onEvent = useCallback((e: PlayerEvent) => {
     if (e.type === 'tower-door') { useGalata.getState().setFloor(0); go('kat'); }
-    if (e.type === 'walk-door') { Object.assign(doorway, { to: e.to, angle: e.angle }); if (e.to === 'kat') useGalata.getState().setFloor(8); go(e.to); }
+    if (e.type === 'walk-door') { Object.assign(doorway, { to: e.to, angle: e.angle }); go(e.to); }
     if (e.type === 'dungeon-door') go('merdiven');
     if (e.type === 'stairs-top') { galataAudio.chime(); go('sergi'); }
     if (e.type === 'exhibit-exit') go('teras');
@@ -167,7 +173,7 @@ function Game({ onExit }: { onExit: () => void }) {
       if (c === 'meydan' && sitRef.current !== null) {   // masada: 1 çay · 2 kahve · Boşluk/F yudumla · Q kalk
         if (e.code === 'Digit1' || e.code === 'Numpad1') order('cay');
         if (e.code === 'Digit2' || e.code === 'Numpad2') order('kahve');
-        if ((e.code === 'Space' || e.code === 'KeyF') && drinkRef.current) setSip((n) => n + 1);
+        if ((e.code === 'Space' || e.code === 'KeyF') && drinkRef.current) setSip((n) => Math.min(SIPS, n + 1));
         if (e.code === 'KeyQ') standUp();
       }
     };
@@ -207,6 +213,7 @@ function Game({ onExit }: { onExit: () => void }) {
     if (g.chapter === 'teras') return { icon: <Binoculars size={15} />, label: nextView ? `Bul: ${nextView.name} (${dirName(bearingOf(nextView.coord))})` : 'Bütün noktalar bulundu', done: g.viewed.length, total: VIEWPOINTS.length };
     return null;
   })();
+  const liftFloor = g.chapter === 'teras' ? 8 : g.floor;
   const hint = isTouch ? 'Sol joystick: yürü · ekranı sürükle: bak' : 'WASD: yürü · fareyle sürükle: bak';
 
   return (
@@ -222,7 +229,7 @@ function Game({ onExit }: { onExit: () => void }) {
           {g.chapter === 'zindan' && <DungeonScene found={g.crests} open onAim={setNear} />}
           {g.chapter === 'merdiven' && <StaircaseScene />}
           {g.chapter === 'sergi' && <ExhibitScene seen={g.exhibits} near={near} open />}
-          {(g.chapter === 'teras' || g.chapter === 'son') && <><TerracePanorama shadows={device.shadows} blocks={device.cityBlocks} /><Suspense fallback={null}><TerraceDetails /></Suspense></>}
+          {(g.chapter === 'teras' || g.chapter === 'son') && <><TerracePanorama shadows={device.shadows} blocks={device.cityBlocks} /><Suspense fallback={null}><TerraceHall /><TerraceDetails /></Suspense></>}
           <GameVR opts={vrOpts({ go, inspect, closeCard, nearRef, cardRef, start: () => start('meydan'), liftRef, ride })} />
           <Player chapter={g.chapter} floor={g.floor} done={{ crests: allCrests, windows, exhibits: g.exhibits, viewed: g.viewed, open: true }} onEvent={onEvent} />
         </Suspense>
@@ -239,31 +246,31 @@ function Game({ onExit }: { onExit: () => void }) {
       </div>}
       {/* zindan: armanın üzerinde tutma ilerlemesi */}
       {near && !card && !lift && (g.chapter === 'meydan' || g.chapter === 'kat' || g.chapter === 'zindan' || g.chapter === 'merdiven' || g.chapter === 'teras' || (g.chapter === 'sergi' && !g.exhibits.includes(near))) && (
-        <InteractPrompt icon={<Eye size={18} />} label={g.chapter === 'kat' ? katLabel(g.floor, near) : g.chapter === 'meydan' ? (near.startsWith('masa-') ? 'Masaya otur' : `Dükkâna bak: ${SHOPS.find((x) => x.id === near)?.name ?? ''}`) : g.chapter === 'zindan' ? 'Armayı incele' : g.chapter === 'merdiven' ? 'Pencereden bak' : g.chapter === 'teras' ? 'Bu yapıyı tanı' : `İncele: ${EXHIBITS.find((x) => x.id === near)?.name ?? ''}`} onClick={() => inspect(near)} />
+        <InteractPrompt icon={<Eye size={18} />} label={g.chapter === 'kat' ? katLabel(g.floor, near) : g.chapter === 'meydan' ? (near.startsWith('masa-') ? 'Masaya otur' : `Dükkâna bak: ${SHOPS.find((x) => x.id === near)?.name ?? ''}`) : g.chapter === 'zindan' ? 'Armayı incele' : g.chapter === 'merdiven' ? 'Pencereden bak' : g.chapter === 'teras' ? (near === 'asansor' ? 'Asansör: kat seç' : 'Bu yapıyı tanı') : `İncele: ${EXHIBITS.find((x) => x.id === near)?.name ?? ''}`} onClick={() => inspect(near)} />
       )}
 
       {g.chapter !== 'giris' && g.chapter !== 'son' && isTouch && <Joystick stick={stick} color="bg-[#b5582f]" />}
-      {(g.chapter === 'teras' || g.chapter === 'son') && <ActionDock>
+      {(g.chapter === 'teras' || g.chapter === 'son') && !lift && <ActionDock>
         {g.chapter === 'teras' && allViews && <RoundAction label="Turu bitir" primary size={68} onClick={() => { g.complete(); setCard(null); go('son'); }}><Play size={26} /></RoundAction>}
         {(g.chapter === 'teras' || g.chapter === 'son') && <RoundAction label={zoom ? 'Dürbünü indir (Z)' : 'Dürbün (Z)'} primary={!allViews && g.chapter === 'teras'} size={58} onClick={toggleZoom}><Binoculars size={24} /></RoundAction>}
       </ActionDock>}
-      {g.chapter !== 'giris' && g.chapter !== 'son' && !card && <Hint>{hint}{g.chapter === 'teras' ? ' · E: tanı · Z: dürbün' : g.chapter === 'meydan' ? ' · E: dükkâna bak' : ' · E: incele'}</Hint>}
+      {g.chapter !== 'giris' && g.chapter !== 'son' && !card && !lift && sit === null && <Hint>{hint}{g.chapter === 'teras' ? ' · E: tanı · Z: dürbün' : g.chapter === 'meydan' ? ' · E: dükkâna bak' : ' · E: incele'}</Hint>}
 
       {g.chapter === 'meydan' && sit !== null && <div className="absolute inset-x-0 bottom-0 z-40 p-3 sm:bottom-6 sm:left-1/2 sm:w-[380px] sm:-translate-x-1/2" data-ui>
         <div className="rounded-3xl bg-[#f7f5f1]/95 p-4 shadow-xl ring-1 ring-black/10 backdrop-blur-md">
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1f1b17]"><Coffee size={16} />Kahvehane · masadasın<button onClick={standUp} className="ml-auto h-9 rounded-full px-3 text-xs ring-1 ring-black/10">Kalk{isTouch ? '' : ' (Q)'}</button></div>
           <div className="grid grid-cols-3 gap-2">
             {([['cay', 'Çay', '1'], ['kahve', 'Türk kahvesi', '2']] as [Drink, string, string][]).map(([k, l, key]) => <button key={k} onClick={() => order(k)} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${drink === k ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{l}{!isTouch && <span className="ml-1 text-[10px] opacity-50">{key}</span>}</button>)}
-            <button disabled={!drink} onClick={() => setSip((n) => n + 1)} className="h-11 rounded-xl bg-white text-sm font-semibold text-[#1f1b17] ring-1 ring-black/10 disabled:opacity-40">Yudumla{!isTouch && <span className="ml-1 text-[10px] opacity-50">Boşluk</span>}</button>
+            <button disabled={!drink || sip >= SIPS} onClick={() => setSip((n) => Math.min(SIPS, n + 1))} className="h-11 rounded-xl bg-white text-sm font-semibold text-[#1f1b17] ring-1 ring-black/10 disabled:opacity-40">{drink && sip >= SIPS ? 'Bitti' : 'Yudumla'}{!isTouch && !(drink && sip >= SIPS) && <span className="ml-1 text-[10px] opacity-50">Boşluk</span>}</button>
           </div>
           <p className="mt-2 text-[11px] text-black/50">{isTouch ? 'Etrafa bakabilirsin; yürümek için kalk.' : 'Klavye: 1 çay · 2 kahve · Boşluk yudumla · Q kalk. Fareyle de seçebilirsin.'}</p>
         </div>
       </div>}
-      {g.chapter === 'kat' && lift && <div className="absolute inset-x-0 bottom-0 z-40 p-3 sm:bottom-6 sm:left-1/2 sm:w-[380px] sm:-translate-x-1/2" data-ui>
+      {(g.chapter === 'kat' || g.chapter === 'teras') && lift && <div className="absolute inset-x-0 bottom-0 z-40 p-3 sm:bottom-6 sm:left-1/2 sm:w-[380px] sm:-translate-x-1/2" data-ui>
         <div className="rounded-3xl bg-[#f7f5f1]/95 p-4 shadow-xl ring-1 ring-black/10 backdrop-blur-md">
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1f1b17]"><ArrowUpDown size={16} />Asansör · kat seç<button onClick={() => setLift(false)} className="ml-auto h-9 rounded-full px-3 text-xs ring-1 ring-black/10">Kapat</button></div>
-          <div className="grid grid-cols-5 gap-2">{[...FLOORS].reverse().map((f) => <button key={f.n} onClick={() => ride(f.n)} title={f.name} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${g.floor === f.n ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{f.n}</button>)}</div>
-          <p className="mt-2 text-[11px] text-black/50">{floorDef(g.floor).name}</p>
+          <div className="grid grid-cols-5 gap-2">{[...FLOORS].reverse().map((f) => <button key={f.n} onClick={() => ride(f.n)} title={f.name} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${liftFloor === f.n ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{f.n}</button>)}</div>
+          <p className="mt-2 text-[11px] text-black/50">{floorDef(liftFloor).name}</p>
         </div>
       </div>}
       {g.chapter === 'giris' && <IntroCard reached={g.reached} completed={!!g.completedAt} onStart={start} />}
@@ -323,11 +330,7 @@ const CONTROLS = [
 // ---------- VR (WebXR) ----------
 const inArea = (a: Area, x: number, z: number) => { const [cx, cz] = clampTo(a, [x, z]); return Math.abs(cx - x) < 1e-6 && Math.abs(cz - z) < 1e-6; };
 type Card = { title: string; era?: string; text: string; source?: { title: string; url: string } } | null;
-const DRINK_TEXT: Record<Drink, { title: string; text: string; source: { title: string; url: string } }> = {
-  cay: { title: 'Çay', text: 'Türkiye’de çay iki katlı çaydanlıkta demlenir; altta su kaynar, üstte demlik durur. İnce belli bardakta, tabağında şekerle gelir; demin koyuluğu suyla açılarak ayarlanır.', source: { title: 'Wikipedia — Turkish tea', url: 'https://en.wikipedia.org/wiki/Turkish_tea' } },
-  kahve: { title: 'Türk kahvesi', text: 'İnce çekilmiş kahve cezvede su (ve isteğe göre şeker) ile ağır ağır pişirilir, süzülmeden köpüğüyle fincana dökülür. Yanında bir bardak su ve çoğu zaman lokumla gelir. 2013’te UNESCO Somut Olmayan Kültürel Miras listesine girdi.', source: { title: 'UNESCO — Turkish coffee culture and tradition', url: 'https://ich.unesco.org/en/RL/turkish-coffee-culture-and-tradition-00645' } },
-};
-const katLabel = (n: number, id: string) => { if (id === 'asansor') return 'Asansör: kat seç'; const it = floorDef(n).items.find((x) => x.id === id); return it?.kind === 'kapi' ? (it.to === 'teras' ? 'Terasa çık' : 'Meydana çık') : `İncele: ${it?.name ?? ''}`; };
+const katLabel = (n: number, id: string) => { if (id === 'asansor') return 'Asansör: kat seç'; const it = floorDef(n).items.find((x) => x.id === id); return it?.kind === 'kapi' ? 'Meydana çık' : `İncele: ${it?.name ?? ''}`; };
 function vrOpts(o: { liftRef: { current: boolean }; ride: (n: number) => void; go: (c: Chapter) => void; inspect: (id: string | null) => void; closeCard: () => void; nearRef: { current: string | null }; cardRef: { current: Card }; start: () => void }): GameVROpts {
   const C = () => useGalata.getState().chapter;
   return {
@@ -337,7 +340,7 @@ function vrOpts(o: { liftRef: { current: boolean }; ride: (n: number) => void; g
     ground: (x, z) => {
       const c = C();
       if (c === 'merdiven') return St.floorAt(St.clampTheta(St.unwrap(fp.theta, x, z)));
-      if (c === 'teras' || c === 'son') return TOWER.terraceY;
+      if (c === 'teras' || c === 'son') return TOWER.terraceY + hallGround(x, z);
       return 0;
     },
     walkable: (x, z) => {
@@ -347,14 +350,14 @@ function vrOpts(o: { liftRef: { current: boolean }; ride: (n: number) => void; g
       if (c === 'zindan') return inArea(DUNGEON_AREA, x, z);
       if (c === 'merdiven') { const r = Math.hypot(x, z); if (r < St.WALK_MIN || r > St.WALK_MAX) return false; const t = St.unwrap(fp.theta, x, z); return t >= -0.2 && t <= St.TOP_THETA + 0.15 && Math.abs(t - fp.theta) < 1; }
       if (c === 'sergi') return inArea(EXHIBIT_AREA, x, z) && VITRINE_CIRCLES.every((v) => Math.hypot(x - v.x, z - v.z) > v.r);
-      if (c === 'teras' || c === 'son') return inArea(TERRACE_AREA, x, z);
+      if (c === 'teras' || c === 'son') { const [cx, cz] = clampHall([x, z]); return Math.hypot(cx - x, cz - z) < 1e-6; }
       return false;
     },
     walkSpeed: WALK_SPEED,
     canMove: () => { const c = C(); return c !== 'giris' && c !== 'son' && !o.cardRef.current; },
     modal: () => {
       const k = o.cardRef.current;
-      if (!k && o.liftRef.current && C() === 'kat') return { tag: 'Asansör', title: 'Kat seç', blocks: [], buttons: [...FLOORS].reverse().map((f) => ({ label: `${f.n}. kat`, run: () => o.ride(f.n) })) };
+      if (!k && o.liftRef.current && (C() === 'kat' || C() === 'teras')) return { tag: 'Asansör', title: 'Kat seç', blocks: [], buttons: [...FLOORS].reverse().map((f) => ({ label: `${f.n}. kat`, run: () => o.ride(f.n) })) };
       if (k) return { tag: k.era, title: k.title, blocks: [{ k: 'p', t: k.text }, ...(k.source ? [{ k: 'n' as const, t: 'Kaynak: ' + k.source.title }] : [])], buttons: [{ label: 'Kapat', primary: true, run: o.closeCard }] };
       return null;
     },
