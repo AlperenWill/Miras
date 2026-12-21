@@ -17,8 +17,9 @@ export function cityMapTexture(extent: number, size = 2048) {
   const M = 256, cell = size / M;
   const water: boolean[] = [];
   for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) water.push(isWater(toW((i + 0.5) * cell), toW((j + 0.5) * cell)));
-  g.fillStyle = '#9d9184'; g.fillRect(0, 0, size, size);   // sokak / zemin tonu
-  const roofs = ['#a86a52', '#b6765a', '#9e5f49', '#c08467', '#b3aaa0', '#a39b91', '#c9c2b6', '#d6d0c4', '#8f877e', '#b07c62'];
+  g.fillStyle = '#a49b90'; g.fillRect(0, 0, size, size);   // sokak / zemin tonu
+  // uzaktan şehir krem-beyaz bir kütle, aralarda kiremit: ortalaması pembe değil açık bej kalsın
+  const roofs = ['#a86a52', '#b6765a', '#9e5f49', '#d8d0c2', '#e4ddd0', '#cfc6b8', '#ece6da', '#d6d0c4', '#bdb4a7', '#c9c2b6', '#e0d4c0', '#b07c62'];
   const blk = Math.max(2, 15 * m);   // ~15 m'lik yapı adası
   for (let y = 0; y < size; y += blk * (0.9 + r() * 0.3)) {
     for (let x = 0; x < size; x += blk * (0.8 + r() * 0.5)) {
