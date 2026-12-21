@@ -35,9 +35,10 @@ export function minberGeometry(): OttomanGeo {
   const W = 1.5, T = 0.14, half = W / 2, FL = 5.0;   // dış genişlik, yan pano kalınlığı, köşk döşemesi
   const zF = 3.3, zT = -2.3, zB = -MINBAR_LEN.back;   // merdiven başı (kapı arkası), merdiven sonu, arka yüz
   const white: THREE.BufferGeometry[] = [], gold: THREE.BufferGeometry[] = [], dark: THREE.BufferGeometry[] = [];
-  // yan panolar: alt kenar zeminde; üst kenar kapıdan köşke eğimli, köşk altında dik
+  // yan panolar: alt kenar zeminde; üst kenar basamakların 0,95 m üstünden köşke eğimli (pano aynı zamanda korkuluktur), köşk yanında düz
+  const PH = 0.95, y0 = 0.25 + PH, y1 = FL + PH;   // korkuluk üst kenarı: kapıda / köşkte
   const side = new THREE.Shape();
-  side.moveTo(zF + 0.3, 0); side.lineTo(zB, 0); side.lineTo(zB, FL); side.lineTo(zT, FL); side.lineTo(zF, 0.9); side.lineTo(zF + 0.3, 0.9); side.lineTo(zF + 0.3, 0);
+  side.moveTo(zF + 0.3, 0); side.lineTo(zB, 0); side.lineTo(zB, y1); side.lineTo(zT, y1); side.lineTo(zF, y0); side.lineTo(zF + 0.3, y0); side.lineTo(zF + 0.3, 0);
   for (const sx of [-1, 1]) {
     const g = new THREE.ExtrudeGeometry(side, { depth: T, bevelEnabled: false });   // şekil (x=z, y=y), derinlik +z → döndür
     g.rotateY(-Math.PI / 2); g.translate(sx * half + (sx < 0 ? 0 : -T) + T, 0, 0);
@@ -48,12 +49,24 @@ export function minberGeometry(): OttomanGeo {
       const z = zB + 0.5 + (i * (zF - 0.4 - zB - 0.5)) / (n - 1);
       dark.push(archMark(0.5, 0.95).rotateY(sx * Math.PI / 2).translate(sx * (half + 0.005), 0.15, z));
     }
-    const slope = Math.atan2(FL - 0.9, zF - zT), L = Math.hypot(FL - 0.9, zF - zT);
-    gold.push(box(0.04, 0.08, zF - 0.6 - zB, sx * (half + 0.02), 1.25, (zF - 0.6 + zB) / 2));
-    // eğimli korkuluk (küpeşte) ve dikmeler
-    const rail = new THREE.BoxGeometry(0.1, 0.1, L + 0.3).applyMatrix4(new THREE.Matrix4().makeRotationX(slope)).translate(sx * (half - 0.05), (FL + 0.9) / 2 + 0.85, (zF + zT) / 2);
-    gold.push(rail);
-    for (let i = 0; i <= 6; i++) { const t = i / 6, z = zF + (zT - zF) * t, y = 0.9 + (FL - 0.9) * t; gold.push(box(0.05, 0.85, 0.05, sx * (half - 0.05), y + 0.42, z)); }
+    // altın çerçeveli üçgen ayna: yatay (kemerlerin üstü), eğimli (korkuluğun altı), dikey (köşk hizası); ortada rozet
+    const px = sx * (half + 0.02), slope = Math.atan2(y1 - y0, zF - zT), L = Math.hypot(y1 - y0, zF - zT);
+    const topAt = (z: number) => y0 + ((y1 - y0) * (zF - z)) / (zF - zT);
+    const yH = 1.25, inset = 0.85, zS = zF - ((yH - (y0 - inset)) * (zF - zT)) / (y1 - y0);   // eğimli çizginin yatayla kesiştiği yer
+    const sl = (len: number, cz: number, cy: number, th = 0.08) => box(0.04, th, len, px, 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationX(slope)).translate(0, cy, cz);
+    gold.push(box(0.04, 0.08, zF - 0.6 - zB, px, yH, (zF - 0.6 + zB) / 2));
+    const Ls = Math.hypot(zS - zT, topAt(zT) - topAt(zS));
+    gold.push(sl(Ls, (zS + zT) / 2, (topAt(zS) + topAt(zT)) / 2 - inset));
+    gold.push(box(0.04, y1 - inset - yH, 0.08, px, (y1 - inset + yH) / 2, zT));
+    const cz = (zS + 2 * zT) / 3, cy = (yH * 2 + y1 - inset) / 3;
+    gold.push(new THREE.TorusGeometry(0.42, 0.035, 6, 32).rotateY(Math.PI / 2).translate(px, cy, cz), new THREE.CylinderGeometry(0.16, 0.16, 0.04, 16).rotateZ(Math.PI / 2).translate(px, cy, cz));
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; gold.push(box(0.03, 0.05, 0.22, px, 0, 0).rotateX(a).translate(0, cy + Math.cos(a) * 0.27, cz + Math.sin(a) * 0.27)); }
+    // korkuluk şeridi: üst kenar boyunca delikli (koyu) küçük daireler ve altın küpeşte
+    const nH = Math.round(L / 0.32);
+    for (let k = 1; k < nH; k++) { const t = k / nH, z = zF + (zT - zF) * t; dark.push(new THREE.CircleGeometry(0.1, 12).rotateY(sx * Math.PI / 2).translate(sx * (half + 0.006), topAt(z) - 0.38, z)); }
+    for (let k = 1; k < 5; k++) { const z = zT + ((zB - zT) * k) / 5; dark.push(new THREE.CircleGeometry(0.1, 12).rotateY(sx * Math.PI / 2).translate(sx * (half + 0.006), y1 - 0.38, z)); }
+    gold.push(box(T + 0.08, 0.08, L + 0.05, sx * (half - T / 2), 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationX(slope)).translate(0, (y0 + y1) / 2 + 0.04, (zF + zT) / 2));
+    gold.push(box(T + 0.08, 0.08, zT - zB, sx * (half - T / 2), y1 + 0.04, (zT + zB) / 2));
   }
   // basamaklar
   const steps = 11;
@@ -83,30 +96,38 @@ export function minberGeometry(): OttomanGeo {
 }
 
 /* ---------------- mihrap ---------------- */
-export function mihrabGeometry(): OttomanGeo {
-  const white: THREE.BufferGeometry[] = [], gold: THREE.BufferGeometry[] = [], dark: THREE.BufferGeometry[] = [];
+export function mihrabGeometry(): OttomanGeo & { green: THREE.BufferGeometry } {
+  const white: THREE.BufferGeometry[] = [], gold: THREE.BufferGeometry[] = [], dark: THREE.BufferGeometry[] = [], green: THREE.BufferGeometry[] = [];
   const W = 3.8, H = 7.6, D = 0.7, nw = 1.9, nh = 4.6, z = D / 2;
   // çerçeve pano (nişin yeri boş bırakılmaz; niş ayrı, derin bir oyuk gibi koyu yüzey ve kavsara ile verilir)
   white.push(box(W, H, D, 0, H / 2, 0));
   white.push(box(W + 0.3, 0.35, D + 0.2, 0, 0.175, 0.05));                       // kaide
   white.push(box(W + 0.24, 0.22, D + 0.16, 0, H + 0.11, 0.02));                  // üst silme
-  // niş: sivri kemer içinde koyu yüzey + üstte kademeli kavsara (her kademe biraz daha dar ve öne çıkmış)
+  // niş: sivri kemer içinde koyu yüzey; üst kısmı mukarnaslı kavsara: sıra sıra küçük sivri kemerli altın hücreler, her sıra bir öncekinden dar
   dark.push(archMark(nw, nh).translate(0, 0.35, z + 0.004));
-  const sp = 0.35 + nh - (nw / 2) * 1.4;
-  for (let i = 0; i < 5; i++) {
-    const w = nw * (0.95 - i * 0.16), y = sp - 0.55 + i * 0.32;
-    gold.push(box(w, 0.06, 0.05 + i * 0.03, 0, y, z + 0.02 + i * 0.015));
-    for (let k = 0; k < 6 - i; k++) { const x = -w / 2 + (w * (k + 0.5)) / (6 - i); gold.push(new THREE.ConeGeometry(0.06, 0.22, 4).rotateX(Math.PI).translate(x, y - 0.12, z + 0.03 + i * 0.015)); }
+  const sp = 0.35 + nh - (nw / 2) * 1.4, top = 0.35 + nh, ch = 0.34;
+  for (let i = 0; ; i++) {
+    const y = sp - 0.9 + i * ch * 0.92, u = Math.max(0, (y + ch - sp) / (top - sp)), wRow = nw * 0.94 * (1 - Math.pow(u, 1.6));   // kemerin o yükseklikteki genişliği (yaklaşık)
+    if (wRow < 0.16 || i > 9) break;
+    const n = Math.max(1, Math.round(wRow / 0.3)), cw = wRow / n;
+    for (let k = 0; k < n; k++) {
+      const x = -wRow / 2 + cw * (k + 0.5);
+      gold.push(archMark(cw * 0.96, ch).translate(x, y, z + 0.008 + i * 0.002));
+      dark.push(archMark(cw * 0.62, ch * 0.72).translate(x, y + 0.02, z + 0.01 + i * 0.002));
+    }
   }
   // kemer çevresinde altın şerit, iki yanda ince sütunçeler
   gold.push(new THREE.ShapeGeometry(pointedShape(nw + 0.36, nh + 0.25), 8).translate(0, 0.3, z + 0.002));
   white.push(new THREE.ShapeGeometry(pointedShape(nw + 0.12, nh + 0.08), 8).translate(0, 0.34, z + 0.003));
   for (const sx of [-1, 1]) { gold.push(new THREE.CylinderGeometry(0.07, 0.07, nh - 1.1, 10).translate(sx * (nw / 2 + 0.32), 0.35 + (nh - 1.1) / 2, z + 0.05)); }
-  // dikdörtgen altın çerçeve (alınlık) ve yazı kuşağı yeri
+  // alınlık: altın çerçeve içinde yeşil zemin ve altın rozet (fotoğraflarda burada yaldızlı hat var; yazı uydurulmadı)
+  green.push(new THREE.PlaneGeometry(W - 0.42, H - nh - 1.07).translate(0, (H - 0.25 + nh + 0.7) / 2, z + 0.015));
+  { const cy = (H - 0.25 + nh + 0.7) / 2; gold.push(new THREE.TorusGeometry(0.62, 0.04, 6, 40).translate(0, cy, z + 0.03), new THREE.CircleGeometry(0.22, 20).translate(0, cy, z + 0.03));
+    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; gold.push(archMark(0.14, 0.3).rotateZ(a - Math.PI / 2).translate(Math.cos(a) * 0.3, cy + Math.sin(a) * 0.3, z + 0.03)); } }
   for (const [w, h, x, y] of [[W - 0.3, 0.08, 0, H - 0.25], [W - 0.3, 0.08, 0, nh + 0.7], [0.08, H - nh - 0.95, -(W - 0.3) / 2, (H - 0.25 + nh + 0.7) / 2], [0.08, H - nh - 0.95, (W - 0.3) / 2, (H - 0.25 + nh + 0.7) / 2]] as const) gold.push(box(w, h, 0.04, x, y, z + 0.02));
   // taç: üst kenarda altın sivri dilimler
   for (let i = 0; i < 9; i++) { const x = -W / 2 + 0.25 + (i * (W - 0.5)) / 8, big = i === 4; gold.push(new THREE.ConeGeometry(big ? 0.17 : 0.11, big ? 0.85 : 0.45, 4).rotateY(Math.PI / 4).translate(x, H + 0.22 + (big ? 0.42 : 0.22), 0)); }
-  return { white: merge(white), gold: merge(gold), dark: merge(dark) };
+  return { white: merge(white), gold: merge(gold), dark: merge(dark), green: merge(green) };
 }
 
 /* ---------------- şamdan ---------------- */

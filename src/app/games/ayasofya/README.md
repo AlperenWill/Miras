@@ -393,7 +393,7 @@ Ziyaretçi sayısı iki katından fazlasına çıktığı hâlde çizim çağrı
 ## Osmanlı donanımı v21: yerler ve biçimler düzeltildi
 
 - **Büyük müezzin mahfili** kuzeyden (hünkâr mahfilinin yanından) **güneydoğu ayağın önüne**, omphalionun doğusuna taşındı; uzun yüzü nefe bakar. Dayanak: kullanıcının omphaliondan doğuya bakan fotoğrafı ve [Columbia MCID: Muezzin's Tribune](https://mcid.mcah.columbia.edu/node/1675). İkinci küçük mahfil kaldırıldı (yeri doğrulanamadı).
-- **Minber** (`ottoman.ts`): taçlı giriş kapısı, merdiven, altı kemerli üçgen yan panolar, altın korkuluk, dört sütunlu köşk ve ince uzun sekizgen külah. Kutu basamaklar ve kurşun koni kalktı.
-- **Mihrap**: sivri kemerli niş, kademeli kavsara, altın çerçeveli alınlık ve üstte taç dizisi. Tepedeki altın piramit kalktı (gerçekte yok).
+- **Minber** (`ottoman.ts`): taçlı giriş kapısı, merdiven, altı kemerli üçgen yan panolar (pano aynı zamanda delikli şeritli korkuluk; altın çerçeveli ayna ve rozet), dört sütunlu köşk ve ince uzun sekizgen külah. Kutu basamaklar ve kurşun koni kalktı.
+- **Mihrap**: sivri kemerli niş, mukarnas hücreli kavsara, yeşil zeminli altın çerçeveli alınlık ve rozet (gerçekte burada yaldızlı hat var; yazı uydurulmadı) ve üstte taç dizisi. Tepedeki altın piramit kalktı (gerçekte yok).
 - **Şamdanlar**: tornalanmış bronz gövde, kalın mum. **Kandiller**: açık silindir yerine küçük yuvarlak cam kâse, alev daha küçük ve daha az parlak.
 - Ölçüler fotoğraflardan kestirildi, **ölçülmedi**. Telefonda kare hızına etkisi **ölçülmedi** (çizim çağrısı artışı küçük: her parça malzeme başına tek geometri).
