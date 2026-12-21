@@ -115,6 +115,11 @@ describe('Şeref Holü (v2)', () => {
     expect(HALL.nave * 2).toBe(18); expect(SARC_SIZE).toEqual([3.45, 1.62, 1.5]); expect(SARC_BOTTOM_W).toBe(1.4); expect(portalXs()).toHaveLength(7);
     expect(HALL.galleryY - HALL.floorY).toBeCloseTo(5, 6);
   });
+  it('kitaplık: masanın içinden geçilmez, çevresi dolaşılır', () => {
+    const c = (LIBRARY.x0 + LIBRARY.x1) / 2 - 1;
+    for (const z of [-1, 0, 1]) expect(museumBlocked('muze2', c, z, WALK.radius)).toBe(true);
+    for (const [x, z] of [[LIBRARY.x0 + 1, 0], [c, -2.5], [c + 2.4, -2.5], [c, 3]]) expect(museumBlocked('muze2', x, z, WALK.radius), `${x},${z}`).toBe(false);
+  });
   it('sütunlu revak yapının dört yanını dolaşır ve yürünür', () => {
     const inZ = (HALL.cellaZ + COL_Z - 0.75) / 2, f = HALL.front - 2, k = HALL.x1 + 1.2 + 2;
     for (let x = f; x <= k; x += 0.5) for (const s of [-1, 1]) { expect(hit(x, s * inZ), `yan x=${x}`).toBe(false); expect(groundHeight(x, s * inZ)).toBe(PODIUM_H); }

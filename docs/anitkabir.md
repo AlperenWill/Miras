@@ -103,3 +103,7 @@ Merdivenin iki yanındaki duvarlarda gerçek kabartmaların fotoğraflarından �
 
 ## Holün ışığı ve zemini
 Hol ışığı Blender'da pişirilir (`BAKE=1 SAMPLES=32 RES=2048`, ~4 dk); çıkan `hol-lightmap.json` ölçeği `BlenderModel.tsx` içindeki `HOL_LM_SCALE` ile aynı olmalıdır. Hol geometrisi değişirse yeniden pişirilir. Zemin yansıması ek kamera kullanmaz: hol ağlarının ayna kopyası yarı saydam zeminin altında, yalnız hol içindeyken çizilir (düşük kalitede kapalı).
+
+## Çevre (Aralık 2026)
+- Barış Parkı ağaçları korular hâlinde sıklaştırıldı; 210 m'den uzaktakiler az kartlı çizilir. Ağaçların yeri ve tür dağılımı temsilîdir.
+- Kitaplıktaki çalışma masası, koltuk, lamba ve yerküre temsilîdir; sergilenen gerçek eşyanın kopyası değildir.

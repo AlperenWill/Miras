@@ -57,7 +57,7 @@ MATS = {
     'yol':          ('yol', SIZES['yol'], None, 0.75, 0, 0.6, None),
     'cati':         ('cati', SIZES['cati'], None, 0.45, 0.6, 1.0, None),
     'tavan_aski':   (None, None, (0.72, 0.5, 0.22), 0.7, 0, 0, None),          # revak tavanı: koyu altın-okr
-    'bronz':        (None, None, (0.09, 0.075, 0.06), 0.45, 0.7, 0, None),
+    'bronz':        (None, None, (0.13, 0.115, 0.085), 0.5, 0.45, 0, None),
     'demir':        (None, None, (0.03, 0.03, 0.035), 0.5, 0.5, 0, None),
     'cam':          (None, None, (0.05, 0.07, 0.09), 0.08, 0.2, 0, None),
 }
@@ -405,7 +405,7 @@ for s in (-1, 1):
     mr.box('traverten', BW['x0'] - 0.15, BW['x1'] + 0.15, BW['h'] - 0.3, BW['h'] + 0.24, za - 0.15, zb + 0.15, skip=('-y',))
     for i in range(5):
         z = s * (BW['z0'] + 1.6 + i * ((BW['z1'] - BW['z0'] - 3.2) / 4))
-        mr.lathe('bronz', BOWL, (BW['x0'] + 2.0, BW['h'] + 0.24, z), 28, 0.6)
+        mr.lathe('bronz', BOWL, (BW['x0'] + 1.5, BW['h'] + 0.24, z), 28, 0.6)
 
 # ------------------------------------------------------------------ 3) ŞEREF HOLÜ kabuğu (fotoğraf 10)
 hl = Part('hol')

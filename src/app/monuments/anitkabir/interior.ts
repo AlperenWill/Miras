@@ -253,7 +253,8 @@ export function museumBlocked(lv: Level, x: number, z: number, r: number): boole
   if (Math.abs(x - INNER.x1) < 0.3 + r && Math.abs(z) < INNER.z1 + 0.3 + r) return true;
   // kitaplık duvarları (ön tarafta kapı)
   if (Math.abs(x - FOKS.at[0]) < FOKS.size[0] / 2 + r && Math.abs(z - FOKS.at[1]) < FOKS.size[2] / 2 + r) return true;
-  const L = LIBRARY, wall = 0.3 + r;
+  const L = LIBRARY, wall = 0.3 + r, dx = x - ((L.x0 + L.x1) / 2 - 1);
+  if (dx > -0.6 - r && dx < 1.5 + r && z > -1.2 - r && z < 2 + r) return true;   // çalışma masası, koltuk, yerküre
   if (x > L.x0 - wall && x < L.x1 && z > L.z0 - wall && z < L.z1 + wall) {
     if (Math.abs(z - L.z0) < wall || Math.abs(z - L.z1) < wall) return true;
     if (Math.abs(x - L.x0) < wall && Math.abs(z) > 2 - r) return true;

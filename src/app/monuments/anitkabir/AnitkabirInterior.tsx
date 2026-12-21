@@ -442,11 +442,68 @@ function ShowcaseObj({ s, m }: { s: Showcase; m: Materials }) {
   </group>;
 }
 /* ---------- kitaplık ---------- */
+/** Çalışma masası (temsilî): iki çekmeceli ayak, yeşil deri tabla, masa lambası, hokka, açık kitap; arkasında koltuk, yanında yerküre */
+function Desk({ wood, dark }: { wood: THREE.Material; dark: THREE.Material }) {
+  const mats = useMemo(() => ({
+    leather: new THREE.MeshStandardMaterial({ color: '#1f3d2c', roughness: 0.6 }), brass: new THREE.MeshStandardMaterial({ color: '#b98d3e', roughness: 0.3, metalness: 0.6 }),
+    shade: new THREE.MeshStandardMaterial({ color: '#1f6a45', roughness: 0.25, emissive: '#2f8a5a', emissiveIntensity: 0.5, side: THREE.DoubleSide }), paper: new THREE.MeshStandardMaterial({ color: '#efe6d0', roughness: 0.9 }),
+    red: new THREE.MeshStandardMaterial({ color: '#5f1c1c', roughness: 0.55 }), globe: new THREE.MeshStandardMaterial({ map: canvasTex(256, 128, (g) => { const r = rnd(5); g.fillStyle = '#6f93a0'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#c7ae78'; for (const [x, y, w, h] of [[60, 42, 26, 20], [78, 84, 14, 24], [134, 74, 17, 26], [136, 36, 16, 10], [184, 42, 40, 22], [222, 92, 13, 8]]) for (let i = 0; i < 26; i++) { g.beginPath(); g.ellipse(x + (r() - 0.5) * w * 1.4, y + (r() - 0.5) * h * 1.4, w * 0.24, h * 0.24, r() * 3, 0, 7); g.fill(); } }), roughness: 0.5 }),
+  }), []);
+  const parts = useMemo(() => {
+    const w: { p: V3; s: V3 }[] = [], d: { p: V3; s: V3 }[] = [], br: { p: V3; s: V3 }[] = [];
+    w.push({ p: [0, 0.76, 0], s: [1.15, 0.05, 2.3] }, { p: [0, 0.71, 0], s: [1.05, 0.06, 2.18] }, { p: [-0.42, 0.42, 0], s: [0.04, 0.55, 1.0] });   // tabla ve ön pano
+    for (const s of [-1, 1]) {
+      d.push({ p: [0, 0.05, s * 0.8], s: [1.0, 0.1, 0.62] }); w.push({ p: [0, 0.39, s * 0.8], s: [0.94, 0.6, 0.56] });
+      for (let k = 0; k < 3; k++) { d.push({ p: [0.475, 0.2 + k * 0.19, s * 0.8], s: [0.02, 0.165, 0.48] }); br.push({ p: [0.495, 0.2 + k * 0.19, s * 0.8], s: [0.02, 0.018, 0.12] }); }
+      d.push({ p: [-0.475, 0.39, s * 0.8], s: [0.02, 0.44, 0.42] });
+    }
+    // koltuk (masanın arkasında, +x)
+    for (const x of [0.95, 1.4]) for (const z of [-0.26, 0.26]) d.push({ p: [x, 0.22, z], s: [0.05, 0.44, 0.05] });
+    for (const z of [-0.3, 0.3]) d.push({ p: [1.18, 0.68, z], s: [0.5, 0.045, 0.06] }, { p: [0.96, 0.56, z], s: [0.04, 0.22, 0.04] });
+    d.push({ p: [1.43, 0.8, 0], s: [0.05, 0.78, 0.62] });
+    // yerküre ayağı
+    d.push({ p: [0.1, 0.03, 1.75], s: [0.42, 0.06, 0.42] }, { p: [0.1, 0.35, 1.75], s: [0.06, 0.62, 0.06] });
+    return { w, d, br };
+  }, []);
+  useEffect(() => () => { mats.globe.map?.dispose(); Object.values(mats).forEach((x) => x.dispose()); }, [mats]);
+  const box = (k: string, mat: THREE.Material, p: V3, s: V3, r = 0) => <mesh key={k} geometry={BOX} material={mat} position={p} scale={s} rotation-y={r} />;
+  return <group>
+    <Inst mat={wood} items={parts.w} /><Inst mat={dark} items={parts.d} /><Inst mat={mats.brass} items={parts.br} />
+    {box('deri', mats.leather, [0, 0.788, 0], [0.9, 0.008, 1.9])}
+    {box('oturma', mats.red, [1.18, 0.47, 0], [0.5, 0.1, 0.54])}{box('sirt', mats.red, [1.39, 0.85, 0], [0.05, 0.5, 0.5])}
+    {/* açık kitap, kitap yığını, hokka takımı */}
+    {[-1, 1].map((s) => <mesh key={s} geometry={BOX} material={mats.paper} position={[0.12, 0.81, s * 0.105]} rotation-x={s * 0.12} scale={[0.29, 0.022, 0.2]} />)}
+    {box('k1', mats.red, [-0.2, 0.812, 0.7], [0.24, 0.045, 0.32], 0.2)}{box('k2', dark, [-0.2, 0.852, 0.7], [0.22, 0.035, 0.3], -0.1)}
+    {box('hokka', dark, [-0.3, 0.805, 0], [0.16, 0.03, 0.36])}
+    {[-0.1, 0.1].map((z) => <mesh key={z} geometry={CYL} material={mats.brass} position={[-0.3, 0.845, z]} scale={[0.032, 0.05, 0.032]} />)}
+    {/* masa lambası */}
+    <mesh geometry={CYL} material={mats.brass} position={[-0.25, 0.805, -0.7]} scale={[0.09, 0.03, 0.09]} />
+    <mesh geometry={CYL} material={mats.brass} position={[-0.25, 0.98, -0.7]} scale={[0.012, 0.34, 0.012]} />
+    <mesh material={mats.shade} position={[-0.21, 1.15, -0.7]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.085, 0.085, 0.32, 20, 1, true, Math.PI / 2, Math.PI]} /></mesh>
+    {/* yerküre */}
+    <mesh material={mats.globe} position={[0.1, 0.9, 1.75]} rotation-z={0.41}><sphereGeometry args={[0.2, 28, 20]} /></mesh>
+    <mesh material={mats.brass} position={[0.1, 0.9, 1.75]}><torusGeometry args={[0.225, 0.011, 8, 40]} /></mesh>
+  </group>;
+}
 function Library({ m }: { m: Materials }) {
   const L = LIBRARY, y = MUSE2.y, h = 5;
   const books = useMemo(() => canvasTex(512, 256, (g) => { const r = rnd(77); g.fillStyle = '#3b2a1e'; g.fillRect(0, 0, 512, 256); for (let row = 0; row < 4; row++) { let x = 4; while (x < 508) { const w = 8 + r() * 14, hh = 40 + r() * 18; g.fillStyle = ['#6b2a22', '#2b3d4f', '#4a3a26', '#7a6a4a', '#2f4a36', '#5a1f2a'][Math.floor(r() * 6)]; g.fillRect(x, row * 64 + 60 - hh, w - 1, hh); x += w; } g.fillStyle = '#2a1d14'; g.fillRect(0, row * 64 + 58, 512, 6); } }), []);
   const shelfMat = useMemo(() => { const t = books.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 1); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }); }, [books]);
   const sideMat = useMemo(() => { const t = books.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.5, 1); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }); }, [books]);   // ~3 m'lik raf başına bir doku: kitaplar gerçek boyda
+  const woods = useMemo(() => [new THREE.MeshStandardMaterial({ color: '#5a3820', roughness: 0.45 }), new THREE.MeshStandardMaterial({ color: '#3d2414', roughness: 0.4 })], []);
+  useEffect(() => () => woods.forEach((x) => x.dispose()), [woods]);
+  // rafların ahşap iskeleti: dikmeler, dört raf tablası, kaide ve silme (kitap dokusu dört sıradır)
+  const wood = useMemo(() => {
+    const out: { p: V3; s: V3 }[] = [], H = 3.2, run = (len: number, at: (u: number, v: number, d: number) => V3, box: (a: number, v: number, d: number) => V3) => {
+      const n = Math.round(len / 1.6);
+      for (let i = 0; i <= n; i++) out.push({ p: at((i / n - 0.5) * len, H / 2, 0.06), s: box(0.07, H, 0.14) });
+      for (let k = 0; k <= 4; k++) out.push({ p: at(0, k * 0.8 + (k ? 0 : 0.06), 0.05), s: box(len, k ? 0.05 : 0.12, 0.12) });
+      out.push({ p: at(0, H + 0.08, 0), s: box(len + 0.12, 0.16, 0.68) });
+    };
+    run(L.z1 - L.z0 - 1, (u, v, d) => [L.x1 - 1.25 - d + (v > H ? 0.25 : 0), y + v, u], (a, v, d) => [d, v, a]);
+    for (const s of [-1, 1]) run(L.x1 - L.x0 - 4, (u, v, d) => [(L.x0 + L.x1) / 2 + 1 + u, y + v, s * (L.z1 - 0.85 - d + (v > H ? 0.25 : 0))], (a, v, d) => [a, v, d]);
+    return out;
+  }, [L, y]);
   return <group>
     {[L.z0, L.z1].map((z, i) => <mesh key={i} geometry={BOX} material={m.plaster} position={[(L.x0 + L.x1) / 2, y + h / 2, z]} scale={[L.x1 - L.x0, h, 0.3]} />)}
     {[[L.z0, -2], [2, L.z1]].map(([a, b], i) => <mesh key={'f' + i} geometry={BOX} material={m.plaster} position={[L.x0, y + h / 2, (a + b) / 2]} scale={[0.3, h, b - a]} />)}
@@ -454,10 +511,11 @@ function Library({ m }: { m: Materials }) {
     {/* raflar: arka duvar ve yan duvarlar */}
     <mesh geometry={BOX} material={shelfMat} position={[L.x1 - 1.0, y + 1.6, 0]} scale={[0.5, 3.2, L.z1 - L.z0 - 1]} />
     {[-1, 1].map((s) => <mesh key={s} geometry={BOX} material={sideMat} position={[(L.x0 + L.x1) / 2 + 1, y + 1.6, s * (L.z1 - 0.6)]} scale={[L.x1 - L.x0 - 4, 3.2, 0.5]} />)}
-    <mesh geometry={BOX} position={[(L.x0 + L.x1) / 2 - 1, y + 0.8, 0]} scale={[2.2, 0.08, 1.2]}><meshStandardMaterial color="#5a3d28" roughness={0.5} /></mesh>
-    <mesh geometry={BOX} position={[(L.x0 + L.x1) / 2 - 1, y + 0.4, 0]} scale={[2, 0.8, 1]}><meshStandardMaterial color="#4a3020" roughness={0.6} /></mesh>
+    <Inst mat={woods[0]} items={wood} />
+    <group position={[(L.x0 + L.x1) / 2 - 1, y, 0]}><Desk wood={woods[0]} dark={woods[1]} /></group>
     <mesh geometry={BOX} material={m.plaster} position={[(L.x0 + L.x1) / 2, y + h + 0.05, 0]} scale={[L.x1 - L.x0, 0.1, L.z1 - L.z0]} />
-    <pointLight position={[(L.x0 + L.x1) / 2, y + 4, 0]} color="#ffe4c0" intensity={220} distance={18} decay={2} />
+    <pointLight position={[(L.x0 + L.x1) / 2 - 2.5, y + 2.9, 0]} color="#ffe4c0" intensity={110} distance={18} decay={2} />
+    <hemisphereLight args={["#fff1dc", "#8a7a66", 0.8]} />
   </group>;
 }
 

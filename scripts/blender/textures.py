@@ -460,9 +460,9 @@ if __name__ == '__main__':
             return g
         for k_ in ('ashlar', 'slabs', 'marble', 'lion_paving', 'roof', 'granite', 'kilim', 'window_tex', 'hall_floor', 'hall_ceiling', 'beam_tex', 'gold_vault', 'fresco', 'gallery_floor', 'plaza'): globals()[k_] = _only(globals()[k_])
     # fotoğraf 1: mozole ve revaklar açık, soluk bej traverten; bloklar arasında belirgin ton farkı yok (tuğla gibi durmasın)
-    ashlar('tas', size=4.0, col_a=(230, 194, 132), col_b=(212, 168, 104), mid_col=(240, 212, 160), joint_col=(212, 178, 124), tone_amt=0.3)
+    ashlar('tas', size=4.0, col_a=(226, 203, 163), col_b=(210, 183, 140), mid_col=(237, 219, 184), joint_col=(206, 184, 146), tone_amt=0.3)
     # payeler (Commons fotoğrafları): altın sarısı traverten, ince alçak sıralar, neredeyse görünmez derz
-    ashlar('paye', size=4.0, rows=[0.5, 0.42, 0.55, 0.45, 0.5, 0.4, 0.55, 0.63], seed=7, col_a=(236, 206, 150), col_b=(220, 182, 122), mid_col=(244, 220, 174), joint_col=(212, 180, 128), tone_amt=0.3, rough_face=0.5)
+    ashlar('paye', size=4.0, rows=[0.5, 0.42, 0.55, 0.45, 0.5, 0.4, 0.55, 0.63], seed=7, col_a=(233, 213, 176), col_b=(217, 193, 152), mid_col=(241, 226, 194), joint_col=(210, 188, 150), tone_amt=0.3, rough_face=0.5)
     # Şeref Holü duvarı: gri-yeşil (Hasandere) mermer, dar yatay sıralar, taş taşa ton farkı
     ashlar('hol_duvar', size=4.0, rows=[0.26, 0.2, 0.3, 0.22, 0.28, 0.2, 0.32, 0.24, 0.26, 0.2, 0.3, 0.22, 0.26, 0.24, 0.3, 0.2], seed=80, col_a=(112, 118, 106), col_b=(66, 76, 70), mid_col=(146, 146, 130), joint_col=(58, 64, 60), tone_amt=0.6, rough_face=0.25)
     # bej mermer: söveler, niş, kaide
