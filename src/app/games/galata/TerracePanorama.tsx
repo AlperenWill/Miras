@@ -40,11 +40,12 @@ export function City({ count, clearR = 0 }: { count: number; clearR?: number }) 
     const tiles = ['#b06a50', '#bd7757', '#a65f48', '#c4866a', '#9c6a58'].map((c) => new THREE.Color(c));
     const mat = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0); let k = 0, rk = 0, guard = 0;
     while (k < count && guard++ < count * 25) {
-      const d = 70 + Math.pow(r(), 0.75) * 3600, a = r() * Math.PI * 2, x = Math.cos(a) * d, z = Math.sin(a) * d;
+      const d = 70 + Math.pow(r(), 0.62) * 4300, a = r() * Math.PI * 2, x = Math.cos(a) * d, z = Math.sin(a) * d;
       if (isWater(x, z) || isWater(x + 14, z) || isWater(x, z + 14)) continue;
       if (KEEP_CLEAR.some(([cx, cz, rr]) => Math.hypot(x - cx, z - cz) < rr)) continue;   // anıt yapıların çevresi açık
       if (d < clearR) continue;                                                           // kule çevresini meydan sahnesi (SquareScene) doldurur
-      const w = 9 + r() * 10, dd = 8 + r() * 8, h = 9 + r() * 10 + (d < 500 ? 4 : 0), y = landHeight(x, z) - 1;
+      // uzakta bloklar büyür (tek tek binalar değil, yapı adaları): ufka kadar dolu görünür
+      const grow = 1 + Math.max(0, d - 700) / 900, w = (9 + r() * 10) * grow, dd = (8 + r() * 8) * grow, h = 9 + r() * 10 + (d < 500 ? 4 : 0) + (grow - 1) * 4, y = landHeight(x, z) - 1;
       q.setFromAxisAngle(up, Math.round(r() * 4) * (Math.PI / 2) + (r() - 0.5) * 0.4);
       body.setMatrixAt(k, mat.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(w, h, dd))); body.setColorAt(k, tones[Math.floor(r() * tones.length)]); k++;
       if (r() < 0.55) { roof.setMatrixAt(rk, mat.compose(new THREE.Vector3(x, y + h, z), q, new THREE.Vector3(w * 1.06, 2.2 + r() * 1.6, dd * 1.06))); roof.setColorAt(rk, tiles[Math.floor(r() * tiles.length)]); rk++; }
@@ -61,6 +62,30 @@ const KEEP_CLEAR: [number, number, number][] = [
   [...toLocal([28.96403, 41.01611]), 120], [...toLocal([28.98008, 41.00854]), 90], [...toLocal([28.97684, 41.00539]), 120],
   [...toLocal([28.97197, 41.01702]), 80], [...toLocal([28.98339, 41.01153]), 160],
 ] as [number, number, number][];
+
+/** Su: kayan dalga normal haritası + gökyüzü yansıması (gökyüzü renklerinden küçük bir eşdikdörtgen doku); güneş parıltısı ışıktan gelir */
+function waterTextures() {
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d')!, img = g.createImageData(N, N);
+  // dalga yüksekliği: döşenebilir sinüs toplamı → normal
+  const H = (x: number, y: number) => { const u = (x / N) * Math.PI * 2, v = (y / N) * Math.PI * 2; return Math.sin(u * 3 + v * 2) * 0.5 + Math.sin(u * 7 - v * 5 + 1.3) * 0.25 + Math.sin(-u * 11 + v * 13 + 0.4) * 0.12 + Math.sin(u * 19 + v * 17 + 2.1) * 0.06; };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = H(x + 1, y) - H(x - 1, y), dy = H(x, y + 1) - H(x, y - 1), l = Math.hypot(dx, dy, 0.35), i = (y * N + x) * 4;
+    img.data[i] = (-dx / l * 0.5 + 0.5) * 255; img.data[i + 1] = (-dy / l * 0.5 + 0.5) * 255; img.data[i + 2] = (0.35 / l * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const normal = new THREE.CanvasTexture(c); normal.wrapS = normal.wrapT = THREE.RepeatWrapping; normal.repeat.set(900, 900);
+  const e = document.createElement('canvas'); e.width = 64; e.height = 32; const eg = e.getContext('2d')!, gr = eg.createLinearGradient(0, 0, 0, 32);
+  gr.addColorStop(0, '#7fa9d2'); gr.addColorStop(0.47, '#dfe7ef'); gr.addColorStop(0.5, '#cfd8e0'); gr.addColorStop(1, '#55707f');
+  eg.fillStyle = gr; eg.fillRect(0, 0, 64, 32);
+  const env = new THREE.CanvasTexture(e); env.mapping = THREE.EquirectangularReflectionMapping; env.colorSpace = THREE.SRGBColorSpace;
+  return { normal, env };
+}
+function Water() {
+  const mat = useMemo(() => { const { normal, env } = waterTextures(); return new THREE.MeshStandardMaterial({ color: '#2c5d78', roughness: 0.2, metalness: 0.05, normalMap: normal, normalScale: new THREE.Vector2(0.3, 0.3), envMap: env, envMapIntensity: 0.45 }); }, []);
+  useEffect(() => () => { mat.normalMap?.dispose(); mat.envMap?.dispose(); mat.dispose(); }, [mat]);
+  useFrame((_, dt) => { const o = mat.normalMap!.offset; o.x = (o.x + dt * 0.004) % 1; o.y = (o.y + dt * 0.0025) % 1; });
+  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]} material={mat}><planeGeometry args={[60000, 60000]} /></mesh>;
+}
 
 function Ships() {
   const ref = useRef<THREE.Group>(null!);
@@ -87,8 +112,8 @@ export default function TerracePanorama({ shadows, blocks }: { shadows: boolean;
       <SquareScene shadows={shadows} fog={[350, 4300]} />
       {/* Meydanın ötesi: kıyıya göre şehir dokusu, binalar, tarihi yapılar, deniz, gemiler */}
       <Terrain texture={ground} extent={EXTENT} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]}><planeGeometry args={[60000, 60000]} /><meshStandardMaterial color="#4f7f97" roughness={0.22} metalness={0.35} /></mesh>
-      <City count={Math.round(blocks * 4)} clearR={MEYDAN_CITY_R + 12} />
+      <Water />
+      <City count={Math.round(blocks * 6)} clearR={MEYDAN_CITY_R + 12} />
       <Skyline />
       <Ships />
     </group>

@@ -15,7 +15,7 @@ import { WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ArrowUpDown, Binoculars, Eye, Flashlight, Footprints, Landmark, MousePointer2, Play, Search, Store, Wind } from 'lucide-react';
+import { ArrowUpDown, Binoculars, Coffee, Eye, Flashlight, Footprints, Landmark, MousePointer2, Play, Search, Store, Wind } from 'lucide-react';
 import { ActionDock, Controls, EndSheet, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, Objective, RoundAction, StartSheet, TopRow } from '../shared/hud/Hud';
 import { useSettings } from '../shared/hud/settings';
 import { LOOK_PITCH, LOOK_YAW, LookCrosshair, useMouseLook } from '../shared/mouseLook';
@@ -28,7 +28,7 @@ import { EXHIBITS } from './exhibits';
 import { VIEWPOINTS, bearingOf } from './panorama';
 import { WINDOWS } from './StaircaseMechanic';
 import { clampPitch } from './firstPerson';
-import { Player, fp, move, TERRACE_AREA, type PlayerEvent } from './Player';
+import { Player, doorway, fp, move, TERRACE_AREA, type PlayerEvent } from './Player';
 import { GameVR, vrNow, type GameVROpts } from '../shared/xr/GameVR';
 import * as St from './StaircaseMechanic';
 import { DUNGEON_AREA, TOWER } from './dungeon';
@@ -38,8 +38,10 @@ import DungeonScene from './DungeonScene';
 import StaircaseScene from './StaircaseScene';
 import ExhibitScene from './ExhibitScene';
 import TerracePanorama from './TerracePanorama';
+import TerraceDetails from './TerraceDetails';
 import SquareScene from './SquareScene';
-import { SHOPS, SHOPS_TO_SEE, STREETS, clampMeydan } from './meydan';
+import { CAFE_SEATS, SHOPS, SHOPS_TO_SEE, STREETS, clampMeydan, seatPose } from './meydan';
+import CafeDrink, { type Drink } from './CafeDrink';
 import Fallback from './Fallback';
 import { FloorScene } from './FloorScene';
 import { FLOORS, FLOOR_SOURCE, ROOM_R, floorDef, itemCircles } from './floors';
@@ -98,10 +100,18 @@ function Game({ onExit }: { onExit: () => void }) {
   // VR: bölüm değişince oyuncuyu yeni başlangıç noktasına ışınla (spawn, Player'ın efektinde önce çalışır)
   useEffect(() => { const api = vrNow.api; if (api?.active && g.chapter !== 'giris') api.teleportTo(fp.x, fp.z, fp.x - Math.sin(fp.yaw), fp.z - Math.cos(fp.yaw)); }, [g.chapter]);
 
+  // ---------- kahvehane: masaya otur, çay / kahve iç ----------
+  const [sit, setSit] = useState<number | null>(null), [drink, setDrink] = useState<Drink | null>(null), [sip, setSip] = useState(0);
+  const sitDown = useCallback((i: number) => { const p = seatPose(i); Object.assign(fp, { x: p.x, z: p.z, yaw: p.yaw, pitch: -0.5, sit: true }); setSit(i); setDrink(null); setNear(null); }, []);
+  const standUp = useCallback(() => { fp.sit = false; setSit(null); setDrink(null); setCard(null); galataAudio.hush(); }, []);
+  const order = useCallback((k: Drink) => { setDrink(k); setSip(0); galataAudio.chime(); const t = DRINK_TEXT[k]; setCard({ title: t.title, text: t.text, era: 'Kahvehane · kule meydanı', source: t.source }); galataAudio.speak(t.text); }, []);
+  useEffect(() => { fp.sit = false; setSit(null); setDrink(null); }, [g.chapter]);
+
   // ---------- oyuncu olayları ----------
   /** Oyuncu E'ye / düğmeye basınca: bakılan hedefin kartı (bölüme göre arma, pencere, vitrin, manzara). Hiçbiri kendiliğinden açılmaz. */
   const inspect = useCallback((id: string | null) => {
     if (!id) return; const c = useGalata.getState().chapter;
+    if (c === 'meydan' && id.startsWith('masa-')) { sitDown(Number(id.slice(5))); return; }
     if (c === 'meydan') { const sh = SHOPS.find((x) => x.id === id); if (!sh) return; useGalata.getState().seeShop(sh.id); galataAudio.chime(); narrate(sh.name, sh.text, { era: `${sh.sign} · ${shopStreet(sh.street)}`, source: sh.source }); return; }
     if (c === 'kat') {
       if (id === 'asansor') { setLift(true); return; }
@@ -114,7 +124,7 @@ function Game({ onExit }: { onExit: () => void }) {
     if (c === 'teras') { const i = VIEWPOINTS.findIndex((x) => x.id === id); if (i < 0) return; const v = VIEWPOINTS[i]; useGalata.getState().setViewpoint(i, v.id); setNear(null); galataAudio.chime(); narrate(v.name, v.text, { era: v.era, source: v.source }); return; }
     const e = EXHIBITS.find((x) => x.id === id); if (!e) return;
     useGalata.getState().seeExhibit(e.id); galataAudio.chime(); narrate(e.name, e.text, { era: e.era, source: e.source });
-  }, [go, narrate]);
+  }, [go, narrate, sitDown]);
   const ride = useCallback((n: number) => {
     setLift(false); setNear(null); if (n === useGalata.getState().floor) return;
     setFade(true); setCard(null); galataAudio.hush();
@@ -122,6 +132,7 @@ function Game({ onExit }: { onExit: () => void }) {
   }, []);
   const onEvent = useCallback((e: PlayerEvent) => {
     if (e.type === 'tower-door') { useGalata.getState().setFloor(0); go('kat'); }
+    if (e.type === 'walk-door') { Object.assign(doorway, { to: e.to, angle: e.angle }); if (e.to === 'kat') useGalata.getState().setFloor(8); go(e.to); }
     if (e.type === 'dungeon-door') go('merdiven');
     if (e.type === 'stairs-top') { galataAudio.chime(); go('sergi'); }
     if (e.type === 'exhibit-exit') go('teras');
@@ -139,7 +150,7 @@ function Game({ onExit }: { onExit: () => void }) {
 
   // ---------- girdiler ----------
   const active = g.chapter !== 'giris' && !paused && !fade;
-  fp.frozen = !active;
+  fp.frozen = !active || sit !== null;
   const look = useMouseLook((dx, dy) => { const k = fp.zoom ? 0.35 : 1; fp.yaw -= dx * LOOK_YAW * k; fp.pitch = clampPitch(fp.pitch - dy * LOOK_PITCH * k); }, () => active);
   const toggleZoom = useCallback(() => { fp.zoom = !fp.zoom; setZoom(fp.zoom); }, []);
   const stick = useRef({ x: 0, y: 0 }), keys = useRef(new Set<string>());
@@ -197,11 +208,12 @@ function Game({ onExit }: { onExit: () => void }) {
         <Suspense fallback={null}>
           {g.chapter === 'giris' && <Intro blocks={device.cityBlocks} />}
           {g.chapter === 'meydan' && <SquareScene shadows={device.shadows} near={near} seen={g.shops} />}
+          {g.chapter === 'meydan' && sit !== null && drink && <CafeDrink at={CAFE_SEATS[sit]} toward={[seatPose(sit).x, seatPose(sit).z]} kind={drink} sip={sip} />}
           {g.chapter === 'kat' && <FloorScene floor={g.floor} near={near} />}
           {g.chapter === 'zindan' && <DungeonScene found={g.crests} open onAim={setNear} />}
           {g.chapter === 'merdiven' && <StaircaseScene />}
           {g.chapter === 'sergi' && <ExhibitScene seen={g.exhibits} near={near} open />}
-          {(g.chapter === 'teras' || g.chapter === 'son') && <TerracePanorama shadows={device.shadows} blocks={device.cityBlocks} />}
+          {(g.chapter === 'teras' || g.chapter === 'son') && <><TerracePanorama shadows={device.shadows} blocks={device.cityBlocks} /><Suspense fallback={null}><TerraceDetails /></Suspense></>}
           <GameVR opts={vrOpts({ go, inspect, closeCard, nearRef, cardRef, start: () => start('meydan'), liftRef, ride })} />
           <Player chapter={g.chapter} floor={g.floor} done={{ crests: allCrests, windows, exhibits: g.exhibits, viewed: g.viewed, open: true }} onEvent={onEvent} />
         </Suspense>
@@ -218,7 +230,7 @@ function Game({ onExit }: { onExit: () => void }) {
       </div>}
       {/* zindan: armanın üzerinde tutma ilerlemesi */}
       {near && !card && !lift && (g.chapter === 'meydan' || g.chapter === 'kat' || g.chapter === 'zindan' || g.chapter === 'merdiven' || g.chapter === 'teras' || (g.chapter === 'sergi' && !g.exhibits.includes(near))) && (
-        <InteractPrompt icon={<Eye size={18} />} label={g.chapter === 'kat' ? katLabel(g.floor, near) : g.chapter === 'meydan' ? `Dükkâna bak: ${SHOPS.find((x) => x.id === near)?.name ?? ''}` : g.chapter === 'zindan' ? 'Armayı incele' : g.chapter === 'merdiven' ? 'Pencereden bak' : g.chapter === 'teras' ? 'Bu yapıyı tanı' : `İncele: ${EXHIBITS.find((x) => x.id === near)?.name ?? ''}`} onClick={() => inspect(near)} />
+        <InteractPrompt icon={<Eye size={18} />} label={g.chapter === 'kat' ? katLabel(g.floor, near) : g.chapter === 'meydan' ? (near.startsWith('masa-') ? 'Masaya otur' : `Dükkâna bak: ${SHOPS.find((x) => x.id === near)?.name ?? ''}`) : g.chapter === 'zindan' ? 'Armayı incele' : g.chapter === 'merdiven' ? 'Pencereden bak' : g.chapter === 'teras' ? 'Bu yapıyı tanı' : `İncele: ${EXHIBITS.find((x) => x.id === near)?.name ?? ''}`} onClick={() => inspect(near)} />
       )}
 
       {g.chapter !== 'giris' && g.chapter !== 'son' && isTouch && <Joystick stick={stick} color="bg-[#b5582f]" />}
@@ -228,6 +240,16 @@ function Game({ onExit }: { onExit: () => void }) {
       </ActionDock>}
       {g.chapter !== 'giris' && g.chapter !== 'son' && !card && <Hint>{hint}{g.chapter === 'teras' ? ' · E: tanı · Z: dürbün' : g.chapter === 'meydan' ? ' · E: dükkâna bak' : ' · E: incele'}</Hint>}
 
+      {g.chapter === 'meydan' && sit !== null && <div className="absolute inset-x-0 bottom-0 z-40 p-3 sm:bottom-6 sm:left-1/2 sm:w-[380px] sm:-translate-x-1/2" data-ui>
+        <div className="rounded-3xl bg-[#f7f5f1]/95 p-4 shadow-xl ring-1 ring-black/10 backdrop-blur-md">
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1f1b17]"><Coffee size={16} />Kahvehane · masadasın<button onClick={standUp} className="ml-auto h-9 rounded-full px-3 text-xs ring-1 ring-black/10">Kalk</button></div>
+          <div className="grid grid-cols-3 gap-2">
+            {([['cay', 'Çay'], ['kahve', 'Türk kahvesi']] as [Drink, string][]).map(([k, l]) => <button key={k} onClick={() => order(k)} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${drink === k ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{l}</button>)}
+            <button disabled={!drink} onClick={() => setSip((n) => n + 1)} className="h-11 rounded-xl bg-white text-sm font-semibold text-[#1f1b17] ring-1 ring-black/10 disabled:opacity-40">Yudumla</button>
+          </div>
+          <p className="mt-2 text-[11px] text-black/50">Etrafa bakabilirsin; yürümek için kalk.</p>
+        </div>
+      </div>}
       {g.chapter === 'kat' && lift && <div className="absolute inset-x-0 bottom-0 z-40 p-3 sm:bottom-6 sm:left-1/2 sm:w-[380px] sm:-translate-x-1/2" data-ui>
         <div className="rounded-3xl bg-[#f7f5f1]/95 p-4 shadow-xl ring-1 ring-black/10 backdrop-blur-md">
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1f1b17]"><ArrowUpDown size={16} />Asansör · kat seç<button onClick={() => setLift(false)} className="ml-auto h-9 rounded-full px-3 text-xs ring-1 ring-black/10">Kapat</button></div>
@@ -292,6 +314,10 @@ const CONTROLS = [
 // ---------- VR (WebXR) ----------
 const inArea = (a: Area, x: number, z: number) => { const [cx, cz] = clampTo(a, [x, z]); return Math.abs(cx - x) < 1e-6 && Math.abs(cz - z) < 1e-6; };
 type Card = { title: string; era?: string; text: string; source?: { title: string; url: string } } | null;
+const DRINK_TEXT: Record<Drink, { title: string; text: string; source: { title: string; url: string } }> = {
+  cay: { title: 'Çay', text: 'Türkiye’de çay iki katlı çaydanlıkta demlenir; altta su kaynar, üstte demlik durur. İnce belli bardakta, tabağında şekerle gelir; demin koyuluğu suyla açılarak ayarlanır.', source: { title: 'Wikipedia — Turkish tea', url: 'https://en.wikipedia.org/wiki/Turkish_tea' } },
+  kahve: { title: 'Türk kahvesi', text: 'İnce çekilmiş kahve cezvede su (ve isteğe göre şeker) ile ağır ağır pişirilir, süzülmeden köpüğüyle fincana dökülür. Yanında bir bardak su ve çoğu zaman lokumla gelir. 2013’te UNESCO Somut Olmayan Kültürel Miras listesine girdi.', source: { title: 'UNESCO — Turkish coffee culture and tradition', url: 'https://ich.unesco.org/en/RL/turkish-coffee-culture-and-tradition-00645' } },
+};
 const katLabel = (n: number, id: string) => { if (id === 'asansor') return 'Asansör: kat seç'; const it = floorDef(n).items.find((x) => x.id === id); return it?.kind === 'kapi' ? (it.to === 'teras' ? 'Terasa çık' : 'Meydana çık') : `İncele: ${it?.name ?? ''}`; };
 function vrOpts(o: { liftRef: { current: boolean }; ride: (n: number) => void; go: (c: Chapter) => void; inspect: (id: string | null) => void; closeCard: () => void; nearRef: { current: string | null }; cardRef: { current: Card }; start: () => void }): GameVROpts {
   const C = () => useGalata.getState().chapter;

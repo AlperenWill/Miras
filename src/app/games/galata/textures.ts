@@ -220,15 +220,24 @@ export const GENERIC_SIGNS: [string, string, string][] = [   // metin, zemin, ya
   ['BAKKAL', '#1f4d3a', '#f3e6c4'], ['BÜFE', '#7a1f24', '#ffffff'], ['KUAFÖR', '#1d1d1f', '#e8c46a'], ['TERZİ', '#2c3e64', '#ffffff'],
   ['HEDİYELİK EŞYA', '#5b2333', '#f6dfa8'], ['CAFE', '#0f5a44', '#bff5c8'], ['LOKANTA', '#6b3a1c', '#ffe3a3'], ['OTEL', '#f1ece2', '#26324a'],
   ['ECZANE', '#ffffff', '#c8102e'], ['BUTİK', '#111111', '#ffffff'], ['NAZAR', '#14427a', '#ffffff'], ['SANAT GALERİSİ', '#2a2a2a', '#d9c28c'],
+  ['KUYUMCU', '#1d1d1f', '#d9b45a'], ['HALI · KİLİM', '#7a1f24', '#f3d9a0'], ['ÇİÇEKÇİ', '#f4f0e6', '#3f7a3a'], ['BAHARAT', '#8e3b12', '#ffe3a3'],
+  ['SAATÇİ', '#26324a', '#e8d6a8'], ['OPTİK', '#ffffff', '#1f4d7a'], ['AYAKKABI', '#3a2a22', '#ffffff'], ['MOZAİK LAMBA', '#14313f', '#f2b84b'],
+  ['MEYHANE', '#2f4a3a', '#f3e6c4'], ['TATLICI', '#f8e9ef', '#a3164a'], ['PLAK', '#111111', '#f2d23c'], ['KIRTASİYE', '#1f5b9a', '#ffffff'],
 ];
+/** Açık genel dükkânlar: tabela (GENERIC_SIGNS sırası) + ona uyan vitrin içi (interior sırası). Her biri bir kez kullanılır, sonra deste yeniden karışır. */
+export const GENERIC_SHOPS: [sign: number, interior: number][] = [
+  [0, 0], [2, 10], [3, 1], [10, 2], [19, 3], [5, 8], [6, 4], [8, 9], [11, 6], [12, 5], [13, 7], [14, 11], [15, 12], [16, 13], [17, 14], [18, 15], [9, 1], [20, 4],
+];
+/** Kepenkli dükkânların tabelaları (açık dükkânlarda olmayanlar dahil) */
+export const CLOSED_SIGNS = [1, 4, 7, 9, 20, 21, 22, 23, 0, 3, 13, 17];
 let atlasCache: { key: string; a: MeydanAtlas } | null = null;
 /** 2048² atlas. `specials`: [id, tür, tabela metni] */
 export function meydanAtlas(specials: [string, VitrinKind, string][]): MeydanAtlas {
   const key = specials.map((s) => s.join(':')).join('|');
   if (atlasCache && atlasCache.key === key) return atlasCache.a;
-  const S = 2048, cv = canvas(S), g = cv.getContext('2d')!, r = rng(91);
-  g.clearRect(0, 0, S, S);
-  const R = (x: number, y: number, w: number, h: number): AtlasRect => [(x + 2) / S, 1 - (y + h - 2) / S, (x + w - 2) / S, 1 - (y + 2) / S];
+  const S = 2048, SH = 2816, cv = canvas(S, SH), g = cv.getContext('2d')!, r = rng(91);   // 2048 geniş, 2816 yüksek (ek vitrin ve tabela sırası)
+  g.clearRect(0, 0, S, SH);
+  const R = (x: number, y: number, w: number, h: number): AtlasRect => [(x + 2) / S, 1 - (y + h - 2) / SH, (x + w - 2) / S, 1 - (y + 2) / SH];
   const a = { window: [], door: [], shutter: [], interior: [], awning: [], sign: [], special: {}, specialSign: {} } as unknown as MeydanAtlas;
 
   // --- pencereler (128×256): 0 beyaz çift kanat, 1 ahşap+perde, 2 beyaz+yarı jaluzi, 3 yeşil panjur, 4 kahve panjur, 5 içi ışıklı, 6 kemerli (alfa), 7 PVC+perde
@@ -304,7 +313,19 @@ export function meydanAtlas(specials: [string, VitrinKind, string][]): MeydanAtl
     (x, y) => { room(x, y, '#f0ede6'); for (let i = 0; i < 5; i++) { const fx = x + 18 + i * 46, fy = y + 50 + (i % 2) * 30; g.fillStyle = '#2a2622'; g.fillRect(fx, fy, 40, 52); g.fillStyle = pick(['#d9a441', '#4a7fb5', '#c0504d', '#6b9e6b', '#e8c39e']); g.fillRect(fx + 4, fy + 4, 32, 44); } },   // galeri
     (x, y) => { room(x, y, '#c9a27a'); shelf(x, y, 256, 3, (ix, iy) => { g.fillStyle = pick(['#8a2b2b', '#c46b2b', '#e2c27a', '#2b4f8a']); g.beginPath(); g.arc(ix + 6, iy - 10, 9, 0, 7); g.fill(); }); g.fillStyle = '#b53'; g.fillRect(x + 20, y + 200, 216, 30); for (let k = 0; k < 8; k++) { g.fillStyle = pick(['#a3161f', '#1f4d7a', '#e0b84c']); g.fillRect(x + 22 + k * 27, y + 202, 22, 26); } },   // halı-kilim
   ];
-  interiors.forEach((f, k) => { const x = k * 256, y = 512; f(x, y); frameGlass(x, y); a.interior.push(R(x, y, 256, 256)); });
+  // ek vitrinler (2. sıra, y 2048): kafe, eczane, kuaför, çiçekçi, baharatçı, saatçi, optik, ayakkabıcı
+  const counter = (x: number, y: number, col: string) => { g.fillStyle = col; g.fillRect(x + 8, y + 176, 240, 64); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x + 8, y + 176, 240, 5); };
+  interiors.push(
+    (x, y) => { room(x, y, '#d8c3a5'); g.fillStyle = '#2a1d14'; g.fillRect(x + 20, y + 30, 216, 60); g.fillStyle = '#f3e6c4'; g.font = 'bold 15px sans-serif'; for (let k = 0; k < 4; k++) g.fillRect(x + 32, y + 42 + k * 12, 90 + r() * 80, 4); counter(x, y, '#6b4a32'); g.fillStyle = '#b9b9b6'; g.fillRect(x + 150, y + 130, 60, 46); g.fillStyle = '#333'; g.fillRect(x + 160, y + 150, 10, 20); for (let k = 0; k < 5; k++) { g.fillStyle = '#fff'; g.fillRect(x + 30 + k * 22, y + 160, 14, 16); } },   // kafe
+    (x, y) => { room(x, y, '#f4f6f4'); shelf(x, y, 256, 3, (ix, iy) => { g.fillStyle = pick(['#ffffff', '#e8f1f8', '#d8eedd', '#fbe9e7']); g.fillRect(ix, iy - 20, 14, 20); g.fillStyle = pick(['#2a8a4a', '#c8102e', '#1f5b9a']); g.fillRect(ix + 2, iy - 14, 10, 4); }); g.fillStyle = '#2bb24c'; g.fillRect(x + 108, y + 196, 40, 12); g.fillRect(x + 122, y + 182, 12, 40); },   // eczane
+    (x, y) => { room(x, y, '#e9e4dc'); for (const mx of [x + 22, x + 100, x + 178]) { g.fillStyle = '#c9d6df'; g.fillRect(mx, y + 40, 56, 90); g.strokeStyle = '#1d1d1f'; g.lineWidth = 4; g.strokeRect(mx, y + 40, 56, 90); g.fillStyle = '#1d1d1f'; g.fillRect(mx + 8, y + 150, 40, 34); g.fillRect(mx + 24, y + 184, 8, 40); } },   // kuaför
+    (x, y) => { room(x, y, '#eef3e6'); for (let i = 0; i < 9; i++) { const cx = x + 22 + (i % 5) * 52 + (i > 4 ? 26 : 0), cy = y + 150 - (i > 4 ? 70 : 0); g.fillStyle = '#6d6a60'; g.fillRect(cx - 14, cy + 20, 28, 40); g.fillStyle = '#3f7a3a'; g.beginPath(); g.arc(cx, cy + 6, 20, 0, 7); g.fill(); for (let k = 0; k < 6; k++) { g.fillStyle = pick(['#e84a5f', '#f7d046', '#ffffff', '#b05cc6', '#ff8c42']); g.beginPath(); g.arc(cx + (r() - 0.5) * 30, cy + (r() - 0.5) * 24, 6, 0, 7); g.fill(); } } },   // çiçekçi
+    (x, y) => { room(x, y, '#b98a5a'); for (let k = 0; k < 8; k++) { const cx = x + 20 + (k % 4) * 58, cy = y + 70 + Math.floor(k / 4) * 90; g.fillStyle = '#d9c7a1'; g.fillRect(cx, cy + 10, 48, 60); g.fillStyle = ['#c0392b', '#e67e22', '#f1c40f', '#7d5a3c', '#5a7d2a', '#8e2b1f', '#d35400', '#b7950b'][k]; g.beginPath(); g.ellipse(cx + 24, cy + 12, 24, 10, 0, 0, 7); g.fill(); } },   // baharat
+    (x, y) => { room(x, y, '#3a2c24'); for (let k = 0; k < 9; k++) { const cx = x + 40 + (k % 3) * 88, cy = y + 50 + Math.floor(k / 3) * 66, rr = 18 + (k % 2) * 6; g.fillStyle = '#c9a55a'; g.beginPath(); g.arc(cx, cy, rr + 4, 0, 7); g.fill(); g.fillStyle = '#f4efe2'; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fill(); g.strokeStyle = '#222'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + rr * 0.6 * Math.cos(k), cy + rr * 0.6 * Math.sin(k)); g.moveTo(cx, cy); g.lineTo(cx, cy - rr * 0.8); g.stroke(); } },   // saatçi
+    (x, y) => { room(x, y, '#f2efe9'); for (let row = 0; row < 4; row++) { g.fillStyle = '#d9d4cc'; g.fillRect(x + 14, y + 60 + row * 44, 228, 4); for (let k = 0; k < 6; k++) { const cx = x + 32 + k * 38, cy = y + 50 + row * 44; g.strokeStyle = pick(['#1d1d1f', '#8a5a2b', '#a3161f', '#1f4d7a']); g.lineWidth = 3; g.beginPath(); g.arc(cx - 7, cy, 7, 0, 7); g.arc(cx + 7, cy, 7, Math.PI, Math.PI * 3); g.stroke(); } } },   // optik
+    (x, y) => { room(x, y, '#e6ddd0'); shelf(x, y, 256, 3, (ix, iy) => { g.fillStyle = pick(['#2a2a2a', '#7a4a2a', '#f2f2f2', '#a3161f', '#1f4d7a']); g.beginPath(); g.moveTo(ix, iy); g.lineTo(ix + 22, iy); g.lineTo(ix + 22, iy - 8); g.lineTo(ix + 8, iy - 14); g.lineTo(ix, iy - 14); g.fill(); }); },   // ayakkabı
+  );
+  interiors.forEach((f, k) => { const x = (k % 8) * 256, y = k < 8 ? 512 : 2048; f(x, y); frameGlass(x, y); a.interior.push(R(x, y, 256, 256)); });
 
   // --- özel vitrinler (256×256): dükkân türüne göre mal
   const ud = (cx: number, cy: number, s: number, col = '#8a5a2b') => { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy + 22 * s, 20 * s, 26 * s, 0, 0, 7); g.fill(); g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(cx, cy + 18 * s, 5 * s, 0, 7); g.fill(); g.fillStyle = col; g.fillRect(cx - 3 * s, cy - 30 * s, 6 * s, 30 * s); g.fillStyle = '#2a1a10'; g.fillRect(cx - 4 * s, cy - 34 * s, 8 * s, 6 * s); };
@@ -334,7 +355,7 @@ export function meydanAtlas(specials: [string, VitrinKind, string][]): MeydanAtl
     let fs = 78; g.font = `bold ${fs}px "Trebuchet MS", "DejaVu Sans", sans-serif`; while (g.measureText(text).width > 450 && fs > 24) { fs -= 4; g.font = `bold ${fs}px "Trebuchet MS", "DejaVu Sans", sans-serif`; }
     g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x + 256, y + 68); g.textBaseline = 'alphabetic';
   };
-  GENERIC_SIGNS.forEach(([t, bg, fg], k) => { const x = (k % 4) * 512, y = 1280 + Math.floor(k / 4) * 128; signBoard(x, y, t, bg, fg); a.sign.push(R(x, y, 512, 128)); });
+  GENERIC_SIGNS.forEach(([t, bg, fg], k) => { const x = (k % 4) * 512, y = k < 12 ? 1280 + Math.floor(k / 4) * 128 : 2304 + Math.floor((k - 12) / 4) * 128; signBoard(x, y, t, bg, fg); a.sign.push(R(x, y, 512, 128)); });
   const specialBg: Record<VitrinKind, [string, string]> = { muzik: ['#1d1d1f', '#e8c46a'], ney: ['#22402f', '#f3e6c4'], mevlevihane: ['#e9e2d0', '#2f4a3a'], simit: ['#b3261e', '#ffffff'], kahve: ['#3b2418', '#f0d39a'],
     lokum: ['#8a1f4a', '#fde8f0'], cini: ['#1d4fa0', '#ffffff'], antika: ['#2a2622', '#d9c28c'], sahaf: ['#5b2a22', '#f3e6c4'], firin: ['#f3e6c4', '#7a3b1c'], dondurma: ['#ffffff', '#c0392b'], kartpostal: ['#26324a', '#ffffff'] };
   specials.forEach(([id, kind, text], k) => { const x = (k % 4) * 512, y = 1664 + Math.floor(k / 4) * 128; signBoard(x, y, text, specialBg[kind][0], specialBg[kind][1], true); a.specialSign[id] = R(x, y, 512, 128); });

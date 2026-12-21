@@ -6,7 +6,7 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
-import { ELEVATOR_ANGLE, ROOM_H, ROOM_R, STAIR_ANGLE, STAIR_LEN, STAIR_R, WALL_ITEM_R, floorDef, itemPos, type FloorDef, type FloorItem } from './floors';
+import { ELEVATOR_ANGLE, ROOM_H, ROOM_R, STAIR_ANGLE, TERRACE_DOORS, STAIR_LEN, STAIR_R, WALL_ITEM_R, floorDef, itemPos, type FloorDef, type FloorItem } from './floors';
 import { cityMapTexture } from './cityMap';
 import { darkPanelTexture, engravingTexture, halicMapTexture, iznikTexture, kilimTexture, tshirtTexture } from './exhibitTextures';
 import { VIEWPOINTS, isWater, toLocal } from './panorama';
@@ -62,8 +62,8 @@ export function FloorScene({ floor, near }: { floor: number; near: string | null
     const busy = [ELEVATOR_ANGLE, ELEVATOR_ANGLE + 0.55, STAIR_ANGLE - 0.3, STAIR_ANGLE + 0.3, ...f.items.filter((i) => i.angle !== undefined && i.kind !== 'kapi').map((i) => i.angle!)];
     const free = (a: number, gap: number) => busy.every((b) => angDist(a, b) > gap);
     const out: { a: number; kind: 'stone' | 'plaster' | 'door' }[] = [];
+    if (f.n === 8) return TERRACE_DOORS.map((a) => ({ a, kind: 'door' as const }));
     for (const it of f.items) if (it.kind === 'kapi') out.push({ a: it.angle!, kind: 'door' });
-    if (f.n === 8) { for (let k = 0; k < 8 && out.length < 6; k++) { const a = Math.PI / 2 + k * (TAU / 8); if (free(a, 0.5) && out.every((o) => angDist(o.a, a) > 0.5)) out.push({ a, kind: 'door' }); } return out; }
     for (let k = 0; k < 40 && out.length < f.windows + (f.items.some((i) => i.kind === 'kapi') ? 1 : 0); k++) {
       const a = (0.95 + k * 0.61) % TAU;
       if (free(a, 0.5) && out.every((o) => angDist(o.a, a) > (f.plaster ? 0.6 : 0.9))) out.push({ a, kind: f.plaster ? 'plaster' : 'stone' });
@@ -163,7 +163,6 @@ function Mullion({ o, M, door }: { o: Opening; M: Mats; door: boolean }) {
       {!door && <><mesh position={[0, o.sill + h * 0.55, 0]} material={M.frame}><boxGeometry args={[o.w, t * 0.8, t]} /></mesh>
         <mesh position={[0, o.sill + (h + o.w / 2) / 2, 0]} material={M.frame}><boxGeometry args={[t * 0.6, h + o.w / 2, t * 0.6]} /></mesh>
         <mesh position={[0, o.spring, 0]} material={M.frame}><boxGeometry args={[o.w, t * 0.8, t]} /></mesh></>}
-      {door && <mesh position={[0, 1.0, 0.02]} material={M.steel}><boxGeometry args={[o.w, 0.04, 0.04]} /></mesh>}
     </group>
   );
 }
