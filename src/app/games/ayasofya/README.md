@@ -361,3 +361,13 @@ Kaynaklar (konumlar için):
 | çim | yüksek | 498 → 370 | 1222 → 1208 | 2017 → 1667 |
 
 Ziyaretçi sayısı iki katından fazlasına çıktığı hâlde çizim çağrısı yalnızca yüksek kademenin giriş görünümünde arttı (+12). JS yığını düşükte 60 → 68 MB, ortada 86 → 86 MB, yüksekte 81 → 92 MB oldu (tek ölçüm). Ses seviyeleri analizörle ölçüldü (tepe değerler: adım 0,14–0,4; ortam içeride −38…−42 dBFS RMS, avluda −28 dBFS). Kulakla dinlenip ayarlanmadı.
+
+## Hat levhaları v18: Allah ve Muhammed
+- **Yazı artık yazı tipi değil, gerçek levhanın kendisi.** Kullanıcının paylaştığı apsis fotoğrafındaki iki levha perspektiften düzeltildi (elips → daire). Altın yazı ışık farkı giderilerek ayıklandı ve potrace ile vektöre çevrildi (`roundelPaths.ts`). `roundelTexture` bu iki levhada yolu çizer, diğer altı levhada yazı tipini kullanır.
+- **İkincil yazılar eklendi:** Allah levhasında "celle celâlühû", Muhammed levhasında "aleyhisselâm". Hareke ve süs işaretleri de fotoğraftaki yerlerinde.
+- **Zemin ve çerçeve:** zemin koyu yeşile çalan siyah, çerçeve ince altın ve boncuk dizili.
+- **Sınırlar ve kaynak:**
+  - Allah levhasının sağ kenarı fotoğrafta kadraj dışındaydı. Elifin alt ucu aynı eğim ve kalınlıkla tamamlandı; bu kısım tahmindir.
+  - "Aleyhisselâm" küçük ve düşük çözünürlüklüydü, harfleri yer yer kopuk.
+  - Yazıların disk içindeki boyutu ve konumu yaklaşık olarak ayarlandı, ölçülmedi.
+  - Levhalar Kazasker Mustafa İzzet Efendi'nin 1847–49 tarihli eseri (kamu malı). Karşılaştırma kaynağı: [Wikimedia Commons: Istanbul, Hagia Sophia, Allah.jpg](https://commons.wikimedia.org/wiki/File:Istanbul,_Hagia_Sophia,_Allah.jpg). Wikimedia dosyaları indirilemedi (429, istek sınırı), bu yüzden kullanılmadı.

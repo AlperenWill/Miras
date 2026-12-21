@@ -7,6 +7,7 @@
  *  - seraph: pandantiflerdeki altı kanatlı serafim (stilize)
  */
 import * as THREE from 'three';
+import { ALLAH_PATH, MUHAMMAD_PATH, ROUNDEL_PATH_SIZE } from './roundelPaths';
 
 const ARABIC = "'Amiri','Scheherazade New','Noto Naskh Arabic','Geeza Pro','Traditional Arabic','Times New Roman',serif";
 function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
@@ -143,12 +144,27 @@ export function roundelTexture(text: string, res = 1024) {
   const [c, g] = canvas(res, res), m = res / 2;
   const disc = (rad: number, fill: string | CanvasGradient) => { g.fillStyle = fill; g.beginPath(); g.arc(m, m, rad, 0, Math.PI * 2); g.fill(); };
   const gold = g.createLinearGradient(0, 0, res, res); gold.addColorStop(0, '#f2d27a'); gold.addColorStop(0.5, '#b9892f'); gold.addColorStop(1, '#f0cf73');
-  disc(m * 0.995, gold); disc(m * 0.93, '#5b3d16'); disc(m * 0.915, gold);                // çift altın çerçeve
-  const green = g.createRadialGradient(m, m * 0.8, m * 0.1, m, m, m * 0.9); green.addColorStop(0, '#2f6247'); green.addColorStop(1, '#173826'); disc(m * 0.88, green);
-  g.fillStyle = gold; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
-  const size = text.length > 4 ? res * 0.3 : res * 0.42; g.font = `bold ${size}px ${ARABIC}`;
-  const w = g.measureText(text).width, s = Math.min(1, (res * 0.62) / w);
-  g.save(); g.translate(m, m * 1.04); g.scale(s, s); g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = res * 0.01; g.fillText(text, 0, 0); g.restore();
+  // gerçek levhalar: ince altın çerçeve (boncuk dizisi), koyu yeşile çalan siyah zemin
+  disc(m * 0.995, gold); disc(m * 0.955, '#3a2a10'); disc(m * 0.945, gold);
+  g.fillStyle = '#5b3d16';
+  for (let i = 0; i < 120; i++) { const a = (i / 120) * Math.PI * 2; g.beginPath(); g.arc(m + Math.cos(a) * m * 0.973, m + Math.sin(a) * m * 0.973, m * 0.009, 0, Math.PI * 2); g.fill(); }
+  const ground = g.createRadialGradient(m, m * 0.85, m * 0.1, m, m, m * 0.93); ground.addColorStop(0, '#1d2e24'); ground.addColorStop(1, '#0d1711'); disc(m * 0.93, ground);
+  const traced = text === 'الله' ? ALLAH_PATH : text === 'محمد' ? MUHAMMAD_PATH : null;
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = res * 0.008; g.fillStyle = gold;
+  if (traced && typeof Path2D !== 'undefined') {
+    // fotoğraftan izlenen asıl yazı (Allah – celle celâlühû, Muhammed – aleyhisselâm)
+    const k = res / ROUNDEL_PATH_SIZE;
+    g.scale(k, k); g.translate(0, ROUNDEL_PATH_SIZE); g.scale(0.25, -0.25);
+    const P = ROUNDEL_PATH_SIZE * 4, pg = g.createLinearGradient(0, P, P, 0);              // dolgu, yol koordinatlarında
+    pg.addColorStop(0, '#f2d27a'); pg.addColorStop(0.5, '#c4943a'); pg.addColorStop(1, '#f0cf73');
+    g.fillStyle = pg; g.fill(new Path2D(traced), 'evenodd');
+  } else {
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+    const size = text.length > 4 ? res * 0.3 : res * 0.42; g.font = `bold ${size}px ${ARABIC}`;
+    const w = g.measureText(text).width, s = Math.min(1, (res * 0.62) / w);
+    g.translate(m, m * 1.04); g.scale(s, s); g.fillText(text, 0, 0);
+  }
+  g.restore();
   return finish(c, false);
 }
 
