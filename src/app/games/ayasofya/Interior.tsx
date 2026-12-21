@@ -195,11 +195,12 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
     const pos = new THREE.Vector3(x, y, z).addScaledVector(n, 0.35), m = new THREE.Matrix4().lookAt(pos, pos.clone().add(n), new THREE.Vector3(0, 1, 0));
     return { open: sx > 0 && sz < 0, pos, q: new THREE.Quaternion().setFromRotationMatrix(m).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI)) };
   }), []);
+  const carpetGeo = useMemo(() => carpetGeometry(2 * NAVE_X + 9, 2 * AISLE_Z), []);
   const medalY = RING_Y + DOME_RISE * Math.cos(Math.asin(4.2 / R)) - 0.12;
   return (
     <group>
       {/* zemin: içeride turkuaz halı; narteks mermer */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.5, 0, 0]} material={M.carpet} receiveShadow><planeGeometry args={[2 * NAVE_X + 9, 2 * AISLE_Z]} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.5, 0, 0]} material={M.carpet} receiveShadow geometry={carpetGeo} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(NARTHEX.x0 - 1 + NARTHEX.x1) / 2, 0, 0]} material={M.floor}><planeGeometry args={[NARTHEX.x1 - NARTHEX.x0 + 1, 2 * AISLE_Z]} /></mesh>
       {/* duvarlar: malzeme başına tek geometri */}
       {G.rev && <mesh geometry={G.rev} material={M.rev} receiveShadow />}
@@ -284,19 +285,34 @@ function pendentiveGeometry(n: number) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
-/** Halı: turkuaz zemin, saf çizgileri ve hav dokusu (512² canvas, dosya yok) */
+/** Halı: turkuaz zemin, saf çizgileri ve hav dokusu (1024² canvas, dosya yok).
+ *  v22: yürürken titreme ve "ızgara" görüntüsü giderildi: piksel gürültüsü yerine yumuşak hav lekeleri, seccade nişleri düşük kontrastlı,
+ *  açık renkli kenar çizgileri kaldırıldı (uzakta ve hareket hâlinde moiré yapıyordu); saf çizgisi korunur. */
 function carpetMaterial() {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d')!;
-  g.fillStyle = '#1c6f68'; g.fillRect(0, 0, 512, 512);
+  const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d')!;
+  g.fillStyle = '#1b6c65'; g.fillRect(0, 0, S, S);
   let sd = 21; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 9000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(0,40,40,.06)'; g.fillRect(r() * 512, r() * 512, 2, 2); }
-  g.setTransform(0, 1, -1, 0, 512, 0);   // desen 90° döner: nişlerin ucu +x (doğu, kıble), saf çizgileri kuzey–güney
-  g.fillStyle = 'rgba(10,60,56,.75)'; g.fillRect(0, 0, 512, 8); g.fillStyle = 'rgba(233,196,106,.55)'; g.fillRect(0, 10, 512, 3);   // saf çizgisi
-  for (let x = 0; x < 512; x += 64) {   // her namaz yeri: sivri kemerli niş, açık kenar + koyu iç + küçük çiçek
+  // hav: bulanık, düşük kontrastlı lekeler (tekrarlı ince piksel deseni yürürken kıpırdar)
+  g.filter = 'blur(6px)';
+  for (let i = 0; i < 260; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.025)' : 'rgba(0,30,28,.035)'; g.beginPath(); g.ellipse(r() * S, r() * S, 20 + r() * 50, 10 + r() * 30, r() * 3, 0, 6.283); g.fill(); }
+  g.filter = 'none';
+  g.setTransform(0, 2, -2, 0, S, 0);   // desen 90° döner (512 birimlik çizim 1024'e ölçeklenir): nişlerin ucu +x (doğu, kıble), saf çizgileri kuzey–güney
+  g.fillStyle = 'rgba(10,58,54,.55)'; g.fillRect(0, 0, 512, 7); g.fillStyle = 'rgba(214,182,104,.32)'; g.fillRect(0, 8, 512, 2);   // saf çizgisi
+  for (let x = 0; x < 512; x += 64) {   // her namaz yeri: sivri kemerli niş, yalnızca biraz koyu iç (kenar çizgisi yok)
     g.beginPath(); g.moveTo(x + 8, 506); g.lineTo(x + 8, 250); g.quadraticCurveTo(x + 10, 200, x + 32, 176); g.quadraticCurveTo(x + 54, 200, x + 56, 250); g.lineTo(x + 56, 506);
-    g.fillStyle = 'rgba(8,62,58,.28)'; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(150,215,205,.38)'; g.stroke(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(233,196,106,.4)'; g.stroke();
-    g.fillStyle = 'rgba(233,196,106,.45)'; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.beginPath(); g.ellipse(x + 32 + Math.cos(a) * 6, 230 + Math.sin(a) * 6, 4, 2, a, 0, 6.283); g.fill(); }
-  }  // seccade kemerleri
+    g.fillStyle = 'rgba(8,58,54,.16)'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(214,182,104,.12)'; g.stroke();
+  }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(59, 14); t.anisotropy = 16;   // bir saf ≈ 1,2 m derin, niş ≈ 0,55 m geniş
-  return new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.75, metalness: 0, sheen: 0.3, sheenColor: new THREE.Color('#2A9D8F'), sheenRoughness: 0.6, envMapIntensity: 0.3 });
+  return new THREE.MeshPhysicalMaterial({ map: t, vertexColors: true, roughness: 0.85, metalness: 0, sheen: 0.25, sheenColor: new THREE.Color('#2A9D8F'), sheenRoughness: 0.7, envMapIntensity: 0.25 });
+}
+/** Halı zemini: büyük ölçekte hafif ton farkı (tekrar hissini kırar) ve duvar diplerinde hafif kararma; köşe rengi olarak */
+function carpetGeometry(w: number, d: number) {
+  const g = new THREE.PlaneGeometry(w, d, 48, 40), p = g.attributes.position, col = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i);   // döndürmeden önce: y = -z
+    const n = 0.035 * Math.sin(x * 0.21 + 1.3) * Math.cos(y * 0.17) + 0.025 * Math.sin(x * 0.53 + y * 0.41) + 0.02 * Math.cos(x * 0.09 - y * 0.23);
+    const edge = Math.min(1, Math.max(0, (Math.abs(y) - (d / 2 - 4)) / 4));
+    const v = 0.97 + n - edge * 0.12; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = v;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
 }

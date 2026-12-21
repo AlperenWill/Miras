@@ -404,3 +404,9 @@ Ziyaretçi sayısı iki katından fazlasına çıktığı hâlde çizim çağrı
 - Minber: kemerli açıklıklı kapı (altın kemer kenarı, köşeliklerde geçme, sütunçeler, kitabe kuşağı, palmet taç), yan panoda geçmeli üçgen ayna ve madalyon, köşk altında geçmeli pano, rozetli korkuluk şeridi, köşkte kemerli açıklıklar ve desenli friz, külahta sekiz altın yiv, bilezikler, top ve hilalli alem.
 - Mihrap: yan bordürler, köşeliklerde geçme, çift altın kemer kenarı, kaideli ve bilezikli sütunçeler, sarkıtlı mukarnas, nişte dikey yivler, palmet taç.
 - Desenlerin gerçek minberdeki desenlerle birebir aynı olduğu **doğrulanmadı**; Osmanlı mermer işçiliğine uygun genel motiflerdir. Telefonda kare hızı **ölçülmedi** (eklenen çizim çağrısı: 4).
+
+### v22: halı yürürken titremiyor
+
+- Sorun: seccade nişlerinin açık renkli kenar çizgileri ve 2 px'lik gürültü noktaları uzakta ızgara (moiré) oluşturuyor, yürürken titreyip "akıyordu".
+- Çözüm (`Interior.tsx`, `carpetMaterial`): 1024² doku, bulanık düşük kontrastlı hav lekeleri, nişler yalnızca hafif koyu (kenar çizgisi neredeyse yok), saf çizgisi korunur. Halı düzlemine köşe rengiyle büyük ölçekli hafif ton farkı ve duvar diplerinde kararma eklendi (tekrar hissini kırar).
+- Doku belleği 512²'den 1024²'ye çıktı (~4 MB + mipmap); telefonda etkisi **ölçülmedi**.
