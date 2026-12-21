@@ -163,7 +163,8 @@ Zindan, merdiven ve sergi katı `interiorTextures.ts`teki ortak prosedürel doku
 - Telefonda performans **ölçülmedi** (statik parçalar malzeme başına tek mesh; merdivende oyuncuyu izleyen tek LED ışığı + 3 pencere + kapı ışığı; sergide 4 spot + 2 nokta ışığı). Yalnızca ekran kartsız tarayıcıda (swiftshader) görsel olarak denendi, 390×844 dikey ekran dahil.
 
 ## Kule katları (-1 … 8)
-Kule kapısından girince 0. katta başlanır. Asansöre bakıp **E** ile kat seçilir; 0. kattaki kapı meydana, 8. kattaki kapı terasa çıkar.
+Kule kapısından girince 0. katta başlanır. Asansöre bakıp **E** ile kat seçilir; 0. kattaki kapı meydana çıkar.
+8. kat salonu ile teras **tek sahnedir** (`TerraceHall.tsx`, plan `hall.ts`): salon, kule modelinin tepesindeki gerçek boşluğa oturur; modelde kemerlerin arkasını kapatan yüzey ve cam gölgelendiricide kesilir, beş açık kapıdan yürüyerek çıkılır (yükleme ya da kararma yok). Kapı kanatları, ahşap tavan ve pusula temsilîdir.
 Katlarda görev yoktur; eşyalar E ile incelenir. Kat adları Google Street View'daki (Nisan 2023) kat panolarından okundu.
 Odanın yuvarlak olduğu ve yarıçapının 5,6 m olduğu varsayıldı; ölçülmedi. Eşya yerleşimi temsilîdir. -1, 0 ve 6. katların fotoğrafı yoktu, tahmindir.
 Telefonda denenmedi; FPS ölçülmedi. Kaynak: [Wikipedia — Galata Tower](https://en.wikipedia.org/wiki/Galata_Tower).
