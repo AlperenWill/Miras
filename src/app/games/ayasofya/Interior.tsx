@@ -303,7 +303,20 @@ function carpetMaterial() {
     g.fillStyle = 'rgba(8,58,54,.16)'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(214,182,104,.12)'; g.stroke();
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(59, 14); t.anisotropy = 16;   // bir saf ≈ 1,2 m derin, niş ≈ 0,55 m geniş
-  return new THREE.MeshPhysicalMaterial({ map: t, vertexColors: true, roughness: 0.85, metalness: 0, sheen: 0.25, sheenColor: new THREE.Color('#2A9D8F'), sheenRoughness: 0.7, envMapIntensity: 0.25 });
+  return new THREE.MeshPhysicalMaterial({ map: t, normalMap: pileNormal(), normalScale: new THREE.Vector2(0.45, 0.45), vertexColors: true, roughness: 0.85, metalness: 0, sheen: 0.25, sheenColor: new THREE.Color('#2A9D8F'), sheenRoughness: 0.7, envMapIntensity: 0.25 });
+}
+/** Hav (halı lifi) normal haritası: bulanık rastgele yükseklikten türetilir, 256² karo ≈ 0,3 m; uzakta mipmap ile düzleşir (titreşim yapmaz) */
+function pileNormal() {
+  const N = 256, h = new Float32Array(N * N); let sd = 7; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < h.length; i++) h[i] = r();
+  for (let pass = 0; pass < 2; pass++) { const o = new Float32Array(h.length); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let a = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) a += h[((y + dy + N) % N) * N + ((x + dx + N) % N)]; o[y * N + x] = a / 9; } h.set(o); }
+  const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d')!, img = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = (h[y * N + ((x + 1) % N)] - h[y * N + ((x - 1 + N) % N)]) * 6, dy = (h[((y + 1) % N) * N + x] - h[((y - 1 + N) % N) * N + x]) * 6, l = Math.hypot(dx, dy, 1), i = (y * N + x) * 4;
+    img.data[i] = (-dx / l * 0.5 + 0.5) * 255; img.data[i + 1] = (-dy / l * 0.5 + 0.5) * 255; img.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(236, 200); t.anisotropy = 8; return t;
 }
 /** Halı zemini: büyük ölçekte hafif ton farkı (tekrar hissini kırar) ve duvar diplerinde hafif kararma; köşe rengi olarak */
 function carpetGeometry(w: number, d: number) {

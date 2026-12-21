@@ -221,6 +221,9 @@ export function Furnishings({ tier }: { tier: Tier }) {
       {/* omphalion: renkli mermer daireler */}
       <group position={[9, 0.02, 8.5]} rotation={[-Math.PI / 2, 0, 0]}>
         <mesh material={M.white}><planeGeometry args={[5.6, 5.6]} /></mesh>
+        {/* halının omphalion çevresindeki kenar şeridi (halı burada kesilir; koyu yeşil bordür, ince altın çizgi) */}
+        {[[0, 2.86, 5.84, 0.14], [0, -2.86, 5.84, 0.14], [2.86, 0, 0.14, 5.58], [-2.86, 0, 0.14, 5.58]].map(([x, y, w, h], i) => <mesh key={`b${i}`} material={M.green} position={[x, y, 0.004]}><planeGeometry args={[w, h]} /></mesh>)}
+        {[[0, 2.8, 5.62, 0.025], [0, -2.8, 5.62, 0.025], [2.8, 0, 0.025, 5.6], [-2.8, 0, 0.025, 5.6]].map(([x, y, w, h], i) => <mesh key={`g${i}`} material={M.gold} position={[x, y, 0.006]}><planeGeometry args={[w, h]} /></mesh>)}
         <mesh material={M.porph} position={[0, 0, 0.005]}><circleGeometry args={[1.55, 40]} /></mesh>
         {[[-1.9, 1.9], [1.9, 1.9], [-1.9, -1.9], [1.9, -1.9], [0, 2.1], [0, -2.1], [2.1, 0], [-2.1, 0]].map(([x, y], i) => <mesh key={i} material={i % 2 ? M.verd : M.porph} position={[x, y, 0.005]}><circleGeometry args={[i < 4 ? 0.62 : 0.42, 24]} /></mesh>)}
       </group>

@@ -410,3 +410,11 @@ Ziyaretçi sayısı iki katından fazlasına çıktığı hâlde çizim çağrı
 - Sorun: seccade nişlerinin açık renkli kenar çizgileri ve 2 px'lik gürültü noktaları uzakta ızgara (moiré) oluşturuyor, yürürken titreyip "akıyordu".
 - Çözüm (`Interior.tsx`, `carpetMaterial`): 1024² doku, bulanık düşük kontrastlı hav lekeleri, nişler yalnızca hafif koyu (kenar çizgisi neredeyse yok), saf çizgisi korunur. Halı düzlemine köşe rengiyle büyük ölçekli hafif ton farkı ve duvar diplerinde kararma eklendi (tekrar hissini kırar).
 - Doku belleği 512²'den 1024²'ye çıktı (~4 MB + mipmap); telefonda etkisi **ölçülmedi**.
+
+## v22b: yürüyüş ve zemin ayrıntısı
+
+- Hareket hızı ani değil, kısa sürede artıp azalıyor; duvara sürtünürken titreme azaltıldı.
+- Kafa sallanması adım ritmine bağlandı (her adımda küçük iniş, çok hafif yana salınım). Hıza göre yumuşakça açılıp kapanıyor.
+- Halıya ince hav (lif) normal haritası eklendi (256 px, küçük bellek).
+- Omphalion çevresine yeşil halı kenar şeridi ve ince altın çizgi eklendi.
+- Telefonda kare hızı ölçülmedi.
