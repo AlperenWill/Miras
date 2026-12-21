@@ -378,3 +378,6 @@ Ziyaretçi sayısı iki katından fazlasına çıktığı hâlde çizim çağrı
   - Büyük adın üstünde küçük "radıyallahu anh" (رضي الله عنه) yazısı var.
   - **Doğrulanmadı:** bu ikincil yazının gerçek levhalarda olup olmadığı, yerleşimi ve harekeler. Yazı tipi celî sülüs değil, nesih karakterli.
 - **Yerleşim:** Levhalar biraz aşağı ve içeri alındı: ayaktakiler 21,5 m → 18,5 m, yarım kubbe yanındakiler 19,5 m → 18,7 m. Böylece üst ve yan kenarları tonoza ve duvara girmiyor. Gerçek yükseklikler ölçülmedi.
+- **v19 düzeltme:**
+  - İzlenen yazıların kenarları yumuşatıldı (daha geniş bulanıklaştırma, potrace `-a 1.25 -O 1.0`).
+  - Muhammed levhasındaki küçük "aleyhisselâm" fotoğrafta okunamayacak kadar küçüktü (çizgi kalınlığı ~3 px). Bu yüzden izlenen parçalar kaldırıldı ve aynı yere Amiri ile "عَلَيْهِ السَّلَامُ" yazıldı. Gerçek levhadaki dizilişten farklıdır.
