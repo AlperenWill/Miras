@@ -397,3 +397,10 @@ Ziyaretçi sayısı iki katından fazlasına çıktığı hâlde çizim çağrı
 - **Mihrap**: sivri kemerli niş, mukarnas hücreli kavsara, yeşil zeminli altın çerçeveli alınlık ve rozet (gerçekte burada yaldızlı hat var; yazı uydurulmadı) ve üstte taç dizisi. Tepedeki altın piramit kalktı (gerçekte yok).
 - **Şamdanlar**: tornalanmış bronz gövde, kalın mum. **Kandiller**: açık silindir yerine küçük yuvarlak cam kâse, alev daha küçük ve daha az parlak.
 - Ölçüler fotoğraflardan kestirildi, **ölçülmedi**. Telefonda kare hızına etkisi **ölçülmedi** (çizim çağrısı artışı küçük: her parça malzeme başına tek geometri).
+
+### v21b: minber ve mihrapta ayrıntı
+
+- Desenler geometri yerine iki küçük canvas dokusuyla verildi (telefonda yük az): **delikli yıldız geçmesi** (beyaz mermer, altın kenarlı sekiz köşeli yıldız ve baklavalar) ve **kuşak** (yeşil zeminde altın kartuş ve rozet; yazı uydurulmadı).
+- Minber: kemerli açıklıklı kapı (altın kemer kenarı, köşeliklerde geçme, sütunçeler, kitabe kuşağı, palmet taç), yan panoda geçmeli üçgen ayna ve madalyon, köşk altında geçmeli pano, rozetli korkuluk şeridi, köşkte kemerli açıklıklar ve desenli friz, külahta sekiz altın yiv, bilezikler, top ve hilalli alem.
+- Mihrap: yan bordürler, köşeliklerde geçme, çift altın kemer kenarı, kaideli ve bilezikli sütunçeler, sarkıtlı mukarnas, nişte dikey yivler, palmet taç.
+- Desenlerin gerçek minberdeki desenlerle birebir aynı olduğu **doğrulanmadı**; Osmanlı mermer işçiliğine uygun genel motiflerdir. Telefonda kare hızı **ölçülmedi** (eklenen çizim çağrısı: 4).

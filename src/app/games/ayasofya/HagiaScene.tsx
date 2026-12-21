@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import { kandilGeometry, mihrabGeometry, minberGeometry, samdanGeometry } from './ottoman';
+import { kandilGeometry, mihrabGeometry, minberGeometry, ottomanTextures, samdanGeometry } from './ottoman';
 import { AISLE_Z, APEX_Y, GALLERY_Y, MAHFILS, MIHRAB, MINBAR, NARTHEX, NAVE_X, R, columns, domeWindows, shafts, sunVector, tympanumWindows, type V3 } from './hagia';
 import { PANELS, goldMosaic, marble, panelTextures } from './materials';
 import { archPane, archWall, line } from './archWall';
@@ -172,7 +172,7 @@ export function Mosaics({ detail, tier }: { detail: boolean; tier: Tier }) {
 
 /* ---------- Osmanlı eklemeleri, omphalion, ölçek figürleri, kandiller ---------- */
 export function Furnishings({ tier }: { tier: Tier }) {
-  const M = useMemo(() => ({ white: marble('white', [1, 2], 0.25), gold: new THREE.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: 0.3 }), porph: marble('porphyry', [1, 1], 0.15), verd: marble('verd', [1, 1], 0.15), green: new THREE.MeshStandardMaterial({ color: '#143524', roughness: 0.6 }), bronze: new THREE.MeshStandardMaterial({ color: '#5a4630', metalness: 0.8, roughness: 0.45 }), door: bronzeDoorMaterial(), niche: new THREE.MeshStandardMaterial({ color: '#3a2e22', roughness: 0.8, side: THREE.DoubleSide }), candle: new THREE.MeshStandardMaterial({ color: '#f4ecd8', roughness: 0.6, emissive: '#3a2a10', emissiveIntensity: 0.3 }) }), []);
+  const M = useMemo(() => ({ white: marble('white', [1, 2], 0.25), gold: new THREE.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: 0.3 }), porph: marble('porphyry', [1, 1], 0.15), verd: marble('verd', [1, 1], 0.15), green: new THREE.MeshStandardMaterial({ color: '#143524', roughness: 0.6 }), bronze: new THREE.MeshStandardMaterial({ color: '#5a4630', metalness: 0.8, roughness: 0.45 }), door: bronzeDoorMaterial(), niche: new THREE.MeshStandardMaterial({ color: '#3a2e22', roughness: 0.8, side: THREE.DoubleSide }), lattice: new THREE.MeshStandardMaterial({ map: ottomanTextures()?.lattice ?? null, roughness: 0.45 }), band: new THREE.MeshStandardMaterial({ map: ottomanTextures()?.band ?? null, roughness: 0.5, metalness: 0.15 }), candle: new THREE.MeshStandardMaterial({ color: '#f4ecd8', roughness: 0.6, emissive: '#3a2a10', emissiveIntensity: 0.3 }) }), []);
   const ott = useMemo(() => ({ mihrab: mihrabGeometry(), minber: minberGeometry(), samdan: samdanGeometry() }), []);
   // müezzin mahfilleri: köşelerde ve kenarlarda başlıklı mermer sütunlar, üstlerinde kemerli kuşak, saçaklı döşeme, delikli mermer korkuluk
   const mahfils = useMemo(() => MAHFILS.map((m) => buildMahfil(m)), []);
@@ -230,6 +230,8 @@ export function Furnishings({ tier }: { tier: Tier }) {
         <mesh geometry={ott.mihrab.gold} material={M.gold} />
         <mesh geometry={ott.mihrab.dark} material={M.niche} />
         <mesh geometry={ott.mihrab.green} material={M.green} />
+        <mesh geometry={ott.mihrab.lattice} material={M.lattice} />
+        <mesh geometry={ott.mihrab.band} material={M.band} />
         {[-1, 1].map((s) => (
           <group key={s} position={[s * 2.7, 0, 1.0]}>
             <mesh geometry={ott.samdan.bronze} material={M.bronze} castShadow />
@@ -249,6 +251,8 @@ export function Furnishings({ tier }: { tier: Tier }) {
         <mesh geometry={ott.minber.white} material={M.white} castShadow receiveShadow />
         <mesh geometry={ott.minber.gold} material={M.gold} />
         <mesh geometry={ott.minber.dark} material={M.niche} />
+        <mesh geometry={ott.minber.lattice} material={M.lattice} />
+        <mesh geometry={ott.minber.band} material={M.band} />
       </group>
       {/* İmparator Kapısı: bronz kaplı kanatlar (açık) */}
       {[-1, 1].map((s) => <mesh key={s} material={M.door} position={[-33.3, 3.6, s * 2.9]} rotation={[0, s * 0.5, 0]} castShadow><boxGeometry args={[0.16, 7.2, 2]} /></mesh>)}
