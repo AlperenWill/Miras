@@ -520,13 +520,14 @@ function glowTexture() {
   return (_glowTex = new THREE.CanvasTexture(c));
 }
 const DISC = new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2);
-const POOL = new THREE.MeshBasicMaterial({ color: '#ffc878', transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending });
+let _pool: THREE.MeshBasicMaterial | null = null;
+const poolMat = () => _pool ??= new THREE.MeshBasicMaterial({ color: '#ffc878', map: glowTexture(), transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending });
 function Lamps({ night, quality }: { night: boolean; quality: Quality }) {
   // yere düşen ışık havuzu: gerçek ışık hesabı yapmadan aydınlık hissi verir
   const pools = useMemo(() => lamps().map((p) => ({ pos: [p[0], p[1] + 0.12, p[2]] as V3, scale: [11, 1, 11] as V3 })), []);
   return (
     <group>
-      {night && <Instances geo={DISC} mat={POOL} items={pools} receive={false} />}
+      {night && <Instances geo={DISC} mat={poolMat()} items={pools} receive={false} />}
       {/* gerçek ışık kaynakları pahalıdır: yalnızca yüksek kalitede, meydanı ve yolu aydınlatan birkaç tane */}
       {night && quality === 'high' && (
         <>

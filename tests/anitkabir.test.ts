@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { showcaseGeo } from '../src/app/monuments/anitkabir/vitrin';
 import data from '../src/app/monuments/data/ankara-anitkabir.json';
 import { COL_Z, CORR, INNER, LIBRARY, DOORS, EXHIBITS, EXIT_AT, FOKS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
 import { ENTRY, ENTRY_DROP, ENTRY_Z1, STATUES, STATUE_PED, FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, FLIGHTS, KURSU, STAIR_X0, TERRACE_X, WALK, flightX0, groundHeight, lionPedestals, BRAZIER_WALL, LION_PAIR, PODIUM_H as PH, landingY, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
@@ -179,5 +180,16 @@ describe('Anıtkabir verisi (ortak şema)', () => {
     expect(data.lodConfig).toEqual({ near: 20000, mid: 5000, far: 500 });
     expect(data.interactions).toEqual(['orbit', 'zoom', 'info-panel']);
     for (const p of data.metadata.points) { expect(HOTSPOTS[p.id], p.id).toBeDefined(); expect(POSES[p.id], p.id).toBeDefined(); }
+  });
+});
+
+describe('Müze vitrinleri', () => {
+  it('eşyalar vitrinin içinde kalır, kumaşa gömülmez', () => {
+    for (const k of ['baston', 'sofra', 'esya', 'hediye'] as const) for (const g of Object.values(showcaseGeo(k))) {
+      g.computeBoundingBox(); const b = g.boundingBox!;
+      expect(Math.max(-b.min.x, b.max.x), k).toBeLessThan(1.55); expect(Math.max(-b.min.z, b.max.z), k).toBeLessThan(0.65);
+      expect(b.min.y, k).toBeGreaterThan(-0.021); expect(b.max.y, k).toBeLessThan(1.25);
+      expect(g.attributes.position.count / 3, k).toBeLessThan(16000);
+    }
   });
 });

@@ -1,7 +1,8 @@
-"""Anıtkabir heykelleri: Aslanlı Yol aslanı + Hürriyet Kulesi önündeki kadın, İstiklal Kulesi önündeki erkek heykel grubu.
+"""Anıtkabir heykelleri: Aslanlı Yol aslanı + İstiklal Kulesi önündeki kadın, Hürriyet Kulesi önündeki erkek heykel grubu;
+müze vitrinleri için Foks (kahverengi puanter) ve mareşal üniforması + sivil takım.
 Biçimler fotoğraflara göre uzaklık alanıyla (SDF) yontulur, sık ağdan hafif ağa normal/AO/renk dokusu pişirilir (UV'li, dokulu).
 Kullanım: pip install bpy numpy pillow scikit-image scipy
-  python scripts/blender/heykeller_build.py -- <çıktı klasörü> [aslan|kadinlar|erkekler]   → <ad>.glb + <ad>.png önizleme
+  python scripts/blender/heykeller_build.py -- <çıktı klasörü> [aslan|kadinlar|erkekler|foks|kiyafet]   → <ad>.glb + <ad>.png önizleme
 Eksen (oyun): y yukarı, birim metre. Aslan: +x başın yönü. Gruplar: +z izleyiciye bakan yüz. Ayrıntılar temsilîdir.
 """
 import sys, os, math
@@ -10,7 +11,7 @@ from skimage.measure import marching_cubes
 from scipy.ndimage import gaussian_filter
 
 A = sys.argv[sys.argv.index('--') + 1:]
-OUT = A[0]; WHICH = A[1:] or ['aslan', 'kadinlar', 'erkekler']
+OUT = A[0]; WHICH = A[1:] or ['aslan', 'kadinlar', 'erkekler', 'foks', 'kiyafet']
 os.makedirs(OUT, exist_ok=True)
 sq = np.sqrt
 def L2(*a): return sq(sum(v * v for v in a))
@@ -227,7 +228,123 @@ def man(p, cx, cz, kind):
 def men(p):
     return np.minimum(np.minimum(man(p, -0.84, 0.15, 'genc'), man(p, 0.84, 0.15, 'asker')), man(p, 0.02, -0.35, 'koylu'))
 
-JOBS = {  # ad: (alan, alt köşe, üst köşe, adım, hafif üçgen sayısı, doku boyu)
+# ================================================================= MÜZE: FOKS ve KIYAFETLER (parça listesi: uzaklık + renk)
+def join(parts, k):
+    d = parts[0][0]
+    for e in parts[1:]: d = smin(d, e[0], e[2] if len(e) > 2 else k)
+    return d
+def paint(parts, n):
+    """her noktaya en yakın parçanın rengi"""
+    D = np.stack([e[0] for e in parts]); i = D.argmin(0); out = np.zeros((n, 3), np.float32)
+    for j, e in enumerate(parts):
+        c = np.broadcast_to(np.asarray(e[1], np.float32), (n, 3)); out[i == j] = c[i == j]
+    return out
+def mixc(a, b, t): t = np.clip(t, 0, 1)[..., None]; return np.asarray(a) * (1 - t) + np.asarray(b) * t
+def foks_parts(p, col=False):
+    """Müzedeki duruş: ayakta, başı öne uzanmış, sarkık kulaklı, tek renk kahverengi puanter; toprak kaide"""
+    x, y, z = p; az = np.abs(z); q = (x, y, az)
+    B, D_, BL = (0.4, 0.215, 0.095), (0.27, 0.135, 0.055), (0.03, 0.022, 0.018)
+    b = ell(p, (0.14, 0.45, 0), (0.2, 0.155, 0.115))
+    b = smin(b, ell(p, (-0.08, 0.475, 0), (0.24, 0.115, 0.1)), 0.09)
+    b = smin(b, ell(p, (-0.27, 0.475, 0), (0.13, 0.125, 0.105)), 0.08)
+    b = smin(b, cone(p, (0.22, 0.52, 0), (0.45, 0.61, 0), 0.105, 0.075), 0.07)          # boyun
+    b = smin(b, ell(p, (0.525, 0.635, 0), (0.1, 0.078, 0.072)), 0.05)                    # kafatası
+    b = smin(b, rbox(p, (0.65, 0.602, 0), (0.09, 0.04, 0.036), 0.032), 0.04)             # burun köprüsü
+    b = smin(b, ell(q, (0.635, 0.572, 0.022), (0.085, 0.034, 0.024)), 0.02)              # üst dudak
+    b = smin(b, ell(q, (0.57, 0.668, 0.036), (0.034, 0.016, 0.02)), 0.02)                # kaş
+    b = ssub(b, ell(q, (0.592, 0.642, 0.058), (0.016, 0.011, 0.014)), 0.008)
+    b = ssub(b, cone(q, (0.6, 0.55, 0.045), (0.725, 0.572, 0.02), 0.004, 0.004), 0.008)  # ağız çizgisi
+    b = smin(b, ell(q, (0.17, 0.42, 0.075), (0.075, 0.125, 0.045)), 0.04)                # omuz
+    for s, dx, dh in ((1, 0.03, -0.02), (-1, -0.03, 0.03)):                              # adım atmış bacaklar
+        leg = path(p, [(0.17, 0.37, s * 0.075, 0.05), (0.165 + dx, 0.2, s * 0.078, 0.03), (0.17 + dx * 1.4, 0.06, s * 0.078, 0.023)], 0.03)
+        b = smin(b, leg, 0.035); b = smin(b, ell(p, (0.195 + dx * 1.4, 0.026, s * 0.078), (0.05, 0.028, 0.034)), 0.025)
+        b = smin(b, ell(p, (-0.27 + dh * 0.5, 0.4, s * 0.075), (0.088, 0.13, 0.05)), 0.04)
+        hind = path(p, [(-0.24 + dh, 0.33, s * 0.08, 0.05), (-0.34 + dh, 0.2, s * 0.082, 0.028), (-0.31 + dh, 0.05, s * 0.082, 0.022)], 0.03)
+        b = smin(b, hind, 0.035); b = smin(b, ell(p, (-0.285 + dh, 0.026, s * 0.082), (0.05, 0.028, 0.034)), 0.025)
+        for fx in (0.235 + dx * 1.4, -0.245 + dh):
+            for t in (-0.4, 0.4): b = ssub(b, cone(p, (fx - 0.02, 0.05, s * 0.08 + t * 0.03), (fx + 0.02, 0.005, s * 0.08 + t * 0.03), 0.003, 0.004), 0.008)
+    tail = path(p, [(-0.37, 0.53, 0, 0.026), (-0.47, 0.6, 0, 0.02), (-0.56, 0.7, 0, 0.013), (-0.61, 0.8, 0, 0.007)], 0.02)
+    b = smin(b, tail, 0.03)
+    ear = cone(q, (0.505, 0.675, 0.068), (0.485, 0.545, 0.094), 0.026, 0.044, (1, 1, 0.45))
+    ear = smin(ear, cone(q, (0.5, 0.685, 0.055), (0.5, 0.65, 0.078), 0.014, 0.018), 0.02)
+    ax_ = (x - 0.36) * 0.93 + (y - 0.575) * 0.37                                          # tasma düzlemi
+    collar = np.maximum(np.abs(ax_) - 0.012, b - 0.007)
+    ground = rbox(p, (0, -0.02, 0), (0.58, 0.02, 0.21), 0.006) - 0.005 * np.sin(x * 23 + z * 9) * np.sin(z * 31 - x * 7)
+    bc = B
+    if col:
+        bc = mixc(B, D_, (y - 0.5) / 0.09 * 0.8); bc = mixc(bc, (0.5, 0.3, 0.15), (0.4 - y) / 0.35 * 0.5); bc = mixc(bc, (0.55, 0.34, 0.18), (x - 0.5) / 0.15 * 0.6)
+    return [(b, bc), (ear, D_, 0.006), (ell(q, (0.592, 0.642, 0.052), (0.0125, 0.0125, 0.0125)), BL, 0.001), (ell(p, (0.742, 0.612, 0), (0.017, 0.016, 0.019)), BL, 0.006),
+            (collar, (0.32, 0.07, 0.04), 0.002), (ell(p, (0.372, 0.5, 0), (0.012, 0.014, 0.006)), (0.7, 0.55, 0.25), 0.002), (ground, (0.3, 0.24, 0.17), 0.004)]
+def _cloth(x, y, z, k=1.0): return k * 0.0035 * np.sin(y * 34 + x * 19 + 2 * np.sin(x * 11)) * np.sin(x * 23 - y * 9 + z * 12)
+def _seg(x, y, a, b):
+    d = (b[0] - a[0], b[1] - a[1]); h = clip(((x - a[0]) * d[0] + (y - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2), 0, 1)
+    return sq((x - a[0] - d[0] * h) ** 2 + (y - a[1] - d[1] * h) ** 2)
+def _m(d, w=0.004): return clip(0.5 - d / w, 0, 1)
+def _r2(x, y, cx, cy, hx, hy): return np.maximum(np.abs(x - cx) - hx, np.abs(y - cy) - hy)
+def jacket(p, cx, kind, col):
+    X, Y, z = p; x, y = X - cx, Y - 0.14; ax = np.abs(x); fr = z > 0
+    ys = [0, 0.12, 0.33, 0.55, 0.68, 0.76, 0.8]
+    w = np.interp(y, ys, [0.225, 0.215, 0.185, 0.21, 0.205, 0.12, 0.062]); t = np.interp(y, ys, [0.115, 0.11, 0.1, 0.125, 0.105, 0.075, 0.058])
+    k = sq((x / w) ** 2 + (z / t) ** 2); d = (k - 1) * np.minimum(w, t) * 0.9 - _cloth(x, y, z)
+    off = np.zeros_like(d); base = (0.27, 0.165, 0.06) if kind == 'asker' else (0.05, 0.058, 0.085); c = np.broadcast_to(np.float32(base), d.shape + (3,)) if col else None
+    def put(m, h, cl=None):
+        nonlocal off, c
+        off = off + m * h
+        if col and cl is not None: c = np.where((m > 0.5)[..., None], np.float32(cl), c)
+    gold, red = (0.74, 0.47, 0.13), (0.55, 0.03, 0.03)
+    if kind == 'asker':
+        for sx in (-1, 1):
+            put(_m(_r2(x, y, sx * 0.105, 0.5, 0.05, 0.06)) * fr, 0.006); put(_m(_r2(x, y, sx * 0.105, 0.55 - 0.012 * np.cos((x - sx * 0.105) * 60), 0.054, 0.017)) * fr, 0.005)
+            put(_m(_r2(x, y, sx * 0.13, 0.14, 0.06, 0.085)) * fr, 0.006); put(_m(_r2(x, y, sx * 0.13, 0.225 - 0.012 * np.cos((x - sx * 0.13) * 52), 0.064, 0.018)) * fr, 0.005)
+        put(_m(np.abs(x - 0.012) - 0.0025, 0.003) * fr * (y < 0.72), -0.005)
+        put(_m(_seg(x, y, (-0.15, 0.74), (0.16, 0.34)) - 0.019), 0.008, gold); put(_m(_seg(x, y, (-0.15, 0.74), (0.16, 0.34)) - 0.012), -0.0015, (0.8, 0.58, 0.24))
+        put(_m(np.abs(y - 0.335) - 0.026), 0.007, gold); put(_m(np.abs(y - 0.335) - 0.017), -0.0015, (0.8, 0.58, 0.24)); put(_m(np.abs(np.abs(y - 0.335) - 0.022) - 0.002, 0.002), 0, red)
+    else:
+        v = 0.45 + 0.27 * np.clip(ax / 0.075, 0, 1); shirt = _m(-(y - v) * 0.3) * fr * (y < 0.79)
+        put(shirt, -0.004, (0.85, 0.84, 0.8)); put(shirt * _m(ax - 0.012 - 0.013 * np.clip((0.74 - y) / 0.25, 0, 1)), 0.008, (0.2, 0.025, 0.035))
+        lap = _m(np.maximum(np.maximum(-(v - y), (v - y) - 0.13 + 0.1 * np.clip((0.6 - y) / 0.15, 0, 1)), y - 0.74)) * fr; put(lap, 0.007, (0.065, 0.075, 0.105))
+        put(_m(np.abs(x - 0.01) - 0.0025, 0.003) * fr * (y < 0.45), -0.005)
+        for sx in (-1, 1): put(_m(_r2(x, y, sx * 0.125, 0.22, 0.058, 0.016)) * fr, 0.005)
+        put(_m(_r2(x, y, 0.115, 0.585 + (np.abs(x - 0.115) * -0.4), 0.03, 0.014)) * fr, 0.006, (0.86, 0.85, 0.82))
+    d = np.maximum(d - off, -y); d = np.maximum(d, y - 0.79)
+    parts = [(d, c if col else base)]
+    q = (ax, y, z)
+    sl = path(q, [(0.185, 0.69, 0, 0.066), (0.262, 0.42, 0.005, 0.056), (0.275, 0.12, 0.03, 0.05)], 0.05) - _cloth(ax * 1.7, y * 1.3, z, 1.5); sl = np.maximum(sl, 0.085 - y)
+    parts.append((sl, base, 0.02))
+    if kind == 'asker':
+        parts.append((ell((q[0], q[1] + (ax - 0.17) * 0.14, z), (0.172, 0.757, 0), (0.07, 0.014, 0.037)), gold, 0.004))
+        parts.append((np.maximum(np.abs(L2(x, z * 1.05 - 0.004) - 0.064 + (y - 0.8) * 0.15) - 0.007, np.abs(y - 0.79) - 0.028), base, 0.006))
+        fl = cone(q, (0.03, 0.755, 0.075), (0.082, 0.735, 0.062), 0.034, 0.028, (1, 1, 0.45)); parts.append((fl, base, 0.004))
+        parts.append((cone(q, (0.045, 0.747, 0.086), (0.07, 0.737, 0.078), 0.02, 0.016, (1, 1, 0.45)), red, 0.002)); parts.append((ell(q, (0.057, 0.742, 0.094), (0.009, 0.012, 0.004)), gold, 0.002))
+        parts.append((rbox(p, (cx + 0.1, 0.14 + 0.615, 0.128), (0.012, 0.026, 0.004), 0.003), red, 0.002)); parts.append((ell(p, (cx + 0.1, 0.14 + 0.572, 0.131), (0.018, 0.018, 0.005)), (0.85, 0.72, 0.45), 0.002))
+        parts.append((ell(p, (cx, 0.14 + 0.335, 0.113), (0.03, 0.028, 0.01)), gold, 0.002))
+        for sx in (-1, 1): parts.append((ell(p, (cx + sx * 0.105, 0.14 + 0.538, 0.128), (0.008, 0.008, 0.007)), gold, 0.002)); parts.append((ell(p, (cx + sx * 0.13, 0.14 + 0.212, 0.103), (0.008, 0.008, 0.012)), gold, 0.002))
+    else:
+        for by in (0.4, 0.3, 0.2): parts.append((ell(p, (cx - 0.012, 0.14 + by, 0.108), (0.01, 0.01, 0.008)), (0.02, 0.02, 0.025), 0.002))
+        parts.append((np.maximum(np.abs(L2(x, z * 1.05 - 0.004) - 0.062 + (y - 0.8) * 0.15) - 0.006, np.abs(y - 0.795) - 0.026), (0.87, 0.86, 0.82), 0.004))
+    parts.append((cone(p, (cx, 0.0, -0.02), (cx, 0.2, 0), 0.014, 0.014), (0.35, 0.25, 0.12), 0.002)); parts.append((rbox(p, (cx, 0.012, -0.01), (0.14, 0.013, 0.1), 0.01), (0.1, 0.055, 0.03), 0.002))
+    return parts
+def kiyafet_parts(p, col=False):
+    x, y, z = p; kh, red, gold = (0.27, 0.165, 0.06), (0.5, 0.025, 0.03), (0.74, 0.47, 0.13)
+    P = jacket(p, 0.05, 'asker', col) + jacket(p, 0.92, 'sivil', col)
+    # katlanıp asılmış pantolon: yanında kırmızı zırh
+    tx = x + 0.62; tr = rbox((tx, y, z + 0.02 * np.sin(tx * 26)), (0, 0.5, -0.02), (0.15 + 0.012 * np.sin(y * 7), 0.34, 0.034), 0.03) - _cloth(tx, y, z, 1.4)
+    st = _m(np.abs(tx - 0.045) - 0.032) * (z > -0.02); ln = _m(np.abs(tx - 0.045) - 0.0025, 0.003) * (z > -0.02); tr = tr - st * 0.003 - ln * 0.002
+    P.append((tr, np.where((st > 0.5)[..., None], np.float32(red), np.float32(kh)) if col else kh, 0.002))
+    P.append((rbox(p, (-0.62, 0.012, -0.02), (0.2, 0.013, 0.09), 0.01), (0.1, 0.055, 0.03), 0.002)); P.append((cone(p, (-0.62, 0, -0.02), (-0.62, 0.25, -0.02), 0.014, 0.014), (0.35, 0.25, 0.12), 0.002))
+    # şapka: geniş haki tabla, kırmızı-sırmalı bant, siper
+    c = (-0.36, 0.0, 0.2); X, Z = x - c[0], z - c[2]; R = L2(X, Z)
+    P.append((ell((x, y - 0.18 * Z * -1, z), (c[0], 0.112, c[2]), (0.142, 0.034, 0.142)), kh, 0.006))
+    P.append((np.maximum(np.abs(R - 0.09) - 0.012, np.abs(y - 0.07) - 0.034), red, 0.006)); P.append((np.maximum(R - 0.092, np.abs(y - 0.09) - 0.01), kh, 0.004))
+    P.append((np.maximum(np.abs(R - 0.1) - 0.006, np.abs(y - 0.046) - 0.007), (0.05, 0.03, 0.02), 0.002))
+    P.append((np.maximum(rbox((x, y + (Z - 0.09) * 0.55, z), (c[0], 0.034, c[2] + 0.09), (0.085, 0.006, 0.05), 0.005), 0.085 - R), kh, 0.003)); P.append((ell(p, (c[0], 0.085, c[2] + 0.104), (0.017, 0.022, 0.009)), gold, 0.002))
+    return P
+def foks(p): return join(foks_parts(p), 0.004)
+def kiyafet(p): return join(kiyafet_parts(p), 0.004)
+RENK = {'foks': foks_parts, 'kiyafet': kiyafet_parts}
+
+JOBS = {
+    'foks': (foks, (-0.72, -0.05, -0.26), (0.82, 0.86, 0.26), 0.0045, 5000, 1024), 'kiyafet': (kiyafet, (-0.86, -0.02, -0.18), (1.28, 1.0, 0.38), 0.005, 9000, 1024),  # ad: (alan, alt köşe, üst köşe, adım, hafif üçgen sayısı, doku boyu)
     'aslan': (lion, (-2.3, -0.03, -0.85), (2.3, 1.95, 0.85), 0.0115, 7000, 1024),
     'kadinlar': (women, (-1.65, -0.03, -0.95), (1.65, 3.3, 0.85), 0.0125, 9000, 1024),
     'erkekler': (men, (-1.65, -0.03, -1.0), (1.65, 3.35, 0.75), 0.0125, 9000, 1024),
@@ -292,10 +409,16 @@ def make(name):
     base = mul(base, ramp(noise(60, 3), 0.33, 0.42, (0.5, 0.46, 0.41), (1, 1, 1)), 0.75)                  # gözenekler
     base = mul(base, ramp(noise(4, 5, (3, 3, 0.35)), 0.38, 0.56, (0.66, 0.65, 0.63), (1, 1, 1)), 0.55)     # yağmur izleri
     base = mul(base, ramp(geo.outputs['Pointiness'], 0.44, 0.53, (0.42, 0.38, 0.33), (1.0, 1.0, 1.0)), 0.8)
+    if name in RENK:   # müze nesneleri: parça rengi köşe renginden, üstüne ince kumaş/tüy dokusu
+        cv = RENK[name](tuple(v.T.astype(np.float32)), True); cv = paint(cv, len(v)); ca = me.color_attributes.new('renk', 'FLOAT_COLOR', 'POINT')
+        if len(me.vertices) != len(v):   # kırıntı atıldıysa köşelere yeniden değerlendir
+            co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); cv = paint(RENK[name]((co[:, 0], co[:, 2], -co[:, 1]), True), len(co))
+        ca.data.foreach_set('color', np.concatenate([cv, np.ones((len(cv), 1))], 1).astype(np.float32).ravel())
+        at = N('ShaderNodeVertexColor'); at.layer_name = 'renk'; base = mul(at.outputs[0], ramp(noise(140 if name == 'foks' else 260, 4, (1, 1, 1)), 0.3, 0.7, (0.72, 0.72, 0.72), (1, 1, 1)), 0.9)
     em = N('ShaderNodeEmission'); lk(base, em.inputs[0]); lk(em.outputs[0], hn.nodes['Material Output'].inputs[0])
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.world = bpy.data.worlds.new('w')
-    bpy.ops.mesh.primitive_plane_add(size=14, location=(0, 0, 0.0)); gr = bpy.context.active_object
-    bk = sc.render.bake; bk.use_selected_to_active = True; bk.cage_extrusion = 0.03; bk.max_ray_distance = 0.08; bk.margin = 8
+    bpy.ops.mesh.primitive_plane_add(size=14, location=(0, 0, -0.06 if name == 'foks' else 0.0)); gr = bpy.context.active_object
+    bk = sc.render.bake; bk.use_selected_to_active = True; bk.cage_extrusion, bk.max_ray_distance = (0.01, 0.025) if name in RENK else (0.03, 0.08); bk.margin = 8
     for k in ('NORMAL', 'EMIT', 'AO'):
         tn.image = I[k]; sc.cycles.samples = 48 if k == 'AO' else 4
         bpy.ops.object.select_all(action='DESELECT'); H.select_set(True); lo_.select_set(True); bpy.context.view_layer.objects.active = lo_
@@ -305,7 +428,7 @@ def make(name):
     ao = gaussian_filter(px['AO'][..., 0], 0.7); c = px['EMIT'].copy(); c[..., :3] *= (0.42 + 0.58 * ao)[..., None]; c[..., 3] = 1
     # açık traverten tonuna çek: dolu piksellerin ortancası hedef renge gelir (oyun ışığında koyu bronz gibi durmasın)
     full = px['EMIT'][..., :3].sum(-1) > 0.15; hedef = np.array((0.88, 0.82, 0.70) if warm else (0.88, 0.85, 0.78))
-    c[..., :3] *= hedef / np.median(c[full][:, :3], axis=0)
+    if name not in RENK: c[..., :3] *= hedef / np.median(c[full][:, :3], axis=0)
     out = {}
     for n, a, cs in (('renk', c, 'sRGB'), ('normal', px['NORMAL'], 'Non-Color')):
         i = bpy.data.images.new(f'{name}_{n}', res, res); i.colorspace_settings.name = cs; i.pixels[:] = np.clip(a, 0, 1).ravel(); i.filepath_raw = os.path.abspath(f'{OUT}/{name}_{n}.png'); i.file_format = 'PNG'; i.save(); out[n] = i
@@ -319,7 +442,7 @@ def make(name):
     sun = bpy.data.objects.new('s', bpy.data.lights.new('s', 'SUN')); sun.data.energy = 3.2; sc.collection.objects.link(sun)
     cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam
     sc.cycles.samples = 16; sc.render.resolution_x, sc.render.resolution_y = 700, 560; sc.view_settings.view_transform = 'Standard'
-    V = {'aslan': [((4.6, 2.3, 3.3), (0.5, 0.75, 0)), ((0.6, 1.6, 6), (0, 0.8, 0)), ((3.9, 1.7, 1.3), (1.3, 1.2, 0))]}.get(name, [((1.5, 2, 6.4), (0, 1.65, 0)), ((-2.4, 2.6, 2.6), (0, 2.4, 0))])
+    V = {'aslan': [((4.6, 2.3, 3.3), (0.5, 0.75, 0)), ((0.6, 1.6, 6), (0, 0.8, 0)), ((3.9, 1.7, 1.3), (1.3, 1.2, 0))]  , 'foks': [((1.5, 0.95, 1.2), (0.1, 0.4, 0)), ((0.1, 0.7, 1.9), (0, 0.38, 0)), ((1.35, 0.75, 0.35), (0.55, 0.6, 0))], 'kiyafet': [((0.2, 0.8, 2.6), (0.2, 0.45, 0)), ((0.1, 0.8, 1.3), (0.05, 0.6, 0)), ((-0.5, 0.75, 1.4), (-0.5, 0.35, 0))]}.get(name, [((1.5, 2, 6.4), (0, 1.65, 0)), ((-2.4, 2.6, 2.6), (0, 2.4, 0))])
     for i, (e, t) in enumerate(V):
         e, t = Vector((e[0], -e[2], e[1])), Vector((t[0], -t[2], t[1])); cam.location = e; cam.rotation_euler = (t - e).to_track_quat('-Z', 'Y').to_euler()
         sun.rotation_euler = (math.radians(50), 0, math.radians(35 if name != 'aslan' else 60)); sc.render.filepath = os.path.abspath(f'{OUT}/{name}_{i}.png'); bpy.ops.render.render(write_still=True)

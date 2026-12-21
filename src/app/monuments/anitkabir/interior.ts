@@ -198,7 +198,7 @@ export const SHOWCASES: Showcase[] = (() => {
 
 /** Foks müzenin son bölümünde sergilenir (Cumhuriyet Kulesi'nin yanı); sahnede kitaplığın içinde */
 export const FOKS: Showcase = { id: 'fox', kind: 'fox', title: 'Köpeği Foks', at: [(LIBRARY.x0 + LIBRARY.x1) / 2 - 1, 7.4], size: [3.2, 2.2, 1.4],
-  text: 'Atatürk’ün en sevdiği köpeklerden biri. Atatürk’ün sağlığında Necdet Pençe tarafından doldurulup saklandı; İrfan Pençe 15 Ekim 1969’da Anıtkabir’e bağışladı. (Model temsilîdir.)' };
+  text: 'Atatürk’ün en sevdiği köpeklerden biri; kahverengi bir puanter. Atatürk’ün sağlığında Necdet Pençe tarafından doldurulup saklandı; İrfan Pençe 15 Ekim 1969’da Anıtkabir’e bağışladı. (Model temsilîdir.)' };
 
 /* ---------- kapılar (E ile geçilir) ---------- */
 export interface Door { id: string; label: string; level: Level; at: [number, number]; to: { level: Level; x: number; z: number; yaw: number } }

@@ -110,6 +110,6 @@ function SculptModel({ url, onLoad }: { url: string; onLoad: (s: Sculpt) => void
   return null;
 }
 /** Yüklenince onLoad ile ağı ve malzemeyi verir; yüklenemezse hiçbir şey yapmaz (aslanda kod aslanı kalır) */
-export function BlenderSculpt({ name, onLoad }: { name: 'aslan' | 'heykel-kadinlar' | 'heykel-erkekler'; onLoad: (s: Sculpt) => void }) {
+export function BlenderSculpt({ name, onLoad }: { name: 'aslan' | 'heykel-kadinlar' | 'heykel-erkekler' | 'foks' | 'kiyafet'; onLoad: (s: Sculpt) => void }) {
   return <Boundary><Suspense fallback={null}><SculptModel url={`${BASE}anitkabir/${name}.glb`} onLoad={onLoad} /></Suspense></Boundary>;
 }

@@ -61,7 +61,8 @@ Aralık 2026'da sayfalar Firecrawl ile okundu. Karşılaştırmada düzeltilenle
 - Şeref Holü camları boştur (levha ve gökyüzü resmi yok). Hol ile dış pencereler arasındaki yan galeriler sade ve yürünmezdir.
 - Kule yüksekliği yaklaşıktır: resmî sayfa 7,2 m veriyor, model 11,5 m + çatı. Plan ölçüsünde de kaynaklar tutmuyor (12 × 14 m ya da 8,8 × 10,85 m).
 - Aslanlı Yol başındaki heykel grupları (kadınlar İstiklal, erkekler Hürriyet Kulesi önünde) ve 26 basamaklı giriş merdiveni modellendi. Figür boyu, kaide ölçüsü, merdiven genişliği ve giriş kulelerinin 7,2 m yüksekliği fotoğraftan oranlandı; ölçülmüş değer değildir.
-- Aslan ve heykeller `scripts/blender/heykeller_build.py` ile üretilir (yontu, normal, gölge ve traverten rengi tek dokuya pişer). Fotoğrafa bakılarak yapılan yorumdur, tarama değildir.
+- Müze vitrinleri: Foks (kahverengi, sarkık kulaklı puanter) ve mareşal üniforması müze fotoğraflarına bakılarak yontuldu; bastonlar, sofra takımı, kişisel eşyalar, hediyeler ve sivil takım `vitrin.ts` / aynı betikte üretilen temsilî nesnelerdir, gerçek envanter parçalarının kopyası değildir.
+- Aslan, heykeller, Foks ve kıyafetler `scripts/blender/heykeller_build.py` ile üretilir (yontu, normal, gölge ve traverten rengi tek dokuya pişer). Fotoğrafa bakılarak yapılan yorumdur, tarama değildir.
 - Holün içindeki iki yazıt (Atatürk'ün 29 Ekim 1938 orduya mesajı, İnönü'nün 21 Kasım 1938 taziye mesajı) modellenmedi.
 - 1. bölümdeki vitrin nesneleri ve Foks modeli temsilîdir.
 - Mezar odası (sekizgen, piramidal örtülü) ziyarete kapalı olduğu için modellenmedi.
