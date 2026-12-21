@@ -46,7 +46,7 @@ import { CAFE_SEATS, SHOPS, SHOPS_TO_SEE, STREETS, clampMeydan, seatPose } from 
 import CafeDrink, { SIPS, type Drink } from './CafeDrink';
 import Fallback from './Fallback';
 import { FloorScene } from './FloorScene';
-import { FLOORS, FLOOR_SOURCE, ROOM_R, floorDef, itemCircles } from './floors';
+import { FLOORS, FLOOR_SOURCE, clampFloor, floorDef } from './floors';
 
 const FLOOR: Record<Chapter, Floor> = { giris: 'giris', meydan: 'meydan', kat: 'sergi', zindan: 'zindan', merdiven: 'merdiven', sergi: 'sergi', teras: 'teras', son: 'teras' };
 const isTouch = typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
@@ -98,6 +98,8 @@ function Game({ onExit }: { onExit: () => void }) {
     if (g.chapter === 'sergi') galataAudio.speak('Salonda dolaş. Bir vitrine yaklaşıp ona bakınca İncele belirir.');
     if (g.chapter === 'teras') { setCard(null); galataAudio.speak(TERRACE_TEXT); }
   }, [g.chapter]);
+
+  useEffect(() => { setNear(null); }, [g.floor]);   // önceki katın eşyası yeni katta seçili kalmasın
 
   // VR: bölüm değişince oyuncuyu yeni başlangıç noktasına ışınla (spawn, Player'ın efektinde önce çalışır)
   useEffect(() => { const api = vrNow.api; if (api?.active && g.chapter !== 'giris') api.teleportTo(fp.x, fp.z, fp.x - Math.sin(fp.yaw), fp.z - Math.cos(fp.yaw)); }, [g.chapter]);
@@ -206,7 +208,7 @@ function Game({ onExit }: { onExit: () => void }) {
   const nextView = VIEWPOINTS.find((v) => !g.viewed.includes(v.id));
   const objective = (() => {
     if (g.chapter === 'meydan') return { icon: <Store size={15} />, label: g.shops.length >= SHOPS_TO_SEE ? 'Dükkânlar tamam · kule kapısından gir' : 'Dükkânlara bak · kule kapısından gir', done: Math.min(g.shops.length, SHOPS_TO_SEE), total: SHOPS_TO_SEE };
-    if (g.chapter === 'kat') { const f = floorDef(g.floor), its = f.items.filter((x) => x.kind !== 'kapi'); return { icon: <Landmark size={15} />, label: `${f.n}. kat · ${f.name}`, done: its.filter((x) => g.floorSeen.includes(x.id)).length, total: its.length }; }
+    if (g.chapter === 'kat') { const f = floorDef(g.floor), its = f.items.filter((x) => x.kind !== 'kapi' && !x.decor); return { icon: <Landmark size={15} />, label: `${f.n}. kat · ${f.name}`, done: its.filter((x) => g.floorSeen.includes(x.id)).length, total: its.length }; }
     if (g.chapter === 'zindan') return { icon: <Flashlight size={15} />, label: allCrests ? 'Armalar tamam · ışıklı kapıya yürü' : 'Fenerle gizli armaları bul · kapı hep açık', done: g.crests.length, total: CRESTS.length };
     if (g.chapter === 'merdiven') return { icon: <Footprints size={15} />, label: 'Kulenin tepesine çık · pencerelerden bak', done: windows.length, total: WINDOWS.length };
     if (g.chapter === 'sergi') return { icon: <Search size={15} />, label: allExhibits ? 'Vitrinler tamam · ışıklı kapıdan terasa çık' : 'Vitrinleri incele · teras kapısı hep açık', done: g.exhibits.length, total: EXHIBITS.length };
@@ -346,7 +348,7 @@ function vrOpts(o: { liftRef: { current: boolean }; ride: (n: number) => void; g
     walkable: (x, z) => {
       const c = C();
       if (c === 'meydan') { const [cx, cz] = clampMeydan([x, z]); return Math.hypot(cx - x, cz - z) < 1e-6; }
-      if (c === 'kat') return Math.hypot(x, z) < ROOM_R - 0.5 && itemCircles(floorDef(useGalata.getState().floor)).every((v) => Math.hypot(x - v.x, z - v.z) > v.r);
+      if (c === 'kat') { const [cx, cz] = clampFloor(floorDef(useGalata.getState().floor), [x, z]); return Math.hypot(cx - x, cz - z) < 1e-6; }
       if (c === 'zindan') return inArea(DUNGEON_AREA, x, z);
       if (c === 'merdiven') { const r = Math.hypot(x, z); if (r < St.WALK_MIN || r > St.WALK_MAX) return false; const t = St.unwrap(fp.theta, x, z); return t >= -0.2 && t <= St.TOP_THETA + 0.15 && Math.abs(t - fp.theta) < 1; }
       if (c === 'sergi') return inArea(EXHIBIT_AREA, x, z) && VITRINE_CIRCLES.every((v) => Math.hypot(x - v.x, z - v.z) > v.r);

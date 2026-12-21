@@ -9,13 +9,9 @@ yanıtlar Türkçe, açık tema, telefonda dikey ekranda da çalışmalı, kontr
   - Model `TowerExterior.tsx` içinde yükleniyor; yüklenemezse prosedürel kule gösteriliyor.
   - Atıf menüde ve README'de var.
 - **Teras yüksekliği:** Modele uysun diye 45,0 m yapıldı (`dungeon.ts` içinde `TOWER.terraceY`). Kaynaklarda 51,65 m yazıyor; bu fark hâlâ çözülmedi.
-- **Kule katları (-1…8) yapıldı:** `floors.ts` (kat ve eşya verisi), `FloorScene.tsx` (sahne), yeni bölüm `kat` (`store.ts`).
-  - Kule kapısı artık 0. kata açılıyor. Asansöre bakıp E'ye basınca kat seçme paneli açılıyor; 0. kattaki kapı meydana, 8. kattaki kapı terasa çıkarıyor.
-  - Eski görevler (fener, nefes, vitrin) katlarda yok. Eşyalar yalnızca E ile inceleniyor; görev yok, kullanıcı görev verecek.
-  - Eski zindan / merdiven / sergi bölümleri kodda duruyor ama akışta ve menüde yok.
-  - Oda yuvarlak ve yarıçapı 5,6 m varsayıldı (ölçülmedi). Eşya yerleşimi temsilî. -1, 0 ve 6. katların fotoğrafı yok, tahmin.
-  - İkinci geçiş: derin tuğla tonozlu pencere nişleri, siyah çelik merdiven, spot rayı, gravürlü asansör duvarı, açık renkli kireç harçlı taş.
-  - Kalan: 8. katta hedef sayacı 0/0 gösteriyor; telefonda denenmedi; FPS ölçülmedi.
+- **Kule katları (-1…8) fotoğraflara göre yeniden kuruldu:** plan `floors.ts`, modelleme ve ışık `scripts/blender/galata_katlar.py`, sahne `FloorScene.tsx`, dokular `katTextures.ts`. Nasıl üretildiği ve neyin temsilî olduğu README'de ("Kule katları").
+  - 8. kat salonu terasla aynı sahnede (`TerraceHall.tsx`, `hall.ts`); kapıdan yürüyerek çıkılır.
+  - Görev yok; kullanıcı görev verecek. Telefonda FPS ölçülmedi.
 - **Main birleştirmesi:** Main dalı bu dala birleştirildi. Main'de adım sesi kaldırılmıştı.
 
 ## Kat kat iç mekân: fotoğraf tarifleri (katlar yapıldı, ayrıntı için)
