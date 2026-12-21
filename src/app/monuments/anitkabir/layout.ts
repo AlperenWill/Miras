@@ -85,7 +85,9 @@ function stairProfile(x: number): number {
 const B_DEPTH = 12;
 export const BUILDING_H = 8.5;
 const FAR_Z = -(PLAZA.d / 2 + B_DEPTH / 2), NEAR_Z = -FAR_Z, SIDE_X = -(PLAZA.w / 2 + B_DEPTH / 2);
-export const LION_ROAD = { length: 262, width: 12, x: 0,   // fotoğraf 11: uzun kenarın tam ortasından girer
+/** uzun kenardaki binaların mozole tarafındaki ucu */
+const WING_X1 = 62;
+export const LION_ROAD = { length: 262, width: 12.8, x: 0,   // fotoğraf 11: uzun kenarın tam ortasından girer
   startZ: -(PLAZA.d / 2 + B_DEPTH + 2), lions: 24 };
 
 /** Meydanı çevreleyen galerili binalar. portico: sütunlu cephenin baktığı yön */
@@ -94,9 +96,9 @@ export function buildings(): { name: string; pos: V3; size: V3; portico: '+z' | 
     ({ name, pos: [(x0 + x1) / 2, 0, z] as V3, size: [x1 - x0, BUILDING_H, B_DEPTH] as V3, portico });
   return [
     b('uzak-sol', SIDE_X - B_DEPTH / 2, LION_ROAD.x - 14, FAR_Z, '+z'),
-    b('uzak-sag', LION_ROAD.x + 14, 62, FAR_Z, '+z'),
+    b('uzak-sag', LION_ROAD.x + 14, WING_X1, FAR_Z, '+z'),
     b('yakin-sol', SIDE_X - B_DEPTH / 2, -14, NEAR_Z, '-z'),
-    b('yakin-sag', 14, 62, NEAR_Z, '-z'),
+    b('yakin-sag', 14, WING_X1, NEAR_Z, '-z'),
     { name: 'yan', pos: [SIDE_X, 0, 0], size: [B_DEPTH, BUILDING_H, PLAZA.d], portico: '+x' },
   ];
 }
@@ -135,7 +137,11 @@ export function gallery(b: ReturnType<typeof buildings>[number]): GalleryPart[] 
 }
 
 export const TOWER = { w: 12, d: 12, h: 11.5, roofH: 4.6 };
-/** 10 kule */
+/**
+ * 10 kule. Yerleri Kültür ve Turizm Bakanlığı'nın gezi anlatımına ve Vikipedi'deki yerleşim planına göre (docs/ANITKABIR-IC.md):
+ * meydanın dört köşesinde Zafer, Barış (İnönü'nün lahdinin iki yanı), İnkılap ve Cumhuriyet (mozolenin iki yanı);
+ * Aslanlı Yol'un meydana açıldığı yerde sağda Mehmetçik, solda Müdafaa-i Hukuk; bayrak direğinin iki yanında 23 Nisan ve Misak-ı Millî.
+ */
 export function towers(): { name: string; pos: V3 }[] {
   const roadEnd = LION_ROAD.startZ - LION_ROAD.length;
   return [
@@ -143,22 +149,23 @@ export function towers(): { name: string; pos: V3 }[] {
     { name: 'Hürriyet', pos: [LION_ROAD.x + 16, 0, roadEnd - 8] },
     { name: 'Mehmetçik', pos: [LION_ROAD.x - 20, 0, FAR_Z] },
     { name: 'Müdafaa-i Hukuk', pos: [LION_ROAD.x + 20, 0, FAR_Z] },
-    { name: 'İnkılap', pos: [SIDE_X, 0, FAR_Z] },
-    { name: 'Cumhuriyet', pos: [40, 0, FAR_Z] },
-    { name: 'Barış', pos: [SIDE_X, 0, -22] },
-    { name: 'Zafer', pos: [SIDE_X, 0, 22] },
+    { name: 'Zafer', pos: [SIDE_X, 0, FAR_Z] },
+    { name: 'Barış', pos: [SIDE_X, 0, NEAR_Z] },
+    { name: 'İnkılap', pos: [WING_X1 - 6, 0, NEAR_Z] },
+    { name: 'Cumhuriyet', pos: [WING_X1 - 6, 0, FAR_Z] },
     { name: '23 Nisan', pos: [-20, 0, NEAR_Z] },
     { name: 'Misak-ı Millî', pos: [20, 0, NEAR_Z] },
   ];
 }
 
-/** 24 aslan: yolun iki yanında 6'şar ortak alt kaide; üstünde her aslanın kendi taş kaidesi, başlar yola dönük, ikişerli */
-/** Fotoğraf 9: her aslan kendi iki basamaklı kaidesinde, yolun iki yanında 12'şer */
+/** 24 aslan: yolun iki yanında 12'şer, ikişerli gruplar hâlinde; her aslan kendi iki basamaklı kaidesinde, başı yola dönük */
 export const LION_PED = { across: 5.2, along: 4.2 };
-const LION_GAP = LION_ROAD.length / (LION_ROAD.lions / 2 + 1);
+/** bir çiftteki iki aslanın ve ardışık çiftlerin eksen aralığı (çift aralığı fotoğraftan tahmin) */
+export const LION_PAIR = 6.2;
+const LION_GAP = LION_ROAD.length / (LION_ROAD.lions / 4 + 1);
 export function lionPedestals(): V3[] {
-  const out: V3[] = [], n = LION_ROAD.lions / 2, gap = LION_GAP, off = LION_ROAD.width / 2 + 3.4;
-  for (let i = 1; i <= n; i++) for (const s of [-1, 1]) out.push([LION_ROAD.x + s * off, 0, LION_ROAD.startZ - i * gap]);
+  const out: V3[] = [], n = LION_ROAD.lions / 4, off = LION_ROAD.width / 2 + 3.4;
+  for (let i = 1; i <= n; i++) for (const k of [-0.5, 0.5]) for (const s of [-1, 1]) out.push([LION_ROAD.x + s * off, 0, LION_ROAD.startZ - i * LION_GAP + k * LION_PAIR]);
   return out;
 }
 export function lions(): { pos: V3; rotY: number }[] {
@@ -173,8 +180,8 @@ export const INONU = { pos: [SIDE_X + B_DEPTH / 2 + 8, 0, 0] as V3, stoneX: SIDE
 /** Gece yanan aydınlatma direkleri: yol boyunca ve meydanın çevresinde */
 export function lamps(): V3[] {
   const out: V3[] = [];
-  for (let i = 0; i <= LION_ROAD.lions / 2; i++) for (const s of [-1, 1]) {   // direkler aslan kaideleri arasında
-    const z = LION_ROAD.startZ - (i + 0.5) * LION_GAP;
+  for (let i = 0; i <= LION_ROAD.lions / 4; i++) for (const k of [0.32, 0.68]) for (const s of [-1, 1]) {   // direkler aslan çiftlerinin arasında
+    const z = LION_ROAD.startZ - (i + k) * LION_GAP;
     out.push([LION_ROAD.x + s * (LION_ROAD.width / 2 + 5.2), 0, z]);
   }
   const e = GALLERY.porch + 1.5;   // revak ön sırasının meydan tarafında
@@ -243,7 +250,7 @@ export const POSES: Record<string, Pose> = {
   mozole: { target: [MAUSOLEUM.x - 8, PODIUM_H + 6, 0], distance: 135, azimuth: -0.75, polar: 1.1 },
   'aslanli-yol': { target: [LION_ROAD.x, 0, roadMidZ + 50], distance: 150, azimuth: 0.35, polar: 1.05 },
   'toren-meydani': { target: [0, 0, 0], distance: 160, azimuth: 0.15, polar: 0.62 },
-  muze: { target: [34, 4, FAR_Z], distance: 85, azimuth: 0.4, polar: 1.1 },
+  muze: { target: [34, 4, NEAR_Z], distance: 85, azimuth: Math.PI - 0.4, polar: 1.1 },
   inonu: { target: [SIDE_X, 3, 0], distance: 75, azimuth: Math.PI / 2 - 0.3, polar: 1.1 },
   kuleler: { target: [LION_ROAD.x, 4, LION_ROAD.startZ - LION_ROAD.length - 6], distance: 85, azimuth: 0.5, polar: 1.1 },
   bayrak: { target: [0, 14, FLAGPOLE.pos[2]], distance: 90, azimuth: 0.5, polar: 1.2 },
@@ -253,7 +260,7 @@ export const HOTSPOTS: Record<string, V3> = {
   mozole: [MAUSOLEUM.x, PODIUM_H + MAUSOLEUM.h + 6, 0],
   'aslanli-yol': [LION_ROAD.x, 7, roadMidZ],
   'toren-meydani': [-18, 5, 0],
-  muze: [30, BUILDING_H + 6, FAR_Z],
+  muze: [30, BUILDING_H + 6, NEAR_Z],
   inonu: [SIDE_X, BUILDING_H + 5, 0],
   kuleler: [LION_ROAD.x, 20, LION_ROAD.startZ - LION_ROAD.length - 8],
   bayrak: [0, FLAGPOLE.h + 6, FLAGPOLE.pos[2]],

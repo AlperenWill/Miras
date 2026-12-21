@@ -16,15 +16,15 @@
         "id": "mozole",
         "name": "Mozole (Anıt Blok)",
         "short": "72 × 52 × 17 metrelik anıt yapı",
-        "body": "Anıtkabir’in kalbi olan mozole 72 × 52 metre tabanlı ve 17 metre yüksekliğindedir. Çevresini 14,4 metre yüksekliğinde 44 sütun sarar. Tören Meydanı’ndan 42 basamaklı merdivenle çıkılır. İçindeki Şeref Holü’nde tek parça mermerden sembolik lahit bulunur; Atatürk’ün naaşı bunun altındaki mezar odasındadır.",
+        "body": "Anıtkabir’in kalbi olan mozole 72 × 52 metre tabanlı ve 17 metre yüksekliğindedir. Çevresini 14,4 metre yüksekliğinde 44 sütun sarar. Tören Meydanı’ndan 42 basamaklı merdivenle çıkılır. Meydana bakan cephesinde solda Gençliğe Hitabe, sağda Onuncu Yıl Nutku altın varakla yazılıdır. İçindeki Şeref Holü’nde tek parça mermerden sembolik lahit bulunur; Atatürk’ün naaşı bunun altındaki mezar odasındadır.",
         "didYouKnow": "Atatürk’ün naaşı 10 Kasım 1953’te, vefatının 15. yılında Etnografya Müzesi’nden buraya taşındı."
       },
       {
         "id": "aslanli-yol",
         "name": "Aslanlı Yol",
         "short": "262 metre, 24 aslan heykeli",
-        "body": "Ziyaretçileri Tören Meydanı’na ulaştıran 262 metrelik yolun iki yanında, Hitit sanatından esinlenen 24 aslan heykeli oturur. Aslanlar gücü, oturur duruşları ise barışı simgeler.",
-        "didYouKnow": "Yolun taşları arasında 5 santimetrelik boşluklar bırakılmıştır; ziyaretçiler yere bakarak ve yavaş yürüyerek saygıyla ilerler."
+        "body": "Ziyaretçileri Tören Meydanı’na ulaştıran 262 metrelik yolun iki yanında, ikişerli gruplar hâlinde 24 aslan heykeli yatar. Hüseyin Anka Özkan’ın Hitit dönemi Maraş Aslanı’ndan esinlenerek yaptığı aslanlar 24 Oğuz boyunu temsil eder; çift durmaları milletin birlik ve beraberliğini, duruşları kuvvet ve sükûneti anlatır.",
+        "didYouKnow": "Yolun taşları arasında 5 santimetrelik çimli boşluklar vardır. Yola, Büyük Taarruz’un başladığı 26 Ağustos’u anan 26 basamaklı bir merdivenle çıkılır."
       },
       {
         "id": "toren-meydani",
@@ -36,22 +36,22 @@
       {
         "id": "muze",
         "name": "Atatürk ve Kurtuluş Savaşı Müzesi",
-        "short": "Mozolenin altındaki müze",
-        "body": "Kuleler arasındaki galerilerde ve Şeref Holü’nün altındaki bölümde yer alan müze 2002’de açıldı. Atatürk’ün kişisel eşyaları, kütüphanesi ve Cumhuriyet’in kuruluş sürecini anlatan bölümler sergilenir.",
-        "didYouKnow": "Atatürk’ün özel kütüphanesindeki binlerce kitap da burada korunur."
+        "short": "Girişi Misak-ı Millî Kulesi’nden",
+        "body": "Müze Misak-ı Millî Kulesi’nden başlar, Şeref Holü’nün altından geçer ve Müdafaa-i Hukuk Kulesi’nde biter. 21 Haziran 1960’ta Atatürk Müzesi olarak açıldı; panoramalar ve 18 tonozlu galeriyle genişletilerek 26 Ağustos 2002’de bugünkü adıyla yeniden açıldı.",
+        "didYouKnow": "Son bölümdeki özel kitaplıkta Atatürk’ün 3.123 kitabı sergilenir."
       },
       {
         "id": "inonu",
         "name": "İsmet İnönü’nün Lahdi",
         "short": "Mozolenin tam karşısında",
         "body": "Türkiye’nin ikinci cumhurbaşkanı İsmet İnönü’nün kabri, Tören Meydanı’nın mozolenin karşısına düşen kenarında, Barış ve Zafer kuleleri arasındaki sütunlu galeridedir.",
-        "didYouKnow": "İnönü 1973’te buraya defnedildi."
+        "didYouKnow": "İnönü 28 Aralık 1973’te buraya defnedildi. Lahdin yanlarında İkinci İnönü Muharebesi’nin ardından Atatürk’le birbirlerine çektikleri telgraflardan alıntılar vardır."
       },
       {
         "id": "kuleler",
         "name": "İstiklal ve Hürriyet Kuleleri",
         "short": "On kuleden ilk ikisi",
-        "body": "Aslanlı Yol’un başındaki bu iki kule, Anıtkabir’deki on kulenin ilk ikisidir. Kulelerin piramit biçimli çatıları geleneksel Türk çadırlarını anımsatır; tepelerinde bronz mızrak uçları bulunur.",
+        "body": "Aslanlı Yol’un başındaki bu iki kule, Anıtkabir’deki on kulenin ilk ikisidir. Kulelerin piramit biçimli çatıları geleneksel Türk çadırlarını anımsatır; tepelerinde bronz mızrak uçları bulunur. Gerçekte İstiklal Kulesi’nin önünde üç kadın, Hürriyet Kulesi’nin önünde üç erkek heykelinden oluşan birer grup vardır.",
         "didYouKnow": "On kulenin her biri bir kavramın adını taşır: İstiklal, Hürriyet, Mehmetçik, Müdafaa-i Hukuk, Cumhuriyet, Zafer, Barış, 23 Nisan, Misak-ı Millî ve İnkılap."
       },
       {

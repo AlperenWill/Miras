@@ -26,7 +26,18 @@ Bağlantılar:
 - [Vikipedi — Atatürk ve Kurtuluş Savaşı Müzesi](https://tr.wikipedia.org/wiki/Atat%C3%BCrk_ve_Kurtulu%C5%9F_Sava%C5%9F%C4%B1_M%C3%BCzesi)
 - [Anıtkabir — Müze Hakkında](https://www.anitkabir.tsk.tr/03_muzeler/muze_hakkinda.html)
 
-Not: anitkabir.tsk.tr ve Vikipedi sayfaları çalışma ortamından açılamadı. Bilgiler arama sonuçlarındaki özetlerden alındı.
+- [Anıtkabir — Mimari Özellikleri](https://www.anitkabir.tsk.tr/02_insaasi/mimari_ozellikleri.html)
+- [Anıtkabir — Tonozlu Galeriler](https://www.anitkabir.tsk.tr/03_muzeler/tonozlu_galeriler.html)
+- [Anıtkabir — Çalışma Ofisi ve Özel Kitaplık](https://www.anitkabir.tsk.tr/03_muzeler/calisma_ofisi_ve_ataturk_ozel_kitapligi.html)
+- [Atatürk Ansiklopedisi — Onuncu Yıl Nutku](https://ataturkansiklopedisi.gov.tr/detay/503/Onuncu-Y%C4%B1l-Nutku)
+
+Aralık 2026'da sayfalar Firecrawl ile okundu. Karşılaştırmada düzeltilenler:
+- Zafer, Barış, İnkılap ve Cumhuriyet kulelerinin yerleri.
+- Aslanlar tek tek değil, iki yanda altışar **çift**; yol 12,8 m.
+- Onuncu Yıl Nutku'nun yazıttaki cümleleri.
+- 18 tonozun resmî başlıkları ve sırası (metinler bizim özetimizdir), panoların fotoğrafları.
+- Foks 1. bölümden son bölüme (kitaplık) taşındı.
+- Müze çıkışı Müdafaa-i Hukuk Kulesi'nden.
 
 ## Yaklaşık ya da temsilî olanlar
 - Holün iç ölçüleri yayımlanmamıştır ve bulunamadı. İç ölçüleri dış ölçülerden türettim (sütunlu blok 57,35 × 41,65 m, yükseklik 17 m, 44 sütun):
@@ -39,7 +50,7 @@ Not: anitkabir.tsk.tr ve Vikipedi sayfaları çalışma ortamından açılamadı
   - Kalın giriş duvarından üç derin geçit geçer: ortada büyük geçit (5,4 × 11,5 m), iki yanda dar geçitler (2,6 × 9 m). Aralarında iri payeler vardır. Ölçüler fotoğraftan tahmindir.
   - Geçitlerin tavanı kırmızı kasetlidir. Dış uçlarında açık duran bronz kafes kapılar vardır; cam yoktur.
   - Gençliğe Hitabe (solda) ve Onuncu Yıl Nutku (sağda) yan geçitlerin dış duvarlarına yazılıdır.
-  - Gençliğe Hitabe tam metindir. Onuncu Yıl Nutku'ndan yalnızca açılış ve kapanış yazıldı. Metinler kaynakla karşılaştırılmadı.
+  - Gençliğe Hitabe tam metindir. Onuncu Yıl Nutku'ndan yalnızca açılış ve kapanış yazıldı. Onuncu Yıl metni Atatürk Ansiklopedisi ile karşılaştırıldı; Gençliğe Hitabe kaynakla karşılaştırılmadı.
   - Yazıların yeri kaynaklarda farklı anlatılıyor (giriş kapısının iki yanı ya da dış cephe); fotoğraf esas alındı.
 - Lahit ölçüsü 40 tondan hesaplandı: 1,6 × 1,45 × 6,4 m, kırmızı mermer ~2,7 t/m³.
 - Müzenin plan düzeni temsilîdir. İlk bölüm Misak-ı Millî Kulesi'nin yanındaki galerili yapıda, öteki bölümler kaide içindedir.
@@ -48,8 +59,10 @@ Not: anitkabir.tsk.tr ve Vikipedi sayfaları çalışma ortamından açılamadı
 - Panorama resimleri ve maketleri canlandırmadır.
 - Panorama bölümü: girişten kitaplığa düz koridor, sol–sağ–sol üç yarım daire oda (Çanakkale, Sakarya, Büyük Taarruz). Oda düzeni temsilîdir; resimler gerçek panoramanın fotoğraflarından birleştirilip ışığı eşitlendi (`public/foto/anitkabir/pano/{canakkale,sakarya,taarruz}.jpg`).
 - Şeref Holü camları boştur (levha ve gökyüzü resmi yok). Hol ile dış pencereler arasındaki yan galeriler sade ve yürünmezdir.
-- 18 tonozdaki pano başlıkları ve sırası temsilîdir.
-- 1. bölümdeki vitrin nesneleri temsilîdir.
+- Kule yüksekliği yaklaşıktır: resmî sayfa 7,2 m veriyor, model 11,5 m + çatı. Plan ölçüsünde de kaynaklar tutmuyor (12 × 14 m ya da 8,8 × 10,85 m).
+- Aslanlı Yol başındaki heykel grupları ve 26 basamaklı giriş merdiveni modellenmedi.
+- Holün içindeki iki yazıt (Atatürk'ün 29 Ekim 1938 orduya mesajı, İnönü'nün 21 Kasım 1938 taziye mesajı) modellenmedi.
+- 1. bölümdeki vitrin nesneleri ve Foks modeli temsilîdir.
 - Mezar odası (sekizgen, piramidal örtülü) ziyarete kapalı olduğu için modellenmedi.
 - Atatürk'ün araçları ayrı kulelerde sergileniyor: Cadillac 23 Nisan Kulesi'nde, 1934 Lincoln Barış Kulesi'nde. Bunlar henüz modellenmedi.
 

@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { MAUSOLEUM, PODIUM_H, mausoleumColumns, type V3 } from './layout';
-import { COL_Z, DOORS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, CORR, PANO_DOOR, PANO_MAKET, PANO_WALL_T, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SARC_STAND, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
+import { COL_Z, DOORS, EXIT_AT, FOKS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, CORR, PANO_DOOR, PANO_MAKET, PANO_WALL_T, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SARC_STAND, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
 import type { Materials } from './materials';
 import { PHOTOS } from './photos';
 import { GENCLIGE_HITABE, ONUNCU_YIL } from './inscriptions';
@@ -298,10 +298,14 @@ export function MuseumDoor({ m }: { m: Materials }) {
     g.fillStyle = 'rgba(40,28,10,.6)'; g.fillText('ATATÜRK VE KURTULUŞ SAVAŞI MÜZESİ', 514, 68); g.fillStyle = '#e8c977'; g.fillText('ATATÜRK VE KURTULUŞ SAVAŞI MÜZESİ', 512, 66); }), []);
   useEffect(() => () => tex.dispose(), [tex]);
   // kapı kulenin meydana bakan duvarına (z = d.at + 0.6) yaslanır, yüzü meydana (-z) döner
-  return <group position={[d.at[0], 0.14, d.at[1] + 0.6]} rotation-y={Math.PI}>
-    <BronzeDoor w={2.6} h={3.8} m={m} />
-    <mesh position={[0, 5.05, 0.03]}><planeGeometry args={[5.6, 0.7]} /><meshStandardMaterial map={tex} transparent metalness={0.6} roughness={0.35} polygonOffset polygonOffsetFactor={-2} /></mesh>
-  </group>;
+  return <>
+    {/* müzenin çıkışı: Müdafaa-i Hukuk Kulesi, yüzü meydana (+z) */}
+    <group position={[EXIT_AT[0], 0.14, EXIT_AT[1]]}><BronzeDoor w={2.6} h={3.8} m={m} /></group>
+    <group position={[d.at[0], 0.14, d.at[1] + 0.6]} rotation-y={Math.PI}>
+      <BronzeDoor w={2.6} h={3.8} m={m} />
+      <mesh position={[0, 5.05, 0.03]}><planeGeometry args={[5.6, 0.7]} /><meshStandardMaterial map={tex} transparent metalness={0.6} roughness={0.35} polygonOffset polygonOffsetFactor={-2} /></mesh>
+    </group>
+  </>;
 }
 /** Oda kabuğu: içten görünen kutu */
 function Room({ x0, x1, z0, z1, y, h, wall, floor, ceil }: { x0: number; x1: number; z0: number; z1: number; y: number; h: number; wall: THREE.Material; floor: THREE.Material; ceil: THREE.Material }) {
@@ -460,7 +464,7 @@ function drawVaultPanel(c: HTMLCanvasElement, v: Vault, im?: HTMLImageElement) {
     const bx = 32, by = 108, bw = 540, bh = VP_H - 140;
     g.fillStyle = '#d9cfba'; g.fillRect(bx, by, bw, bh);
     if (im) { const k = Math.min(bw / im.width, bh / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, bx + (bw - w) / 2, by + (bh - h) / 2, w, h); }
-    g.fillStyle = '#2b241d'; g.font = '27px sans-serif'; wrap(g, v.text, 600, 150, VP_W - 632, 38, VP_H - 60);
+    g.fillStyle = '#2b241d'; g.font = '26px sans-serif'; wrap(g, v.text, 600, 134, VP_W - 632, 34, VP_H - 40);
   } else {
     g.font = '44px sans-serif'; wrap(g, v.text, 64, 200, VP_W - 128, 64, VP_H - 60);
   }
@@ -480,14 +484,14 @@ function VaultBay({ v, m }: { v: Vault; m: Materials }) {
   const pw = Math.min(4.2, (side === '-x' || side === '+x' ? v.d : v.w) - 1);
   return <group position={[v.c[0], y, v.c[1]]}>
     <mesh geometry={vault} material={m.mosaic} position={[0, 4.6, 0]} />
-    <mesh position={[off[0], 2.2, off[1]]} rotation-y={rot}><planeGeometry args={[pw, pw / (VP_W / VP_H)]} /><meshStandardMaterial map={tex} roughness={0.85} emissive="#ffffff" emissiveMap={tex} emissiveIntensity={0.15} /></mesh>
+    <mesh position={[off[0], 2.2, off[1]]} rotation-y={rot}><planeGeometry args={[pw, pw / (VP_W / VP_H)]} /><meshBasicMaterial map={tex} color="#dcd6cc" /></mesh>{/* ışıksız: üstteki lamba yazıyı soldurmasın */}
   </group>;
 }
 /* ---------- 1. bölüm vitrinleri ---------- */
 function ShowcaseObj({ s, m }: { s: Showcase; m: Materials }) {
   const [w, h, d] = s.size, top = 0.9;
   const obj = s.kind === 'kiyafet' ? <group position={[0, top, 0]}>{[-0.8, 0.8].map((x) => <group key={x} position={[x, 0, 0]}><mesh position={[0, 0.7, 0]} scale={[0.32, 1.1, 0.2]} geometry={BOX}><meshStandardMaterial color={x < 0 ? '#2b2f3a' : '#4a4a3a'} /></mesh><mesh position={[0, 1.38, 0]}><sphereGeometry args={[0.1, 10, 8]} /><meshStandardMaterial color="#c9bfae" /></mesh></group>)}</group>
-    : s.kind === 'fox' ? <group position={[0, top + 0.25, 0]}><mesh scale={[0.55, 0.22, 0.22]}><sphereGeometry args={[1, 12, 8]} /><meshStandardMaterial color="#e9e1d0" /></mesh><mesh position={[0.48, 0.16, 0]} scale={[0.18, 0.15, 0.13]}><sphereGeometry args={[1, 10, 8]} /><meshStandardMaterial color="#e9e1d0" /></mesh>{[-0.3, 0.3].flatMap((x) => [-0.1, 0.1].map((z) => <mesh key={`${x}${z}`} position={[x, -0.25, z]} scale={[0.05, 0.25, 0.05]} geometry={BOX}><meshStandardMaterial color="#e2d8c4" /></mesh>))}</group>
+    : s.kind === 'fox' ? <group position={[0, top + 0.42, 0]}><FoksModel /></group>
     : s.kind === 'baston' ? <group position={[0, top, 0]}>{[-0.9, -0.45, 0, 0.45, 0.9].map((x) => <mesh key={x} position={[x, 0.5, 0]} rotation-z={0.08} scale={[0.025, 1, 0.025]} geometry={CYL}><meshStandardMaterial color="#3a2414" roughness={0.4} /></mesh>)}</group>
     : s.kind === 'sofra' ? <group position={[0, top + 0.05, 0]}>{[-0.9, -0.3, 0.3, 0.9].map((x) => <mesh key={x} position={[x, 0, 0]} scale={[0.22, 0.03, 0.22]} geometry={CYL}><meshStandardMaterial color="#f4f1ea" roughness={0.2} /></mesh>)}</group>
     : <group position={[0, top + 0.12, 0]}>{[-0.8, -0.2, 0.4, 1].map((x, i) => <mesh key={x} position={[x, 0.08 * i, 0]} scale={[0.25, 0.25 + 0.15 * i, 0.2]} geometry={BOX}><meshStandardMaterial color={['#7a5a34', '#a8a19a', '#2f3b4a', '#8f3b34'][i]} metalness={0.3} roughness={0.5} /></mesh>)}</group>;
@@ -501,6 +505,19 @@ function ShowcaseObj({ s, m }: { s: Showcase; m: Materials }) {
     <mesh geometry={BOX} material={m.bronze} position={[0, h + 0.04, 0]} scale={[w + 0.04, 0.08, d + 0.04]} />
   </group>;
 }
+/** Foks: küçük, dik kulaklı köpek (temsilî); elipsoit parçalar: konum, ölçek, renk, dönüş, 15 parça */
+const FOKS_PARTS: [V3, V3, string, number][] = [
+  [[0, 0, 0], [0.38, 0.17, 0.15], '#e9e1d0', 0], [[0.24, 0.02, 0], [0.19, 0.2, 0.16], '#e9e1d0', 0],      // gövde, göğüs
+  [[0.36, 0.14, 0], [0.12, 0.17, 0.11], '#e9e1d0', -0.5], [[0.46, 0.27, 0], [0.15, 0.12, 0.115], '#d9c6a2', 0],   // boyun, baş
+  [[0.6, 0.23, 0], [0.11, 0.065, 0.065], '#e9e1d0', -0.15], [[0.705, 0.24, 0], [0.022, 0.02, 0.024], '#1c1815', 0],   // burun
+  [[-0.42, 0.16, 0], [0.04, 0.17, 0.04], '#e9e1d0', 0.7],                                              // kuyruk
+  ...[-1, 1].flatMap((s): [V3, V3, string, number][] => [
+    [[0.41, 0.36, s * 0.08], [0.045, 0.085, 0.03], '#a98a5c', 0.15], [[0.575, 0.3, s * 0.065], [0.016, 0.016, 0.014], '#1c1815', 0],   // kulak, göz
+    [[0.27, -0.2, s * 0.08], [0.055, 0.22, 0.055], '#e2d8c4', 0], [[-0.25, -0.2, s * 0.08], [0.065, 0.22, 0.065], '#e2d8c4', 0],      // bacaklar
+  ]),
+];
+const FOKS_GEO = new THREE.SphereGeometry(1, 10, 7);
+const FoksModel = () => <>{FOKS_PARTS.map(([p, sc, c, r], i) => <mesh key={i} geometry={FOKS_GEO} position={p} scale={sc} rotation-z={r}><meshStandardMaterial color={c} roughness={0.9} /></mesh>)}</>;
 /* ---------- kitaplık ---------- */
 function Library({ m }: { m: Materials }) {
   const L = LIBRARY, y = MUSE2.y, h = 5;
@@ -522,7 +539,7 @@ function Library({ m }: { m: Materials }) {
 }
 
 /** Müze 1 duvar tabloları: tonoz panolarındaki gerçek dönem fotoğrafları (Commons); çerçeve fotoğrafın en-boy oranına uyar */
-const FRAME_PHOTOS = Object.keys(PHOTOS).filter((k) => k.startsWith('tonoz-') && k !== 'tonoz-0');   // 0: günümüz fotoğrafı, tabloda değil
+const FRAME_PHOTOS = Object.keys(PHOTOS).filter((k) => k.startsWith('tonoz-') && k !== 'tonoz-1');   // 1: günümüz fotoğrafı, tabloda değil
 const FRAME_BLANK = (() => { const t = new THREE.DataTexture(new Uint8Array([217, 207, 186, 255]), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; })();   // yüklenene kadar: aynı shader (map'li) kalsın
 function FramedPhoto({ k, p, ry }: { k: string; p: V3; ry: number }) {
   const [tex, setTex] = useState<THREE.Texture | null>(null);
@@ -586,6 +603,7 @@ function Muse2({ m }: { m: Materials }) {
     {VAULTS.map((v) => <VaultBay key={v.i} v={v} m={m} />)}
     {PANORAMAS.map((p) => <PanoramaRoom key={p.id} p={p} m={m} />)}
     <Library m={m} />
+    <group position={[0, y, 0]}><ShowcaseObj s={FOKS} m={m} /></group>
     <DoorSign at={[M.x0 + 0.2, -MUSE2_DOOR_Z]} facing={Math.PI / 2} label="← 1. bölüm" y={y} m={m} />
     <DoorSign at={[M.x0 + 0.2, MUSE2_DOOR_Z]} facing={Math.PI / 2} label="Çıkış" y={y} m={m} />
     {/* ışık: halka koridor ve panoramalar (resimler hafif öz ışıklı) */}
