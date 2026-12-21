@@ -46,6 +46,8 @@ Not: anitkabir.tsk.tr ve Vikipedi sayfaları çalışma ortamından açılamadı
   - Müze zemini meydanın 0,9 m altına alındı; 7 m'lik panoramalar ancak böyle sığıyor.
   - Bölümler arasında kapıdan "ışınlanılır".
 - Panorama resimleri ve maketleri canlandırmadır.
+- Panorama bölümü: girişten kitaplığa düz koridor, sol–sağ–sol üç yarım daire oda (Çanakkale, Sakarya, Büyük Taarruz). Oda düzeni temsilîdir; resimler gerçek panoramanın fotoğraflarından birleştirilip ışığı eşitlendi (`public/foto/anitkabir/pano/{canakkale,sakarya,taarruz}.jpg`).
+- Şeref Holü camları boştur (levha ve gökyüzü resmi yok). Hol ile dış pencereler arasındaki yan galeriler sade ve yürünmezdir.
 - 18 tonozdaki pano başlıkları ve sırası temsilîdir.
 - 1. bölümdeki vitrin nesneleri temsilîdir.
 - Mezar odası (sekizgen, piramidal örtülü) ziyarete kapalı olduğu için modellenmedi.

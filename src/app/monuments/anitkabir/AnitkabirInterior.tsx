@@ -4,9 +4,8 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { MAUSOLEUM, PODIUM_H, mausoleumColumns, type V3 } from './layout';
-import { COL_Z, DOORS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, PANO_WALLS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SARC_STAND, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
+import { COL_Z, DOORS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, CORR, PANO_DOOR, PANO_MAKET, PANO_WALL_T, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SARC_STAND, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
 import type { Materials } from './materials';
 import { PHOTOS } from './photos';
 import { GENCLIGE_HITABE, ONUNCU_YIL } from './inscriptions';
@@ -29,6 +28,10 @@ function groinVault(w: number, d: number, rise: number, n = 14) {
 }
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')!); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
 function rnd(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
+/** yan oyuk pencerelerin x merkezleri (7 bölmede birer) */
+const nicheXs = () => { const xs = pierXs(), out: number[] = []; for (let i = 1; i < xs.length - 2; i++) out.push((xs[i] + xs[i + 1]) / 2); return out; };
+/** hol yan duvarının galeriye bakan dış yüzü */
+const GAL_Z = HALL.pierZ + HALL.pier / 2 + 0.02;
 
 /* =========================================================
    ŞEREF HOLÜ — dış kabuk (sütun hattında; yan cephede sütun araları pencere)
@@ -37,12 +40,12 @@ export function HallShell({ m, glb = false }: { m: Materials; glb?: boolean }) {
   const { front, x0, x1, door, window: win } = HALL, H = MAUSOLEUM.colH, y0 = PODIUM_H, hz = COL_Z;
   const sideCols = useMemo(() => mausoleumColumns().filter((c) => Math.abs(Math.abs(c[2]) - hz) < 0.01 && c[0] > front - 1).map((c) => c[0]).sort((a, b) => a - b), [hz, front]);
   const bays = useMemo(() => { const xs = [front, ...sideCols.filter((x) => x > front + 0.8 && x < x1)], out: { a: number; b: number }[] = []; for (let i = 0; i < xs.length - 1; i++) out.push({ a: xs[i] + (i === 0 ? 0 : 0.75), b: xs[i + 1] - 0.75 }); out.push({ a: xs[xs.length - 1] + 0.75, b: x1 + 1.2 }); return out; }, [sideCols, front, x1]);
-  const win3 = useMemo(() => { const glass: { p: V3; s: V3 }[] = [], para: { p: V3; s: V3 }[] = [], band: { p: V3; s: V3 }[] = [], mull: { p: V3; s: V3 }[] = [];
+  const win3 = useMemo(() => { const para: { p: V3; s: V3 }[] = [], band: { p: V3; s: V3 }[] = [], mull: { p: V3; s: V3 }[] = [];
     for (const s of [-1, 1]) for (const b of bays) { const L = b.b - b.a, cx = (b.a + b.b) / 2, z = s * hz;
-      para.push({ p: [cx, y0 + 0.6, z], s: [L, 1.2, 0.6] }); band.push({ p: [cx, y0 + 13.6, z], s: [L, 1.6, 0.6] }); glass.push({ p: [cx, y0 + 7.0, z], s: [L, 11.6, 0.05] });
+      para.push({ p: [cx, y0 + 0.6, z], s: [L, 1.2, 0.6] }); band.push({ p: [cx, y0 + 13.6, z], s: [L, 1.6, 0.6] });
       for (let k = 1; k < 3; k++) mull.push({ p: [b.a + (L * k) / 3, y0 + 7.0, z], s: [0.12, 11.6, 0.14] });
       for (const yy of [4.2, 8.6]) mull.push({ p: [cx, y0 + yy, z], s: [L, 0.12, 0.14] }); }
-    return { glass, para, band, mull }; }, [bays, hz, y0]);
+    return { para, band, mull }; }, [bays, hz, y0]);
   const sd = HALL.sideDoor, D = x0 - front;
   const segs = [[-hz, -sd.z - sd.w / 2], [-sd.z + sd.w / 2, -door.w / 2], [door.w / 2, sd.z - sd.w / 2], [sd.z + sd.w / 2, hz]];
   const fx = (front + x0) / 2;
@@ -55,8 +58,8 @@ export function HallShell({ m, glb = false }: { m: Materials; glb?: boolean }) {
     <mesh geometry={BOX} material={m.steel} position={[fx, y0 + 1.1 + ph / 2, z - s * 0.01]} scale={[pw + 0.12, ph + 0.12, 0.03]} />
     <mesh material={panels[i]} position={[fx, y0 + 1.1 + ph / 2, z - s * 0.03]} rotation-y={s < 0 ? 0 : Math.PI}><planeGeometry args={[pw, ph]} /></mesh>
   </group>; });
-  // Blender modeli: duvarlar modelden; burada yalnız açık duran kafes kapı kanatları ve yazıt levhaları
-  if (glb) return <group>{gates}{plaques}</group>;
+  // Blender modeli: duvarlar modelden; burada açık duran kafes kapı kanatları, yazıt levhaları ve camların ardındaki yan galeriler
+  if (glb) return <group>{gates}{plaques}<SideGalleries m={m} /></group>;
   return (
     <group>
       {/* kalın ön duvar: ortada büyük geçit, iki yanında dar geçitler; aralarında iri payeler */}
@@ -79,12 +82,31 @@ export function HallShell({ m, glb = false }: { m: Materials; glb?: boolean }) {
       {/* yan cephe: sütun araları korkuluk + bronz kayıtlı yüksek pencere + üst kuşak (sütunla hol arasında koridor YOK) */}
       <Inst mat={m.travertineLight} items={win3.para} /><Inst mat={m.travertineLight} items={win3.band} />
       <Inst mat={m.bronze} items={win3.mull} />
+      <SideGalleries m={m} />
       {/* arka duvar: ortada Ankara Kalesi'ne bakan büyük pencere */}
       {[-1, 1].map((s) => <B key={'a' + s} p={[x1 + 0.6, y0 + H / 2, s * (win.halfW + (hz - win.halfW) / 2)]} s={[1.2, H, hz - win.halfW]} m={m.travertineLight} />)}
       <B p={[x1 + 0.6, y0 + win.y0 / 2, 0]} s={[1.2, win.y0, win.halfW * 2]} m={m.travertineLight} />
       <B p={[x1 + 0.6, y0 + win.y1 + (H - win.y1) / 2, 0]} s={[1.2, H - win.y1, win.halfW * 2]} m={m.travertineLight} />
     </group>
   );
+}
+
+/** Holün iki yanındaki galeri: dış pencerelerle oyuk pencereler arasındaki gerçek mekân. Camlar boş olduğundan içeriden dışarısı,
+ *  dışarıdan içerisi bu mekânın içinden görünür. Yürünmez; döşeme, tavan, hol duvarının arka yüzü (oyuklar açık) ve uç duvar. */
+function SideGalleries({ m }: { m: Materials }) {
+  const items = useMemo(() => {
+    const { x0, x1, floorY: y, sideNiche: sn } = HALL, zo = COL_Z - 0.5, top = 13.3, cx = (x0 + x1) / 2, L = x1 - x0, nTop = sn.y0 + sn.h;
+    const wall: { p: V3; s: V3 }[] = [], floor: { p: V3; s: V3 }[] = [], ceil: { p: V3; s: V3 }[] = [];
+    for (const s of [-1, 1]) {
+      const zc = (s * (GAL_Z + zo)) / 2, D = zo - GAL_Z, z = s * GAL_Z, strip = (a: number, b: number, ya: number, yb: number) => wall.push({ p: [(a + b) / 2, y + (ya + yb) / 2, z], s: [b - a, yb - ya, 0.04] });
+      floor.push({ p: [cx, y + 0.01, zc], s: [L, 0.04, D] }); ceil.push({ p: [cx, y + top, zc], s: [L, 0.1, D] });
+      strip(x0, x1, nTop, top); strip(x0, x1, 0, sn.y0);
+      let from = x0; for (const x of nicheXs()) { strip(from, x - sn.w / 2, sn.y0, nTop); from = x + sn.w / 2; } strip(from, x1, sn.y0, nTop);
+      wall.push({ p: [x0 + 0.03, y + top / 2, zc], s: [0.06, top, D] });
+    }
+    return { wall, floor, ceil };
+  }, []);
+  return <group><Inst mat={m.travertineLight} items={items.wall} /><Inst mat={m.whiteMarble} items={items.floor} /><Inst mat={m.travertineLight} items={items.ceil} /></group>;
 }
 
 /* =========================================================
@@ -95,29 +117,19 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
   // siyah meşaleler, kırmızı-beyaz çizgili tavan (ortaya yakın iki renkli şerit), cilalı kırmızı mermer zemin, arkada dar beyaz çerçeveli
   // nişte kemerli kafesli pencere, dibinde küçük lahit, önünde pahlı beyaz kaide ve halka
   const { x0, x1, nave, pierZ, pier, floorY, ceilY, niche, window: win, door, sideNiche: sn } = HALL, len = x1 - x0, cx = (x0 + x1) / 2;
-  const xs = useMemo(() => pierXs(), []);
   const wz = pierZ - pier / 2;                                       // yan duvarın iç yüzü
   const H = ceilY - floorY, nTop = sn.y0 + sn.h;
   const items = useMemo(() => {
-    const nx: number[] = []; for (let i = 1; i < xs.length - 2; i++) nx.push((xs[i] + xs[i + 1]) / 2);   // 7 bölmede birer oyuk pencere
-    const mull: { p: V3; s: V3 }[] = [], screen: { p: V3; s: V3 }[] = [];
-    const lower: { p: V3; s: V3 }[] = [], sill: { p: V3; s: V3 }[] = [], jamb: { p: V3; s: V3 }[] = [], glow: { p: V3; s: V3 }[] = [];
+    const nx = nicheXs(), jd = GAL_Z + 0.02 - wz;   // çerçeve, duvar kalınlığını galeriye kadar kaplar
+    const lower: { p: V3; s: V3 }[] = [], sill: { p: V3; s: V3 }[] = [], jamb: { p: V3; s: V3 }[] = [];
     const tStem: { p: V3; s: V3 }[] = [], tFoot: { p: V3; s: V3 }[] = [], tFlame: { p: V3; s: V3 }[] = [], tCup: { p: V3; s: V3 }[] = [];
     for (const s of [-1, 1]) {
       let from = x0;
       for (const x of nx) { const a = x - sn.w / 2, b = x + sn.w / 2;
         lower.push({ p: [(from + a) / 2, floorY + nTop / 2, s * pierZ], s: [a - from, nTop, pier] }); from = b;
         sill.push({ p: [x, floorY + sn.y0 / 2, s * pierZ], s: [sn.w, sn.y0, pier] });
-        for (const e of [a, b]) jamb.push({ p: [e + (e === a ? 0.03 : -0.03), floorY + sn.y0 + sn.h / 2, s * (wz + sn.depth / 2)], s: [0.06, sn.h, sn.depth] });
-        jamb.push({ p: [x, floorY + nTop - 0.03, s * (wz + sn.depth / 2)], s: [sn.w, 0.06, sn.depth] });
-        jamb.push({ p: [x, floorY + sn.y0 + 0.03, s * (wz + sn.depth / 2)], s: [sn.w, 0.06, sn.depth] });
-        const yc = floorY + sn.y0 + sn.h / 2, zb = wz + sn.depth;
-        glow.push({ p: [x, yc, s * (zb - 0.02)], s: [sn.w + 0.04, sn.h + 0.04, 1] });   // oyuğu tam kapatsın: kenardan dışarısı görünmesin
-        // pencere: ince beyaz kayıtlarla 3 x 2 bölmeli; cam levha yok, buzlu ışık doğrudan görünür
-        for (const dx of [-sn.w / 6, sn.w / 6]) mull.push({ p: [x + dx, yc, s * (zb - 0.07)], s: [0.05, sn.h - 0.1, 0.05] });
-        mull.push({ p: [x, yc + 0.35, s * (zb - 0.07)], s: [sn.w - 0.1, 0.05, 0.05] });
-        // oyuğun gerisini kapatan duvar parçası
-        lower.push({ p: [x, floorY + sn.y0 + sn.h / 2, s * (wz + sn.depth + (pier - sn.depth) / 2)], s: [sn.w, sn.h, pier - sn.depth] });
+        for (const e of [a, b]) jamb.push({ p: [e + (e === a ? 0.03 : -0.03), floorY + sn.y0 + sn.h / 2, s * (wz + jd / 2)], s: [0.06, sn.h, jd] });
+        for (const yy of [nTop - 0.03, sn.y0 + 0.03]) jamb.push({ p: [x, floorY + yy, s * (wz + jd / 2)], s: [sn.w, 0.06, jd] });
       }
       lower.push({ p: [(from + x1) / 2, floorY + nTop / 2, s * pierZ], s: [x1 - from, nTop, pier] });
     }
@@ -126,25 +138,16 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       tStem.push({ p: [t[0], floorY + 1.3, z], s: [0.045, 2.5, 0.045] });
       tCup.push({ p: [t[0], floorY + 2.6, z], s: [1, 1, 1] });
       tFlame.push({ p: [t[0], floorY + 2.95, z], s: [0.2, 0.5, 0.2] }); }
-    return { lower, sill, jamb, glow, mull, screen, tStem, tFoot, tCup, tFlame };
-  }, [xs, x0, x1, floorY, wz, pierZ, pier, sn, nTop]);
-  const glass = useMemo(() => windowGlass(), []);
-  // pencereden görünen dış ortam: gündüz öğle, gece gece HDRI'si (dış sahneyle aynı dosyalar, tarayıcı önbelleğinden gelir)
-  useEffect(() => {
-    let tex: THREE.DataTexture | null = null, dead = false;
-    new RGBELoader().load(`${import.meta.env.BASE_URL}anitkabir/${night ? 'dikhololo_night_1k.hdr' : 'countrytrax_midday_1k.hdr'}`, (t) => {
-      if (dead) { t.dispose(); return; }
-      tex = t; for (const mm of [glass.sky, glass.side]) { const u = mm.uniforms; u.map.value = t; u.has.value = 1; u.exposure.value = night ? 0.8 : 1.6; }
-    });
-    return () => { dead = true; tex?.dispose(); for (const mm of [glass.sky, glass.side]) { mm.uniforms.has.value = 0; mm.uniforms.map.value = null; } };
-  }, [glass, night]);
+    return { lower, sill, jamb, tStem, tFoot, tCup, tFlame };
+  }, [x0, x1, floorY, wz, pierZ, pier, sn, nTop]);
+  const arch = useMemo(() => windowArch(), []), grille = useMemo(() => windowGrille(), []);
   const flameMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffb347' }), []);
   const cup = useMemo(() => new THREE.LatheGeometry([[0, -0.12], [0.04, -0.12], [0.06, 0], [0.3, 0.16], [0.46, 0.26], [0.47, 0.29], [0.44, 0.29], [0.28, 0.2], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y)), 20), []);
   // pahlı beyaz kaide: üst yüzü yanlardan ve önden içeri çekik
   const plinth = useMemo(() => { const g = new THREE.BoxGeometry(SARC_PLINTH.len, SARC_PLINTH.h, SARC_PLINTH.halfW * 2); const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setZ(i, p.getZ(i) * 0.77); if (p.getX(i) < 0) p.setX(i, p.getX(i) + 1.2); }
     g.computeVertexNormals(); return g; }, []);
-  useEffect(() => () => { Object.values(glass).forEach((g) => { if (g instanceof THREE.Material) { const mm = g as unknown as THREE.MeshBasicMaterial; mm.map?.dispose(); mm.alphaMap?.dispose(); g.dispose(); } else g.dispose(); }); cup.dispose(); plinth.dispose(); flameMat.dispose(); }, [glass, cup, plinth, flameMat]);
+  useEffect(() => () => { arch.dispose(); grille.alphaMap?.dispose(); grille.dispose(); cup.dispose(); plinth.dispose(); flameMat.dispose(); }, [arch, grille, cup, plinth, flameMat]);
   const nx0 = x1 - niche.depth;                                       // nişin ağzı (arka duvarın hol yüzü)
   const fr = 0.45;                                                    // niş ağzındaki düz beyaz çerçeve
   // Blender modeli (BlenderModel.tsx) yüklenene ya da yüklenemezse gösterilen kod kabuğu
@@ -182,16 +185,12 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       </group>)}
       {/* oyuk çerçevesi kodda: pişirilmiş modelin ince yüzlerindeki ışık haritası lekelerini örter */}
       <Inst mat={m.tombWhite} items={items.jamb} />
-      <Inst mat={glass.gold} items={items.screen} />
       {/* siyah meşaleler: ince gövde, geniş sığ huni çanak */}
       <Inst geo={CYL} mat={m.ironBlack} items={items.tFoot} /><Inst geo={CYL} mat={m.ironBlack} items={items.tStem} /><Inst geo={cup} mat={m.ironBlack} items={items.tCup} />
       {night && <Inst geo={CYL} mat={flameMat} items={items.tFlame} />}
-      {/* kemerli pencere: kalın beyaz kemer çerçevesi (derinlikli), arkada ışık alan mavi-yeşil cam, önünde ayrı duran kafes ve yansıtan cam */}
-      <group position={[x1, floorY + (win.y0 + win.y1) / 2, 0]} rotation-y={-Math.PI / 2}>
-        {!glb && <mesh geometry={glass.arch} material={m.tombWhite} castShadow receiveShadow />}
-        <mesh material={glass.sky} position={[0, 0, -0.35]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
-        <mesh material={glass.grille} position={[0, 0, -0.12]}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
-      </group>
+      {/* kemerli pencere: kalın beyaz kemer çerçevesi ve mavi-yeşil halkalı kafes; cam yok, aralıklardan gerçek dışarısı görünür */}
+      <mesh material={grille} position={[x1 + 0.12, floorY + (win.y0 + win.y1) / 2, 0]} rotation-y={-Math.PI / 2}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
+      {!glb && <mesh geometry={arch} material={m.tombWhite} position={[x1, floorY + (win.y0 + win.y1) / 2, 0]} rotation-y={-Math.PI / 2} castShadow receiveShadow />}
       {/* fotoğraf 2: pahlı geniş beyaz kaide, üstünde yüksek beyaz sehpa ve iri kırmızı mermer lahit; önünde kapıya dönük çelenk */}
       <Sarcophagus m={m} floorY={floorY} plinth={plinth} x1={x1} />
       <spotLight position={[SARCOPHAGUS[0] - 6, floorY + 10, 0]} target-position={[SARCOPHAGUS[0], floorY + 2, 0]} color="#fff0d8" intensity={night ? 1400 : 650} angle={0.42} penumbra={0.9} distance={24} decay={2} />
@@ -233,27 +232,17 @@ function Sarcophagus({ m, floorY, plinth, x1 }: { m: Materials; floorY: number; 
     </group>
   </group>;
 }
-/** Arka pencereden dışarısı: pencere bir kapı gibi davranır, bakış yönüne göre gerçek dış ortam fotoğrafı (equirect HDRI) örneklenir.
- *  HDRI yüklenene kadar açık gökyüzü degradesi görünür. */
-function outsideView(fallback: THREE.Texture, tilt = 0) {
-  return new THREE.ShaderMaterial({
-    uniforms: { map: { value: null as THREE.Texture | null }, fallback: { value: fallback }, has: { value: 0 }, exposure: { value: 1.6 }, tilt: { value: tilt } },
-    vertexShader: `varying vec3 vW; varying vec2 vUv; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform sampler2D map; uniform sampler2D fallback; uniform float has; uniform float exposure; uniform float tilt; varying vec3 vW; varying vec2 vUv;
-      void main() {
-        vec3 d = normalize(vW - cameraPosition); d.y -= tilt; d = normalize(d);   // yüksek pencerede ufuk aşağı indirilir (tepe üstündeyiz)
-        vec2 uv = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830989 + 0.5);
-        vec3 c = has > 0.5 ? texture2D(map, uv).rgb * exposure : texture2D(fallback, vUv).rgb;
-        gl_FragColor = vec4(c, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-    toneMapped: true,
-  });
+/** Arka pencerenin kafesi: halka + baklava deseni; aralıklar tam saydam */
+function windowGrille() {
+  const { halfW: hw, y0, y1 } = HALL.window;
+  const t = canvasTex(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#fff'; g.lineWidth = 11;
+    for (const [x, y] of [[128, 128], [0, 0], [256, 0], [0, 256], [256, 256]]) { g.beginPath(); g.arc(x, y, 96, 0, 7); g.stroke(); }
+    g.beginPath(); g.moveTo(128, 30); g.lineTo(226, 128); g.lineTo(128, 226); g.lineTo(30, 128); g.closePath(); g.stroke(); });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set((hw * 2) / 0.6, (y1 - y0) / 0.6); t.colorSpace = THREE.NoColorSpace;
+  return new THREE.MeshStandardMaterial({ color: '#7fb5b5', roughness: 0.5, metalness: 0.1, emissive: '#3d7a7c', emissiveIntensity: 0.5, alphaMap: t, alphaTest: 0.5, side: THREE.DoubleSide });
 }
-/** Hol camları (fotoğraf 2): yan oyuklarda buzlu beyaz ışık, arka pencerede mavi-yeşil gökyüzü ışığı, önlerinde ayrı duran kafesler
- *  ve ortam haritasını yansıtan ince cam levha. Kemer çerçevesi gerçek kalınlıkta (ExtrudeGeometry). */
-function windowGlass() {
+/** Arka pencerenin kemer çerçevesi: gerçek kalınlıkta (ExtrudeGeometry); cam yok */
+function windowArch() {
   const { halfW: hw, y0, y1 } = HALL.window, Hh = y1 - y0, t = 0.3, r = hw - t;
   const outer = new THREE.Shape(); outer.moveTo(-hw, -Hh / 2); outer.lineTo(hw, -Hh / 2); outer.lineTo(hw, Hh / 2); outer.lineTo(-hw, Hh / 2); outer.closePath();
   const hole = new THREE.Path(); const top = Hh / 2 - t - r;
@@ -261,23 +250,7 @@ function windowGlass() {
   outer.holes.push(hole);
   const arch = new THREE.ExtrudeGeometry(outer, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2, curveSegments: 28 });
   arch.translate(0, 0, 0.02);
-  const skyTex = canvasTex(64, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#e6f6f4'); gr.addColorStop(1, '#bfe2df'); g.fillStyle = gr; g.fillRect(0, 0, 64, 512); });
-  // arka pencere kafesi: halka + baklava, siyah zemin üzerine beyaz çizgi = görünen kısım
-  const grilleA = canvasTex(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#fff'; g.lineWidth = 11;
-    g.beginPath(); g.arc(128, 128, 96, 0, 7); g.stroke(); for (const [x, y] of [[0, 0], [256, 0], [0, 256], [256, 256]]) { g.beginPath(); g.arc(x, y, 96, 0, 7); g.stroke(); }
-    g.beginPath(); g.moveTo(128, 30); g.lineTo(226, 128); g.lineTo(128, 226); g.lineTo(30, 128); g.closePath(); g.stroke(); });
-  grilleA.wrapS = grilleA.wrapT = THREE.RepeatWrapping; grilleA.repeat.set(hw * 2 / 0.6, Hh / 0.6); grilleA.colorSpace = THREE.NoColorSpace;
-  // yan oyuk paravanı: sık geçmeli altın kafes
-  const grilleB = canvasTex(128, 128, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#fff'; g.lineWidth = 10;
-    g.beginPath(); g.moveTo(64, 4); g.lineTo(124, 64); g.lineTo(64, 124); g.lineTo(4, 64); g.closePath(); g.stroke(); g.lineWidth = 6; g.strokeRect(0, 0, 128, 128); });
-  grilleB.wrapS = grilleB.wrapT = THREE.RepeatWrapping; grilleB.repeat.set(4, 12); grilleB.colorSpace = THREE.NoColorSpace;
-  return {
-    arch,
-    sky: outsideView(skyTex, 0.32),
-    side: outsideView(skyTex),   // yan oyuklar: göz hizasında, ufuk düz
-    grille: new THREE.MeshStandardMaterial({ color: '#7fb5b5', roughness: 0.5, metalness: 0.1, emissive: '#3d7a7c', emissiveIntensity: 0.5, alphaMap: grilleA, alphaTest: 0.5, side: THREE.DoubleSide }),
-    gold: new THREE.MeshStandardMaterial({ color: '#d8b04e', roughness: 0.4, metalness: 0.25, emissive: '#6a4e14', emissiveIntensity: 0.5, alphaMap: grilleB, alphaTest: 0.5, side: THREE.DoubleSide }),
-  };
+  return arch;
 }
 
 /* =========================================================
@@ -350,57 +323,119 @@ function DoorSign({ at, facing, label, y, m }: { at: [number, number]; facing: n
   </group>;
 }
 
-/* ---------- panorama resimleri (canlandırma) ---------- */
-const PANO_PHOTOS: Record<string, number> = { canakkale: 4, sakarya: 3, taarruz: 3 };
-function paintPanorama(p: Panorama) {
-  const W = 4096, H = Math.round((W * p.h) / p.w), r = rnd(p.id.length * 97);
-  return canvasTex(W, H, (g) => {
-    const sky = g.createLinearGradient(0, 0, 0, H * 0.6);
-    if (p.id === 'taarruz') { sky.addColorStop(0, '#7d8fb0'); sky.addColorStop(0.7, '#f0b27a'); sky.addColorStop(1, '#f6d6a8'); }
-    else if (p.id === 'canakkale') { sky.addColorStop(0, '#9fb9cf'); sky.addColorStop(1, '#e8e2d2'); }
-    else { sky.addColorStop(0, '#a9b6c2'); sky.addColorStop(1, '#e6dcc4'); }
-    g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    const ridge = (y: number, amp: number, col: string, f: number) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 8) g.lineTo(x, y + Math.sin(x * f + y) * amp + Math.sin(x * f * 3.1) * amp * 0.3); g.lineTo(W, H); g.fill(); };
-    ridge(H * 0.42, H * 0.05, '#8f8f88', 0.006); ridge(H * 0.5, H * 0.06, '#9a8a62', 0.004);
-    if (p.id === 'canakkale') { g.fillStyle = '#4f7590'; g.fillRect(W * 0.45, H * 0.48, W * 0.55, H * 0.12);   // boğaz
-      for (let i = 0; i < 9; i++) { const x = W * (0.5 + r() * 0.48), y = H * (0.5 + r() * 0.08); g.fillStyle = '#2b2b2e'; g.fillRect(x, y, 40 + r() * 40, 8); g.fillRect(x + 12, y - 12, 8, 12); g.fillStyle = 'rgba(70,70,70,.5)'; g.beginPath(); g.ellipse(x + 16, y - 30, 14, 26, 0.3, 0, 7); g.fill(); } }
-    if (p.id === 'sakarya') { g.strokeStyle = '#5d7e8c'; g.lineWidth = 10; g.beginPath(); for (let x = 0; x <= W; x += 16) g.lineTo(x, H * 0.62 + Math.sin(x * 0.01) * 12); g.stroke(); }
-    ridge(H * 0.6, H * 0.04, '#a89466', 0.003);
-    g.fillStyle = '#b9a376'; g.fillRect(0, H * 0.72, W, H * 0.28);
-    for (let i = 0; i < 26; i++) { const x = r() * W, y = H * (0.35 + r() * 0.3), s = 20 + r() * 60; const gr = g.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, 'rgba(240,235,225,.75)'); gr.addColorStop(1, 'rgba(200,195,185,0)'); g.fillStyle = gr; g.fillRect(x - s, y - s, s * 2, s * 2); }   // top dumanı
-    for (let i = 0; i < 420; i++) { const x = r() * W, y = H * (0.62 + r() * 0.34), s = 3 + (y / H - 0.6) * 22; g.fillStyle = r() < 0.5 ? '#3a3328' : '#4d4232'; g.fillRect(x, y - s * 2, s * 0.7, s * 2); g.beginPath(); g.arc(x + s * 0.35, y - s * 2.3, s * 0.35, 0, 7); g.fill(); }   // asker silüetleri
-    if (p.id === 'taarruz') for (let i = 0; i < 18; i++) { const x = r() * W, y = H * 0.5 + r() * H * 0.15; g.fillStyle = 'rgba(255,200,120,.8)'; g.beginPath(); g.arc(x, y, 4 + r() * 6, 0, 7); g.fill(); }
-    g.fillStyle = 'rgba(0,0,0,.25)'; g.font = `bold ${Math.round(H * 0.05)}px sans-serif`; g.fillText('canlandırma', 20, H - 16);
-  });
+/* ---------- panorama bölümü: koridor ve üç yarım daire oda ---------- */
+/** Koridor kapılarının üstündeki numaralı başlık ve yanındaki tanıtım panosu */
+function panoSign(n: number, p: Panorama) {
+  return canvasTex(1024, 160, (g) => { g.fillStyle = '#7a1d1d'; g.fillRect(0, 0, 1024, 160); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'bold 54px serif'; g.fillText(`${n}. ${p.title}`, 512, 84, 980); });
 }
-function PanoramaRoom({ p, wall }: { p: Panorama; wall: THREE.Material }) {
-  const tex = useMemo(() => { const t = paintPanorama(p); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; return t; }, [p]), a = arcOf(p), y = MUSE2.y;   // içten bakılınca ayna olmasın
-  useEffect(() => {   // gerçek panoramanın fotoğrafları yan yana (Commons, Ray Swi-hymn, CC BY-SA 2.0); yüklenene kadar canlandırma görünür
-    const imgs = Array.from({ length: PANO_PHOTOS[p.id] }, (_, i) => Object.assign(new Image(), { src: `${import.meta.env.BASE_URL}foto/anitkabir/pano/${p.id}-${i + 1}.jpg` }));
-    let live = true;
-    Promise.all(imgs.map((im) => im.decode())).then(() => {
-      if (!live) return;
-      const c = tex.image as HTMLCanvasElement, g = c.getContext('2d')!, w = c.width / imgs.length, h = c.height;
-      imgs.forEach((im, i) => { const sh = Math.min(im.height, (im.width * h) / w); g.drawImage(im, 0, (im.height - sh) / 2, im.width, sh, i * w, 0, w, h); });
-      tex.needsUpdate = true;
-    }).catch(() => {});
-    return () => { live = false; };
-  }, [p.id, tex]);
-  const shell = useMemo(() => new THREE.CylinderGeometry(p.r + 0.3, p.r + 0.3, p.h + 0.2, 64, 1, true, p.theta - a / 2, a), [p, a]);
-  const geo = useMemo(() => new THREE.CylinderGeometry(p.r, p.r, p.h, 64, 1, true, p.theta - a / 2, a), [p, a]);
-  const maket = useMemo(() => { const g = new THREE.RingGeometry(p.r - 4.5, p.r - 0.05, 48, 4, p.theta - a / 2 - Math.PI / 2, a);   // halka XY düzleminde; X ekseninde yatırınca açı φ → (cos φ, −sin φ) = (sin θ, cos θ) g.rotateX(-Math.PI / 2);
-    const q = g.attributes.position as THREE.BufferAttribute, col: number[] = [], c = new THREE.Color(), r = rnd(5);
-    for (let i = 0; i < q.count; i++) { const d = Math.hypot(q.getX(i), q.getZ(i)), t = (d - (p.r - 4.5)) / 4.5; q.setY(i, Math.max(0, t) ** 1.6 * 1.6 + (r() - 0.5) * 0.12); c.set(t > 0.7 ? '#a99068' : '#8f7a55').offsetHSL(0, 0, (r() - 0.5) * 0.08); col.push(c.r, c.g, c.b); }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }, [p, a]);
+function panoIntro(p: Panorama) {
+  return canvasTex(640, 640, (g) => { g.fillStyle = '#efe7d4'; g.fillRect(0, 0, 640, 640); g.fillStyle = '#7a1d1d'; g.fillRect(0, 0, 640, 14); g.fillStyle = '#2b241d';
+    g.font = 'bold 42px serif'; const y = wrap(g, p.title, 40, 84, 560, 50, 200); g.font = '30px sans-serif'; wrap(g, p.text, 40, y + 66, 560, 42, 600); });
+}
+/** Girişten kitaplığa düz koridor: iki yanda düz duvarlar, oda kapıları, alçak aydınlık tavan ve kırmızı yol halısı */
+function PanoCorridor({ m }: { m: Materials }) {
+  const y = MUSE2.y, h = 5, xa = INNER.x0 - 0.3, xb = LIBRARY.x0, L = xb - xa, cx = (xa + xb) / 2, D = PANO_DOOR, T = PANO_WALL_T;
+  const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5a3d28', roughness: 0.55 }), []);
+  const carpet = useMemo(() => new THREE.MeshStandardMaterial({ color: '#7d1a22', roughness: 0.95 }), []);
+  const glow = useMemo(() => new THREE.MeshStandardMaterial({ color: '#fff7e8', emissive: '#fff1d6', emissiveIntensity: 1.1 }), []);
+  const roof = useMemo(() => new THREE.MeshBasicMaterial({ color: '#8f8472' }), []);   // tavana ışık alttan vurmaz: sabit açık ton
+  const signs = useMemo(() => PANORAMAS.map((p, i) => ({ head: panoSign(i + 1, p), intro: panoIntro(p) })), []);
+  useEffect(() => () => { wood.dispose(); carpet.dispose(); glow.dispose(); roof.dispose(); signs.forEach((s) => { s.head.dispose(); s.intro.dispose(); }); }, [wood, carpet, glow, roof, signs]);
+  const { wall, base } = useMemo(() => {
+    const wall: { p: V3; s: V3 }[] = [], base: { p: V3; s: V3 }[] = [];
+    for (const s of [-1, 1]) {
+      const z = s * CORR, H = MUSE2.h; let from = xa;   // duvar odanın tavanına kadar çıkar: odadan bakınca üstü açık kalmasın
+      const put = (a: number, b: number) => { wall.push({ p: [(a + b) / 2, y + H / 2, z], s: [b - a, H, T] }); base.push({ p: [(a + b) / 2, y + 0.5, z], s: [b - a, 1, T + 0.06] }); };
+      for (const p of PANORAMAS.filter((q) => Math.sign(q.c[1]) === s)) { put(from, p.c[0] - D.w / 2); wall.push({ p: [p.c[0], y + (D.h + H) / 2, z], s: [D.w, H - D.h, T] }); from = p.c[0] + D.w / 2; }
+      put(from, xb);
+    }
+    return { wall, base };
+  }, [xa, xb, y, D, T]);
+  return <group>
+    <Inst mat={m.plaster} items={wall} /><Inst mat={wood} items={base} />
+    <mesh geometry={BOX} material={roof} position={[cx, y + h + 0.05, 0]} scale={[L, 0.1, CORR * 2 - T]} />
+    <mesh geometry={BOX} material={m.plaster} position={[xa + 0.1, y + (h + MUSE2.h) / 2, 0]} scale={[0.6, MUSE2.h - h, CORR * 2]} />
+    {Array.from({ length: 8 }, (_, i) => <mesh key={i} geometry={BOX} material={glow} position={[xa + (L * (i + 0.5)) / 8, y + h - 0.02, 0]} scale={[3, 0.04, 0.7]} />)}
+    <mesh geometry={BOX} material={carpet} position={[cx, y + 0.015, 0]} scale={[L, 0.03, 2.6]} receiveShadow />
+    {PANORAMAS.map((p, i) => { const s = Math.cos(p.theta); return <group key={p.id} position={[p.c[0], y, p.c[1]]} rotation-y={s > 0 ? Math.PI : 0}>
+      {/* yerel +z koridora bakar: ahşap kasa, üstte başlık, yanda tanıtım panosu; oda halısı eşikten içeri girer */}
+      {[-1, 1].map((e) => <mesh key={e} geometry={BOX} material={wood} position={[e * (D.w / 2 - 0.02), D.h / 2, 0]} scale={[0.24, D.h, T + 0.16]} />)}
+      <mesh geometry={BOX} material={wood} position={[0, D.h, 0]} scale={[D.w + 0.2, 0.24, T + 0.16]} />
+      <mesh position={[0, D.h + 0.56, T / 2 + 0.03]}><planeGeometry args={[4.4, 0.69]} /><meshBasicMaterial map={signs[i].head} toneMapped={false} /></mesh>
+      <mesh geometry={BOX} material={wood} position={[D.w / 2 + 1.7, 2.1, T / 2 + 0.03]} scale={[2, 2, 0.05]} />
+      <mesh position={[D.w / 2 + 1.7, 2.1, T / 2 + 0.065]}><planeGeometry args={[1.86, 1.86]} /><meshStandardMaterial map={signs[i].intro} roughness={0.85} emissive="#ffffff" emissiveMap={signs[i].intro} emissiveIntensity={0.25} /></mesh>
+      <mesh geometry={BOX} material={carpet} position={[0, 0.012, 0]} scale={[D.w - 0.2, 0.024, CORR * 2 - 2.6]} />
+    </group>; })}
+  </group>;
+}
+/** maketin toprağı: seyir alanının kenarından resme doğru yükselir */
+const maketY = (t: number) => 0.12 + Math.max(0, t) ** 1.5 * 1.05;
+function PanoramaRoom({ p, m }: { p: Panorama; m: Materials }) {
+  const a = arcOf(p), y = MUSE2.y, R = p.r, ri = R - PANO_MAKET, TOP = p.h + 0.1;
+  const blank = useMemo(() => canvasTex(4, 4, (g) => { g.fillStyle = '#8d8778'; g.fillRect(0, 0, 4, 4); }), []);
+  const [img, setImg] = useState<THREE.Texture | null>(null);
+  useEffect(() => {   // gerçek panoramanın fotoğraflarından birleştirilmiş tek resim (Commons, Ray Swi-hymn, CC BY-SA 2.0)
+    let live = true, t: THREE.Texture | null = null;
+    new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}foto/anitkabir/pano/${p.id}.jpg`, (x) => { if (!live) { x.dispose(); return; }
+      x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; x.wrapS = THREE.RepeatWrapping; x.repeat.x = -1; t = x; setImg(x); });   // içten bakılınca ayna olmasın
+    return () => { live = false; t?.dispose(); };
+  }, [p.id]);
+  const tex = img ?? blank;
+  const geo = useMemo(() => {
+    const paint = new THREE.CylinderGeometry(R, R, p.h, 72, 1, true, p.theta - a / 2, a);
+    const half = (r0: number, r1: number) => { const g = r0 > 0 ? new THREE.RingGeometry(r0, r1, 72, 1, 0, Math.PI) : new THREE.CircleGeometry(r1, 72, 0, Math.PI); g.rotateX(Math.PI / 2); if (p.theta) g.rotateY(Math.PI); return g; };   // yarım daire, odanın içine doğru; yüzü aşağı
+    const floor = half(0, ri + 0.1); floor.scale(1, 1, 1);
+    const ceil = half(0, R), cove = half(R - 0.75, R - 0.45);
+    // maket: ızgara halka, engebeli; köşe rengi toprak tonları
+    const r = rnd(p.id.length * 31 + 5), nA = 90, nR = 8, pos: number[] = [], col: number[] = [], idx: number[] = [], c = new THREE.Color();
+    for (let i = 0; i <= nA; i++) for (let k = 0; k <= nR; k++) { const th = p.theta - a / 2 + (a * i) / nA, t = k / nR, d = ri + PANO_MAKET * t;
+      pos.push(Math.sin(th) * d, maketY(t) + (k ? (r() - 0.5) * 0.2 : 0), Math.cos(th) * d); c.set(p.id === 'canakkale' ? '#5d4a35' : '#7d6c4b').offsetHSL(0, 0, (r() - 0.5) * 0.1); col.push(c.r, c.g, c.b);
+      if (i < nA && k < nR) { const q = i * (nR + 1) + k; idx.push(q, q + 1, q + nR + 1, q + 1, q + nR + 2, q + nR + 1); } }
+    const maket = new THREE.BufferGeometry(); maket.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); maket.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); maket.setIndex(idx); maket.computeVertexNormals();
+    const curb = new THREE.CylinderGeometry(ri, ri, 0.36, 72, 1, true, p.theta - a / 2, a);
+    const rail = new THREE.TorusGeometry(ri - 0.05, 0.035, 8, 72, a); rail.rotateX(Math.PI / 2); rail.rotateY(p.theta + a / 2 - Math.PI / 2);
+    return { paint, floor, ceil, cove, maket, curb, rail, rock: new THREE.IcosahedronGeometry(1, 0), bag: new THREE.SphereGeometry(1, 10, 6) };
+  }, [p, a, R, ri]);
+  const props = useMemo(() => {   // makette siper eşyası (temsilî): kaya, kum torbası, kütük, sandık, kazık; korkuluk dikmeleri
+    const r = rnd(p.id.length * 131 + 7), at = (th: number, t: number, dy = 0): V3 => [Math.sin(th) * (ri + PANO_MAKET * t), maketY(t) + dy, Math.cos(th) * (ri + PANO_MAKET * t)];
+    type It = { p: V3; s: V3; r?: number }[]; const rock: It = [], bag: It = [], log: It = [], crate: It = [], post: It = [], stake: It = [];
+    const lo = p.theta - a / 2 + 0.06, span = a - 0.12;
+    for (let i = 0; i < 130; i++) { const s = 0.1 + r() ** 2 * 0.42, t = 0.12 + r() * 0.85; rock.push({ p: at(lo + r() * span, t, s * 0.2), s: [s * (1 + r() * 0.6), s * 0.75, s], r: r() * 6.3 }); }
+    for (let k = 0; k < 5; k++) { const th = lo + span * ((k + 0.5) / 5) + (r() - 0.5) * 0.12, da = 0.56 / ri;   // kum torbası siperleri: üç sıra
+      for (let row = 0; row < 3; row++) for (let j = 0; j < 6 - row; j++) { const q = th + (j - (5 - row) / 2) * da * 0.86; bag.push({ p: at(q, 0.42, 0.12 + row * 0.2), s: [0.31, 0.13, 0.19], r: q + (r() - 0.5) * 0.2 }); } }
+    for (let i = 0; i < 12; i++) { const th = lo + r() * span, L = 1.2 + r() * 1.2; log.push({ p: at(th, 0.6 + r() * 0.3, 0.12), s: [L, 0.16, 0.16], r: th + (r() - 0.5) * 1.2 }); }
+    for (let i = 0; i < 7; i++) { const th = lo + r() * span; crate.push({ p: at(th, 0.2 + r() * 0.12, 0.16), s: [0.75, 0.34, 0.42], r: th + (r() - 0.5) }); }
+    for (let i = 0; i < 16; i++) { const h = 0.7 + r() * 0.6; stake.push({ p: at(lo + r() * span, 0.65 + r() * 0.3, h * 0.35), s: [0.09, h, 0.09], r: r() * 3 }); }
+    const n = Math.round((a * ri) / 1.7); for (let i = 0; i <= n; i++) { const th = p.theta - a / 2 + 0.03 + ((a - 0.06) * i) / n; post.push({ p: [Math.sin(th) * (ri - 0.05), 0.5, Math.cos(th) * (ri - 0.05)], s: [0.025, 1, 0.025] }); }
+    return { rock, bag, log: [...log, ...stake], crate, post };
+  }, [p, a, ri]);
+  const mats = useMemo(() => ({
+    floor: new THREE.MeshStandardMaterial({ color: '#4b3222', roughness: 0.6, side: THREE.DoubleSide }), ceil: new THREE.MeshBasicMaterial({ color: '#5d554a', side: THREE.DoubleSide }),
+    cove: new THREE.MeshBasicMaterial({ color: '#fff0d2', side: THREE.DoubleSide }), earth: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }),
+    curb: new THREE.MeshStandardMaterial({ color: '#3a281b', roughness: 0.6, side: THREE.DoubleSide }), rock: new THREE.MeshStandardMaterial({ color: '#8a7c66', roughness: 1, flatShading: true }),
+    bag: new THREE.MeshStandardMaterial({ color: '#a08a62', roughness: 1 }), log: new THREE.MeshStandardMaterial({ color: '#5b4129', roughness: 0.95 }), crate: new THREE.MeshStandardMaterial({ color: '#77603c', roughness: 0.9 }),
+  }), []);
+  useEffect(() => () => { Object.values(geo).forEach((g) => g.dispose()); }, [geo]);
+  useEffect(() => () => { Object.values(mats).forEach((x) => x.dispose()); blank.dispose(); }, [mats, blank]);
+  const s = Math.cos(p.theta);
   return <group position={[p.c[0], y, p.c[1]]}>
-    <mesh geometry={geo} position={[0, p.h / 2 + 0.1, 0]}><meshStandardMaterial map={tex} side={THREE.BackSide} roughness={0.9} emissive="#ffffff" emissiveMap={tex} emissiveIntensity={0.2} /></mesh>
-    {/* resmin arkası: dışarıdan sıva duvar görünür (resim arkadan görünmesin) + üst saçak */}
-    <mesh geometry={shell} position={[0, p.h / 2 + 0.1, 0]} material={wall} />
-    <mesh position={[0, p.h + 0.15, 0]} rotation={[-Math.PI / 2, 0, p.theta - a / 2 - Math.PI / 2]}><ringGeometry args={[p.r - 0.6, p.r + 0.35, 64, 1, 0, a]} /><meshStandardMaterial color="#2a2622" roughness={1} side={THREE.DoubleSide} /></mesh>
-    <mesh geometry={maket} receiveShadow><meshStandardMaterial vertexColors roughness={1} /></mesh>
-    {/* seyir alanı: hafif yükseltilmiş daire ve korkuluk */}
-    <mesh position={[0, 0.1, 0]} receiveShadow><cylinderGeometry args={[3.2, 3.2, 0.2, 40]} /><meshStandardMaterial color="#5a4a3a" roughness={0.6} /></mesh>
-    <mesh position={[0, 1.0, 0]} rotation={[-Math.PI / 2, 0, p.theta - a / 2 - Math.PI / 2]}><torusGeometry args={[p.r - 4.6, 0.04, 6, 64, a]} /><meshStandardMaterial color="#3a2c20" metalness={0.5} roughness={0.4} /></mesh>
+    <mesh geometry={geo.paint} position={[0, p.h / 2 + 0.1, 0]}><meshStandardMaterial map={tex} color="#8c8c8c" side={THREE.BackSide} roughness={1} emissive="#ffffff" emissiveMap={tex} emissiveIntensity={0.55} /></mesh>
+    <mesh geometry={geo.ceil} material={mats.ceil} position={[0, TOP, 0]} />
+    {/* tavan kenarındaki gizli ışık şeridi resmi yukarıdan aydınlatıyormuş gibi görünür */}
+    <mesh geometry={geo.cove} material={mats.cove} position={[0, TOP - 0.02, 0]} />
+    <mesh geometry={geo.floor} material={mats.floor} position={[0, 0.03, 0]} receiveShadow />
+    <mesh geometry={geo.maket} material={mats.earth} />
+    <mesh geometry={geo.curb} material={mats.curb} position={[0, 0.18, 0]} />
+    <Inst geo={geo.rock} mat={mats.rock} items={props.rock} /><Inst geo={geo.bag} mat={mats.bag} items={props.bag} />
+    <Inst mat={mats.log} items={props.log} /><Inst mat={mats.crate} items={props.crate} />
+    {/* korkuluk: seyir alanının kenarında pirinç dikme ve iki sıra boru */}
+    <Inst geo={CYL} mat={m.bronze} items={props.post} />
+    {[1.0, 0.62].map((h) => <mesh key={h} geometry={geo.rail} material={m.bronze} position={[0, h, 0]} />)}
+    {/* ortada alçak bank */}
+    <mesh geometry={BOX} material={mats.log} position={[0, 0.42, s * 3.4]} scale={[2.6, 0.1, 0.5]} />
+    {[-1, 1].map((e) => <mesh key={e} geometry={BOX} material={m.bronze} position={[e * 1.05, 0.2, s * 3.4]} scale={[0.08, 0.36, 0.42]} />)}
+    <pointLight position={[0, p.h - 1, s * R * 0.42]} color="#ffeccb" intensity={170} distance={R * 1.9} decay={1.7} />
   </group>;
 }
 /* ---------- 18 tonozlu halka koridor ---------- */
@@ -541,26 +576,21 @@ function Muse1({ m }: { m: Materials }) {
 function Muse2({ m }: { m: Materials }) {
   const ceil = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2a2622', roughness: 1 }), []);
   const M = MUSE2, I = INNER, h = M.h, y = M.y, midX = (I.x0 + I.x1) / 2;
-  // iç bölüm duvarları (kapı açıklıklarıyla; museumBlocked ile aynı)
-  const walls: { p: V3; s: V3 }[] = [
-    { p: [I.x0, y + h / 2, (I.z0 - 4) / 2], s: [0.6, h, -4 - I.z0] }, { p: [I.x0, y + h / 2, (I.z1 + 4) / 2], s: [0.6, h, I.z1 - 4] },
-    { p: [I.x1, y + h / 2, (I.z0 - 3) / 2], s: [0.6, h, -3 - I.z0] }, { p: [I.x1, y + h / 2, (I.z1 + 3) / 2], s: [0.6, h, I.z1 - 3] },
-  ];
-  for (const s of [-1, 1]) { walls.push({ p: [(I.x0 + midX - 4) / 2, y + h / 2, s * I.z1], s: [midX - 4 - I.x0, h, 0.6] }, { p: [(midX + 4 + I.x1) / 2, y + h / 2, s * I.z1], s: [I.x1 - midX - 4, h, 0.6] }); }
+  // iç bölümü saran dolu duvarlar; tek açıklık girişin karşısındaki panorama koridoru
+  const walls: { p: V3; s: V3 }[] = [{ p: [I.x1, y + h / 2, 0], s: [0.6, h, I.z1 * 2] }];
+  for (const s of [-1, 1]) walls.push({ p: [midX, y + h / 2, s * I.z1], s: [I.x1 - I.x0 + 0.6, h, 0.6] }, { p: [I.x0, y + h / 2, (s * (I.z1 + CORR - 0.2)) / 2], s: [0.6, h, I.z1 - CORR + 0.2] });
   return <group>
     <Room x0={M.x0} x1={M.x1} z0={M.z0} z1={M.z1} y={y} h={h} wall={m.plaster} floor={m.museumFloor} ceil={ceil} />
     {walls.map((w, i) => <B key={i} p={w.p} s={w.s} m={m.plaster} />)}
-    {/* panorama odalarının ara duvarları */}
-    {PANO_WALLS.map(([a0, b0, a1, b1], i) => <B key={'pw' + i} p={[(a0 + a1) / 2, y + h / 2, (b0 + b1) / 2]} s={[a1 - a0, h, b1 - b0]} m={m.plaster} />)}
+    <PanoCorridor m={m} />
     {VAULTS.map((v) => <VaultBay key={v.i} v={v} m={m} />)}
-    {PANORAMAS.map((p) => <PanoramaRoom key={p.id} p={p} wall={m.plaster} />)}
+    {PANORAMAS.map((p) => <PanoramaRoom key={p.id} p={p} m={m} />)}
     <Library m={m} />
     <DoorSign at={[M.x0 + 0.2, -MUSE2_DOOR_Z]} facing={Math.PI / 2} label="← 1. bölüm" y={y} m={m} />
     <DoorSign at={[M.x0 + 0.2, MUSE2_DOOR_Z]} facing={Math.PI / 2} label="Çıkış" y={y} m={m} />
     {/* ışık: halka koridor ve panoramalar (resimler hafif öz ışıklı) */}
     {/* halka koridor: tonozların altından yumuşak, eşit ışık (duvara 2,5 m'den yüksekteki güçlü lamba duvar ve tonozu yakıyordu) */}
     {[[M.x0 + 2.5, 0], [midX, M.z1 - 2.5], [midX, M.z0 + 2.5], [M.x1 - 2.5, 0]].map(([x, z], i) => <pointLight key={'h' + i} position={[x, y + 6.4, z]} color="#ffe8c8" intensity={110} distance={24} decay={1.6} />)}
-    {[[I.x0 + 6, 0], [midX + 6, 0]].map(([x, z], i) => <pointLight key={i} position={[x, y + 5.5, z]} color="#ffe8c8" intensity={420} distance={30} decay={2} />)}
   </group>;
 }
 

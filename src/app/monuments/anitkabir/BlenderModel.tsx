@@ -37,6 +37,7 @@ function Model({ night, reflect, onReady }: { night: boolean; reflect: boolean; 
       // yapılarda gölge ve ortam kapanması yok: revak ve kule içleri kapkara oluyordu
       me.castShadow = false; me.receiveShadow = false;
       const m0 = me.material as THREE.MeshStandardMaterial;
+      if (m0.name === 'cam' || m0.name === 'isik') { me.visible = false; return; }   // Şeref Holü camları boş: levhalar çizilmez, içerisi ve dışarısı gerçekten görünür
       if (!floor && !Array.isArray(me.material) && m0.name === 'meydan') floor = { geo: floorGeo(me), map: m0.map, mesh: me };
       for (const m of (Array.isArray(me.material) ? me.material : [me.material]) as THREE.MeshStandardMaterial[]) {
         for (const t of [m.map, m.normalMap]) if (t) t.anisotropy = 8;
@@ -56,7 +57,6 @@ function Model({ night, reflect, onReady }: { night: boolean; reflect: boolean; 
   useEffect(() => {
     for (const m of root.mats) {
       if (m.userData.hall) m.lightMapIntensity = (night ? 0.4 : 1) * Math.PI / HOL_LM_SCALE;
-      if (m.name === 'isik') m.emissiveIntensity = night ? 0.25 : 1;
       if (m.name === 'pencere') { m.emissive.set(night ? '#ffc56e' : '#000000'); m.emissiveIntensity = night ? 0.5 : 0; }
     }
   }, [root, night]);
