@@ -140,14 +140,14 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       tFlame.push({ p: [t[0], floorY + 2.95, z], s: [0.2, 0.5, 0.2] }); }
     return { lower, sill, jamb, tStem, tFoot, tCup, tFlame };
   }, [x0, x1, floorY, wz, pierZ, pier, sn, nTop]);
-  const arch = useMemo(() => windowArch(), []);
+  const arch = useMemo(() => windowArch(), []), grille = useMemo(() => windowGrille(), []);
   const flameMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffb347' }), []);
   const cup = useMemo(() => new THREE.LatheGeometry([[0, -0.12], [0.04, -0.12], [0.06, 0], [0.3, 0.16], [0.46, 0.26], [0.47, 0.29], [0.44, 0.29], [0.28, 0.2], [0, 0.14]].map(([x, y]) => new THREE.Vector2(x, y)), 20), []);
   // pahlı beyaz kaide: üst yüzü yanlardan ve önden içeri çekik
   const plinth = useMemo(() => { const g = new THREE.BoxGeometry(SARC_PLINTH.len, SARC_PLINTH.h, SARC_PLINTH.halfW * 2); const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) { p.setZ(i, p.getZ(i) * 0.77); if (p.getX(i) < 0) p.setX(i, p.getX(i) + 1.2); }
     g.computeVertexNormals(); return g; }, []);
-  useEffect(() => () => { arch.dispose(); cup.dispose(); plinth.dispose(); flameMat.dispose(); }, [arch, cup, plinth, flameMat]);
+  useEffect(() => () => { arch.dispose(); grille.alphaMap?.dispose(); grille.dispose(); cup.dispose(); plinth.dispose(); flameMat.dispose(); }, [arch, grille, cup, plinth, flameMat]);
   const nx0 = x1 - niche.depth;                                       // nişin ağzı (arka duvarın hol yüzü)
   const fr = 0.45;                                                    // niş ağzındaki düz beyaz çerçeve
   // Blender modeli (BlenderModel.tsx) yüklenene ya da yüklenemezse gösterilen kod kabuğu
@@ -188,7 +188,8 @@ export function HallInterior({ m, night, glb = false }: { m: Materials; night: b
       {/* siyah meşaleler: ince gövde, geniş sığ huni çanak */}
       <Inst geo={CYL} mat={m.ironBlack} items={items.tFoot} /><Inst geo={CYL} mat={m.ironBlack} items={items.tStem} /><Inst geo={cup} mat={m.ironBlack} items={items.tCup} />
       {night && <Inst geo={CYL} mat={flameMat} items={items.tFlame} />}
-      {/* kemerli pencere: yalnız kalın beyaz kemer çerçevesi; içi boş, dışarısı doğrudan görünür */}
+      {/* kemerli pencere: kalın beyaz kemer çerçevesi ve mavi-yeşil halkalı kafes; cam yok, aralıklardan gerçek dışarısı görünür */}
+      <mesh material={grille} position={[x1 + 0.12, floorY + (win.y0 + win.y1) / 2, 0]} rotation-y={-Math.PI / 2}><planeGeometry args={[win.halfW * 2, win.y1 - win.y0]} /></mesh>
       {!glb && <mesh geometry={arch} material={m.tombWhite} position={[x1, floorY + (win.y0 + win.y1) / 2, 0]} rotation-y={-Math.PI / 2} castShadow receiveShadow />}
       {/* fotoğraf 2: pahlı geniş beyaz kaide, üstünde yüksek beyaz sehpa ve iri kırmızı mermer lahit; önünde kapıya dönük çelenk */}
       <Sarcophagus m={m} floorY={floorY} plinth={plinth} x1={x1} />
@@ -230,6 +231,15 @@ function Sarcophagus({ m, floorY, plinth, x1 }: { m: Materials; floorY: number; 
       <mesh material={ribbon} position={[-wreath.R + 0.02, 0.05, 0]} scale={[0.22, 0.05, 0.4]} geometry={BOX} />
     </group>
   </group>;
+}
+/** Arka pencerenin kafesi: halka + baklava deseni; aralıklar tam saydam */
+function windowGrille() {
+  const { halfW: hw, y0, y1 } = HALL.window;
+  const t = canvasTex(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#fff'; g.lineWidth = 11;
+    for (const [x, y] of [[128, 128], [0, 0], [256, 0], [0, 256], [256, 256]]) { g.beginPath(); g.arc(x, y, 96, 0, 7); g.stroke(); }
+    g.beginPath(); g.moveTo(128, 30); g.lineTo(226, 128); g.lineTo(128, 226); g.lineTo(30, 128); g.closePath(); g.stroke(); });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set((hw * 2) / 0.6, (y1 - y0) / 0.6); t.colorSpace = THREE.NoColorSpace;
+  return new THREE.MeshStandardMaterial({ color: '#7fb5b5', roughness: 0.5, metalness: 0.1, emissive: '#3d7a7c', emissiveIntensity: 0.5, alphaMap: t, alphaTest: 0.5, side: THREE.DoubleSide });
 }
 /** Arka pencerenin kemer çerçevesi: gerçek kalınlıkta (ExtrudeGeometry); cam yok */
 function windowArch() {
