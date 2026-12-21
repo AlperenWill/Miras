@@ -13,7 +13,7 @@ import data from '../data/ankara-anitkabir.json';
 import { walkInput } from '../walkInput';
 import {
   BRAZIER_WALL, FLAGPOLE, GALLERY, type GalleryPart, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
-  KURSU, MOUND, STAIR_X0, TOWER, WALK, buildings, terrainHeight, gallery, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
+  ENTRY, ENTRY_HOLLOW, KURSU, MOUND, STATUES, STAIR_X0, TOWER, WALK, buildings, terrainHeight, gallery, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
 } from './layout';
 import { applyNight, createMaterials, flagTexture, type Materials } from './materials';
 import { HALL, allColliders, levelFloor, museumBlocked, nearestInteract, questInteract, type Level } from './interior';
@@ -22,7 +22,7 @@ import { interact } from './interact';
 import { VRBridge, walker } from './vrBridge';
 import { Trees, type TreeItem } from './trees';
 import { QuestVisuals } from './AnitkabirQuest';
-import { BlenderAnitkabir, BlenderLion } from './BlenderModel';
+import { BlenderAnitkabir, BlenderSculpt, type Sculpt } from './BlenderModel';
 import { Grade } from './Grade';
 
 /* =========================================================
@@ -292,9 +292,9 @@ function PlazaAndBuildings({ m, quality, glb }: { m: Materials; quality: Quality
 }
 
 /* İsmet İnönü'nün kabri (kullanıcının verdiği 2. örnek modele göre): batı revakının önünde, meydanda; önü rampalı geniş beyaz
-   mermer platform, üstünde beşik çatı biçimli iri pembe granit blok; meydana bakan yüzünde kazınmış yazı. Ölçüler temsilîdir. */
+   mermer platform, üstünde beşik çatı biçimli iri koyu kızıl-kahve granit blok; meydana bakan yüzünde kazınmış yazı. Ölçüler temsilîdir. */
 const TOMB_BLOCK = (() => {
-  const w = 0.8, s = new THREE.Shape([new THREE.Vector2(-w, 0), new THREE.Vector2(w, 0), new THREE.Vector2(w, 1.15), new THREE.Vector2(0, 1.62), new THREE.Vector2(-w, 1.15)]);
+  const w = 0.8, s = new THREE.Shape([new THREE.Vector2(-w - 0.1, 0), new THREE.Vector2(w + 0.1, 0), new THREE.Vector2(w - 0.04, 1.2), new THREE.Vector2(0, 1.62), new THREE.Vector2(-w + 0.04, 1.2)]);
   // fotoğraf (Commons "Mausoleum of Ismet Inonu.jpg"): mahya meydan boyunca (x) uzanır; revaktan bakınca beşik çatılı dar alın yüzü görünür
   return new THREE.ExtrudeGeometry(s, { depth: 3.2, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }).translate(0, 0, -1.6).rotateY(Math.PI / 2);
 })();
@@ -313,7 +313,7 @@ function InonuTomb({ m }: { m: Materials }) {
       const cut = (txt: string, cx: number, y: number, size: number, align: CanvasTextAlign = 'center') => {
         g.textAlign = align; g.font = `600 ${size}px "Times New Roman", Georgia, serif`;
         g.fillStyle = 'rgba(255,236,228,0.45)'; g.fillText(txt, cx, y + 2);    // kazı kenarındaki ışık
-        g.fillStyle = 'rgba(58,30,26,0.92)'; g.fillText(txt, cx, y);
+        g.fillStyle = 'rgba(24,14,12,0.95)'; g.fillText(txt, cx, y);
       };
       g.textBaseline = 'middle';
       cut('TÜRKİYE CUMHURİYETİ’NİN', 320, 70, 30); cut('İKİNCİ CUMHURBAŞKANI', 320, 112, 30);
@@ -378,12 +378,18 @@ function useLionGeo() {
 const LIONS = lions();
 /** Bu uzaklığın içindeki aslanlar ayrıntılı çizilir (yüksek kalitede hepsi) */
 const LION_NEAR = (q: Quality) => (q === 'high' ? Infinity : q === 'medium' ? 70 : 40);
+/** Kule önlerindeki üçlü heykel grubu (kaidesi mimari modeldedir) */
+function StatueGroup({ s, cast }: { s: (typeof STATUES)[number]; cast: boolean }) {
+  const [g, setG] = useState<Sculpt | null>(null);
+  return <>
+    <BlenderSculpt name={`heykel-${s.id}`} onLoad={setG} />
+    {g && <mesh geometry={g.geo} material={g.mat} position={s.pos} rotation-y={s.rotY} castShadow={cast} receiveShadow />}
+  </>;
+}
 function LionRoad({ m, quality, glb }: { m: Materials; quality: Quality; glb: boolean }) {
   // aslan başına ayrıntı: kameraya yakın olanlar tam model, diğerleri hafif sürüm (saniyede ~3 kontrol)
   const geo = useLionGeo();
-  const [glbLion, setGlbLion] = useState<THREE.BufferGeometry | null>(null);
-  // Blender aslanı dokusuz (UV yok): taş rengi + pişmiş ortam kapanması
-  const smoothMat = useMemo(() => { const c = (m.lion as THREE.MeshStandardMaterial).clone(); c.map = null; c.bumpMap = null; c.emissiveIntensity = 0.12; c.color.set('#e9dfcc'); c.needsUpdate = true; return c; }, [m.lion]);
+  const [glbLion, setGlbLion] = useState<Sculpt | null>(null);
   const allLions = useMemo(() => LIONS.map((l) => ({ pos: l.pos, rotY: l.rotY })), []);
   const [near, setNear] = useState('');
   const acc = useRef(1);
@@ -417,8 +423,9 @@ function LionRoad({ m, quality, glb }: { m: Materials; quality: Quality; glb: bo
       <Instances mat={m.travertineLight} items={items.ped2} cast={quality === 'high'} />
       <Instances mat={m.travertineLight} items={items.slab} />
       </>}
-      <BlenderLion onGeo={setGlbLion} />
-      {glbLion && <group position={[0, 0.12, 0]}><Instances geo={glbLion} mat={smoothMat} items={allLions} cast={quality !== 'low'} /></group>}
+      <BlenderSculpt name="aslan" onLoad={setGlbLion} />
+      {STATUES.map((s) => <StatueGroup key={s.id} s={s} cast={quality !== 'low'} />)}
+      {glbLion && <group position={[0, 0.12, 0]}><Instances geo={glbLion.geo} mat={glbLion.mat} items={allLions} cast={quality !== 'low'} /></group>}
       {!glbLion && ([[geo.hi ?? geo.lo, split.hi], [geo.lo ?? geo.hi, split.lo]] as const).map(([g, it], k) => g && it.length > 0 && (
         <group key={k} position={[0, 0.12, 0]}>
           <Instances geo={g.stone} mat={m.lion} items={it} cast={quality !== 'low'} />
@@ -451,10 +458,9 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
   }, [count]);
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, -0.32, -60]} material={m.grass} receiveShadow>
-        <circleGeometry args={[950, 48]} />
-      </mesh>
+      <mesh geometry={GROUND} position={[20, -0.32, -60]} material={m.grass} receiveShadow />
       <Mound m={m} />
+      <Hollow m={m} />
       {/* çevre yolu ve Çankaya girişindeki otopark */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[30, -0.26, -20]} material={m.asphalt}>
         <ringGeometry args={[176, 184, 72]} />
@@ -465,6 +471,24 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
       <Trees kind="cypress" items={items.cypress} cards={quality === 'high' ? 110 : quality === 'medium' ? 70 : 36} />
     </group>
   );
+}
+
+/** Çim zemin: Aslanlı Yol girişinin önündeki çukurun yeri açık bırakılır (Hollow doldurur) */
+const GROUND = (() => {
+  const s = new THREE.Shape().absarc(0, 0, 950, 0, Math.PI * 2, false), [x0, z0, x1, z1] = ENTRY_HOLLOW, X = (x: number) => x - 20, Y = (z: number) => -(z + 60);
+  s.holes.push(new THREE.Path([new THREE.Vector2(X(x0), Y(z0)), new THREE.Vector2(X(x0), Y(z1)), new THREE.Vector2(X(x1), Y(z1)), new THREE.Vector2(X(x1), Y(z0))]));
+  return new THREE.ShapeGeometry(s, 48).rotateX(-Math.PI / 2);
+})();
+function Hollow({ m }: { m: Materials }) {
+  const geo = useMemo(() => {
+    const [x0, z0, x1, z1] = ENTRY_HOLLOW, g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 64, 60).rotateX(-Math.PI / 2), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) + (x0 + x1) / 2, z = p.getZ(i) + (z0 + z1) / 2;
+      p.setXYZ(i, x, terrainHeight(x, z) - (Math.abs(x) < ENTRY.halfW + 1 && z > ENTRY.z0 - 14 ? 0.9 : 0.32), z);   // merdivenin altında kalır
+    }
+    g.computeVertexNormals(); return g;
+  }, []);
+  return <mesh geometry={geo} material={m.grass} receiveShadow />;
 }
 
 /** Kaidenin yanlarında ve arkasında yükselen çimenli sırt (layout.terrainHeight ile aynı yükseklik: yürürken üstünde kalınır) */
@@ -484,7 +508,7 @@ function Mound({ m }: { m: Materials }) {
 }
 
 /* =========================================================
-   GECE AYDINLATMASI — direkler, parlayan lambalar, ışık haleleri
+   GECE AYDINLATMASI — yerden aydınlatma (fotoğraflarda yolda ve meydanda direk yok)
    ========================================================= */
 let _glowTex: THREE.CanvasTexture | null = null;
 function glowTexture() {
@@ -497,28 +521,11 @@ function glowTexture() {
 }
 const DISC = new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2);
 const POOL = new THREE.MeshBasicMaterial({ color: '#ffc878', transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending });
-function Lamps({ m, night, quality }: { m: Materials; night: boolean; quality: Quality }) {
-  const { posts, bulbs, glow, pools } = useMemo(() => {
-    const L = lamps(), a = new Float32Array(L.length * 3);
-    L.forEach((p, i) => { a[i * 3] = p[0]; a[i * 3 + 1] = p[1] + 5.3; a[i * 3 + 2] = p[2]; });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
-    return {
-      posts: L.map((p) => ({ pos: [p[0], p[1] + 2.5, p[2]] as V3, scale: [0.12, 5, 0.12] as V3 })),
-      bulbs: L.map((p) => ({ pos: [p[0], p[1] + 5.3, p[2]] as V3, scale: [0.42, 0.42, 0.42] as V3 })),
-      // lambanın yere düşen ışık havuzu: gerçek ışık hesabı yapmadan aydınlık hissi verir
-      pools: L.map((p) => ({ pos: [p[0], p[1] + 0.12, p[2]] as V3, scale: [11, 1, 11] as V3 })),
-      glow: g,
-    };
-  }, []);
+function Lamps({ night, quality }: { night: boolean; quality: Quality }) {
+  // yere düşen ışık havuzu: gerçek ışık hesabı yapmadan aydınlık hissi verir
+  const pools = useMemo(() => lamps().map((p) => ({ pos: [p[0], p[1] + 0.12, p[2]] as V3, scale: [11, 1, 11] as V3 })), []);
   return (
     <group>
-      <Instances geo={CYL} mat={m.dark} items={posts} receive={false} />
-      <Instances geo={BLOB} mat={m.bulb} items={bulbs} receive={false} />
-      {night && (
-        <points geometry={glow}>
-          <pointsMaterial map={glowTexture()} color="#ffd27a" size={14} sizeAttenuation transparent opacity={0.9} depthWrite={false} blending={THREE.AdditiveBlending} />
-        </points>
-      )}
       {night && <Instances geo={DISC} mat={POOL} items={pools} receive={false} />}
       {/* gerçek ışık kaynakları pahalıdır: yalnızca yüksek kalitede, meydanı ve yolu aydınlatan birkaç tane */}
       {night && quality === 'high' && (
@@ -859,7 +866,7 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
           <PlazaAndBuildings m={m} quality={q} glb={glb} />
           <LionRoad m={m} quality={q} glb={glb} />
           <PeacePark m={m} quality={q} />
-          <Lamps m={m} night={night} quality={q} />
+          <Lamps night={night} quality={q} />
           {q !== 'low' && <Motes night={night} />}
           {q !== 'low' && !night && <Birds />}
           <QuestVisuals />

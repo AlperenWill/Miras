@@ -26,12 +26,12 @@ sc = bpy.context.scene
 # ------------------------------------------------------------------ malzemeler
 # ad: (doku, döşeme boyu m | None=tekil UV, renk çarpanı, pürüz, metal, normal gücü, ışıyan)
 MATS = {
-    'tas':          ('tas', SIZES['tas'], None, 0.85, 0, 1.0, None),
+    'tas':          ('tas', SIZES['tas'], (1.16, 0.9, 0.72), 0.85, 0, 1.0, None),
     'cati_acik':    ('cati', SIZES['cati'], (1.7, 1.72, 1.78), 0.5, 0.5, 0.6, None),
     'tas_golge':    ('tas', SIZES['tas'], (0.36, 0.3, 0.24), 0.85, 0, 1.0, None),   # revak içi: gölgede kalan cella cephesi
     'tas_koyu':     ('tas', SIZES['tas'], (0.86, 0.84, 0.8), 0.85, 0, 1.0, None),
     'paye':         ('paye', SIZES['paye'], None, 0.82, 0, 1.0, None),                # mozole payeleri: iri sıralar
-    'revak_paye':   ('paye', SIZES['paye'], None, 0.82, 0, 1.0, None),
+    'revak_paye':   ('paye', SIZES['paye'], (1.13, 0.92, 0.77), 0.82, 0, 1.0, None),
     'traverten':    ('traverten', SIZES['traverten'], None, 0.7, 0, 0.6, None),
     'traverten_sicak': ('traverten', SIZES['traverten'], (0.9, 0.76, 0.66), 0.7, 0, 0.6, None),
     'basamak':      ('basamak', SIZES['basamak'], None, 0.7, 0, 0.6, None),
@@ -524,12 +524,12 @@ for bd in D['buildings']:
     hip(rv, 'cati', cxr - sx / 2, cxr + sx / 2, czr - sz_ / 2, czr + sz_ / 2, h + 0.25, 3.0)
 kl = Part('kuleler')
 for t, (X0, X1, Z0, Z1) in zip(D['towers'], TBOX):
-    x, _, z = t['pos']
-    kl.box('tas', X0, X1, 0, T['h'] - 0.6, Z0, Z1, skip=('-y', '+y'))
+    x, _, z = t['pos']; free = 'h' in t; Tr = {**T, 'h': t['h'], 'roofH': 3.0} if free else T   # girişteki iki kule 7,20 m
+    kl.box('tas', X0, X1, 0, Tr['h'] - 0.6, Z0, Z1, skip=('-y', '+y'))
     kl.box('traverten', X0 - 0.12, X1 + 0.12, 0, 0.6, Z0 - 0.12, Z1 + 0.12, skip=('-y', '+y'))
-    kl.box('traverten', X0 - 0.4, X1 + 0.4, T['h'] - 0.6, T['h'], Z0 - 0.4, Z1 + 0.4)
+    kl.box('traverten', X0 - 0.4, X1 + 0.4, Tr['h'] - 0.6, Tr['h'], Z0 - 0.4, Z1 + 0.4)
     # piramit çatı + mızrak
-    yb_ = T['h']; yt = T['h'] + T['roofH']
+    yb_ = Tr['h']; yt = Tr['h'] + Tr['roofH']
     x, z = (X0 + X1) / 2, (Z0 + Z1) / 2; hx_, hz_ = (X1 - X0) / 2, (Z1 - Z0) / 2   # genişleyen kutunun ortası (pencereler ve çatı buna göre)
     A = [(X0 - 0.3, yb_, Z0 - 0.3), (X1 + 0.3, yb_, Z0 - 0.3), (X1 + 0.3, yb_, Z1 + 0.3), (X0 - 0.3, yb_, Z1 + 0.3)]
     for i in range(4): kl.poly('cati', [A[(i + 1) % 4], A[i], (x, yt, z)])
@@ -537,16 +537,48 @@ for t, (X0, X1, Z0, Z1) in zip(D['towers'], TBOX):
     # dört yüzde dar uzun pencere; revak çatısı altına düşen yüz (müze kapısının üstü) atlanır, yoksa pencere revak tavanına gömülür
     for rot in (0, math.pi / 2, math.pi, -math.pi / 2):
         n = (math.sin(rot), 0, math.cos(rot))
-        c = (x + n[0] * (hx_ + 0.02), T['h'] * 0.6, z + n[2] * (hz_ + 0.02))
+        c = (x + n[0] * (hx_ + 0.02), Tr['h'] * 0.6, z + n[2] * (hz_ + 0.02))
+        if free and n[0] * (1 if t['pos'][0] < 0 else -1) > 0.5: continue   # kapı yüzü
         if under_roof((c[0] + n[0] * 1.5, c[2] + n[2] * 1.5), c[1] - 1.5): continue
         vplane(kl, 'pencere', c, 1.1, 2.8, rot)
-        c2 = (x + n[0] * (hx_ + 0.04), T['h'] * 0.6, z + n[2] * (hz_ + 0.04))
+        c2 = (x + n[0] * (hx_ + 0.04), Tr['h'] * 0.6, z + n[2] * (hz_ + 0.04))
         for dy, hh_ in ((-1.45, 0.12), (1.45, 0.12)):
             kl.cbox('beyaz_mermer', (c2[0], c2[1] + dy, c2[2]), (1.3 if abs(n[2]) > 0.5 else 0.1, hh_, 0.1 if abs(n[2]) > 0.5 else 1.3))
 
+    # saçağın altında kuleyi dört yandan saran testere dişi bordür (Selçuklu taş işçiliği) ve silmesi
+    yf = Tr['h'] - 1.05
+    kl.box('traverten', X0 - 0.1, X1 + 0.1, yf - 0.14, yf, Z0 - 0.1, Z1 + 0.1)
+    def tooth(ax, a, s):   # üçgen prizma diş; ax: dişin bulunduğu yüz
+        p = {'z': lambda u, o: (u, (Z1 if s > 0 else Z0) + s * o), 'x': lambda u, o: ((X1 if s > 0 else X0) + s * o, u)}[ax]
+        (x0, z0), (x1, z1), (x2, z2) = p(a - 0.17, 0), p(a, 0.17), p(a + 0.17, 0); nv = (0, 0, s) if ax == 'z' else (s, 0, 0)
+        kl.quad_n('traverten', [(x0, yf, z0), (x1, yf, z1), (x1, yf + 0.45, z1), (x0, yf + 0.45, z0)], nv)
+        kl.quad_n('traverten', [(x1, yf, z1), (x2, yf, z2), (x2, yf + 0.45, z2), (x1, yf + 0.45, z1)], nv)
+    for s in (-1, 1):
+        for ax, a0, a1 in (('z', X0, X1), ('x', Z0, Z1)):
+            if under_roof(((a0 + a1) / 2, (Z1 if s > 0 else Z0) + s * 1.5) if ax == 'z' else ((X1 if s > 0 else X0) + s * 1.5, (a0 + a1) / 2), yf - 1.2): continue
+            k = int((a1 - a0) / 0.36)
+            for i in range(k): tooth(ax, a0 + (i + 0.5) * (a1 - a0) / k, s)
+            # çörtenler: köşelere yakın taş oluklar
+            for f in (0.12, 0.88):
+                u = a0 + (a1 - a0) * f; o = (Z1 if s > 0 else Z0) if ax == 'z' else (X1 if s > 0 else X0); lo_, hi_ = sorted((o, o + s * 0.75))
+                if ax == 'z': kl.box('traverten', u - 0.13, u + 0.13, yf - 0.75, yf - 0.5, lo_, hi_)
+                else: kl.box('traverten', lo_, hi_, yf - 0.75, yf - 0.5, u - 0.13, u + 0.13)
+    if free:   # yola bakan yüzde mermer söveli kapı, üstünde hafifletme kemeri, önünde iki basamak (fotoğraflar)
+        s = 1 if x < 0 else -1; o = X1 if s > 0 else X0; dz_ = z - 1.6
+        def bx(m, d0, d1, y0, y1, z0, z1):
+            a, b = sorted((o + s * d0, o + s * d1)); kl.box(m, a, b, y0, y1, z0, z1)
+        bx('demir', 0, 0.04, 0.3, 3.3, dz_ - 0.95, dz_ + 0.95)
+        for q in (-1, 1): bx('beyaz_mermer', 0, 0.2, 0.3, 3.3, *sorted((dz_ + q * 0.95, dz_ + q * 1.4)))
+        bx('beyaz_mermer', 0, 0.24, 3.3, 3.8, dz_ - 1.5, dz_ + 1.5)
+        bx('traverten', 0, 1.2, 0, 0.15, dz_ - 1.7, dz_ + 1.7); bx('traverten', 0, 0.8, 0.15, 0.3, dz_ - 1.5, dz_ + 1.5)
+        for i in range(9):   # yelpaze kemer taşları
+            a0, a1 = [math.pi * (0.18 + 0.64 * v / 9) for v in (i + 0.05, i + 0.95)]
+            pt = lambda a, r: (o + s * 0.09, 2.75 + r * math.sin(a), dz_ + r * math.cos(a))
+            kl.quad_n('traverten', [pt(a0, 1.55), pt(a1, 1.55), pt(a1, 2.05), pt(a0, 2.05)], (s, 0, 0))
+
 # ------------------------------------------------------------------ 6) ASLANLI YOL (fotoğraf 9)
 yl = Part('yol'); LR = D['LION_ROAD']; LP = D['LION_PED']
-rz0, rz1 = LR['startZ'] - LR['length'] - 10, LR['startZ'] + 19
+EN = D['ENTRY']; rz0, rz1 = EN['z0'], LR['startZ'] + 19
 yl.quad_n('yol', [(LR['x'] - LR['width'] / 2, 0.04, rz0), (LR['x'] + LR['width'] / 2, 0.04, rz0), (LR['x'] + LR['width'] / 2, 0.04, rz1), (LR['x'] - LR['width'] / 2, 0.04, rz1)], (0, 1, 0))
 for s in (-1, 1):
     xe = LR['x'] + s * LR['width'] / 2
@@ -554,14 +586,36 @@ for s in (-1, 1):
     yl.box('traverten', a, b, 0, 0.16, rz0, rz1, skip=('-y',))             # bordür
     a, b = sorted((xe - s * 0.35, xe))
     yl.box('koyu_tas', a, b, 0.0, 0.045, rz0, rz1, skip=('-y',))           # ızgaralı su oluğu
-    wx = LR['x'] + s * (LR['width'] / 2 + 7.5)
-    yl.box('traverten', wx - 0.5, wx + 0.5, 0, 0.7, rz0 + 10, LR['startZ'] - 2, skip=('-y',))   # alçak yan duvar
+    wx = LR['x'] + s * (LR['width'] / 2 + 6.3)
+    yl.box('traverten', wx - 0.5, wx + 0.5, 0, 0.7, LR['startZ'] - LR['length'] + 0.5, LR['startZ'] - 2, skip=('-y',))   # alçak yan duvar
 for p in D['lionPedestals']:
-    yl.box('tas', p[0] - LP['across'] / 2, p[0] + LP['across'] / 2, 0, 0.45, p[2] - LP['along'] / 2, p[2] + LP['along'] / 2, skip=('-y',), mats={'+y': 'traverten'})
+    yl.box('tas', p[0] - LP['across'] / 2, p[0] + LP['across'] / 2, 0, 0.14, p[2] - LP['along'] / 2, p[2] + LP['along'] / 2, skip=('-y',), mats={'+y': 'traverten'})
 for l in D['lions']:
     x, _, z = l['pos']
-    yl.box('tas', x - (LP['across'] - 0.6) / 2, x + (LP['across'] - 0.6) / 2, 0.45, 0.9, z - 1.55, z + 1.55, skip=('-y',), mats={'+y': 'traverten'})
+    yl.box('tas', x - (LP['across'] - 0.3) / 2, x + (LP['across'] - 0.3) / 2, 0.14, 0.9, z - 1.4, z + 1.4, skip=('-y',), mats={'+y': 'traverten'})
     yl.box('traverten', x - 2.175, x + 2.175, 0.9, 1.02, z - 0.775, z + 0.775, skip=('-y',))
+
+# heykel gruplarının kaideleri (heykeller ayrı GLB: heykeller_build.py)
+SP = D['STATUE_PED']
+for st in D['STATUES']:
+    x, _, z = st['pos']; a, b = SP['across'] / 2, SP['along'] / 2
+    yl.box('tas', x - a, x + a, 0, SP['h'] - 0.18, z - b, z + b, skip=('-y', '+y'))
+    yl.box('traverten', x - a - 0.08, x + a + 0.08, SP['h'] - 0.18, SP['h'], z - b - 0.08, z + b + 0.08)
+    yl.box('traverten', x - a + 0.15, x + a - 0.15, SP['h'], SP['h'] + 0.15, z - b + 0.3, z + b - 0.3, skip=('-y',))
+# kuleler arası giriş sahanlığı, 26 basamak, yan duvarlar ve alttaki düzlük
+hw, z0 = EN['halfW'], EN['z0']; re = LR['startZ'] - LR['length']
+for s in (-1, 1):
+    a, b = sorted((LR['x'] + s * (LR['width'] / 2 + 0.45), LR['x'] + s * 22.4))
+    yl.quad_n('traverten', [(a, 0.03, z0), (b, 0.03, z0), (b, 0.03, re + 0.5), (a, 0.03, re + 0.5)], (0, 1, 0))
+    a, b = sorted((LR['x'] + s * 14.9, LR['x'] + s * 22.4)); yl.box('tas', a, b, -4.6, 0.6, z0 - 0.5, z0, skip=('-y',), mats={'+y': 'traverten'})   # istinat duvarı
+nst, rs, tr = EN['steps'], EN['rise'], EN['tread']; zb = z0 - nst * tr
+for i in range(nst):
+    y1 = -i * rs + 0.03; za = z0 - i * tr
+    yl.quad_n('basamak', [(-hw, y1 - rs, za), (hw, y1 - rs, za), (hw, y1, za), (-hw, y1, za)], (0, 0, -1))
+    yl.quad_n('basamak', [(-hw, y1 - rs, za - tr), (hw, y1 - rs, za - tr), (hw, y1 - rs, za), (-hw, y1 - rs, za)], (0, 1, 0))
+for s in (-1, 1):
+    a, b = sorted((s * hw, s * (hw + 0.9))); yl.box('tas', a, b, -4.6, 0.6, zb, z0, skip=('-y',), mats={'+y': 'traverten'})
+yl.quad_n('traverten', [(-hw - 4, -nst * rs + 0.03, zb - 18), (hw + 4, -nst * rs + 0.03, zb - 18), (hw + 4, -nst * rs + 0.03, zb), (-hw - 4, -nst * rs + 0.03, zb)], (0, 1, 0))
 
 # ------------------------------------------------------------------ nesneleri kur
 objs = {p.name: build(p) for p in (mz, gc, mr, hl, md, rv, kl, yl)}

@@ -34,12 +34,12 @@ const BODY: Record<Variant, string> = {
     // gece projektörü: emissive ışık taş dokusunu korur ve yukarı doğru söner
     totalEmissiveRadiance *= (0.65 + 0.55 * n) * (1.0 - 0.3 * j) * mix(1.3, 0.55, clamp((vWPos.y - 6.7) / 17.0, 0.0, 1.0));
   `,
-  // İnönü'nün mezar taşı: cilalı pembe granit (koyu ve açık benekler)
+  // İnönü'nün mezar taşı: cilalı koyu kızıl-kahve granit (fotoğraf; koyu ve açık benekler)
   pgranite: /* glsl */ `
     float a = vnoise(vWPos * 90.0), b = vnoise(vWPos * 140.0 + 5.0), c = vnoise(vWPos * 4.0);
-    vec3 col = mix(vec3(0.84, 0.56, 0.50), vec3(0.93, 0.68, 0.62), c);
+    vec3 col = mix(vec3(0.30, 0.19, 0.155), vec3(0.40, 0.26, 0.21), c);
     col = mix(col, vec3(0.22, 0.16, 0.15), smoothstep(0.76, 0.84, a) * 0.7);
-    col = mix(col, vec3(0.95, 0.90, 0.86), smoothstep(0.78, 0.86, b) * 0.6);
+    col = mix(col, vec3(0.74, 0.62, 0.55), smoothstep(0.78, 0.86, b) * 0.6);
     diffuseColor.rgb = col;
   `,
   // Tören Meydanı: açık traverten zemin, içte dikdörtgen bordür ve soluk kilim desenleri

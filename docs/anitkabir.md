@@ -58,7 +58,7 @@ Mozolenin içi boştur ve kapıdan girilir: mermer desenli zemin, altın mozaik 
 pencere ve sembolik lahit. İç mekân temsilîdir; gerçek süslemeler sadeleştirilmiştir.
 
 ## Gece aydınlatması
-Gece modunda mozole projektörle aydınlatılmış gibi parlar, yol ve meydan lambaları yanar (ışık halesi + yere düşen
+Gece modunda mozole projektörle aydınlatılmış gibi parlar, yol ve meydana ışık havuzları düşer (direk yok, yere düşen
 ışık havuzu), bina pencereleri ve galeriler aydınlanır. Bunlar emissive/eklemeli yüzeylerdir; gerçek ışık kaynakları
 yalnızca meşalelerde, holün içinde ve "Yüksek" kalitede birkaç noktada kullanılır.
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from '../src/app/monuments/data/ankara-anitkabir.json';
 import { COL_Z, CORR, INNER, LIBRARY, DOORS, EXHIBITS, EXIT_AT, FOKS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
-import { FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, FLIGHTS, KURSU, STAIR_X0, TERRACE_X, WALK, flightX0, groundHeight, lionPedestals, BRAZIER_WALL, LION_PAIR, PODIUM_H as PH, landingY, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
+import { ENTRY, ENTRY_DROP, ENTRY_Z1, STATUES, STATUE_PED, FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, FLIGHTS, KURSU, STAIR_X0, TERRACE_X, WALK, flightX0, groundHeight, lionPedestals, BRAZIER_WALL, LION_PAIR, PODIUM_H as PH, landingY, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
 
 describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
   it('bilinen ölçü ve sayılar', () => {
@@ -14,6 +14,19 @@ describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
     expect(lions()).toHaveLength(24);
     expect(towers()).toHaveLength(10);
     expect([PLAZA.w, PLAZA.d, LION_ROAD.length]).toEqual([129, 84.25, 262]);
+  });
+  it('Aslanlı Yol girişi: 26 basamak yola çıkar, heykel grupları kule önünde ve içinden geçilmez', () => {
+    expect(ENTRY.steps).toBe(26);
+    expect(terrainHeight(LION_ROAD.x, ENTRY.z0 + 1)).toBeCloseTo(0, 5);
+    expect(terrainHeight(LION_ROAD.x, ENTRY_Z1)).toBeCloseTo(-ENTRY_DROP, 5);
+    const side = (id: string) => Math.sign(STATUES.find((s) => s.id === id)!.pos[0] - LION_ROAD.x);
+    expect(side('kadinlar')).toBe(-side('erkekler'));
+    for (const s of STATUES) {
+      expect(s.pos[1]).toBeGreaterThan(STATUE_PED.h);
+      expect(allColliders().some(([x0, z0, x1, z1]) => s.pos[0] > x0 && s.pos[0] < x1 && s.pos[2] > z0 && s.pos[2] < z1), s.id).toBe(true);
+    }
+    // yolun ortası merdivenin altından aslanlara kadar açık
+    for (let z = ENTRY_Z1 + 0.5; z < LION_ROAD.startZ; z += 1) expect(allColliders().some(([x0, z0, x1, z1]) => LION_ROAD.x > x0 - WALK.radius && LION_ROAD.x < x1 + WALK.radius && z > z0 && z < z1)).toBe(false);
   });
   it('merdiven meydandan mozole terasına ulaşır', () => {
     const s = stairSteps(), last = s[s.length - 1];
