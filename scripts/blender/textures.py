@@ -351,8 +351,9 @@ def plaza(w, d_, name='meydan', N=4096):
     print('tex', name, img.size)
 
 # ---------------------------------------------------------------- Aslanlı Yol taşları (fotoğraf 9): açık renk dikdörtgen taşlar, şaşırtmalı
-def lion_paving(name='yol', N=2048, size=4.0):
-    slabs(name, N=N, size=size, cols_n=8, rows_n=13, base=(222, 220, 212), var=0.05, seed=70, pitted=False, joint=0.012, jointcol=(150, 148, 140))
+def lion_paving(name='yol', N=2048, size=6.0):
+    # fotoğraf + resmî metin: iri dikdörtgen taşlar, aralarında 5 cm çim derz
+    slabs(name, N=N, size=size, cols_n=4, rows_n=10, base=(208, 192, 172), var=0.1, seed=70, pitted=True, joint=0.02, jointcol=(96, 102, 62))
 
 # ---------------------------------------------------------------- metal çatı (fotoğraf 5): gri kenet çatı
 def roof(name='cati', N=1024, size=4.0):

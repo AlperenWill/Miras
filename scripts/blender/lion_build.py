@@ -1,4 +1,5 @@
 """Aslanlı Yol aslanı: Blender'da metaball ile yontulan yumuşak, tek parça yatan aslan (fotoğraf 9).
+NOT: yerini heykeller_build.py aldı; oyundaki aslan.glb artık oradan üretilir.
 Kullanım: python3.13 scripts/blender/lion_build.py -- çıktı.glb [önizleme.png]
 Oyun ekseni: +x başın yönü, y yukarı, z yan; y=0 heykelin taban taşının üstü (lionSculpt.ts ile aynı çerçeve, ~4,3 m boy).
 Ortam kapanması Cycles ile köşe rengine pişirilir; ağ ~9 bin üçgene indirilir.

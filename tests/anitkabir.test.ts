@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { showcaseGeo } from '../src/app/monuments/anitkabir/vitrin';
 import data from '../src/app/monuments/data/ankara-anitkabir.json';
-import { COL_Z, CORR, INNER, LIBRARY, DOORS, EXHIBITS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
-import { FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, FLIGHTS, KURSU, STAIR_X0, TERRACE_X, WALK, flightX0, groundHeight, lionPedestals, BRAZIER_WALL, PODIUM_H as PH, landingY, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
+import { COL_Z, CORR, INNER, LIBRARY, DOORS, EXHIBITS, EXIT_AT, FOKS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
+import { ENTRY, ENTRY_DROP, ENTRY_Z1, STATUES, STATUE_PED, FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, FLIGHTS, KURSU, STAIR_X0, TERRACE_X, WALK, flightX0, groundHeight, lionPedestals, BRAZIER_WALL, LION_PAIR, PODIUM_H as PH, landingY, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
 
 describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
   it('bilinen ölçü ve sayılar', () => {
@@ -15,14 +16,45 @@ describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
     expect(towers()).toHaveLength(10);
     expect([PLAZA.w, PLAZA.d, LION_ROAD.length]).toEqual([129, 84.25, 262]);
   });
+  it('Aslanlı Yol girişi: 26 basamak yola çıkar, heykel grupları kule önünde ve içinden geçilmez', () => {
+    expect(ENTRY.steps).toBe(26);
+    expect(terrainHeight(LION_ROAD.x, ENTRY.z0 + 1)).toBeCloseTo(0, 5);
+    expect(terrainHeight(LION_ROAD.x, ENTRY_Z1)).toBeCloseTo(-ENTRY_DROP, 5);
+    const side = (id: string) => Math.sign(STATUES.find((s) => s.id === id)!.pos[0] - LION_ROAD.x);
+    expect(side('kadinlar')).toBe(-side('erkekler'));
+    for (const s of STATUES) {
+      expect(s.pos[1]).toBeGreaterThan(STATUE_PED.h);
+      expect(allColliders().some(([x0, z0, x1, z1]) => s.pos[0] > x0 && s.pos[0] < x1 && s.pos[2] > z0 && s.pos[2] < z1), s.id).toBe(true);
+    }
+    // yolun ortası merdivenin altından aslanlara kadar açık
+    for (let z = ENTRY_Z1 + 0.5; z < LION_ROAD.startZ; z += 1) expect(allColliders().some(([x0, z0, x1, z1]) => LION_ROAD.x > x0 - WALK.radius && LION_ROAD.x < x1 + WALK.radius && z > z0 && z < z1)).toBe(false);
+  });
   it('merdiven meydandan mozole terasına ulaşır', () => {
     const s = stairSteps(), last = s[s.length - 1];
     expect(last.pos[1] + last.size[1] / 2).toBeCloseTo(PODIUM_H, 5);
   });
-  it('her aslan kendi kaidesinde (yan yana çift yok)', () => {
+  it('aslanlar kendi kaidesinde, iki yanda altışar çift halinde (resmî site: 24 aslan, çiftler)', () => {
     const P = lionPedestals();
     expect(P).toHaveLength(24);
     lions().forEach((l, i) => { expect(l.pos[0]).toBe(P[i][0]); expect(l.pos[2]).toBe(P[i][2]); });
+    for (const s of [-1, 1]) {
+      const z = lions().filter((l) => Math.sign(l.pos[0] - LION_ROAD.x) === s).map((l) => l.pos[2]).sort((a, b) => a - b);
+      expect(z).toHaveLength(12);
+      for (let i = 0; i < 12; i += 2) expect(z[i + 1] - z[i]).toBeCloseTo(LION_PAIR, 5);
+      for (let i = 2; i < 12; i += 2) expect(z[i] - z[i - 1]).toBeGreaterThan(LION_PAIR * 3);
+    }
+  });
+  it('kuleler: Zafer ve Barış batı köşelerinde, İnkılap ve Cumhuriyet mozole tarafında', () => {
+    const T = Object.fromEntries(towers().map((t) => [t.name, t.pos]));
+    expect(T['Zafer'][0]).toBeLessThan(-PLAZA.w / 2); expect(T['Barış'][0]).toBe(T['Zafer'][0]);
+    expect(T['Zafer'][2]).toBeLessThan(0); expect(T['Barış'][2]).toBeGreaterThan(0);
+    expect(T['İnkılap'][0]).toBeGreaterThan(T['Misak-ı Millî'][0]); expect(T['İnkılap'][2]).toBe(T['Misak-ı Millî'][2]);
+    expect(T['Cumhuriyet'][0]).toBeGreaterThan(T['Müdafaa-i Hukuk'][0]); expect(T['Cumhuriyet'][2]).toBe(T['Müdafaa-i Hukuk'][2]);
+  });
+  it('müzeden Müdafaa-i Hukuk Kulesi önüne çıkılır; Foks kitaplıkta durur', () => {
+    const d = DOORS.find((x) => x.id === 'muze2-cik')!, mh = towers().find((t) => t.name === 'Müdafaa-i Hukuk')!;
+    expect(d.to.x).toBe(mh.pos[0]); expect(d.to.z).toBeGreaterThan(EXIT_AT[1]); expect(EXIT_AT[0]).toBe(mh.pos[0]);
+    expect(FOKS.at[0]).toBeGreaterThan(LIBRARY.x0); expect(FOKS.at[0]).toBeLessThan(LIBRARY.x1); expect(Math.abs(FOKS.at[1])).toBeLessThan(LIBRARY.z1);
   });
   it('merdiven: alt kol en geniş ve terasların önünden geçer; teraslar yüksek; üst kol cephe genişliğinde', () => {
     expect(FLIGHTS.halfW[0]).toBeGreaterThan(BRAZIER_WALL.z0);
@@ -148,5 +180,16 @@ describe('Anıtkabir verisi (ortak şema)', () => {
     expect(data.lodConfig).toEqual({ near: 20000, mid: 5000, far: 500 });
     expect(data.interactions).toEqual(['orbit', 'zoom', 'info-panel']);
     for (const p of data.metadata.points) { expect(HOTSPOTS[p.id], p.id).toBeDefined(); expect(POSES[p.id], p.id).toBeDefined(); }
+  });
+});
+
+describe('Müze vitrinleri', () => {
+  it('eşyalar vitrinin içinde kalır, kumaşa gömülmez', () => {
+    for (const k of ['baston', 'sofra', 'esya', 'hediye'] as const) for (const g of Object.values(showcaseGeo(k))) {
+      g.computeBoundingBox(); const b = g.boundingBox!;
+      expect(Math.max(-b.min.x, b.max.x), k).toBeLessThan(1.55); expect(Math.max(-b.min.z, b.max.z), k).toBeLessThan(0.65);
+      expect(b.min.y, k).toBeGreaterThan(-0.021); expect(b.max.y, k).toBeLessThan(1.25);
+      expect(g.attributes.position.count / 3, k).toBeLessThan(16000);
+    }
   });
 });

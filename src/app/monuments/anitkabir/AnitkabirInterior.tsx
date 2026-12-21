@@ -2,12 +2,14 @@
  * Anıtkabir iç mekânları (çizim): Şeref Holü kabuğu ve içi (v2), Atatürk ve Kurtuluş Savaşı Müzesi.
  * Ölçü ve kaynak notları: interior.ts. Müze yalnızca ziyaretçi içerideyken çizilir (dışarıda GPU harcamaz).
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { MAUSOLEUM, PODIUM_H, mausoleumColumns, type V3 } from './layout';
-import { COL_Z, DOORS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, CORR, PANO_DOOR, PANO_MAKET, PANO_WALL_T, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SARC_STAND, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
+import { COL_Z, DOORS, EXIT_AT, FOKS, HALL, MUSE2_DOOR_Z, INNER, LIBRARY, MUSE1, MUSE2, PANORAMAS, CORR, PANO_DOOR, PANO_MAKET, PANO_WALL_T, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, SARC_STAND, SHOWCASES, VAULTS, arcOf, pierXs, torchPositions, type Level, type Panorama, type Showcase, type Vault } from './interior';
 import type { Materials } from './materials';
 import { PHOTOS } from './photos';
+import { BlenderSculpt, type Sculpt } from './BlenderModel';
+import { PROP_MAT, PROP_METAL, showcaseGeo } from './vitrin';
 import { GENCLIGE_HITABE, ONUNCU_YIL } from './inscriptions';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -298,10 +300,14 @@ export function MuseumDoor({ m }: { m: Materials }) {
     g.fillStyle = 'rgba(40,28,10,.6)'; g.fillText('ATATÜRK VE KURTULUŞ SAVAŞI MÜZESİ', 514, 68); g.fillStyle = '#e8c977'; g.fillText('ATATÜRK VE KURTULUŞ SAVAŞI MÜZESİ', 512, 66); }), []);
   useEffect(() => () => tex.dispose(), [tex]);
   // kapı kulenin meydana bakan duvarına (z = d.at + 0.6) yaslanır, yüzü meydana (-z) döner
-  return <group position={[d.at[0], 0.14, d.at[1] + 0.6]} rotation-y={Math.PI}>
-    <BronzeDoor w={2.6} h={3.8} m={m} />
-    <mesh position={[0, 5.05, 0.03]}><planeGeometry args={[5.6, 0.7]} /><meshStandardMaterial map={tex} transparent metalness={0.6} roughness={0.35} polygonOffset polygonOffsetFactor={-2} /></mesh>
-  </group>;
+  return <>
+    {/* müzenin çıkışı: Müdafaa-i Hukuk Kulesi, yüzü meydana (+z) */}
+    <group position={[EXIT_AT[0], 0.14, EXIT_AT[1]]}><BronzeDoor w={2.6} h={3.8} m={m} /></group>
+    <group position={[d.at[0], 0.14, d.at[1] + 0.6]} rotation-y={Math.PI}>
+      <BronzeDoor w={2.6} h={3.8} m={m} />
+      <mesh position={[0, 5.05, 0.03]}><planeGeometry args={[5.6, 0.7]} /><meshStandardMaterial map={tex} transparent metalness={0.6} roughness={0.35} polygonOffset polygonOffsetFactor={-2} /></mesh>
+    </group>
+  </>;
 }
 /** Oda kabuğu: içten görünen kutu */
 function Room({ x0, x1, z0, z1, y, h, wall, floor, ceil }: { x0: number; x1: number; z0: number; z1: number; y: number; h: number; wall: THREE.Material; floor: THREE.Material; ceil: THREE.Material }) {
@@ -460,7 +466,7 @@ function drawVaultPanel(c: HTMLCanvasElement, v: Vault, im?: HTMLImageElement) {
     const bx = 32, by = 108, bw = 540, bh = VP_H - 140;
     g.fillStyle = '#d9cfba'; g.fillRect(bx, by, bw, bh);
     if (im) { const k = Math.min(bw / im.width, bh / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, bx + (bw - w) / 2, by + (bh - h) / 2, w, h); }
-    g.fillStyle = '#2b241d'; g.font = '27px sans-serif'; wrap(g, v.text, 600, 150, VP_W - 632, 38, VP_H - 60);
+    g.fillStyle = '#2b241d'; g.font = '26px sans-serif'; wrap(g, v.text, 600, 134, VP_W - 632, 34, VP_H - 40);
   } else {
     g.font = '44px sans-serif'; wrap(g, v.text, 64, 200, VP_W - 128, 64, VP_H - 60);
   }
@@ -480,22 +486,30 @@ function VaultBay({ v, m }: { v: Vault; m: Materials }) {
   const pw = Math.min(4.2, (side === '-x' || side === '+x' ? v.d : v.w) - 1);
   return <group position={[v.c[0], y, v.c[1]]}>
     <mesh geometry={vault} material={m.mosaic} position={[0, 4.6, 0]} />
-    <mesh position={[off[0], 2.2, off[1]]} rotation-y={rot}><planeGeometry args={[pw, pw / (VP_W / VP_H)]} /><meshStandardMaterial map={tex} roughness={0.85} emissive="#ffffff" emissiveMap={tex} emissiveIntensity={0.15} /></mesh>
+    <mesh position={[off[0], 2.2, off[1]]} rotation-y={rot}><planeGeometry args={[pw, pw / (VP_W / VP_H)]} /><meshBasicMaterial map={tex} color="#dcd6cc" /></mesh>{/* ışıksız: üstteki lamba yazıyı soldurmasın */}
   </group>;
 }
 /* ---------- 1. bölüm vitrinleri ---------- */
+/** vitrin camı: noktasal ışıkta beyaz perdeye dönmesin diye ışıksız, çok hafif */
+const VITRIN_GLASS = new THREE.MeshBasicMaterial({ color: '#dfeef2', transparent: true, opacity: 0.05, depthWrite: false });
 function ShowcaseObj({ s, m }: { s: Showcase; m: Materials }) {
   const [w, h, d] = s.size, top = 0.9;
-  const obj = s.kind === 'kiyafet' ? <group position={[0, top, 0]}>{[-0.8, 0.8].map((x) => <group key={x} position={[x, 0, 0]}><mesh position={[0, 0.7, 0]} scale={[0.32, 1.1, 0.2]} geometry={BOX}><meshStandardMaterial color={x < 0 ? '#2b2f3a' : '#4a4a3a'} /></mesh><mesh position={[0, 1.38, 0]}><sphereGeometry args={[0.1, 10, 8]} /><meshStandardMaterial color="#c9bfae" /></mesh></group>)}</group>
-    : s.kind === 'fox' ? <group position={[0, top + 0.25, 0]}><mesh scale={[0.55, 0.22, 0.22]}><sphereGeometry args={[1, 12, 8]} /><meshStandardMaterial color="#e9e1d0" /></mesh><mesh position={[0.48, 0.16, 0]} scale={[0.18, 0.15, 0.13]}><sphereGeometry args={[1, 10, 8]} /><meshStandardMaterial color="#e9e1d0" /></mesh>{[-0.3, 0.3].flatMap((x) => [-0.1, 0.1].map((z) => <mesh key={`${x}${z}`} position={[x, -0.25, z]} scale={[0.05, 0.25, 0.05]} geometry={BOX}><meshStandardMaterial color="#e2d8c4" /></mesh>))}</group>
-    : s.kind === 'baston' ? <group position={[0, top, 0]}>{[-0.9, -0.45, 0, 0.45, 0.9].map((x) => <mesh key={x} position={[x, 0.5, 0]} rotation-z={0.08} scale={[0.025, 1, 0.025]} geometry={CYL}><meshStandardMaterial color="#3a2414" roughness={0.4} /></mesh>)}</group>
-    : s.kind === 'sofra' ? <group position={[0, top + 0.05, 0]}>{[-0.9, -0.3, 0.3, 0.9].map((x) => <mesh key={x} position={[x, 0, 0]} scale={[0.22, 0.03, 0.22]} geometry={CYL}><meshStandardMaterial color="#f4f1ea" roughness={0.2} /></mesh>)}</group>
-    : <group position={[0, top + 0.12, 0]}>{[-0.8, -0.2, 0.4, 1].map((x, i) => <mesh key={x} position={[x, 0.08 * i, 0]} scale={[0.25, 0.25 + 0.15 * i, 0.2]} geometry={BOX}><meshStandardMaterial color={['#7a5a34', '#a8a19a', '#2f3b4a', '#8f3b34'][i]} metalness={0.3} roughness={0.5} /></mesh>)}</group>;
+  const props = useMemo(() => (s.kind === 'baston' || s.kind === 'sofra' || s.kind === 'esya' || s.kind === 'hediye' ? showcaseGeo(s.kind) : null), [s.kind]);
+  const [sculpt, setSculpt] = useState<Sculpt | null>(null);
+  // vitrin içi aydınlatma: ek ışık kaynağı yerine modelin kendi renginden hafif öz ışık
+  const lit = useCallback((g: Sculpt) => { g.mat.emissive.set('#ffffff'); g.mat.emissiveMap = g.mat.map; g.mat.emissiveIntensity = s.kind === 'fox' ? 0.45 : 0.15; g.mat.needsUpdate = true; setSculpt(g); }, [s.kind]);
+  const front = s.at[1] > (MUSE1.z0 + MUSE1.z1) / 2 && s.kind !== 'fox' ? Math.PI : 0;   // ön yüz salona baksın
+  const obj = <group position={[0, top + 0.02, 0]} rotation-y={front}>
+    {s.kind === 'kiyafet' && <BlenderSculpt name="kiyafet" onLoad={lit} />}
+    {s.kind === 'fox' && <BlenderSculpt name="foks" onLoad={lit} />}
+    {sculpt && <mesh geometry={sculpt.geo} material={sculpt.mat} position={s.kind === 'fox' ? [0, 0.045, 0] : [-0.16, 0, -0.05]} scale={s.kind === 'fox' ? 1.15 : 1.12} />}
+    {props && <><mesh geometry={props.mat} material={PROP_MAT} /><mesh geometry={props.metal} material={PROP_METAL} /></>}
+  </group>;
   return <group position={[s.at[0], MUSE1.y, s.at[1]]}>
     <mesh geometry={BOX} position={[0, top / 2, 0]} scale={[w, top, d]}><meshStandardMaterial color="#5a4434" roughness={0.55} /></mesh>
     <mesh geometry={BOX} position={[0, top + 0.01, 0]} scale={[w - 0.1, 0.02, d - 0.1]}><meshStandardMaterial color="#8a1f24" roughness={0.9} /></mesh>
     {obj}
-    <mesh geometry={BOX} material={m.glass} position={[0, top + (h - top) / 2, 0]} scale={[w, h - top, d]} />
+    <mesh geometry={BOX} material={VITRIN_GLASS} position={[0, top + (h - top) / 2, 0]} scale={[w, h - top, d]} />
     {/* bronz çerçeve: dört dikme + üst kasa (cam kutu boşlukta yüzmesin) */}
     {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => <mesh key={`${sx}${sz}`} geometry={BOX} material={m.bronze} position={[sx * (w / 2 - 0.02), top + (h - top) / 2, sz * (d / 2 - 0.02)]} scale={[0.05, h - top, 0.05]} />))}
     <mesh geometry={BOX} material={m.bronze} position={[0, h + 0.04, 0]} scale={[w + 0.04, 0.08, d + 0.04]} />
@@ -522,7 +536,7 @@ function Library({ m }: { m: Materials }) {
 }
 
 /** Müze 1 duvar tabloları: tonoz panolarındaki gerçek dönem fotoğrafları (Commons); çerçeve fotoğrafın en-boy oranına uyar */
-const FRAME_PHOTOS = Object.keys(PHOTOS).filter((k) => k.startsWith('tonoz-') && k !== 'tonoz-0');   // 0: günümüz fotoğrafı, tabloda değil
+const FRAME_PHOTOS = Object.keys(PHOTOS).filter((k) => k.startsWith('tonoz-') && k !== 'tonoz-1');   // 1: günümüz fotoğrafı, tabloda değil
 const FRAME_BLANK = (() => { const t = new THREE.DataTexture(new Uint8Array([217, 207, 186, 255]), 1, 1); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; })();   // yüklenene kadar: aynı shader (map'li) kalsın
 function FramedPhoto({ k, p, ry }: { k: string; p: V3; ry: number }) {
   const [tex, setTex] = useState<THREE.Texture | null>(null);
@@ -586,6 +600,7 @@ function Muse2({ m }: { m: Materials }) {
     {VAULTS.map((v) => <VaultBay key={v.i} v={v} m={m} />)}
     {PANORAMAS.map((p) => <PanoramaRoom key={p.id} p={p} m={m} />)}
     <Library m={m} />
+    <group position={[0, y, 0]}><ShowcaseObj s={FOKS} m={m} /></group>
     <DoorSign at={[M.x0 + 0.2, -MUSE2_DOOR_Z]} facing={Math.PI / 2} label="← 1. bölüm" y={y} m={m} />
     <DoorSign at={[M.x0 + 0.2, MUSE2_DOOR_Z]} facing={Math.PI / 2} label="Çıkış" y={y} m={m} />
     {/* ışık: halka koridor ve panoramalar (resimler hafif öz ışıklı) */}

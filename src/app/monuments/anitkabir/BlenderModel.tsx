@@ -82,31 +82,34 @@ export function BlenderAnitkabir({ night, reflect = false, onReady }: { night: b
   return <Boundary><Suspense fallback={null}><Model night={night} reflect={reflect} onReady={onReady} /></Suspense></Boundary>;
 }
 
-/* Aslanlı Yol aslanı: Blender'da yontulmuş tek parça yatan aslan (scripts/blender/lion_build.py), köşe renginde pişmiş ortam kapanması */
-const LION_URL = `${BASE}anitkabir/aslan.glb`;
-function LionModel({ onGeo }: { onGeo: (g: THREE.BufferGeometry) => void }) {
-  const { scene } = useGLTF(LION_URL, false, true);
+/* Aslanlı Yol aslanı ve kule önlerindeki heykel grupları: scripts/blender/heykeller_build.py (UV'li ağ, pişmiş renk + normal dokusu) */
+export interface Sculpt { geo: THREE.BufferGeometry; mat: THREE.MeshStandardMaterial }
+function SculptModel({ url, onLoad }: { url: string; onLoad: (s: Sculpt) => void }) {
+  const { scene } = useGLTF(url, false, true);
   useEffect(() => {
     // meshopt nicemlemesi ölçek ve kaydırmayı düğüme yazar: ağı float'a açıp düğüm matrisini uygula
     let mesh: THREE.Mesh | null = null;
     scene.updateMatrixWorld(true);
     scene.traverse((o) => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
     if (!mesh) return;
-    const src = (mesh as THREE.Mesh).geometry, g = new THREE.BufferGeometry();
-    for (const name of ['position', 'normal', 'color'] as const) {
+    const src = (mesh as THREE.Mesh).geometry, geo = new THREE.BufferGeometry();
+    for (const name of ['position', 'normal', 'uv'] as const) {
       const a = src.getAttribute(name); if (!a) continue;
       const out = new Float32Array(a.count * a.itemSize);
       for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) out[i * a.itemSize + k] = a.getComponent(i, k);
-      g.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize));
+      geo.setAttribute(name, new THREE.BufferAttribute(out, a.itemSize));
     }
-    if (src.index) g.setIndex(src.index.clone());
-    g.applyMatrix4((mesh as THREE.Mesh).matrixWorld);
-    g.computeBoundingSphere();
-    onGeo(g);
-  }, [scene, onGeo]);
+    if (src.index) geo.setIndex(src.index.clone());
+    geo.applyMatrix4((mesh as THREE.Mesh).matrixWorld);
+    geo.computeBoundingSphere();
+    const mat = (mesh as THREE.Mesh).material as THREE.MeshStandardMaterial;
+    for (const t of [mat.map, mat.normalMap]) if (t) t.anisotropy = 4;
+    onLoad({ geo, mat });
+    return () => geo.dispose();
+  }, [scene, onLoad]);
   return null;
 }
-/** Yüklenince onGeo ile ağı verir; yüklenemezse hiçbir şey yapmaz (kod aslanı kalır) */
-export function BlenderLion({ onGeo }: { onGeo: (g: THREE.BufferGeometry) => void }) {
-  return <Boundary><Suspense fallback={null}><LionModel onGeo={onGeo} /></Suspense></Boundary>;
+/** Yüklenince onLoad ile ağı ve malzemeyi verir; yüklenemezse hiçbir şey yapmaz (aslanda kod aslanı kalır) */
+export function BlenderSculpt({ name, onLoad }: { name: 'aslan' | 'heykel-kadinlar' | 'heykel-erkekler' | 'foks' | 'kiyafet'; onLoad: (s: Sculpt) => void }) {
+  return <Boundary><Suspense fallback={null}><SculptModel url={`${BASE}anitkabir/${name}.glb`} onLoad={onLoad} /></Suspense></Boundary>;
 }

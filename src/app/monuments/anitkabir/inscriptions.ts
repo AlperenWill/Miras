@@ -1,6 +1,7 @@
 /**
  * Şeref Holü girişindeki yazılar: Gençliğe Hitabe (solda) ve Onuncu Yıl Nutku (sağda), yan geçitlerin duvarlarında, taş üzerine yazı.
- * Gençliğe Hitabe tam metindir (1927). Onuncu Yıl Nutku uzun olduğu için yalnızca açılışı ve kapanışı yazıldı; arası "…" ile kısaltıldı.
+ * Gençliğe Hitabe tam metindir (1927). Onuncu Yıl Nutku uzun olduğu için yalnızca açılışı ve kapanışı yazıldı; arası "…" ile kısaltıldı
+ * (metin karşılaştırması: Atatürk Ansiklopedisi, https://ataturkansiklopedisi.gov.tr/detay/503/Onuncu-Y%C4%B1l-Nutku).
  */
 export const GENCLIGE_HITABE = {
   title: 'GENÇLİĞE HİTABE',
@@ -9,6 +10,6 @@ export const GENCLIGE_HITABE = {
 };
 export const ONUNCU_YIL = {
   title: 'ONUNCU YIL NUTKU',
-  text: 'Türk Milleti! Kurtuluş Savaşına başladığımızın on beşinci yılındayız. Bugün Cumhuriyetimizin onuncu yılını doldurduğu en büyük bayramdır. Kutlu olsun! … Yurdumuzu dünyanın en mamur ve en medenî memleketleri seviyesine çıkaracağız. Milletimizi en geniş refah vasıtalarına, kaynaklarına sahip kılacağız. Millî kültürümüzü muasır medeniyet seviyesinin üstüne çıkaracağız. … Türk Milleti! Ebediyete akan her on yıl, büyük millet bayramını, daha büyük şereflerle, saadetlerle, huzur ve refah içinde kutlamanı gönülden dilerim. Ne mutlu Türküm diyene!',
+  text: 'Türk Milleti! Kurtuluş Savaşına başladığımızın on beşinci yılındayız. Bugün Cumhuriyetimizin onuncu yılını doldurduğu en büyük bayramdır. Kutlu olsun! … Yurdumuzu dünyanın en mamur ve en medenî memleketleri seviyesine çıkaracağız. Milletimizi en geniş refah, vasıta ve kaynaklarına sahip kılacağız. Millî kültürümüzü muasır medeniyet seviyesinin üstüne çıkaracağız. … Türk Milleti! Ebediyete akıp giden her on senede, bu büyük millet bayramını daha büyük şereflerle, saadetlerle, huzur ve refah içinde kutlamanı gönülden dilerim. Ne mutlu Türküm diyene!',
   sign: 'K. ATATÜRK · 1933',
 };
