@@ -106,6 +106,9 @@ function Game({ onExit }: { onExit: () => void }) {
   const standUp = useCallback(() => { fp.sit = false; setSit(null); setDrink(null); setCard(null); galataAudio.hush(); }, []);
   const order = useCallback((k: Drink) => { setDrink(k); setSip(0); galataAudio.chime(); const t = DRINK_TEXT[k]; setCard({ title: t.title, text: t.text, era: 'Kahvehane · kule meydanı', source: t.source }); galataAudio.speak(t.text); }, []);
   useEffect(() => { fp.sit = false; setSit(null); setDrink(null); }, [g.chapter]);
+  // alttaki panel (masa / asansör) açılınca imleç kendiliğinden serbest kalır, düğmelere tıklanabilir
+  useEffect(() => { if ((sit !== null || lift) && document.pointerLockElement) document.exitPointerLock?.(); }, [sit, lift]);
+  const sitRef = useRef(sit); sitRef.current = sit; const drinkRef = useRef(drink); drinkRef.current = drink;
 
   // ---------- oyuncu olayları ----------
   /** Oyuncu E'ye / düğmeye basınca: bakılan hedefin kartı (bölüme göre arma, pencere, vitrin, manzara). Hiçbiri kendiliğinden açılmaz. */
@@ -161,6 +164,12 @@ function Game({ onExit }: { onExit: () => void }) {
       const c = useGalata.getState().chapter;
       if (e.code === 'KeyE') { if (cardRef.current) closeCard(); else if (c !== 'giris' && c !== 'son') inspect(nearRef.current); }
       if (e.code === 'KeyZ' && (c === 'teras' || c === 'son')) toggleZoom();
+      if (c === 'meydan' && sitRef.current !== null) {   // masada: 1 çay · 2 kahve · Boşluk/F yudumla · Q kalk
+        if (e.code === 'Digit1' || e.code === 'Numpad1') order('cay');
+        if (e.code === 'Digit2' || e.code === 'Numpad2') order('kahve');
+        if ((e.code === 'Space' || e.code === 'KeyF') && drinkRef.current) setSip((n) => n + 1);
+        if (e.code === 'KeyQ') standUp();
+      }
     };
     const up = (e: KeyboardEvent) => keys.current.delete(e.code);
     addEventListener('keydown', down); addEventListener('keyup', up);
@@ -172,7 +181,7 @@ function Game({ onExit }: { onExit: () => void }) {
     };
     raf = requestAnimationFrame(loop);
     return () => { removeEventListener('keydown', down); removeEventListener('keyup', up); cancelAnimationFrame(raf); };
-  }, [closeCard, inspect, toggleZoom]);
+  }, [closeCard, inspect, toggleZoom, order, standUp]);
   // dokunmatik bakış: joystick dışındaki her sürükleme
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => { galataAudio.unlock(); look.lock(e); if (e.pointerType !== 'mouse' && active) drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
@@ -242,12 +251,12 @@ function Game({ onExit }: { onExit: () => void }) {
 
       {g.chapter === 'meydan' && sit !== null && <div className="absolute inset-x-0 bottom-0 z-40 p-3 sm:bottom-6 sm:left-1/2 sm:w-[380px] sm:-translate-x-1/2" data-ui>
         <div className="rounded-3xl bg-[#f7f5f1]/95 p-4 shadow-xl ring-1 ring-black/10 backdrop-blur-md">
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1f1b17]"><Coffee size={16} />Kahvehane · masadasın<button onClick={standUp} className="ml-auto h-9 rounded-full px-3 text-xs ring-1 ring-black/10">Kalk</button></div>
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1f1b17]"><Coffee size={16} />Kahvehane · masadasın<button onClick={standUp} className="ml-auto h-9 rounded-full px-3 text-xs ring-1 ring-black/10">Kalk{isTouch ? '' : ' (Q)'}</button></div>
           <div className="grid grid-cols-3 gap-2">
-            {([['cay', 'Çay'], ['kahve', 'Türk kahvesi']] as [Drink, string][]).map(([k, l]) => <button key={k} onClick={() => order(k)} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${drink === k ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{l}</button>)}
-            <button disabled={!drink} onClick={() => setSip((n) => n + 1)} className="h-11 rounded-xl bg-white text-sm font-semibold text-[#1f1b17] ring-1 ring-black/10 disabled:opacity-40">Yudumla</button>
+            {([['cay', 'Çay', '1'], ['kahve', 'Türk kahvesi', '2']] as [Drink, string, string][]).map(([k, l, key]) => <button key={k} onClick={() => order(k)} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${drink === k ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{l}{!isTouch && <span className="ml-1 text-[10px] opacity-50">{key}</span>}</button>)}
+            <button disabled={!drink} onClick={() => setSip((n) => n + 1)} className="h-11 rounded-xl bg-white text-sm font-semibold text-[#1f1b17] ring-1 ring-black/10 disabled:opacity-40">Yudumla{!isTouch && <span className="ml-1 text-[10px] opacity-50">Boşluk</span>}</button>
           </div>
-          <p className="mt-2 text-[11px] text-black/50">Etrafa bakabilirsin; yürümek için kalk.</p>
+          <p className="mt-2 text-[11px] text-black/50">{isTouch ? 'Etrafa bakabilirsin; yürümek için kalk.' : 'Klavye: 1 çay · 2 kahve · Boşluk yudumla · Q kalk. Fareyle de seçebilirsin.'}</p>
         </div>
       </div>}
       {g.chapter === 'kat' && lift && <div className="absolute inset-x-0 bottom-0 z-40 p-3 sm:bottom-6 sm:left-1/2 sm:w-[380px] sm:-translate-x-1/2" data-ui>

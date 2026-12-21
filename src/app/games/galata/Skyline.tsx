@@ -10,7 +10,7 @@
  * Ölçüler yayımlanmış yaklaşık değerlerdir (kubbe çapı/yüksekliği, minare sayısı ve şerefeleri); plan ayrıntıları temsilîdir.
  * Kaynaklar: README.md (Galata) ve UNESCO — Historic Areas of Istanbul.
  */
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { isWater, toLocal, waterDistance } from './panorama';
 
@@ -237,12 +237,32 @@ export function Skyline() {
 }
 
 /** Tepeli arazi (su maskesinin dışında yükselir); kıyıda su düzleminin altına iner */
-export function Terrain({ texture, extent }: { texture: THREE.Texture; extent: number }) {
+/**
+ * Arazi: `texture` tüm `extent`i kaplar; `near` verilirse kulenin çevresindeki `nearExtent` karede onun yerine
+ * daha keskin yakın doku kullanılır (kenarda 200 m'lik yumuşak geçiş).
+ */
+export function Terrain({ texture, extent, near, nearExtent = 0 }: { texture: THREE.Texture; extent: number; near?: THREE.Texture | null; nearExtent?: number }) {
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(extent, extent, 220, 220); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, isWater(x, z) ? -3 : landHeight(x, z)); }
     g.computeVertexNormals(); return g;
   }, [extent]);
-  return <mesh geometry={geo} position={[0, -0.5, 0]}><meshStandardMaterial map={texture} roughness={0.8} /></mesh>;
+  const mat = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({ map: texture, color: '#e2e0dc', roughness: 0.85 });   // hafif koyu: alçak güneşte zemin parlayıp ağarmasın
+    if (!near) return m;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.nearMap = { value: near }; sh.uniforms.nearHalf = { value: nearExtent / 2 };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvXZ = position.xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vXZ; uniform sampler2D nearMap; uniform float nearHalf;')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+        { vec2 q = vXZ / (2.0 * nearHalf) + 0.5; float e = max(abs(vXZ.x), abs(vXZ.y));
+          float k = 1.0 - smoothstep(nearHalf - 200.0, nearHalf - 10.0, e);
+          if (k > 0.0) { vec4 t = texture2D(nearMap, vec2(q.x, 1.0 - q.y)); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb, k); } }`);
+    };
+    m.customProgramCacheKey = () => 'terrain-near';
+    return m;
+  }, [texture, near, nearExtent]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  return <mesh geometry={geo} position={[0, -0.5, 0]} material={mat} />;
 }

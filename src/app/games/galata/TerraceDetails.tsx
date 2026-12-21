@@ -57,30 +57,6 @@ function interiorTexture() {
   g.fillStyle = 'rgba(255,244,220,.9)'; g.fillRect(40, 28, 48, 3);   // tavan spotu
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-/** Ziyaretçi grafitileri: 3×2 hücreli atlas; keçeli kalemle isim, tarih, kalp (uydurma adlar, gerçek yazıların kopyası değil) */
-const TAGS = ['ELİF + CAN', 'İST 2019', 'MERT', 'S ♥ B', 'DENİZ', 'ZEYNEP 07', 'ARDA', 'BURAK', 'E.K. 2023', 'ECE', 'KAAN', 'TOLGA ♥'];
-function graffitiTexture() {
-  const c = document.createElement('canvas'); c.width = 768; c.height = 512; const g = c.getContext('2d')!;
-  let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  const inks = ['#18181a', '#23408f', '#a3221b', '#18181a', '#2f5d2a', '#18181a'];
-  let t = 0;
-  for (let i = 0; i < 6; i++) {
-    const ox = (i % 3) * 256, oy = Math.floor(i / 3) * 256;
-    g.save(); g.beginPath(); g.rect(ox + 6, oy + 6, 244, 244); g.clip();
-    for (let w = 0; w < 2 + (r() * 2 | 0); w++) {
-      const sz = 30 + r() * 26;
-      g.save(); g.translate(ox + 18 + r() * 60, oy + 50 + w * 70 + r() * 20); g.rotate((r() - 0.5) * 0.35);
-      g.font = `${r() > 0.5 ? 'italic ' : ''}bold ${sz | 0}px "Comic Sans MS", "Segoe Print", cursive`;
-      g.fillStyle = inks[(i + w) % inks.length]; g.globalAlpha = 0.6 + r() * 0.3;
-      const txt = TAGS[t++ % TAGS.length]; g.fillText(txt, 0, 0);
-      if (r() > 0.55) { g.strokeStyle = g.fillStyle; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, 8); g.quadraticCurveTo(g.measureText(txt).width / 2, 16, g.measureText(txt).width, 6); g.stroke(); }
-      g.restore();
-    }
-    g.restore();
-  }
-  g.globalAlpha = 1;
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
-}
 function archShape(w: number, h: number) { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(-w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, Math.PI, 0, true); s.lineTo(w / 2, 0); s.closePath(); return s; }
 
 export default function TerraceDetails() {
@@ -121,17 +97,9 @@ export default function TerraceDetails() {
       frame.push(put('kasa', a, DOOR.r + 0.04, Y0 + DOOR.sill));
       sill.push(put('basamak', a, TERRACE_INNER_R, Y0));
     }
-    // grafiti: kapı olmayan bazı kemer ayaklarında (fotoğraflardaki gibi)
-    const graf: THREE.BufferGeometry[] = [];
-    [1, 3, 6, 9, 12, 14].forEach((k, i) => {
-      const a = (k / 16) * TAU, w = 0.9, h = 0.6, g = new THREE.PlaneGeometry(w, h);
-      const uvs = g.attributes.uv as THREE.BufferAttribute;
-      for (let j = 0; j < uvs.count; j++) uvs.setXY(j, (i % 3) / 3 + uvs.getX(j) / 3, (i < 3 ? 0.5 : 0) + uvs.getY(j) / 2);
-      graf.push(g.rotateY(Math.PI / 2 - a).translate(Math.cos(a) * (TERRACE_INNER_R + 0.012), Y0 + 0.75 + (i % 2) * 0.35, Math.sin(a) * (TERRACE_INNER_R + 0.012)));
-    });
     const st = stoneTextures();
     return {
-      geo: { floor: ring, rail, posts: merge(posts), bar: merge(bar), inner: merge(inner), frame: merge(frame), sill: merge(sill), graf: merge(graf) },
+      geo: { floor: ring, rail, posts: merge(posts), bar: merge(bar), inner: merge(inner), frame: merge(frame), sill: merge(sill) },
       mat: {
         floor: slabMaterial('#d6d0c6'),
         wood: new THREE.MeshStandardMaterial({ color: '#3b2a1e', roughness: 0.55 }),
@@ -139,11 +107,10 @@ export default function TerraceDetails() {
         iron: new THREE.MeshStandardMaterial({ color: '#1b1b1d', roughness: 0.45, metalness: 0.6 }),
         inner: new THREE.MeshBasicMaterial({ map: interiorTexture() }),
         sill: new THREE.MeshStandardMaterial({ map: st.map, normalMap: st.normal, color: '#d8cfbe', roughness: 0.85 }),
-        graf: new THREE.MeshStandardMaterial({ map: graffitiTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.8 }),
       },
     };
   }, [parts]);
-  useEffect(() => () => { Object.values(built.geo).forEach((g) => g.dispose()); Object.values(built.mat).forEach((m) => m.dispose()); built.mat.inner.map?.dispose(); built.mat.graf.map?.dispose(); }, [built]);
+  useEffect(() => () => { Object.values(built.geo).forEach((g) => g.dispose()); Object.values(built.mat).forEach((m) => m.dispose()); built.mat.inner.map?.dispose(); }, [built]);
   const { geo: G, mat: M } = built;
   return (
     <group>
@@ -154,7 +121,6 @@ export default function TerraceDetails() {
       <mesh geometry={G.inner} material={M.inner} />
       <mesh geometry={G.frame} material={M.wood} />
       <mesh geometry={G.sill} material={M.sill} />
-      <mesh geometry={G.graf} material={M.graf} />
     </group>
   );
 }
