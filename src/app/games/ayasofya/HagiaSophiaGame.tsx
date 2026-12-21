@@ -320,7 +320,7 @@ const _look = new THREE.Vector3(), _pt = new THREE.Vector3();
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 function Controller({ playerRef, exposure, composer }: { playerRef: React.MutableRefObject<{ x: number; y: number; z: number }>; exposure: ExposureEffect; composer: boolean }) {
   const { camera, gl } = useThree();
-  const st = useRef({ key: '', zone: '' as Zone | '', exp: EXPOSURE.avlu, bob: 0 });
+  const st = useRef({ key: '', zone: '' as Zone | '', exp: EXPOSURE.avlu, bob: 0, vx: 0, vz: 0, amp: 0 });
   const step = useRef(0);
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), S = useAya.getState(), lv = S.level, p = live.player, g = live.guide, cam = live.cam, t = clock.elapsedTime, Y0 = LEVEL_Y[lv];
@@ -331,11 +331,17 @@ function Controller({ playerRef, exposure, composer }: { playerRef: React.Mutabl
     const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
     const mx = fx * -walk.y + rx * walk.x, mz = fz * -walk.y + rz * walk.x, ml = Math.hypot(mx, mz);
     const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN_SPEED : WALK_SPEED) * Math.min(1, ml);
-    if (!xr && !frozen && ml > 0.08) {
-      const [nx, nz] = slide(lv, [p.x, p.z], (mx / ml) * speed * dt, (mz / ml) * speed * dt), moved = Math.hypot(nx - p.x, nz - p.z);
+    // v22: hız birden açılıp kapanmaz; ~0,12 s'de hedef hıza yumuşakça yaklaşır (yürürken "kayma" ve ani duruş hissi azalır)
+    const want = !xr && !frozen && ml > 0.08, tvx = want ? (mx / ml) * speed : 0, tvz = want ? (mz / ml) * speed : 0, kv = 1 - Math.exp(-dt * (want ? 9 : 14));
+    st.current.vx += (tvx - st.current.vx) * kv; st.current.vz += (tvz - st.current.vz) * kv;
+    if (frozen || xr) { st.current.vx = st.current.vz = 0; }
+    if (Math.hypot(st.current.vx, st.current.vz) > 0.02) {
+      const [nx, nz] = slide(lv, [p.x, p.z], st.current.vx * dt, st.current.vz * dt), moved = Math.hypot(nx - p.x, nz - p.z);
       p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz;
+      if (moved < Math.hypot(st.current.vx, st.current.vz) * dt * 0.3) { st.current.vx *= 0.5; st.current.vz *= 0.5; }   // duvara dayanınca hız birikmesin
       st.current.bob += dt * stepRate(p.speed) * Math.PI;   // yarım salınım = bir adım (yürürken ~2, koşarken ~2,7 adım/sn)
-    } else p.speed = 0;
+    } else { p.speed = 0; st.current.vx = st.current.vz = 0; }
+    st.current.amp += ((p.speed > 0.3 ? Math.min(1, p.speed / WALK_SPEED) : 0) - st.current.amp) * (1 - Math.exp(-dt * 6));   // salınım genliği yumuşak açılır/kapanır
     /* adım sesi: kamera salınımıyla aynı ritimde, ayak altındaki zemine göre */
     const sn = Math.floor(st.current.bob / Math.PI);
     if (sn !== step.current) { step.current = sn; if (p.speed > 0.3 && st.current.zone) hagiaAudio.footstep(surfaceAt(st.current.zone, p.x, p.z), p.speed > RUN_FROM); }
@@ -370,8 +376,10 @@ function Controller({ playerRef, exposure, composer }: { playerRef: React.Mutabl
     if (k !== st.current.key) { st.current.key = k; S.set({ prompt: { door, poi, guide } }); }
 
     /* kamera: birinci şahıs, göz hizasında (kart açılınca kamera kendiliğinden dönmez/yakınlaşmaz) */
-    const eyeY = Math.min(Y0 + 1.62, Y0 + ceiling(lv, p.x, p.z) - 0.25), bob = p.speed > 0.1 ? Math.sin(st.current.bob) * 0.03 : 0;
-    if (!xr) { applyFp(camera, p.x, eyeY, p.z, cam, bob); easeFov(camera, 66, dt); }
+    const eyeY = Math.min(Y0 + 1.62, Y0 + ceiling(lv, p.x, p.z) - 0.25), a = st.current.amp, b = st.current.bob;
+    // baş salınımı: her adımda hafif çökme (dikey, adım sıklığında) ve iki adımda bir çok küçük yana kayma; genlik hızla orantılı
+    const bob = -a * 0.022 * (1 - Math.cos(2 * b)) * 0.5, side = a * 0.012 * Math.sin(b);
+    if (!xr) { applyFp(camera, p.x + Math.cos(cam.yaw) * side, eyeY, p.z - Math.sin(cam.yaw) * side, cam, bob); easeFov(camera, 66, dt); }
 
     /* bölge + göz uyumu */
     const z = zoneAt(eye3(lv, p.x, p.z)); if (z !== st.current.zone) { st.current.zone = z; S.set({ zone: z }); }

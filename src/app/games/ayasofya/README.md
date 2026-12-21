@@ -389,3 +389,32 @@ Ziyaretçi sayısı iki katından fazlasına çıktığı hâlde çizim çağrı
   - Hasan: [Hagia sophia symbol1 (cropped).jpg](https://commons.wikimedia.org/wiki/File:Hagia_sophia_symbol1_(cropped).jpg), Brian Jeffrey Beggerly, CC BY 2.0
 - Hasan fotoğrafındaki asma telleri silindi. Telin harfin üstünden geçtiği yerlerde küçük bir iz kalmış olabilir.
 - Ebubekir, Ömer, Osman ve Hüseyin hâlâ Amiri yazı tipiyle. Bunların karşıdan net fotoğrafı indirilemedi.
+
+## Osmanlı donanımı v21: yerler ve biçimler düzeltildi
+
+- **Büyük müezzin mahfili** kuzeyden (hünkâr mahfilinin yanından) **güneydoğu ayağın önüne**, omphalionun doğusuna taşındı; uzun yüzü nefe bakar. Dayanak: kullanıcının omphaliondan doğuya bakan fotoğrafı ve [Columbia MCID: Muezzin's Tribune](https://mcid.mcah.columbia.edu/node/1675). İkinci küçük mahfil kaldırıldı (yeri doğrulanamadı).
+- **Minber** (`ottoman.ts`): taçlı giriş kapısı, merdiven, altı kemerli üçgen yan panolar (pano aynı zamanda delikli şeritli korkuluk; altın çerçeveli ayna ve rozet), dört sütunlu köşk ve ince uzun sekizgen külah. Kutu basamaklar ve kurşun koni kalktı.
+- **Mihrap**: sivri kemerli niş, mukarnas hücreli kavsara, yeşil zeminli altın çerçeveli alınlık ve rozet (gerçekte burada yaldızlı hat var; yazı uydurulmadı) ve üstte taç dizisi. Tepedeki altın piramit kalktı (gerçekte yok).
+- **Şamdanlar**: tornalanmış bronz gövde, kalın mum. **Kandiller**: açık silindir yerine küçük yuvarlak cam kâse, alev daha küçük ve daha az parlak.
+- Ölçüler fotoğraflardan kestirildi, **ölçülmedi**. Telefonda kare hızına etkisi **ölçülmedi** (çizim çağrısı artışı küçük: her parça malzeme başına tek geometri).
+
+### v21b: minber ve mihrapta ayrıntı
+
+- Desenler geometri yerine iki küçük canvas dokusuyla verildi (telefonda yük az): **delikli yıldız geçmesi** (beyaz mermer, altın kenarlı sekiz köşeli yıldız ve baklavalar) ve **kuşak** (yeşil zeminde altın kartuş ve rozet; yazı uydurulmadı).
+- Minber: kemerli açıklıklı kapı (altın kemer kenarı, köşeliklerde geçme, sütunçeler, kitabe kuşağı, palmet taç), yan panoda geçmeli üçgen ayna ve madalyon, köşk altında geçmeli pano, rozetli korkuluk şeridi, köşkte kemerli açıklıklar ve desenli friz, külahta sekiz altın yiv, bilezikler, top ve hilalli alem.
+- Mihrap: yan bordürler, köşeliklerde geçme, çift altın kemer kenarı, kaideli ve bilezikli sütunçeler, sarkıtlı mukarnas, nişte dikey yivler, palmet taç.
+- Desenlerin gerçek minberdeki desenlerle birebir aynı olduğu **doğrulanmadı**; Osmanlı mermer işçiliğine uygun genel motiflerdir. Telefonda kare hızı **ölçülmedi** (eklenen çizim çağrısı: 4).
+
+### v22: halı yürürken titremiyor
+
+- Sorun: seccade nişlerinin açık renkli kenar çizgileri ve 2 px'lik gürültü noktaları uzakta ızgara (moiré) oluşturuyor, yürürken titreyip "akıyordu".
+- Çözüm (`Interior.tsx`, `carpetMaterial`): 1024² doku, bulanık düşük kontrastlı hav lekeleri, nişler yalnızca hafif koyu (kenar çizgisi neredeyse yok), saf çizgisi korunur. Halı düzlemine köşe rengiyle büyük ölçekli hafif ton farkı ve duvar diplerinde kararma eklendi (tekrar hissini kırar).
+- Doku belleği 512²'den 1024²'ye çıktı (~4 MB + mipmap); telefonda etkisi **ölçülmedi**.
+
+## v22b: yürüyüş ve zemin ayrıntısı
+
+- Hareket hızı ani değil, kısa sürede artıp azalıyor; duvara sürtünürken titreme azaltıldı.
+- Kafa sallanması adım ritmine bağlandı (her adımda küçük iniş, çok hafif yana salınım). Hıza göre yumuşakça açılıp kapanıyor.
+- Halıya ince hav (lif) normal haritası eklendi (256 px, küçük bellek).
+- Omphalion çevresine yeşil halı kenar şeridi ve ince altın çizgi eklendi.
+- Telefonda kare hızı ölçülmedi.
