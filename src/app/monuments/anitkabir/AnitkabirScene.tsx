@@ -11,6 +11,8 @@ import { useMonumentStore } from '../store';
 import { pinnedQuality } from '../useDeviceProfile';
 import data from '../data/ankara-anitkabir.json';
 import { walkInput } from '../walkInput';
+import { useSettings } from '../../games/shared/hud/settings';
+import { LOOK_PITCH, LOOK_YAW, useMouseLook } from '../../games/shared/mouseLook';
 import {
   BRAZIER_WALL, FLAGPOLE, GALLERY, type GalleryPart, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
   ENTRY, ENTRY_HOLLOW, KURSU, MOUND, STATUES, STAIR_X0, TOWER, WALK, buildings, terrainHeight, gallery, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
@@ -140,8 +142,8 @@ function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality;
   const hx0 = HALL.front, dw = HALL.door.w, dh = HALL.door.h;
 
   const kursu = (
-    <mesh position={[KURSU.x0 - 0.015, KURSU.y + 1.0, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
-      <planeGeometry args={[11.6, 0.8]} />
+    <mesh position={[KURSU.x0 - 0.02, KURSU.y + KURSU.h * 0.5, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
+      <planeGeometry args={[KURSU.halfW * 1.9, 0.52]} />
     </mesh>
   );
   const flames = [-1, 1].flatMap((s) => [0, 1, 2, 3, 4].map((i) => { const W = BRAZIER_WALL, z = s * (W.z0 + 1.6 + i * ((W.z1 - W.z0 - 3.2) / 4)); return (
@@ -174,7 +176,7 @@ function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality;
           <Instances mat={m.travertineLight} items={items.pillars} cast />
           {/* 42 basamak tek draw call: düşük kalitede de basamak çizgileri görünür (fotoğraf 6) */}
           <Instances mat={m.travertineLight} items={items.steps} />
-          {/* hitabet kürsüsü: merdivenin ortasında uzun alçak traverten taş; önünde kazınmış yazı */}
+          {/* hitabet kürsüsü: merdivenin ortasında alçak mermer blok; önünde kazınmış yazı */}
           <Block pos={[(KURSU.x0 + KURSU.back) / 2, KURSU.y + KURSU.h / 2 - 0.1, 0]} size={[KURSU.back - KURSU.x0, KURSU.h + 0.2, KURSU.halfW * 2]} mat={m.travertineLight} cast />
           <Block pos={[(KURSU.x0 + KURSU.back) / 2 - 0.075, KURSU.top - 0.08, 0]} size={[KURSU.back - KURSU.x0 + 0.15, 0.16, KURSU.halfW * 2 + 0.3]} mat={m.travertine} />
           {kursu}
@@ -192,7 +194,7 @@ function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality;
           <Block pos={[x, top + (h - colH) + 0.3, 0]} size={[len + 1.8, 0.6, wid + 1.8]} mat={m.travertine} cast />
           {[-1, 1].map((s) => <Block key={'k' + s} pos={[hx0 - 0.15, PODIUM_H + dh / 2, s * (dw / 2 + 0.3)]} size={[0.5, dh, 0.6]} mat={m.bronze} />)}
           <Block pos={[hx0 - 0.15, PODIUM_H + dh + 0.3, 0]} size={[0.5, 0.6, dw + 1.2]} mat={m.bronze} />
-          {/* yazılar artık yan geçitlerin içinde (HallShell); cephede altın levha yok */}
+          {/* yazıtlar: ön duvarda altın harfler (HallShell) */}
         </>
       )}
 
@@ -730,6 +732,11 @@ function Walker() {
   const teleport = useMonumentStore((s) => s.teleport);
   const st = useRef({ x: WALK.spawn.x, z: WALK.spawn.z, yaw: WALK.spawn.yaw, pitch: 0, bob: 0, level: 'out' as Level, prompt: '' });
   const keys = useRef<Record<string, boolean>>({});
+  // masaüstü bakışı öteki oyunlarla ortak: sürükleyerek ya da Ayarlar › İmleç kilidi açıksa tıklayıp kilitleyerek; kart açılınca kilit bırakılır
+  const { locked, lock } = useMouseLook((dx, dy) => { const s = st.current, k = document.pointerLockElement ? [LOOK_YAW, LOOK_PITCH] : [0.004, 0.004];
+    s.yaw -= dx * k[0]; s.pitch = THREE.MathUtils.clamp(s.pitch - dy * k[1], -1.2, 1.2); }, () => !useMonumentStore.getState().exhibit && !gl.xr.isPresenting);
+  const lookRef = useRef(lock); lookRef.current = lock;
+  useEffect(() => { useMonumentStore.getState().set({ mouseLocked: locked }); return () => useMonumentStore.getState().set({ mouseLocked: false }); }, [locked]);
   if (location.search.includes('debug')) (window as unknown as { __walk: unknown }).__walk = st.current;
   useEffect(() => { walker.cur = st.current; return () => { if (walker.cur === st.current) walker.cur = null; }; }, []);
 
@@ -739,10 +746,11 @@ function Walker() {
     const cam = camera as THREE.PerspectiveCamera, prev = { fov: cam.fov, near: cam.near };
     cam.fov = 64; cam.near = 0.25; cam.updateProjectionMatrix();
     const el = gl.domElement; let drag: { id: number; x: number; y: number } | null = null;
-    const down = (e: PointerEvent) => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
+    const down = (e: PointerEvent) => { if (e.pointerType === 'mouse') { lookRef.current(e as unknown as React.PointerEvent); return; }   // fare: ortak bakış (sürükle ya da imleç kilidi)
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
     const move = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return;
-      const k = e.pointerType === 'touch' ? 0.006 : 0.004;
+      const k = 0.006 * useSettings.getState().sensitivity;
       st.current.yaw -= (e.clientX - drag.x) * k; st.current.pitch = THREE.MathUtils.clamp(st.current.pitch - (e.clientY - drag.y) * k, -1.2, 1.2);
       drag.x = e.clientX; drag.y = e.clientY;
     };

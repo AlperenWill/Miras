@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { showcaseGeo } from '../src/app/monuments/anitkabir/vitrin';
 import data from '../src/app/monuments/data/ankara-anitkabir.json';
 import { COL_Z, CORR, INNER, LIBRARY, DOORS, EXHIBITS, EXIT_AT, FOKS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_BOTTOM_W, SARC_PLINTH, SARC_SIZE, portalXs, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
-import { ENTRY, ENTRY_DROP, ENTRY_Z1, STATUES, STATUE_PED, FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, FLIGHTS, KURSU, STAIR_X0, TERRACE_X, WALK, flightX0, groundHeight, lionPedestals, BRAZIER_WALL, LION_PAIR, PODIUM_H as PH, landingY, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
+import { ENTRY, ENTRY_DROP, ENTRY_Z1, STATUES, STATUE_PED, FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, KURSU, STAIR_X0, STAIRS, TERRACE_X, WALK, stepHalfW, stepX, groundHeight, lionPedestals, BRAZIER_WALL, LION_PAIR, PODIUM_H as PH, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
 
 describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
   it('bilinen ölçü ve sayılar', () => {
@@ -56,14 +56,19 @@ describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
     expect(d.to.x).toBe(mh.pos[0]); expect(d.to.z).toBeGreaterThan(EXIT_AT[1]); expect(EXIT_AT[0]).toBe(mh.pos[0]);
     expect(FOKS.at[0]).toBeGreaterThan(LIBRARY.x0); expect(FOKS.at[0]).toBeLessThan(LIBRARY.x1); expect(Math.abs(FOKS.at[1])).toBeLessThan(LIBRARY.z1);
   });
-  it('merdiven: alt kol en geniş ve terasların önünden geçer; teraslar yüksek; üst kol cephe genişliğinde', () => {
-    expect(FLIGHTS.halfW[0]).toBeGreaterThan(BRAZIER_WALL.z0);
-    expect(FLIGHTS.halfW[0]).toBeGreaterThan(FLIGHTS.halfW[1]);
-    expect(FLIGHTS.halfW[1]).toBeGreaterThan(FLIGHTS.halfW[2]);
-    expect(Math.abs(FLIGHTS.halfW[2] * 2 - MAUSOLEUM.wid)).toBeLessThan(2);
-    expect(BRAZIER_WALL.x0).toBe(flightX0(1));
+  it('mozole cephesi: köşeler dahil önde 10, yanda 14 paye; ortadaki aralık daha geniş', () => {
+    const c = mausoleumColumns(), front = c.filter((p) => Math.abs(p[0] - FRONT_X - 1) < 0.01).map((p) => p[2]).sort((a, b) => a - b);
+    expect(front).toHaveLength(10);
+    expect(c.filter((p) => Math.abs(p[2] - (MAUSOLEUM.wid / 2 - 1)) < 0.01)).toHaveLength(14);
+    expect(front[5] - front[4]).toBeGreaterThan(front[1] - front[0]);
+  });
+  it('merdiven: tek kol, duvarların önünde yana açılır; duvarlar arasında cephe genişliğinde', () => {
+    expect(stepHalfW(0)).toBeGreaterThan(BRAZIER_WALL.z0 + 5);
+    for (let k = 1; k < 42; k++) expect(stepHalfW(k)).toBeLessThanOrEqual(stepHalfW(k - 1));
+    expect(stepHalfW(41)).toBe(BRAZIER_WALL.z0);
+    expect(Math.abs(stepHalfW(41) * 2 - MAUSOLEUM.wid)).toBeLessThan(3);
+    expect(BRAZIER_WALL.x0).toBeCloseTo(stepX(STAIRS.front), 6);
     expect(BRAZIER_WALL.h).toBeGreaterThan(PH - 1);
-    expect(FLIGHTS.n.reduce((a, b) => a + b, 0)).toBe(42);
   });
   it('aslanlar ve yol ağaçsız alanda kalır', () => {
     for (const l of lions()) expect(isClear(l.pos[0], l.pos[2])).toBe(false);
@@ -75,10 +80,9 @@ describe('yürüme modu', () => {
   it('zemin: meydan 0, merdiven rampa, teras ve hol kaide yüksekliğinde', () => {
     expect(groundHeight(0, 0)).toBe(0);
     expect(groundHeight(STAIR_X0 + 0.1, 0)).toBeGreaterThan(0);
-    expect(groundHeight(flightX0(1) - 0.5, 0)).toBeCloseTo(landingY(1), 5);   // birinci sahanlık
-    expect(groundHeight(flightX0(2) - 0.5, 10)).toBeCloseTo(landingY(2), 5);  // ikinci sahanlık
-    expect(groundHeight(TERRACE_X - 0.5, FLIGHTS.halfW[2] + 1)).toBeCloseTo(landingY(2), 5);   // daralan kolun yanı
-    expect(groundHeight(TERRACE_X - 0.5, FLIGHTS.halfW[1] + 1)).toBeCloseTo(landingY(1), 5);
+    expect(groundHeight(stepX(21), 0)).toBeCloseTo(PODIUM_H / 2, 5);
+    expect(groundHeight(BRAZIER_WALL.x0 - 0.1, stepHalfW(0) - 0.05)).toBeLessThan(0.1);   // yana açılan uç da meydana iner
+    expect(groundHeight(BRAZIER_WALL.x0 - 0.1, stepHalfW(15))).toBeLessThan(groundHeight(BRAZIER_WALL.x0 - 0.1, 10));
     expect(groundHeight(TERRACE_X + 2, 0)).toBe(PODIUM_H);
     expect(groundHeight(SARCOPHAGUS[0] - 8, 0)).toBe(PODIUM_H);
     // kaidenin dışı: yanlarda yükselen sırt, kaide üst bandının altında kalır; meydan düz
@@ -88,7 +92,7 @@ describe('yürüme modu', () => {
     expect(terrainHeight(STAIR_X0 - 1, 30)).toBe(0);
     expect(terrainHeight(0, -60)).toBe(0);
   });
-  it('merdiven 42 basamak; sahanlıklar dahil rampa yürünebilir eğimde', () => {
+  it('merdiven 42 basamak; rampa yürünebilir eğimde', () => {
     let prev = 0;
     for (let x = STAIR_X0; x < TERRACE_X; x += 0.1) { const h = groundHeight(x, 0); expect(h).toBeGreaterThanOrEqual(prev - 1e-9); expect(h - prev).toBeLessThan(0.6); prev = h; }
     expect(prev).toBeCloseTo(PODIUM_H, 1);
@@ -97,7 +101,7 @@ describe('yürüme modu', () => {
     // hitabet kürsüsü merdivenin ortasında: yanından dolaşılır
     expect(hit((KURSU.x0 + KURSU.x1) / 2, 0)).toBe(true);
     for (let x = WALK.spawn.x; x < HALL.x1 - SARC_PLINTH.len - 0.5; x += 0.5) { const z = x > KURSU.x0 - 1 && x < KURSU.walk + 1 ? KURSU.halfW + 1.5 : 0; expect(hit(x, z), `x=${x}`).toBe(false); }
-    expect(hit(HALL.front + 0.5, 4)).toBe(true);           // geçitler arasındaki paye
+    expect(hit(HALL.front + 0.5, 3)).toBe(true);           // geçitler arasındaki paye
     expect(hit(SARCOPHAGUS[0], 0)).toBe(true);
     expect(hit(FRONT_X + 1, MAUSOLEUM.wid / 2 - 1)).toBe(true);   // köşe sütunu
   });
@@ -135,7 +139,7 @@ describe('Şeref Holü (v2)', () => {
     for (const z of [-HALL.sideDoor.z, -2, 0, 2, HALL.sideDoor.z]) for (let x = HALL.front - 1; x < HALL.x0 + 2; x += 0.25) expect(hit(x, z), `z=${z} x=${x}`).toBe(false);
   });
   it('geçitler arasındaki payeler ve dış kısımlar kapalı', () => {
-    for (const z of [-14, -4, 4, 14]) expect(hit((HALL.front + HALL.x0) / 2, z), `z=${z}`).toBe(true);
+    for (const z of [-14, -3, 3, 14]) expect(hit((HALL.front + HALL.x0) / 2, z), `z=${z}`).toBe(true);
   });
 });
 

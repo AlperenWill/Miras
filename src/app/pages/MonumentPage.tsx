@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Controls as HudControls, GameMenu, HudTheme, Objective, TopRow } from '../games/shared/hud/Hud';
 import { autoTier, useSettings } from '../games/shared/hud/settings';
 import { useRef } from 'react';
+import { LookCrosshair } from '../games/shared/mouseLook';
 import { Flag, ExternalLink, Glasses, Search, Landmark, DoorOpen, Footprints, Home, Lightbulb, Moon, Plane, RotateCw, Sun, Sunrise, Sunset, X } from 'lucide-react';
 import { walkInput } from '../monuments/walkInput';
 import { MONUMENTS } from '../monuments/registry';
@@ -26,6 +27,7 @@ export default function MonumentPage() {
   const entry = MONUMENTS[id];
   const active = useMonumentStore((s) => s.activeMonument);
   const cameraTarget = useMonumentStore((s) => s.cameraTarget);
+  const mouseLocked = useMonumentStore((s) => s.mouseLocked);
   const { portrait, isMobile } = useDeviceProfile();
   const [hintClosed, setHintClosed] = useState(false);
 
@@ -49,6 +51,7 @@ export default function MonumentPage() {
 
       <TopBar data={data} vr={!!entry.vr} />
       {entry.vr && supportsWebGL && <VRNote />}
+      <LookCrosshair locked={mouseLocked} />
       {supportsWebGL && <Controls />}
       {supportsWebGL && <WalkPad />}
       <InfoPanel data={data} />
@@ -71,16 +74,17 @@ function TopBar({ data, vr }: { data: MonumentData; vr: boolean }) {
   const navigate = useNavigate(), G = useSettings();
   // ortak ayarlar (≡ Menü › Ayarlar) anıt görüntüleyicisinin kalite ve pil ayarına yansır
   useEffect(() => { const st = useMonumentStore.getState(); st.setBatterySaver(G.battery); st.setQuality(G.quality === 'auto' ? autoTier() : G.quality); }, [G.quality, G.battery]);
+  const [menu, setMenu] = useState(false);   // menü açıkken üst katman öne gelir: alttaki düğmeler ve görev şeridi pencereyi örtmez
   return (
-    <HudTheme theme={{ accent: '#f04448' }}>
+    <div className={menu ? 'pointer-events-none absolute inset-0 z-[60]' : 'contents'}><HudTheme theme={{ accent: '#f04448' }}>
       <TopRow onExit={() => navigate('/harita')} objective={<Objective icon={<Landmark size={15} />} label={`${data.metadata.name}${vr ? ' VR' : ''} · ${data.metadata.city} · ${data.metadata.built}`} />}
-        right={<GameMenu tts={false} look={false} help={<HudControls items={[
+        right={<GameMenu tts={false} help={<HudControls items={[
           { icon: <Plane size={16} />, text: <>Kuşbakışı: sürükle döndür, iki parmak ya da tekerlek yakınlaştır</> },
-          { icon: <Footprints size={16} />, text: <>Yürü: joystick ya da <b>WASD</b>; bir şeyin yanında <b>E</b>: incele · Misak-ı Millî Kulesi'nden müzeye gir</> },
+          { icon: <Footprints size={16} />, text: <>Yürü: joystick ya da <b>WASD</b>; bir şeyin yanında <b>E</b>: incele · bakış: fareyle sürükle (Ayarlar’dan <b>İmleç kilidi</b> açılabilir) · Misak-ı Millî Kulesi'nden müzeye gir</> },
           { icon: <Sun size={16} />, text: <>Alttaki düğmeler: günün saati</> },
           ...(vr ? [{ icon: <Glasses size={16} />, text: <>VR: Meta Quest tarayıcısında sağ alttaki <b>VR’a Gir</b>. Sol joystick yürür, sağ joystick döner/ışınlar, tetik seçer, A/X inceler, B/Y menü.</> }] : []),
-        ]} />} onExit={() => navigate('/harita')} />} />
-    </HudTheme>
+        ]} />} onPause={setMenu} onExit={() => navigate('/harita')} />} />
+    </HudTheme></div>
   );
 }
 

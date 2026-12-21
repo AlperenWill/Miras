@@ -33,6 +33,8 @@ function rnd(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147
 /* =========================================================
    ŞEREF HOLÜ — dış kabuk (sütun hattında; yan cephede sütun araları pencere)
    ========================================================= */
+/** kafes kapı kanatları (fotoğraf: açıklığın yalnız alt bölümünü kapatır) ve yazıt alanı yüksekliği */
+const GATE_H = 3.2, INS_H = 7.8;
 export function HallShell({ m, glb = false }: { m: Materials; glb?: boolean }) {
   const { front, x0, x1, door, window: win, cellaZ: hz } = HALL, H = MAUSOLEUM.colH, y0 = PODIUM_H;
   const sd = HALL.sideDoor, D = x0 - front;
@@ -41,13 +43,12 @@ export function HallShell({ m, glb = false }: { m: Materials; glb?: boolean }) {
   const passes = [{ z: 0, w: door.w, h: door.h }, { z: -sd.z, w: sd.w, h: sd.h }, { z: sd.z, w: sd.w, h: sd.h }];
   const lattice = useMemo(() => latticeMat(), []);
   const panels = useMemo(() => [inscriptionMat(GENCLIGE_HITABE), inscriptionMat(ONUNCU_YIL)], []);
-  const gates = passes.map((p, i) => (i === 0 ? [-1, 1] : [i === 1 ? 1 : -1]).map((s) => { const leafW = i === 0 ? p.w / 2 : p.w; return <mesh key={i + '_' + s} material={lattice} position={[front + leafW / 2 + 0.55, y0 + (p.h - 0.4) / 2, p.z + s * (p.w / 2 - 0.1)]}>
-    <boxGeometry args={[leafW, p.h - 0.4, 0.04]} /></mesh>; }));
-  const plaques = [-1, 1].map((s, i) => { const pw = D - 1.1, ph = pw / 0.39, z = s * (sd.z + sd.w / 2 - 0.02); return <group key={'y' + s}>
-    <mesh geometry={BOX} material={m.steel} position={[fx, y0 + 1.1 + ph / 2, z - s * 0.01]} scale={[pw + 0.12, ph + 0.12, 0.03]} />
-    <mesh material={panels[i]} position={[fx, y0 + 1.1 + ph / 2, z - s * 0.03]} rotation-y={s < 0 ? 0 : Math.PI}><planeGeometry args={[pw, ph]} /></mesh>
-  </group>; });
-  // Blender modeli: duvarlar modelden; burada açık duran kafes kapı kanatları ve yazıt levhaları
+  const gates = passes.map((p, i) => (i === 0 ? [-1, 1] : [i === 1 ? 1 : -1]).map((s) => { const leafW = i === 0 ? p.w / 2 : p.w; return <mesh key={i + '_' + s} material={lattice} position={[front + leafW / 2 + 0.55, y0 + GATE_H / 2 + 0.03, p.z + s * (p.w / 2 - 0.1)]}>
+    <boxGeometry args={[leafW, GATE_H, 0.04]} /></mesh>; }));
+  // yazıtlar (fotoğraflar): cephe duvarında, yan geçitlerle köşe arasında, doğrudan taşa oyulmuş altın varaklı harfler; solda Gençliğe Hitabe, sağda Onuncu Yıl Nutku
+  const plaques = [-1, 1].map((s, i) => { const a = sd.z + sd.w / 2 + 0.6, b = hz - 0.4; return (
+    <mesh key={'y' + s} material={panels[i]} position={[front - 0.03, y0 + 1.7 + INS_H / 2, (s * (a + b)) / 2]} rotation-y={-Math.PI / 2}><planeGeometry args={[b - a, INS_H]} /></mesh>); });
+  // Blender modeli: duvarlar modelden; burada açık duran kafes kapı kanatları ve altın yazıtlar
   if (glb) return <group>{gates}{plaques}</group>;
   return (
     <group>
@@ -66,7 +67,7 @@ export function HallShell({ m, glb = false }: { m: Materials; glb?: boolean }) {
         {/* dış uçta açık duran siyah demir kafes kapı kanatları (halka desenli, cam yok): duvarlara katlanmış */}
         {gates[i]}
       </group>)}
-      {/* yazılar (fotoğraf 9-10): yan geçitlerin dış duvarında, traverten içine gömülü gri metal kabartma levha */}
+      {/* yazıtlar: cephe duvarında altın harfler */}
       {plaques}
       {/* iç yapının yan duvarları; önlerinde sütunlu revak dolaşır */}
       {[-1, 1].map((s) => <B key={'yd' + s} p={[(front + x1 + 1.2) / 2, y0 + H / 2, s * (hz + HALL.halfW) / 2]} s={[x1 + 1.2 - front, H, hz - HALL.halfW]} m={m.travertineLight} />)}
@@ -601,30 +602,28 @@ function latticeMat() {
   g.clearRect(0, 0, 256, 256); g.strokeStyle = '#ffffff'; g.lineWidth = 7;
   const k = 64; for (let x = 0; x <= 256; x += k / 2) for (let y = 0; y <= 256; y += k / 2) if (((x + y) / (k / 2)) % 2 === 0) { g.beginPath(); g.arc(x, y, k * 0.36, 0, 7); g.stroke(); }
   g.lineWidth = 10; g.strokeRect(5, 5, 246, 246);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.4, 7); t.anisotropy = 8;
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.4, 3); t.anisotropy = 8;
   return new THREE.MeshStandardMaterial({ alphaMap: t, alphaTest: 0.4, transparent: false, side: THREE.DoubleSide, metalness: 0.5, roughness: 0.5, color: '#1a1a1d' });
 }
-/** Yazı panosu: açık renk taş, ince çerçeve, kazınmış altın harfler (başlık, metin, imza) */
-function inscriptionMat(ins: { title: string; text: string; sign: string }) {
-  // fotoğraflardaki gibi: traverten duvara gömülü gri metal levha, büyük harfli kabartma yazı (üstten ışık: açık kenar + koyu gölge)
-  const W = 640, H = 1640, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!;
-  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#b9b8b2'); bg.addColorStop(0.5, '#a3a29c'); bg.addColorStop(1, '#8f8e88');
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '70,70,66' : '225,224,218'},${Math.random() * 0.14})`; g.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 1 + Math.random() * 2); }
-  g.lineWidth = 10; g.strokeStyle = '#d6d5cf'; g.strokeRect(6, 6, W - 12, H - 12); g.lineWidth = 4; g.strokeStyle = '#6e6d68'; g.strokeRect(14, 14, W - 28, H - 28);
-  const emboss = (y: number, txt: string, size: number, align: CanvasTextAlign = 'center', x = W / 2, weight = 700) => {
-    g.font = `${weight} ${size}px 'Arial Narrow', Arial, Helvetica, sans-serif`; g.textAlign = align;
-    g.fillStyle = 'rgba(40,40,38,.75)'; g.fillText(txt, x + 2, y + 2);
-    g.fillStyle = 'rgba(245,244,238,.9)'; g.fillText(txt, x - 1, y - 1);
-    g.fillStyle = '#b4b3ad'; g.fillText(txt, x, y);
+/** Cephe yazıtı: saydam zeminde altın varaklı büyük harfler (Emin Barın'ın yazısına benzeyen, sola dayalı satırlar; kapanış cümlesi iri) */
+function inscriptionMat(ins: { title: string; text: string; end: string; sign: string }) {
+  const W = 1536, H = Math.round((W * 7.8) / 6.75), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!;
+  const up = (t: string) => t.toLocaleUpperCase('tr-TR'), font = (s: number) => `800 ${s}px 'Gill Sans', 'Trebuchet MS', Arial, Helvetica, sans-serif`;
+  g.textBaseline = 'alphabetic';
+  const put = (txt: string, x: number, y: number, size: number, align: CanvasTextAlign = 'left') => {
+    g.font = font(size); g.textAlign = align; const w = Math.min(g.measureText(txt).width, W - 40);
+    g.fillStyle = 'rgba(58,38,12,.8)'; g.fillText(txt, x + size * 0.05, y + size * 0.06, w);   // oyuğun gölgesi
+    const d = g.createLinearGradient(0, y - size, 0, y); d.addColorStop(0, '#f6dc86'); d.addColorStop(1, '#d9ac3f'); g.fillStyle = d; g.fillText(txt, x, y, w);
   };
-  const up = (t: string) => t.toLocaleUpperCase('tr-TR');
-  emboss(120, up(ins.title), 52);
-  g.font = "700 30px 'Arial Narrow', Arial, Helvetica, sans-serif"; const words = up(ins.text).split(' '), lines: string[] = []; let cur = '';
-  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > W - 90) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur);
-  const lh = Math.min(44, (H - 330) / lines.length); lines.forEach((l, i) => emboss(200 + i * lh, l, Math.min(30, lh * 0.8), 'center'));
-  emboss(H - 80, up(ins.sign), 30);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.45, metalness: 0.5, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.45 });   // dar geçitte okunabilsin diye hafif öz ışık
+  const wrap = (txt: string, size: number) => { g.font = font(size); const out: string[] = []; let cur = ''; for (const w of up(txt).split(' ')) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > W - 40) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out; };
+  // metin alanı dolduracak en büyük punto
+  let size = 74, lines = wrap(ins.text, size), end = wrap(ins.end, size * 1.35);
+  while (size > 24 && size * 1.36 * (lines.length + 3) + size * 1.35 * 1.36 * end.length > H) { size -= 1; lines = wrap(ins.text, size); end = wrap(ins.end, size * 1.35); }
+  let y = size * 1.4; put(up(ins.title), W / 2, y, size * 1.3, 'center'); y += size * 0.5;
+  for (const l of lines) put(l, 20, (y += size * 1.36), size);
+  for (const l of end) put(l, W / 2, (y += size * 1.35 * 1.36), size * 1.35, 'center');
+  put(up(ins.sign), W - 20, y + size * 1.4, size * 0.8, 'right');
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
+  return new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.4, metalness: 0.35, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.6 });   // gölgedeki duvarda varak parıltısı
 }
 
