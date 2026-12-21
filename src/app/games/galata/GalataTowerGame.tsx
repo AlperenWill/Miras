@@ -15,7 +15,7 @@ import { WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ArrowUpDown, Binoculars, Coffee, DoorOpen, Eye, Flashlight, Footprints, Landmark, MousePointer2, Play, Search, Store, Wind } from 'lucide-react';
+import { ArrowUpDown, Binoculars, Coffee, Eye, Flashlight, Footprints, Landmark, MousePointer2, Play, Search, Store, Wind } from 'lucide-react';
 import { ActionDock, Controls, EndSheet, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, Objective, RoundAction, StartSheet, TopRow } from '../shared/hud/Hud';
 import { useSettings } from '../shared/hud/settings';
 import { LOOK_PITCH, LOOK_YAW, LookCrosshair, useMouseLook } from '../shared/mouseLook';
@@ -165,7 +165,6 @@ function Game({ onExit }: { onExit: () => void }) {
       const c = useGalata.getState().chapter;
       if (e.code === 'KeyE') { if (cardRef.current) closeCard(); else if (c !== 'giris' && c !== 'son') inspect(nearRef.current); }
       if (e.code === 'KeyZ' && (c === 'teras' || c === 'son')) toggleZoom();
-      if (e.code === 'KeyT' && c === 'kat' && !cardRef.current) go('teras');
       if (c === 'meydan' && sitRef.current !== null) {   // masada: 1 çay · 2 kahve · Boşluk/F yudumla · Q kalk
         if (e.code === 'Digit1' || e.code === 'Numpad1') order('cay');
         if (e.code === 'Digit2' || e.code === 'Numpad2') order('kahve');
@@ -183,7 +182,7 @@ function Game({ onExit }: { onExit: () => void }) {
     };
     raf = requestAnimationFrame(loop);
     return () => { removeEventListener('keydown', down); removeEventListener('keyup', up); cancelAnimationFrame(raf); };
-  }, [closeCard, inspect, toggleZoom, order, standUp, go]);
+  }, [closeCard, inspect, toggleZoom, order, standUp]);
   // dokunmatik bakış: joystick dışındaki her sürükleme
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => { galataAudio.unlock(); look.lock(e); if (e.pointerType !== 'mouse' && active) drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
@@ -245,7 +244,6 @@ function Game({ onExit }: { onExit: () => void }) {
       )}
 
       {g.chapter !== 'giris' && g.chapter !== 'son' && isTouch && <Joystick stick={stick} color="bg-[#b5582f]" />}
-      {g.chapter === 'kat' && !card && !lift && <ActionDock><RoundAction label={isTouch ? 'Terasa çık' : 'Terasa çık (T)'} size={58} onClick={() => go('teras')}><DoorOpen size={24} /></RoundAction></ActionDock>}
       {(g.chapter === 'teras' || g.chapter === 'son') && <ActionDock>
         {g.chapter === 'teras' && allViews && <RoundAction label="Turu bitir" primary size={68} onClick={() => { g.complete(); setCard(null); go('son'); }}><Play size={26} /></RoundAction>}
         {(g.chapter === 'teras' || g.chapter === 'son') && <RoundAction label={zoom ? 'Dürbünü indir (Z)' : 'Dürbün (Z)'} primary={!allViews && g.chapter === 'teras'} size={58} onClick={toggleZoom}><Binoculars size={24} /></RoundAction>}
@@ -265,7 +263,7 @@ function Game({ onExit }: { onExit: () => void }) {
       {g.chapter === 'kat' && lift && <div className="absolute inset-x-0 bottom-0 z-40 p-3 sm:bottom-6 sm:left-1/2 sm:w-[380px] sm:-translate-x-1/2" data-ui>
         <div className="rounded-3xl bg-[#f7f5f1]/95 p-4 shadow-xl ring-1 ring-black/10 backdrop-blur-md">
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1f1b17]"><ArrowUpDown size={16} />Asansör · kat seç<button onClick={() => setLift(false)} className="ml-auto h-9 rounded-full px-3 text-xs ring-1 ring-black/10">Kapat</button></div>
-          <div className="grid grid-cols-5 gap-2">{[...FLOORS].reverse().map((f) => <button key={f.n} onClick={() => ride(f.n)} title={f.name} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${g.floor === f.n ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{f.n === 8 ? 'Teras' : f.n}</button>)}</div>
+          <div className="grid grid-cols-5 gap-2">{[...FLOORS].reverse().map((f) => <button key={f.n} onClick={() => ride(f.n)} title={f.name} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${g.floor === f.n ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{f.n}</button>)}</div>
           <p className="mt-2 text-[11px] text-black/50">{floorDef(g.floor).name}</p>
         </div>
       </div>}
@@ -353,7 +351,7 @@ function vrOpts(o: { liftRef: { current: boolean }; ride: (n: number) => void; g
     canMove: () => { const c = C(); return c !== 'giris' && c !== 'son' && !o.cardRef.current; },
     modal: () => {
       const k = o.cardRef.current;
-      if (!k && o.liftRef.current && C() === 'kat') return { tag: 'Asansör', title: 'Kat seç', blocks: [], buttons: [...FLOORS].reverse().map((f) => ({ label: f.n === 8 ? 'Teras' : `${f.n}. kat`, run: () => o.ride(f.n) })) };
+      if (!k && o.liftRef.current && C() === 'kat') return { tag: 'Asansör', title: 'Kat seç', blocks: [], buttons: [...FLOORS].reverse().map((f) => ({ label: `${f.n}. kat`, run: () => o.ride(f.n) })) };
       if (k) return { tag: k.era, title: k.title, blocks: [{ k: 'p', t: k.text }, ...(k.source ? [{ k: 'n' as const, t: 'Kaynak: ' + k.source.title }] : [])], buttons: [{ label: 'Kapat', primary: true, run: o.closeCard }] };
       return null;
     },
