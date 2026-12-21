@@ -381,3 +381,11 @@ Ziyaretçi sayısı iki katından fazlasına çıktığı hâlde çizim çağrı
 - **v19 düzeltme:**
   - İzlenen yazıların kenarları yumuşatıldı (daha geniş bulanıklaştırma, potrace `-a 1.25 -O 1.0`).
   - Muhammed levhasındaki küçük "aleyhisselâm" fotoğrafta okunamayacak kadar küçüktü (çizgi kalınlığı ~3 px). Bu yüzden izlenen parçalar kaldırıldı ve aynı yere Amiri ile "عَلَيْهِ السَّلَامُ" yazıldı. Gerçek levhadaki dizilişten farklıdır.
+
+## Hat levhaları v20: Ali ve Hasan fotoğraftan
+
+- Ali ve Hasan levhaları artık yazı tipiyle yazılmıyor. Wikimedia Commons'taki karşıdan çekilmiş fotoğraflardan perspektifi düzeltilip izlendi (potrace):
+  - Ali: [Istanbul - Santa Sofia - Medalló (cropped).JPG](https://commons.wikimedia.org/wiki/File:Istanbul_-_Santa_Sofia_-_Medall%C3%B3_(cropped).JPG), Josep Renalias, CC BY-SA 3.0
+  - Hasan: [Hagia sophia symbol1 (cropped).jpg](https://commons.wikimedia.org/wiki/File:Hagia_sophia_symbol1_(cropped).jpg), Brian Jeffrey Beggerly, CC BY 2.0
+- Hasan fotoğrafındaki asma telleri silindi. Telin harfin üstünden geçtiği yerlerde küçük bir iz kalmış olabilir.
+- Ebubekir, Ömer, Osman ve Hüseyin hâlâ Amiri yazı tipiyle. Bunların karşıdan net fotoğrafı indirilemedi.
