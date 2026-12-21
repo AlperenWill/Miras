@@ -67,10 +67,10 @@ export const FLOORS: FloorDef[] = [
     { id: 'k5-vitrin2', kind: 'vitrin', angle: 3.4, name: 'Bizans ve Ceneviz kapları', text: 'Pişmiş toprak kaplar, kandiller ve tabaklar: Galata’nın günlük hayatından izler.' },
     { id: 'k5-vitrin3', kind: 'vitrin', angle: 0.3, name: 'Osmanlı dönemi buluntuları', text: 'Osmanlı dönemine ait seramikler ve küçük buluntular.' },
   ] },
-  { n: 6, name: 'Geçiş alanı', plaster: true, windows: 3, items: [
+  { n: 6, name: 'Geçiş alanı', plaster: true, windows: 5, items: [
     { id: 'k6-pano', kind: 'pano', angle: 3.2, name: 'Yangın kulesi', text: 'Osmanlı döneminde kule, İstanbul’da yangın gözetleme kulesi olarak kullanıldı; 1794 ve 1831 yangınlarında hasar gördü. Bu katın fotoğrafı yok; pano temsilîdir.' },
   ] },
-  { n: 7, name: 'İstanbul maketi', plaster: true, windows: 5, items: [
+  { n: 7, name: 'İstanbul maketi', plaster: true, windows: 8, items: [
     { id: 'k7-maket', kind: 'maket', at: [0, 0.4], name: 'İstanbul maketi', text: 'Cam fanusla çevrili büyük yuvarlak bir maket, tarihi yarımadayı, Haliç’i ve Galata’yı gösterir. Dokunmatik ekranlarla yapılar seçilip tanıtılır.' },
   ] },
   { n: 8, name: 'Seyir terası salonu', plaster: true, windows: 0, items: [
