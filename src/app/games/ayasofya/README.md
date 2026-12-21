@@ -371,3 +371,10 @@ Ziyaretçi sayısı iki katından fazlasına çıktığı hâlde çizim çağrı
   - "Aleyhisselâm" küçük ve düşük çözünürlüklüydü, harfleri yer yer kopuk.
   - Yazıların disk içindeki boyutu ve konumu yaklaşık olarak ayarlandı, ölçülmedi.
   - Levhalar Kazasker Mustafa İzzet Efendi'nin 1847–49 tarihli eseri (kamu malı). Karşılaştırma kaynağı: [Wikimedia Commons: Istanbul, Hagia Sophia, Allah.jpg](https://commons.wikimedia.org/wiki/File:Istanbul,_Hagia_Sophia,_Allah.jpg). Wikimedia dosyaları indirilemedi (429, istek sınırı), bu yüzden kullanılmadı.
+
+## Hat levhaları v19: diğer altı levha ve yerleşim
+- **Dört halife, Hasan ve Hüseyin:** Bu levhaların net ve serbest lisanslı fotoğrafına ulaşılamadı (Wikimedia 429). Bu yüzden yazıları izlenemedi.
+  - Yazılar sistem yazı tipi yerine [Amiri](https://github.com/aliftype/amiri) (SIL OFL 1.1) ile önceden vektöre çevrildi (`roundelPaths.ts → ROUNDEL_FONT_PATHS`). Her cihazda aynı görünür, harfler üst üste binmez.
+  - Büyük adın üstünde küçük "radıyallahu anh" (رضي الله عنه) yazısı var.
+  - **Doğrulanmadı:** bu ikincil yazının gerçek levhalarda olup olmadığı, yerleşimi ve harekeler. Yazı tipi celî sülüs değil, nesih karakterli.
+- **Yerleşim:** Levhalar biraz aşağı ve içeri alındı: ayaktakiler 21,5 m → 18,5 m, yarım kubbe yanındakiler 19,5 m → 18,7 m. Böylece üst ve yan kenarları tonoza ve duvara girmiyor. Gerçek yükseklikler ölçülmedi.

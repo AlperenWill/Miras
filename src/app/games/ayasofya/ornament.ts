@@ -7,7 +7,7 @@
  *  - seraph: pandantiflerdeki altı kanatlı serafim (stilize)
  */
 import * as THREE from 'three';
-import { ALLAH_PATH, MUHAMMAD_PATH, ROUNDEL_PATH_SIZE } from './roundelPaths';
+import { ALLAH_PATH, MUHAMMAD_PATH, ROUNDEL_FONT_PATHS, ROUNDEL_PATH_SIZE } from './roundelPaths';
 
 const ARABIC = "'Amiri','Scheherazade New','Noto Naskh Arabic','Geeza Pro','Traditional Arabic','Times New Roman',serif";
 function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
@@ -149,15 +149,15 @@ export function roundelTexture(text: string, res = 1024) {
   g.fillStyle = '#5b3d16';
   for (let i = 0; i < 120; i++) { const a = (i / 120) * Math.PI * 2; g.beginPath(); g.arc(m + Math.cos(a) * m * 0.973, m + Math.sin(a) * m * 0.973, m * 0.009, 0, Math.PI * 2); g.fill(); }
   const ground = g.createRadialGradient(m, m * 0.85, m * 0.1, m, m, m * 0.93); ground.addColorStop(0, '#1d2e24'); ground.addColorStop(1, '#0d1711'); disc(m * 0.93, ground);
-  const traced = text === 'الله' ? ALLAH_PATH : text === 'محمد' ? MUHAMMAD_PATH : null;
+  const traced = text === 'الله' ? ALLAH_PATH : text === 'محمد' ? MUHAMMAD_PATH : ROUNDEL_FONT_PATHS[text] ?? null;
   g.save(); g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = res * 0.008; g.fillStyle = gold;
   if (traced && typeof Path2D !== 'undefined') {
-    // fotoğraftan izlenen asıl yazı (Allah – celle celâlühû, Muhammed – aleyhisselâm)
+    // Allah ve Muhammed: fotoğraftan izlenen asıl yazı; diğerleri: önceden vektöre çevrilmiş yazı (roundelPaths.ts)
     const k = res / ROUNDEL_PATH_SIZE;
     g.scale(k, k); g.translate(0, ROUNDEL_PATH_SIZE); g.scale(0.25, -0.25);
     const P = ROUNDEL_PATH_SIZE * 4, pg = g.createLinearGradient(0, P, P, 0);              // dolgu, yol koordinatlarında
     pg.addColorStop(0, '#f2d27a'); pg.addColorStop(0.5, '#c4943a'); pg.addColorStop(1, '#f0cf73');
-    g.fillStyle = pg; g.fill(new Path2D(traced), 'evenodd');
+    g.fillStyle = pg; g.fill(new Path2D(traced), 'nonzero');
   } else {
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
     const size = text.length > 4 ? res * 0.3 : res * 0.42; g.font = `bold ${size}px ${ARABIC}`;

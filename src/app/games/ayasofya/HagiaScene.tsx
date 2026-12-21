@@ -179,8 +179,8 @@ export function Furnishings({ tier }: { tier: Tier }) {
   const mahfilRail = useMemo(() => new THREE.MeshStandardMaterial({ map: mahfilPanelTexture(), color: '#f3efe6', alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.4, metalness: 0 }), []);
   const roundels = useMemo(() => {
     const out: { pos: V3; rot: number }[] = [];
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) out.push({ pos: [sx * (R - 0.9), 21.5, sz * (R - 0.9)], rot: Math.atan2(-sx, -sz) });
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const a = 0.5; out.push({ pos: [sx * (R + Math.cos(a) * (R - 1.6)), 19.5, sz * Math.sin(a) * (R - 1.6)], rot: Math.atan2(-sx * Math.cos(a), -sz * Math.sin(a)) }); }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) out.push({ pos: [sx * (R - 1.6), 18.5, sz * (R - 1.6)], rot: Math.atan2(-sx, -sz) });                 // duvara ve tonoza girmesin diye biraz aşağı ve içeri
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const a = 0.5; out.push({ pos: [sx * (R + Math.cos(a) * (R - 1.6)), 18.7, sz * Math.sin(a) * (R - 1.6)], rot: Math.atan2(-sx * Math.cos(a), -sz * Math.sin(a)) }); }
     return out;
   }, []);
   // sıra: önce dört ana ayak (dört halife), sonra yarım kubbe yanları (doğuda kıbleye bakınca sağda Allah, solda Muhammed; batıda Hasan ve Hüseyin — yerleşim doğrulanmadı)
