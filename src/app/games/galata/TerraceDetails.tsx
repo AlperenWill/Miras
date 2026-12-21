@@ -16,6 +16,8 @@ import { stoneTextures } from './textures';
 
 const Y0 = TOWER.terraceY, RAIL_TOP = Y0 + 1.2, TAU = Math.PI * 2;
 /** Kapı açıklığı: modeldeki kemerli camın yeri (r 7,0; genişlik ~0,98 m; y 45,5–47,8). Eşik 0,5 m yüksekte; önüne iki basamak. */
+/** Blender'da kurulan teras parçaları: baba, demir, kupeste, kasa, basamak */
+export const TERRACE_PARTS_URL = `${import.meta.env.BASE_URL}galata-kulesi/galata-teras.glb`;
 const DOOR = { w: 0.98, sill: 0.5, h: 2.3, r: 7.0 };
 const angDist = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
@@ -55,10 +57,35 @@ function interiorTexture() {
   g.fillStyle = 'rgba(255,244,220,.9)'; g.fillRect(40, 28, 48, 3);   // tavan spotu
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+/** Ziyaretçi grafitileri: 3×2 hücreli atlas; keçeli kalemle isim, tarih, kalp (uydurma adlar, gerçek yazıların kopyası değil) */
+const TAGS = ['ELİF + CAN', 'İST 2019', 'MERT', 'S ♥ B', 'DENİZ', 'ZEYNEP 07', 'ARDA', 'BURAK', 'E.K. 2023', 'ECE', 'KAAN', 'TOLGA ♥'];
+function graffitiTexture() {
+  const c = document.createElement('canvas'); c.width = 768; c.height = 512; const g = c.getContext('2d')!;
+  let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const inks = ['#18181a', '#23408f', '#a3221b', '#18181a', '#2f5d2a', '#18181a'];
+  let t = 0;
+  for (let i = 0; i < 6; i++) {
+    const ox = (i % 3) * 256, oy = Math.floor(i / 3) * 256;
+    g.save(); g.beginPath(); g.rect(ox + 6, oy + 6, 244, 244); g.clip();
+    for (let w = 0; w < 2 + (r() * 2 | 0); w++) {
+      const sz = 30 + r() * 26;
+      g.save(); g.translate(ox + 18 + r() * 60, oy + 50 + w * 70 + r() * 20); g.rotate((r() - 0.5) * 0.35);
+      g.font = `${r() > 0.5 ? 'italic ' : ''}bold ${sz | 0}px "Comic Sans MS", "Segoe Print", cursive`;
+      g.fillStyle = inks[(i + w) % inks.length]; g.globalAlpha = 0.6 + r() * 0.3;
+      const txt = TAGS[t++ % TAGS.length]; g.fillText(txt, 0, 0);
+      if (r() > 0.55) { g.strokeStyle = g.fillStyle; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, 8); g.quadraticCurveTo(g.measureText(txt).width / 2, 16, g.measureText(txt).width, 6); g.stroke(); }
+      g.restore();
+    }
+    g.restore();
+  }
+  g.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
+}
 function archShape(w: number, h: number) { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(-w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, Math.PI, 0, true); s.lineTo(w / 2, 0); s.closePath(); return s; }
 
 export default function TerraceDetails() {
   useCutDoorGlass();
+  const { scene: parts } = useGLTF(TERRACE_PARTS_URL);
   const built = useMemo(() => {
     // taş döşeme: halka, UV metre cinsinden (yay boyu × yarıçap); 48 m'de bir tekrar → dikişsiz
     const r0 = TERRACE_INNER_R + 0.02, r1 = BALCONY_R - 0.04, seg = 192, ring = new THREE.RingGeometry(r0, r1, seg, 2);
@@ -66,54 +93,57 @@ export default function TerraceDetails() {
     for (let k = 0; k < uv.count; k++) { const i = k % (seg + 1), j = Math.floor(k / (seg + 1)); uv.setXY(k, (i / seg) * 48, r0 + (j / 2) * (r1 - r0)); }
     ring.rotateX(-Math.PI / 2).translate(0, Y0 + 0.012, 0);
 
-    // ahşap küpeşte (demir korkuluğun üstü)
-    const rail = new THREE.TorusGeometry(BALCONY_R, 0.05, 8, 256).rotateX(Math.PI / 2).scale(1, 1.25, 1).translate(0, RAIL_TOP + 0.05, 0);
-
-    // taş babalar: kemer ayaklarının hizasında 16 adet; başlık, boyun, top
-    const posts: THREE.BufferGeometry[] = [];
-    for (let k = 0; k < 16; k++) {
-      const a = (k / 16) * TAU, x = Math.cos(a) * BALCONY_R, z = Math.sin(a) * BALCONY_R, rot = Math.PI / 2 - a;
-      const at = (g: THREE.BufferGeometry, y: number) => g.rotateY(rot).translate(x, y, z);
-      posts.push(at(new THREE.BoxGeometry(0.26, 1.22, 0.3), Y0 + 0.61));
-      posts.push(at(new THREE.BoxGeometry(0.34, 0.07, 0.38), RAIL_TOP + 0.08));
-      posts.push(at(new THREE.CylinderGeometry(0.05, 0.07, 0.08, 10), RAIL_TOP + 0.15));
-      posts.push(at(new THREE.SphereGeometry(0.1, 14, 10), RAIL_TOP + 0.27));
-    }
-
-    // güvenlik demiri: babalardan ve aralarından kalkan kıvrık direkler + üstte halka
+    // Blender parçaları (scripts/blender/galata_teras_build.py): her biri bir örnek, halka boyunca çoğaltılır.
+    // Parçanın yerel ekseni: x teğet, +z dışarı, y yukarı → açı a'da yerleşim: rotateY(π/2 − a), sonra (cos a·r, y, sin a·r).
+    parts.updateMatrixWorld(true);   // meshopt nicemlemesi ölçeği düğüme taşır → geometriye uygula
+    const part = (name: string) => {
+      const m = parts.getObjectByName(name) as THREE.Mesh, g = new THREE.BufferGeometry();
+      for (const k of ['position', 'normal', 'uv']) {          // nicemlenmiş (int16) öznitelikleri float'a aç
+        const a = m.geometry.getAttribute(k); if (!a) continue;
+        const f = new Float32Array(a.count * a.itemSize);
+        for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) f[i * a.itemSize + j] = a.getComponent(i, j);
+        g.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize));
+      }
+      if (m.geometry.index) g.setIndex(Array.from(m.geometry.index.array));
+      return g.applyMatrix4(m.matrixWorld);
+    };
+    const put = (name: string, a: number, r: number, y: number) => part(name).clone().rotateY(Math.PI / 2 - a).translate(Math.cos(a) * r, y, Math.sin(a) * r);
+    const rail = part('kupeste').clone().translate(0, RAIL_TOP, 0);
+    // taş babalar: kemer ayaklarının hizasında 16 adet
+    const posts = Array.from({ length: 16 }, (_, k) => put('baba', (k / 16) * TAU, BALCONY_R, Y0));
+    // güvenlik demiri: küpeşteden kalkan 32 kıvrık direk (babaların yanından) + üstte halka
     const bar: THREE.BufferGeometry[] = [new THREE.TorusGeometry(BALCONY_R - 0.2, 0.016, 5, 256).rotateX(Math.PI / 2).translate(0, RAIL_TOP + 0.92, 0)];
-    for (let k = 0; k < 32; k++) {
-      const a = (k / 32) * TAU + (k % 2 ? 0 : 0.035), c = Math.cos(a), s = Math.sin(a), y0 = RAIL_TOP + (k % 2 ? 0.1 : 0.34);
-      const p = (r: number, y: number) => new THREE.Vector3(c * r, y, s * r);
-      const curve = new THREE.QuadraticBezierCurve3(p(BALCONY_R, y0), p(BALCONY_R + 0.03, RAIL_TOP + 0.86), p(BALCONY_R - 0.2, RAIL_TOP + 0.92));
-      bar.push(new THREE.TubeGeometry(curve, 10, 0.014, 5, false));
-    }
-
-    // kapılar: ışıklı iç, koyu ahşap kasa, taş eşik
+    for (let k = 0; k < 32; k++) bar.push(put('demir', (k / 32) * TAU + (k % 2 ? 0 : 0.035), BALCONY_R, RAIL_TOP + 0.1));
+    // kapılar: ışıklı iç, koyu ahşap kasa, taş basamaklar
     const shape = archShape(DOOR.w, DOOR.h), inner: THREE.BufferGeometry[] = [], frame: THREE.BufferGeometry[] = [], sill: THREE.BufferGeometry[] = [];
     for (const a of TERRACE_DOORS) {
-      const place = (g: THREE.BufferGeometry, r: number, y: number = Y0) => g.rotateY(Math.PI / 2 - a).translate(Math.cos(a) * r, y, Math.sin(a) * r);
-      inner.push(place(new THREE.ShapeGeometry(shape, 12), DOOR.r + 0.005, Y0 + DOOR.sill));
-      for (const sx of [-1, 1]) frame.push(place(new THREE.BoxGeometry(0.06, DOOR.h - DOOR.w / 2, 0.06).translate(sx * (DOOR.w / 2 - 0.03), (DOOR.h - DOOR.w / 2) / 2, 0), DOOR.r + 0.04, Y0 + DOOR.sill));
-      frame.push(place(new THREE.TorusGeometry(DOOR.w / 2 - 0.03, 0.03, 6, 16, Math.PI).translate(0, DOOR.h - DOOR.w / 2, 0), DOOR.r + 0.04, Y0 + DOOR.sill));
-      // basamaklar: duvar dibinden eşiğe
-      sill.push(place(new THREE.BoxGeometry(DOOR.w + 0.24, DOOR.sill * 0.66, 0.32).translate(0, DOOR.sill * 0.33, 0), TERRACE_INNER_R + 0.36));
-      sill.push(place(new THREE.BoxGeometry(DOOR.w + 0.36, DOOR.sill * 0.33, 0.3).translate(0, DOOR.sill * 0.165, 0), TERRACE_INNER_R + 0.66));
+      inner.push(new THREE.ShapeGeometry(shape, 12).rotateY(Math.PI / 2 - a).translate(Math.cos(a) * (DOOR.r + 0.005), Y0 + DOOR.sill, Math.sin(a) * (DOOR.r + 0.005)));
+      frame.push(put('kasa', a, DOOR.r + 0.04, Y0 + DOOR.sill));
+      sill.push(put('basamak', a, TERRACE_INNER_R, Y0));
     }
+    // grafiti: kapı olmayan bazı kemer ayaklarında (fotoğraflardaki gibi)
+    const graf: THREE.BufferGeometry[] = [];
+    [1, 3, 6, 9, 12, 14].forEach((k, i) => {
+      const a = (k / 16) * TAU, w = 0.9, h = 0.6, g = new THREE.PlaneGeometry(w, h);
+      const uvs = g.attributes.uv as THREE.BufferAttribute;
+      for (let j = 0; j < uvs.count; j++) uvs.setXY(j, (i % 3) / 3 + uvs.getX(j) / 3, (i < 3 ? 0.5 : 0) + uvs.getY(j) / 2);
+      graf.push(g.rotateY(Math.PI / 2 - a).translate(Math.cos(a) * (TERRACE_INNER_R + 0.012), Y0 + 0.75 + (i % 2) * 0.35, Math.sin(a) * (TERRACE_INNER_R + 0.012)));
+    });
     const st = stoneTextures();
     return {
-      geo: { floor: ring, rail, posts: merge(posts), bar: merge(bar), inner: merge(inner), frame: merge(frame), sill: merge(sill) },
+      geo: { floor: ring, rail, posts: merge(posts), bar: merge(bar), inner: merge(inner), frame: merge(frame), sill: merge(sill), graf: merge(graf) },
       mat: {
         floor: slabMaterial('#d6d0c6'),
         wood: new THREE.MeshStandardMaterial({ color: '#3b2a1e', roughness: 0.55 }),
         stone: new THREE.MeshStandardMaterial({ map: st.map, normalMap: st.normal, color: '#efe8dc', roughness: 0.9 }),
         iron: new THREE.MeshStandardMaterial({ color: '#1b1b1d', roughness: 0.45, metalness: 0.6 }),
         inner: new THREE.MeshBasicMaterial({ map: interiorTexture() }),
-        sill: new THREE.MeshStandardMaterial({ color: '#c8bfae', roughness: 0.8 }),
+        sill: new THREE.MeshStandardMaterial({ map: st.map, normalMap: st.normal, color: '#d8cfbe', roughness: 0.85 }),
+        graf: new THREE.MeshStandardMaterial({ map: graffitiTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.8 }),
       },
     };
-  }, []);
-  useEffect(() => () => { Object.values(built.geo).forEach((g) => g.dispose()); Object.values(built.mat).forEach((m) => m.dispose()); built.mat.inner.map?.dispose(); }, [built]);
+  }, [parts]);
+  useEffect(() => () => { Object.values(built.geo).forEach((g) => g.dispose()); Object.values(built.mat).forEach((m) => m.dispose()); built.mat.inner.map?.dispose(); built.mat.graf.map?.dispose(); }, [built]);
   const { geo: G, mat: M } = built;
   return (
     <group>
@@ -124,6 +154,7 @@ export default function TerraceDetails() {
       <mesh geometry={G.inner} material={M.inner} />
       <mesh geometry={G.frame} material={M.wood} />
       <mesh geometry={G.sill} material={M.sill} />
+      <mesh geometry={G.graf} material={M.graf} />
     </group>
   );
 }
