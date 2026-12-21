@@ -119,7 +119,7 @@ export function Shell({ tier, detail }: { tier: Tier; detail: boolean }) {
       sh.moveTo(-W, ARCH_Y); sh.lineTo(-BAY, ARCH_Y); sh.lineTo(-BAY, ARCH_Y + Math.sin(a0) * R); sh.absarc(0, ARCH_Y, R, Math.PI - a0, a0, true); sh.lineTo(BAY, ARCH_Y); sh.lineTo(W, ARCH_Y); sh.lineTo(W, RING_Y + 0.5); sh.lineTo(-W, RING_Y + 0.5); sh.lineTo(-W, ARCH_Y);
       const ag = new THREE.ExtrudeGeometry(sh, { depth: TYMP_Z - R + 0.4, bevelEnabled: false, curveSegments: seg });
       ag.translate(0, 0, R); if (sz < 0) ag.scale(1, 1, -1);
-      b.gold.push(ag.toNonIndexed());
+      b.gold.push(ag.index ? ag.toNonIndexed() : ag);   // ExtrudeGeometry zaten indekssiz
       // dış duvar (yan nef + galeri)
       const o = line(-NAVE_X, sz * AISLE_Z, NAVE_X, sz * AISLE_Z);
       b.rev.push(archWall(o, { y0: 0, y1: GALLERY_Y, thick: 0, uv: [6, 13] }));
