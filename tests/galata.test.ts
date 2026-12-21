@@ -80,14 +80,17 @@ describe('Galata: teras panoraması', () => {
     for (let i = 1; i < sorted.length; i++) expect(sorted[i] - sorted[i - 1]).toBeGreaterThan(30);
     for (const v of VIEWPOINTS) { expect(distanceOf(v.coord)).toBeGreaterThan(1000); expect(distanceOf(v.coord)).toBeLessThan(4000); }
   });
-  it('su maskesi: kule ve camiler karada, Kız Kulesi ve Boğaz suda', () => {
+  it('su maskesi: kule ve camiler karada, Kız Kulesi adacığında (çevresi su), Boğaz ve Haliç suda', () => {
     expect(isWater(0, 0)).toBe(false);
     expect(isWater(...toLocal(VIEWPOINTS[0].coord))).toBe(false);
     expect(isWater(...toLocal(VIEWPOINTS[1].coord))).toBe(false);
-    expect(isWater(...toLocal(VIEWPOINTS[2].coord))).toBe(true);
+    const [kx, kz] = toLocal(VIEWPOINTS[2].coord);
+    expect(isWater(kx, kz)).toBe(false);   // gerçek kıyı çizgisinde kule kendi adacığında
+    for (const [a, b] of [[-100, 0], [100, 0], [0, -100], [0, 100]]) expect(isWater(kx + a, kz + b)).toBe(true);
     expect(isWater(...toLocal(VIEWPOINTS[3].coord))).toBe(true);
     expect(isWater(...toLocal([28.9711, 41.0168]))).toBe(false);   // Eminönü, Yeni Cami
     expect(isWater(...toLocal([28.973, 41.0205]))).toBe(true);    // Haliç ağzı (Galata Köprüsü)
+    expect(isWater(...toLocal([28.96, 41.03]))).toBe(true);       // Haliç, Kasımpaşa açığı (kuzeybatıya kıvrılır)
   });
 });
 

@@ -5,89 +5,22 @@
  * dört tarihi noktayı kendisi bulur; dürbünle (yakınlaştırma) bakıp tanır. Yönler gerçek koordinatlardan hesaplanır.
  * Yakın çevre oyunun başladığı meydan sahnesinin aynısıdır (aynı gündüz ışığı ve gökyüzü); ötesi uzak şehir katmanlarıdır.
  */
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { isWater, toLocal } from './panorama';
 import { cityMapTexture } from './cityMap';
 import { Skyline, Terrain, landHeight } from './Skyline';
-import SquareScene, { MEYDAN_CITY_R } from './SquareScene';
+import SquareScene from './SquareScene';
+import OsmCity, { OSM_R } from './OsmCity';
 
 const SUN_BEARING = 250, SUN_ELEV = 4;   // ekim–kasım gün batımına yakın (yaklaşık)
 const deg = Math.PI / 180;
 export const SUN_DIR = new THREE.Vector3(Math.sin(SUN_BEARING * deg) * Math.cos(SUN_ELEV * deg), Math.sin(SUN_ELEV * deg), -Math.cos(SUN_BEARING * deg) * Math.cos(SUN_ELEV * deg));
 const EXTENT = 9000;
-/** Tek tek bina (kutu) çizilen en uzak mesafe; ötesini silüet halkaları (CityBands) doldurur */
-const CITY_FAR = 1500, BAND_R0 = 700, BAND_R1 = 4300, BAND_STEP = 120, BAND_H = 34;
-
-/** Cephe dokusu: 4 sütun × 5 kat pencere (beyaz; örnek rengiyle çarpılır). Tekrarlanır: binanın boyuna göre kat/pencere sayısı artar. */
-function facadeTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!;
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128);
-  for (let f = 0; f < 5; f++) {
-    g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, f * 25.6 + 23, 128, 2);   // kat silmesi
-    for (let k = 0; k < 4; k++) { const x = 8 + k * 32, y = 5 + f * 25.6; g.fillStyle = '#4c5560'; g.fillRect(x, y, 16, 14); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x - 1, y + 14, 18, 2); }
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
-}
-/** Cephe UV'si dünya ölçüsünde: örnek ölçeğinden pencere sütunu (~3,5 m) ve kat (~3,2 m) sayısı → pencereler büyük binada büyümez */
-function worldFacade(m: THREE.MeshStandardMaterial) {
-  m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
-#if defined(USE_INSTANCING) && defined(USE_MAP)
-      vec3 sc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
-      float wd = abs(normal.x) > 0.5 ? sc.z : sc.x;
-      vMapUv = vec2(uv.x * max(1.0, floor(wd / 3.5 + 0.5)) / 4.0, uv.y * max(1.0, floor(sc.y / 3.2 + 0.5)) / 5.0);
-#endif`);
-  };
-  return m;
-}
-/**
- * Şehir dokusu: 3–6 katlı binalar (pencereli cephe, çoğunda kiremit kırma çatı). Gövde ve çatı ayrı InstancedMesh; tepeleri izler.
- * Cephe dokusu yan yüzlerde, düz damlarda dokusuz gri: yukarıdan bakınca damda pencere görünmez.
- */
-export function City({ count, clearR = 0 }: { count: number; clearR?: number }) {
-  const { body, roof } = useMemo(() => {
-    const tex = facadeTexture(), side = worldFacade(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 })), top = new THREE.MeshStandardMaterial({ color: '#b8ada0', roughness: 0.95 });
-    const body = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), [side, side, top, top, side, side], count);
-    const roof = new THREE.InstancedMesh(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.8 }), count);
-    let s = 3; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    const tones = ['#f1e7d6', '#e9d6b8', '#e3c7a1', '#d9b28e', '#efe3cf', '#cfc3b3', '#e8c9b0'].map((c) => new THREE.Color(c));
-    const tiles = ['#b06a50', '#bd7757', '#a65f48', '#c4866a', '#9c6a58'].map((c) => new THREE.Color(c));
-    const mat = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0); let k = 0, rk = 0, guard = 0;
-    const pos = new THREE.Vector3(), scl = new THREE.Vector3();
-    const place = (x: number, z: number, w: number, dd: number, h: number, roofP: number) => {
-      if (k >= count || isWater(x, z)) return;
-      const y = landHeight(x, z) - 1;
-      body.setMatrixAt(k, mat.compose(pos.set(x, y, z), q, scl.set(w, h, dd))); body.setColorAt(k, tones[Math.floor(r() * tones.length)]); k++;
-      if (r() < roofP) { roof.setMatrixAt(rk, mat.compose(pos.set(x, y + h, z), q, scl.set(w * 1.06, 2.2 + r() * 1.6, dd * 1.06))); roof.setColorAt(rk, tiles[Math.floor(r() * tiles.length)]); rk++; }
-    };
-    while (k < count && guard++ < count * 25) {
-      const d = 70 + Math.pow(r(), 0.75) * (CITY_FAR - 70), a = r() * Math.PI * 2, x = Math.cos(a) * d, z = Math.sin(a) * d;
-      if (isWater(x, z)) continue;
-      if (KEEP_CLEAR.some(([cx, cz, rr]) => Math.hypot(x - cx, z - cz) < rr)) continue;   // anıt yapıların çevresi açık
-      if (d < clearR) continue;                                                           // kule çevresini meydan sahnesi (SquareScene) doldurur
-      const yaw = Math.round(r() * 4) * (Math.PI / 2) + (r() - 0.5) * 0.4;
-      q.setFromAxisAngle(up, yaw);
-      if (d < 600) { place(x, z, 9 + r() * 10, 8 + r() * 8, 9 + r() * 10 + (d < 500 ? 4 : 0), 0.55); continue; }
-      // uzakta yapı adası: 2–3 sütun × 2 sıra bitişik bina, ortak yön; binalar biraz büyür (en çok ×1,8) ama pencereler aynı boyda kalır
-      const sz = Math.min(1.8, 1 + (d - 600) / 2000), cols = 2 + (r() * 2 | 0), cx = Math.cos(yaw), cz = -Math.sin(yaw);
-      let off = 0;
-      const ws = Array.from({ length: cols }, () => (9 + r() * 8) * sz), total = ws.reduce((p, v) => p + v, 0);
-      for (let i = 0; i < cols; i++) {
-        const u = off + ws[i] / 2 - total / 2; off += ws[i];
-        for (const row of [-1, 1]) {
-          const dd = (8 + r() * 5) * sz, v = row * dd * 0.5, h = (10 + r() * 11) * Math.sqrt(sz);
-          place(x + cx * u - cz * v, z + cz * u + cx * v, ws[i], dd, h, 0.8);
-        }
-      }
-    }
-    for (const [m, n] of [[body, k], [roof, rk]] as const) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }
-    return { body, roof };
-  }, [count, clearR]);
-  useEffect(() => () => { for (const m of [body, roof]) { m.geometry.dispose(); (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x.dispose()); } }, [body, roof]);
-  return <><primitive object={body} /><primitive object={roof} /></>;
-}
+const GROUND_URL = `${import.meta.env.BASE_URL}galata-kulesi/galata-zemin.jpg`;   // EXTENT m'lik kare, üst kenar kuzey
+/** Gerçek binalar (OsmCity) 2300 m'ye kadar; ötesini silüet halkaları (CityBands) doldurur */
+const BAND_R0 = 2360, BAND_R1 = 4300, BAND_STEP = 120, BAND_H = 34;
 
 /**
  * Silüet dokusu: bitişik nizam cepheler (krem/bej tonlar, pencere sıraları), kiremit çatı ve yer yer servi/ağaç; üstü saydam.
@@ -150,6 +83,8 @@ const KEEP_CLEAR: [number, number, number][] = [
   [...toLocal([28.97197, 41.01702]), 80], [...toLocal([28.98339, 41.01153]), 160],
 ] as [number, number, number][];
 
+const nearMonument = (x: number, z: number) => KEEP_CLEAR.some(([cx, cz, rr]) => Math.hypot(x - cx, z - cz) < rr * 0.8);
+
 /** Su: kayan dalga normal haritası + gökyüzü yansıması (gökyüzü renklerinden küçük bir eşdikdörtgen doku); güneş parıltısı ışıktan gelir */
 function waterTextures() {
   const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d')!, img = g.createImageData(N, N);
@@ -176,7 +111,7 @@ function Water() {
 
 function Ships() {
   const ref = useRef<THREE.Group>(null!);
-  const ships = useMemo(() => [[1500, -900, 0.3], [2100, -300, 1.4], [1300, 200, 2.6], [2400, 900, 0.9], [-300, 520, 1.6]] as const, []);
+  const ships = useMemo(() => [[2000, -700, 0.3], [2100, -300, 1.4], [1300, 200, 2.6], [2400, 900, 0.9], [-300, 520, 1.6]] as const, []);
   useFrame(({ clock }) => ref.current.children.forEach((c, i) => { c.position.x = ships[i][0] + Math.sin(clock.elapsedTime * 0.02 + i) * 60; }));
   return (
     <group ref={ref}>
@@ -191,7 +126,15 @@ function Ships() {
 }
 
 export default function TerracePanorama({ shadows, blocks }: { shadows: boolean; blocks: number }) {
-  const ground = useMemo(() => cityMapTexture(EXTENT, blocks >= 1100 ? 2048 : 1024), [blocks]);
+  const fallback = useMemo(() => cityMapTexture(EXTENT, blocks >= 1100 ? 2048 : 1024, OSM_R), [blocks]);
+  // gerçek kuşbakışı zemin (binalar, parklar, sokaklar; scripts/galata_zemin.py); yüklenene kadar prosedürel doku
+  const [real, setReal] = useState<THREE.Texture | null>(null);
+  useEffect(() => {
+    let dead = false, tex: THREE.Texture | null = null;
+    new THREE.TextureLoader().load(GROUND_URL, (t) => { tex = t; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (dead) t.dispose(); else setReal(t); });
+    return () => { dead = true; tex?.dispose(); };
+  }, []);
+  const ground = real ?? fallback;
   return (
     <group>
       {/* Yakın çevre: oyunun başladığı meydan sahnesinin aynısı (gökyüzü, güneş, sokaklar, dükkânlar, kalabalık, kule modeli).
@@ -200,7 +143,7 @@ export default function TerracePanorama({ shadows, blocks }: { shadows: boolean;
       {/* Meydanın ötesi: kıyıya göre şehir dokusu, binalar, tarihi yapılar, deniz, gemiler */}
       <Terrain texture={ground} extent={EXTENT} />
       <Water />
-      <City count={Math.round(blocks * 6)} clearR={MEYDAN_CITY_R + 12} />
+      <OsmCity max={Math.round(blocks * 20)} skip={nearMonument} />
       <CityBands />
       <Skyline />
       <Ships />

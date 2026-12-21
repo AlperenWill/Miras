@@ -3,6 +3,8 @@
  * Yönler gerçek koordinatlardan hesaplanır (kuzey = 0°, saat yönünde). Serbest dönüş yok:
  * oyuncu yalnızca bu dört nokta arasında yatay kaydırır.
  */
+import { WATER_CELL, WATER_HALF, WATER_N, WATER_RLE } from './waterMask';
+
 export const GALATA: [number, number] = [28.97413, 41.02562];   // [boylam, enlem]
 
 export interface Viewpoint { id: string; name: string; coord: [number, number]; era: string; text: string; source: { title: string; url: string } }
@@ -38,10 +40,10 @@ export const distanceOf = (coord: [number, number]) => Math.hypot(...toLocal(coo
 export const yawFor = (bearingDeg: number) => -(bearingDeg * Math.PI) / 180;
 
 /**
- * Kaba su maskesi (Haliç, Boğaz, Marmara) — yalnızca şehir dokusunu yerleştirmek için; harita doğruluğunda değildir.
+ * Kaba su maskesi (Haliç, Boğaz, Marmara): gerçek maskenin (waterMask.ts, ±4,8 km) dışında kullanılır; harita doğruluğunda değildir.
  * Yerel koordinatlarda (m).
  */
-export function isWater(x: number, z: number): boolean {
+function roughWater(x: number, z: number): boolean {
   // Haliç: Karaköy–Eminönü arasından kuzeybatıya kıvrılan dar körfez
   const hx = x + 200, center = 560 - Math.max(0, -hx) * 0.35, half = Math.max(110, 230 - Math.max(0, -hx) * 0.04);
   if (x < 900 && x > -4500 && Math.abs(z - center) < half) return true;
@@ -52,4 +54,38 @@ export function isWater(x: number, z: number): boolean {
   if (z > 1200 && x > 900 + (z - 1200) * -0.2) return true;
   if (z > 2600) return true;
   return false;
+}
+
+let mask: Uint8Array | null = null;
+/** waterMask.ts koşu uzunluklarını bir kez açar (1 = su) */
+function waterGrid() {
+  if (mask) return mask;
+  const bin = atob(WATER_RLE), g = new Uint8Array(WATER_N * WATER_N);
+  let p = 0, k = 0;
+  const next = () => { let v = 0, sh = 0, b; do { b = bin.charCodeAt(p++); v |= (b & 0x7f) << sh; sh += 7; } while (b & 0x80); return v; };
+  for (let j = 0; j < WATER_N; j++) { let i = 0, w = 0; while (i < WATER_N) { const n = next(); if (w) g.fill(1, k + i, k + i + n); i += n; w ^= 1; } k += WATER_N; }
+  return (mask = g);
+}
+let dist: Float32Array | null = null;
+/** Suya uzaklık (m, yaklaşık): maske ızgarasında iki geçişli pah (chamfer) uzaklığı, hücreler arası çift doğrusal. Maskenin dışında kaba tahmin. */
+export function waterDistance(x: number, z: number): number {
+  const fx = (x + WATER_HALF) / WATER_CELL - 0.5, fz = (z + WATER_HALF) / WATER_CELL - 0.5, N = WATER_N;
+  if (fx < 0 || fz < 0 || fx >= N - 1 || fz >= N - 1) return roughWater(x, z) ? 0 : 1000;
+  if (!dist) {
+    const w = waterGrid(), d = new Float32Array(N * N), D = Math.SQRT2;
+    for (let k = 0; k < N * N; k++) d[k] = w[k] ? 0 : 1e9;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; let v = d[k];
+      if (i > 0) v = Math.min(v, d[k - 1] + 1); if (j > 0) { v = Math.min(v, d[k - N] + 1); if (i > 0) v = Math.min(v, d[k - N - 1] + D); if (i < N - 1) v = Math.min(v, d[k - N + 1] + D); } d[k] = v; }
+    for (let j = N - 1; j >= 0; j--) for (let i = N - 1; i >= 0; i--) { const k = j * N + i; let v = d[k];
+      if (i < N - 1) v = Math.min(v, d[k + 1] + 1); if (j < N - 1) { v = Math.min(v, d[k + N] + 1); if (i < N - 1) v = Math.min(v, d[k + N + 1] + D); if (i > 0) v = Math.min(v, d[k + N - 1] + D); } d[k] = v; }
+    dist = d;
+  }
+  const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * N + i, d = dist;
+  return Math.min(1000, ((d[k] * (1 - u) + d[k + 1] * u) * (1 - v) + (d[k + N] * (1 - u) + d[k + N + 1] * u) * v) * WATER_CELL);
+}
+/** Su mu? Kulenin ±4,8 km çevresinde gerçek kıyı çizgisi (15 m hücre), ötesinde kaba maske. Yerel koordinatlarda (m). */
+export function isWater(x: number, z: number): boolean {
+  const i = Math.floor((x + WATER_HALF) / WATER_CELL), j = Math.floor((z + WATER_HALF) / WATER_CELL);
+  if (i < 0 || j < 0 || i >= WATER_N || j >= WATER_N) return roughWater(x, z);
+  return waterGrid()[j * WATER_N + i] === 1;
 }
