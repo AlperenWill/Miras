@@ -29,6 +29,8 @@ interface MonumentState {
   quest: Quest;
   /** VR gözlüğünde (WebXR oturumu açık) */
   xr: boolean;
+  /** Yürüyüşte imleç kilitli (Ayarlar › İmleç kilidi) */
+  mouseLocked: boolean;
   set: (p: Partial<MonumentState>) => void;
   setActiveMonument: (id: string | null) => void;
   selectPoint: (id: string | null) => void;
@@ -49,7 +51,7 @@ export const useMonumentStore = create<MonumentState>((set) => ({
   batterySaver: false,
   mode: 'orbit',
   teleport: null,
-  level: 'out', prompt: null, exhibit: null, xr: false, quest: 'start',
+  level: 'out', prompt: null, exhibit: null, xr: false, mouseLocked: false, quest: 'start',
   set: (p) => set(p),
   setActiveMonument: (id) => set({ activeMonument: id, selectedPoint: null, cameraTarget: 'overview', mode: 'orbit', teleport: null, level: 'out', prompt: null, exhibit: null, quest: 'start' }),
   selectPoint: (id) => set((s) => ({ selectedPoint: id, cameraTarget: id ?? s.cameraTarget })),

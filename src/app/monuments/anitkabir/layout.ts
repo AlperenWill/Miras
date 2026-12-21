@@ -15,31 +15,23 @@ export type Rect = [number, number, number, number];
 
 export const PLAZA = { w: 129, d: 84.25 };
 /**
- * Merdiven (fotoğraf 5, 6, 11): 42 basamak üç kolda. En alttaki kol en geniş ve alçak, meydana taşar, mangal teraslarının önünden geçer;
- * üstünde derin bir sahanlık; orta kol daha dar; ikinci sahanlıkta hitabet kürsüsü; üst kol mozole cephesi genişliğinde.
- * Kolların kenarında eğimle yükselen alçak taş yanaklar vardır. Toplam yükseklik kaide yüksekliğidir (42 × 16 cm).
+ * Merdiven (fotoğraflar: Commons, Pixnio, BBC): 42 basamak tek kolda, sahanlıksız çıkar. Kabartma duvarlarının arasında üst genişlikte kalır;
+ * duvarların önüne taşan alttaki `front` basamak iki yana da basamak basamak açılır, bu yüzden duvarın alt kenarını çapraz keser.
  */
-export const FLIGHTS = { n: [12, 14, 16], halfW: [30, 25, 21.5], landings: [5, 4] };
-export const STAIRS = { steps: 42, rise: 0.16, tread: 0.32, width: FLIGHTS.halfW[0] * 2 };
+export const STAIRS = { steps: 42, rise: 0.16, tread: 0.4, topHalfW: 22, front: 29, flare: 0.3, width: 2 * (22 + 29 * 0.3) };
 export const PODIUM_H = STAIRS.steps * STAIRS.rise;                  // 6,72 m
-const FD = (k: number) => FLIGHTS.n[k] * STAIRS.tread, FH = (k: number) => FLIGHTS.n[k] * STAIRS.rise;
-export const STAIRS_DEPTH = FD(0) + FD(1) + FD(2) + FLIGHTS.landings[0] + FLIGHTS.landings[1];   // 22,44 m
-export const TERRACE_X = PLAZA.w / 2 + 16.8;                         // merdivenin bittiği, kaidenin başladığı yer
-export const STAIR_X0 = TERRACE_X - STAIRS_DEPTH;                    // merdivenin başladığı yer (alt kol meydana taşar)
-/** k. kolun başladığı x (k = 0, 1, 2; 3 = teras) */
-export const flightX0 = (k: number) => { let x = STAIR_X0; for (let j = 0; j < k; j++) x += FD(j) + (j < 2 ? FLIGHTS.landings[j] : 0); return x; };
-/** k. sahanlığın yüksekliği (k = 1, 2; 3 = kaide) */
-export const landingY = (k: number) => { let y = 0; for (let j = 0; j < k; j++) y += FH(j); return y; };
-/** k. kolun derinliği */
-export const flightDepth = FD;
-/** Hitabet kürsüsü: ikinci sahanlığın arkasında, üst kolun önünde (fotoğraf 6) */
-/** Hitabet kürsüsü (fotoğraf 6): üst kolun önüne taşan blok merdivenle bütündür; gövde üst kolun içine gömülür,
- *  üst levhası (h + 0,16) üst kolun 11. basamağıyla aynı hizada, arkadan merdiven doğrudan kürsünün üstüne iner.
- *  back: kürsü üstünün basamakla birleştiği x; walk: yürüyüşte üstüne basılabilen arka şerit başlangıcı */
-const KU_STEPS = 10;
-export const KURSU = { x0: flightX0(2) - 2.6, x1: flightX0(2), back: flightX0(2) + KU_STEPS * 0.32, walk: flightX0(2) + KU_STEPS * 0.32 - 0.65, y: landingY(2), h: 1.6, top: landingY(2) + (KU_STEPS + 1) * 0.16, halfW: 6.5 };
-/** Fotoğraf 5/11: orta ve üst kolun iki yanında kaideye kadar uzanan yüksek traverten teras; üstünde cepheye paralel beşer mangal */
-export const BRAZIER_WALL = { x0: flightX0(1), x1: TERRACE_X, z0: FLIGHTS.halfW[1] + 0.2, z1: PLAZA.d / 2 - 2.5, h: PODIUM_H - 0.5 };
+export const STAIRS_DEPTH = STAIRS.steps * STAIRS.tread;             // 16,8 m
+export const TERRACE_X = PLAZA.w / 2 + STAIRS_DEPTH;                 // merdivenin bittiği, kaidenin başladığı yer
+export const STAIR_X0 = PLAZA.w / 2;                                 // merdivenin başladığı yer
+/** k. basamağın (0…41) ön kenarı ve yarı genişliği */
+export const stepX = (k: number) => STAIR_X0 + k * STAIRS.tread;
+export const stepHalfW = (k: number) => STAIRS.topHalfW + Math.max(0, STAIRS.front - k) * STAIRS.flare;
+/** Hitabet kürsüsü: merdivenin üst yarısında, ortada ~8 m'lik açık renk mermer blok; üstü 35. basamağın hizasında, arkası merdivene birleşir.
+ *  back: üst levhanın basamakla birleştiği x; walk: yürüyüşte üstüne basılabilen arka şerit başlangıcı. Ölçüler fotoğraftan oranlandı. */
+const KU_TOP = 35, KU_BASE = 26;
+export const KURSU = { x0: stepX(KU_BASE), x1: stepX(KU_BASE + 3), back: stepX(KU_TOP - 1), walk: stepX(KU_TOP - 1) - 0.65, y: KU_BASE * STAIRS.rise, h: (KU_TOP - KU_BASE) * STAIRS.rise, top: KU_TOP * STAIRS.rise, halfW: 4 };
+/** Merdivenin iki yanındaki kabartmalı duvarlar: üstünde cepheye paralel beşer mangal */
+export const BRAZIER_WALL = { x0: stepX(STAIRS.front), x1: TERRACE_X, z0: STAIRS.topHalfW, z1: PLAZA.d / 2 - 2.5, h: PODIUM_H - 0.5 };
 
 const LEN = 57.35, WID = 41.65;
 export const MAUSOLEUM = {
@@ -52,36 +44,23 @@ const BACK_X = MAUSOLEUM.x + LEN / 2;
 
 /* Şeref Holü ve müze (iç mekânlar): interior.ts */
 
-/** ortadaki iki sütunun eksen aralığı (temsilî; kaynak yalnız "daha geniş" der) */
-const MID_GAP = 6.7;
-/** 44 sütun: ön ve arka cephede 8'er (köşeler dahil), yan cephelerde 14'er */
+/** ortadaki iki sütunun eksen aralığı (cephe fotoğrafından oranlandı) */
+const MID_GAP = 5.3;
+/** 44 sütun: köşeler dahil ön ve arka cephede 10'ar, yan cephelerde 14'er (köşeler sayılmazsa cephelerde 8'er) */
 export function mausoleumColumns(): V3[] {
   const out: V3[] = [], hz = WID / 2 - 1, x0 = FRONT_X + 1, x1 = BACK_X - 1, y = PODIUM_H + MAUSOLEUM.colH / 2;
-  // ön ve arka cephede ortadaki aralık ötekilerden geniştir: ana girişi ve lahdin eksenini vurgular
-  const step = (2 * hz - MID_GAP) / 6;
-  for (let i = 0; i < 8; i++) { const z = i < 4 ? -hz + i * step : hz - (7 - i) * step; out.push([x0, y, z], [x1, y, z]); }
-  for (let i = 1; i <= 14; i++) { const x = x0 + (i * (x1 - x0)) / 15; out.push([x, y, -hz], [x, y, hz]); }
+  const step = (2 * hz - MID_GAP) / 8;
+  for (let i = 0; i < 10; i++) { const z = i < 5 ? -hz + i * step : hz - (9 - i) * step; out.push([x0, y, z], [x1, y, z]); }
+  for (let i = 1; i <= 12; i++) { const x = x0 + (i * (x1 - x0)) / 13; out.push([x, y, -hz], [x, y, hz]); }
   return out;
 }
 
-/** 42 basamak: meydandan mozole terasına (+X yönünde yükselir); her basamak terasa kadar uzanan, kolun genişliğinde bir levha */
+/** 42 basamak: her basamak terasa kadar uzanan, kendi genişliğinde bir levha (yana açılan uçlar kabartma duvarına dayanır) */
 export function stairSteps(): Box[] {
-  const out: Box[] = [];
-  let y = 0;
-  for (let k = 0; k < 3; k++) for (let i = 0; i < FLIGHTS.n[k]; i++, y += STAIRS.rise) {
-    const x = flightX0(k) + i * STAIRS.tread, depth = TERRACE_X - x;
-    out.push({ pos: [x + depth / 2, y + STAIRS.rise / 2, 0], size: [depth, STAIRS.rise, FLIGHTS.halfW[k] * 2] });
-  }
-  return out;
-}
-/** Merdivenin ortasında (z=0) x noktasındaki yükseklik: kollarda rampa, sahanlıkta düz */
-function stairProfile(x: number): number {
-  for (let k = 0; k < 3; k++) {
-    const x0 = flightX0(k);
-    if (x < x0) return landingY(k);
-    if (x < x0 + FD(k)) return landingY(k) + ((x - x0) / FD(k)) * FH(k);
-  }
-  return PODIUM_H;
+  return Array.from({ length: STAIRS.steps }, (_, k) => {
+    const x = stepX(k), depth = TERRACE_X - x;
+    return { pos: [x + depth / 2, (k + 0.5) * STAIRS.rise, 0], size: [depth, STAIRS.rise, stepHalfW(k) * 2] };
+  });
 }
 
 /** Şeref Holü önünde, kapıyı çerçeveleyen sütun aralıklarının hizasında hazır olda duran iki nöbetçi */
@@ -216,8 +195,8 @@ const P = MAUSOLEUM.podium;
 export function groundHeight(x: number, z: number): number {
   const az = Math.abs(z);
   if (az <= STAIRS.width / 2 && x >= STAIR_X0 && x < TERRACE_X) {
-    const cap = az <= FLIGHTS.halfW[2] ? PODIUM_H : az <= FLIGHTS.halfW[1] ? landingY(2) : landingY(1);   // daralan kolların yanı sahanlık hizasında kalır
-    const st = Math.min(stairProfile(x), cap);
+    // önden eğim; üst genişliğin dışında yana açılan uçların eğimi sınırlar
+    const st = Math.min((x - STAIR_X0) / STAIRS.tread, (STAIRS.width / 2 - az) / STAIRS.flare, STAIRS.steps) * STAIRS.rise;
     return az <= KURSU.halfW && x >= KURSU.walk && x <= KURSU.back + STAIRS.tread ? Math.max(st, KURSU.top) : st;   // kürsünün arka kenarı
   }
   if (x >= P.x0 && x <= P.x1 && az <= P.halfW) return PODIUM_H;
@@ -232,7 +211,7 @@ export function terrainHeight(x: number, z: number): number {
     return -ENTRY_DROP * t * (1 - smooth(ENTRY.halfW + 4, 46, ax)) * (1 - smooth(20, 60, ENTRY_Z1 - z));
   }
   const dx = Math.max(P.x0 - x, 0, x - P.x1), dz = Math.max(Math.abs(z) - P.halfW, 0), d = Math.hypot(dx, dz);
-  const front = smooth(TERRACE_X - 8, TERRACE_X + 5, x);   // meydan ve mangal terasları önünde düz
+  const front = smooth(BRAZIER_WALL.x0 + 1, TERRACE_X + 6, x);   // meydan ve mangal terasları önünde düz
   return MOUND.h * front * (1 - smooth(MOUND.flat, MOUND.flat + MOUND.slope, d));
 }
 /** Yürürken geçilemeyen dikdörtgenler */

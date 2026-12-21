@@ -28,7 +28,7 @@ sc = bpy.context.scene
 MATS = {
     'tas':          ('tas', SIZES['tas'], None, 0.85, 0, 1.0, None),
     'cati_acik':    ('cati', SIZES['cati'], (1.7, 1.72, 1.78), 0.5, 0.5, 0.6, None),
-    'tas_golge':    ('tas', SIZES['tas'], (0.7, 0.62, 0.52), 0.85, 0, 1.0, None),   # revak içi: gölgede kalan cella cephesi
+    'tas_golge':    ('tas', SIZES['tas'], (0.72, 0.66, 0.57), 0.85, 0, 1.0, None),   # revak içi: gölgede kalan cella cephesi
     'tas_koyu':     ('tas', SIZES['tas'], (0.86, 0.84, 0.8), 0.85, 0, 1.0, None),
     'paye':         ('paye', SIZES['paye'], None, 0.82, 0, 1.0, None),                # mozole payeleri: iri sıralar
     'revak_paye':   ('paye', SIZES['paye'], (1, 0.93, 0.85), 0.82, 0, 1.0, None),
@@ -40,6 +40,8 @@ MATS = {
     'beyaz_mermer': ('beyaz_mermer', SIZES['beyaz_mermer'], None, 0.25, 0, 0.3, None),
     'yesil_mermer': ('yesil_mermer', SIZES['yesil_mermer'], None, 0.2, 0, 0.3, None),
     'kirmizi_mermer': ('kirmizi_mermer', SIZES['kirmizi_mermer'], None, 0.2, 0, 0.3, None),
+    'kursu':        (None, None, (0.95, 0.9, 0.82), 0.55, 0, 0, None),   # hitabet kürsüsü: açık krem mermer
+    'lahit_kirmizi': ('kirmizi_mermer', SIZES['kirmizi_mermer'], (0.4, 1, 1), 0.22, 0, 0.3, None),   # lahit: koyu vişne-kahve, açık damarlı
     'lahit':        ('beyaz_mermer', SIZES['beyaz_mermer'], (0.86, 0.85, 0.83), 0.3, 0, 0.3, None),   # fotoğraf 10: açık gri mermer lahit
     'hol_duvar':    ('hol_duvar', SIZES['hol_duvar'], None, 0.35, 0, 0.6, None),
     'bej_mermer':   ('bej_mermer', SIZES['bej_mermer'], None, 0.3, 0, 0.3, None),
@@ -57,7 +59,7 @@ MATS = {
     'yol':          ('yol', SIZES['yol'], None, 0.75, 0, 0.6, None),
     'cati':         ('cati', SIZES['cati'], None, 0.45, 0.6, 1.0, None),
     'tavan_aski':   (None, None, (0.72, 0.5, 0.22), 0.7, 0, 0, None),          # revak tavanı: koyu altın-okr
-    'bronz':        (None, None, (0.09, 0.075, 0.06), 0.45, 0.7, 0, None),
+    'bronz':        (None, None, (0.13, 0.115, 0.085), 0.5, 0.45, 0, None),
     'demir':        (None, None, (0.03, 0.03, 0.035), 0.5, 0.5, 0, None),
     'cam':          (None, None, (0.05, 0.07, 0.09), 0.08, 0.2, 0, None),
 }
@@ -227,7 +229,8 @@ for i in range(7):
 # 44 paye: dipte 1,5 m kare, yukarı doğru hafif incelir; kaidesiz, doğrudan döşemeye oturur (fotoğraf)
 CT = CS * 0.88
 for c in D['columns']:
-    x, _, z = c; h0, h1 = CS / 2, CT / 2
+    x, _, z = c; k_ = 1.25 if abs(abs(z) - COL_Z) < 0.01 and min(abs(x - FRONT_X - 1), abs(x - BACK_X + 1)) < 0.01 else 1   # köşe payeleri daha kalın (fotoğraf)
+    h0, h1 = CS / 2 * k_, CT / 2 * k_; x -= math.copysign(h0 - CS / 2, x - MZ['x']); z -= math.copysign(h0 - CS / 2, z)
     B4 = [(x - h0, P, z - h0), (x + h0, P, z - h0), (x + h0, P, z + h0), (x - h0, P, z + h0)]
     T4 = [(x - h1, TOP, z - h1), (x + h1, TOP, z - h1), (x + h1, TOP, z + h1), (x - h1, TOP, z + h1)]
     for i, n in enumerate(((0, 0, -1), (1, 0, 0), (0, 0, 1), (-1, 0, 0))): j = (i + 1) % 4; mz.quad_n('paye', [B4[i], B4[j], T4[j], T4[i]], n)
@@ -265,7 +268,9 @@ def hip(part, mat, x0, x1, z0, z1, y, rise):
         return
     for pts in faces:
         part.poly(mat, pts)
-hip(mz, 'cati_acik', ax0 - 0.1, ax1 + 0.1, -az - 0.1, az + 0.1, TOP + 2.6, 0.45)   # fotoğraf 5, 11: neredeyse düz, açık gri kurşun
+hip(mz, 'cati_acik', ax0 - 0.1, ax1 + 0.1, -az - 0.1, az + 0.1, TOP + 2.6, 0.45)
+for q in ((ax0 + 5, ax1 - 5, -az + 5, -az + 5.4), (ax0 + 5, ax1 - 5, az - 5.4, az - 5), (ax0 + 5, ax0 + 5.4, -az + 5.4, az - 5.4), (ax1 - 5.4, ax1 - 5, -az + 5.4, az - 5.4)): mz.box('cati_acik', q[0], q[1], TOP + 2.6, TOP + 2.95, q[2], q[3], skip=('-y',))   # çatıyı dolaşan alçak çerçeve (hava fotoğrafı)
+# fotoğraf 5, 11: neredeyse düz, açık gri kurşun
 
 # ön duvar (cella): üç geçit, aralarında dolu duvar; payelerin ardında 2 m derin revak
 fr, fx0 = HL['front'], HL['x0']; door, sdoor = HL['door'], HL['sideDoor']
@@ -323,7 +328,7 @@ arch_soffit(mz, 'bej_mermer', x1, X1O, win['halfW'], wsp, win['rise'])
 for s in (-1, 1): mz.quad_n('bej_mermer', [(x1, P + win['y0'], s * win['halfW']), (X1O, P + win['y0'], s * win['halfW']), (X1O, wsp, s * win['halfW']), (x1, wsp, s * win['halfW'])], (0, 0, -s))
 mz.quad_n('bej_mermer', [(x1, P + win['y0'], -win['halfW']), (X1O, P + win['y0'], -win['halfW']), (X1O, P + win['y0'], win['halfW']), (x1, P + win['y0'], win['halfW'])], (0, 1, 0))
 
-# dört yanı dolaşan revakın tavanı: sütundan duvara taş kirişler, aralarında 40 fresk (kısa kenarda 7, uzun kenarda 13)
+# dört yanı dolaşan revakın tavanı: sütundan duvara taş kirişler, aralarında 40 fresk (kısa kenarda 7, uzun kenarda 13; köşe gözleri uzun kenara sayılır)
 def ceil_q(m, xa, xb_, za, zb, y, uv=None): mz.quad_n(m, [(xa, y, za), (xb_, y, za), (xb_, y, zb), (xa, y, zb)], (0, -1, 0), uv)
 ceil_q('traverten', ax0, fr, -az, az, TOP); ceil_q('traverten', X1O, ax1, -az, az, TOP)
 for s in (-1, 1): ceil_q('traverten', fr, X1O, *sorted((s * CZ, s * az)), TOP)
@@ -332,14 +337,15 @@ BH, BWd = 0.55, 0.9; nf = 0
 UVF = [(0, 0), (1, 0), (1, 1), (0, 1)]
 for xa, xb_ in ((colx[0] + CS / 2, fr), (X1O, colx[-1] - CS / 2)):
     for z in colz[1:-1]: mz.box('tas_golge', xa, xb_, TOP - BH, TOP, z - BWd / 2, z + BWd / 2, skip=('+y',))
-    for za, zb in zip(colz, colz[1:]):
+    for za, zb in list(zip(colz, colz[1:]))[1:-1]:
         za, zb = za + BWd / 2 + 0.35, zb - BWd / 2 - 0.35
         ceil_q('fresk', xa + 0.35, xb_ - 0.35, za, zb, TOP - 0.03, [UVF[0], UVF[3], UVF[2], UVF[1]]); nf += 1
 for s in (-1, 1):
     za, zb = sorted((s * CZ, s * (COL_Z - CS / 2)))
     for x in colx[1:-1]: mz.box('tas_golge', x - BWd / 2, x + BWd / 2, TOP - BH, TOP, za, zb, skip=('+y',))
-    for xa, xb_ in list(zip(colx, colx[1:]))[1:-1]:
-        ceil_q('fresk', xa + BWd / 2 + 0.35, xb_ - BWd / 2 - 0.35, za + 0.35, zb - 0.35, TOP - 0.03, UVF); nf += 1
+    for i, (xa, xb_) in enumerate(zip(colx, colx[1:])):
+        ka, kb = (sorted((s * (colz[-2] + BWd / 2), s * (COL_Z - CS / 2)))) if i in (0, len(colx) - 2) else (za, zb)
+        ceil_q('fresk', xa + BWd / 2 + 0.35, xb_ - BWd / 2 - 0.35, ka + 0.35, kb - 0.35, TOP - 0.03, UVF); nf += 1
 assert nf == 40, nf
 # döşemede sütun aralarına denk gelen, kırmızı mermer şeritle çevrili beyaz alanlar
 def ring(xa, xb_, za, zb, w=0.22):
@@ -351,52 +357,25 @@ for xa, xb_ in list(zip(colx, colx[1:]))[1:-1]:
 
 # ------------------------------------------------------------------ 2) MERDİVEN, KÜRSÜ, MANGAL DUVARLARI (fotoğraf 6, 11)
 mr = Part('merdiven')
-FLT = D['FLIGHTS']; FX = D['flightX0'] + [TX]; LY = D['landingY']; T_ = ST['tread']; R_ = ST['rise']
-NS = FLT['n']; HW = FLT['halfW']
-# üç kol, iki derin sahanlık (fotoğraf 5, 6, 11): alt kol en geniş, üstteki kollar daralır; daralan kolun yanında sahanlık şeridi kaideye kadar uzanır
-def flight_pts(k, z, base):
-    """k. kolun yan yüzü: base'den basamak profiliyle çıkar, sonra bir üst sahanlık hizasında kaideye kadar düz gider"""
-    pts = [(FX[k], base, z)]
-    for i in range(NS[k]):
-        xa = FX[k] + i * T_; yy = LY[k] + (i + 1) * R_
-        pts += [(xa, yy, z), (FX[k + 1] if i == NS[k] - 1 else xa + T_, yy, z)]
-    if pts[-1][0] < TX: pts.append((TX, LY[k + 1], z))
-    pts.append((TX, base, z))
-    return pts
-for k in range(3):
-    w = HW[k]
-    for i in range(NS[k]):
-        xa = FX[k] + i * T_; y0, y1 = LY[k] + i * R_, LY[k] + (i + 1) * R_
-        xe = FX[k + 1] if i == NS[k] - 1 else xa + T_
-        mr.quad_n('basamak', [(xa, y0, -w), (xa, y1, -w), (xa, y1, w), (xa, y0, w)], (-1, 0, 0))
-        mr.quad_n('basamak', [(xa, y1, -w), (xe, y1, -w), (xe, y1, w), (xa, y1, w)], (0, 1, 0))
-        mr.box('basamak', xa - 0.03, xa + 0.02, y1 - 0.035, y1, -w, w, skip=('+x',))   # basamak burnu
-    for s_ in (-1, 1):
-        # kolun yan yüzü: altındaki şeritten (ya da meydandan) yukarı
-        base = LY[k]
-        mr.poly_n('tas' if k == 0 else 'basamak', flight_pts(k, s_ * w, base), (0, 0, s_))
-        if k < 2:
-            # daralan bir sonraki kolun yanında sahanlık şeridi kaideye kadar
-            w2 = HW[k + 1]; za, zb = sorted((s_ * w2, s_ * w))
-            mr.quad_n('basamak', [(FX[k + 1], LY[k + 1], za), (TX, LY[k + 1], za), (TX, LY[k + 1], zb), (FX[k + 1], LY[k + 1], zb)], (0, 1, 0))
-        # yanak: kolun kenarında eğimle yükselen alçak taş korkuluk (fotoğraf 5'teki çapraz bantlar)
-        ch, cw = 0.42, 0.55
-        zi, zo = sorted((s_ * (w - cw), s_ * w))
-        xa, xb_ = FX[k], FX[k] + NS[k] * T_
-        ya, yb = LY[k], LY[k + 1]
-        for zz, nz in ((zi, -1), (zo, 1)):
-            mr.poly_n('traverten', [(xa, ya, zz), (xb_, yb, zz), (xb_, yb + ch, zz), (xa, ya + ch, zz)], (0, 0, nz))
-        mr.quad_n('traverten', [(xa, ya + ch, zi), (xb_, yb + ch, zi), (xb_, yb + ch, zo), (xa, ya + ch, zo)], (-(yb - ya), xb_ - xa, 0))
-        mr.quad_n('traverten', [(xa, ya, zi), (xa, ya + ch, zi), (xa, ya + ch, zo), (xa, ya, zo)], (-1, 0, 0))
-        mr.quad_n('traverten', [(xb_, yb, zi), (xb_, yb + ch, zi), (xb_, yb + ch, zo), (xb_, yb, zo)], (1, 0, 0))
+T_, R_, X0_, HWS = ST['tread'], ST['rise'], D['STAIR_X0'], D['stepHalfW']; BW = D['BRAZIER_WALL']
+# tek kol, sahanlıksız; duvarların önüne taşan basamaklar iki yana da açılır (piramit gibi köşe döner)
+for k in range(ST['steps']):
+    w = HWS[k]; xa, xe = X0_ + k * T_, X0_ + (k + 1) * T_; y0, y1 = k * R_, (k + 1) * R_; front = xa < BW['x0'] - 1e-6
+    mr.quad_n('basamak', [(xa, y0, -w), (xa, y1, -w), (xa, y1, w), (xa, y0, w)], (-1, 0, 0))
+    mr.quad_n('basamak', [(xa, y1, -w), (xe, y1, -w), (xe, y1, w), (xa, y1, w)], (0, 1, 0))
+    mr.box('basamak', xa - 0.03, xa + 0.02, y1 - 0.035, y1, -w, w, skip=('+x',))   # basamak burnu
+    if front:
+        wn = HWS[k + 1]
+        for s_ in (-1, 1):
+            mr.quad_n('basamak', [(xa, y0, s_ * w), (BW['x0'], y0, s_ * w), (BW['x0'], y1, s_ * w), (xa, y1, s_ * w)], (0, 0, s_))
+            za, zb = sorted((s_ * wn, s_ * w)); mr.quad_n('basamak', [(xe, y1, za), (BW['x0'], y1, za), (BW['x0'], y1, zb), (xe, y1, zb)], (0, 1, 0))
+            mr.box('basamak', xa, BW['x0'], y1 - 0.035, y1, *sorted((s_ * (w - 0.02), s_ * (w + 0.03))), skip=('+x',))
 # hitabet kürsüsü (fotoğraf 6): üst kolun önüne taşan traverten blok merdivenle bütün; gövde kolun içine gömülür,
 # üst levha 11. basamağın hizasında (KURSU.top) ve KURSU.back'te o basamağın basışıyla birleşir; arkası ayrı duvar değil
 KU = D['KURSU']; ky = KU['y']; kw = KU['halfW']; kb = KU['back']; kt = KU['top']
-mr.box('traverten', KU['x0'], kb, ky, kt - 0.16, -kw, kw, skip=('-y', '+x'))
-mr.box('traverten', KU['x0'] - 0.15, kb, kt - 0.16, kt, -kw - 0.15, kw + 0.15, skip=('+x',))
-mr.box('traverten', KU['x0'] - 0.08, KU['x1'] + 0.3, ky, ky + 0.22, -kw - 0.08, kw + 0.08, skip=('-y', '+x'))
-# mangal terasları: orta ve üst kolun iki yanında kaideye kadar uzanan yüksek kesme taş kütle; üstünde cepheye paralel beşer koyu bronz çanak
-BW = D['BRAZIER_WALL']
+mr.box('kursu', KU['x0'], kb, ky, kt - 0.16, -kw, kw, skip=('-y', '+x'))
+mr.box('kursu', KU['x0'] - 0.06, kb, kt - 0.16, kt, -kw - 0.06, kw + 0.06, skip=('+x',))
+# kabartma duvarları: merdivenin iki yanında kaideye bitişik kesme taş kütle; üstünde cepheye paralel beşer koyu bronz çanak
 BOWL = [(0, 0), (0.55, 0), (0.55, 0.12), (0.32, 0.2), (0.28, 0.75), (0.45, 0.85), (0.9, 0.95), (1.5, 1.2), (1.95, 1.6), (2.02, 1.72), (1.9, 1.72), (1.4, 1.32), (0, 1.22)]
 for s in (-1, 1):
     za, zb = sorted((s * BW['z0'], s * BW['z1']))
@@ -405,7 +384,7 @@ for s in (-1, 1):
     mr.box('traverten', BW['x0'] - 0.15, BW['x1'] + 0.15, BW['h'] - 0.3, BW['h'] + 0.24, za - 0.15, zb + 0.15, skip=('-y',))
     for i in range(5):
         z = s * (BW['z0'] + 1.6 + i * ((BW['z1'] - BW['z0'] - 3.2) / 4))
-        mr.lathe('bronz', BOWL, (BW['x0'] + 2.0, BW['h'] + 0.24, z), 28, 0.6)
+        mr.lathe('bronz', BOWL, (BW['x0'] + 1.5, BW['h'] + 0.24, z), 28, 0.6)
 
 # ------------------------------------------------------------------ 3) ŞEREF HOLÜ kabuğu (fotoğraf 10)
 hl = Part('hol')
@@ -429,7 +408,7 @@ for i in range(NB):
         za = -wz + k * ZT; ry('hol_tavan', cy, ca, ba, za, za + ZT, -1, [(0, 0), (0, 1), (1, 1), (1, 0)])
         U = [(0, 0), (0, 1), (1, 1), (1, 0)]
         ry('hol_kiris', cy - bh, ba, bb, za, za + ZT, -1, U)
-        for x, nx in ((ba, -1), (bb, 1)): hl.quad_n('hol_kiris', [(x, cy - bh, za), (x, cy, za), (x, cy, za + ZT), (x, cy - bh, za + ZT)], (nx, 0, 0), U)
+        for x, nx in ((ba, -1), (bb, 1)): hl.quad_n('hol_kiris', [(x, cy - bh, za), (x, cy, za), (x, cy, za + ZT), (x, cy - bh, za + ZT)], (nx, 0, 0), [(0, 0.09), (0, 0.01), (1, 0.01), (1, 0.09)])   # yanlar bordo
 for s in (-1, 1):
     n = int((xb - hx0) / 2.0); L_ = (xb - hx0) / n
     for k in range(n): xa = hx0 + k * L_; hl.quad_n('hol_kiris', [(xa, cy - bh - 0.05, s * 4.6 - 0.3), (xa + L_, cy - bh - 0.05, s * 4.6 - 0.3), (xa + L_, cy - bh - 0.05, s * 4.6 + 0.3), (xa, cy - bh - 0.05, s * 4.6 + 0.3)], (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
@@ -502,7 +481,7 @@ def loft(m, secs):
             hl.quad_n(m, q, n if y1 - y0 > 1e-4 else (0, 1 if l1 < l0 else -1, 0))
     y, l, w = secs[-1]; hl.quad_n(m, [(sx - l, y, -w), (sx + l, y, -w), (sx + l, y, w), (sx - l, y, w)], (0, 1, 0))
 sH = SS[1]
-loft('kirmizi_mermer', [(sy, sL - 0.05, bwz), (sy + 0.16, sL - 0.05, bwz), (sy + 0.2, sL - 0.12, bwz - 0.07), (sy + sH - 0.3, sL - 0.09, twz - 0.07), (sy + sH - 0.26, sL, twz), (sy + sH - 0.06, sL, twz), (sy + sH, sL - 0.06, twz - 0.06)])
+loft('lahit_kirmizi', [(sy, sL - 0.05, bwz), (sy + 0.16, sL - 0.05, bwz), (sy + 0.2, sL - 0.12, bwz - 0.07), (sy + sH - 0.3, sL - 0.09, twz - 0.07), (sy + sH - 0.26, sL, twz), (sy + sH - 0.06, sL, twz), (sy + sH, sL - 0.06, twz - 0.06)])
 
 # ------------------------------------------------------------------ 4) MEYDAN (fotoğraf 2, 4, 11)
 md = Part('meydan')

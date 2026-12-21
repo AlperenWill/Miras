@@ -226,7 +226,7 @@ def slab_floor(W, H, px, tones, lo, hi, row, seed):
 # zemin: koyu kırmızı-kahve cilalı mermer; duvar boyunca siyah-beyaz yol ve dişli kenar süsü; koç boynuzu / yaba kakmaları
 def hall_floor(len_x, wid_z, name='hol_zemin', N=4096):
     W = N; H = int(N * wid_z / len_x) // 4 * 4; px = W / len_x
-    col, joint, vein = slab_floor(W, H, px, ((70, 26, 22), (98, 38, 30), (122, 54, 42), (88, 40, 34)), 0.9, 1.9, 0.75, 31)
+    col, joint, vein = slab_floor(W, H, px, ((58, 24, 22), (104, 38, 30), (138, 62, 44), (86, 46, 38)), 1.3, 2.6, 1.15, 31)
     col = col * (1 - 0.35 * vein[..., None]) + np.array([0.72, 0.56, 0.48]) * 0.35 * vein[..., None]
     col = np.where(joint[..., None], col * 0.62, col)
     img = to_img(np.clip(col, 0, 1)).convert('RGB'); d = ImageDraw.Draw(img)
@@ -239,6 +239,8 @@ def hall_floor(len_x, wid_z, name='hol_zemin', N=4096):
         rect(0, s * (hw - 0.55), len_x, s * hw, RED)                                     # duvar dibinde kırmızı şerit, siyah dişler
         for x in np.arange(0, len_x, 0.5): rect(x, s * (hw - 0.55), x + 0.25, s * (hw - 0.3), BLK)
         for i, x in enumerate(np.arange(0, len_x, 0.45)): rect(x, s * (hw - 0.85), x + 0.45, s * (hw - 0.6), BLK if i % 2 else WHT)   # atlamalı siyah-beyaz yol
+        # duvar boyunca enine siyah kuşaklar (fotoğraf: kırmızı mermerle atlamalı)
+        for x in np.arange(0.6, len_x - 7.5, 1.7): rect(x, s * (hw - 1.05), x + 0.62, s * (hw - 3.1), BLK)
     def yaba(cx, cz, s=1.0):
         """uzunlamasına siyah dikdörtgen içinde beyaz 'yaba' (çatal) motifi: fotoğraftaki siyah-beyaz basamaklı kakma"""
         rect(cx - 1.35 * s, cz - 0.62 * s, cx + 1.35 * s, cz + 0.62 * s, BLK)
@@ -248,7 +250,7 @@ def hall_floor(len_x, wid_z, name='hol_zemin', N=4096):
             for f in (-1, 1): rect(cx + e * 0.42 * s, cz + f * 0.45 * s, cx + e * 1.1 * s, cz + f * 0.31 * s, WHT)
         rect(cx - 0.14 * s, cz - 0.3 * s, cx + 0.14 * s, cz + 0.3 * s, WHT)
     for x in np.linspace(5.5, len_x - 10.5, 5):
-        for s in (-1, 1): yaba(x, s * (hw - 2.1))
+        for s in (-1, 1): yaba(x, s * (hw - 4.3))
     # orta girişte dört yöne koç boynuzu
     for sx, sz in ((-1, 0), (1, 0), (0, -1), (0, 1)):
         cx, cz = 3.0 + sx * 1.1, sz * 1.1
@@ -287,12 +289,13 @@ def hall_ceiling(name='hol_tavan', W=1024, H=512):
     to_img(mosaicize(img, 8, 41)).save(f'{OUT}/{name}_c.jpg', quality=88); print('tex', name)
 # kiriş yüzü: altın zeminde kilim kuşağı (boyuna 2 m döşenir)
 def beam_tex(name='hol_kiris', W=1024, H=256):
-    img = Image.new('RGB', (W, H), GOLD); d = ImageDraw.Draw(img)
-    for y in (0, H - 34): d.rectangle([0, y, W, y + 34], fill=DRED)
-    for y in (34, H - 44): d.rectangle([0, y, W, y + 10], fill=NAVY)
-    for i, x in enumerate(range(0, W, 128)):
-        c = ((130, 30, 28), NAVY)[i % 2]; cx, cy = x + 64, H / 2
-        d.polygon([(cx - 60, cy), (cx, cy - 60), (cx + 60, cy), (cx, cy + 60)], fill=c); d.polygon([(cx - 34, cy), (cx, cy - 34), (cx + 34, cy), (cx, cy + 34)], fill=IVORY); d.polygon([(cx - 16, cy), (cx, cy - 16), (cx + 16, cy), (cx, cy + 16)], fill=c)
+    # fotoğraflarda kirişin altı düz altın mozaik; kenarda bordo, ince lacivert çizgi, seyrek küçük baklavalar
+    img = Image.new('RGB', (W, H), (214, 160, 58)); d = ImageDraw.Draw(img)
+    for y in (0, H - 26): d.rectangle([0, y, W, y + 26], fill=DRED)
+    for y in (26, H - 34): d.rectangle([0, y, W, y + 8], fill=NAVY)
+    for i, cx in enumerate(range(128, W, 256)):
+        c = ((130, 30, 28), NAVY)[i % 2]; cy = H / 2
+        d.polygon([(cx - 26, cy), (cx, cy - 26), (cx + 26, cy), (cx, cy + 26)], fill=c); d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], fill=IVORY)
     to_img(mosaicize(img, 8, 42)).save(f'{OUT}/{name}_c.jpg', quality=88); print('tex', name)
 # nişin tonozu: altın mozaik, kenarda kırmızı-lacivert bordür, ortada dört yapraklı motif (fotoğraf: Sinan Doğan)
 def gold_vault(name='altin_mozaik', W=1536, H=704):
@@ -386,21 +389,24 @@ def plaza(w, d_, name='meydan', N=4096):
     # kenar bordürü (fotoğraf 11: koyu çift çizgi)
     rect(-w / 2 + 1, -d_ / 2 + 1, w / 2 - 1, d_ / 2 - 1, outline=(140, 132, 122), width=int(0.25 * px))
     # 373 kilim motifli orta alan (Commons fotoğrafı, 2020): açık taş yollarla ayrılmış, koyu arduvaz çerçeveli panolar; içleri küçük kesme taş
-    hx, hz = w * 0.40, d_ * 0.38; nx, nz = 11, 7; pw, pd = 2 * hx / nx, 2 * hz / nz; gap = 0.55
-    SL, PK, CR, LT = (96, 101, 106), (204, 166, 156), (226, 219, 205), (238, 233, 224)
-    r = np.random.default_rng(373); bw, bh = 0.36, 0.2
+    hx, hz = w * 0.40, d_ * 0.38; nx, nz = 22, 17; pw, pd = 2 * hx / nx, 2 * hz / nz; gap = 0.34
+    SL, PK, CR, LT = (74, 84, 98), (206, 160, 152), (226, 221, 208), (238, 233, 224); MV = (150, 136, 136)
+    r = np.random.default_rng(373); bw, bh = 0.26, 0.17
     rect(-hx - gap, -hz - gap, hx + gap, hz + gap, fill=LT, outline=SL, width=int(0.3 * px))
     for i in range(nx):
         for j in range(nz):
-            x0, z0 = -hx + i * pw + gap, -hz + j * pd + gap; x1, z1 = x0 + pw - 2 * gap, z0 + pd - 2 * gap; kind = (i * 3 + j * 5) % 4
-            rect(x0, z0, x1, z1, fill=SL); bx, bz = x0 + 0.3, z0 + 0.3; W2, D2 = x1 - x0 - 0.6, z1 - z0 - 0.6
+            x0, z0 = -hx + i * pw + gap, -hz + j * pd + gap; x1, z1 = x0 + pw - 2 * gap, z0 + pd - 2 * gap; kind = (i + j) % 2
+            rect(x0, z0, x1, z1, fill=SL); rect(x0 + 0.16, z0 + 0.16, x1 - 0.16, z1 - 0.16, fill=CR); bx, bz = x0 + 0.22, z0 + 0.2; W2, D2 = x1 - x0 - 0.44, z1 - z0 - 0.4
             for m_ in range(int(D2 / bh)):
                 for n_ in range(int(W2 / bw)):
                     u, v = (n_ + 0.5) * bw / W2 * 2 - 1, (m_ + 0.5) * bh / D2 * 2 - 1; q = abs(u) + abs(v); c = CR
-                    if kind == 0: c = SL if 0.42 < q < 0.56 else PK if q < 0.22 or q > 1.5 else CR
-                    elif kind == 1: c = PK if 0.6 < q < 0.76 else SL if abs(u) < 0.12 and abs(v) < 0.45 or abs(v) < 0.12 and abs(u) < 0.3 else CR
-                    elif kind == 2: c = SL if abs(abs(u) - abs(v)) < 0.09 and q < 1.3 else PK if q < 0.3 else CR
-                    else: c = PK if (abs(abs(u) - 0.5) + abs(v)) < 0.3 else SL if 0.3 < abs(abs(u) - 0.5) + abs(v) < 0.42 else CR
+                    # fotoğraflardaki pano: pembe basamaklı çapraz, ortada koyu baklava, üst-altta iç içe üçgenler; komşu panolarda renkler yer değiştirir
+                    au, av = abs(u), abs(v); A, B = (PK, MV) if kind == 0 else (MV, PK)
+                    if q < 0.17: c = CR
+                    elif q < 0.36: c = SL
+                    elif abs(au - av) < 0.13: c = A
+                    elif av > au + 0.32: c = SL if av > au + 0.72 else B
+                    elif au > av + 0.62: c = B
                     k_ = r.uniform(0.9, 1.05); rect(bx + n_ * bw, bz + m_ * bh, bx + (n_ + 1) * bw - 0.03, bz + (m_ + 1) * bh - 0.03, fill=tuple(int(min(255, e * k_)) for e in c))
     img.save(f'{OUT}/{name}_c.jpg', quality=88)
     print('tex', name, img.size)
@@ -460,11 +466,11 @@ if __name__ == '__main__':
             return g
         for k_ in ('ashlar', 'slabs', 'marble', 'lion_paving', 'roof', 'granite', 'kilim', 'window_tex', 'hall_floor', 'hall_ceiling', 'beam_tex', 'gold_vault', 'fresco', 'gallery_floor', 'plaza'): globals()[k_] = _only(globals()[k_])
     # fotoğraf 1: mozole ve revaklar açık, soluk bej traverten; bloklar arasında belirgin ton farkı yok (tuğla gibi durmasın)
-    ashlar('tas', size=4.0, col_a=(230, 194, 132), col_b=(212, 168, 104), mid_col=(240, 212, 160), joint_col=(212, 178, 124), tone_amt=0.3)
+    ashlar('tas', size=4.0, col_a=(226, 203, 163), col_b=(210, 183, 140), mid_col=(237, 219, 184), joint_col=(206, 184, 146), tone_amt=0.3)
     # payeler (Commons fotoğrafları): altın sarısı traverten, ince alçak sıralar, neredeyse görünmez derz
-    ashlar('paye', size=4.0, rows=[0.5, 0.42, 0.55, 0.45, 0.5, 0.4, 0.55, 0.63], seed=7, col_a=(236, 206, 150), col_b=(220, 182, 122), mid_col=(244, 220, 174), joint_col=(212, 180, 128), tone_amt=0.3, rough_face=0.5)
+    ashlar('paye', size=4.0, rows=[0.5, 0.42, 0.55, 0.45, 0.5, 0.4, 0.55, 0.63], seed=7, col_a=(233, 213, 176), col_b=(217, 193, 152), mid_col=(241, 226, 194), joint_col=(210, 188, 150), tone_amt=0.3, rough_face=0.5)
     # Şeref Holü duvarı: gri-yeşil (Hasandere) mermer, dar yatay sıralar, taş taşa ton farkı
-    ashlar('hol_duvar', size=4.0, rows=[0.26, 0.2, 0.3, 0.22, 0.28, 0.2, 0.32, 0.24, 0.26, 0.2, 0.3, 0.22, 0.26, 0.24, 0.3, 0.2], seed=80, col_a=(112, 118, 106), col_b=(66, 76, 70), mid_col=(146, 146, 130), joint_col=(58, 64, 60), tone_amt=0.6, rough_face=0.25)
+    ashlar('hol_duvar', size=4.0, rows=[0.26, 0.2, 0.3, 0.22, 0.28, 0.2, 0.32, 0.24, 0.26, 0.2, 0.3, 0.22, 0.26, 0.24, 0.3, 0.2], seed=80, col_a=(118, 114, 100), col_b=(72, 72, 65), mid_col=(150, 143, 124), joint_col=(60, 60, 55), tone_amt=0.6, rough_face=0.25)
     # bej mermer: söveler, niş, kaide
     slabs('bej_mermer', size=4.0, cols_n=4, rows_n=6, base=(222, 202, 174), var=0.09, seed=85, pitted=False, joint=0.004, jointcol=(176, 154, 126))
     slabs('traverten', size=4.8)

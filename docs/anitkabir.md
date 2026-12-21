@@ -103,3 +103,21 @@ Merdivenin iki yanındaki duvarlarda gerçek kabartmaların fotoğraflarından �
 
 ## Holün ışığı ve zemini
 Hol ışığı Blender'da pişirilir (`BAKE=1 SAMPLES=32 RES=2048`, ~4 dk); çıkan `hol-lightmap.json` ölçeği `BlenderModel.tsx` içindeki `HOL_LM_SCALE` ile aynı olmalıdır. Hol geometrisi değişirse yeniden pişirilir. Zemin yansıması ek kamera kullanmaz: hol ağlarının ayna kopyası yarı saydam zeminin altında, yalnız hol içindeyken çizilir (düşük kalitede kapalı).
+
+## Çevre (Aralık 2026)
+- Barış Parkı ağaçları korular hâlinde sıklaştırıldı; 210 m'den uzaktakiler az kartlı çizilir. Ağaçların yeri ve tür dağılımı temsilîdir.
+- Kitaplıktaki çalışma masası, koltuk, lamba ve yerküre temsilîdir; sergilenen gerçek eşyanın kopyası değildir.
+
+## Fotoğraf karşılaştırması (21 Aralık 2026)
+Yaklaşık 28 fotoğraf aynı açılardan modelle karşılaştırıldı. Fotoğraflar yalnız bakmak için kullanıldı, projeye konmadı.
+
+| Konu | Düzeltme | Fotoğraf |
+|---|---|---|
+| Payeler | Köşeler dahil önde/arkada 10, yanlarda 14 (toplam 44); köşe payeleri kalın | [Commons](https://commons.wikimedia.org/wiki/File:An%C4%B1tkabir,_Ankara.jpg), [Peyzax](https://www.peyzax.com/anitkabir-ve-bilinmeyen-yonleri/) |
+| Merdiven | 42 basamak tek kolda; kabartma duvarlarının önünde iki yana açılır | [Commons](https://commons.wikimedia.org/wiki/File:Anitkabir_Mausoleum_Ataturk.JPG) |
+| Yazıtlar | Cephe duvarında altın varaklı harfler | [Lavarla](https://lavarla.com/emin-barinin-harfleriyle-anitkabir/), [Fotogezi](http://fotogezi.blogspot.com/2014/03/genclige-hitap.html) |
+| Girişler | Üç yüksek açıklık, altta alçak kafes kapı; kürsü ~8 m, açık mermer | aynı fotoğraflar |
+| Hol | Altın kirişler, gri-kahve duvar, koyu lahit, zeminde siyah kuşaklar | [BBC Türkçe](https://www.bbc.com/turkce/articles/c80wjxwklvzo), [Flickr](https://www.flickr.com/photos/sinandogan/37795558361) |
+| Meydan | 373 kilim panosuna yakın sık ızgara (22 × 17), pembe çapraz ve koyu baklava | aynı fotoğraflar |
+
+Fotoğraftan oranlanan, ölçü kaynağı olmayan değerler: orta aralık (5,3 m), geçit boyu (12 m), kapı boyu (3,2 m), basamak derinliği (40 cm), yana açılma, kürsü ölçüsü. Kilim panolarının hepsi gerçekte farklıdır; modelde iki desen sırayla döner. Onuncu Yıl Nutku yazıtı kısaltılmıştır.

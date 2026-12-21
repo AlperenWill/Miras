@@ -14,7 +14,7 @@ const BASE = import.meta.env.BASE_URL;
 export const MODEL_URL = `${BASE}anitkabir/anitkabir.glb`;
 const LM_URL = `${BASE}anitkabir/hol-lightmap.jpg`;
 /** pişirmede ışık haritası 1/ölçek ile sıkıştırıldı (hol-lightmap.json) */
-export const HOL_LM_SCALE = 0.4094;
+export const HOL_LM_SCALE = 0.408;
 
 /** meydan döşemesi yansıtıcı düzleme çevrilir: ağ float'a açılır (meshopt nicemlemesi düğüm matrisinde) ve yerel +z normale döndürülür */
 function floorGeo(me: THREE.Mesh) {
@@ -27,7 +27,7 @@ function floorGeo(me: THREE.Mesh) {
 }
 
 /** göz karanlığa alışır: koyu duvar ve tavan, pişmiş ışıktan biraz daha açık gösterilir (fotoğrafların pozlaması) */
-const LM_BOOST: Record<string, number> = { hol_duvar: 1.9, hol_tavan: 1.5, hol_kiris: 1.5 };
+const LM_BOOST: Record<string, number> = { hol_duvar: 1.9, hol_tavan: 1.5, hol_kiris: 2.2 };
 const _cam = new THREE.Vector3();
 /** Hol ağlarının zemine göre ayna kopyası (aynı geometri ve malzeme, eksi ölçek) + pencerenin ardındaki parlak gök */
 function hallMirror(meshes: THREE.Mesh[]) {

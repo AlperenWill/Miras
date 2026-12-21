@@ -11,6 +11,8 @@ import { useMonumentStore } from '../store';
 import { pinnedQuality } from '../useDeviceProfile';
 import data from '../data/ankara-anitkabir.json';
 import { walkInput } from '../walkInput';
+import { useSettings } from '../../games/shared/hud/settings';
+import { LOOK_PITCH, LOOK_YAW, useMouseLook } from '../../games/shared/mouseLook';
 import {
   BRAZIER_WALL, FLAGPOLE, GALLERY, type GalleryPart, HOTSPOTS, INONU, LION_PED, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, STAIRS, STAIRS_DEPTH,
   ENTRY, ENTRY_HOLLOW, KURSU, MOUND, STATUES, STAIR_X0, TOWER, WALK, buildings, terrainHeight, gallery, groundHeight, isClear, lamps, lionPedestals, lions, mausoleumColumns, stairSteps, towers, type V3,
@@ -140,12 +142,12 @@ function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality;
   const hx0 = HALL.front, dw = HALL.door.w, dh = HALL.door.h;
 
   const kursu = (
-    <mesh position={[KURSU.x0 - 0.015, KURSU.y + 1.0, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
-      <planeGeometry args={[11.6, 0.8]} />
+    <mesh position={[KURSU.x0 - 0.02, KURSU.y + KURSU.h * 0.5, 0]} rotation-y={-Math.PI / 2} material={KURSU_MAT()}>
+      <planeGeometry args={[KURSU.halfW * 1.9, 0.52]} />
     </mesh>
   );
   const flames = [-1, 1].flatMap((s) => [0, 1, 2, 3, 4].map((i) => { const W = BRAZIER_WALL, z = s * (W.z0 + 1.6 + i * ((W.z1 - W.z0 - 3.2) / 4)); return (
-    <group key={'b' + s + i} position={[W.x0 + 2.0, W.h + 0.24, z]}>
+    <group key={'b' + s + i} position={[W.x0 + (glb ? 1.5 : 2.0), W.h + 0.24, z]}>
       {!glb && <mesh geometry={BOWL} material={m.bronze} scale={0.5} castShadow />}
       {night && <mesh geometry={BLOB} material={m.flame} position={[0, glb ? 1.1 : 1.0, 0]} scale={glb ? [0.42, 0.62, 0.42] : [0.35, 0.55, 0.35]} />}
       {night && i === 2 && quality !== 'low' && <pointLight position={[0, 4, 0]} color="#ffa64a" intensity={900} distance={70} decay={2} />}
@@ -174,7 +176,7 @@ function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality;
           <Instances mat={m.travertineLight} items={items.pillars} cast />
           {/* 42 basamak tek draw call: düşük kalitede de basamak çizgileri görünür (fotoğraf 6) */}
           <Instances mat={m.travertineLight} items={items.steps} />
-          {/* hitabet kürsüsü: merdivenin ortasında uzun alçak traverten taş; önünde kazınmış yazı */}
+          {/* hitabet kürsüsü: merdivenin ortasında alçak mermer blok; önünde kazınmış yazı */}
           <Block pos={[(KURSU.x0 + KURSU.back) / 2, KURSU.y + KURSU.h / 2 - 0.1, 0]} size={[KURSU.back - KURSU.x0, KURSU.h + 0.2, KURSU.halfW * 2]} mat={m.travertineLight} cast />
           <Block pos={[(KURSU.x0 + KURSU.back) / 2 - 0.075, KURSU.top - 0.08, 0]} size={[KURSU.back - KURSU.x0 + 0.15, 0.16, KURSU.halfW * 2 + 0.3]} mat={m.travertine} />
           {kursu}
@@ -192,7 +194,7 @@ function Mausoleum({ m, quality, night, glb }: { m: Materials; quality: Quality;
           <Block pos={[x, top + (h - colH) + 0.3, 0]} size={[len + 1.8, 0.6, wid + 1.8]} mat={m.travertine} cast />
           {[-1, 1].map((s) => <Block key={'k' + s} pos={[hx0 - 0.15, PODIUM_H + dh / 2, s * (dw / 2 + 0.3)]} size={[0.5, dh, 0.6]} mat={m.bronze} />)}
           <Block pos={[hx0 - 0.15, PODIUM_H + dh + 0.3, 0]} size={[0.5, 0.6, dw + 1.2]} mat={m.bronze} />
-          {/* yazılar artık yan geçitlerin içinde (HallShell); cephede altın levha yok */}
+          {/* yazıtlar: ön duvarda altın harfler (HallShell) */}
         </>
       )}
 
@@ -450,21 +452,24 @@ function LionRoad({ m, quality, glb }: { m: Materials; quality: Quality; glb: bo
    BARIŞ PARKI — instanced düşük poligonlu ağaçlar, çevre yolu
    ========================================================= */
 function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
-  const count = quality === 'high' ? 1500 : quality === 'medium' ? 650 : 280;
+  // Barış Parkı sık ağaçlıdır: yakındaki ağaçlar ayrıntılı, 210 m'den uzaktakiler az kartlı (aynı çizim yüküyle daha sık orman)
+  const count = quality === 'high' ? 3000 : quality === 'medium' ? 1500 : 620;
   const items = useMemo(() => {
-    const R = seeded(1953), pines: TreeItem[] = [], leafy: TreeItem[] = [], cypress: TreeItem[] = [];
+    const R = seeded(1953), pines: TreeItem[] = [], leafy: TreeItem[] = [], cypress: TreeItem[] = [], farPines: TreeItem[] = [], farLeafy: TreeItem[] = [];
     let guard = 0;
-    while (pines.length + leafy.length < count && guard++ < count * 30) {
-      const a = R() * Math.PI * 2, r = 60 + Math.pow(R(), 0.7) * 560, x = 20 + Math.cos(a) * r, z = -60 + Math.sin(a) * r;
+    while (pines.length + leafy.length + farPines.length + farLeafy.length < count && guard++ < count * 30) {
+      const a = R() * Math.PI * 2, r = 60 + Math.pow(R(), 0.8) * 470, x = 20 + Math.cos(a) * r, z = -60 + Math.sin(a) * r;
       if (!isClear(x, z)) continue;
-      const h = 8 + R() * 8;
-      if (R() > 0.6) pines.push({ x, z, h: h + 3, rot: R() * 6, tone: R() });
-      else leafy.push({ x, z, h: h * 1.15, rot: R() * 6, tone: R() });
+      // korular: gürültüye göre sıklaşır, aralarda çimen açıklıkları kalır
+      if (Math.sin(x * 0.031 + 1.7) + Math.sin(z * 0.027) + Math.sin((x + z) * 0.017) < -0.35 + R() * 0.6) continue;
+      const h = 8 + R() * 8, far = r > 210;
+      if (R() > 0.42) (far ? farPines : pines).push({ x, z, h: h + 3, rot: R() * 6, tone: R() });
+      else (far ? farLeafy : leafy).push({ x, z, h: h * 1.15, rot: R() * 6, tone: R() });
     }
     // Aslanlı Yol'un iki yanı fotoğraf 3'teki gibi açık çimenlik: yola yakın ağaç yok, servi sıraları uzakta
     for (let z = LION_ROAD.startZ - 20; z > LION_ROAD.startZ - LION_ROAD.length; z -= 5) for (const s of [-1, 1])
       cypress.push({ x: LION_ROAD.x + s * (LION_ROAD.width / 2 + 36), z, h: 11 + R() * 1.5, rot: R() * 6, tone: R() });
-    return { pines, leafy, cypress };
+    return { pines, leafy, cypress, farPines, farLeafy };
   }, [count]);
   return (
     <group>
@@ -478,6 +483,8 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
       <Block pos={[0, -0.24, PLAZA.d / 2 + 44]} size={[90, 0.1, 30]} mat={m.asphalt} />
       <Trees kind="pine" items={items.pines} cards={quality === 'high' ? 90 : quality === 'medium' ? 55 : 30} />
       <Trees kind="leafy" items={items.leafy} cards={quality === 'high' ? 80 : quality === 'medium' ? 50 : 26} />
+      <Trees kind="pine" items={items.farPines} cards={16} />
+      <Trees kind="leafy" items={items.farLeafy} cards={14} />
       <Trees kind="cypress" items={items.cypress} cards={quality === 'high' ? 110 : quality === 'medium' ? 70 : 36} />
     </group>
   );
@@ -617,18 +624,34 @@ function SunDisc({ time, onMesh }: { time: TimeOfDay; onMesh: (m: THREE.Mesh | n
 function Birds() {
   const ref = useRef<THREE.InstancedMesh>(null!);
   const N = 14;
-  const geo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0.5, 0, 0, -0.5, 1.6, 0, 0, 0, 0, 0.5, 0, 0, -0.5, -1.6, 0, 0]), 3)); g.computeVertexNormals(); return g; }, []);
+  // güvercin silueti: mekik gövde, yelpaze kuyruk, bilekten kırık sivri kanatlar; uç köşeler kanat çırpar
+  const geo = useMemo(() => {
+    const t: number[] = [], tri = (...p: number[]) => t.push(...p);
+    for (const [y, w] of [[0.05, 0.07], [-0.05, 0.07]]) { tri(0, 0, 0.42, w, 0, 0.12, 0, y, 0.1); tri(0, 0, 0.42, 0, y, 0.1, -w, 0, 0.12); tri(w, 0, 0.12, 0, 0, -0.32, 0, y, 0.1); tri(-w, 0, 0.12, 0, y, 0.1, 0, 0, -0.32); }
+    tri(0, 0, -0.22, 0.12, 0, -0.52, -0.12, 0, -0.52);
+    for (const s of [-1, 1]) { tri(s * 0.04, 0, 0.2, s * 0.42, 0, 0.26, s * 0.04, 0, -0.08); tri(s * 0.42, 0, 0.26, s * 0.38, 0, -0.04, s * 0.04, 0, -0.08); tri(s * 0.42, 0, 0.26, s * 0.95, 0, -0.08, s * 0.38, 0, -0.04); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(t), 3)); return g;
+  }, []);
+  const time = useMemo(() => ({ value: 0 }), []);
+  const mat = useMemo(() => {
+    const m = new THREE.MeshBasicMaterial({ color: '#4a4c52', side: THREE.DoubleSide });
+    m.onBeforeCompile = (sh) => { sh.uniforms.uTime = time; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float ph = instanceMatrix[3].y * 3.0, glide = smoothstep(-0.3, 0.4, sin(uTime * 0.6 + ph));
+      transformed.y += abs(position.x) * abs(position.x) * (0.25 + 0.75 * sin(uTime * 11.0 + ph) * glide);`); };
+    return m;
+  }, [time]);
+  useEffect(() => () => { geo.dispose(); mat.dispose(); }, [geo, mat]);
   const seed = useMemo(() => { const R = seeded(31); return Array.from({ length: N }, () => ({ r: 60 + R() * 130, a: R() * 6.28, h: 55 + R() * 45, sp: 0.05 + R() * 0.05, ph: R() * 6.28 })); }, []);
   const o = useMemo(() => new THREE.Object3D(), []);
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
+    const t = clock.elapsedTime; time.value = t;
     seed.forEach((b, i) => {
       const a = b.a + t * b.sp; o.position.set(25 + Math.cos(a) * b.r, b.h + Math.sin(t * 0.7 + b.ph) * 3, -40 + Math.sin(a) * b.r);
-      o.rotation.set(0, -a, Math.sin(t * 8 + b.ph) * 0.5); o.scale.set(1.6, 1, 1.6); o.updateMatrix(); ref.current.setMatrixAt(i, o.matrix);
+      o.rotation.set(0, -a, 0.18); o.scale.setScalar(1.5); o.updateMatrix(); ref.current.setMatrixAt(i, o.matrix);
     });
     ref.current.instanceMatrix.needsUpdate = true;
   });
-  return <instancedMesh ref={ref} args={[geo, undefined, N]} frustumCulled={false}><meshBasicMaterial color="#2b2a28" side={THREE.DoubleSide} /></instancedMesh>;
+  return <instancedMesh ref={ref} args={[geo, mat, N]} frustumCulled={false} />;
 }
 function Motes({ night }: { night: boolean }) {
   const ref = useRef<THREE.Points>(null!);
@@ -709,6 +732,11 @@ function Walker() {
   const teleport = useMonumentStore((s) => s.teleport);
   const st = useRef({ x: WALK.spawn.x, z: WALK.spawn.z, yaw: WALK.spawn.yaw, pitch: 0, bob: 0, level: 'out' as Level, prompt: '' });
   const keys = useRef<Record<string, boolean>>({});
+  // masaüstü bakışı öteki oyunlarla ortak: sürükleyerek ya da Ayarlar › İmleç kilidi açıksa tıklayıp kilitleyerek; kart açılınca kilit bırakılır
+  const { locked, lock } = useMouseLook((dx, dy) => { const s = st.current, k = document.pointerLockElement ? [LOOK_YAW, LOOK_PITCH] : [0.004, 0.004];
+    s.yaw -= dx * k[0]; s.pitch = THREE.MathUtils.clamp(s.pitch - dy * k[1], -1.2, 1.2); }, () => !useMonumentStore.getState().exhibit && !gl.xr.isPresenting);
+  const lookRef = useRef(lock); lookRef.current = lock;
+  useEffect(() => { useMonumentStore.getState().set({ mouseLocked: locked }); return () => useMonumentStore.getState().set({ mouseLocked: false }); }, [locked]);
   if (location.search.includes('debug')) (window as unknown as { __walk: unknown }).__walk = st.current;
   useEffect(() => { walker.cur = st.current; return () => { if (walker.cur === st.current) walker.cur = null; }; }, []);
 
@@ -718,10 +746,11 @@ function Walker() {
     const cam = camera as THREE.PerspectiveCamera, prev = { fov: cam.fov, near: cam.near };
     cam.fov = 64; cam.near = 0.25; cam.updateProjectionMatrix();
     const el = gl.domElement; let drag: { id: number; x: number; y: number } | null = null;
-    const down = (e: PointerEvent) => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
+    const down = (e: PointerEvent) => { if (e.pointerType === 'mouse') { lookRef.current(e as unknown as React.PointerEvent); return; }   // fare: ortak bakış (sürükle ya da imleç kilidi)
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
     const move = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return;
-      const k = e.pointerType === 'touch' ? 0.006 : 0.004;
+      const k = 0.006 * useSettings.getState().sensitivity;
       st.current.yaw -= (e.clientX - drag.x) * k; st.current.pitch = THREE.MathUtils.clamp(st.current.pitch - (e.clientY - drag.y) * k, -1.2, 1.2);
       drag.x = e.clientX; drag.y = e.clientY;
     };

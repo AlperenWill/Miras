@@ -5,7 +5,7 @@
  *  - Şeref Holü'nün iki yanında dikdörtgen planlı, mermer zeminli, DOKUZAR ÇAPRAZ TONOZLA örtülü galeriler vardır.
  *  - Girişte eşiklerin ardından siyah mermerle çevrili enine kırmızı mermer dikdörtgenler ÜÇ GİRİŞİ işaretler. Kalın giriş duvarından
  *    üç derin geçit geçer (ortada büyük, iki yanda dar); dış uçlarında bronz kafes kapılar vardır, cam yoktur. Gençliğe Hitabe ve Onuncu Yıl
- *    Nutku yan geçitlerin dış duvarlarına yazılıdır (kullanıcının paylaştığı fotoğrafa göre; ölçüler temsilî).
+ *    Nutku ön cephe duvarında, geçitlerin iki yanında altın varaklı harflerle yazılıdır (cephe fotoğrafları; ölçüler temsilî).
  *  - Zemin kırmızı ağırlıklı, Türk halı/kilim motifli (koç boynuzu, "yaba") mermer döşemedir.
  *  - Yan duvarlar yeşil (Hasandere) mermerle kaplıdır; tavan 27 kirişli, 16. yüzyıl motifli mozaiktir.
  *  - Yan duvarlarda altışar, toplam 12 bronz meşale vardır.
@@ -44,7 +44,7 @@ export const HALL = {
   floorY: PODIUM_H, ceilY: PODIUM_H + 14.2, galleryY: PODIUM_H + 5, vaultRise: 1.45,
   wall: 1.2,
   /** ortadaki büyük geçit ve iki yanındaki dar geçitler (fotoğrafa göre; ölçüler temsilî). Yazılar yan geçitlerin dış duvarındadır. */
-  door: { w: 5.4, h: 11.5 }, sideDoor: { w: 2.6, h: 9, z: 6.4 },
+  door: { w: 5.4, h: 12 }, sideDoor: { w: 2.6, h: 12, z: 4.7 },
   /** lahit nişi: holün üçte biri genişlikte, basık kemerli altın mozaik tonoz; h kemerin tepesi, rise kemer yüksekliği */
   niche: { depth: 2.6, halfW: 2.95, h: 12.5, rise: 1.0, frame: 0.95 },
   /** Ankara Kalesi'ne bakan büyük pencere (cam yok, bronz kafes); üstü basık kemer */
@@ -253,7 +253,8 @@ export function museumBlocked(lv: Level, x: number, z: number, r: number): boole
   if (Math.abs(x - INNER.x1) < 0.3 + r && Math.abs(z) < INNER.z1 + 0.3 + r) return true;
   // kitaplık duvarları (ön tarafta kapı)
   if (Math.abs(x - FOKS.at[0]) < FOKS.size[0] / 2 + r && Math.abs(z - FOKS.at[1]) < FOKS.size[2] / 2 + r) return true;
-  const L = LIBRARY, wall = 0.3 + r;
+  const L = LIBRARY, wall = 0.3 + r, dx = x - ((L.x0 + L.x1) / 2 - 1);
+  if (dx > -0.6 - r && dx < 1.5 + r && z > -1.2 - r && z < 2 + r) return true;   // çalışma masası, koltuk, yerküre
   if (x > L.x0 - wall && x < L.x1 && z > L.z0 - wall && z < L.z1 + wall) {
     if (Math.abs(z - L.z0) < wall || Math.abs(z - L.z1) < wall) return true;
     if (Math.abs(x - L.x0) < wall && Math.abs(z) > 2 - r) return true;

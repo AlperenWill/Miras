@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 bas, sak, out = sys.argv[1:4]
 W, H = 1536, 660                       # 14,4 × 6,2 m duvar yüzü
-GOLD = np.array([206, 160, 92]) / 255
+GOLD = np.array([206, 176, 128]) / 255   # duvar taşının ortalaması
 def coeffs(dst, src):
     A = []
     for (x, y), (u, v) in zip(dst, src): A += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
