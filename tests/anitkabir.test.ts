@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import data from '../src/app/monuments/data/ankara-anitkabir.json';
-import { COL_Z, DOORS, EXHIBITS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
+import { COL_Z, CORR, INNER, LIBRARY, DOORS, EXHIBITS, HALL, MUSE1, MUSE2, PANORAMAS, SARCOPHAGUS, SARC_PLINTH, SARC_SIZE, VAULTS, allColliders, arcOf, museumBlocked, nearestInteract, pierXs, FLAG_STAND, questInteract, torchPositions } from '../src/app/monuments/anitkabir/interior';
 import { FRONT_X, HOTSPOTS, LION_ROAD, MAUSOLEUM, PLAZA, PODIUM_H, POSES, FLIGHTS, KURSU, STAIR_X0, TERRACE_X, WALK, flightX0, groundHeight, lionPedestals, BRAZIER_WALL, PODIUM_H as PH, landingY, terrainHeight, isClear, lions, mausoleumColumns, stairSteps, towers } from '../src/app/monuments/anitkabir/layout';
 
 describe('Anıtkabir yerleşimi (1:1 ölçek)', () => {
@@ -111,6 +111,16 @@ describe('Atatürk ve Kurtuluş Savaşı Müzesi', () => {
       let ok = false; for (let a = 0; a < 6.3 && !ok; a += 0.2) for (let d = 0.5; d < e.reach && !ok; d += 0.4) { const x = e.at[0] + Math.cos(a) * d, z = e.at[2] + Math.sin(a) * d; if (!museumBlocked(e.level, x, z, WALK.radius)) ok = true; }
       expect(ok, e.id).toBe(true);
     }
+  });
+  it('girişten üç panorama odasına ve kitaplığa yürünür; odalar birbirine taşmaz', () => {
+    const go = DOORS.find((d) => d.id === 'muze1-ileri')!.to, st = 0.25, seen = new Set<string>(), q: [number, number][] = [[Math.round(go.x / st), Math.round(go.z / st)]];
+    while (q.length) { const [i, j] = q.pop()!, k = `${i},${j}`; if (seen.has(k) || museumBlocked('muze2', i * st, j * st, WALK.radius)) continue; seen.add(k); q.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]); }
+    const at = (x: number, z: number) => seen.has(`${Math.round(x / st)},${Math.round(z / st)}`);
+    for (const p of PANORAMAS) { expect(at(p.c[0], p.c[1] + Math.cos(p.theta) * 5), p.id).toBe(true); expect(at(p.c[0], p.c[1] + Math.cos(p.theta) * (p.r - 2)), p.id + ' maket').toBe(false); }
+    expect(at(LIBRARY.x0 + 3, 2.5)).toBe(true);
+    for (const v of VAULTS) expect(at(v.c[0], v.c[1]), 'tonoz ' + v.i).toBe(true);
+    const [a, , c] = PANORAMAS; expect(c.c[0] - a.c[0]).toBeGreaterThan(a.r + c.r);
+    for (const p of PANORAMAS) { expect(p.r + CORR).toBeLessThan(INNER.z1); expect(p.c[0] + p.r).toBeLessThan(LIBRARY.x0); expect(p.c[0] - p.r).toBeGreaterThan(INNER.x0); }
   });
   it('lahit holün sonundaki nişte', () => { expect(SARCOPHAGUS[0]).toBeGreaterThan(HALL.x1 - HALL.niche.depth); });
 });

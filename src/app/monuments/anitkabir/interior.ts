@@ -103,21 +103,22 @@ export const MUSE2 = { x0: P.x0 + 1, x1: P.x1 - 1, z0: -P.halfW + 1, z1: P.halfW
 export const INNER = { x0: MUSE2.x0 + MUSE2.ring, x1: MUSE2.x1 - MUSE2.ring, z0: MUSE2.z0 + MUSE2.ring, z1: MUSE2.z1 - MUSE2.ring };
 
 export interface Panorama { id: string; title: string; w: number; h: number; c: [number, number]; r: number; theta: number; text: string }
+/** Panorama koridoru: girişten kitaplığa düz uzanır (z = ±CORR duvar eksenleri); odaların kapıları koridora açılır */
+export const CORR = 3, PANO_WALL_T = 0.4;
+/** oda kapısı (m) ve resmin önündeki maket şeridinin derinliği */
+export const PANO_DOOR = { w: 4.4, h: 3.9 }, PANO_MAKET = 3.4;
 /**
- * Üç panorama, üç ayrı oda: iç bölüm bir ara duvarla ikiye, arka yarısı da ortadan ikiye bölünür.
- * Çanakkale ön odada (girişin karşısında), Sakarya ve Büyük Taarruz arka yarının iki odasında; her resim yay biçiminde,
- * odanın kapısına sırtını dönen seyirciyi karşılar (yay uzunluğu = resmin genişliği). Önde maket, ortada seyir alanı.
+ * Üç panorama, üç yarım daire oda; koridor boyunca tarih sırasıyla sol–sağ–sol dizilir. Düz duvarda kapı, karşısında duvardan duvara
+ * 180° resim: yay uzunluğu = resmin gerçek genişliği. c odanın düz duvarının ortası, theta kapıdan resme bakış yönüdür.
  */
-export const PANO_SPLIT = INNER.x0 + 24;                         // ön oda / arka odalar arası duvar (x)
 export const PANORAMAS: Panorama[] = (() => {
-  const mk = (id: string, title: string, w: number, h: number, c: [number, number], r: number, facing: number, text: string): Panorama => ({ id, title, w, h, c, r, theta: facing, text });
-  const bx = (PANO_SPLIT + INNER.x1 - 11) / 2;                    // arka odaların ortası (kitaplığa kadar)
+  const mk = (id: string, title: string, w: number, h: number, x: number, r: number, side: 1 | -1, text: string): Panorama => ({ id, title, w, h, c: [INNER.x0 + x, side * CORR], r, theta: side > 0 ? 0 : Math.PI, text });
   return [
-    mk('canakkale', 'Çanakkale Kara ve Deniz Muharebeleri', 40, 6, [PANO_SPLIT - 13.6, 0], 13, Math.PI / 2,   // giriş batıda, resim doğu yarıyı sarar
+    mk('canakkale', 'Çanakkale Kara ve Deniz Muharebeleri', 40, 6, 13.4, 12.8, -1,
       'Panoramanın ölçüsü 6 × 40 m’dir. 1915 Çanakkale Muharebeleri’nin kara ve deniz cephelerini anlatır. Önündeki maket alanı resmi üç boyutlu gösterir. (Sahnedeki resim, gerçek panoramanın fotoğraflarından birleştirildi; maket temsilîdir.)'),
-    mk('sakarya', 'Sakarya Meydan Muharebesi', 30, 7, [bx, INNER.z0 + 8], 10, 0,                            // kapı güney koridorda, resim kuzeye bakar
+    mk('sakarya', 'Sakarya Meydan Muharebesi', 30, 7, 25, 9.6, 1,
       'Panoramanın ölçüsü 7 × 30 m’dir. 1921 Sakarya Meydan Muharebesi’ni anlatır. (Sahnedeki resim, gerçek panoramanın fotoğraflarından birleştirildi; maket temsilîdir.)'),
-    mk('taarruz', 'Büyük Taarruz ve Başkomutan Meydan Muharebesi', 30, 7, [bx, INNER.z1 - 8], 10, Math.PI,  // kapı kuzey koridorda, resim güneye bakar
+    mk('taarruz', 'Büyük Taarruz ve Başkomutan Meydan Muharebesi', 30, 7, 36.8, 9.6, -1,
       'Panoramanın ölçüsü 7 × 30 m’dir. 1922 Büyük Taarruz ve Başkomutan Meydan Muharebesi’ni anlatır. (Sahnedeki resim, gerçek panoramanın fotoğraflarından birleştirildi; maket temsilîdir.)'),
   ];
 })();
@@ -125,12 +126,6 @@ export const PANORAMAS: Panorama[] = (() => {
 export const arcOf = (p: Panorama) => p.w / p.r;
 /** 4. bölüm: kitaplık odası (iç bölümün arka ucunda) */
 export const LIBRARY = { x0: INNER.x1 - 11, x1: INNER.x1, z0: -12, z1: 12 };
-/** Panorama odalarını ayıran duvarlar (x0, z0, x1, z1; kalınlık 0,6): ön oda | arka odalar, Sakarya | Taarruz (kitaplık önünde geçit bırakır) */
-export const PANO_WALLS: [number, number, number, number][] = [
-  [PANO_SPLIT - 0.3, INNER.z0, PANO_SPLIT + 0.3, INNER.z1],
-  [PANO_SPLIT, -0.3, LIBRARY.x0 - 4, 0.3],
-];
-
 /** 18 tonoz: halka koridorun bölmeleri (ön 4, arka 4, yanlar 5'er) */
 export interface Vault { i: number; c: [number, number]; w: number; d: number; wallSide: '-x' | '+x' | '-z' | '+z'; title: string; text: string }
 const VAULT_TITLES = [
@@ -209,22 +204,22 @@ export function museumBlocked(lv: Level, x: number, z: number, r: number): boole
     return SHOWCASES.some((s) => Math.abs(x - s.at[0]) < s.size[0] / 2 + r && Math.abs(z - s.at[1]) < s.size[2] / 2 + r);
   }
   if (x < MUSE2.x0 + r || x > MUSE2.x1 - r || z < MUSE2.z0 + r || z > MUSE2.z1 - r) return true;
-  // iç bölüm duvarı (kalınlık 0,6): ön, arka ve yanlarda geniş açıklıklar
-  const W = 0.3 + r, inX = x > INNER.x0 - W && x < INNER.x1 + W, inZ = z > INNER.z0 - W && z < INNER.z1 + W;
-  if (inX && inZ) {
-    const nearFront = Math.abs(x - INNER.x0) < W, nearBack = Math.abs(x - INNER.x1) < W, nearSide = Math.abs(Math.abs(z) - INNER.z1) < W;
-    if (nearFront && Math.abs(z) > 4) return true;
-    if (nearBack && Math.abs(z) > 3) return true;
-    if (nearSide) { const mid = (INNER.x0 + INNER.x1) / 2; if (Math.abs(x - mid) > 4) return true; }
+  // iç bölüm: yalnız koridor, oda kapıları, yarım daire odaların seyir alanı ve kitaplık yürünür; gerisi dolu
+  if (x > INNER.x0 - 0.3 - r && x < INNER.x1 + 0.3 + r && Math.abs(z) < INNER.z1 + 0.3 + r && x < LIBRARY.x0 + 0.3 + r) {
+    const t = PANO_WALL_T / 2, inCorr = Math.abs(z) < CORR - t - r && (x < LIBRARY.x0 - 0.15 - r || Math.abs(z) < 2 - r);
+    return !inCorr && !PANORAMAS.some((p) => {
+      const s = Math.cos(p.theta), dx = x - p.c[0], dz = (z - p.c[1]) * s;                 // dz: duvardan odanın içine
+      if (Math.abs(dx) < 1.3 + r && Math.abs(dz - 3.4) < 0.25 + r) return false;                    // seyir bankı
+      return (Math.abs(dx) < PANO_DOOR.w / 2 - r && Math.abs(dz) < t + r + 0.1) || (dz > t + r && Math.hypot(dx, dz) < p.r - PANO_MAKET - 0.1 - r);
+    });
   }
-  for (const [a0, b0, a1, b1] of PANO_WALLS) if (x > a0 - r && x < a1 + r && z > b0 - r && z < b1 + r) return true;
-  // panorama maketleri: yayın önündeki 4,5 m'lik şerit
-  for (const p of PANORAMAS) { const dx = x - p.c[0], dz = z - p.c[1], d = Math.hypot(dx, dz), a = Math.atan2(dx, dz); let da = a - p.theta; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < arcOf(p) / 2 + 0.05 && d > p.r - 4.5 - r && d < p.r + 0.6) return true; }
+  if (Math.abs(Math.abs(z) - INNER.z1) < 0.3 + r && x < INNER.x1 + 0.3 + r && x > INNER.x0) return true;
+  if (Math.abs(x - INNER.x1) < 0.3 + r && Math.abs(z) < INNER.z1 + 0.3 + r) return true;
   // kitaplık duvarları (ön tarafta kapı)
   const L = LIBRARY, wall = 0.3 + r;
   if (x > L.x0 - wall && x < L.x1 && z > L.z0 - wall && z < L.z1 + wall) {
     if (Math.abs(z - L.z0) < wall || Math.abs(z - L.z1) < wall) return true;
-    if (Math.abs(x - L.x0) < wall && Math.abs(z) > 2) return true;
+    if (Math.abs(x - L.x0) < wall && Math.abs(z) > 2 - r) return true;
     if (x > L.x1 - 2.2 - r || (Math.abs(z) > L.z1 - 1.4 - r && x > L.x0 + 0.5)) return true;   // raflar
   }
   return false;
@@ -247,7 +242,7 @@ export const EXHIBITS: Exhibit[] = [
     text: 'Holün iki yanında dikdörtgen planlı, mermer zeminli ve dokuzar çapraz tonozla örtülü galeriler vardır; bölmeler siyah mermer şeritlerle ayrılır.' },
   { id: 'inonu', level: 'out', at: [INONU.pos[0], 1, INONU.pos[2]], reach: 6, kicker: 'Tören Meydanı · batı revakının önü', title: 'İsmet İnönü’nün kabri', source: { title: 'Vikipedi — İsmet İnönü', url: 'https://tr.wikipedia.org/wiki/%C4%B0smet_%C4%B0n%C3%B6n%C3%BC' },
     text: 'Türkiye Cumhuriyeti’nin ikinci Cumhurbaşkanı İsmet İnönü (1884–1973), 28 Aralık 1973’te devlet töreniyle Anıtkabir’e defnedildi. Kabri, Tören Meydanı’nın batısındaki sütunlu revakta, Atatürk’ün mozolesinin tam karşısındadır. Gri granit sembolik lahdin iç yüzünde “İsmet İnönü 1884–1973” yazar; naaşı altındaki mezar odasındadır.' },
-  ...PANORAMAS.map((p): Exhibit => ({ id: 'pano-' + p.id, level: 'muze2', at: [p.c[0] + Math.sin(p.theta) * 2, 1, p.c[1] + Math.cos(p.theta) * 2], reach: 4.5, kicker: `Müze · 2. bölüm · ${p.h} × ${p.w} m`, title: p.title, text: p.text, source: SRC_MUSE })),
+  ...PANORAMAS.map((p): Exhibit => ({ id: 'pano-' + p.id, level: 'muze2', at: [p.c[0], 1, p.c[1] + Math.cos(p.theta) * 5], reach: 4.6, kicker: `Müze · 2. bölüm · ${p.h} × ${p.w} m`, title: p.title, text: p.text, source: SRC_MUSE })),
   ...VAULTS.map((v): Exhibit => ({ id: 'tonoz-' + v.i, level: 'muze2', at: [v.c[0], 1, v.c[1]], reach: 2.6, kicker: `Müze · 3. bölüm · ${v.i + 1}. tonoz`, title: v.title,
     text: v.text + ' (Bu sahnedeki pano sırası temsilîdir.)', source: SRC_MUSE })),
   { id: 'kitaplik', level: 'muze2', at: [(LIBRARY.x0 + LIBRARY.x1) / 2, 1, 0], reach: 4, kicker: 'Müze · 4. bölüm', title: 'Atatürk’ün kitapları', source: SRC_MUSE,
