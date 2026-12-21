@@ -20,7 +20,10 @@ const T = Math.PI * 2;
 
 export interface GoldOpts { pattern?: 0 | 1 | 2; tess?: [number, number]; tilt?: number; lod?: [number, number]; detail?: boolean; map?: THREE.Texture | null; metalnessMap?: THREE.Texture | null; side?: THREE.Side; color?: string }
 export function goldMosaic(o: GoldOpts = {}) {
-  const m = new THREE.MeshStandardMaterial({ color: o.color ?? '#d9a53a', metalness: 1, roughness: 0.32, map: o.map ?? null, metalnessMap: o.metalnessMap ?? null, emissive: '#2a1a05', emissiveIntensity: 0.6, side: o.side ?? THREE.FrontSide, envMapIntensity: 0.9 });
+  // Yaşlı altın varak: saf sarı-turuncu değil, biraz kırık (doygunluk ~%30 düşürülür), tam metal değil (cam üstü varak + is),
+  // küçük bir öz ışık zeminden yansıyan dolaylı ışığın yerini tutar. Parlaklık ortam haritası ve güneşten gelir; loş köşelerde koyu okra kalır.
+  const m = new THREE.MeshStandardMaterial({ color: o.color ?? '#c99c48', metalness: 0.75, roughness: 0.38, map: o.map ?? null, metalnessMap: o.metalnessMap ?? null, emissive: '#30230f', emissiveIntensity: 0.55, side: o.side ?? THREE.FrontSide, envMapIntensity: 0.8 });
+  { const h = { h: 0, s: 0, l: 0 }; m.color.getHSL(h); m.color.setHSL(h.h, h.s * 0.7, h.l * 0.92); }
   const u = { uTess: { value: new THREE.Vector2(...(o.tess ?? [160, 160])) }, uTilt: { value: o.tilt ?? 0.38 }, uLod: { value: new THREE.Vector2(...(o.lod ?? [6, 30])) }, uDetail: { value: o.detail === false ? 0 : 1 }, uPattern: { value: o.detail === false ? 0 : o.pattern ?? 0 } };
   m.userData.uniforms = u;
   m.onBeforeCompile = (sh) => {
@@ -52,7 +55,7 @@ export function goldMosaic(o: GoldOpts = {}) {
         diffuseColor.rgb *= mix(1.0, 0.82 + 0.36 * gH.x, gTess);       // taştan taşa ton farkı
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.12, 0.08), gGrout);
         if (uPattern > 0.5) { vec4 dp = domePattern(vTessUv, uPattern); gPaint = dp.a; diffuseColor.rgb = mix(diffuseColor.rgb, dp.rgb, gPaint); }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, mix(0.18, 0.5, gH.y), gTess); roughnessFactor = mix(roughnessFactor, 0.9, gGrout); roughnessFactor = mix(roughnessFactor, 0.7, gPaint);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, mix(0.22, 0.55, gH.y), gTess); roughnessFactor = mix(roughnessFactor, 0.9, gGrout); roughnessFactor = mix(roughnessFactor, 0.7, gPaint);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= (1.0 - gGrout) * (1.0 - gPaint * 0.85);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 q0 = dFdx(vViewPosition), q1 = dFdy(vViewPosition); vec3 tx = normalize(q0 - normal * dot(q0, normal)); vec3 ty = normalize(cross(normal, tx));
@@ -77,13 +80,13 @@ const PAL = {
   white: { base: [226, 222, 214], vein: [128, 134, 146], dark: [196, 192, 186], seed: 11, f: 4 },
   floor: { base: [198, 192, 180], vein: [120, 126, 140], dark: [170, 164, 152], seed: 13, f: 3 },
 } as const;
-const cache = new Map<string, { map: THREE.DataTexture; normal: THREE.DataTexture }>();
+const cache = new Map<string, { map: THREE.DataTexture; normal: THREE.DataTexture; rough: THREE.DataTexture }>();
 let MARBLE_RES = 512;
 /** Mermer doku çözünürlüğü (kademeye göre 512 / 1024); malzemeler oluşturulmadan önce çağrılır */
 export const setMarbleRes = (n: number) => { MARBLE_RES = n; };
 export function marbleTextures(kind: keyof typeof PAL, n = MARBLE_RES) {
   const key = `${kind}${n}`; if (cache.has(key)) return cache.get(key)!;
-  const p = PAL[kind], r = rng(p.seed), col = new Uint8ClampedArray(n * n * 4), hei = new Float32Array(n * n);
+  const p = PAL[kind], r = rng(p.seed), col = new Uint8ClampedArray(n * n * 4), hei = new Float32Array(n * n), rgh = new Uint8ClampedArray(n * n * 4);
   const ph = Array.from({ length: 6 }, () => r() * T);
   // dikişsiz değer gürültüsü (periyot = ızgara boyu): düzgün sinüslerin verdiği "eş yükselti çizgisi" görünümünü kırar
   const grids = [4, 8, 16, 32, 64].map((g) => ({ g, v: Float32Array.from({ length: g * g }, () => r() * 2 - 1) }));
@@ -105,13 +108,17 @@ export function marbleTextures(kind: keyof typeof PAL, n = MARBLE_RES) {
       let val = p.base[c] + (p.dark[c] - p.base[c]) * blot * 0.6; val += (p.vein[c] - val) * Math.min(1, vein * 0.9 + speck * 0.8); col[i + c] = val + g;
     }
     col[i + 3] = 255; hei[y * n + x] = vein * 0.35 + blot * 0.1;
+    // pürüzlülük haritası (G kanalı, çarpan): damarlar ve aşınmış lekeler daha mat, cilalı alan parlak → ışık yüzeyde düzensiz kırılır
+    rgh[i + 1] = Math.max(0.45, Math.min(1, 0.62 + vein * 0.3 + (blot - 0.5) * 0.25 + g * 0.01)) * 255; rgh[i + 3] = 255;
   }
-  const out = { map: tex(col, n, true), normal: tex(toNormal(hei, n, 1.2), n, false) }; cache.set(key, out); return out;
+  const out = { map: tex(col, n, true), normal: tex(toNormal(hei, n, 1.2), n, false), rough: tex(rgh, n, false) }; cache.set(key, out); return out;
 }
 export function marble(kind: keyof typeof PAL, repeat: [number, number] = [1, 1], rough = 0.22) {
-  const t = marbleTextures(kind), map = t.map.clone(), normal = t.normal.clone();
-  map.repeat.set(...repeat); normal.repeat.set(...repeat); map.needsUpdate = normal.needsUpdate = true;
-  return new THREE.MeshStandardMaterial({ map, normalMap: normal, normalScale: new THREE.Vector2(0.35, 0.35), roughness: rough, metalness: 0, envMapIntensity: 0.9 });
+  const t = marbleTextures(kind), map = t.map.clone(), normal = t.normal.clone(), rmap = t.rough.clone();
+  map.repeat.set(...repeat); normal.repeat.set(...repeat); rmap.repeat.set(...repeat); map.needsUpdate = normal.needsUpdate = rmap.needsUpdate = true;
+  // harita ortalama ~0,7 çarpar: taban pürüzlülük buna göre yükseltilir (ortalama aynı kalır, yalnızca dağılım değişir).
+  // Açık mermerlere 1500 yıllık sıcak patina (renk çarpanı; doku paylaşıldığı için paletin kendisi değişmez — Dolmabahçe de kullanır)
+  return new THREE.MeshStandardMaterial({ map, color: kind === 'white' || kind === 'floor' ? '#e6ddcf' : '#ffffff', normalMap: normal, normalScale: new THREE.Vector2(0.35, 0.35), roughness: Math.min(1, rough * 1.4), roughnessMap: rmap, metalness: 0, envMapIntensity: 0.7 });
 }
 /** Kurşun (kubbe dışı, kapak) ve ahşap */
 export const lead = () => new THREE.MeshStandardMaterial({ color: '#7b868c', roughness: 0.55, metalness: 0.55 });

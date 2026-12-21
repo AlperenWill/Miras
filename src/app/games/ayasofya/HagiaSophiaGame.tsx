@@ -13,7 +13,7 @@ import { PHOTOS } from './photos';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor, Sky } from '@react-three/drei';
-import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { Bloom, EffectComposer, HueSaturation, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { Effect, ToneMappingMode } from 'postprocessing';
 import { create } from 'zustand';
 import { Controls, EndSheet, GameMenu, Hint as HudHint, HudTheme, IconButton, InfoSheet, Objective, StartSheet, TopRow } from '../shared/hud/Hud';
@@ -27,14 +27,15 @@ import { Joystick } from '../shared/Joystick';
 import { Crowd, type Walker } from '../shared/Crowd';
 import { EXPOSURE, POIS, adapt, sunVector, zoneAt, type Poi, type Zone } from './hagia';
 import {
-  DOORS, EXTRAS, GUIDE, LEVEL_Y, START, STOP_RADIUS, TOUR, ceiling, eye3, guideGoal, guideStep, nearestDoor, nearestPoi, poiLevel, slide, walkable,
+  DOORS, EXTRAS, FACADE_X, GUIDE, LEVEL_Y, START, STOP_RADIUS, TOUR, ceiling, eye3, guideGoal, guideStep, nearestDoor, nearestPoi, poiLevel, slide, walkable,
   type Door, type Level, type Role, type V2,
 } from './walk';
 import { Atmosphere, Columns, Furnishings, Galleries, GodRays, Lighting, Mosaics, Windows, type Tier } from './HagiaScene';
 import { Shell } from './Interior';
+import { InteriorDetails } from './InteriorDetails';
 import { Outside } from './Outside';
 import { setMarbleRes } from './materials';
-import { hagiaAudio } from './AudioManager';
+import { RUN_FROM, hagiaAudio, stepRate, surfaceAt } from './AudioManager';
 import { GameVR, useXr, vrNow, type GameVROpts } from '../shared/xr/GameVR';
 
 /* ---------- cihaz ve uyarlanabilir kalite ---------- */
@@ -50,7 +51,8 @@ function detectTier(): Tier {
 /** Kademe → ayarlar. Pil tasarrufu: huzmeler ve dinamik gölge kapanır, statik aydınlatma kalır. */
 function profile(tier: Tier, saver: boolean) {
   const t: Tier = saver ? 'low' : tier;
-  return { tier: t, low: t === 'low', shadows: t !== 'low', rays: !saver, motes: t !== 'low', tesserae: t !== 'low', bloom: t !== 'low', ao: t === 'high',
+  // AO: yüksekte tam, ortada yarım çözünürlük + az örnek (kemer altı/köşe karartması), düşükte (telefon) hiç
+  return { tier: t, low: t === 'low', shadows: t !== 'low', rays: !saver, motes: t !== 'low', tesserae: t !== 'low', bloom: t !== 'low', ao: t !== 'low',
     dpr: (t === 'low' ? 1 : t === 'medium' ? [1, 1.5] : [1, 2]) as number | [number, number], antialias: t === 'high' };
 }
 type Prof = ReturnType<typeof profile>;
@@ -125,6 +127,7 @@ function Game({ onExit }: { onExit: () => void }) {
   const G = useSettings(); useEffect(() => { hagiaAudio.setMuted(G.muted); }, [G.muted]);
   useEffect(() => { hagiaAudio.setMusic(S.music); }, [S.music]);
   useEffect(() => { hagiaAudio.setZone(S.zone); }, [S.zone]);
+  useEffect(() => { hagiaAudio.setDuck(!!S.talk); }, [S.talk]);   // rehber konuşurken uğultu kısılır
   useEffect(() => () => { hagiaAudio.dispose(); useAya.setState(INITIAL); resetLive(); }, []);
 
   const enter = useCallback((d: Door) => {
@@ -174,6 +177,7 @@ function Game({ onExit }: { onExit: () => void }) {
       hour: (h: number) => useAya.getState().set({ hour: h }),
       freeze: () => useAya.getState().set({ done: true, endShown: true }),
       state: () => ({ ...useAya.getState(), player: { ...live.player }, guide: { ...live.guide } }),
+      audio: hagiaAudio,
     };
   }, [inspect]);
 
@@ -187,18 +191,23 @@ function Game({ onExit }: { onExit: () => void }) {
       <HudTheme theme={THEME}>
       <Canvas shadows={prof.shadows} dpr={prof.dpr} gl={{ antialias: prof.antialias, powerPreference: 'high-performance' }}
         camera={{ fov: 60, near: 0.1, far: 900, position: [-120, 14, 30] }}
-        onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = EXPOSURE.avlu; }}>
+        onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = EXPOSURE.avlu; }}>
         {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
         <Suspense fallback={null}>
           <World prof={prof} stage={stage} exposure={exposure} />
           <GameVR opts={vrOpts(enter, inspect, closeCard, talkGuide, start)} />
           {prof.bloom && (
-            <EffectComposer multisampling={0} enableNormalPass={prof.ao}>
-              {prof.ao ? <N8AO aoRadius={2.2} intensity={2.4} distanceFalloff={1.2} halfRes /> : <></>}
-              <Bloom mipmapBlur luminanceThreshold={1.05} luminanceSmoothing={0.25} intensity={prof.tier === 'high' ? 0.75 : 0.5} />
+            // N8AO normalleri derinlikten çıkarır: ayrı normal geçişi (sahneyi bir kez daha çizmek) gerekmez
+            <EffectComposer multisampling={0}>
+              {prof.ao ? (prof.tier === 'high'
+                ? <N8AO aoRadius={3.5} intensity={3} distanceFalloff={1.2} aoSamples={16} denoiseSamples={8} denoiseRadius={12} halfRes />
+                : <N8AO aoRadius={3.2} intensity={2.8} distanceFalloff={1.2} aoSamples={8} denoiseSamples={4} denoiseRadius={12} halfRes />) : <></>}
+              <Bloom mipmapBlur luminanceThreshold={1.15} luminanceSmoothing={0.3} intensity={prof.tier === 'high' ? 0.55 : 0.4} />
               <primitive object={exposure} />
-              <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-              <Vignette darkness={0.5} offset={0.28} />
+              {/* Khronos PBR Neutral: ACES gibi turuncuya kaydırıp gökyüzünü soldurmaz; hafif doygunluk düşüşü altın/okrayı yatıştırır */}
+              <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+              <HueSaturation saturation={-0.1} />
+              <Vignette darkness={0.55} offset={0.3} />
             </EffectComposer>
           )}
         </Suspense>
@@ -247,7 +256,9 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
   const outside = zone === 'avlu', sky = outside || zone === 'narteks';   // narteks kapısından avlu ve gök görünür
   const playerRef = useRef({ x: live.player.x, y: 0, z: live.player.z });
   const gRig = useMemo(() => ({ current: live.guide }), []);
-  const crowd = useMemo<Walker[]>(() => EXTRAS.filter((e) => !prof.low || !e.minTier).map((e, i) => ({ ...e, y: LEVEL_Y[e.level], palette: ROLE[e.role][i % ROLE[e.role].length] })), [prof.low]);
+  // kademeye göre ziyaretçi sayısı (düşük 14, orta 32, yüksek 38); renk EXTRAS sırasına bağlı → kademe değişince kimse kıyafet değiştirmez
+  const crowd = useMemo<Walker[]>(() => EXTRAS.map((e, i) => ({ ...e, y: LEVEL_Y[e.level], palette: ROLE[e.role][i % ROLE[e.role].length] }))
+    .filter((e) => !e.minTier || (e.minTier === 'medium' ? !prof.low : prof.tier === 'high')), [prof.low, prof.tier]);
   const { camera } = useThree();
   useFrame(({ clock }) => {   // başlık ekranı: avlunun üstünden süzülen kamera
     if (started) return; const a = clock.elapsedTime * 0.035;
@@ -258,7 +269,7 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
       <Atmosphere outside={outside} sky={sky} />
       {/* İç–dış geçişinde ışık sayısı ve gölge ayarları sabit kalır (yalnızca şiddet/görünürlük değişir):
           ışık eklemek/çıkarmak bütün shader'ları yeniden derletir ve kapıdan girerken oyun donardı */}
-      <group visible={sky}><Sky sunPosition={new THREE.Vector3(...sunVector(hour)).multiplyScalar(1000).toArray()} turbidity={5} rayleigh={1.5} mieCoefficient={0.004} mieDirectionalG={0.82} distance={800} /></group>
+      <group visible={sky}><Sky sunPosition={new THREE.Vector3(...sunVector(hour)).multiplyScalar(1000).toArray()} turbidity={3.2} rayleigh={1.2} mieCoefficient={0.003} mieDirectionalG={0.8} distance={800} /></group>
       <Lighting hour={hour} shadows={prof.shadows} focus={zone === 'apsis' ? 1 : 0.15} outside={outside} />
       <OutdoorSun hour={hour} shadows={prof.shadows} outside={outside} />
       <Outside hi={prof.tier === 'high'} low={prof.low} outside={outside} />
@@ -266,16 +277,23 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
       <Windows hour={hour} />
       {stage >= 1 && <><Columns tier={prof.tier} /><Galleries /></>}
       {stage >= 2 && <><Mosaics detail={prof.tesserae} tier={prof.tier} /><Furnishings tier={prof.tier} /><GodRays hour={hour} enabled={prof.rays && !outside} motes={prof.motes} /></>}
-      <Crowd list={crowd} player={playerRef} />
+      {stage >= 2 && <InteriorDetails tier={prof.tier} detail={prof.tesserae} />}
+      <Crowd list={crowd} player={playerRef} lod={LOD[prof.tier]} yieldTo walkable={crowdWalkable} cull={crowdCull} />
       <Character rig={gRig} palette={ELIF} castShadow={prof.shadows} />
       <GoalMarker />
       {started && <Controller playerRef={playerRef} exposure={exposure} composer={prof.bloom} />}
     </group>
   );
 }
+/** Ziyaretçiler: bu mesafeden uzakta basit figür (3 çizim çağrısı); oyuncuya yol verirken duvara girmez; içerideyken avludakiler (ve tersi) çizilmez */
+const LOD: Record<Tier, number> = { low: 12, medium: 16, high: 22 };
+const crowdWalkable = (x: number, z: number, y: number) => walkable(y > LEVEL_Y.galeri / 2 ? 'galeri' : 'zemin', x, z);
+const crowdCull = (x: number, _y: number, z: number, cam: THREE.Vector3) => (x > FACADE_X) === (cam.x > FACADE_X) || (Math.abs(cam.z) < 10 && Math.abs(z) < 12 && Math.abs(cam.x - FACADE_X) < 25);
 /** Avluda gölgeli güneş: oyuncuyu izler (gölge çözünürlüğü yakında harcanır) */
 function OutdoorSun({ hour, shadows, outside }: { hour: number; shadows: boolean; outside: boolean }) {
   const ref = useRef<THREE.DirectionalLight>(null!), s = sunVector(hour), day = Math.max(0, Math.min(1, s[1] * 4));
+  // alçak güneş sıcak (sabah/akşam), öğlen beyaza yakın
+  const color = useMemo(() => new THREE.Color('#fff4e4').lerp(new THREE.Color('#ffc890'), 1 - Math.min(1, s[1] * 1.8)), [s[1]]);
   useFrame(() => {
     const l = ref.current, p = live.player; l.shadow.autoUpdate = outside;   // içeride gölge haritası çizilmez
     if (!outside) return;
@@ -283,9 +301,9 @@ function OutdoorSun({ hour, shadows, outside }: { hour: number; shadows: boolean
   });
   return (
     <>
-      <directionalLight ref={ref} intensity={outside ? 1.4 + day * 1.8 : 0} color="#fff0da" castShadow={shadows} shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.04}
+      <directionalLight ref={ref} intensity={outside ? 1.3 + day * 1.9 : 0} color={color} castShadow={shadows} shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.04}
         shadow-camera-left={-55} shadow-camera-right={55} shadow-camera-top={55} shadow-camera-bottom={-55} shadow-camera-near={5} shadow-camera-far={260} />
-      <hemisphereLight args={['#dce9f5', '#8a7a5c']} intensity={outside ? 0.5 : 0} />
+      <hemisphereLight args={['#cfe0f0', '#8a7658']} intensity={outside ? 0.55 : 0} />
     </>
   );
 }
@@ -303,6 +321,7 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 function Controller({ playerRef, exposure, composer }: { playerRef: React.MutableRefObject<{ x: number; y: number; z: number }>; exposure: ExposureEffect; composer: boolean }) {
   const { camera, gl } = useThree();
   const st = useRef({ key: '', zone: '' as Zone | '', exp: EXPOSURE.avlu, bob: 0 });
+  const step = useRef(0);
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), S = useAya.getState(), lv = S.level, p = live.player, g = live.guide, cam = live.cam, t = clock.elapsedTime, Y0 = LEVEL_Y[lv];
     const xr = gl.xr.isPresenting;
@@ -315,8 +334,12 @@ function Controller({ playerRef, exposure, composer }: { playerRef: React.Mutabl
     if (!xr && !frozen && ml > 0.08) {
       const [nx, nz] = slide(lv, [p.x, p.z], (mx / ml) * speed * dt, (mz / ml) * speed * dt), moved = Math.hypot(nx - p.x, nz - p.z);
       p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz;
-      st.current.bob += moved * 3.1;
+      st.current.bob += dt * stepRate(p.speed) * Math.PI;   // yarım salınım = bir adım (yürürken ~2, koşarken ~2,7 adım/sn)
     } else p.speed = 0;
+    /* adım sesi: kamera salınımıyla aynı ritimde, ayak altındaki zemine göre */
+    const sn = Math.floor(st.current.bob / Math.PI);
+    if (sn !== step.current) { step.current = sn; if (p.speed > 0.3 && st.current.zone) hagiaAudio.footstep(surfaceAt(st.current.zone, p.x, p.z), p.speed > RUN_FROM); }
+    hagiaAudio.setListener(p.x, p.z);
     if (!xr) p.yaw = cam.yaw; p.y = g.y = Y0;
     playerRef.current.x = p.x; playerRef.current.y = Y0; playerRef.current.z = p.z;
 
