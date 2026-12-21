@@ -62,6 +62,7 @@ const rubbleCache: Record<string, Pair> = {};
 export function rubbleTextures(light = false): Pair {
   const key = light ? 'light' : 'dark';
   if (rubbleCache[key]) return rubbleCache[key];
+  if (light) return (rubbleCache[key] = museumRubble());
   const S = 1024, r = rng(1348), col = canvas(S), hc = canvas(S), g = col.getContext('2d')!, h = hc.getContext('2d')!;
   g.fillStyle = light ? '#ddd5c6' : '#d5ccbc'; g.fillRect(0, 0, S, S);
   h.fillStyle = '#4a4a4a'; h.fillRect(0, 0, S, S);
@@ -106,6 +107,63 @@ export function rubbleTextures(light = false): Pair {
   grain(g, S, S, 14, r); grain(h, S, S, 18, r);
   rubbleCache[key] = { map: tex(col, true, RUBBLE_TILE), normal: tex(heightToNormal(hc, 3.2), false, RUBBLE_TILE) };
   return rubbleCache[key];
+}
+
+/**
+ * Kule katlarının (müze) moloz taş duvarı, fotoğraflara göre: 15–40 cm, düzensiz, yatık yerleşmiş bej/açık gri/okr taşlar;
+ * arada geniş, içeri çekik açık kireç harcı. Çizim: ağırlıklı Voronoi (taş başına yarıçap), sarmalı karo.
+ * 1024 px = 2,4 m. Taş yüzeyi iki oktav değer gürültüsüyle lekelenir; kenarlara doğru hafif kararır (yuvarlak taş).
+ */
+function museumRubble(): Pair {
+  const S = 1024, r = rng(2207);
+  // taş merkezleri: değişken yarıçaplı dart atışı
+  const pts: { x: number; y: number; rad: number; c: [number, number, number]; tilt: number }[] = [];
+  const pal = ['#b7a993', '#c4b59c', '#a99c88', '#cdbfa6', '#9f9586', '#bcae95', '#d3c6ae', '#a89a83', '#b9a47f', '#958d82', '#c7b28f', '#aea594'];
+  const hex = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const wd = (a: number, b: number) => { const d = Math.abs(a - b) % S; return Math.min(d, S - d); };
+  for (let k = 0; k < 9000 && pts.length < 260; k++) {
+    const rad = 36 + Math.pow(r(), 2.2) * 120, x = r() * S, y = r() * S;
+    if (pts.some((p) => Math.hypot(wd(p.x, x), wd(p.y, y) * 1.35) < (p.rad + rad) * 0.86)) continue;
+    pts.push({ x, y, rad, c: hex(pal[Math.floor(r() * pal.length)]), tilt: (r() - 0.5) * 0.5 });
+  }
+  // ızgara araması
+  const G = 8, cs = S / G, grid: number[][] = Array.from({ length: G * G }, () => []);
+  pts.forEach((p, i) => grid[Math.floor(p.y / cs) * G + Math.floor(p.x / cs)].push(i));
+  // değer gürültüsü (sarmalı)
+  const noiseGrid = (n: number) => { const v = Array.from({ length: n * n }, () => r()); return (x: number, y: number) => {
+    const fx = (x / S) * n, fy = (y / S) * n, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+    const at = (i: number, j: number) => v[(((j % n) + n) % n) * n + (((i % n) + n) % n)];
+    return (at(x0, y0) * (1 - sx) + at(x0 + 1, y0) * sx) * (1 - sy) + (at(x0, y0 + 1) * (1 - sx) + at(x0 + 1, y0 + 1) * sx) * sy; }; };
+  const n1 = noiseGrid(32), n2 = noiseGrid(128), n3 = noiseGrid(16);
+  const col = canvas(S), hc = canvas(S), g = col.getContext('2d')!, h = hc.getContext('2d')!;
+  const ci = g.createImageData(S, S), hi = h.createImageData(S, S), C = ci.data, H = hi.data;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    // en yakın iki taş (yarıçapa bölünmüş uzaklık; yatay yatık taş için dikey 1,35 kat)
+    let b1 = 1e9, b2 = 1e9, i1 = 0, i2 = 0;
+    const gx = Math.floor(x / cs), gy = Math.floor(y / cs);
+    for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+      for (const i of grid[(((gy + oy) % G + G) % G) * G + (((gx + ox) % G + G) % G)]) {
+        const p = pts[i]; let dx = x - p.x, dy = y - p.y; if (dx > S / 2) dx -= S; if (dx < -S / 2) dx += S; if (dy > S / 2) dy -= S; if (dy < -S / 2) dy += S;
+        // güç (power) uzaklığı: sınırlar düz olur, taşlar köşeli çokgen görünür
+        const rx = dx + dy * p.tilt, ry = dy * 1.45, d = rx * rx + ry * ry - p.rad * p.rad;
+        if (d < b1) { b2 = b1; i2 = i1; b1 = d; i1 = i; } else if (d < b2) { b2 = d; i2 = i; }
+      }
+    }
+    const p = pts[i1], q = pts[i2], nz = n1(x, y);
+    let sx = q.x - p.x, sy = q.y - p.y; if (sx > S / 2) sx -= S; if (sx < -S / 2) sx += S; if (sy > S / 2) sy -= S; if (sy < -S / 2) sy += S;
+    const edge = (b2 - b1) / (2 * Math.hypot(sx, sy * 1.45) + 1e-3) + (nz - 0.5) * 9 + (n2(x, y) - 0.5) * 5;   // px; iki taş arasındaki sınıra uzaklık (pürüzlü)
+    const o = (y * S + x) * 4, mortar = 7 + n3(x, y) * 7;
+    if (edge < mortar || b1 > p.rad * p.rad * 0.6) {
+      const v = 200 + (n2(x, y) - 0.5) * 26 + (r() - 0.5) * 14;
+      C[o] = v; C[o + 1] = v - 6; C[o + 2] = v - 17; H[o] = 60 + n2(x, y) * 30;
+    } else {
+      const t = Math.min(1, (edge - mortar) / 22), shade = 0.8 + 0.2 * t, spot = 0.86 + nz * 0.22 + (n2(x, y) - 0.5) * 0.16 + (r() - 0.5) * 0.06;
+      C[o] = p.c[0] * shade * spot; C[o + 1] = p.c[1] * shade * spot; C[o + 2] = p.c[2] * shade * spot; H[o] = 150 + t * 90 + (nz - 0.5) * 30;
+    }
+    C[o + 3] = 255; H[o + 1] = H[o + 2] = H[o]; H[o + 3] = 255;
+  }
+  g.putImageData(ci, 0, 0); h.putImageData(hi, 0, 0);
+  return { map: tex(col, true, RUBBLE_TILE), normal: tex(heightToNormal(hc, 2.6), false, RUBBLE_TILE) };
 }
 
 /* ---------------- tuğla tonoz ----------------

@@ -12,7 +12,7 @@
  */
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import { isWater, toLocal } from './panorama';
+import { isWater, toLocal, waterDistance } from './panorama';
 
 /* ---------- tepeler ---------- */
 type Hill = [number, number, number, number];   // x, z, yükseklik, yayılım (m)
@@ -33,8 +33,7 @@ export function landHeight(x: number, z: number): number {
   if (isWater(x, z)) return 0;
   let h = 0; for (const [hx, hz, hh, s] of HILLS) h += hh * Math.exp(-((x - hx) ** 2 + (z - hz) ** 2) / (2 * s * s));
   const r = Math.hypot(x, z); h *= THREE.MathUtils.smoothstep(r, GALATA_FLAT, GALATA_FLAT + 500);
-  let shore = 1; for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; for (const d of [60, 140]) if (isWater(x + Math.cos(a) * d, z + Math.sin(a) * d)) shore = Math.min(shore, d === 60 ? 0.25 : 0.6); }
-  return h * shore;
+  return h * (0.15 + 0.85 * THREE.MathUtils.smoothstep(waterDistance(x, z), 0, 220));   // kıyıya doğru yumuşak iniş (basamaksız)
 }
 /** Kıble yönü (~151°, güney-güneydoğu): mihrap tarafı yerel +z'nin döndüğü yer */
 const QIBLA = Math.atan2(Math.sin((151 * Math.PI) / 180), -Math.cos((151 * Math.PI) / 180));

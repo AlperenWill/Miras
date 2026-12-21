@@ -12,8 +12,8 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import { TowerExterior } from './TowerExterior';
-import { PLAZA_R, BUILDING_DEPTH, SHOPS, STREETS, TOWER_BASE_R, dirOf, fromStreet, shopPose, streetById, toStreet, type Shop, type Street } from './meydan';
-import { cobbleTextures, fillerFacadeTexture, meydanAtlas, plasterTexture, tileRoofTexture, type AtlasRect, type MeydanAtlas } from './textures';
+import { CAFE_TABLES, PLAZA_R, BUILDING_DEPTH, SHOPS, cafeTablePos, STREETS, TOWER_BASE_R, dirOf, fromStreet, shopPose, streetById, toStreet, type Shop, type Street } from './meydan';
+import { CLOSED_SIGNS, GENERIC_SHOPS, cobbleTextures, fillerFacadeTexture, meydanAtlas, plasterTexture, tileRoofTexture, type AtlasRect, type MeydanAtlas } from './textures';
 import { isWater } from './panorama';
 
 export interface SquareSceneProps { shadows?: boolean; lite?: boolean; near?: string | null; seen?: string[]; fog?: [number, number] }
@@ -207,6 +207,17 @@ const WHITE = C('#ffffff'), LIT = new THREE.Color(1.25, 1.18, 1.05), DARK = C('#
 const FASCIA = ['#1f2a24', '#3b2418', '#5b1f22', '#1d1d1f', '#2c3e50', '#4a3a2a'];
 const IRON = C('#1c1b1a');
 
+/** Karışık deste: 0..n-1'i karıştırıp sırayla verir, bitince yeniden karıştırır; arka arkaya aynı değer gelmez.
+ *  Genel dükkânlar (tabela + vitrin), kepenkler ve tenteler buradan çekilir: aynı dükkân yan yana ya da sık tekrarlanmaz. */
+function makeDeck(n: number, r: () => number) {
+  let pool: number[] = [], last = -1;
+  return () => {
+    if (!pool.length) { pool = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [pool[i], pool[j]] = [pool[j], pool[i]]; } if (n > 1 && pool[n - 1] === last) [pool[0], pool[n - 1]] = [pool[n - 1], pool[0]]; }
+    return (last = pool.pop()!);
+  };
+}
+let DECK = { open: () => 0, shut: () => 0, closed: () => 0, awn: () => 0 };
+
 function drawBuilding(b: Bld, B: Builders, A: MeydanAtlas, lite: boolean) {
   const r = mulberry(b.seed), { wall, atlas, roof, props } = B;
   for (const m of [wall, atlas, roof, props]) m.frame(b.f.x, 0, b.f.z, b.f.nx, b.f.nz);
@@ -310,13 +321,14 @@ function drawBuilding(b: Bld, B: Builders, A: MeydanAtlas, lite: boolean) {
     const sh = bay.shop;
     wall.box(b0 - 0.2, b0, 0, GF - 0.38, 0, 0.14, DARK, 4, 'b'); wall.box(b1, b1 + 0.2, 0, GF - 0.38, 0, 0.14, DARK, 4, 'b');
     if (sh) { drawShop(sh, b0, b1, B, A, r, trim); continue; }
-    const open = r() < 0.58, fascia = C(FASCIA[(r() * FASCIA.length) | 0]);
-    atlas.rect(b0, 0.12, b1, 3.25, 0.04, open ? A.interior[(r() * A.interior.length) | 0] : A.shutter[(r() * A.shutter.length) | 0], open ? LIT : WHITE);
+    const open = r() < 0.62, fascia = C(FASCIA[(r() * FASCIA.length) | 0]);
+    const gs = open ? GENERIC_SHOPS[DECK.open()] : null, signIdx = gs ? gs[0] : CLOSED_SIGNS[DECK.closed()];
+    atlas.rect(b0, 0.12, b1, 3.25, 0.04, gs ? A.interior[gs[1]] : A.shutter[DECK.shut()], open ? LIT : WHITE);
     wall.box(b0, b1, 0, 0.12, 0, 0.12, STONE, 4, 'b');
     wall.box(b0 - 0.2, b1 + 0.2, 3.25, 3.85, 0, 0.13, fascia, 4, 'b');
-    if (r() < 0.7) atlas.rect(b0 + bw * 0.1, 3.3, b1 - bw * 0.1, 3.8, 0.14, A.sign[(r() * A.sign.length) | 0], WHITE);
-    if (open && r() < 0.45) awning(atlas, A.awning[(r() * A.awning.length) | 0], b0 + 0.05, b1 - 0.05, 3.2, 1.35);
-    if (r() < 0.18) { const sr = A.sign[(r() * A.sign.length) | 0], x = b0 + 0.15; props.box(x - 0.03, x + 0.03, 4.35, 4.42, 0, 1.15, IRON, 4, 'b'); atlas.quad([[x, 3.75, 1.05], [x, 3.75, 0.25], [x, 4.3, 0.25], [x, 4.3, 1.05]], [[sr[0], sr[1]], [sr[2], sr[1]], [sr[2], sr[3]], [sr[0], sr[3]]], WHITE); }   // dik çıkma tabela
+    if (open || r() < 0.6) atlas.rect(b0 + bw * 0.1, 3.3, b1 - bw * 0.1, 3.8, 0.14, A.sign[signIdx], WHITE);
+    if (open && r() < 0.45) awning(atlas, A.awning[DECK.awn()], b0 + 0.05, b1 - 0.05, 3.2, 1.35);
+    if (open && r() < 0.18) { const sr = A.sign[signIdx], x = b0 + 0.15; props.box(x - 0.03, x + 0.03, 4.35, 4.42, 0, 1.15, IRON, 4, 'b'); atlas.quad([[x, 3.75, 1.05], [x, 3.75, 0.25], [x, 4.3, 0.25], [x, 4.3, 1.05]], [[sr[0], sr[1]], [sr[2], sr[1]], [sr[2], sr[3]], [sr[0], sr[3]]], WHITE); }   // dik çıkma tabela
   }
   // duvar feneri, afiş, bayrak
   if (r() < 0.6) lantern(props, a0 + w * (0.25 + r() * 0.5), GF + 0.7);
@@ -426,7 +438,8 @@ function buildCity(lite: boolean) {
   const A = meydanAtlas(SHOPS.map((s) => [s.id, s.kind, s.sign]));
   const B: Builders = { wall: new MB(), atlas: new MB(), roof: new MB(), props: new MB() };
   const ground = new MB(), filler = new MB();
-  const blds = layout();
+  const blds = layout(), dr = mulberry(31);
+  DECK = { open: makeDeck(GENERIC_SHOPS.length, dr), shut: makeDeck(A.shutter.length, dr), closed: makeDeck(CLOSED_SIGNS.length, dr), awn: makeDeck(A.awning.length, dr) };
   for (const b of blds) drawBuilding(b, B, A, lite);
 
   // --- zemin: parke taşı, kaldırımlar, kule çevresinde düz taş halka
@@ -490,8 +503,7 @@ function buildCity(lite: boolean) {
       }
     }
     // kahvehane önünde masalar, şemsiyeler
-    const kahve = SHOPS.find((s) => s.id === 'kahve')!;
-    for (const [db, rr, um] of [[-7, 20.6, true], [-2.5, 19.6, false], [2.5, 19.6, false], [7, 20.6, true], [-4.8, 16.9, false], [4.8, 16.9, true]] as const) { const d = dirOf(kahve.s + db); cafeTable(P, d[0] * rr, d[1] * rr, rp, um); }
+    for (const t of CAFE_TABLES) { const [x, z] = cafeTablePos(t); cafeTable(P, x, z, rp, t.umbrella); }
     // simit arabası
     const simit = SHOPS.find((s) => s.id === 'simit')!, sp = shopPose(simit), sx = sp.pos[0] + sp.normal[0] * 1.9, sz = sp.pos[1] + sp.normal[1] * 1.9;
     simitCart(P, B.atlas, A, sx, sz, sp.normal[0], sp.normal[1]);

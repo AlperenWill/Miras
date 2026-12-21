@@ -125,7 +125,16 @@ Doğrulanamayan ya da yaklaşık olanlar: gövde çapı (~16,4 m) ve duvar kalı
 yaygın olarak verilen değerler, birincil kaynakla doğrulanmadı. Yükseklik kaynağa göre 62,59 m (külahsız) ya da 66,9 m (külahla).
 Zindan geçidinin biçimi, armaların yeri ve merdivenin basamak sayısı **kurgusaldır**. Hezarfen'in uçuşu kanıtlanmamış bir efsanedir ve oyunda öyle anlatılır.
 
+**Teras manzarası — gerçek şehir verisi:** Kulenin 262–2300 m çevresindeki ~19 900 bina gerçek taban çizgisinden yükseltilir
+(`OsmCity.tsx`, `galata-binalar.bin`); zemin gerçek kuşbakışı haritadır (bina tabanları, park/ağaçlık, deniz: `galata-zemin.jpg`);
+su maskesi gerçek kıyı çizgisidir (`waterMask.ts`, ±4,8 km, 15 m hücre; Haliç artık kuzeybatıya doğru kıvrılır). Üretim betikleri:
+`scripts/galata_binalar.py`, `scripts/galata_zemin.py`, `scripts/galata_su.py` (Overture Maps 2026-12-16 sürümü, anonim S3).
+Bina yükseklikleri çoğunlukla **temsilîdir**: verilerin ~%2'sinde kat sayısı ya da yükseklik var, kalanına kimliğinden türetilen 3–7 kat verilir.
+Damlar düzdür (gerçekte çoğu kiremit kırma çatı). 2300 m'nin ötesini silüet şeritleri doldurur. Telefonda kare hızı ölçülmedi
+(tümü yüklendiğinde ~475 bin köşe / ~245 bin üçgen; düşük kademe yakından uzağa ilk 10 000 binayı alır).
+
 ## Kaynaklar
+- [Overture Maps — buildings / base (OpenStreetMap + Microsoft ML Buildings, ODbL)](https://docs.overturemaps.org/) · [© OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright)
 - [Sketchfab — Galata Kulesi / Galata Tower – 3D Model (mikaillbayramm18, CC BY 4.0)](https://sketchfab.com/3d-models/galata-kulesi-galata-tower-3d-model-f8cf2b1df2764cabb1ae0f4a744515fc)
 - [Wikipedia — Galata Tower](https://en.wikipedia.org/wiki/Galata_Tower)
 - [Kültür Envanteri — Galata Kulesi](https://kulturenvanteri.com/en/yer/galata-kulesi/)

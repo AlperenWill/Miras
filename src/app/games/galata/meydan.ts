@@ -111,3 +111,14 @@ export function shopPose(sh: Shop): { pos: XZ; normal: XZ; stand: XZ } {
 }
 export const SHOP_REACH = 5.5;          // vitrine bu kadar yakınken bakınca "Dükkâna bak"
 export const SHOP_LOOK = 0.6;           // bakış açısı toleransı (rad)
+
+/** Kahvehane önünde oyuncunun oturabileceği boş masalar (masa ortası; kalabalık bunlara oturmaz). SquareScene masaları buradan da çizer. */
+export const CAFE_TABLES: { db: number; r: number; umbrella: boolean; free: boolean }[] = [
+  { db: -7, r: 20.6, umbrella: true, free: false }, { db: -2.5, r: 19.6, umbrella: false, free: true }, { db: 2.5, r: 19.6, umbrella: false, free: false },
+  { db: 7, r: 20.6, umbrella: true, free: false }, { db: -4.8, r: 16.9, umbrella: false, free: false }, { db: 4.8, r: 16.9, umbrella: true, free: true },
+];
+export const cafeTablePos = (t: { db: number; r: number }): XZ => { const kahve = SHOPS.find((s) => s.id === 'kahve')!, d = dirOf(kahve.s + t.db); return [d[0] * t.r, d[1] * t.r]; };
+export const CAFE_SEATS = CAFE_TABLES.filter((t) => t.free).map(cafeTablePos);
+/** Oturma yeri: masanın kuleden uzak yanı; yüz masaya ve kuleye döner (yaw: ileri = (-sin, -cos)) */
+export function seatPose(i: number) { const [x, z] = CAFE_SEATS[i], l = Math.hypot(x, z), ux = x / l, uz = z / l; return { x: x + ux * 0.8, z: z + uz * 0.8, yaw: Math.atan2(ux, uz) }; }
+export const SEAT_REACH = 2.4;

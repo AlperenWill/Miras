@@ -24,6 +24,9 @@ export const ITEM_LOOK = 0.6;
 export const WALL_ITEM_R = ROOM_R - 0.55;
 /** Siyah çelik, düz kollu merdiven: asansörün solunda duvar boyunca (temsilî yer). Merkez açı, duvardan uzaklık, boy. */
 export const STAIR_ANGLE = ELEVATOR_ANGLE - 0.68;
+/** 8. kat ile teras arasındaki kapılar (rad). Kule modelinin teras duvarında 16 kemer var, ortaları (k + ½)·22,5° (GLB'den okundu);
+ *  kapılar asansör ve merdivenden uzak beş kemerde. İlki ana kapı (ışıklı paspas). */
+export const TERRACE_DOORS = [4.5, 6.5, 2.5, 0.5, -1.5].map((k) => (k * Math.PI) / 8);
 export const STAIR_R = ROOM_R - 0.75;
 export const STAIR_LEN = 3.4;
 
@@ -67,14 +70,14 @@ export const FLOORS: FloorDef[] = [
     { id: 'k5-vitrin2', kind: 'vitrin', angle: 3.4, name: 'Bizans ve Ceneviz kapları', text: 'Pişmiş toprak kaplar, kandiller ve tabaklar: Galata’nın günlük hayatından izler.' },
     { id: 'k5-vitrin3', kind: 'vitrin', angle: 0.3, name: 'Osmanlı dönemi buluntuları', text: 'Osmanlı dönemine ait seramikler ve küçük buluntular.' },
   ] },
-  { n: 6, name: 'Geçiş alanı', plaster: true, windows: 3, items: [
+  { n: 6, name: 'Geçiş alanı', plaster: true, windows: 5, items: [
     { id: 'k6-pano', kind: 'pano', angle: 3.2, name: 'Yangın kulesi', text: 'Osmanlı döneminde kule, İstanbul’da yangın gözetleme kulesi olarak kullanıldı; 1794 ve 1831 yangınlarında hasar gördü. Bu katın fotoğrafı yok; pano temsilîdir.' },
   ] },
-  { n: 7, name: 'İstanbul maketi', plaster: true, windows: 5, items: [
+  { n: 7, name: 'İstanbul maketi', plaster: true, windows: 8, items: [
     { id: 'k7-maket', kind: 'maket', at: [0, 0.4], name: 'İstanbul maketi', text: 'Cam fanusla çevrili büyük yuvarlak bir maket, tarihi yarımadayı, Haliç’i ve Galata’yı gösterir. Dokunmatik ekranlarla yapılar seçilip tanıtılır.' },
   ] },
   { n: 8, name: 'Seyir terası salonu', plaster: true, windows: 0, items: [
-    { id: 'k8-teras', kind: 'kapi', angle: Math.PI / 2, name: 'Terasa çık', to: 'teras' },
+    { id: 'k8-teras', kind: 'kapi', angle: TERRACE_DOORS[0], name: 'Terasa çık', to: 'teras' },
   ] },
 ];
 

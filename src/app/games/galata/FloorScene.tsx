@@ -6,7 +6,7 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
-import { ELEVATOR_ANGLE, ROOM_H, ROOM_R, STAIR_ANGLE, STAIR_LEN, STAIR_R, WALL_ITEM_R, floorDef, itemPos, type FloorDef, type FloorItem } from './floors';
+import { ELEVATOR_ANGLE, ROOM_H, ROOM_R, STAIR_ANGLE, TERRACE_DOORS, STAIR_LEN, STAIR_R, WALL_ITEM_R, floorDef, itemPos, type FloorDef, type FloorItem } from './floors';
 import { cityMapTexture } from './cityMap';
 import { darkPanelTexture, engravingTexture, halicMapTexture, iznikTexture, kilimTexture, tshirtTexture } from './exhibitTextures';
 import { VIEWPOINTS, isWater, toLocal } from './panorama';
@@ -62,11 +62,11 @@ export function FloorScene({ floor, near }: { floor: number; near: string | null
     const busy = [ELEVATOR_ANGLE, ELEVATOR_ANGLE + 0.55, STAIR_ANGLE - 0.3, STAIR_ANGLE + 0.3, ...f.items.filter((i) => i.angle !== undefined && i.kind !== 'kapi').map((i) => i.angle!)];
     const free = (a: number, gap: number) => busy.every((b) => angDist(a, b) > gap);
     const out: { a: number; kind: 'stone' | 'plaster' | 'door' }[] = [];
+    if (f.n === 8) return TERRACE_DOORS.map((a) => ({ a, kind: 'door' as const }));
     for (const it of f.items) if (it.kind === 'kapi') out.push({ a: it.angle!, kind: 'door' });
-    if (f.n === 8) { for (let k = 0; k < 8 && out.length < 6; k++) { const a = Math.PI / 2 + k * (TAU / 8); if (free(a, 0.5) && out.every((o) => angDist(o.a, a) > 0.5)) out.push({ a, kind: 'door' }); } return out; }
     for (let k = 0; k < 40 && out.length < f.windows + (f.items.some((i) => i.kind === 'kapi') ? 1 : 0); k++) {
       const a = (0.95 + k * 0.61) % TAU;
-      if (free(a, 0.5) && out.every((o) => angDist(o.a, a) > 0.9)) out.push({ a, kind: f.plaster ? 'plaster' : 'stone' });
+      if (free(a, 0.5) && out.every((o) => angDist(o.a, a) > (f.plaster ? 0.6 : 0.9))) out.push({ a, kind: f.plaster ? 'plaster' : 'stone' });
     }
     return out;
   }, [f]);
@@ -163,7 +163,6 @@ function Mullion({ o, M, door }: { o: Opening; M: Mats; door: boolean }) {
       {!door && <><mesh position={[0, o.sill + h * 0.55, 0]} material={M.frame}><boxGeometry args={[o.w, t * 0.8, t]} /></mesh>
         <mesh position={[0, o.sill + (h + o.w / 2) / 2, 0]} material={M.frame}><boxGeometry args={[t * 0.6, h + o.w / 2, t * 0.6]} /></mesh>
         <mesh position={[0, o.spring, 0]} material={M.frame}><boxGeometry args={[o.w, t * 0.8, t]} /></mesh></>}
-      {door && <mesh position={[0, 1.0, 0.02]} material={M.steel}><boxGeometry args={[o.w, 0.04, 0.04]} /></mesh>}
     </group>
   );
 }
@@ -204,12 +203,21 @@ function Totem({ n, M }: { n: number; M: Mats }) {
   return <group rotation={[-0.08, 0, 0]}><mesh position={[0, 0.95, 0]}><planeGeometry args={[0.6, 1.8]} /><meshStandardMaterial map={tex} transparent roughness={0.3} side={THREE.DoubleSide} /></mesh><mesh position={[0, 0.03, 0.1]} material={M.glass}><boxGeometry args={[0.62, 0.06, 0.3]} /></mesh></group>;
 }
 
+const PARTITION_W: Partial<Record<FloorItem['kind'], number>> = { pano: 1.9, zincir: 2.3, ekran: 3.7, gravur: 2.6, vitrin: 1.5, raf: 2.2, aski: 1.7, kilim: 1.9, masa: 2.4, gise: 2.3 };
 function Item({ it, f, M, hot }: { it: FloorItem; f: FloorDef; M: Mats; hot: boolean }) {
   const [px, pz] = itemPos(it);
   const body = <ItemBody it={it} f={f} M={M} />;
   const ring = hot && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, it.at ? 0 : 0.6]} material={M.hl}><ringGeometry args={[0.7, 0.78, 40]} /></mesh>;
   if (it.at) return <group position={[px, 0, pz]}>{body}{ring}</group>;
-  return <Wall a={it.angle!} r={it.kind === 'kapi' ? ROOM_R - 0.05 : WALL_ITEM_R}>{body}{ring}</Wall>;
+  // fotoğraflardaki gibi: sergi, taş duvarın önüne konmuş beyaz bölme duvarın önünde durur (kitabe, amfora nişi ve kapı hariç)
+  const pw = PARTITION_W[it.kind];
+  return <Wall a={it.angle!} r={it.kind === 'kapi' ? ROOM_R - 0.05 : WALL_ITEM_R}>
+    {pw && <group position={[0, 0, -0.37]}>
+      <mesh position={[0, 1.4, 0]} material={M.white}><boxGeometry args={[pw, 2.8, 0.1]} /></mesh>
+      <mesh position={[0, 0.05, 0.055]} material={M.wood}><boxGeometry args={[pw, 0.1, 0.012]} /></mesh>
+    </group>}
+    {body}{ring}
+  </Wall>;
 }
 function ItemBody({ it, f, M }: { it: FloorItem; f: FloorDef; M: Mats }) {
   const panel = useMemo(() => {
@@ -236,7 +244,7 @@ function ItemBody({ it, f, M }: { it: FloorItem; f: FloorDef; M: Mats }) {
       {[[-0.45, 1.5], [0.45, 1.5], [0, 1.4], [-0.45, 0.8], [0.45, 0.8]].map(([x, y], k) => <Amphora key={k} x={x} y={y} M={M} />)}
     </group>;
     case 'zincir': return <group>
-      <mesh position={[0, 1.8, 0.02]}><planeGeometry args={[1.6, 0.9]} /><meshBasicMaterial map={halicMapTexture()} toneMapped={false} /></mesh>
+      <mesh position={[0, 1.8, 0.035]}><planeGeometry args={[1.6, 0.9]} /><meshBasicMaterial map={halicMapTexture()} toneMapped={false} /></mesh>
       <mesh position={[0, 1.8, 0]} material={M.steel}><boxGeometry args={[1.66, 0.96, 0.04]} /></mesh>
       <mesh position={[0, 0.012, 0.55]} rotation={[-Math.PI / 2, 0, 0]} material={M.red}><planeGeometry args={[3.0, 0.9]} /></mesh>
       {Array.from({ length: 13 }, (_, k) => <mesh key={k} position={[-1.3 + k * 0.215, 0.07, 0.55 + Math.sin(k * 0.7) * 0.12]} rotation={[k % 2 ? Math.PI / 2 : 0, 0.2 * Math.sin(k), k % 2 ? 0 : Math.PI / 2]} material={M.iron}><torusGeometry args={[0.12, 0.034, 8, 16]} /></mesh>)}
@@ -368,7 +376,8 @@ function Maket({ M }: { M: Mats }) {
   useEffect(() => () => { inst.geometry.dispose(); (inst.material as THREE.Material).dispose(); }, [inst]);
   const map = useMemo(() => cityMapTexture(MAKET_E, 1024), []);
   return <group>
-    <mesh position={[0, 0.45, 0]} material={M.steel}><cylinderGeometry args={[1.6, 1.6, 0.9, 48]} /></mesh>
+    <mesh position={[0, 0.45, 0]} material={M.white}><cylinderGeometry args={[1.6, 1.6, 0.9, 48]} /></mesh>
+    <mesh position={[0, 0.04, 0]} material={M.steel}><cylinderGeometry args={[1.56, 1.56, 0.08, 48]} /></mesh>
     <mesh position={[0, 0.905, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[MAKET_R, 64]} /><meshStandardMaterial map={map} roughness={0.7} /></mesh>
     <group position={[0, 0.91, 0]}>
       <primitive object={inst} />
@@ -382,7 +391,12 @@ function Maket({ M }: { M: Mats }) {
     </group>
     <mesh position={[0, 1.25, 0]} material={M.glass}><cylinderGeometry args={[1.62, 1.62, 0.7, 48, 1, true]} /></mesh>
     <mesh position={[0, 1.6, 0]} rotation={[Math.PI / 2, 0, 0]} material={M.steel}><torusGeometry args={[1.62, 0.012, 4, 64]} /></mesh>
-    {[0, 2.1, 4.2].map((a) => <mesh key={a} position={[Math.cos(a) * 1.75, 0.9, Math.sin(a) * 1.75]} rotation={[0, -a + Math.PI / 2, 0]} material={M.red}><boxGeometry args={[0.3, 0.4, 0.06]} /></mesh>)}
+    {/* dokunmatik ekranlı beyaz kürsüler */}
+    {[0, 2.1, 4.2].map((a) => <group key={a} position={[Math.cos(a) * 1.82, 0, Math.sin(a) * 1.82]} rotation={[0, -a + Math.PI / 2, 0]}>
+      <mesh position={[0, 0.5, 0]} material={M.white}><boxGeometry args={[0.36, 1.0, 0.22]} /></mesh>
+      <mesh position={[0, 1.04, 0.02]} rotation={[-0.6, 0, 0]} material={M.steel}><boxGeometry args={[0.4, 0.28, 0.03]} /></mesh>
+      <mesh position={[0, 1.05, 0.04]} rotation={[-0.6, 0, 0]}><planeGeometry args={[0.34, 0.22]} /><meshBasicMaterial color="#5f8fb0" toneMapped={false} /></mesh>
+    </group>)}
   </group>;
 }
 function Amphora({ x, y, M }: { x: number; y: number; M: Mats }) {
