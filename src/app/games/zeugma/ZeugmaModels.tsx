@@ -1,244 +1,176 @@
-/**
- * Zeugma Mozaik Müzesi — 3B modeller. Taş cephe ve iç duvarlar, mozaik zeminli büyük salon, cam vitrinler, karanlık salonda ışıklı sergi kaidesi,
- * meydan ve ağaçlar. Bina biçimi, salon düzeni ve mozaik desenleri TEMSİLÎDİR (docs/ZEUGMA.md).
- */
-import { useEffect, useMemo, useRef } from 'react';
+/** Zeugma Mozaik Müzesi 3B: bina, üç kat, mozaikler (gerçek fotoğraflardan düzeltilmiş dokular), villa parçaları, Mars, karanlık oda, avlu */
+import { useMemo } from 'react';
 import * as THREE from 'three';
-import { useFrame } from '@react-three/fiber';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { bx, groundTex, mountainGeo, stoneTex, useGrassCards, weather } from '../shared/scenery';
-import { BUILD, CASES, DARK_DOOR, HOL_DOOR, PUZZLE_START, ROOMS, SPOTLIGHT, SQUARE, TABLE, WALL_T, COLS, MARS } from './site';
+import { useTexture } from '@react-three/drei';
+import { Buf, face, noise, type Frame, type Hole, type P3 } from '../shared/archgeo';
+import { chipped, Inst, pebble } from '../shared/stonekit';
+import { leafMat, makeTree, type TreeSpec } from '../shared/trees';
+import { rng } from '../shared/walkKit';
+import { ic } from './isik';
+import { marsGeo, oturanGeo, togaGeo } from './heykel';
+import { ALT, AVLU, AVLU_SUTUN, BLOKLAR, CAMYOL, CATI, DEMETER, DIREK, DOSEMELER, DUVARLAR, KAPI, KOLON, MARS, MASA_GISE, MERDIVEN, PANO, PANO_MASA, PENCERE, SAKSI, SUTUN, TAVAN, TEPSI, TOGA, TURNIKE, UST, VEREV, ZEMIN, type Rect, type Resim } from './site';
+const { PI, sin, cos, abs, hypot, max, min } = Math;
+export const SUN_DIR = new THREE.Vector3(0.45, 0.72, 0.62).normalize();
 
-type Tier = 'low' | 'medium' | 'high';
-export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
-export const SUN_DIR = new THREE.Vector3(-0.5, 0.6, 0.62).normalize();
-function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D, r: () => number) => void, srgb = true, seed = 5) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')!, rng(seed));
-  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+const yol = (f: string) => `${import.meta.env.BASE_URL}zeugma/${f}.webp`;
+export const PUZZLE_URL = yol('eros');
+
+/* ---------- dokular ---------- */
+function tuval(w: number, h: number, ciz: (g: CanvasRenderingContext2D, r: () => number) => void, tekrar = true, seed = 7) { const c = document.createElement('canvas'); c.width = w; c.height = h; ciz(c.getContext('2d')!, rng(seed)); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (tekrar) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+const karo = () => tuval(512, 512, (g, r) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = 226 + r() * 16; g.fillStyle = `rgb(${v | 0},${(v - 6) | 0},${(v - 18) | 0})`; g.fillRect(i * 128, j * 128, 128, 128); for (let k = 0; k < 90; k++) { g.fillStyle = `rgba(${r() < 0.5 ? '255,250,238' : '170,154,128'},${0.05 + r() * 0.12})`; g.beginPath(); g.ellipse(i * 128 + r() * 128, j * 128 + r() * 128, 2 + r() * 12, 1 + r() * 4, r() * 3, 0, 7); g.fill(); } } g.strokeStyle = 'rgba(120,108,90,.55)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, 512); g.moveTo(0, i * 128); g.lineTo(512, i * 128); g.stroke(); } });
+const panel = () => tuval(512, 512, (g, r) => { g.fillStyle = '#f0f0ee'; g.fillRect(0, 0, 512, 512); for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) { const v = 236 + r() * 12; g.fillStyle = `rgb(${v | 0},${v | 0},${(v - 2) | 0})`; g.fillRect(i * 256 + 2, j * 128 + 2, 252, 124); } g.strokeStyle = 'rgba(96,100,106,.6)'; g.lineWidth = 2.5; for (let j = 0; j < 4; j++) { g.beginPath(); g.moveTo(0, j * 128); g.lineTo(512, j * 128); g.stroke(); } g.beginPath(); g.moveTo(1, 0); g.lineTo(1, 512); g.moveTo(257, 0); g.lineTo(257, 512); g.stroke(); });
+/** Avlu: açık taş plaklar arasında çakıl şeritler */
+const avluDoku = () => tuval(512, 512, (g, r) => { g.fillStyle = '#b9b2a4'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = 196 + r() * 22; g.fillStyle = `rgb(${v | 0},${(v - 5) | 0},${(v - 17) | 0})`; g.fillRect(i * 112 + 2, j * 128 + 2, 108, 124); } g.fillStyle = '#857c6e'; g.fillRect(450, 0, 62, 512); for (let i = 0; i < 900; i++) { const v = 100 + r() * 110; g.fillStyle = `rgb(${v | 0},${(v - 6) | 0},${(v - 16) | 0})`; g.beginPath(); g.ellipse(452 + r() * 58, r() * 512, 2.5 + r() * 4, 2 + r() * 3, r() * 3, 0, 7); g.fill(); } });
+/** Arka duvardaki büyük manzara: çıplak tepeler ve Fırat (temsilî çizim) */
+const manzara = () => tuval(2048, 320, (g, r) => { const q = g.createLinearGradient(0, 0, 0, 180); q.addColorStop(0, '#7f9fba'); q.addColorStop(1, '#dfe2dc'); g.fillStyle = q; g.fillRect(0, 0, 2048, 320);
+  [[120, 34, 0.0034, '#b3a98f'], [150, 40, 0.0052, '#a8946f'], [184, 34, 0.0075, '#b09a6c']].forEach(([y, a, f, c], k) => { g.fillStyle = c as string; g.beginPath(); g.moveTo(0, 320); for (let x = 0; x <= 2048; x += 4) g.lineTo(x, (y as number) - (a as number) * noise(x * (f as number) + k * 31) - 7 * noise(x * 0.03 + k)); g.lineTo(2048, 320); g.fill(); });
+  const s = g.createLinearGradient(0, 200, 0, 262); s.addColorStop(0, '#6f97a6'); s.addColorStop(1, '#3f6f86'); g.fillStyle = s; g.beginPath(); g.moveTo(0, 214); for (let x = 0; x <= 2048; x += 8) g.lineTo(x, 200 + 9 * noise(x * 0.004)); for (let x = 2048; x >= 0; x -= 8) g.lineTo(x, 252 + 16 * noise(x * 0.005 + 9)); g.fill();
+  g.fillStyle = '#a68f62'; g.beginPath(); g.moveTo(0, 320); for (let x = 0; x <= 2048; x += 6) g.lineTo(x, 262 + 16 * noise(x * 0.006 + 40)); g.lineTo(2048, 320); g.fill();
+  for (let i = 0; i < 5200; i++) { const x = r() * 2048, y = 96 + r() * 224; if (y > 196 && y < 266) continue; g.fillStyle = `rgba(${r() < 0.5 ? '70,66,38' : '222,206,168'},${0.08 + r() * 0.2})`; g.beginPath(); g.ellipse(x, y, 1 + r() * 7, 0.8 + r() * 2, 0, 0, 7); g.fill(); } }, false, 3);
+/** Üst kattaki aşınmış geometrik zemin (temsilî desen) */
+const ovalDoku = () => tuval(1024, 740, (g, r) => { g.fillStyle = '#d9cfb8'; g.fillRect(0, 0, 1024, 740); const D = '#3d3f42', K = '#8d5443', S = '#b99b5c'; g.lineWidth = 14; g.strokeStyle = D; g.strokeRect(24, 24, 976, 692); g.lineWidth = 6; g.strokeRect(52, 52, 920, 636);
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) { const x = 113 + i * 100, y = 120 + j * 100, c = (i + j) % 2; g.save(); g.translate(x, y); g.strokeStyle = D; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 46, 0, 7); g.stroke(); g.fillStyle = c ? K : S; g.rotate(PI / 4); g.fillRect(-20, -20, 40, 40); g.strokeRect(-20, -20, 40, 40); g.fillStyle = '#e9e1cd'; g.fillRect(-7, -7, 14, 14); g.restore(); }
+  for (let i = 0; i < 26000; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '60,54,46' : '250,244,230'},.14)`; g.fillRect(((r() * 256) | 0) * 4, ((r() * 185) | 0) * 4, 3, 3); }
+  for (let i = 0; i < 9; i++) { const x = r() * 1024, y = r() < 0.5 ? r() * 200 : 540 + r() * 200, R = 50 + r() * 100; g.fillStyle = '#c3b59b'; g.beginPath(); for (let k = 0; k < 18; k++) { const a = (k / 18) * 6.283, q = R * (0.7 + 0.5 * r()); g.lineTo(x + cos(a) * q * 1.3, y + sin(a) * q); } g.fill(); } }, false, 12);
+const ETIKET: [Resim | 'mars' | 'oturan', string, string][] = [['poseidon', 'Poseidon', 'Okeanos ve Tethys ile'], ['akhilleus', 'Akhilleus', 'Skyros adasında'], ['firat', 'Fırat', 'Nehir tanrısı'], ['kahvalti', 'Kahvaltıdaki Kadınlar', 'Menandros\'un oyunundan'], ['satyros', 'Satyros ve Antiope', ''], ['okeanos', 'Okeanos ve Tethys', ''], ['avlu', 'Geometrik zemin', ''], ['musalar', 'Musalar', 'Yemek odası'], ['beyaz', 'Hamam mozaiği', ''], ['dionysos', 'Dionysos\'un alayı', ''], ['europa', 'Europa\'nın kaçırılışı', ''], ['cingene', '"Çingene Kızı"', ''], ['mars', 'Mars', 'Bronz'], ['theonoe', 'Theonoe', ''], ['metiochos', 'Metiokhos ve Parthenope', ''], ['fresk1', 'Duvar resimleri', '']];
+const etiketDoku = () => tuval(1024, 1024, (g) => { g.fillStyle = '#17181a'; g.fillRect(0, 0, 1024, 1024); ETIKET.forEach(([, a, b], i) => { const x = (i % 2) * 512, y = (i >> 1) * 128; g.fillStyle = '#f2ede2'; g.font = '600 38px system-ui, sans-serif'; g.textBaseline = 'middle'; g.fillText(a, x + 30, y + (b ? 46 : 64), 450); if (b) { g.fillStyle = '#b9b0a0'; g.font = '26px system-ui, sans-serif'; g.fillText(b, x + 30, y + 90, 450); } }); }, false);
+const yazi = () => tuval(2048, 128, (g) => { g.clearRect(0, 0, 2048, 128); g.fillStyle = '#4a4f56'; g.font = '700 104px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ZEUGMA MOZAİK MÜZESİ', 1024, 68, 2000); }, false);
+const kentDoku = () => tuval(256, 256, (g, r) => { g.fillStyle = '#ddd6c8'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { g.fillStyle = r() < 0.3 ? '#8e98a0' : '#6d777f'; g.fillRect(i * 42 + 11, j * 42 + 10, 20, 22); } });
+
+const REN = ['poseidon', 'akhilleus', 'kahvalti', 'satyros', 'avlu', 'musalar', 'firat', 'dionysos', 'europa', 'okeanos', 'aedikula', 'eros', 'cingene', 'yildiz', 'beyaz', 'apsis', 'metiochos', 'theonoe', 'fresk1', 'fresk2', 'parca'] as const;
+export function useMats() {
+  const t = useTexture([...REN.map(yol), `${import.meta.env.BASE_URL}mardin/kesme.webp`]);
+  return useMemo(() => { t.forEach((q) => { q.colorSpace = THREE.SRGBColorSpace; q.anisotropy = 8; q.needsUpdate = true; }); const tas = t[REN.length]; tas.wrapS = tas.wrapT = THREE.RepeatWrapping;
+    const S = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...o }), img = Object.fromEntries(REN.map((r, i) => [r, t[i]])) as Record<Resim, THREE.Texture>; img.oval = ovalDoku();
+    const res = Object.fromEntries(Object.entries(img).map(([k, m]) => [k, ic({ map: m, ...(k === 'apsis' ? { alphaTest: 0.4 } : {}) }, { guc: k === 'cingene' ? 0.62 : 0.66 })])) as unknown as Record<Resim, THREE.MeshBasicMaterial>;
+    return { img, res,
+      karo: ic({ map: karo(), color: '#b9b0a0' }), duvar: ic({ color: '#76808c' }, { leke: 0.1 }), tavan: ic({ color: '#565e69' }), kara: ic({ color: '#2b2b2f' }), kolon: ic({ color: '#6b7683' }, { leke: 0.08 }),
+      antik: ic({ color: '#b3a383' }, { leke: 0.5 }), sutun: ic({ color: '#bcaf94' }, { leke: 0.4 }), kaide: ic({ color: '#a89d88' }, { leke: 0.25 }), beyaz: ic({ color: '#bebbb5' }), cakil: ic({ color: '#9a8c70' }, { leke: 0.6 }), siyah: ic({ color: '#232427' }), tahta: ic({ color: '#8a5a34' }, { leke: 0.2 }), tunc: ic({ color: '#4a4538' }, { leke: 0.9, guc: 1.1 }), mermer: ic({ color: '#a59d8d' }, { leke: 0.35 }), kup: ic({ color: '#7f8488' }),
+      manzara: ic({ map: manzara() }, { guc: 0.8 }), etiket: new THREE.MeshBasicMaterial({ map: etiketDoku() }), isikli: new THREE.MeshBasicMaterial({ color: '#fff3da' }), serit: new THREE.MeshBasicMaterial({ color: '#e8b86a' }),
+      cam: new THREE.MeshBasicMaterial({ color: '#b9d3d2', transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }), camyol: new THREE.MeshBasicMaterial({ color: '#8fd0a4', transparent: true, opacity: 0.4, depthWrite: false }),
+      panel: S({ map: panel(), roughness: 0.6 }), avlu: S({ map: avluDoku() }), cati: S({ color: '#c9cbc9' }), sacak: S({ color: '#eceeed', emissive: '#dfe3e6', emissiveIntensity: 0.28, roughness: 0.55, side: THREE.DoubleSide }), celik: S({ color: '#d5d8da', roughness: 0.45, metalness: 0.3 }), koyu: S({ color: '#4b5157' }), pencere: new THREE.MeshStandardMaterial({ color: '#9fb7c1', transparent: true, opacity: 0.3, roughness: 0.15, depthWrite: false, side: THREE.DoubleSide }), disCam: S({ color: '#6f8792', roughness: 0.2, metalness: 0.2 }),
+      saksi: S({ color: '#8e4a36' }), dTas: S({ color: '#cbbd9f' }), dMermer: S({ color: '#d6cebd' }), yazi: new THREE.MeshBasicMaterial({ map: yazi(), transparent: true, depthWrite: false }), asfalt: S({ color: '#9a9a90' }), kent: S({ map: kentDoku() }), yaprak: leafMat() };
+  }, [t]);
 }
-const merge = (parts: THREE.BufferGeometry[]) => mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)))!;
-type Parts = THREE.BufferGeometry[];
-const slab = (p: Parts, x0: number, x1: number, z0: number, z1: number, h: number, y0 = 0, s = 2.4) => { const g = bx(x1 - x0, h, z1 - z0, s); g.translate((x0 + x1) / 2, y0 + h / 2, (z0 + z1) / 2); p.push(g); };
-const H = 5.2;
+export type Mats = ReturnType<typeof useMats>;
 
-/* ===================== malzemeler ===================== */
-export interface Mats { stone: THREE.MeshStandardMaterial; plinth: THREE.MeshStandardMaterial; glass: THREE.MeshStandardMaterial; mosaic: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial; roof: THREE.MeshStandardMaterial; paving: THREE.MeshStandardMaterial; portrait: THREE.MeshStandardMaterial }
-export function useMats(): Mats {
-  return useMemo(() => {
-    const st = stoneTex('zeugma-kireç', ['#e2d6bd', '#d6c8a8', '#eadfc8', '#cbbb98'], [14, 10], [30, 40]);
-    // mozaik: küçük renkli taşlar (tesserae) ve ortada bir rozet (temsilî)
-    const mos = canvasTex(512, 512, (g, r) => { const pal = ['#b5553a', '#d9a441', '#2f5f7d', '#eae1cc', '#3d6b4a', '#7d3f2c', '#c9824f', '#1f3a4d'];
-      g.fillStyle = '#e8dcc2'; g.fillRect(0, 0, 512, 512);
-      for (let y = 0; y < 512; y += 8) for (let x = 0; x < 512; x += 8) { g.fillStyle = pal[(r() * pal.length) | 0]; g.fillRect(x + 1, y + 1, 6, 6); }
-      g.fillStyle = '#2f5f7d'; g.beginPath(); g.arc(256, 256, 120, 0, 7); g.fill(); g.strokeStyle = '#d9a441'; g.lineWidth = 10; g.stroke();
-      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.fillStyle = i % 2 ? '#b5553a' : '#eae1cc'; g.beginPath(); g.arc(256 + Math.cos(a) * 80, 256 + Math.sin(a) * 80, 16, 0, 7); g.fill(); } }, true, 9);
-    mos.repeat.set(2, 2);
-    const rf = canvasTex(256, 256, (g, r) => { g.fillStyle = '#8c8577'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '40,36,30' : '220,214,200'},${r() * 0.12})`; g.fillRect(r() * 256, r() * 256, 2, 2); } });
-    return {
-      stone: weather(new THREE.MeshStandardMaterial({ map: st.map, bumpMap: st.bump, bumpScale: 0.35, roughness: 0.92 })),
-      plinth: new THREE.MeshStandardMaterial({ color: '#d9ccb0', roughness: 0.9 }),
-      glass: new THREE.MeshStandardMaterial({ color: '#cfe6ef', transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0 }),
-      mosaic: new THREE.MeshStandardMaterial({ map: mos, roughness: 0.55 }),
-      dark: new THREE.MeshStandardMaterial({ color: '#1d1a18', roughness: 1 }),
-      roof: new THREE.MeshStandardMaterial({ map: rf, roughness: 0.9, shadowSide: THREE.DoubleSide }),
-      paving: new THREE.MeshStandardMaterial({ color: '#c9bca2', roughness: 0.95 }),
-      portrait: new THREE.MeshStandardMaterial({ map: mos, roughness: 0.55 }),
-    };
-  }, []);
+/* ---------- yardımcılar ---------- */
+const kutu = (b: Buf, r: Rect, y0: number, y1: number, s = 5, alt = false) => b.box((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, y0, y1 - y0, (r.x1 - r.x0) / 2, (r.z1 - r.z0) / 2, 1, 0, s, alt);
+/** Yivli gövde; burgu: toplam dönüş (radyan) */
+function yivli(b: Buf, x: number, z: number, y0: number, h: number, r: number, n = 18, burgu = 0) {
+  const K = n * 3, J = burgu ? 14 : 1, R = (k: number) => r * (k % 3 === 0 ? 1 : 0.9), P = (k: number, j: number): P3 => { const a = (k / K) * 2 * PI + (burgu * j) / J, q = R(k) * (1 - (0.13 * j) / J); return [x + sin(a) * q, y0 + (h * j) / J, z + cos(a) * q]; };
+  for (let j = 0; j < J; j++) for (let k = 0; k < K; k++) { const a = ((k + 0.5) / K) * 2 * PI + (burgu * j) / J; b.quad(P(k, j), P(k + 1, j), P(k + 1, j + 1), P(k, j + 1), [sin(a), 0, cos(a)], [0, 0, 1, 0, 1, 1, 0, 1]); }
 }
-
-/* ===================== mozaik dokuları (taşçık ızgarası; desenler temsilî) ===================== */
-type Col = (x: number, y: number) => string;
-/** wc×hc hücrelik deseni, her hücre küçük bir taşçık (tessera) olacak biçimde çizer: harç derzi, hafif renk ve boyut oynaması */
-function tess(wc: number, hc: number, at: Col, seed: number, cell = 8) {
-  const c = document.createElement('canvas'); c.width = wc * cell; c.height = hc * cell; const g = c.getContext('2d')!, r = rng(seed);
-  g.fillStyle = '#cfc4ae'; g.fillRect(0, 0, c.width, c.height);
-  for (let y = 0; y < hc; y++) for (let x = 0; x < wc; x++) { const col = new THREE.Color(at(x, y)); const k = 0.88 + r() * 0.2; col.multiplyScalar(k);
-    g.fillStyle = `#${col.getHexString()}`; const j = () => (r() - 0.5) * 1.2; g.fillRect(x * cell + 1 + j(), y * cell + 1 + j(), cell - 2, cell - 2); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+function sutun(b: Buf, x: number, z: number, y: number, h: number, r: number, tip: 'dor' | 'korint' | 'burgu', kirik = false) {
+  b.box(x, z, y, 0.14, r * 1.45, r * 1.45); b.lathe(x, z, [[r * 1.4, y + 0.14], [r * 1.42, y + 0.2], [r * 1.15, y + 0.26], [r * 1.22, y + 0.31], [r * 1.02, y + 0.37]], 20);
+  const bas = tip === 'dor' ? 0.34 : 0.62, H = kirik ? h : h - bas; yivli(b, x, z, y + 0.37, H - 0.37, r, 18, tip === 'burgu' ? 2.4 : 0); const R = r * 0.87, t = y + H;
+  if (kirik) { b.lathe(x, z, [[R, t - 0.02], [R * 0.6, t + 0.09], [0, t + 0.03]], 9); return; }
+  if (tip === 'dor') { b.lathe(x, z, [[R, t], [R * 1.08, t + 0.05], [R, t + 0.08], [R * 1.4, t + 0.2]], 20); b.box(x, z, t + 0.2, 0.14, R * 1.5, R * 1.5, 1, 0, 5, true); return; }
+  b.lathe(x, z, [[R, t], [R * 0.98, t + 0.3], [R * 1.35, t + 0.5]], 16); b.box(x, z, t + 0.5, 0.12, R * 1.55, R * 1.55, 1, 0, 5, true);
+  for (const [n, y0, hh, o] of [[8, t, 0.24, 0], [8, t + 0.14, 0.3, PI / 8]]) for (let i = 0; i < n; i++) { const a = (i / n) * 2 * PI + o, s = sin(a), c = cos(a), P = (u: number, q: number, yy: number): P3 => [x + s * q + c * u, y0 + yy, z + c * q - s * u], w = R * 0.36; b.quad(P(-w, R * 1.02, 0), P(w, R * 1.02, 0), P(w * 0.8, R * 1.16, hh * 0.8), P(-w * 0.8, R * 1.16, hh * 0.8), [s, 0.1, c], [0, 0, 1, 0, 1, 1, 0, 1]); b.quad(P(-w * 0.8, R * 1.16, hh * 0.8), P(w * 0.8, R * 1.16, hh * 0.8), P(w * 0.4, R * 1.5, hh * 0.86), P(-w * 0.4, R * 1.5, hh * 0.86), [s * 0.4, 1, c * 0.4], [0, 0, 1, 0, 1, 1, 0, 1]); }
 }
-const P = { cream: '#ece2cb', ochre: '#c9923f', red: '#a8442e', blue: '#2f5f7d', dblue: '#1f3a4d', green: '#4d7350', black: '#2a2520', white: '#f4efe2', pink: '#d39a86', brown: '#6e3f2a' };
-/** Meander kuşaklı rozet */
-const designA: Col = (x, y) => { const W = 72, H = 52, b = Math.min(x, y, W - 1 - x, H - 1 - y);
-  if (b < 2) return P.black; if (b < 8) { const u = (x + y) % 8, v = b - 2; return (u < 4) !== (v < 3) ? P.red : P.cream; } if (b < 10) return P.black;
-  const cx = W / 2, cy = H / 2, d = Math.hypot(x - cx, y - cy), a = Math.atan2(y - cy, x - cx);
-  if (d < 4) return P.ochre; if (d < 9) return Math.cos(a * 8) > 0 ? P.red : P.white; if (d < 11) return P.black; if (d < 15) return Math.sin(a * 16 + d) > 0 ? P.blue : P.cream; if (d < 16.5) return P.black;
-  return (Math.floor(x / 4) + Math.floor(y / 4)) % 2 ? P.cream : P.white; };
-/** Baklava ızgaralı, dalga kuşaklı */
-const designB: Col = (x, y) => { const W = 72, H = 52, b = Math.min(x, y, W - 1 - x, H - 1 - y);
-  if (b < 2) return P.dblue; if (b < 7) { const w = Math.sin((x + y) * 0.55) * 2 + 3.5; return b - 2 < w ? P.blue : P.cream; } if (b < 9) return P.dblue;
-  const u = ((x + y) % 10 + 10) % 10, v = ((x - y) % 10 + 10) % 10; if (u === 0 || v === 0) return P.brown; return (Math.floor((x + y) / 10) + Math.floor((x - y + 100) / 10)) % 2 ? P.ochre : P.green; };
-/** Yıldız ve iç içe halkalar */
-const designC: Col = (x, y) => { const W = 72, H = 52, b = Math.min(x, y, W - 1 - x, H - 1 - y), cx = W / 2, cy = H / 2, dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
-  if (b < 3) return P.black; if (b < 5) return P.ochre; const star = 10 + 5 * Math.cos(a * 8); if (d < star) return d < 4 ? P.white : P.red;
-  if (d < star + 2) return P.black; return Math.floor(d / 3) % 2 ? P.cream : P.pink; };
-/** Restorasyon panosu: madalyon içinde kuş (temsilî) */
-const designD: Col = (x, y) => { const N = 48, cx = N / 2, cy = N / 2, dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
-  if (d > 22) return (x + y) % 6 < 3 ? P.red : P.cream; if (d > 20) return P.black; if (d > 17.5) return Math.cos(a * 12) > 0 ? P.ochre : P.blue; if (d > 16.5) return P.black;
-  const tail = dx < 0 && Math.abs(dy - 2) < -dx * 0.9 && d < 15; if (tail) return Math.floor(Math.hypot(dx, dy - 2) / 2.5) % 2 ? P.green : P.blue;
-  const body = Math.hypot((dx - 2) / 6, (dy - 1) / 4) < 1; if (body) return P.dblue; const head = Math.hypot(dx - 8, dy + 4) < 2.6; if (head) return x === Math.round(cx + 9) && y === Math.round(cy - 5) ? P.white : P.dblue;
-  if (dx > 9.5 && dx < 13 && Math.abs(dy + 4) < 0.8) return P.ochre; if (y > cy + 5 && y < cy + 8 && Math.abs(dx - 2) < 1 && x % 3 === 0) return P.brown; if (y > cy + 9 && y < cy + 11) return P.green; return P.cream; };
-/** Gerçek eser fotoğrafları (Dosseman, CC BY-SA 4.0; kaynak photos.ts, bilgi kartında yazar ve lisans görünür). r: fotoğrafın kullanılan bölümü [x, y, genişlik, yükseklik], 0–1 */
-function photoTex(file: string, r: [number, number, number, number]) { const t = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}foto/${file}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(r[2], r[3]); t.offset.set(r[0], 1 - r[1] - r[3]); return t; }
+const G = ({ g, m, noCast }: { g: THREE.BufferGeometry; m: THREE.Material; noCast?: boolean }) => <mesh geometry={g} material={m} userData={{ noCast }} />;
+/** Yatay resim: üst kenarı -z yönünde */
+const yatay = (w: number, d: number) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-PI / 2); return g; };
 
-let puzzleURL = '';
-/** Bulmaca panelinde kullanılan aynı mozaiğin resmi (önbellekli) */
-export function puzzleImage(): string { if (!puzzleURL) puzzleURL = (tess(48, 48, designD, 6, 10).image as HTMLCanvasElement).toDataURL(); return puzzleURL; }
-
-/* ===================== müze binası ===================== */
-/** Restorasyon bulmacasının durumu (oyun yöneticisi yazar) */
-export const puzzleState = { rot: PUZZLE_START.slice() };
-export function useMosaicTextures() { return useMemo(() => ({ a: tess(72, 52, designA, 3), b: tess(72, 52, designB, 4), c: tess(72, 52, designC, 5), d: tess(48, 48, designD, 6, 10), face: photoTex('zeugma/cingene.jpg', [0.062, 0.02, 0.93, 0.95]), akhilleus: photoTex('zeugma/mozaik.jpg', [0.006, 0.01, 0.988, 0.98]) }), []); }
-/** Mars: miğferli, sağ eli mızrakta ayakta genç savaşçı (bronz; genel duruş fotoğraftan, ayrıntılar temsilî) */
-function marsGeo() { const p: Parts = [], cap = (a: [number, number, number], b: [number, number, number], r0: number, r1: number) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, 14), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), M = A.clone().add(B).multiplyScalar(0.5); g.applyQuaternion(q); g.translate(M.x, M.y, M.z); p.push(g); for (const [P, r] of [[A, r0], [B, r1]] as const) { const s = new THREE.SphereGeometry(r, 14, 10); s.translate(P.x, P.y, P.z); p.push(s); } }, ball = (x: number, y: number, z: number, sx: number, sy: number, sz: number) => { const g = new THREE.SphereGeometry(1, 22, 16); g.scale(sx, sy, sz); g.translate(x, y, z); p.push(g); };
-  cap([-0.1, 0.06, 0], [-0.095, 0.42, 0.02], 0.045, 0.058); cap([-0.095, 0.42, 0.02], [-0.075, 0.78, 0], 0.06, 0.088); cap([0.15, 0.06, -0.09], [0.13, 0.42, 0.03], 0.043, 0.056); cap([0.13, 0.42, 0.03], [0.08, 0.78, 0], 0.06, 0.088);   // bacaklar
-  ball(-0.1, 0.035, 0.05, 0.045, 0.035, 0.1); ball(0.16, 0.035, -0.03, 0.045, 0.035, 0.1); ball(0, 0.84, 0, 0.165, 0.11, 0.105); ball(0, 1, 0, 0.145, 0.16, 0.095); ball(0, 1.17, 0.005, 0.185, 0.15, 0.115); ball(-0.07, 1.19, 0.07, 0.075, 0.055, 0.045); ball(0.07, 1.19, 0.07, 0.075, 0.055, 0.045);   // kalça, bel, göğüs
-  cap([-0.19, 1.26, 0], [-0.36, 1.13, 0.05], 0.056, 0.044); cap([-0.36, 1.13, 0.05], [-0.37, 1.4, 0.14], 0.042, 0.032); ball(-0.37, 1.43, 0.15, 0.04, 0.045, 0.04); cap([0.19, 1.26, 0], [0.27, 1, 0], 0.056, 0.043); cap([0.27, 1, 0], [0.34, 0.86, 0.17], 0.04, 0.03); ball(0.345, 0.85, 0.2, 0.038, 0.035, 0.045);   // kollar
-  cap([0, 1.28, 0], [0, 1.38, 0.01], 0.055, 0.05); ball(0, 1.47, 0.015, 0.075, 0.095, 0.085); ball(0, 1.465, 0.1, 0.012, 0.022, 0.014); for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, y = 1.45 + 0.05 * Math.sin(i * 2.4); if (Math.cos(a) > 0.72) continue; ball(Math.sin(a) * 0.088, y, Math.cos(a) * 0.088, 0.028, 0.034, 0.028); }   // baş ve kıvırcık saç
-  const h = new THREE.SphereGeometry(0.098, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2); h.scale(1, 1.05, 1.08); h.translate(0, 1.515, 0.005); p.push(h); const br = new THREE.CylinderGeometry(0.112, 0.12, 0.014, 24); br.translate(0, 1.515, 0.012); p.push(br);   // miğfer
-  cap([-0.37, 0.02, 0.17], [-0.37, 1.95, 0.15], 0.011, 0.011); const tip = new THREE.ConeGeometry(0.025, 0.12, 8); tip.translate(-0.37, 2.01, 0.15); p.push(tip); const base = new THREE.CylinderGeometry(0.33, 0.35, 0.05, 24); base.translate(0, -0.02, 0.02); p.push(base); return merge(p); }
-/** Sütun: kaide, gövde (isteğe bağlı burgulu yiv) ve başlık */
-function column(h: number, r: number, twist: number) { const p: Parts = [], N = 96, K = twist ? 72 : 2, b = new THREE.CylinderGeometry(r * 0.9, r, h - 0.6, N, K, true), q = b.attributes.position as THREE.BufferAttribute, uv = b.attributes.uv as THREE.BufferAttribute;
-  for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), a = Math.atan2(z, x), k = 1 - 0.075 * Math.pow(Math.abs(Math.cos(a * (twist ? 5 : 10) + y * twist)), 3); q.setXYZ(i, x * k, y, z * k); uv.setXY(i, uv.getX(i) * 0.8, uv.getY(i) * 0.5); } b.computeVertexNormals(); b.translate(0, h / 2, 0); p.push(b);
-  slab(p, -r * 1.45, r * 1.45, -r * 1.45, r * 1.45, 0.14, 0, 1); for (const [y, rr] of [[0.2, 1.32], [0.27, 1.14]] as const) { const t = new THREE.TorusGeometry(r * rr * 0.86, 0.05, 8, 28); t.rotateX(Math.PI / 2); t.translate(0, y, 0); p.push(t); } const cp = new THREE.CylinderGeometry(r * 1.4, r * 0.92, 0.2, 28); cp.translate(0, h - 0.2, 0); p.push(cp); slab(p, -r * 1.45, r * 1.45, -r * 1.45, r * 1.45, 0.1, h - 0.1, 1); return merge(p); }
-function Antiquities({ m }: { m: Mats }) {
-  const g = useMemo(() => { const cols: Parts = []; COLS.forEach(([x, z], i) => { const c = column([2.9, 2.1, 2.7, 2.9, 2.4, 2.9][i], 0.24, 0); c.translate(x, 0, z); cols.push(c); }); const main = column(2.3, 0.27, 3.2); main.translate(MARS.x, 0.3, MARS.z); cols.push(main); const b = new THREE.CylinderGeometry(MARS.r, MARS.r, 0.3, 36); b.translate(MARS.x, 0.15, MARS.z); return { cols: merge(cols), base: b, mars: marsGeo() }; }, []);
-  const bronze = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5b5a45', metalness: 0.55, roughness: 0.42, emissive: '#1a1810' }), []);
-  return <group><mesh geometry={g.cols} material={m.plinth} castShadow receiveShadow /><mesh geometry={g.base} material={m.dark} receiveShadow /><mesh geometry={g.mars} material={bronze} position={[MARS.x, 2.65, MARS.z]} castShadow /></group>;
+/* ---------- iç mekân ---------- */
+const DELIK: Hole[] = [{ c: KAPI.c, w: KAPI.w, h: KAPI.h, y0: 0, kind: 'düz' }, ...PENCERE.map((c) => ({ c, w: 5.4, y0: 1.1, h: 6.9, kind: 'düz' as const }))];
+/** Korkuluklar: [x0,z0,x1,z1,y0,(y1)] */
+const KORKULUK: number[][] = [[-17, 4.6, -7, 4.6, 0], [-7, 4.6, -7, 8.6, 0], [-7, 8.6, -3, 8.6, 0], [-3, 8.6, -3, 4.6, 0], [-3, 4.6, 13.8, 4.6, 0], [13.8, 4.6, 13.8, 7.2, 0], [13.8, 7.2, 16, 7.2, 0], [16, 4.6, 29.5, 4.6, 0], [-17, 4.6, -17, 16.4, 0], [29.5, 7.2, 29.5, 8.5, 0], [29.5, 8.5, 34, 8.5, 0], [34, 8.5, 34, 16.4, 0],
+  [-8.5, -0.25, 24.7, -0.25, UST], [-8.5, -16.6, -8.5, -0.25, UST], [24.7, -16.6, 24.7, -0.25, UST], [-17, 4.6, 29.5, 4.6, UST], [29.5, 7.2, 29.5, 16.4, UST], [-17, 4.6, -17, 16.4, UST], ...MERDIVEN.map((m) => [m.x0, m.z1, m.x1, m.z1, m.a, m.b]), [16, 4.68, 29.5, 4.68, 0, UST], [16, 4.68, 29.5, 4.68, ALT, 0]];
+function kabuk() {
+  const B = { karo: new Buf(), duvar: new Buf(), tavan: new Buf(), kara: new Buf(), kolon: new Buf(), cam: new Buf(), tahta: new Buf(), siyah: new Buf(), beyaz: new Buf(), isikli: new Buf(), serit: new Buf(), camyol: new Buf(), manzara: new Buf(), kup: new Buf() };
+  for (const d of DOSEMELER) { const y = d.y, k = y === ALT ? 0.3 : 0.42; B.karo.quad([d.x0, y, d.z0], [d.x1, y, d.z0], [d.x1, y, d.z1], [d.x0, y, d.z1], [0, 1, 0], [d.x0 / 2.8, d.z0 / 2.8, d.x1 / 2.8, d.z0 / 2.8, d.x1 / 2.8, d.z1 / 2.8, d.x0 / 2.8, d.z1 / 2.8]); if (y > ALT) { const u = new Buf(); u.box((d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2, y - k, k - 0.004, (d.x1 - d.x0) / 2, (d.z1 - d.z0) / 2, 1, 0, 5, true); B.tavan.p.push(...u.p); B.tavan.n.push(...u.n); B.tavan.u.push(...u.u); } }
+  // dış duvarların iç yüzü ve tavan
+  face(B.duvar, { o: [0, -16.58], u: [1, 0], n: [0, 1] }, -42, 58, 0, TAVAN, []); face(B.duvar, { o: [0, 16.42], u: [1, 0], n: [0, -1] }, -33.4, 49.6, 0, TAVAN, DELIK, 0.4); face(B.duvar, { o: [57.98, 0], u: [0, 1], n: [-1, 0] }, -16.6, 5, 0, TAVAN, []);
+  const [VA, VB] = VEREV, verevX = (z: number) => VA[0] + ((VB[0] - VA[0]) * (z - VA[1])) / (VB[1] - VA[1]) + 0.6; B.tavan.flat([[verevX(-16.6), -16.6], [58, -16.6], [58, 16.4], [verevX(16.4), 16.4]], TAVAN, 5, true); for (let x = -30.6; x < 58; x += 4.25) B.kara.box(x, -0.1, TAVAN - 0.5, 0.5, 0.12, 16.4, 1, 0, 5, true); for (const z of [-11, -4, 2.4, 10.5]) B.siyah.box(12.5, z, TAVAN - 0.72, 0.1, 44.5, 0.05, 1, 0, 5, true);
+  const spot = (x: number, y: number, z: number) => { B.siyah.box(x, z, y - 0.24, 0.24, 0.07, 0.07); B.isikli.box(x, z, y - 0.27, 0.03, 0.055, 0.055, 1, 0, 5, true); };
+  for (let x = -30; x < 57; x += 3.2) for (const z of [-11, -4, 2.4, 10.5]) if (x < 50 || z > 0) spot(x, TAVAN - 0.72, z); for (let x = -29; x < 57; x += 3.2) for (const z of [-13, -7, 0.8, 3]) if (x < -9 || x > 25 || z > 0) spot(x, UST - 0.42, z); for (const x of [-28, -23.5, -19]) spot(x, UST - 0.42, 12);
+  for (const w of DUVARLAR) if (w.k === 'ic' || w.k === 'kara') (w.k === 'ic' ? B.duvar : B.kara).box((w.x0 + w.x1) / 2, (w.z0 + w.z1) / 2, w.y0, w.y1 - w.y0, max(abs(w.x1 - w.x0), w.t) / 2, max(abs(w.z1 - w.z0), w.t) / 2);
+  B.kara.box(54, -9.2, UST + 3.6, 0.1, 4, 7.5, 1, 0, 5, true); for (const [x, z, a, c] of [[50.2, -4.2, 0.02, 2.2], [51.4, -3.4, 0.02, 1.6], [53.1, -5, 0.02, 1.5], [54.8, -3.4, 0.02, 1.5], [57.8, -4.2, 0.02, 2.2], [55, -6.75, 2.6, 0.02]]) B.serit.box(x, z, UST, 0.04, a, c);
+  for (const b of BLOKLAR) B.kolon.box((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, b.y0, b.y1 - b.y0, (b.x1 - b.x0) / 2, (b.z1 - b.z0) / 2); for (const y of [0, UST]) for (const z of [7.8, 10]) { B.siyah.box(-20.6, z, y, 2.3, 0.03, 0.82); for (const s of [-0.37, 0.37]) B.kup.box(-20.63, z + s, y + 0.02, 2.18, 0.03, 0.36); } for (const [x, z] of KOLON) B.kolon.box(x, z, ALT, TAVAN - ALT, 0.4, 0.4);
+  // korkuluk: cam, turuncu tutamak
+  for (const [x0, z0, x1, z1, a, b = a] of KORKULUK) { const L = hypot(x1 - x0, z1 - z0), n = max(1, Math.round(L / 1.5)), P = (t: number, h: number): P3 => [x0 + (x1 - x0) * t, a + (b - a) * t + h, z0 + (z1 - z0) * t], N: P3 = [(z1 - z0) / L, 0, -(x1 - x0) / L]; B.cam.quad(P(0, 0.08), P(1, 0.08), P(1, 0.98), P(0, 0.98), N, [0, 0, 1, 0, 1, 1, 0, 1]);
+    const e = 0.035, Q = (t: number, h: number, s: number): P3 => { const p = P(t, h); return [p[0] + N[0] * s, p[1], p[2] + N[2] * s]; }; for (const [h0, s0, h1, s1, nn] of [[1.05, -e, 1.05, e, [0, 1, 0]], [0.99, -e, 0.99, e, [0, -1, 0]], [0.99, e, 1.05, e, N], [0.99, -e, 1.05, -e, [-N[0], 0, -N[2]]]] as [number, number, number, number, P3][]) B.tahta.quad(Q(0, h0, s0), Q(1, h0, s0), Q(1, h1, s1), Q(0, h1, s1), nn, [0, 0, 1, 0, 1, 1, 0, 1]);
+    for (let i = 0; i <= n; i++) { const p = P(i / n, 0); B.siyah.box(p[0], p[2], p[1], 0.99, 0.018, 0.018); } }
+  for (const m of MERDIVEN) { const n = Math.round((m.b - m.a) / 0.178), d = (m.x1 - m.x0) / n; for (let i = 0; i < n; i++) B.karo.box(m.x0 + (i + 0.5) * d, 5.9, m.a + ((m.b - m.a) * (i + 0.5)) / n - 0.16, 0.16, d / 2 + 0.02, 1.27, 1, 0, 2.8, true); for (const z of [4.72, 7.12]) { const P = (t: number, h: number): P3 => [m.x0 + (m.x1 - m.x0) * t, m.a + (m.b - m.a) * t + h, z]; B.siyah.quad(P(0, -0.34), P(1, -0.34), P(1, 0.06), P(0, 0.06), [0, 0, 1], [0, 0, 1, 0, 1, 1, 0, 1]); B.siyah.quad(P(0, -0.34), P(1, -0.34), P(1, 0.06), P(0, 0.06), [0, 0, -1], [0, 0, 1, 0, 1, 1, 0, 1]); } }
+  for (const c of CAMYOL) { const y0 = c.y > 1 ? UST : 0; kutu(B.camyol, c, y0 + 0.02, c.y); for (const z of [c.z0, c.z1]) B.siyah.box((c.x0 + c.x1) / 2, z, c.y - 0.05, 0.055, (c.x1 - c.x0) / 2, 0.03); for (const x of [c.x0, c.x1]) B.siyah.box(x, (c.z0 + c.z1) / 2, c.y - 0.05, 0.055, 0.03, (c.z1 - c.z0) / 2); }
+  B.manzara.quad([-6, 2.3, -16.5], [33.3, 2.3, -16.5], [33.3, 9, -16.5], [-6, 9, -16.5], [0, 0, 1], [0, 0, 1, 0, 1, 1, 0, 1]);
+  kutu(B.kup, MASA_GISE, 0, 1.05); kutu(B.siyah, { x0: MASA_GISE.x0 - 0.05, x1: MASA_GISE.x1 + 0.08, z0: MASA_GISE.z0 - 0.08, z1: MASA_GISE.z1 + 0.08 }, 1.05, 1.1); for (const [x, z] of TURNIKE) { B.kup.box(x, z, 0, 0.98, 0.11, 0.55); B.siyah.box(x + 0.35, z, 0.82, 0.04, 0.26, 0.02); }
+  for (const [x, z, y, a, c] of [[-3, 1.9, 0, 0.9, 0.22], [27, 1.9, 0, 0.9, 0.22], [39, -3, 0, 0.9, 0.22], [22, 14.6, ALT, 0.9, 0.22], [33, -3, UST, 0.9, 0.22], [-15, -3, UST, 0.9, 0.22]]) { B.siyah.box(x, z, y + 0.3, 0.12, a, c, 1, 0, 5, true); for (const s of [-0.7, 0.7]) B.siyah.box(x + s * a, z, y, 0.3, 0.04, c * 0.8); }
+  B.siyah.box(55, -14.4, UST, 0.9, 1.9, 0.02); B.beyaz.box(MARS.x, MARS.z, ALT, 0.9, 0.55, 0.55); B.beyaz.box(DEMETER[0], DEMETER[1], 0, 0.32, 0.62, 0.62);
+  return Object.fromEntries(Object.entries(B).map(([k, b]) => [k, b.geo()])) as Record<keyof typeof B, THREE.BufferGeometry>;
 }
-export function Museum({ m, tier }: { m: Mats; tier: Tier }) {
-  const tx = useMosaicTextures();
-  const mats = useMemo(() => { const plaster = canvasTex(256, 256, (g, r) => { g.fillStyle = '#efe9dc'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '160,150,130' : '255,255,250'},${r() * 0.05})`; g.fillRect(r() * 256, r() * 256, 6, 6); } });
-    const floor = canvasTex(256, 256, (g, r) => { for (let y = 0; y < 256; y += 128) for (let x = 0; x < 256; x += 128) { const v = 0.92 + r() * 0.08; g.fillStyle = `rgb(${(214 * v) | 0},${(204 * v) | 0},${(186 * v) | 0})`; g.fillRect(x, y, 128, 128); g.strokeStyle = 'rgba(90,80,64,0.35)'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, 126, 126); } for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(120,110,90,${r() * 0.08})`; g.fillRect(r() * 256, r() * 256, 4, 1); } });
-    floor.repeat.set(20, 14);
-    const clad = canvasTex(256, 256, (g, r) => { g.fillStyle = '#b5a485'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 64) for (let x = 0; x < 256; x += 128) { const v = 0.9 + r() * 0.12, o = (y / 64) % 2 ? 64 : 0; g.fillStyle = `rgb(${(222 * v) | 0},${(206 * v) | 0},${(172 * v) | 0})`; g.fillRect(x + o - 128, y, 126, 62); g.fillRect(x + o, y, 126, 62); } for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(150,128,90,${r() * 0.12})`; g.fillRect(r() * 256, r() * 256, 1 + r() * 3, 1); } });
-    clad.repeat.set(0.45, 0.45);
-    return { gallery: new THREE.MeshStandardMaterial({ map: plaster, color: '#8d8a88', roughness: 0.95 }), plaster: new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.92 }), floor: new THREE.MeshStandardMaterial({ map: floor, roughness: 0.35, metalness: 0.05 }), clad: new THREE.MeshStandardMaterial({ map: clad, roughness: 0.85 }),
-      darkWall: new THREE.MeshStandardMaterial({ color: '#1e1c1b', roughness: 1 }), rail: new THREE.MeshStandardMaterial({ color: '#4a4540', roughness: 0.4, metalness: 0.6 }), wood: new THREE.MeshStandardMaterial({ color: '#7a5636', roughness: 0.7 }),
-      light: new THREE.MeshStandardMaterial({ color: '#fffaf0', emissive: '#fff4dc', emissiveIntensity: 0.9 }), glassDoor: new THREE.MeshStandardMaterial({ color: '#3d4b52', roughness: 0.1, metalness: 0.6 }) }; }, []);
-  const walls = useMemo(() => { const p: Parts = [], B = BUILD, t = WALL_T, y = 0;
-    slab(p, B.x0, B.x1, B.z0, B.z0 + t, H, y); slab(p, B.x0, B.x0 + t, B.z0, B.z1, H, y); slab(p, B.x1 - t, B.x1, B.z0, B.z1, H, y);
-    slab(p, B.x0, HOL_DOOR.x0, B.z1 - t, B.z1, H, y); slab(p, HOL_DOOR.x1, B.x1, B.z1 - t, B.z1, H, y);
-    slab(p, HOL_DOOR.x0, HOL_DOOR.x1, B.z1 - t, B.z1, H - 3.2, y + 3.2);
-    slab(p, B.x0, HOL_DOOR.x0, ROOMS.hol.z0 - t, ROOMS.hol.z0, H, y); slab(p, HOL_DOOR.x1, B.x1, ROOMS.hol.z0 - t, ROOMS.hol.z0, H, y); slab(p, HOL_DOOR.x0, HOL_DOOR.x1, ROOMS.hol.z0 - t, ROOMS.hol.z0, H - 3.4, y + 3.4);
-    slab(p, B.x0, DARK_DOOR.x0 - 0.2, ROOMS.salon.z0 - 0.3, ROOMS.salon.z0, H, y); slab(p, DARK_DOOR.x1 + 0.2, B.x1, ROOMS.salon.z0 - 0.3, ROOMS.salon.z0, H, y); slab(p, DARK_DOOR.x0 - 0.2, DARK_DOOR.x1 + 0.2, ROOMS.salon.z0 - 0.3, ROOMS.salon.z0, H - 3.2, y + 3.2);
-    slab(p, B.x0, ROOMS.karanlik.x0 - 0.2, B.z0, ROOMS.salon.z0 - 0.3, H, y);
-    return merge(p); }, []);
-  // dış kaplama: taş paneller, giriş saçağı, cam kapı, ad levhası; çatı parapeti ve üst ışık bandı
-  const shell = useMemo(() => { const c: Parts = [], dk: Parts = [], B = BUILD, e = 0.15;
-    slab(c, B.x0 - e, B.x1 + e, B.z0 - e, B.z0, H + 0.8, 0); slab(c, B.x0 - e, B.x0, B.z0, B.z1 + e, H + 0.8, 0); slab(c, B.x1, B.x1 + e, B.z0, B.z1 + e, H + 0.8, 0);
-    slab(c, B.x0 - e, HOL_DOOR.x0 - 1.2, B.z1, B.z1 + e, H + 0.8, 0); slab(c, HOL_DOOR.x1 + 1.2, B.x1 + e, B.z1, B.z1 + e, H + 0.8, 0); slab(c, HOL_DOOR.x0 - 1.2, HOL_DOOR.x1 + 1.2, B.z1, B.z1 + e, H + 0.8 - 3.6, 3.6);
-    slab(c, HOL_DOOR.x0 - 3.5, HOL_DOOR.x1 + 3.5, B.z1, B.z1 + 4, 0.35, 3.7);   // saçak
-    for (const x of [HOL_DOOR.x0 - 3.2, HOL_DOOR.x1 + 3.2]) slab(c, x - 0.15, x + 0.15, B.z1 + 3.6, B.z1 + 3.9, 3.7, 0);
-    for (let x = B.x0 + 2; x < B.x1 - 1; x += 3) { if (Math.abs(x) < 5) continue; dk.push(bx(1.6, 0.9, 0.06, 1).translate(x, H - 0.5, B.z1 + e + 0.03)); dk.push(bx(1.6, 0.9, 0.06, 1).translate(x, H - 0.5, B.z0 - e - 0.03)); }
-    for (let z = B.z0 + 2; z < B.z1 - 1; z += 3) { dk.push(bx(0.06, 0.9, 1.6, 1).translate(B.x1 + e + 0.03, H - 0.5, z)); dk.push(bx(0.06, 0.9, 1.6, 1).translate(B.x0 - e - 0.03, H - 0.5, z)); }
-    for (const sx of [-1, 1]) dk.push(bx(1.15, 3.1, 0.05, 1).translate(sx * 1.3, 1.55, B.z1 + 0.02));
-    return { c: merge(c), dk: merge(dk) }; }, []);
-  const nameTex = useMemo(() => canvasTex(1024, 128, (g) => { g.fillStyle = '#3a342c'; g.fillRect(0, 0, 1024, 128); g.fillStyle = '#efe6d2'; g.font = 'bold 64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ZEUGMA MOZAİK MÜZESİ', 512, 66); }), []);
-  const roof = useMemo(() => { const g = bx(BUILD.x1 - BUILD.x0 + 0.4, 0.5, BUILD.z1 - BUILD.z0 + 0.4, 2); g.translate(0, H + 0.25, 0); return g; }, []);
-  const floors = useMemo(() => { const g = new THREE.PlaneGeometry(BUILD.x1 - BUILD.x0 - 1.4, ROOMS.hol.z1 - ROOMS.salon.z0 + 0.6); g.rotateX(-Math.PI / 2); g.translate(0, 0.02, (ROOMS.salon.z0 + ROOMS.hol.z1) / 2); return g; }, []);
-  // tavan ışık şeritleri
-  const lights = useMemo(() => { const p: Parts = []; for (let x = -16; x <= 16; x += 8) for (const z of [-3.5, 0.5, 4, 9.6]) p.push(new THREE.PlaneGeometry(4, 0.35).rotateX(Math.PI / 2).translate(x, H - 0.02, z)); return merge(p); }, []);
-  // zemin mozaikleri: taş bordür + korkuluk direkleri ve tutamak
-  const pits = useMemo(() => { const st: Parts = [], rl: Parts = [];
-    for (const c of CASES) { const e = 0.35, x0 = c.x0 - e, x1 = c.x1 + e, z0 = c.z0 - e, z1 = c.z1 + e;
-      slab(st, x0, x1, z0, z0 + 0.3, 0.18, 0, 1); slab(st, x0, x1, z1 - 0.3, z1, 0.18, 0, 1); slab(st, x0, x0 + 0.3, z0, z1, 0.18, 0, 1); slab(st, x1 - 0.3, x1, z0, z1, 0.18, 0, 1);
-      for (const [px, pz] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1], [(x0 + x1) / 2, z0], [(x0 + x1) / 2, z1]]) rl.push(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8).translate(px, 0.45, pz));
-      rl.push(bx(x1 - x0, 0.04, 0.04, 1).translate((x0 + x1) / 2, 0.9, z0), bx(x1 - x0, 0.04, 0.04, 1).translate((x0 + x1) / 2, 0.9, z1), bx(0.04, 0.04, z1 - z0, 1).translate(x0, 0.9, (z0 + z1) / 2), bx(0.04, 0.04, z1 - z0, 1).translate(x1, 0.9, (z0 + z1) / 2)); }
-    return { st: merge(st), rl: merge(rl) }; }, []);
-  const designs = [tx.a, tx.b, tx.c];
-  // karanlık salon: koyu iç kaplama
-  const dark = useMemo(() => { const p: Parts = [], R = ROOMS.karanlik; slab(p, R.x0 - 0.05, R.x1, R.z0 - 0.05, R.z0, H, 0, 1); slab(p, R.x1 - 0.02, R.x1, R.z0, R.z1, H, 0, 1); slab(p, R.x0 - 0.05, R.x0, R.z0, R.z1, H, 0, 1);
-    slab(p, R.x0, DARK_DOOR.x0 - 0.2, R.z1 - 0.32, R.z1 - 0.3, H, 0, 1); slab(p, DARK_DOOR.x1 + 0.2, R.x1, R.z1 - 0.32, R.z1 - 0.3, H, 0, 1);
-    const f = new THREE.PlaneGeometry(R.x1 - R.x0, R.z1 - R.z0); f.rotateX(-Math.PI / 2); f.translate((R.x0 + R.x1) / 2, 0.03, (R.z0 + R.z1) / 2); p.push(f);
-    const c = new THREE.PlaneGeometry(R.x1 - R.x0, R.z1 - R.z0); c.rotateX(Math.PI / 2); c.translate((R.x0 + R.x1) / 2, H - 0.03, (R.z0 + R.z1) / 2); p.push(c); return merge(p); }, []);
-  const spotRef = useRef<THREE.SpotLight>(null), tgt = useMemo(() => { const o = new THREE.Object3D(); o.position.set(SPOTLIGHT.x, 1.9, SPOTLIGHT.z - 0.4); return o; }, []);
-  useEffect(() => { if (spotRef.current) spotRef.current.target = tgt; }, [tgt]);
-  return <group>
-    <mesh geometry={walls} material={mats.gallery} castShadow receiveShadow />
-    <mesh geometry={shell.c} material={mats.clad} castShadow receiveShadow />
-    <mesh geometry={shell.dk} material={mats.glassDoor} />
-    <mesh position={[0, 4.6, BUILD.z1 + 0.18]}><planeGeometry args={[7, 0.88]} /><meshStandardMaterial map={nameTex} roughness={0.6} /></mesh>
-    <mesh geometry={roof} material={m.roof} castShadow receiveShadow />
-    <mesh rotation-x={Math.PI / 2} position={[0, H - 0.01, 0]}><planeGeometry args={[BUILD.x1 - BUILD.x0, BUILD.z1 - BUILD.z0]} /><primitive object={mats.plaster} attach="material" /></mesh>
-    <mesh geometry={lights} material={mats.light} />
-    <mesh geometry={floors} material={mats.floor} receiveShadow />
-    <mesh geometry={pits.st} material={m.plinth} castShadow receiveShadow />
-    <mesh geometry={pits.rl} material={mats.rail} />
-    {CASES.map((c, i) => <mesh key={i} rotation-x={-Math.PI / 2} position={[(c.x0 + c.x1) / 2, 0.06, (c.z0 + c.z1) / 2]} receiveShadow><planeGeometry args={[c.x1 - c.x0 + 0.1, c.z1 - c.z0 + 0.1]} /><meshStandardMaterial map={designs[i % 3]} roughness={0.55} /></mesh>)}
-    {/* duvar mozaikleri */}
-    <mesh position={[-8, 2.4, ROOMS.salon.z0 + 0.02]}><planeGeometry args={[5, 3.6]} /><meshStandardMaterial map={tx.akhilleus} roughness={0.55} /></mesh>
-    <mesh position={[ROOMS.salon.x1 - 0.02, 2.4, 2]} rotation-y={-Math.PI / 2}><planeGeometry args={[5, 3.6]} /><meshStandardMaterial map={tx.b} roughness={0.55} /></mesh>
-    {/* restorasyon masası ve döndürülebilir 3×3 pano */}
-    <RestoreTable tex={tx.d} wood={mats.wood} />
-    <Antiquities m={m} />
-    {/* karanlık salon ve portre */}
-    <mesh geometry={dark} material={mats.darkWall} receiveShadow />
-    <mesh position={[SPOTLIGHT.x, 0.55, SPOTLIGHT.z]} castShadow receiveShadow><boxGeometry args={[1.6, 1.1, 1.2]} /><primitive object={mats.darkWall} attach="material" /></mesh>
-    <group position={[SPOTLIGHT.x, 1.95, SPOTLIGHT.z - 0.3]} rotation-x={-0.12}>
-      <mesh position={[0, 0, -0.06]}><boxGeometry args={[2.02, 1.4, 0.1]} /><primitive object={mats.rail} attach="material" /></mesh>
-      <mesh><planeGeometry args={[1.86, 1.266]} /><meshStandardMaterial map={tx.face} roughness={0.5} /></mesh>
-    </group>
-    <spotLight ref={spotRef} position={[SPOTLIGHT.x, H - 0.3, SPOTLIGHT.z + 2.4]} angle={0.32} penumbra={0.5} intensity={tier === 'low' ? 26 : 34} distance={9} decay={1.6} color="#fff0d6" />
-    <primitive object={tgt} />
-    <pointLight position={[0, H - 0.6, 0]} color="#fff1d6" intensity={tier === 'low' ? 30 : 50} distance={15} decay={2} />
-    <pointLight position={[0, H - 0.6, 9.6]} color="#fff1d6" intensity={25} distance={12} decay={2} />
+/** Eser kaideleri, çerçeveler, ip engeller, bilgi levhaları */
+function eserler() {
+  const kaide = new Buf(), siyah = new Buf(), et = new Buf(), sut = new Buf(), cakil = new Buf(), panel = (id: string, x: number, y: number, z: number, f = 1) => { const i = ETIKET.findIndex((e) => e[0] === id); if (i < 0) return; siyah.box(x, z, y, 0.86, 0.03, 0.03); const u0 = (i % 2) / 2 + 0.004, u1 = u0 + 0.49, v1 = 1 - (i >> 1) / 8 - 0.004, v0 = v1 - 0.117, a = 0.42, P = (s: number, t: number): P3 => [x + s * a * f, y + 0.86 + t * 0.14, z + (0.09 - t * 0.17) * f]; et.quad(P(-1, 0), P(1, 0), P(1, 1), P(-1, 1), [0, 0.7, 0.6], [u0, v0, u1, v0, u1, v1, u0, v1]); siyah.quad(P(-1, 0), P(1, 0), P(1, 1), P(-1, 1), [0, -0.7, -0.6], [0, 0, 1, 0, 1, 1, 0, 1]); };
+  for (const m of ZEMIN) { kutu(kaide, { x0: m.x - m.w / 2 - 0.12, x1: m.x + m.w / 2 + 0.12, z0: m.z - m.d / 2 - 0.12, z1: m.z + m.d / 2 + 0.12 }, m.y, m.y + m.h - 0.012); if (m.r === 'oval') continue; const e = 0.2, X = [m.x - m.w / 2 - e, m.x + m.w / 2 + e], Z = [m.z - m.d / 2 - e, m.z + m.d / 2 + e]; for (const x of X) for (const z of Z) siyah.box(x, z, m.y, 0.5, 0.016, 0.016); for (const z of Z) siyah.box(m.x, z, m.y + 0.47, 0.014, m.w / 2 + e, 0.007); for (const x of X) siyah.box(x, m.z, m.y + 0.47, 0.014, 0.007, m.d / 2 + e); panel(m.r, m.x + min(1.6, m.w * 0.3), m.y, Z[1] + 0.02); }
+  for (const p of PANO) { if (p.r === 'apsis' || p.egim) continue; const c = cos(p.ry), s = sin(p.ry); siyah.box(p.x - s * 0.05, p.z - c * 0.05, p.y - p.h / 2 - 0.06, p.h + 0.12, p.w / 2 + 0.06, 0.04, c, -s); }
+  panel('dionysos', 47.4, UST, -15.9); panel('europa', 40, UST, -14.6); panel('cingene', 53.4, UST, -14.1); panel('mars', -4, 0, 8.25, -1); panel('metiochos', -11, UST, -15.9); panel('fresk1', 1.4, 0, -11.9);
+  { const e = PANO.find((p) => p.r === 'europa')!; for (const s of [-1.6, 1.6]) siyah.box(e.x + s, e.z - 0.2, UST, 3, 0.05, 0.05); siyah.box(e.x, e.z + 0.12, UST, 0.18, e.w / 2 + 0.1, 0.1); }
+  for (const s of SUTUN) sutun(sut, s.x, s.z, s.y, s.h, s.r, s.tip, s.h < 3.5); for (const [a, b] of [[6, 9], [12, 15]]) sut.box((a + b) / 2, -14.5, 4.1, 0.45, (b - a) / 2 + 0.4, 0.34, 1, 0, 5, true);
+  sut.box(MARS.x, MARS.z, ALT + 0.9, 0.2, 0.4, 0.4); yivli(sut, MARS.x, MARS.z, ALT + 1.1, MARS.ust - ALT - 1.6, 0.27, 16, 3.4); sut.lathe(MARS.x, MARS.z, [[0.24, MARS.ust - 0.5], [0.36, MARS.ust - 0.2]], 16); sut.box(MARS.x, MARS.z, MARS.ust - 0.2, 0.16, 0.38, 0.38, 1, 0, 5, true);
+  kutu(kaide, TEPSI, UST, UST + TEPSI.h); kutu(cakil, { x0: TEPSI.x0 + 0.12, x1: TEPSI.x1 - 0.12, z0: TEPSI.z0 + 0.12, z1: TEPSI.z1 - 0.12 }, UST + 0.1, UST + TEPSI.h + 0.02); kutu(cakil, { x0: 1.4, x1: 7.4, z0: 8.4, z1: 14.4 }, ALT, ALT + 0.14);
+  siyah.box((PANO_MASA.x0 + PANO_MASA.x1) / 2, (PANO_MASA.z0 + PANO_MASA.z1) / 2, 0.78, 0.07, 1.1, 1.1, 1, 0, 5, true); for (const x of [PANO_MASA.x0 + 0.1, PANO_MASA.x1 - 0.1]) for (const z of [PANO_MASA.z0 + 0.1, PANO_MASA.z1 - 0.1]) siyah.box(x, z, 0, 0.78, 0.05, 0.05);
+  return { kaide: kaide.geo(), siyah: siyah.geo(), et: et.geo(), sut: sut.geo(), cakil: cakil.geo() };
+}
+/** Antik duvarlar: kenarları kırık bloklar, düzensiz üst sıra; arka duvarın taş kuşağı */
+function bloklar() { const r = rng(91), out: { p: P3; s: P3; r: P3 }[][] = [[], [], []];
+  const dizi = (x0: number, z0: number, x1: number, z1: number, y0: number, h: number, t: number, duz = false) => { const L = hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, k = 0.42, n = max(1, Math.round(h / k)); for (let j = 0; j < n; j++) { let s = -r() * 0.4; while (s < L) { const w = 0.55 + r() * 0.5, a = max(0, s), b = min(L, s + w); s += w; if (b - a < 0.16) continue; if (!duz && j >= n - 2 && j > 0 && r() < (j === n - 1 ? 0.55 : 0.2)) continue; const m = (a + b) / 2; out[(r() * 3) | 0].push({ p: [x0 + ux * m, y0 + (j + 0.5) * (h / n), z0 + uz * m], s: [(b - a) * 1.03, (h / n) * 1.04, t * (0.92 + r() * 0.12)], r: [0, -Math.atan2(uz, ux) + (r() - 0.5) * 0.03, 0] }); } } };
+  for (const w of DUVARLAR) if (w.k === 'antik') dizi(w.x0, w.z0, w.x1, w.z1, w.y0, w.y1 - w.y0, w.t, w.y1 > 2.5); dizi(4.4, -16.4, 33.2, -16.4, 0, 3.2, 0.34); return out; }
+
+export function Ic({ m, low }: { m: Mats; low: boolean }) {
+  const K = useMemo(kabuk, []), E = useMemo(eserler, []), blok = useMemo(bloklar, []), tasG = useMemo(() => [1, 2, 3].map((s) => chipped(s, 0.07)), []), H = useMemo(() => ({ mars: marsGeo(), otur: oturanGeo(), cakil: pebble(4) }), []);
+  const cakil = useMemo(() => { const r = rng(17); return Array.from({ length: low ? 260 : 700 }, (_, i) => { const a = i % 2, x = a ? TEPSI.x0 + 0.2 + r() * (TEPSI.x1 - TEPSI.x0 - 0.4) : 1.5 + r() * 5.8, z = a ? TEPSI.z0 + 0.2 + r() * (TEPSI.z1 - TEPSI.z0 - 0.4) : 8.5 + r() * 5.8, s = 0.06 + r() * 0.09; return { p: [x, (a ? UST + TEPSI.h : ALT + 0.12) + 0.03, z] as P3, s: [s, s * 0.7, s] as P3, r: [r() * 3, r() * 3, 0] as P3 }; }); }, [low]);
+  return <group userData={{ noCast: true }}>
+    {(Object.keys(K) as (keyof typeof K)[]).map((k) => <G key={k} g={K[k]} m={m[k]} />)}
+    <G g={E.kaide} m={m.kaide} /><G g={E.siyah} m={m.siyah} /><G g={E.et} m={m.etiket} /><G g={E.sut} m={m.sutun} /><G g={E.cakil} m={m.cakil} />
+    {tasG.map((g, i) => <Inst key={i} geo={g} mat={m.antik} list={blok[i]} />)}<Inst geo={H.cakil} mat={m.cakil} list={cakil} />
+    {ZEMIN.map((z) => <Yatik key={z.r} m={m.res[z.r]} w={z.w} d={z.d} p={[z.x, z.y + z.h, z.z]} />)}
+    {([['parca', 29, -10.8, 1.7, 1.5], ['yildiz', 31.6, -10.6, 1.6, 1.6], ['aedikula', 29.2, -8.6, 1.3, 1.6], ['theonoe', 31.6, -8.5, 2, 1.5]] as [Resim, number, number, number, number][]).map(([r, x, z, w, d]) => <Yatik key={r} m={m.res[r]} w={w} d={d} p={[x, UST + TEPSI.h + 0.1, z]} />)}
+    {PANO.map((p, i) => <mesh key={i} position={[p.x, p.y, p.z]} rotation={[-(p.egim ?? 0), p.ry, 0, 'YXZ']} material={m.res[p.r]}><planeGeometry args={[p.w, p.h]} /></mesh>)}
+    <mesh geometry={H.mars} material={m.tunc} position={[MARS.x, MARS.ust, MARS.z]} rotation={[0, PI, 0]} />
+    <mesh geometry={H.otur} material={m.mermer} position={[DEMETER[0], 0.42, DEMETER[1]]} rotation={[0, 0.5, 0]} />
   </group>;
 }
-function RestoreTable({ tex, wood }: { tex: THREE.Texture; wood: THREE.Material }) {
-  const T = TABLE, cx = (T.x0 + T.x1) / 2, cz = (T.z0 + T.z1) / 2, S = Math.min(T.x1 - T.x0, T.z1 - T.z0) - 0.4, s = S / 3;
-  const tiles = useMemo(() => Array.from({ length: 9 }, (_, i) => { const t = tex.clone(); t.needsUpdate = true; t.repeat.set(1 / 3, 1 / 3); t.offset.set((i % 3) / 3, 1 - (Math.floor(i / 3) + 1) / 3); return t; }), [tex]);
-  const refs = useRef<(THREE.Mesh | null)[]>([]);
-  useFrame((_, dt) => { refs.current.forEach((mm, i) => { if (!mm) return; const target = -puzzleState.rot[i] * Math.PI / 2; let cur = mm.rotation.z; while (target - cur > Math.PI) cur += Math.PI * 2; mm.rotation.z = cur + (target - cur) * Math.min(1, dt * 10); }); });
-  return <group>
-    <mesh position={[cx, 0.78, cz]} castShadow receiveShadow material={wood}><boxGeometry args={[T.x1 - T.x0, 0.08, T.z1 - T.z0]} /></mesh>
-    {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => <mesh key={i} position={[cx + sx * ((T.x1 - T.x0) / 2 - 0.1), 0.38, cz + sz * ((T.z1 - T.z0) / 2 - 0.1)]} material={wood}><boxGeometry args={[0.08, 0.76, 0.08]} /></mesh>)}
-    <group position={[cx, 0.83, cz]} rotation-x={-Math.PI / 2}>
-      {tiles.map((t, i) => <mesh key={i} ref={(mm) => { refs.current[i] = mm; }} position={[((i % 3) - 1) * s, (1 - Math.floor(i / 3)) * s, 0]}><planeGeometry args={[s * 0.97, s * 0.97]} /><meshStandardMaterial map={t} roughness={0.5} /></mesh>)}
-    </group>
-  </group>;
+function Yatik({ m, w, d, p }: { m: THREE.Material; w: number; d: number; p: P3 }) { const g = useMemo(() => yatay(w, d), [w, d]); return <mesh geometry={g} material={m} position={p} />; }
+/** Onarım masasındaki dokuz parça */
+export function MasaPano({ m, rot }: { m: Mats; rot: number[] }) {
+  const g = useMemo(() => rot.map((_, i) => { const q = yatay(0.6, 0.6), u = q.attributes.uv; for (let k = 0; k < u.count; k++) u.setXY(k, ((i % 3) + u.getX(k)) / 3, (2 - Math.floor(i / 3) + u.getY(k)) / 3); return q; }), [rot.length]);   // eslint-disable-line
+  const bitti = rot.every((r) => r === 0), a = bitti ? 0.6 : 0.66; return <group position={[(PANO_MASA.x0 + PANO_MASA.x1) / 2, 0.862, (PANO_MASA.z0 + PANO_MASA.z1) / 2]} userData={{ noCast: true }}>{rot.map((r, i) => <mesh key={i} geometry={g[i]} material={m.res.eros} position={[((i % 3) - 1) * a, 0, (Math.floor(i / 3) - 1) * a]} rotation={[0, (-r * PI) / 2, 0]} />)}</group>;
 }
 
-/* ===================== meydan ve çevre ===================== */
-export function Plaza({ m }: { m: Mats }) {
-  return <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, (SQUARE.z0 + SQUARE.z1) / 2]} receiveShadow>
-    <planeGeometry args={[SQUARE.x1 - SQUARE.x0, SQUARE.z1 - SQUARE.z0]} /><primitive object={m.paving} attach="material" />
-  </mesh>;
+/* ---------- dış ---------- */
+const TOP: TreeSpec = { h: 1.5, r: 0.07, card: 0.42, bark: '#7d6a50', cols: ['#4f7338', '#5c8040', '#466a34'], blobs: [[0, 2.15, 0, 0.72, 0.66]] };
+/** Avlu saçağının kesiti (z → y): bina üstünden avluya kıvrılan geniş örtü */
+const sacakY = (z: number) => { const t = (z - 16) / 27; return 11.6 + 1.5 * sin(t * PI * 0.8) - 4.6 * t * t; };
+function dis() {
+  const p = new Buf(), cati = new Buf(), koyu = new Buf(), cam = new Buf(), sac = new Buf(), cel = new Buf(), av = new Buf(), dc = new Buf(), sak = new Buf(), tas = new Buf(), top = new Buf(), [A, B] = VEREV, L = hypot(B[0] - A[0], B[1] - A[1]), u: [number, number] = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], F = (o: [number, number], uu: [number, number], n: [number, number]): Frame => ({ o, u: uu, n });
+  face(p, F([0, 16.82], [1, 0], [0, 1]), B[0], 58.2, 0, CATI, DELIK, 0.3, undefined, 4); face(p, F([0, -16.8], [1, 0], [0, -1]), A[0], 58.2, 0, CATI, [], 0, undefined, 4); face(p, F([58.2, 0], [0, 1], [1, 0]), -16.8, 16.82, 0, CATI, [], 0, undefined, 4); face(p, F(A, u, [-u[1], u[0]]), 0, L, 0, CATI, [], 0, undefined, 4);
+  cati.flat([A, [58.2, -16.8], [58.2, 16.82], B], CATI); cati.flat([A, [58.2, -16.8], [58.2, 16.82], B], TAVAN + 0.2, 5, true); koyu.box(12, 16.9, CATI - 0.3, 0.35, 46.4, 0.1); koyu.box(12, 16.88, 0, 0.35, 46, 0.06);
+  for (const h of DELIK) { if (h.c === KAPI.c) continue; cam.quad([h.c - h.w / 2, h.y0!, 16.6], [h.c + h.w / 2, h.y0!, 16.6], [h.c + h.w / 2, h.y0! + h.h, 16.6], [h.c - h.w / 2, h.y0! + h.h, 16.6], [0, 0, 1], [0, 0, 1, 0, 1, 1, 0, 1]); for (let i = 0; i <= 3; i++) koyu.box(h.c - h.w / 2 + (i * h.w) / 3, 16.6, h.y0!, h.h, 0.035, 0.05); for (const y of [0.33, 0.66]) koyu.box(h.c, 16.6, h.y0! + h.h * y, 0.06, h.w / 2, 0.05); }
+  for (const s of [-1, 1]) koyu.box(KAPI.c + (s * KAPI.w) / 2, 16.75, 0, KAPI.h, 0.07, 0.2); koyu.box(KAPI.c, 16.75, KAPI.h - 0.1, 0.14, KAPI.w / 2, 0.2, 1, 0, 5, true); p.box(KAPI.c, 18, KAPI.h + 0.1, 0.35, KAPI.w / 2 + 0.8, 1.3, 1, 0, 4, true);
+  const N = 14, z0 = 16.4, z1 = 43; for (let i = 0; i < N; i++) { const a = z0 + ((z1 - z0) * i) / N, b = z0 + ((z1 - z0) * (i + 1)) / N, ya = sacakY(a), yb = sacakY(b), n: P3 = [0, b - a, ya - yb]; for (const [d, s] of [[0.22, 1], [0, -1]]) sac.quad([-48, ya + d, a], [48, ya + d, a], [48, yb + d, b], [-48, yb + d, b], [0, n[1] * s, n[2] * s], [0, 0, 1, 0, 1, 1, 0, 1]); for (const x of [-48, 48]) sac.quad([x, ya, a], [x, yb, b], [x, yb + 0.22, b], [x, ya + 0.22, a], [x, 0, 0], [0, 0, 1, 0, 1, 1, 0, 1]); for (const [x] of DIREK) cel.quad([x, ya - 0.35, a], [x, yb - 0.35, b], [x, yb, b], [x, ya, a], [1, 0, 0], [0, 0, 1, 0, 1, 1, 0, 1]), cel.quad([x - 0.1, ya - 0.35, a], [x - 0.1, yb - 0.35, b], [x - 0.1, yb, b], [x - 0.1, ya, a], [-1, 0, 0], [0, 0, 1, 0, 1, 1, 0, 1]), cel.quad([x - 0.1, ya - 0.35, a], [x, ya - 0.35, a], [x, yb - 0.35, b], [x - 0.1, yb - 0.35, b], [0, -1, 0], [0, 0, 1, 0, 1, 1, 0, 1]); }
+  for (const [x, z] of DIREK) cel.lathe(x, z, [[0.2, 0], [0.2, sacakY(z) - 0.2]], 14);
+  av.quad([AVLU.x0 - 8, 0, 16.8], [AVLU.x1 + 12, 0, 16.8], [AVLU.x1 + 12, 0, 45], [AVLU.x0 - 8, 0, 45], [0, 1, 0], [-10.5, 3, 11.3, 3, 11.3, 8, -10.5, 8]);
+  // çevre zemini: binanın altı açık kalır, yoksa alt katın üstünü örter
+  const U = 1600, zem = new Buf(); zem.flat([[-U, -U], [U, -U], [U, -16.7], [-U, -16.7]], -0.06); zem.flat([[-U, 16.7], [U, 16.7], [U, U], [-U, U]], -0.06); zem.flat([[58.1, -16.7], [U, -16.7], [U, 16.7], [58.1, 16.7]], -0.06); zem.flat([[-U, -16.7], [A[0], -16.7], [B[0], 16.7], [-U, 16.7]], -0.06);
+  // karşı bina (gezilmez)
+  face(p, F([0, 45], [1, 0], [0, -1]), -46, 46, 0, 9.5, Array.from({ length: 9 }, (_, i) => ({ c: -40 + i * 10, w: 7, y0: 0.8, h: 5.6, kind: 'düz' as const })), 0.35, dc, 4); for (const s of [-1, 1]) face(p, F([46 * s, 45], [0, 1], [s, 0]), 0, 22, 0, 9.5, [], 0, undefined, 4); cati.box(0, 56, 9.5, 0.4, 46.3, 11.3);
+  for (const [x, z] of SAKSI) { sak.lathe(x, z, [[0.62, 0], [0.92, 0.75], [1, 0.8], [1, 0.92], [0.86, 0.92]], 20); top.lathe(x, z, [[0.88, 0.84], [0, 0.88]], 16); }
+  for (const [x, z] of AVLU_SUTUN) { tas.box(x, z, 0, 0.35, 0.5, 0.5); sutun(tas, x, z, 0.35, 3.6, 0.27, 'burgu'); }
+  { const [x, z] = TOGA, P = (s: number, t: number, y: number, r: number): P3 => [x + s * r, y, z + t * r]; for (const [s, t, a, b] of [[-1, 1, 1, 1], [1, 1, 1, -1], [1, -1, -1, -1], [-1, -1, -1, 1]]) sac.quad(P(s, t, 0, 0.8), P(a, b, 0, 0.8), P(a, b, 2, 0.52), P(s, t, 2, 0.52), [(s + a) / 2, 0.15, (t + b) / 2], [0, 0, 1, 0, 1, 1, 0, 1]); sac.box(x, z, 1.98, 0.03, 0.52, 0.52); }
+  return { panel: p.geo(), cati: cati.geo(), koyu: koyu.geo(), pencere: cam.geo(), sacak: sac.geo(), celik: cel.geo(), avlu: av.geo(), disCam: dc.geo(), saksi: sak.geo(), dTas: tas.geo(), toprak: top.geo(), zemin: zem.geo() };
 }
-export function Ground({ tier }: { tier: Tier }) {
-  const geo = useMemo(() => { const N = tier === 'high' ? 160 : 100, g = new THREE.PlaneGeometry(700, 700, N, N); g.rotateX(-Math.PI / 2);
-    const p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), grass = new THREE.Color('#7a9a4c'), dry = new THREE.Color('#a7a06a');
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, 0); c.copy(grass).lerp(dry, 0.3 + 0.3 * Math.sin(x * 0.03 + z * 0.02)); col.set([c.r, c.g, c.b], i * 3); }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }, [tier]);
-  const tex = useMemo(() => groundTex(), []);
-  return <mesh geometry={geo} receiveShadow userData={{ noCast: true }}><meshStandardMaterial vertexColors map={tex.map} bumpMap={tex.bump} bumpScale={0.25} roughness={1} /></mesh>;
-}
-export function Trees({ n }: { n: number }) {
-  const geo = useMemo(() => { const r = rng(3), parts: THREE.BufferGeometry[] = [];
-    const trunk = new THREE.CylinderGeometry(0.25, 0.35, 3, 6); trunk.translate(0, 1.5, 0); parts.push(trunk);
-    for (let i = 0; i < 6; i++) { const a = r() * 6.28, d = i ? 1.4 + r() : 0; const cr = new THREE.IcosahedronGeometry(1.9 + r() * 0.4, 1); cr.translate(Math.cos(a) * d, 4.2 + r() * 1.2, Math.sin(a) * d); parts.push(cr); }
-    const g = merge(parts); g.computeVertexNormals(); return g; }, []);
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#4f7a3a', roughness: 0.95 }), []);
-  const ref = useRef<THREE.InstancedMesh>(null);
-  useEffect(() => { const r = rng(23), o = new THREE.Object3D(); let k = 0;
-    for (let i = 0; i < n * 8 && k < n; i++) { const a = r() * 6.28, d = 30 + r() * 110, x = Math.cos(a) * d, z = Math.sin(a) * d - 10;
-      if (Math.abs(x) < 26 && z > -20 && z < 22) continue; if (Math.abs(x) < SQUARE.x1 + 3 && z > SQUARE.z0 - 3 && z < SQUARE.z1 + 3) continue;
-      o.position.set(x, -0.05, z); o.rotation.set(0, r() * 6, 0); o.scale.setScalar(0.8 + r() * 0.5); o.updateMatrix(); ref.current?.setMatrixAt(k++, o.matrix); }
-    const mm = ref.current; if (mm) { mm.count = k; mm.instanceMatrix.needsUpdate = true; mm.computeBoundingSphere(); } }, [n]);
-  return <instancedMesh ref={ref} args={[geo, mat, n]} castShadow receiveShadow />;
-}
-export function Grass({ n }: { n: number }) {
-  const ref = useRef<THREE.InstancedMesh>(null); const { geo, mat } = useGrassCards();
-  useEffect(() => { const r = rng(9), o = new THREE.Object3D(), c = new THREE.Color(); let k = 0;
-    for (let i = 0; i < n * 3 && k < n; i++) { const x = -110 + r() * 220, z = -90 + r() * 170;
-      if (Math.abs(x) < 26 && z > -20 && z < 22) continue; if (Math.abs(x) < SQUARE.x1 && z > SQUARE.z0 && z < SQUARE.z1) continue;
-      o.position.set(x, -0.05, z); o.rotation.set(0, r() * 3, 0); const s = 0.4 + r() * 0.4; o.scale.set(s, s, s); o.updateMatrix(); ref.current?.setMatrixAt(k, o.matrix); c.setHSL(0.24 + r() * 0.05, 0.45, 0.4 + r() * 0.1); ref.current?.setColorAt(k, c); k++; }
-    const mm = ref.current; if (mm) { mm.count = k; mm.instanceMatrix.needsUpdate = true; if (mm.instanceColor) mm.instanceColor.needsUpdate = true; mm.computeBoundingSphere(); } }, [n]);
-  return <group userData={{ noCast: true }}><instancedMesh ref={ref} args={[geo, mat, n]} /></group>;
-}
-export function Hills() {
-  const list = useMemo(() => { const r = rng(41), out: { p: [number, number, number]; g: THREE.BufferGeometry }[] = [];
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + r() * 0.2, dd = 800 + r() * 400; out.push({ p: [Math.cos(a) * dd, -10, Math.sin(a) * dd], g: mountainGeo(420 + r() * 220, 160 + r() * 140, 70 + i, 2, '#8a8160') }); }
-    return out; }, []);
-  return <group userData={{ noCast: true }}>{list.map((mm, i) => <mesh key={i} geometry={mm.g} position={mm.p}><meshStandardMaterial vertexColors roughness={1} /></mesh>)}</group>;
+export function Dis({ m, low }: { m: Mats; low: boolean }) {
+  const D = useMemo(dis, []), toga = useMemo(togaGeo, []), agac = useMemo(() => makeTree(TOP, low ? 60 : 150, 5), [low]);
+  const kent = useMemo(() => { const r = rng(33); return Array.from({ length: 150 }, () => { const a = r() * 2 * PI, d = 120 + r() * 420, h = 9 + r() * 22; return { p: [cos(a) * d, h / 2 - 0.2, sin(a) * d] as P3, s: [12 + r() * 14, h, 12 + r() * 12] as P3, r: [0, r() * 0.6, 0] as P3 }; }); }, []), kutuG = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
+  return <group>
+    {(['panel', 'cati', 'koyu', 'sacak', 'celik', 'avlu', 'disCam', 'saksi', 'dTas'] as const).map((k) => <G key={k} g={D[k]} m={m[k]} noCast={k === 'avlu'} />)}<G g={D.toprak} m={m.koyu} noCast /><G g={D.pencere} m={m.pencere} noCast />
+    <G g={D.zemin} m={m.asfalt} noCast />
+    <Inst geo={kutuG} mat={m.kent} list={kent} noCast />
+    <mesh position={[KAPI.c + 1, 6.3, 16.9]} material={m.yazi} userData={{ noCast: true }}><planeGeometry args={[16, 1]} /></mesh>
+    <mesh geometry={toga} material={m.dMermer} position={[TOGA[0], 2.1, TOGA[1]]} />
+    {SAKSI.map(([x, z], i) => <mesh key={i} geometry={agac} material={m.yaprak} position={[x, 0.8, z]} rotation={[0, i * 1.7, 0]} />)}
+  </group>;
 }

@@ -1,44 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import { BOUNDS, PUZZLE_START, RESTORE, SPOTS, START, TABLE, groundY, movesLeft, rotateTile, solved, walkable } from '../src/app/games/zeugma/site';
+import { existsSync } from 'node:fs';
+import { ALT, MARS_PLAT, MERDIVEN, PANO, PUZZLE_START, RESTORE, SPOTS, START, UST, ZEMIN, kat, movesLeft, nearestSpot, rotateTile, slide, solved, walkable, yer } from '../src/app/games/zeugma/site';
+import { PHOTOS } from '../src/app/games/zeugma/photos';
 
-function reach() {
-  const cell = 0.5, nx = Math.round((BOUNDS.x1 - BOUNDS.x0) / cell) + 1, nz = Math.round((BOUNDS.z1 - BOUNDS.z0) / cell) + 1, seen = new Uint8Array(nx * nz);
-  const idx = (x: number, z: number) => Math.round((z - BOUNDS.z0) / cell) * nx + Math.round((x - BOUNDS.x0) / cell);
-  const q = [idx(START.at[0], START.at[1])]; seen[q[0]] = 1;
-  while (q.length) { const c = q.pop()!, i = c % nx, j = (c - i) / nx;
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= nx || b >= nz) continue; const k = b * nx + a; if (seen[k] || !walkable(BOUNDS.x0 + a * cell, BOUNDS.z0 + b * cell)) continue; seen[k] = 1; q.push(k); } }
-  return (x: number, z: number) => seen[idx(x, z)] === 1;
-}
+/** Başlangıçtan yürünerek varılan bütün yerler: 0,25 m ızgara, kat ayrımıyla */
+const ulasilan = (() => {
+  const q = 0.25, seen = new Map<string, number>(), key = (i: number, j: number, y: number) => `${i},${j},${kat(y)}${Math.round(y)}`, st: [number, number, number][] = [[Math.round(START.at[0] / q), Math.round(START.at[1] / q), START.y]]; seen.set(key(...st[0]), START.y);
+  while (st.length) { const [i, j, y] = st.pop()!; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = (i + a) * q, z = (j + b) * q; if (!walkable(x, z, y)) continue; const h = yer(x, z, y)!, k = key(i + a, j + b, h); if (seen.has(k)) continue; seen.set(k, h); st.push([i + a, j + b, h]); } }
+  return [...seen.entries()].map(([k, y]) => { const [i, j] = k.split(','); return [+i * q, y, +j * q] as const; });
+})();
+const varir = (x: number, z: number, y: number, r: number) => ulasilan.some((p) => Math.abs(p[1] - y) < 0.5 && Math.hypot(p[0] - x, p[2] - z) < r);
+
 describe('Zeugma Mozaik Müzesi', () => {
-  it('meydandan 6 durağın hepsine yürünür', () => {
-    expect(walkable(START.at[0], START.at[1])).toBe(true);
-    expect(SPOTS).toHaveLength(6);
-    const r = reach();
-    for (const s of SPOTS) expect(r(s.at[0], s.at[1]), s.id).toBe(true);
+  it('bütün duraklar ve onarım masası avludan yürünerek ulaşılır', () => {
+    for (const s of SPOTS) expect(varir(s.at[0], s.at[1], s.y, 0.6), s.id).toBe(true);
+    expect(varir(RESTORE.c[0], RESTORE.c[1], 0, 1)).toBe(true);
   });
-  it('giriş kapısından girilir; duvarlar ve vitrinler geçilmez', () => {
-    expect(walkable(0, 13.5)).toBe(true);
-    expect(walkable(6, 13.5)).toBe(false);
-    expect(walkable(-21, 0)).toBe(false);
-    expect(walkable(-12, -1)).toBe(false);
-    expect(walkable(13.5, -9.6)).toBe(false);
+  it('üç kat da gezilir, bina dışına ve boşluğa çıkılmaz', () => {
+    expect(new Set(ulasilan.map((p) => kat(p[1]))).size).toBe(3);
+    for (const [x, , z] of ulasilan) { expect(x).toBeGreaterThan(-50); expect(x).toBeLessThan(58); expect(z).toBeGreaterThan(-16.6); expect(z).toBeLessThan(43); }
+    expect(walkable(5, -8, UST)).toBe(false); expect(walkable(-12, 10, 0)).toBe(false); expect(walkable(MARS_PLAT.x0 + 2, 6.5, 0)).toBe(true);
   });
-  it('yürüme yolu yumuşak: 0,5 m adımda 0,3 m\'den fazla sıçrama yok', () => {
-    const r = reach();
-    for (let x = BOUNDS.x0; x < BOUNDS.x1; x += 0.5) for (let z = BOUNDS.z0; z < BOUNDS.z1; z += 0.5) {
-      if (r(x, z) && r(x + 0.5, z)) expect(Math.abs(groundY(x + 0.5, z) - groundY(x, z)), `${x},${z}`).toBeLessThan(0.3);
-      if (r(x, z) && r(x, z + 0.5)) expect(Math.abs(groundY(x, z + 0.5) - groundY(x, z)), `${x},${z}`).toBeLessThan(0.3);
-    }
+  it('mozaiklere basılmaz, duvarın içinden geçilmez', () => {
+    for (const m of ZEMIN) expect(ulasilan.some((p) => Math.abs(p[1] - m.y) < 0.25 && Math.abs(p[0] - m.x) < m.w / 2 && Math.abs(p[2] - m.z) < m.d / 2), m.r).toBe(false);
+    const [x, y, z] = slide([55, UST, -10], 0, -20); expect(z).toBeGreaterThan(-14.5); expect(Math.abs(x - 55)).toBeLessThan(0.01); expect(y).toBe(UST);
   });
-  it('duraklar kaynaklı ve birbirinden ayrık', () => {
-    for (const s of SPOTS) expect(s.source.url).toMatch(/^https:\/\//);
-    for (const a of SPOTS) for (const b of SPOTS) if (a !== b) expect(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]), `${a.id}-${b.id}`).toBeGreaterThan(3);
+  it('merdivenler katları kesintisiz bağlar', () => {
+    expect(MERDIVEN[0].a).toBe(ALT); expect(MERDIVEN[1].b).toBe(UST);
+    expect(slide([15.5, 0, 5.9], 15, 0)[1]).toBe(UST); expect(slide([30, 0, 5.9], -15, 0)[1]).toBe(ALT);
   });
-  it('restorasyon: masa yürünmez, başına yürünür; bulmaca çözülebilir ve baştan hiçbir parça doğru değil', () => {
-    expect(walkable((TABLE.x0 + TABLE.x1) / 2, (TABLE.z0 + TABLE.z1) / 2)).toBe(false);
-    const r = reach(); expect(r(RESTORE.c[0], RESTORE.c[1])).toBe(true);
-    expect(PUZZLE_START.every((v) => v !== 0)).toBe(true);
-    let rot = PUZZLE_START.slice(); for (let i = 0; i < 9; i++) while (rot[i] !== 0) rot = rotateTile(rot, i);
-    expect(solved(rot)).toBe(true); expect(movesLeft(PUZZLE_START)).toBe(PUZZLE_START.reduce((a, v) => a + (4 - v), 0));
+  it('durakların kaynağı var ve katlar karışmaz', () => {
+    for (const s of SPOTS) { expect(s.source.url).toMatch(/^https:\/\//); expect(s.text.length).toBeGreaterThan(80); expect(nearestSpot(s.at[0], s.at[1], s.y)?.id).toBe(s.id); expect(nearestSpot(s.at[0], s.at[1], s.y + 5)?.id).not.toBe(s.id); }
+  });
+  it('mozaik görselleri ve kart fotoğrafları yerinde', () => {
+    for (const r of [...ZEMIN, ...PANO].map((m) => m.r)) if (r !== 'oval') expect(existsSync(`public/zeugma/${r}.webp`), r).toBe(true);
+    for (const p of Object.values(PHOTOS)) { expect(existsSync(`public/foto/${p!.file}`), p!.file).toBe(true); expect(p!.license).toMatch(/^CC BY/); }
+  });
+  it('pano çözülebilir ve başta hiçbir parça doğru değil', () => {
+    expect(PUZZLE_START.every((r) => r !== 0)).toBe(true); let r = PUZZLE_START.slice(); const n = movesLeft(r);
+    for (let k = 0; k < n; k++) r = rotateTile(r, r.findIndex((v) => v !== 0)); expect(solved(r)).toBe(true);
   });
 });

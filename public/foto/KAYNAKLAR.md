@@ -136,9 +136,32 @@ Fotoğraflar Wikimedia Commons'tan alındı, 800 px genişliğe küçültülüp 
 
 | Dosya | Commons dosyası | Yazar | Lisans |
 |---|---|---|---|
-| `zeugma/mozaik.jpg` | [Gaziantep Zeugma Museum Achilles mosaic 7012.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_Museum_Achilles_mosaic_7012.jpg) | Dosseman | CC BY-SA 4.0 |
 | `zeugma/bina.jpg` | [Gaziantep Zeugma museum Exterior in 2019 4154.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_museum_Exterior_in_2019_4154.jpg) | Dosseman | CC BY-SA 4.0 |
 | `zeugma/cingene.jpg` | [Gaziantep Zeugma Museum Gypsy mosaic 7066.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_Museum_Gypsy_mosaic_7066.jpg) | Dosseman | CC BY-SA 4.0 |
+| `zeugma/mars.jpg` | [Gaziantep Zeugma museum Mars statue in 2019 4034.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_museum_Mars_statue_in_2019_4034.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/poseidon.webp` | [Gaziantep Achaeological Museum Poseidon mosaic in 2005 4020b.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Achaeological_Museum_Poseidon_mosaic_in_2005_4020b.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/akhilleus.webp` | [Akhilleus mozaiği.jpg](https://commons.wikimedia.org/wiki/File:Akhilleus_mozai%C4%9Fi.jpg) | Acar54 | CC BY-SA 4.0 |
+| `../zeugma/kahvalti.webp` | [Kahvaltıda Kadınlar Mozaiği.jpg](https://commons.wikimedia.org/wiki/File:Kahvalt%C4%B1da_Kad%C4%B1nlar_Mozai%C4%9Fi.jpg) | Ibra~28 | CC BY-SA 4.0 |
+| `../zeugma/satyros.webp` | [Satyros ve Antiope Mozaiği.jpg](https://commons.wikimedia.org/wiki/File:Satyros_ve_Antiope_Mozai%C4%9Fi.jpg) | Ibra~28 | CC BY-SA 4.0 |
+| `../zeugma/avlu.webp` | [Geometrik Havuz Mozaiği.jpg](https://commons.wikimedia.org/wiki/File:Geometrik_Havuz_Mozai%C4%9Fi.jpg) | Ibra~28 | CC BY-SA 4.0 |
+| `../zeugma/musalar.webp` | [Gaziantep Zeugma Museum Muses mosaic in 2019 4062.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_Museum_Muses_mosaic_in_2019_4062.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/firat.webp` | [Gaziantep Zeugma museum River God and nymphs mosaic in 2019 4091.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_museum_River_God_and_nymphs_mosaic_in_2019_4091.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/dionysos.webp` | [Gaziantep Zeugma museum Dionysos triumph sept 2019 4059b.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_museum_Dionysos_triumph_sept_2019_4059b.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/europa.webp` | [The Kidnapping of Europa Mosaic.jpg](https://commons.wikimedia.org/wiki/File:The_Kidnapping_of_Europa_Mosaic.jpg) | Bernard Gagnon | CC BY-SA 3.0 |
+| `../zeugma/okeanos.webp` | [Gaziantep Zeugma museum Oceanus and Thetys mosaic All in 2019 3992.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_museum_Oceanus_and_Thetys_mosaic_All_in_2019_3992.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/aedikula.webp` | [Gaziantep Zeugma museum Dionysus and Ariadne mosaic in 2019 4008b.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_museum_Dionysus_and_Ariadne_mosaic_in_2019_4008b.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/eros.webp` | [Gaziantep Zeugma Museum Eros and Psyche mosaic 8258.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_Museum_Eros_and_Psyche_mosaic_8258.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/cingene.webp` | [Çingene Kız Mozaiği.jpg](https://commons.wikimedia.org/wiki/File:%C3%87ingene_K%C4%B1z_Mozai%C4%9Fi.jpg) | Ibra~28 | CC BY-SA 4.0 |
+| `../zeugma/yildiz.webp` | [Gaziantep Zeugma museum Geometric Mosaic 2 -3rd century Oceanos Villa in 2019 4121.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_museum_Geometric_Mosaic_2_-3rd_century_Oceanos_Villa_in_2019_4121.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/beyaz.webp` | [Gaziantep Zeugma Museum Interior Lower floor mosaic on floor E in 2014 2502b.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_Museum_Interior_Lower_floor_mosaic_on_floor_E_in_2014_2502b.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/apsis.webp` | [Gaziantep Zeugma Museum Interior Lower floor mosaic on wall A in 2011 2008b.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_Museum_Interior_Lower_floor_mosaic_on_wall_A_in_2011_2008b.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/metiochos.webp` | [Mosaic of Metiochus and Parthen - 2-3 Century - Zeugma Mosaic Museum - Gaziantep - Turkey (5771953059).jpg](https://commons.wikimedia.org/wiki/File:Mosaic_of_Metiochus_and_Parthen_-_2-3_Century_-_Zeugma_Mosaic_Museum_-_Gaziantep_-_Turkey_(5771953059).jpg) | Adam Jones | CC BY-SA 2.0 |
+| `../zeugma/theonoe.webp` | [Gaziantep Achaeological Museum Theonoe mosaic in 2007 0323.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Achaeological_Museum_Theonoe_mosaic_in_2007_0323.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/fresk1.webp` | [Gaziantep Zeugma museum fresco in Room with frescos in 2019 4003b.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_museum_fresco_in_Room_with_frescos_in_2019_4003b.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/fresk2.webp` | [Gaziantep Achaeological Museum fresco in Room with frescos in 2024 7825.jpg](https://commons.wikimedia.org/wiki/File:Gaziantep_Achaeological_Museum_fresco_in_Room_with_frescos_in_2024_7825.jpg) | Dosseman | CC BY-SA 4.0 |
+| `../zeugma/parca.webp` | [Okeanos Villası Geometrik Mozaik.jpg](https://commons.wikimedia.org/wiki/File:Okeanos_Villas%C4%B1_Geometrik_Mozaik.jpg) | Ibra~28 | CC BY-SA 4.0 |
+
+`zeugma/*.webp` dosyaları oyundaki mozaik dokularıdır: kırpıldı, perspektifi düzeltildi, rengi dengelendi (değiştirilmiş kopyalar, aynı lisansla). `poseidon.webp` sağ alt köşesinde fotoğraftaki bir taşı gizlemek için bordür aynalandı.
 
 ## Odunpazarı Evleri
 

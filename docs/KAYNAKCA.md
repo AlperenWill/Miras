@@ -860,6 +860,11 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [dailysabah.com — iconic gypsy girl welcomes visitors with missing pieces retrieved decades later](https://www.dailysabah.com/turkey/2018/12/08/iconic-gypsy-girl-welcomes-visitors-with-missing-pieces-retrieved-decades-later)
 - [hurriyetdailynews.com — zeugma mosaic museum breaks visitor record 213468](https://www.hurriyetdailynews.com/zeugma-mosaic-museum-breaks-visitor-record-213468)
 - [Vikipedi (TR) — Zeugma Mozaik Müzesi](https://tr.wikipedia.org/wiki/Zeugma_Mozaik_M%C3%BCzesi)
+- [Müzede Tarih Dersi — Zeugma Mozaik Müzesi](https://muzedetarihdersi.com/zeugma-mozaik-muzesi/)
+- [Türk Müzeleri — görülmesi gereken 5 eser](https://turkishmuseums.com/blog/detail/zeugma-mozaik-muzesi-nde-mutlaka-gormeniz-gereken-5-eser/10143/1)
+- [Anadolu Ajansı — Mars heykeline seyir platformu](https://www.aa.com.tr/tr/kultur/zeugmada-yaklasik-2-bin-yillik-mars-heykeline-seyir-platformu-yapildi/3847880)
+- [Resmî sanal tur](https://sanalmuze.gov.tr/muzeler/GAZIANTEP_ZEUGMA_MOZAIK_MUZESI/) (kat düzeni ve renkler için yalnızca bakıldı)
+- [OpenStreetMap yolu 322631331](https://www.openstreetmap.org/way/322631331) (bina ayak izi, © OpenStreetMap katkıcıları, ODbL)
 
 ### Zinciriye Medresesi ve Mardin Evleri (Mardin)
 
