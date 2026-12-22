@@ -47,13 +47,12 @@ function grille(k: Kit, f: Frame, c: number, y0: number, w: number, h: number, d
 const door = (k: Kit, f: Frame, c: number, y0: number, w: number, h: number, d: number) => panel(k.door, f, c - w / 2, c + w / 2, y0, y0 + h, d, [0, 0, 1, 0, 1, 1, 0, 1]);
 
 /* ---------- dalgalı tepelik (kıyı revaklarının üstündeki kaş biçimli dişler) ---------- */
-const CREST: V2[] = [[0.74, 0], [0.7, 0.1], [0.62, 0.2], [0.55, 0.3], [0.52, 0.38], [0.44, 0.45], [0.36, 0.45], [0.33, 0.55], [0.27, 0.64], [0.19, 0.66], [0.15, 0.74], [0.07, 0.82], [0, 0.86]];
+const CREST: V2[] = [[0.74, 0], [0.74, 0.07], [0.6, 0.075], [0.6, 0.2], [0.5, 0.25], [0.45, 0.33], [0.43, 0.44], [0.34, 0.5], [0.29, 0.62], [0.2, 0.68], [0.12, 0.72], [0.09, 0.78], [0, 0.8]];
 function crest(b: Buf, f: Frame, c: number, y: number, w: number, th: number, off: number) {
   const k = w / 1.48, L = [...CREST.map(([x, h]): V2 => [-x * k, h]), ...CREST.slice(0, -1).reverse().map(([x, h]): V2 => [x * k, h])], n: P3 = [f.n[0], 0, f.n[1]], m: P3 = [-f.n[0], 0, -f.n[1]];
   for (const [d, q] of [[off, n], [off - th, m]] as [number, P3][]) for (let i = 1; i < L.length; i++) b.quad(pt(f, c + L[i - 1][0], y, d), pt(f, c + L[i][0], y, d), pt(f, c + L[i][0], y + L[i][1], d), pt(f, c + L[i - 1][0], y + L[i - 1][1], d), q, [L[i - 1][0] / SC, 0, L[i][0] / SC, 0, L[i][0] / SC, L[i][1] / SC, L[i - 1][0] / SC, L[i - 1][1] / SC]);
   for (let i = 1; i < L.length; i++) { const dx = L[i][0] - L[i - 1][0], dy = L[i][1] - L[i - 1][1]; b.quad(pt(f, c + L[i - 1][0], y + L[i - 1][1], off), pt(f, c + L[i][0], y + L[i][1], off), pt(f, c + L[i][0], y + L[i][1], off - th), pt(f, c + L[i - 1][0], y + L[i - 1][1], off - th), [-dy * f.u[0], dx + 0.01, -dy * f.u[1]], [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); }
-  const p = pt(f, c, 0, off - th / 2); for (const [q, r] of [[0.86, 0.075], [0.98, 0.05]]) b.lathe(p[0], p[2], [[0.0001, y + q - r], [r, y + q], [0.0001, y + q + r]], 7, SC);
-  for (const e of [-1, 1]) { const g = pt(f, c + e * 0.4 * k, 0, off - th / 2); b.lathe(g[0], g[2], [[0.06, y + 0.36], [0.09, y + 0.44], [0.0001, y + 0.52]], 6, SC); }
+  const p = pt(f, c, 0, off - th / 2); for (const [q, r] of [[0.84, 0.09], [0.97, 0.055]]) b.lathe(p[0], p[2], [[0.0001, y + q - r], [r, y + q], [0.0001, y + q + r]], 7, SC);
 }
 /** Sütunlu kıyı revağı: yuvarlak kemerler, gergi demirleri, dalgalı tepelik */
 function lakeArcade(k: Kit, f: Frame, s0: number, s1: number, n: number, pier: number, y: number) {
@@ -63,6 +62,9 @@ function lakeArcade(k: Kit, f: Frame, s0: number, s1: number, n: number, pier: n
   for (const g of [f, flip(f, th)]) bar(k.plain, g, s0, s1, top - 0.12, top, -0.01, 0.07);
   for (let i = 0; i <= n; i++) { const p = pt(f, s0 + i * bay, 0, -th / 2); if (i === 0 || i === n || (pier && i % pier === 0)) { k.stone.tint = C0; const e = i === 0 || i === n ? 0.3 : 0.42; k.stone.box(p[0], p[2], y, sp - y + 0.01, e, th / 2, f.u[0], f.u[1], SC); } else { k.plain.tint = PALE; column(k.plain, p[0], p[2], y, sp - y); }
     crest(k.plain, f, s0 + i * bay, top, bay / 2, 0.24, -0.08); if (i < n) crest(k.plain, f, s0 + (i + 0.5) * bay, top, bay / 2, 0.24, -0.08); }
+  // kilit taşından sarkan yaprak süs
+  k.plain.tint = PALE; const R = (bay - 0.34) / 2, leaf: V2[] = [[0, -0.2], [0.09, -0.12], [0.17, -0.13], [0.16, -0.03], [0.24, 0.04], [0.13, 0.1], [0, 0.14]];
+  for (const h of holes) for (const g of [f, flip(f, th)]) for (const e of [-1, 1]) for (let i = 1; i < leaf.length; i++) { const L = (q: V2) => pt(g, h.c + e * q[0], sp + R + 0.02 + q[1], 0.085), n: P3 = [g.n[0], 0, g.n[1]], o = pt(g, h.c, sp + R, 0.12); k.plain.quad(o, L(leaf[i - 1]), L(leaf[i]), o, n, [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); }
   bar(k.metal, f, s0, s1, sp + 0.02, sp + 0.06, -th / 2 - 0.02, -th / 2 + 0.02);
 }
 
@@ -211,6 +213,8 @@ function gate(k: Kit) {
   void sp; const ray = (fr: Frame, a0: number, a1: number, ra: number, rb: number, y: number, d: number) => { const P = (a: number, r: number): P3 => pt(fr, c + cos(a) * r, y + sin(a) * r, d); k.plain.quad(P(a0, ra), P(a1, ra), P(a1, rb), P(a0, rb), [1, 0, 0], [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); };
   for (let i = 0; i < 15; i++) { k.plain.tint = i % 2 ? DARK : PALE; ray(f, (i / 15) * PI, ((i + 1) / 15) * PI, W / 2, r1, ys + 0.04, 0.07); }
   for (let i = 0; i < 13; i++) { k.plain.tint = i % 2 ? DARK : PALE; ray(fi, (i / 13) * PI, ((i + 1) / 13) * PI, 0.62, W / 2, 2.55 + 0.35, 0.045); }
+  // kapının üstünde kuzeye doğru üç kemerli küçük köşk
+  { const a = c - 0.3, b = a + 4.1, y1 = top + 2.35, h3: Hole[] = [0.85, 2.05, 3.25].map((q) => ({ c: a + q, w: 0.82, y0: top + 0.5, h: 1.45, kind: 'yuvarlak' })); k.tint(C0); wall(k.stone, f, a, b, top, y1, h3, 0.3); wall(k.stone, { ...f, o: [x - 0.7, zb] }, a, b, top, y1, h3, 0.3); k.plain.tint = CREAM; bar(k.plain, f, a - 0.1, b + 0.1, y1, y1 + 0.2, -1.1, 0.1); for (const e of [a + 0.01, b - 0.29]) bar(k.stone, f, e, e + 0.28, top, y1, -0.72, -0.28); }
   // geçit: yan duvarlar (güneyde oda), tonoz, basamaklar
   k.stone.tint = C0; wall(k.stone, { o: [x - 1, C.gate.z + 1.72], u: [-1, 0], n: [0, -1] }, 0, 3.6, 0, COURT + 3.2, [], 0.3); k.inner.tint = [0.8, 0.72, 0.58]; k.inner.flat([[98.4, C.gate.z - 1.75], [x - 1, C.gate.z - 1.75], [x - 1, C.gate.z + 1.75], [98.4, C.gate.z + 1.75]], COURT + 3.2, SC, true); k.plain.tint = ASH; k.plain.flat([[98.4, za], [x - 1, za], [x - 1, zb - 1.7], [98.4, zb - 1.7]], COURT + 3.3, SC); k.stone.tint = C0; wall(k.stone, { o: [98.5, za - 0.05], u: [0, 1], n: [-1, 0] }, 0, 3.6, COURT, COURT + 3.3, [{ c: 1.78, w: 2.6, y0: COURT, h: 2.8, kind: 'yuvarlak' }], 0.4);
   for (let i = 0; i < 7; i++) { k.paving.tint = PALE; k.paving.box(101.6 + (i + 0.5) * (2.6 / 7) + 0, C.gate.z + 0.05, -0.2, 0.2 + COURT * (1 - i / 7), 2.6 / 14, 1.68, 1, 0, SC); }
