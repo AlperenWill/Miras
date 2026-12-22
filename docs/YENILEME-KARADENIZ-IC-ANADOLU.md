@@ -33,7 +33,7 @@ Hepsi Sketchfab'da CC BY olarak işaretli ve indirmeye açık. Küçük görsell
 | Göreme | https://sketchfab.com/3d-models/goreme-valley-church-meryem-ana-1266277c02b2440fbc7f45e848030e9c | andrea.notarstefano | 99 b | freskli kilise içi |
 | Göreme | https://sketchfab.com/3d-models/goreme-valley-church-11-saint-eustache-59534c416655438a8d61fc606081afd8 | andrea.notarstefano | 7 b | freskli kilise içi |
 | Ihlara | https://sketchfab.com/3d-models/ihlara-valley-rock-cut-church-6th-century-ce-8db8e4d054eb4dd199294da9469bf183 | JaminWolfe | 436 b | freskli kaya kilisesi (hangisi olduğu yazmıyor) |
-| Gümüşler | https://sketchfab.com/3d-models/gumusler-monastery-d6f8fae36f99455380593507dcce85ab | sundai | 52 b | kilise içi |
+| Gümüşler | https://sketchfab.com/3d-models/gumusler-monastery-d6f8fae36f99455380593507dcce85ab | sundai | 52 b | incelendi: blok tarzı, kullanılmayacak |
 | Çatalhöyük | https://sketchfab.com/3d-models/catalhoyuk-building-52-71747d55bf4f45aca3593ef48f8de3bc | Alicia Walsh | 2,5 M | 52 numaralı ev, canlandırma |
 | Odunpazarı | https://sketchfab.com/3d-models/ottoman-houses-from-curukcuhoca-odunpazari-022198d7744a47ddaa60dd3ba1cda9a6 | headfinger | 498 b | gerçek sokak taraması |
 | Safranbolu | https://sketchfab.com/3d-models/safranbolu-kent-tarih-muzesi-eski-hukumet-konag-8c6bb3e481e14adca0ecacf64149d855 | okansafak | 655 b | Eski Hükümet Konağı |
@@ -71,7 +71,7 @@ Kalan yerler için yeni web araması yapılmadı; eldeki kaynakları kendi `docs
 
 ## Sıra
 
-1. Sümela, Divriği, Kapadokya, Hattuşa, Mevlana
+1. Sümela (yapıldı), Divriği, Kapadokya, Hattuşa, Mevlana
 2. Ihlara, Gümüşler, Çatalhöyük, Karatay, Safranbolu, Trabzon Ayasofya
 3. Odunpazarı, Amasya, Zilkale, Sinop Cezaevi, Bandırma, Yason, Kültepe
 4. Kalan 16 yer

@@ -1,8 +1,8 @@
 /**
  * Sümela Manastırı — "Kayadaki Manastır". Ana yönetici (öteki yeni oyunlarla aynı ortak arayüz ve yürüyüş düzeni).
  *
- * Oyuncu ormandan kıvrılan patikayla kaya yüzünün dibine tırmanır, su kemerinin altından geçip giriş kapısından manastırın oturduğu
- * kaya oyuğuna girer ve 7 ayrıntıyı bulur: vadi, su kemeri, kuruluş rivayeti, kaya kilisesi, freskler, terk edilişi, restorasyon.
+ * Oyuncu orman patikasından tırmanır, su kemerinin yanındaki uzun merdiveni çıkar, kapıdan girip avluya iner ve kaya kilisesinin içine kadar
+ * hiç geçiş ekranı görmeden yürür. 8 ayrıntı: su kemeri, vadi, terk edilişi, kutsal su, kuruluş rivayeti, restorasyon, freskler, kaya kilisesi.
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart oyuncu E'ye basınca açılır. Kroki (M) bulunanları gösterir.
  */
 import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
@@ -20,13 +20,13 @@ import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
 import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
-import { Clouds, Sun } from '../shared/scenery';
-import { Polish, SkyEnvironment } from '../shared/Polish';
-import { BLOCKS, BOUNDS, NICHE, PATH_PTS, PATH_W, SPOTS, START, faceZ, groundY, nearestSpot, slide, type Spot } from './site';
+import { Clouds } from '../shared/scenery';
+import { Polish } from '../shared/Polish';
+import { BOUNDS, CHURCH, COURT, DESC, GATE, INNER, LANDING, LEFT, PATH, SPOTS, STAIR, START, churchXZ, groundY, nearestSpot, slide, type Spot, type V2 } from './site';
 import { GameVR } from '../shared/xr/GameVR';
 import { siteVR } from '../shared/xr/siteVR';
 import { walkable as vrWalkable, groundY as vrGround, SPOTS as VR_SPOTS } from './site';
-import { Aqueduct, CliffFace, Ferns, Forest, Mist, Monastery, Mountains, Overhang, Path, SUN_DIR, Terrain, useMats } from './SumelaModels';
+import { Arazi, Canli, HAZE, Kayalik, Orman, Sirtlar, Sis, SUN_DIR, Yapilar } from './SumelaModels';
 
 const THEME = { accent: '#4d6a8a' };
 const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
@@ -36,7 +36,7 @@ const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 interface S { started: boolean; card: Spot | null; seen: string[]; near: Spot | null; map: boolean; endShown: boolean; set: (p: Partial<S>) => void }
 const INITIAL = { started: false, card: null, seen: [] as string[], near: null, map: false, endShown: false };
 const useSumela = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.09 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
 const pause = { on: false };
 const keys = new Set<string>();
 
@@ -45,13 +45,13 @@ export default function SumelaGame({ onExit }: { onExit: () => void }) {
   const S = useSumela(), G = useSettings();
   const stick = useRef({ x: 0, y: 0 });
   useEffect(() => { audio.setMuted(G.muted); }, [G.muted]);
-  useEffect(() => () => { audio.dispose(); useSumela.setState(INITIAL); Object.assign(live, { x: START.at[0], z: START.at[1], speed: 0 }); live.view.yaw = START.yaw; live.view.pitch = -0.02; }, []);
+  useEffect(() => () => { audio.dispose(); useSumela.setState(INITIAL); Object.assign(live, { x: START.at[0], z: START.at[1], speed: 0 }); live.view.yaw = START.yaw; live.view.pitch = 0.09; }, []);
 
   const inspect = useCallback((s: Spot) => {
     const st = useSumela.getState(); st.set({ card: s, seen: st.seen.includes(s.id) ? st.seen : [...st.seen, s.id] }); audio.tone(true); audio.speak(`${s.name}. ${s.text}`);
   }, []);
   const close = useCallback(() => { useSumela.getState().set({ card: null }); audio.hush(); }, []);
-  const restart = useCallback(() => { audio.hush(); useSumela.setState({ ...INITIAL, started: true }); Object.assign(live, { x: START.at[0], z: START.at[1], speed: 0 }); live.view.yaw = START.yaw; live.view.pitch = -0.02; }, []);
+  const restart = useCallback(() => { audio.hush(); useSumela.setState({ ...INITIAL, started: true }); Object.assign(live, { x: START.at[0], z: START.at[1], speed: 0 }); live.view.yaw = START.yaw; live.view.pitch = 0.09; }, []);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -77,7 +77,7 @@ export default function SumelaGame({ onExit }: { onExit: () => void }) {
       fly: (x: number, y: number, z: number) => { live.fly = [x, y, z]; },
       land: () => { live.fly = null; },
       seeAll: () => useSumela.getState().set({ seen: SPOTS.map((s) => s.id) }),
-      SPOTS,
+      SPOTS, live,
     };
   }, []);
 
@@ -86,14 +86,13 @@ export default function SumelaGame({ onExit }: { onExit: () => void }) {
   return (
     <div className="fixed inset-0 select-none overflow-hidden bg-[#dfe8ec] text-white" style={{ touchAction: 'none' }} {...fpl.handlers}>
       <HudTheme theme={THEME}>
-        <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }}
-          camera={{ fov: 66, near: 0.1, far: 3000, position: [START.at[0], groundY(START.at[0], START.at[1]) + EYE, START.at[1]] }}
-          onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.85; }}>
+        <Canvas dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }}
+          camera={{ fov: 66, near: 0.08, far: 4200, position: [START.at[0], groundY(START.at[0], START.at[1]) + EYE, START.at[1]] }}
+          onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.15; }}>
           {adaptive(G) && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
           <Suspense fallback={null}>
             <World tier={tier} />
             <Controller stick={stick} />
-            <SkyEnvironment sky="#d4e6f0" sun="#fff1dc" ground="#8f8a6a" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
             <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
@@ -110,8 +109,8 @@ export default function SumelaGame({ onExit }: { onExit: () => void }) {
         </>)}
         {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} photo={PHOTOS[S.card.id]} onClose={close} onListen={() => speakAgain(S.card!)} />}
         {!S.started && <StartSheet kicker="Trabzon · Maçka · Altındere Vadisi" title="Kayadaki Manastır"
-          intro={<>Ormandan kıvrılan patikayla Karadağ'ın kaya yüzüne tırman, kemerli kapıdan kayaya oyulmuş Sümela Manastırı'na gir. Kaya kilisesini, freskleri ve su kemerini keşfet: <b>7 ayrıntıyı</b> bul ve incele.</>}
-          controls={CONTROLS} note="Vadi derinliği, yapıların yerleşimi ve fresk görüntüleri temsilîdir." cta="Patikaya çık" ctaIcon={<Footprints size={18} />}
+          intro={<>Orman patikasından tırman, su kemerinin yanındaki merdiveni çık, kapıdan geçip avluya in ve kaya kilisesinin içine gir. <b>8 ayrıntıyı</b> bul ve incele.</>}
+          controls={CONTROLS} note="Cephe ve kayalık: GeopilotXYZ'nin 3B taraması (Sketchfab, CC BY 4.0), oyuna uyarlandı. Avlu fotoğraflara göre modellendi; ölçek kestirimdir, fresk sahneleri temsilî çizimdir." cta="Patikaya çık" ctaIcon={<Footprints size={18} />}
           onStart={() => { audio.unlock(); S.set({ started: true }); }} onExit={onExit} />}
         {S.started && done && !S.endShown && !S.card && <EndSheet kicker="Sümela Manastırı" title="Kayaya asılı yüzyıllar"
           text="Rivayete göre 4. yüzyılda kurulan, 1923'te terk edilen Sümela, kaya yüzüne tutunmuş yapıları ve freskleriyle restorasyondan sonra yeniden ziyaretçilerini ağırlıyor."
@@ -129,27 +128,19 @@ const CONTROLS = [
 
 /* ---------- 3B dünya ---------- */
 function World({ tier }: { tier: Tier }) {
-  const m = useMats(), g = useRef<THREE.Group>(null), low = tier === 'low';
-  const { scene } = useThree(); useEffect(() => { scene.environmentIntensity = 0.35; }, [scene]);
-  useEffect(() => { g.current?.traverse((o) => { const mesh = o as THREE.Mesh; if (!mesh.isMesh) return; let cast = true; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.noCast) { cast = false; break; } mesh.castShadow = cast; mesh.receiveShadow = true; }); }, [tier]);
-  const sky = SUN_DIR.clone().multiplyScalar(1000);
+  const low = tier === 'low', sky = SUN_DIR.clone().multiplyScalar(1000);
   return (
-    <group ref={g}>
-      <group userData={{ noCast: true }}><Sky sunPosition={[sky.x, sky.y, sky.z]} turbidity={3.4} rayleigh={1.4} mieCoefficient={0.005} mieDirectionalG={0.85} /></group>
-      <SceneFog args={['#d5dde0', 140, 1400]} />
-      <hemisphereLight args={['#dfeaf3', '#7d7458', 0.45]} />
-      <Sun tier={tier} dir={SUN_DIR} intensity={5.6} color="#fff0d8" />
+    <group>
+      <Sky sunPosition={[sky.x, sky.y, sky.z]} turbidity={3.4} rayleigh={1.1} mieCoefficient={0.005} mieDirectionalG={0.85} distance={4000} />
+      <SceneFog args={[HAZE, 160, 1500]} />
       {!low && <Clouds />}
-      <Terrain tier={tier} />
-      <Mountains />
-      <CliffFace m={m} />
-      <Overhang m={m} />
-      <Monastery m={m} />
-      <Aqueduct m={m} />
-      <Path m={m} />
-      <Forest n={low ? 700 : 1700} />
-      {!low && <Mist n={14} />}
-      <Ferns n={low ? 1500 : 4000} />
+      <Sirtlar />
+      <Kayalik tier={tier} />
+      <Yapilar tier={tier} />
+      <Arazi tier={tier} />
+      <Orman tier={tier} />
+      <Sis n={low ? 8 : 20} />
+      <Canli />
       <Markers />
     </group>
   );
@@ -161,7 +152,7 @@ function Markers() {
   useFrame(({ clock }) => { const seen = useSumela.getState().seen;
     SPOTS.forEach((s, i) => { const m = refs.current[i]; if (!m) return; m.visible = !seen.includes(s.id); const d = Math.hypot(live.x - s.at[0], live.z - s.at[1]);
       m.position.y = s.mark[1] + Math.sin(clock.elapsedTime * 2 + i) * 0.08; m.rotation.y = clock.elapsedTime * 1.2; m.scale.setScalar(d < 25 ? 1 : 0.6); }); });
-  return <group userData={{ noCast: true }}>{SPOTS.map((s, i) => <mesh key={s.id} ref={(m) => { refs.current[i] = m; }} position={s.mark} material={mat}><octahedronGeometry args={[0.1, 0]} /></mesh>)}</group>;
+  return <group>{SPOTS.map((s, i) => <mesh key={s.id} ref={(m) => { refs.current[i] = m; }} position={s.mark} material={mat}><octahedronGeometry args={[0.1, 0]} /></mesh>)}</group>;
 }
 
 /* ---------- hareket + kamera ---------- */
@@ -186,22 +177,25 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
 }
 
 /* ---------- kroki ---------- */
+/** Vadi altta, kayalık üstte. Manastır küçük kaldığı için kapıdan girince kroki avluya yakınlaşır */
 function Kroki({ seen }: { seen: string[] }) {
   const [, force] = useState(0);
   useEffect(() => { const id = setInterval(() => force((x) => x + 1), 200); return () => clearInterval(id); }, []);
-  const W = BOUNDS.x1 - BOUNDS.x0, Hh = BOUNDS.z1 - BOUNDS.z0, sx = (x: number) => x - BOUNDS.x0, sz = (z: number) => z - BOUNDS.z0;   // kaya yüzü üstte, vadi altta
-  const face = useMemo(() => { const out: string[] = []; for (let x = BOUNDS.x0; x <= BOUNDS.x1; x += 4) out.push(`${sx(x)},${sz(faceZ(x))}`); return out.join(' '); }, []);
+  const ic = live.x > -31.5 && live.z < 31, B = ic ? { x0: -33, x1: 1, z0: -15, z1: 31 } : BOUNDS, W = B.x1 - B.x0, H = B.z1 - B.z0, k = W / 100;
+  const pl = (p: readonly (readonly number[])[]) => p.map(([x, z]) => `${x - B.x0},${z - B.z0}`).join(' '), R = CHURCH.room, son = [CHURCH.w0, churchXZ(CHURCH.len, 0)];
+  const arka = (d: number): V2[] => { const [a, b] = [LEFT.a, LEFT.b], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l * d, -(b[0] - a[0]) / l * d]; return [a, b, [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]]; };
   return (
-    <div className="pointer-events-none absolute right-3 top-[68px] z-30 w-56 rounded-xl bg-[#f7f5f1]/92 p-1.5 text-[#1f1b17] ring-1 ring-black/5 backdrop-blur-md sm:top-[72px] sm:w-72" aria-label="Manastır krokisi">
-      <svg viewBox={`0 0 ${W} ${Hh}`} className="w-full">
-        <rect width={W} height={Hh} rx={6} fill="#7f9a6a" opacity={0.55} />
-        <rect x={0} y={0} width={W} height={sz(0)} fill="#8a877c" opacity={0.7} />
-        <polyline points={face} fill="none" stroke="#5a574f" strokeWidth={2} />
-        <rect x={sx(NICHE.x0)} y={sz(NICHE.z0)} width={NICHE.x1 - NICHE.x0} height={-NICHE.z0} fill="#d8d0c0" />
-        {BLOCKS.map((b) => <rect key={b.id} x={sx(b.x0)} y={sz(b.z0)} width={b.x1 - b.x0} height={b.z1 - b.z0} fill={b.kind === 'sapel' ? '#c9a874' : '#f1ece2'} stroke="#6b5a46" strokeWidth={0.6} />)}
-        <polyline points={PATH_PTS.map((p) => `${sx(p[0])},${sz(p[1])}`).join(' ')} fill="none" stroke="#e2d6b8" strokeWidth={PATH_W + 1} strokeLinecap="round" strokeLinejoin="round" />
-        {SPOTS.map((s) => <circle key={s.id} cx={sx(s.at[0])} cy={sz(s.at[1])} r={4.5} fill={seen.includes(s.id) ? THEME.accent : '#fff'} stroke={THEME.accent} strokeWidth={1.6} />)}
-        <g transform={`translate(${sx(live.x)} ${sz(live.z)}) rotate(${(-live.view.yaw * 180) / Math.PI})`}><path d="M0,-7 L5,5 L0,2.5 L-5,5 Z" fill="#1f1b17" stroke="#fff" strokeWidth={1} /></g>
+    <div className="pointer-events-none absolute right-3 top-[68px] z-30 w-44 rounded-xl bg-[#f7f5f1]/90 p-1.5 text-[#1f1b17] ring-1 ring-black/5 backdrop-blur-md sm:top-[72px] sm:w-60" aria-label="Manastır krokisi">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-lg">
+        <rect width={W} height={H} fill="#a9bb97" />
+        <polygon points={pl([[-120, -40], [40, -40], [40, 1], [17, 0.6], [4, -3], [-6, -4], [-16, -3], [-21, 7], [-31, 19], [-78, 27], [-120, 30]])} fill="#9b978c" />
+        <polygon points={pl([...INNER, [17, 14], [-8, 19], [-21, 22]])} fill="#e9e1d0" stroke="#6b5a46" strokeWidth={k * 0.5} />
+        <polygon points={pl(LANDING)} fill="#e2d6b8" /><polygon points={pl(COURT)} fill="#e2d6b8" />
+        <polygon points={pl(arka(4))} fill="#d9c39a" stroke="#6b5a46" strokeWidth={k * 0.5} />
+        <polygon points={pl([son[0], son[1], churchXZ(R.u1, R.o1), churchXZ(R.u0, R.o1)])} fill="#c98f6a" stroke="#6b5a46" strokeWidth={k * 0.5} />
+        {[PATH, STAIR, GATE, DESC].map((w, i) => <polyline key={i} points={pl(w.pts)} fill="none" stroke={i === 1 || i === 3 ? '#cdb98c' : '#e2d6b8'} strokeWidth={w.w} strokeLinejoin="round" strokeLinecap="round" />)}
+        {SPOTS.map((s) => <circle key={s.id} cx={s.at[0] - B.x0} cy={s.at[1] - B.z0} r={k * 3} fill={seen.includes(s.id) ? THEME.accent : '#fff'} stroke={THEME.accent} strokeWidth={k * 1.1} />)}
+        <g transform={`translate(${live.x - B.x0} ${live.z - B.z0}) rotate(${(-live.view.yaw * 180) / Math.PI}) scale(${k * 0.75})`}><path d="M0,-7 L5,5 L0,2.5 L-5,5 Z" fill="#1f1b17" stroke="#fff" strokeWidth={1} /></g>
       </svg>
       <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} bulundu</p>
     </div>
