@@ -65,7 +65,7 @@ export const MEYDAN_SPAWN = (() => { const st = streetById('kule-sokak'); const 
 export type ShopKind = 'simit' | 'kahve' | 'mevlevihane' | keyof typeof TURLER;
 /** Dükkân türlerinin Türkçe adı */
 export const TURLER = {
-  kafe: 'Kafe', restoran: 'Restoran', bar: 'Bar', bufe: 'Büfe', firin: 'Fırın ve pastane', tatli: 'Tatlıcı', sarap: 'Şarap evi', market: 'Market', otel: 'Otel', butik: 'Butik', dokuma: 'Dokuma ve tekstil', deri: 'Deri mağazası',
+  kafe: 'Kafe', restoran: 'Restoran', bar: 'Bar', bufe: 'Büfe', firin: 'Fırın ve pastane', tatli: 'Tatlıcı', sarap: 'Şarap evi', market: 'Market', kozmetik: 'Kozmetik ve bakım', otel: 'Otel', butik: 'Butik', dokuma: 'Dokuma ve tekstil', deri: 'Deri mağazası',
   taki: 'Takı ve aksesuar', hediyelik: 'Hediyelik eşya', galeri: 'Sanat galerisi', cam: 'Cam sanatı atölyesi', lamba: 'Lamba ve aydınlatma', muzik: 'Müzik aletleri', plak: 'Plakçı', kitap: 'Kitabevi', antika: 'Vintage ve ikinci el',
   optik: 'Optik', kuafor: 'Güzellik ve bakım', iletisim: 'İletişim', elektrik: 'Elektrik malzemesi', atolye: 'Atölye',
 } as const;

@@ -296,9 +296,21 @@ describe('Galata: içi boş şehir ve yollar', () => {
 
 describe('Galata: 3B dükkânlar', () => {
   it('her türün cephesi ve içi dosyada vardır', async () => {
-    const { existsSync } = await import('fs'), M2 = await import('../src/app/games/galata/meydan'), S = await import('../src/app/games/galata/Shopfronts');
+    const { existsSync } = await import('fs'), M2 = await import('../src/app/games/galata/meydan'), S = await import('../src/app/games/galata/dukkanPlani');
     for (const k of Object.keys(M2.TURLER)) expect(S.DUZEN[k as keyof typeof S.DUZEN], k).toBeTruthy();
     for (const [ics] of Object.values(S.DUZEN)) for (const t of ics) for (const e of ['glb', 'webp']) expect(existsSync(`public/galata-kulesi/dukkan/ic-${t}.${e}`), t).toBe(true);
     for (const f of ['dukkan/cephe.glb', 'dukkan/onden.webp', 'agac/agac.glb', 'agac/agac-atlas.webp', 'agac/yaprak.webp']) expect(existsSync('public/galata-kulesi/' + f), f).toBe(true);
+  });
+  it('tekrar yok: komşuların içi, rengi ve tentesi farklı; hiçbir iki dükkân aynı bileşimde değil', async () => {
+    const S = await import('../src/app/games/galata/dukkanPlani'), P = S.dukkanPlani();
+    expect(P.length).toBeGreaterThan(120);
+    for (const [i, a] of P.entries()) for (const b of P.slice(i + 1)) {
+      if (S.yanYana(a.sh, b.sh)) { const ad = `${a.sh.name} + ${b.sh.name}`; expect(a.ic, ad).not.toBe(b.ic); expect(a.boya, ad).not.toBe(b.boya); if (a.tente !== null) expect(a.tente, ad).not.toBe(b.tente); }
+      expect(`${a.ic} ${a.ayna} ${a.cephe} ${a.boya}`, `${a.sh.name} = ${b.sh.name}`).not.toBe(`${b.ic} ${b.ayna} ${b.cephe} ${b.boya}`);
+    }
+    // aynı türün tasarımları dengeli dağılır
+    for (const [k, [ics]] of Object.entries(S.DUZEN)) { const n = ics.map((t) => P.filter((p) => p.sh.kind === k && p.ic === t).length); if (ics.length > 1 && n.reduce((x, y) => x + y) >= ics.length * 2) expect(Math.min(...n), k).toBeGreaterThan(0); }
+    expect(new Set(P.map((p) => p.ic)).size).toBe(S.IC.length);   // her tasarım kullanılıyor
+    expect(S.dukkanPlani()).toEqual(P);                             // her açılışta aynı
   });
 });

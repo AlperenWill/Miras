@@ -90,7 +90,7 @@ export const DUKKANLAR: [string, string, ShopKind, string, number, 1 | -1, strin
   ["luxus-galata", "Luxus Galata", 'kuafor', 'galip-dede', 49.8, 1, "Galip Dede Cad. No: 97"],
   ["tower-shop", "Tower Shop", 'hediyelik', 'galip-dede', 54.6, 1, "Yüksek Kaldırım Cad. No: 23/B"],
   ["atlas-zimpara", "Atlas Zımpara", 'atolye', 'galip-dede', 59.4, 1, "Galip Dede Cad. No: 99"],
-  ["gratis", "Gratis", 'market', 'galip-dede', 64.2, 1, ""],
+  ["gratis", "Gratis", 'kozmetik', 'galip-dede', 64.2, 1, ""],
   ["kolay-cerceve", "Kolay Çerçeve", 'galeri', 'galip-dede', 69.0, 1, "Galip Dede Cad. No: 97A"],
   ["yasemin-ozeri", "Yasemin Özeri", 'butik', 'galip-dede', 73.8, 1, "Galip Dede Cad. No: 93/B"],
   ["amant-turc", "Amant Turc", 'galeri', 'galip-dede', 78.6, 1, "Galip Dede Cad. No: 97A"],

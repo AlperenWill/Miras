@@ -16,7 +16,8 @@ import { TowerExterior } from './TowerExterior';
 import { CAFE_TABLES, PLAZA_R, BUILDING_DEPTH, SHOPS, cafeTablePos, STREETS, TOWER_BASE_R, dirOf, fromStreet, shopPose, streetById, toStreet, type Shop, type Street } from './meydan';
 import { cobbleTextures, fillerFacadeTexture, meydanAtlas, plasterTexture, signAtlas, tileRoofTexture, type AtlasRect, type MeydanAtlas } from './textures';
 import { isWater } from './panorama';
-import Shopfronts, { PlazaTrees, hashOf, isStore } from './Shopfronts';
+import Shopfronts, { PlazaTrees } from './Shopfronts';
+import { hashOf, isStore } from './dukkanPlani';
 
 export interface SquareSceneProps { shadows?: boolean; lite?: boolean; near?: string | null; seen?: string[]; fog?: [number, number] }
 

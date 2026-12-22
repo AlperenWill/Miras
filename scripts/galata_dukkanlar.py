@@ -114,7 +114,7 @@ Turkcell İletişim Merkezi|iletisim
 LUXUS Galata|kuafor|Luxus Galata
 Kolay Çerçeve|galeri
 Amant Turc|galeri
-Gratis|market
+Gratis|kozmetik
 Yasemin Ozeri|butik|Yasemin Özeri
 Galati Grand Bazaar|hediyelik
 Tower Shop|hediyelik

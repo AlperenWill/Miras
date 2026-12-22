@@ -31,42 +31,36 @@ export function parseFootprints(buf: ArrayBuffer, max = Infinity): Footprint[] {
 }
 
 /**
- * Cephe dokuları: 4 bölme (3,5 m) × 5 kat (3,2 m); beyaz zemin, köşe rengiyle çarpılır. Dört üslup, binaya göre seçilir:
+ * Cephe dokuları: 8 bölme (3,5 m) × 10 kat (3,2 m); beyaz zemin, köşe rengiyle çarpılır. Dört üslup, binaya göre seçilir:
  * 0 Beyoğlu apartmanı (uzun pencere, taş söve, kat kornişi) · 1 panjurlu eski ev · 2 balkonlu beton apartman · 3 sade.
+ * Pencereler tek tek değişir (perde, kapalı panjur, açık ışık, klima, saksı); bina dokunun farklı bir yerinden başlar: komşu cepheler aynı görünmez.
  */
-const STYLES = 4;
+const STYLES = 4, BOLME = 8, KATLAR = 10;
 function facadeTexture(style: number) {
-  const W = 256, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d')!;
-  const bay = W / 4, fl = W / 5;
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, W);
+  const W = 512, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d')!; let s = 11 + style * 97; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const bay = W / BOLME, fl = W / KATLAR; g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, W);
   const glass = (x: number, y: number, w: number, h: number) => {
-    const gr = g.createLinearGradient(x, y, x + w * 0.4, y + h); gr.addColorStop(0, '#6f7f8e'); gr.addColorStop(0.55, '#3b4652'); gr.addColorStop(1, '#2a323b');
-    g.fillStyle = gr; g.fillRect(x, y, w, h);
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x + w / 2 - 0.75, y, 1.5, h);   // kayıt
+    const q = r(), gr = g.createLinearGradient(x, y, x + w * 0.4, y + h); if (q < 0.07) { gr.addColorStop(0, '#d9b070'); gr.addColorStop(1, '#8a6438'); } else { gr.addColorStop(0, q < 0.5 ? '#6f7f8e' : '#8a98a4'); gr.addColorStop(0.55, '#3b4652'); gr.addColorStop(1, '#2a323b'); }
+    g.fillStyle = gr; g.fillRect(x, y, w, h); const p = r();
+    if (p < 0.3) { g.fillStyle = 'rgba(245,238,224,.8)'; g.fillRect(x, y, w * 0.24, h); g.fillRect(x + w * 0.76, y, w * 0.24, h); } else if (p < 0.45) { g.fillStyle = 'rgba(232,226,212,.9)'; g.fillRect(x, y, w, h * (0.25 + r() * 0.45)); }
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x + w / 2 - 0.75, y, 1.5, h);
   };
-  for (let f = 0; f < 5; f++) {
+  for (let f = 0; f < KATLAR; f++) {
     const y0 = f * fl;
-    if (style === 0) {
-      g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(0, y0 + fl - 5, W, 2); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(0, y0 + fl - 3, W, 3);   // korniş
-      for (let k = 0; k < 4; k++) { const x = k * bay + bay * 0.32, w = bay * 0.36, y = y0 + fl * 0.16, h = fl * 0.62;
-        g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x - 3, y - 4, w + 6, h + 7); g.fillStyle = '#f7f3ea'; g.fillRect(x - 2, y - 3, w + 4, h + 5); glass(x, y, w, h);
-        g.fillStyle = '#f7f3ea'; g.fillRect(x - 4, y - 7, w + 8, 4); }
-    } else if (style === 1) {
-      g.fillStyle = 'rgba(0,0,0,.07)'; for (let yy = y0 + 4; yy < y0 + fl; yy += 4) g.fillRect(0, yy, W, 1);   // ahşap kaplama
-      for (let k = 0; k < 4; k++) { const x = k * bay + bay * 0.3, w = bay * 0.4, y = y0 + fl * 0.2, h = fl * 0.55;
-        glass(x, y, w, h); const open = (k + f) % 3 !== 0;
-        g.fillStyle = '#5b4632'; if (open) { g.fillRect(x - w * 0.5 - 1, y, w * 0.5, h); g.fillRect(x + w + 1, y, w * 0.5, h); } else g.fillRect(x, y, w, h);
-        g.fillStyle = 'rgba(255,255,255,.18)'; for (let yy = y + 2; yy < y + h; yy += 4) { if (open) { g.fillRect(x - w * 0.5 - 1, yy, w * 0.5, 1); g.fillRect(x + w + 1, yy, w * 0.5, 1); } else g.fillRect(x, yy, w, 1); } }
-    } else if (style === 2) {
-      for (let k = 0; k < 4; k++) glass(k * bay + bay * 0.12, y0 + fl * 0.2, bay * 0.76, fl * 0.5);
-      g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, y0 + fl * 0.74, W, 3);
-      g.fillStyle = '#ecebe6'; g.fillRect(0, y0 + fl * 0.76, W, fl * 0.12);              // balkon döşemesi
-      g.fillStyle = 'rgba(40,40,44,.55)'; for (let x = 2; x < W; x += 6) g.fillRect(x, y0 + fl * 0.62, 1.5, fl * 0.14);   // korkuluk
-      g.fillRect(0, y0 + fl * 0.62, W, 1.5);
-    } else {
-      g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, y0 + fl - 3, W, 2);
-      for (let k = 0; k < 4; k++) { const x = k * bay + bay * 0.25, y = y0 + fl * 0.22, w = bay * 0.5, h = fl * 0.5; glass(x, y, w, h); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x - 2, y + h, w + 4, 3); }
+    if (style === 0) { g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(0, y0 + fl - 5, W, 2); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(0, y0 + fl - 3, W, 3); }
+    if (style === 1) { g.fillStyle = 'rgba(0,0,0,.07)'; for (let yy = y0 + 4; yy < y0 + fl; yy += 4) g.fillRect(0, yy, W, 1); }
+    if (style === 3) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, y0 + fl - 3, W, 2); }
+    for (let k = 0; k < BOLME; k++) {
+      const x0 = k * bay;
+      if (style === 0) { const x = x0 + bay * 0.32, w = bay * 0.36, y = y0 + fl * 0.16, h = fl * 0.62; g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x - 3, y - 4, w + 6, h + 7); g.fillStyle = '#f7f3ea'; g.fillRect(x - 2, y - 3, w + 4, h + 5); glass(x, y, w, h); g.fillStyle = '#f7f3ea'; g.fillRect(x - 4, y - 7, w + 8, 4);
+        if (r() < 0.22) { g.fillStyle = 'rgba(30,30,34,.75)'; g.fillRect(x - 5, y + h * 0.62, w + 10, 1.5); for (let q = x - 5; q < x + w + 5; q += 4) g.fillRect(q, y + h * 0.62, 1.2, h * 0.42); } }   // Fransız balkonu
+      else if (style === 1) { const x = x0 + bay * 0.3, w = bay * 0.4, y = y0 + fl * 0.2, h = fl * 0.55, kapali = r() < 0.3; glass(x, y, w, h); g.fillStyle = ['#5b4632', '#3f5a48', '#6b5238'][(r() * 3) | 0]; if (!kapali) { g.fillRect(x - w * 0.5 - 1, y, w * 0.5, h); g.fillRect(x + w + 1, y, w * 0.5, h); } else g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,255,255,.18)'; for (let yy = y + 2; yy < y + h; yy += 4) if (!kapali) { g.fillRect(x - w * 0.5 - 1, yy, w * 0.5, 1); g.fillRect(x + w + 1, yy, w * 0.5, 1); } else g.fillRect(x, yy, w, 1); }
+      else if (style === 2) { if (r() < 0.2) { g.fillStyle = '#d9dcda'; g.fillRect(x0 + bay * 0.12, y0 + fl * 0.2, bay * 0.76, fl * 0.5); g.fillStyle = 'rgba(60,70,80,.5)'; for (let q = 1; q < 5; q++) g.fillRect(x0 + bay * (0.12 + q * 0.152), y0 + fl * 0.2, 1.5, fl * 0.5); } else glass(x0 + bay * 0.12, y0 + fl * 0.2, bay * 0.76, fl * 0.5); }   // kapatılmış ya da açık balkon
+      else { const genis = r() < 0.35, x = x0 + bay * (genis ? 0.16 : 0.27), w = bay * (genis ? 0.68 : 0.46), y = y0 + fl * 0.22, h = fl * 0.5; glass(x, y, w, h); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x - 2, y + h, w + 4, 3); }
+      if (r() < 0.12) { g.fillStyle = '#e4e4e0'; g.fillRect(x0 + bay * 0.8, y0 + fl * 0.58, 9, 7); g.fillStyle = 'rgba(40,44,48,.6)'; g.fillRect(x0 + bay * 0.8 + 2, y0 + fl * 0.58 + 2, 4, 4); }   // klima
+      else if (r() < 0.1) { g.fillStyle = '#5a7a45'; g.fillRect(x0 + bay * 0.34, y0 + fl * 0.76, bay * 0.3, 4); }   // saksı
     }
+    if (style === 2) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, y0 + fl * 0.74, W, 3); g.fillStyle = '#ecebe6'; g.fillRect(0, y0 + fl * 0.76, W, fl * 0.12); g.fillStyle = 'rgba(40,40,44,.55)'; for (let x = 2; x < W; x += 6) g.fillRect(x, y0 + fl * 0.62, 1.5, fl * 0.14); g.fillRect(0, y0 + fl * 0.62, W, 1.5); }
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
@@ -119,9 +113,9 @@ export function buildCity(list: Footprint[], skip: (x: number, z: number) => boo
       const nx = (s * dz) / L, nz = (-s * dx) / L;
       if (nx * (x0 + x1) / 2 + nz * (z0 + z1) / 2 > eye) continue;   // kuleye arkası dönük duvar
       const y0 = landHeight(x0, z0) - 2, y1 = landHeight(x1, z1) - 2;
-      const u1 = Math.max(1, Math.round(L / 3.5)) / 4, base = W.p.length / 3;
-      for (const [x, y, z, u] of [[x0, y0, z0, 0], [x1, y1, z1, u1], [x1, top, z1, u1], [x0, top, z0, 0]]) {
-        W.p.push(x, y, z); W.n.push(nx, 0, nz); W.u.push(u, (y - top) / 16 + 1); W.c.push(col.r, col.g, col.b);
+      const uo = ((hb >>> 6) + i) % BOLME, vo = ((hb >>> 10) % KATLAR) / KATLAR, ua = uo / BOLME, u1 = ua + Math.max(1, Math.round(L / 3.5)) / BOLME, base = W.p.length / 3;
+      for (const [x, y, z, u] of [[x0, y0, z0, ua], [x1, y1, z1, u1], [x1, top, z1, u1], [x0, top, z0, ua]]) {
+        W.p.push(x, y, z); W.n.push(nx, 0, nz); W.u.push(u, (y - top) / (3.2 * KATLAR) + 1 + vo); W.c.push(col.r, col.g, col.b);
       }
       if (-dz * nx + dx * nz > 0) W.i.push(base, base + 1, base + 2, base, base + 2, base + 3); else W.i.push(base, base + 2, base + 1, base, base + 3, base + 2);
     }

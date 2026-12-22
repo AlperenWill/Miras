@@ -127,7 +127,7 @@ Zindan geçidinin biçimi, armaların yeri ve merdivenin basamak sayısı **kurg
 
 **Teras manzarası — gerçek şehir verisi:** Kulenin 262–4300 m çevresindeki ~53 300 bina gerçek taban çizgisinden yükseltilir
 (`OsmCity.tsx`, `galata-binalar.bin`; 1,5 km'den sonra taban sadeleştirilir, 35 m²'den küçükler atılır). Dışbükey ve 1500 m²'den küçük tabanların çoğu
-kırma kiremit çatı alır, kalanı düz damdır; cepheler dört üsluptan biridir.
+kırma kiremit çatı alır, kalanı düz damdır; cepheler dört üsluptan biridir; her üslubun 80 penceresi tek tek değişir ve her bina dokunun farklı yerinden başlar.
 - **İçi boş kabuk:** seyirci hep kulede olduğu için kuleden görünmeyen duvar ve çatı yüzleri hiç üretilmez, köşe verisi sıkıştırılır (44 → 24 bayt) ve şehir altı
   dilime bölünür (yalnız bakılan yön çizilir). Ölçülen: 53 268 bina 932 bin köşe / 389 bin üçgen / 21 MB; aynı şehir dolu olsa 1 736 bin köşe / 735 bin üçgen / 38 MB.
   Kademeye göre ilk 18 000 (2,3 km), 39 600 (3,4 km) ya da hepsi yüklenir; kalan uzaklığı silüet şeritleri doldurur.
@@ -140,8 +140,8 @@ Bina yükseklikleri çoğunlukla **temsilîdir**: verilerin ~%2'sinde kat sayıs
 Üretim: `scripts/galata_binalar.py`, `galata_agac.py`, `galata_yol.py`, `galata_zemin.py`, `galata_su.py` (Overture Maps 2026-12-16, anonim S3); ağaç modeli
 `scripts/blender/galata_agac_model.py`. Telefonda kare hızı ölçülmedi.
 
-**Dükkânlar (3B):** `scripts/blender/galata_dukkan.py` 20 tür mağaza içini (ışığı hesaplanmış, tek dokulu) ve ortak cephe parçalarını (dört cephe biçimi, tente, masa, saksı, pano, stand) modeller;
-`scripts/galata_dukkan_paket.py` oyuna hazırlar. `Shopfronts.tsx` her işletmeye türüne uygun içi, kimliğinden türetilen cephe ve rengi verir: 24 m'den yakındakiler gerçek 3B'dir ve
+**Dükkânlar (3B):** `scripts/blender/galata_dukkan.py` 42 mağaza içini (ışığı hesaplanmış, tek dokulu) ve ortak cephe parçalarını (dört cephe biçimi, tente, masa, saksı, pano, stand) modeller;
+`scripts/galata_dukkan_paket.py` oyuna hazırlar. `dukkanPlani.ts` her işletmeye türüne uygun iç, cephe ve rengi **tekrarsız** dağıtır: komşu iki dükkânın içi, rengi ve tentesi farklıdır, iç + ayna + cephe + renk bileşimi hiçbir iki dükkânda aynı değildir (`tests/galata.test.ts`). Kafelerin 5, restoranların ve butiklerin 3 ayrı içi vardır; aynı içi kullananlar ayna ve ton farkıyla ayrılır. `Shopfronts.tsx` çizer: 24 m'den yakındakiler gerçek 3B'dir ve
 türün modeli ilk gerektiğinde indirilir (0,1–0,6 MB), uzaktakilerin içi önden çekilmiş görüntüdür. **Tasarımlar temsilîdir**; tür gerçektir, hiçbir mağazanın iç ya da dış kopyası değildir.
 
 ## Kaynaklar
