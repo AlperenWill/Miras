@@ -152,7 +152,7 @@ def kubbe(B, mat, x, z, y, r, ic=None, yuk=None, seg=40, kasnak=0, kmat=None, al
     if ic and ic.startswith('fresk-kubbe'): kubbeic(B, ic, x, z, y + kasnak, r, h, seg); ic = None
     if kasnak and mat: B.lathe(kmat or mat, [(r + kal + .12, 0), (r + kal + .12, kasnak), (r + kal, kasnak + .001)], (x, y, z), min(seg, 16) if seg < 40 else seg)
     if ic: B.lathe(ic, [(r, 0), (r, kasnak)] * bool(kasnak) + [(r * cos(t), kasnak + h * sin(t)) for t in T if r * cos(t) >= acik], (x, y, z), seg, inward=True)
-    if acik: B.lathe(kmat or mat, [(acik, kasnak + h * .9), (acik, kasnak + h + kal + .2), (acik + .25, kasnak + h + kal + .2), (acik + .25, kasnak + h * .9)], (x, y, z), 24)
+    if acik: B.lathe(kmat or mat or ic or "siva", [(acik, kasnak + h * .9), (acik, kasnak + h + kal + .2), (acik + .25, kasnak + h + kal + .2), (acik + .25, kasnak + h * .9)], (x, y, z), 24)
     elif alem: Y = kasnak + h + kal; B.lathe('altin', [(.05, Y), (.16, Y + .25), (.05, Y + .45), (.12, Y + .6), (.04, Y + .8), (.0, Y + 1.3)], (x, y, z), 10)
 def kubbeic(B, mat, x, z, y, r, h=None, seg=36, n=8):
     """Kubbe içi, doku tepeden düz izdüşümle (yuvarlak resim)"""
@@ -741,11 +741,63 @@ def bayrak(B, x, y, z, h=8, w=3.6, yaw=0, direk=True):
     B.pop()
 def temel(B, z1, x, z, yaw, w, d, h=.8, bol=1, mat='moloz', tohum=0, zem='toprak', kal=.55):
     """Kazılmış ev temeli: taş duvar kalıntıları, kapı boşluğu, bölme"""
-    r = random.Random(tohum); M = yercer(x, z, yaw); f = lambda a, b: tuple((M @ V(a, 0, b, 1))[[0, 2]]); y = max(z1(*f(a, b)) for a in (-w / 2, 0, w / 2) for b in (-d / 2, 0, d / 2)) + .03; zem and yatay(B, zem, [f(a, b) for a, b in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))], y)
+    r = random.Random(tohum); M = yercer(x, z, yaw); f = lambda a, b: tuple((M @ V(a, 0, b, 1))[[0, 2]]); Z_ = [z1(*f(a, b)) for a in (-w / 2, 0, w / 2) for b in (-d / 2, 0, d / 2)]; y = max(Z_) + .03; dp = max(Z_) - min(Z_) + 1; zem and yatay(B, zem, [f(a, b) for a, b in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))], y)
     g = r.uniform(-w * .25, w * .25); D = [((-w / 2, -d / 2), (w / 2, -d / 2)), ((w / 2, -d / 2), (w / 2, d / 2)), ((w / 2, d / 2), (g + .6, d / 2)), ((g - .6, d / 2), (-w / 2, d / 2)), ((-w / 2, d / 2), (-w / 2, -d / 2))] + [((-w / 2 + w * (i + 1) / (bol + 1), -d / 2 + .3), (-w / 2 + w * (i + 1) / (bol + 1), d / 2 - 1.5)) for i in range(bol)]
     for i, (a, b) in enumerate(D):
         a, b = f(*a), f(*b); L = math.hypot(b[0] - a[0], b[1] - a[1]); M_, _ = cerceve(a, b); n = max(2, int(L / .7)); H = [h * r.uniform(.45, 1.15) for _ in range(n + 1)]; yk = lambda q: y + float(np.interp(q, np.linspace(0, L, n + 1), H)); B.push(M_)
-        for s in (1, -1): B.push(tr(0, 0, 0) if s > 0 else tr(L, 0, 0) @ ry(pi)); duvar(B, mat, L, y - 1.0, yk if s > 0 else (lambda q: yk(L - q)), z=kal / 2, adim=L / n); B.pop()
+        for s in (1, -1): B.push(tr(0, 0, 0) if s > 0 else tr(L, 0, 0) @ ry(pi)); duvar(B, mat, L, y - dp, yk if s > 0 else (lambda q: yk(L - q)), z=kal / 2, adim=L / n); B.pop()
         for q in range(n): p0, p1 = L * q / n, L * (q + 1) / n; B.face(mat, [(p0, yk(p0), kal / 2), (p1, yk(p1), kal / 2), (p1, yk(p1), -kal / 2), (p0, yk(p0), -kal / 2)], toward=V(p0, 999, 0))
-        [B.face(mat, [(q, y - 1, -kal / 2), (q, y - 1, kal / 2), (q, yk(q), kal / 2), (q, yk(q), -kal / 2)], toward=V(q * 99 - 1, y, 0)) for q in (0, L)]; B.pop()
+        [B.face(mat, [(q, y - dp, -kal / 2), (q, y - dp, kal / 2), (q, yk(q), kal / 2), (q, yk(q), -kal / 2)], toward=V(q * 99 - 1, y, 0)) for q in (0, L)]; B.pop()
     return y
+# ---- kıyı, tiyatro, yer altı
+def tekne(B, x, z, yaw, y, L=6, renk='#2f6f8f', dir=False, kab=False):
+    """Ahşap balıkçı teknesi: gövde (yerel +x baş), oturaklar; dir: direk ve toplanmış yelken, kab: küçük kabin"""
+    B.push(yercer(x, z, yaw, y)); W, n = L * .17, 12; G, K = boya(renk, 'ahsapkutu'), boya('#e9e2d2', 'ahsapkutu'); w = lambda u: W * max(0, 1 - abs(u) ** (2.6 if u > 0 else 5)) ** .8 + .02; s = lambda u: .42 + .32 * max(0, u) ** 2 + .1 * u * u; k = lambda u: -.38 + .5 * max(0, abs(u) - .7) ** 1.5
+    U = np.linspace(-1, 1, n + 1); X = lambda u: u * L / 2
+    for a, b in zip(U, U[1:]):
+        for q in (-1, 1):
+            P = lambda u, t: (X(u), k(u) + (s(u) - k(u)) * t, q * w(u) * (.25 + .75 * t ** .6 if t else .06)); [B.face(m, [P(a, t0), P(b, t0), P(b, t1), P(a, t1)], toward=V(X(a), 0, q * 99), smooth=True) for t0, t1, m in ((0, .35, boya('#7c2f2a', 'ahsapkutu')), (.35, .8, G), (.8, 1, K))]
+            R = lambda u, t: (X(u) * .97, k(u) + (s(u) - k(u)) * t, q * w(u) * (.18 + .74 * t)); B.face(boya('#a98a5e', 'ahsap'), [R(a, .15), R(b, .15), R(b, 1), R(a, 1)], toward=V(X(a), 1, -q * 9)); B.face(K, [P(a, 1), P(b, 1), R(b, 1), R(a, 1)], toward=V(0, 99, 0))
+        B.face(boya('#a98a5e', 'ahsap'), [(X(a) * .97, -.2, -w(a) * .32), (X(b) * .97, -.2, -w(b) * .32), (X(b) * .97, -.2, w(b) * .32), (X(a) * .97, -.2, w(a) * .32)], toward=V(0, 99, 0))
+    [B.box('ahsap', (X(u), .16, 0), (.26, .05, w(u) * 1.7)) for u in (-.55, -.05, .42)]
+    if dir: B.lathe('ahsap', [(.07, 0), (.04, L * .95)], (L * .12, 0, 0), 8); B.tube('bez', [(L * .12, .95, 0), (-L * .32, 1.05, 0)], .11, 8); B.tube('ahsap', [(L * .12, .8, 0), (-L * .36, .9, 0)], .035, 6); [B.tube('siyah', [(L * .12, L * .9, 0), (X(u), .45, 0)], .008, 4) for u in (.96, -.96)]
+    if kab: B.box(K, (-L * .12, .75, 0), (L * .24, 1.15, W * 1.3)); B.box(G, (-L * .12, 1.36, 0), (L * .3, .07, W * 1.6)); [B.box('camkenar', (-L * .12 + L * .121, .95, q * W * .33), (.02, .45, W * .5)) for q in (-1, 1)]; [B.box('camkenar', (-L * .12, .95, q * W * .651), (L * .15, .42, .02)) for q in (-1, 1)]
+    B.pop()
+def mahzen(B, sx, sz, sy, z1, w=2.2, l=4.2, ic=None, zem='tas', ustm='moloz', su=True, ton='tugla'):
+    """Basamakla inilen tonozlu oda (sarnıç, kripta). Merdiven +z yönünden; oda tepesi sy + 2 + w. Araziyi mahzenkes ile kes"""
+    x0, x1, a, b = sx - w, sx + w, sz - l, sz + l; ic = ic or boya('#b98f76', 'siva'); o = dict(x0=w - .6, x1=w + .6, y0=sy + 1.0, y1=sy + 2.0)
+    for p, q, O in (((x0, a), (x1, a), []), ((x1, b), (x0, b), [o]), ((x0, b), (x0, a), []), ((x1, a), (x1, b), [])): M, L = cerceve(p, q); B.push(M); duvar(B, ic, L, sy, sy + 2.0, O); B.pop()
+    tonoz(B, ton, x0, x1, a, b, sy + 2.0, 'kemer', 14); w_ = dict(x0=-w, x1=w, y0=0, y1=sy + 2.0, b='kemer')
+    for z_, s in ((a, 0), (b, pi)): B.push(tr(sx, 0, z_) @ ry(s)); duvar(B, ustm, 2 * w, sy + 2.0, lambda x: max(sy + 2.0, ust(w_, x)), [dict(x0=-.6, x1=.6, y0=sy + 2.0, y1=sy + 3.0)] if s else [], x0=-w, adim=w / 6); B.pop()
+    yatay(B, zem, [(x0, a), (x1, a), (x1, b), (x0, b)], sy); [B.box(zem, (sx, sy + .165 * k, b - .3 - .5 * (3 - k)), (1.3, .33 * k, .62)) for k in (1, 2, 3)]
+    if su: yatay(B, 'su', [(x0, a), (x1, a), (x1, b - 2.6), (x0, b - 2.6)], sy + .16); B.box(zem, (sx, sy + .1, b - 2.6), (2 * w, .3, .3))
+    yt = z1(sx, b + 8.2); basamak(B, (sx, b + .05, sy + 1.0), (sx, b + 7.4, yt), 1.2, zem, .22, .3, False)
+    for s in (-1, 1): p, q_ = ((sx + s * .6, b), (sx + s * .6, b + 7.6)); B.face(ustm, [(p[0], sy + .9, p[1]), (q_[0], sy + .9, q_[1]), (q_[0], yt + .1, q_[1]), (p[0], yt + .5, p[1])], toward=V(sx, sy + 3, b + 4)); B.box(ustm, (sx + s * .85, yt + .22, b + 3.8), (.5, .5, 7.8))
+    B.face(ustm, [(sx - .6, sy + 3.0, b), (sx + .6, sy + 3.0, b), (sx + .6, yt + .5, b), (sx - .6, yt + .5, b)], toward=V(sx, sy + 3, b + 9)); B.box(ustm, (sx, yt + .22, b - .2), (2.2, .5, .5))
+mahzenkes = lambda x, z, sx, sz, w=2.2, l=4.2: ((np.abs(x - sx) < w + .5) & (z > sz - l - .4) & (z < sz + l + .4)) | ((np.abs(x - sx) < .9) & (z > sz + l - .2) & (z < sz + l + 7.4))
+def caveah(x, z, cx, cz, yaw, R0, N, RS=.74, HS=.41, PO=.9):
+    """Küçük tiyatronun arazi yüksekliği: (yükseklik, R, içeride mi). Seyir yeri yerel -z yanında yarım daire"""
+    c, s = math.cos(yaw), math.sin(yaw); X, Z = x - cx, z - cz; u, v = X * c - Z * s, X * s + Z * c; R = np.hypot(u, v); return np.where(R < R0 + 1.0, 0, PO + np.clip((R - R0 - 1.0) / RS, 0, N) * HS), R, v
+def cavea(B, cx, cz, yaw, y, R0, N, RS=.74, HS=.41, PO=.9, merd=5, tohum=0, sm='kirectasi', zm='mermer-doseme', yik=.5):
+    """Küçük Roma tiyatrosu: podyum, oturma sıraları (üst sıralar yıkık), dikey merdivenler, orkestra döşemesi"""
+    r = random.Random(tohum); B.push(yercer(cx, cz, yaw, y)); P = lambda R, a, h: (R * cos(a), h, -R * math.sin(a)); n = 60; A = np.linspace(0, pi, n + 1); MD = np.linspace(.1, pi - .1, merd); kal = lambda i, a: 1.2 - yik * (i / N) * (1.1 + 1.1 * float(gur(cos(a) * 2.2, math.sin(a) * 2.2, i * .15, tohum)))
+    yatay(B, zm, [(R0 * cos(t), -R0 * math.sin(t)) for t in A] + [(-R0, 3), (R0, 3)], .03)
+    def dik(m, R, h0, h1, a, b): B.face(m, [P(R, a, h0), P(R, b, h0), P(R, b, h1), P(R, a, h1)], [(a * R, h0), (b * R, h0), (b * R, h1), (a * R, h1)], toward=V(0, h0, 0))
+    def yat(m, Ra, Rb, h, a, b): B.face(m, [P(Ra, a, h), P(Ra, b, h), P(Rb, b, h), P(Rb, a, h)], [(a * Ra, Ra), (b * Ra, Ra), (b * Ra, Rb), (a * Ra, Rb)], toward=V(0, 999, 0))
+    for a, b in zip(A, A[1:]):
+        dik(sm, R0, -.3, PO, a, b); yat(zm, R0, R0 + 1.0, PO, a, b)
+        for i in range(N):
+            if kal(i, (a + b) / 2) + r.uniform(-.06, .06) < .62: continue
+            R = R0 + 1.0 + i * RS; h = PO + i * HS; j = r.uniform(-.02, .02); dik(sm, R + .08, h - .02, h + HS - .12 + j, a, b); dik(sm, R, h + HS - .12 + j, h + HS + j, a, b); yat(sm, R, R + RS + .08, h + HS + j, a, b)
+            if i > 2: [B.face(sm, [P(R, t, h - .3), P(R + RS, t, h - .3), P(R + RS, t, h + HS + j), P(R, t, h + HS + j)], toward=V(*P(R, t + s * .5, h))) for t, s in ((a, -1), (b, 1))]
+    for t in MD:
+        for i in range(N):
+            if kal(i, t) < .62: continue
+            B.push(tr(*P(R0 + 1.0 + i * RS - .17, t, PO + i * HS)) @ ry(t - pi / 2)); B.box(sm, (0, HS / 4, 0), (.9, HS / 2, .36)); B.pop()
+    a = MD[merd // 2]; B.push(tr(*P(R0 - .3, a, 0)) @ ry(a - pi / 2)); [B.box(sm, (0, PO * (k + .5) / 3 / 1 - .0, .3 - .3 * k + .15), (1.2, PO / 3, .3 + .0 * k)) for k in range(3)]; B.pop(); B.pop()
+def lahit(B, x, z, yaw, y, L=2.1, mat='kirectasi', kapak=True, kay=0.):
+    """Taş lahit: gövde, semerdam kapak, köşe akroterleri"""
+    B.push(yercer(x, z, yaw, y)); B.box(mat, (0, .06, 0), (L + .24, .3, 1.24)); B.box(mat, (0, .6, 0), (L, .8, 1.0)); B.box(mat, (0, .98, 0), (L + .12, .1, 1.12))
+    if not kapak: B.box('koyu', (0, 1.0, 0), (L - .3, .08, .7))
+    B.push(tr(kay, 1.03 if kapak else .0, 0 if kapak else 1.25) @ ry(0 if kapak else .3)); kesit(B, mat, [(-.6, 0), (.6, 0), (.6, .1), (0, .45), (-.6, .1)], -L / 2 - .08, L / 2 + .08) if False else None; K = [(-.6, 0), (.6, 0), (.6, .12), (0, .46), (-.6, .12)]; B.push(ry(pi / 2)); kesit(B, mat, K, -L / 2 - .08, L / 2 + .08); B.pop(); [B.box(mat, (a * L * .5, .2, b * .54), (.18, .22, .16)) for a in (-1, 1) for b in (-1, 1)]; B.pop(); B.pop()
+def suduzlem(U, y, mat='deniz', R=3200): U.face(mat, [(-R, y, -R), (R, y, -R), (R, y, R), (-R, y, R)], [(-R / 20, -R / 20), (R / 20, -R / 20), (R / 20, R / 20), (-R / 20, R / 20)], toward=V(0, 9999, 0))

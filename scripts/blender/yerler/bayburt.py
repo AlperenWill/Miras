@@ -5,7 +5,7 @@ T = boya('#c0ab86', 'moloz'); K2 = boya('#cdb890', 'kesme'); YS = 40.0; W_ = (1,
 PY = [(4, 60, 7.5), (-12, 52, 11), (-44, 40, 18), (-58, 32, 21.5), (-60, 25.5, 23), (-52, 23.5, 25), (-26, 28.5, 29), (8, 24.5, 34.5), (28, 18, 38.2), (36, 11.5, 39.8), (36, 4, 40.2), (33, -8, 40.6)]; YP = egri([p[:2] for p in PY]); YT = np.r_[0, np.cumsum(np.hypot(*np.diff(YP, axis=0).T))]; YT /= YT[-1]; YY = egri([(i, p[2]) for i, p in enumerate(PY)])[:, 1]
 NEH = egri([(230, 150), (120, 92), (30, 82), (-60, 84), (-135, 58), (-168, -20), (-140, -100), (-60, -140), (50, -128), (150, -150), (300, -140)])
 IC = [([(33, -8), (18, -20), (-4, -24), (-22, -24), (-34, -26)], 2.4), ([(18, -20), (24, -36), (30, -46)], 1.8), ([(-4, -24), (-2, -42), (2, -56), (4, -62)], 1.8), ([(33, -8), (52, -20), (56, -30)], 1.8)]; EG, icy = yolag(IC)
-SINIR = None; BAS = (4, 0, 60, .2); ISIK = {'sur': (3072, 26), 'icyapi': (2560, 34), 'yol': (1024, 24)}; GUNES = ((.35, .68, .62), 3.1, (1, .94, .84)); TAVAN = 260; ADIM = .22; LAMBA = [(-10, 38.9, -46, 110, W_, .3), (-10, 38.9, -41, 60, W_, .3)]
+SINIR = None; BAS = (4, 0, 60, .2); ISIK = {'sur': (3072, 26), 'icyapi': (2560, 34), 'yol': (2048, 24)}; GUNES = ((.35, .68, .62), 3.1, (1, .94, .84)); TAVAN = 260; ADIM = .22; LAMBA = [(-10, 38.9, -46, 110, W_, .3), (-10, 38.9, -41, 60, W_, .3)]
 el = lambda x, z: np.hypot(x / 78, (z + 30) / 42)
 def tepe(x, z): return YS + 5.4 * yumusak((-x - 26) / 14) + .8 * yumusak((x - 20) / 30) + .35 * fgur(x * .07, z * .07, 0, 2) - .6 * yumusak((z - 2) / 8)
 def zemin(x, z):
@@ -47,7 +47,7 @@ def icyapi():
     B.push(tr(q[0][0] + 3.03, z1(*q[0]) + 2.3, q[0][1]) @ ry(pi / 2)); B.box('mermer', (0, 0, 0), (2.4, 1.0, .3)); [(B.box(boya('#7e745f', 'mermer'), (-1.05 + e * .17, -.28 + .28 * k, .16), (.1 * (1 + .5 * math.sin(e * 7 + k)), .035, .02)), B.box(boya('#7e745f', 'mermer'), (-1.05 + e * .17, -.2 + .28 * k, .16), (.025, .14 + .05 * math.sin(e * 4 + k * 2), .02))) for k in range(3) for e in range(13)]; B.pop()
     # kilise / cami kalıntısı: tek nefli, doğuda yarım daire apsis
     cx, cz = 30, -50; y = max(z1(cx + a, cz + b) for a in (-6, 0, 7) for b in (-4, 0, 4)) + .05; yatay(B, 'tas', [(cx - 6, cz - 3.6), (cx + 6, cz - 3.6), (cx + 6, cz + 3.6), (cx - 6, cz + 3.6)], y); yatay(B, 'tas', [(cx + 6 + 2.6 * math.sin(t), cz + 2.6 * cos(t)) for t in np.linspace(0, pi, 13)], y); f = lambda x, z: y
-    for i, (a, b, h, O) in enumerate((((-6.6, 4.2), (6.6, 4.2), (4.8, 2.4), [dict(x0=3.0, x1=4.4, y0=y, y1=y + 2.0, b='kemer'), dict(x0=8, x1=8.7, y0=y + 1.2, y1=y + 2.0, b='kemer')]), ((6.6, -4.2), (-6.6, -4.2), (3.2, 5.6), [dict(x0=5, x1=5.7, y0=y + 1.4, y1=y + 2.3, b='kemer'), dict(x0=9, x1=9.7, y0=y + 1.4, y1=y + 2.3, b='kemer')]), ((-6.6, -4.2), (-6.6, 4.2), (6.4, 4.4), [dict(x0=3.3, x1=5.1, y0=y, y1=y + 2.3, b='kemer')]))): surd(B, f, (cx + a[0], cz + a[1]), (cx + b[0], cz + b[1]), .9, h, O, False, 50 + i, K2, T, 1.5, .5)
+    for i, (a, b, h, O) in enumerate((((-6.6, 4.2), (6.6, 4.2), (4.8, 2.4), [dict(x0=3.0, x1=4.4, y0=y, y1=y + 2.0, b='kemer'), dict(x0=8, x1=8.7, y0=y + 1.2, y1=y + 2.0, b='kemer')]), ((6.6, -4.2), (-6.6, -4.2), (3.2, 5.6), [dict(x0=5, x1=5.7, y0=y + 1.4, y1=y + 2.3, b='kemer'), dict(x0=9, x1=9.7, y0=y + 1.4, y1=y + 2.3, b='kemer')]), ((-6.63, -4.23), (-6.63, 4.23), (6.4, 4.4), [dict(x0=3.3, x1=5.1, y0=y, y1=y + 2.3, b='kemer')]))): surd(B, f, (cx + a[0], cz + a[1]), (cx + b[0], cz + b[1]), .9, h, O, False, 50 + i, K2, T, 1.5, .5)
     Q = np.linspace(-.05, pi + .05, 13); [surd(B, f, (cx + 6 + 3.4 * math.sin(a), cz + 3.4 * cos(a)), (cx + 6 + 3.4 * math.sin(b), cz + 3.4 * cos(b)), .85, 3.6 + 1.2 * math.sin(a), [], False, 60 + i, K2, T, 1.5, .25) for i, (a, b) in enumerate(zip(Q, Q[1:]))]; [B.box('kesme', (cx + a, y + .3 * k, cz + b), (.9, .6, .8), (0, a, 0)) for a, b, k in ((-2, 2.4, 1), (1.5, -2.5, 1), (3.6, 1.8, 1), (-4.4, -2.3, 1))]
     # sarnıç: basamakla inilen tonozlu su deposu
     sx, sz, sy = -10, -45, 35.9; x0, x1, a, b = sx - 2.2, sx + 2.2, sz - 4.2, sz + 4.2; o = dict(x0=1.6, x1=2.8, y0=sy + 1.0, y1=sy + 2.9); [duvar_(B, 'horasan' if False else boya('#b98f76', 'siva'), p, q, sy, sy + 2.0, O) for p, q, O in (((x0, a), (x1, a), []), ((x1, b), (x0, b), [dict(o, y1=sy + 2.0)]), ((x0, b), (x0, a), []), ((x1, a), (x1, b), []))]; tonoz(B, 'tugla', x0, x1, a, b, sy + 2.0, 'kemer', 14); w_ = dict(x0=-2.2, x1=2.2, y0=0, y1=sy + 2.0, b='kemer')
@@ -65,6 +65,11 @@ def yol():
     B = Builder(); yolser(B, z1, egri([p[:2] for p in PY][:-1]), 3.0, boya('#a7967a', 'arnavut'), .06, 8)
     for i, (p, w) in enumerate(EG): yolser(B, z1, p, w, boya('#b7a88b', 'kum'), .05 - .008 * i, 5)
     for i in range(6, len(YP) - 50, 6): p, q = YP[i], YP[i + 6]; d = q - p; n = np.array([d[1], -d[0]]) / np.hypot(*d); s = 1 if zemin(np.array(p[0] + n[0] * 6), np.array(p[1] + n[1] * 6)) < zemin(np.array(p[0] - n[0] * 6), np.array(p[1] - n[1] * 6)) else -1; a, b = p + n * s * 2.1, q + n * s * 2.1; ya, yb = z1(*(p + n * s * 1.4)), z1(*(q + n * s * 1.4)); parapet(B, tuple(a), tuple(b), ya - .35, yb - .35, .4, 1.6, T)
+    r = random.Random(31)
+    for i in range(260):                                                                      # yamaçtaki kaya çıkıntıları
+        a = r.uniform(0, 6.283); f = r.choice((1.12, 1.2, 1.35, 1.5, 1.7)) + r.uniform(-.05, .05); x, z = 78 * f * cos(a), -30 + 42 * f * math.sin(a)
+        if float(yolu(np.array(x), np.array(z))) < 3.4 or z1(x, z) < 5: continue
+        q = r.uniform(1.0, 3.0); kayac(B, 'kayalik', x, z1(x, z) - q * .3, z, q, q * r.uniform(.7, 1.3), i, 8)
     levha(B, 9, 55, .3, z1(9, 55), 'BAYBURT KALESİ'); bank(B, 27, -4, .3, z1(27, -4)); bank(B, 6, -61, pi, z1(6, -61)); return B
 def sehir():
     U = Builder(); d = lambda x, z: float(yakinlik(NEH, np.array(x), np.array(z))[0]); r = random.Random(2)
