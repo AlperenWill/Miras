@@ -46,7 +46,7 @@ def dis():
     M, L = cerceve((-21, 33), (-21, -70)); [B.box('moloz', (-21.4, y, z), (.8, h, l)) for y, h, z, l in ((.4, 3.6, -18, 103),)]; B.box('moloz', (39.6, -.5, -19), (.6, 1.6, 104)); B.box('moloz', (9.5, -.5, 33.4), (61, 1.6, .6)); [bank(B, x, z, a, -.88) for x, z, a in ((30, -10, pi / 2), (30, -32, pi / 2), (30, -50, pi / 2), (-12, 14, 0), (12, 14, 0))]; levha(B, 6.5, 20, .3, -.88, 'Divriği Ulu Camii|ve Darüşşifası · 1228'); levha(B, 25, -44, pi / 2 - .3, -.88, 'Darüşşifa')
     return B
 def cami():
-    B = Builder(); oda(B, -XI, XI, ZM, Z1, 0, 9.6, KT, 'doseme', None, {'s': [dict(x0=XI - .95, x1=XI + .95, y0=0, y1=2.95)], 'e': [dict(x0=18.05 - 0, x1=19.75, y0=0, y1=2.9)] , 'w': [dict(x0=6.6, x1=8, y0=3.4, y1=5.6, b='sivri')]})
+    B = Builder(); oda(B, -XI, XI, ZM, Z1, 0, 9.85, KT, 'doseme', None, {'s': [dict(x0=XI - .95, x1=XI + .95, y0=0, y1=2.95)], 'e': [dict(x0=18.05 - 0, x1=19.75, y0=0, y1=2.9)] , 'w': [dict(x0=6.6, x1=8, y0=3.4, y1=5.6, b='sivri')]})
     # duvar kalınlığı içindeki geçitler ve kanatlar
     for M, w, h, d in ((tr(0, 0, Z1), 1.9, 2.95, 1.9), (tr(XI, 0, -19.45) @ ry(-pi / 2), 1.7, 2.9, 1.5)):
         B.push(M @ ry(pi)); k = dict(x0=-w / 2, x1=w / 2, y0=0, y1=h); soge(B, KT, k, d, 0); soveler(B, KT, k, .28, .1, 0, alt=False); B.pop()
@@ -57,14 +57,14 @@ def cami():
     for j, z in enumerate(SZ[1:-1]):
         for a, b in zip(SX, SX[1:]): kemer(B, KT, a, b, 4.9, 4.9, .8, z, et=1.6 if b - a > 6 else 2.6, ayak=False)
     for x in SX[1:-1]:
-        for a, b in zip(SZ[1:], SZ): B.push(tr(x, 0, 0) @ ry(pi / 2)); kemer(B, KT, -b, -a, 4.9, 4.9, .8, 0, et=1.4 if b - a > 8 else 1.6, ayak=False); B.pop()
+        for a, b in zip(SZ[1:], SZ): B.push(tr(x, 0, 0) @ ry(pi / 2)); kemer(B, KT, -b, -a, 4.9, 4.9, .8, 0, et=1.4 if b - a > 8 else 2.0, ayak=False); B.pop()
     for i, (a, b) in enumerate(zip(SX, SX[1:])):
         for j, (c, d) in enumerate(zip(SZ[1:], SZ)):
             if (i, j) in ((2, 4), (2, 2)): continue
             capraz(B, KT, a, b, c, d, 6.6, 10, KT, desen=(i * 2 + j) % 4)
     for x in (-XI + .1, XI - .1):
         for z in SZ[1:-1]: B.box(KT, (x, 2.45, z), (.5, 4.9, .9)); B.box(KT, (x, 4.75, z), (.75, .35, 1.15))
-    for p in ((-XI, -3.9, ZM, Z1), (3.9, XI, ZM, Z1), (-3.9, 3.9, -30.2, -23.0), (-3.9, 3.9, -15.8, Z1)): B.face(KT, [(p[0], 9.58, p[2]), (p[1], 9.58, p[2]), (p[1], 9.58, p[3]), (p[0], 9.58, p[3])], [(p[0], p[2]), (p[1], p[2]), (p[1], p[3]), (p[0], p[3])], toward=V(0, -99, 0))   # tonoz sırtlarını kapatan örtü
+    for p in ((-XI, -3.9, ZM, Z1, 9.8), (3.9, XI, ZM, Z1, 9.8), (-3.9, 3.9, -30.2, -23.0, 10.9), (-3.9, 3.9, -15.8, Z1, 10.9)): B.face(KT, [(p[0], p[4], p[2]), (p[1], p[4], p[2]), (p[1], p[4], p[3]), (p[0], p[4], p[3])], [(p[0], p[2]), (p[1], p[2]), (p[1], p[3]), (p[0], p[3])], toward=V(0, -99, 0))   # tonoz sırtlarını kapatan örtü
     # mihrap önü kubbesi: on iki dilimli, içten 18 m
     cz = -34.4
     for a, b in (((-3.9, -30.2), (3.9, -30.2)), ((3.9, ZM), (-3.9, ZM)), ((-3.9, ZM), (-3.9, -30.2)), ((3.9, -30.2), (3.9, ZM))): M, L = cerceve(a, b); B.push(M); duvar(B, KT, L, 9.4 if a[1] == b[1] else 9.65, 12.8, arka=True); B.pop()

@@ -591,6 +591,9 @@ def haclikilise(B, a=2.6, t=.6, b=1.3, yk=3.9, y1=5.3, kas=2.6, duv='fresk-aziz'
         if ap: apsis(B, duv, E, a * .74, yk + .7, ton=ton, y0=0, seg=18); [apsis(B, duv, q, b * .72, yk - 1.3, ton=ton) for q in (b, 2 * E - b)]; yatay(B, zem, [(E - a * .74 * cos(q), -a * .74 * math.sin(q)) for q in np.linspace(0, pi, 14)], .004); [yatay(B, zem, [(m - b * .72 * cos(q), -b * .72 * math.sin(q)) for q in np.linspace(0, pi, 10)], .004) for m in (b, 2 * E - b)]
         B.pop(); B.pop()
     return E
+def zarf(B, x0, x1, z0, z1, h, kapi=1.1, ky=1.4, mat='tuf-oda'):
+    """Kaya oyma odanın arkasındaki kaya: kemer ve tonoz birleşimlerindeki kıl aralıklardan gökyüzü görünmez. Kapı z1 yüzünde, x=0'da"""
+    oda(B, x0, x1, z0, z1, -.3, h, mat, None, mat, {'s': [dict(x0=x1 - kapi / 2 - .12, x1=x1 + kapi / 2 + .12, y0=-.3, y1=ky + .12, b='kemer')]})
 def kilise4(B, duv='fresk-aziz', ton='fresk-tonoz', kub='fresk-kubbe', zem='tuf-oda', kapi=1.1, ky=1.4, a=1.25, t=.5, b=1.0, isik=True):
     """Dört destekli kapalı haç planlı kaya kilisesi. İç kare yarı kenarı E = a + t + 2b (z=+E kapı duvarı); E döner"""
     c, E, y1, y2 = a + t + b, a + t + 2 * b, 3.1, 2.1; yatay(B, zem, [(-E, -E), (E, -E), (E, E), (-E, E)], 0); goz(B, 0, 0, a, y1, ic=duv, kub=kub, yan={k: 'acik' for k in 'nswe'}, d=t, dis=None, kasnak=0, seg=36, pan=ton, kalip=duv, alem=False)
@@ -601,14 +604,14 @@ def kilise4(B, duv='fresk-aziz', ton='fresk-tonoz', kub='fresk-kubbe', zem='tuf-
         O = [dict(x0=a - kapi / 2, x1=a + kapi / 2, y0=0, y1=ky, b='kemer')] if k == 0 else [dict(x0=a - .95, x1=a + .95, y0=0, y1=1.95, b='kemer')] if k == 2 else []; B.push(cerceve((a, E), (-a, E))[0]); duvar(B, duv, 2 * a, 0, lambda x: y1 + math.sqrt(max(0, a * a - (x - a) ** 2)), O, adim=.2); k == 2 and apsis(B, duv, a, .95, 1.95, ton=ton); B.pop(); B.pop()
     [B.box(zem, (s * .78, .45, -E + .05), (.75, .9, .14)) for s in (-1, 1)]; B.box(zem, (0, .45, -E - .55), (.7, .9, .5)); [B.box(zem, (s * (E - .16), .21, .9), (.32, .42, 2 * E - 1.9)) for s in (-1, 1)]
     if isik: [B.box('isik-sari', (sx * (E - .07), .07, sz * (E - .07)), (.12, .12, .12)) for sx in (-1, 1) for sz in (-1, 1)]
-    return E
+    zarf(B, -E - .5, E + .5, -E - 1.6, E + .12, y1 + 2 * a + .6, kapi, ky); return E
 def kilise1(B, W=3.4, L=7, y=2.3, duv='fresk-aziz', ton='fresk-tonoz', zem='tuf-oda', kapi=1.1, ky=1.4, nis=3):
     """Tek nefli, beşik tonozlu kaya kilisesi: z=0 kapı duvarı, apsis z=-L"""
     a = W / 2; f = lambda x: y + math.sqrt(max(0, a * a - (x - a) ** 2)); yatay(B, zem, [(-a, 0), (a, 0), (a, -L), (-a, -L)], 0); tonoz(B, ton, -a, a, -L, 0, y); r = min(a - .35, 1.15)
     N_ = [dict(x0=(i + .5) * L / nis - .55, x1=(i + .5) * L / nis + .55, y0=.45, y1=1.45, b='kemer') for i in range(nis)]
     for p, q, w, O, g in (((a, 0), (-a, 0), W, [dict(x0=a - kapi / 2, x1=a + kapi / 2, y0=0, y1=ky, b='kemer')], f), ((-a, -L), (a, -L), W, [dict(x0=a - r, x1=a + r, y0=0, y1=1.7, b='kemer')], f), ((-a, 0), (-a, -L), L, N_, y), ((a, -L), (a, 0), L, N_, y)):
         B.push(cerceve(p, q)[0]); duvar(B, duv, w, 0, g, O, adim=.25); O is N_ and [(soge(B, duv, o, .35), B.face(duv, [(o['x0'], o['y0'], -.35)] + [(x, ust(o, x), -.35) for x in kenar(o)] + [(o['x1'], o['y0'], -.35)], toward=V(0, 0, 99))) for o in O]; B.pop()
-    B.push(tr(0, 0, -L)); apsis(B, duv, 0, r, 1.7, ton=ton); B.box(zem, (0, .45, -r * .45), (.8, .9, .55)); B.pop(); [B.box('isik-sari', (s * (a - .07), .07, z), (.12, .12, .12)) for s in (-1, 1) for z in (-.3, -L + .3)]
+    B.push(tr(0, 0, -L)); apsis(B, duv, 0, r, 1.7, ton=ton); B.box(zem, (0, .45, -r * .45), (.8, .9, .55)); B.pop(); [B.box('isik-sari', (s * (a - .07), .07, z), (.12, .12, .12)) for s in (-1, 1) for z in (-.3, -L + .3)]; zarf(B, -a - .5, a + .5, -L - 1.7, .12, y + a + .5, kapi, ky)
 def yemekhane(B, W=4.4, L=9, h=2.8, mat='tuf-oda'):
     """Kayadan yontulmuş masa ve sıralar"""
     oda(B, -W / 2, W / 2, -L, 0, 0, h, mat, mat, mat, {'s': [dict(x0=W / 2 - .55, x1=W / 2 + .55, y0=0, y1=1.4, b='kemer')], 'n': [dict(x0=W / 2 - .7, x1=W / 2 + .7, y0=0, y1=1.5, b='kemer')], 'w': [dict(x0=1 + 1.5 * i, x1=1.9 + 1.5 * i, y0=1.1, y1=1.5, b='kemer') for i in range(5)]}); apsis(B, mat, 0, .7, 1.5, z=-L)

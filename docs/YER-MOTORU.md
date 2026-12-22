@@ -26,7 +26,7 @@ Sık yapılan hatalar:
 
 ## Metin dosyası
 
-`src/app/games/shared/yer/tur.ts` türü tanımlar. En az 5 durak bulunur ve her durağın bir kaynağı vardır. `giris.note` neyin temsilî olduğunu açıkça yazar. Taramadan ya da taramanın dokusundan yararlanan yer, yapanın adını bu notta verir.
+`src/app/games/shared/yer/tur.ts` türü tanımlar. En az 6 durak bulunur ve her durağın bir kaynağı vardır. `giris.note` neyin temsilî olduğunu açıkça yazar. Taramadan ya da taramanın dokusundan yararlanan yer, yapanın adını bu notta verir.
 
 ## Yeni yer eklemek
 

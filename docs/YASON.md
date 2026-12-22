@@ -7,6 +7,7 @@ Rota: `oyun/yason` · Metin: `src/app/games/yason/yer.ts` · Model: `scripts/ble
 ## Oyun
 - **Argonotların burnu** (Mit): [Küre Ansiklopedisi: Yason Burnu](https://kureansiklopedi.com/tr/detay/yason-burnu-749050)
 - **Hagios Nikolaos** (Kilise): [Küre Ansiklopedisi: Yason Kilisesi (Hagios Nikolaos)](https://kureansiklopedi.com/tr/detay/yason-kilisesi-hagios-nikolaos-kilisesi-f7262)
+- **Açık taş, koyu taş** (Batı girişi): [Küre Ansiklopedisi: Yason Kilisesi](https://kureansiklopedi.com/tr/detay/yason-kilisesi-hagios-nikolaos-kilisesi-f7262)
 - **Üç nef, üç apsis** (İç): [Küre Ansiklopedisi: Yason Kilisesi (Hagios Nikolaos)](https://kureansiklopedi.com/tr/detay/yason-kilisesi-hagios-nikolaos-kilisesi-f7262)
 - **Küçük kubbe** (İç): [Küre Ansiklopedisi: Yason Kilisesi](https://kureansiklopedi.com/tr/detay/yason-kilisesi-hagios-nikolaos-kilisesi-f7262)
 - **Harabeden onarıma** (Bugün): [Habertürk: Yason Burnu'nda restorasyonu biten kilise ziyarete açıldı](https://www.haberturk.com/ordu-haberleri/99362581-yason-burnu-yarimadasinda-restorasyonu-biten-kilise-ziyarete-acildi)
