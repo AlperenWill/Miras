@@ -32,6 +32,7 @@ const CacabeyPage = lazy(() => import('./pages/CacabeyPage'));
 const MahmutbeyPage = lazy(() => import('./pages/MahmutbeyPage'));
 const SinopCezaeviPage = lazy(() => import('./pages/SinopCezaeviPage'));
 const DiyarbakirSurPage = lazy(() => import('./pages/DiyarbakirSurPage'));
+const BalikligolPage = lazy(() => import('./pages/BalikligolPage'));
 const MardinPage = lazy(() => import('./pages/MardinPage'));
 const HasankeyfPage = lazy(() => import('./pages/HasankeyfPage'));
 const TilloPage = lazy(() => import('./pages/TilloPage'));
@@ -114,6 +115,7 @@ export default function App() {
           <Route path="oyun/mahmutbey" element={<MahmutbeyPage />} />
           <Route path="oyun/sinop-cezaevi" element={<SinopCezaeviPage />} />
           <Route path="oyun/diyarbakir-sur" element={<DiyarbakirSurPage />} />
+          <Route path="oyun/balikligol" element={<BalikligolPage />} />
           <Route path="oyun/mardin" element={<MardinPage />} />
           <Route path="oyun/hasankeyf" element={<HasankeyfPage />} />
           <Route path="oyun/tillo" element={<TilloPage />} />

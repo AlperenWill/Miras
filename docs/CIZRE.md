@@ -30,3 +30,8 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 `src/data/heritage/guneydogu.ts` içindeki özet "kırmızı boyalı süslemelerinden" diyordu. Kaynaklar adın kırmızı tuğlalardan geldiğini söylüyor; özet buna göre düzeltildi.
 
 Aynı kayıttaki dönem alanı hâlâ `selcuklu`. Yapı Cizre Beyliği'ne bağlandığı için bu da büyük olasılıkla yanlış, ama düzeltilmedi.
+
+## Model notları
+- **Taç kapı (Aralık 2026):** Kapının önünde düz bir taş levha vardı ve oyuncu duvarın içinden geçiyordu. Şimdi içinden yürünen sivri kemerli gerçek bir açıklık var.
+- **Avlu:** Avlu yüzlerine sivri kemerli derin eyvanlar, kırmızı ahşap kapılar ve bir kuyu eklendi. Düzen [Cizre TSO fotoğraflarına](https://www.cizretso.org/fotogaleriler/cizre-kirmizi-medrese/) bakılarak çizildi; eyvan sayısı, ölçüleri ve kuyunun yeri yaklaşık.
+- **Gövde:** Duvarlar alçak taş kaide üstünde tümüyle koyu kırmızı tuğla oldu.

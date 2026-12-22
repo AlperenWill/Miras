@@ -2,7 +2,7 @@
  * Gaziantep Kalesi — "Antep'in Tepesi": kentin ortasındaki höyüğün üstünde dairesel surlar, 12 burç, güneyde tek kapı, içeride hamam ve cami
  * kalıntıları, Panorama Müzesi ve 6 durak (saf veri; three.js'siz, test edilir). Öteki yeni oyunlarla aynı düzen.
  *
- * Eksenler: +z güney (kentin meydanı ve kale kapısı), −z kuzey (müze). Arazi merkezde yükselen yumuşak bir kubbedir. Ölçüler, burç yerleşimi
+ * Eksenler: +z güney (kentin meydanı ve kale kapısı), −z kuzey (müze). Kale dik yamaçlı bir höyüğün üstündedir; güneyden taş bir rampa çıkar. Ölçüler, burç yerleşimi
  * ve iç düzen TEMSİLÎDİR (docs/GAZIANTEP-KALE.md).
  */
 export type V2 = [number, number];
@@ -21,7 +21,7 @@ export const MOSQUE: Rect = { x0: 6, x1: 15, z0: -12, z1: -5 };
 export const MUSEUM: Rect = { x0: -9, x1: 9, z0: -24, z1: -16 };
 export const WELL = { c: [-12, 11] as V2, r: 1.6 };
 /** Dış meydan: kalenin çevresinde yürünebilir alan (etrafı kent evleri çevreler) */
-export const PLAZA_R = 52;
+export const PLAZA_R = 76;
 
 /* ===================== deprem hasarı ve onarım ===================== */
 /** Surun dört yerinde üst bölüm yıkılmış (temsilî): her hasar bir yay (açı ± yarı genişlik); içeride onarım noktası. Gedikte alt duvar ayakta kalır, geçit açılmaz. */
@@ -32,8 +32,13 @@ export function nearestDamage(x: number, z: number, fixed: string[]) { let best:
 /** Bir açı hasarlı yaylardan birinin içinde mi */
 export function inDamageArc(a: number): string | null { for (const d of DAMAGE) { const q = Math.abs(((a - d.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (q < d.half) return d.id; } return null; }
 
-/** Arazi: merkezde yükselen yumuşak höyük; dışarıda düz */
-export function groundY(x: number, z: number): number { return 14 * Math.exp(-(x * x + z * z) / (2 * 34 * 34)); }
+/** Arazi: üstü hafif bombeli, yanları dik höyük; dışarıda düz */
+const EDGE = 33, FOOT = 50, dome = (r: number) => 6 + 14 * Math.exp(-(r * r) / (2 * 34 * 34)), TOP = dome(EDGE);
+/** Güneyde kapıya çıkan taş rampa: yarı genişlik ve alt ucu */
+export const RAMP = { hw: 3.4, z1: 64 };
+export const rampY = (z: number) => TOP * Math.min(1, Math.max(0, (RAMP.z1 - z) / (RAMP.z1 - EDGE)));
+export const moundY = (x: number, z: number) => { const r = Math.hypot(x, z); if (r < EDGE) return dome(r); const t = Math.min(1, (r - EDGE) / (FOOT - EDGE)); return TOP * (1 - t * t * (3 - 2 * t)); };
+export function groundY(x: number, z: number): number { return z > EDGE && Math.abs(x) < RAMP.hw ? rampY(z) : moundY(x, z); }
 function inGate(x: number, z: number): boolean {
   const r = Math.hypot(x, z);
   return r > RING.r0 - 0.6 && r < RING.r1 + 0.6 && z > 0 && Math.abs(x) < GATE_HALF;
@@ -41,6 +46,8 @@ function inGate(x: number, z: number): boolean {
 export function walkable(x: number, z: number): boolean {
   const r = Math.hypot(x, z);
   if (r > PLAZA_R) return false;
+  if (z > 0 && z < RAMP.z1 - 0.6 && z > 32 && Math.abs(x) < RAMP.hw + 0.6) return Math.abs(x) < RAMP.hw - 0.6;   // rampa ve korkulukları
+  if (r > RING.r1 + 0.6 && r < FOOT + 0.5) return false;   // höyüğün dik yamacı
   for (const t of TOWERS) if (Math.hypot(x - t[0], z - t[1]) < TOWER_R + 0.4) return false;
   if (r >= RING.r0 - 0.6 && r <= RING.r1 + 0.6) return inGate(x, z);   // sur: yalnızca kapıdan geçilir
   if (r < RING.r0) {
@@ -70,7 +77,7 @@ const SRC = {
 const mk = (id: string, name: string, kicker: string, at: V2, mark: [number, number, number], text: string, source: Source, reach = 4.8): Spot => ({ id, name, kicker, at, reach, text, source, mark });
 const gy = (x: number, z: number, up: number): [number, number, number] => [x, groundY(x, z) + up, z];
 export const SPOTS: Spot[] = [
-  mk('tepe', 'Antep\'in tepesi', 'Kale', [0, 44], gy(0, 44, 5),
+  mk('tepe', 'Antep\'in tepesi', 'Kale', [0, 44], gy(0, 44, 3),
     'Kale, kentin ortasındaki höyüğün üstünde yükselir. Kaynaklara göre bu tepe daha eski bir gözetleme noktasıydı; burada 2.–3. yüzyılda Roma döneminde bir müstahkem yer kuruldu.', SRC.wiki, 6),
   mk('burclar', 'On iki burç', 'Sur', [-22.5, 13], gy(-22.5, 13, 6.4),
     'Kalenin surlarında 12 burç sayılır. Evliya Çelebi\'nin 36 burçtan söz ettiği aktarılır; bu burçların bazılarının, günümüze ulaşmayan dış surlara ait olabileceği düşünülür. Oyundaki burç yerleşimi temsilîdir.', SRC.pdf, 5),
@@ -83,11 +90,11 @@ export const SPOTS: Spot[] = [
   mk('deprem', 'Depremden sonra', 'Koruma', [17, 17], gy(17, 17, 6.4),
     'Şubat 2023 depremleri kalenin bazı burç ve surlarında hasara yol açtı. Onarım Eylül 2023\'te başladı. Kalenin yeniden açılışı haberlere göre planlanmıştı; bu oyundaki hasar gösterimi yoktur.', SRC.vatan, 5),
 ];
-export const START: { at: V2; yaw: number } = { at: [0, 50], yaw: 0 };
+export const START: { at: V2; yaw: number } = { at: [0, 71], yaw: 0 };
 export function nearestSpot(x: number, z: number): Spot | null {
   let best: Spot | null = null, bd = Infinity;
   for (const s of SPOTS) { const d = Math.hypot(s.at[0] - x, s.at[1] - z); if (d < s.reach && d < bd) { bd = d; best = s; } }
   return best;
 }
-export const BOUNDS = { x0: -56, x1: 56, z0: -56, z1: 56 };
+export const BOUNDS = { x0: -80, x1: 80, z0: -80, z1: 80 };
 export { inR };

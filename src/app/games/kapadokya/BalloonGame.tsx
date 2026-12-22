@@ -369,7 +369,7 @@ function ridgeRing(r0: number, r1: number, base: number, amp: number, seed: numb
 }
 function Mountains() {
   const nearR = useMemo(() => ridgeRing(820, 1000, 25, 90, 1, '#c4ab9c', '#e3d0c8'), []), farR = useMemo(() => ridgeRing(1350, 1600, 60, 160, 4, '#d3c0c6', '#ead9dc'), []);
-  const erc = useMemo(() => { const g = new THREE.ConeGeometry(620, 470, 96, 12), p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), rock = new THREE.Color('#a8929f'), snow = new THREE.Color('#fbf6f6');
+  const erc = useMemo(() => { const g = new THREE.CylinderGeometry(0.5, 620, 470, 96, 12), p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), rock = new THREE.Color('#a8929f'), snow = new THREE.Color('#fbf6f6');
     for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), k = (y + 235) / 470; const rr = 1 + 0.07 * Math.sin(a * 7) * (1 - k); p.setX(i, p.getX(i) * rr); p.setZ(i, p.getZ(i) * rr);
       c.copy(rock).lerp(snow, Math.max(0, Math.min(1, (k - 0.55) * 4 + 0.15 * Math.sin(a * 13) * (k > 0.4 ? 1 : 0)))); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }, []);

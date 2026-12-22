@@ -27,10 +27,12 @@ export function nearestPatch(x: number, z: number): Patch | null { let b: Patch 
 export const GATE = { w: 3, z0: COURT.z1, z1: COURT.z1 + 2.4 };
 export const PLAZA = { x0: -22, x1: 22, z0: GATE.z1, z1: 26 };
 export const BOUNDS = { x0: -24, x1: 24, z0: -12, z1: 28 };
+/** Avludaki kuyu bileziği (yeri yaklaşık) */
+export const WELL = { x: -2.6, z: 3, r: 1.3 };
 const SHELL = { x0: COURT.x0 - 6, x1: COURT.x1 + 6, z0: COURT.z0 - 8, z1: COURT.z1 + 2.4 };
 export function walkable(x: number, z: number): boolean {
   const m = 0.35;
-  if (x > COURT.x0 + m && x < COURT.x1 - m && z > COURT.z0 + m && z < COURT.z1 + 0.2) return true;
+  if (x > COURT.x0 + m && x < COURT.x1 - m && z > COURT.z0 + m && z < COURT.z1 + 0.2) return Math.hypot(x - WELL.x, z - WELL.z) > WELL.r + 0.4;
   if (Math.abs(x) < GATE.w / 2 - m && z >= COURT.z1 - 0.2 && z <= GATE.z1 + 0.4) return true;
   if (x > PLAZA.x0 + 1 && x < PLAZA.x1 - 1 && z > PLAZA.z0 + m && z < PLAZA.z1 - 1) return !(x > SHELL.x0 - m && x < SHELL.x1 + m && z < SHELL.z1 + m);
   return false;

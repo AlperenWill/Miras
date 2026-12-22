@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bx, groundTex, mountainGeo, useGrassCards } from '../shared/scenery';
-import { CUTS, RAMP_X, STEPS, TRENCH, natural } from './site';
+import { ScanModel } from '../shared/ScanModel';
+import { CUTS, RAMP_X, STEPS, TRENCH, natural, HEAP } from './site';
 
 export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D, r: () => number) => void, seed = 5) {
@@ -28,7 +29,7 @@ export function Ground({ tier }: { tier: 'low' | 'medium' | 'high' }) {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let y = natural(x, z); if (inT(x, z)) y = Math.min(y, STEPS[2].y - 1.5);
       p.setY(i, y); c.copy(a).lerp(b, 0.35 + 0.3 * Math.sin(x * 0.03 + z * 0.04)); if (y > 2) c.lerp(bare, Math.min(0.5, y / 40)); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }, [tier]);
-  const far = useMemo(() => { const g = new THREE.PlaneGeometry(6000, 6000); g.rotateX(-Math.PI / 2); g.translate(0, -0.05, 0); return g; }, []);
+  const far = useMemo(() => { /* höyük zemininin altı boş: iki yüzey üst üste binince etekte düz renkli bir şerit görünüyordu */ const sh = new THREE.Shape([[-3000, -3000], [3000, -3000], [3000, 3000], [-3000, 3000]].map(([x, y]) => new THREE.Vector2(x, y))); sh.holes.push(new THREE.Path([[-278, -228], [-278, 188], [278, 188], [278, -228]].map(([x, y]) => new THREE.Vector2(x, y)))); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); g.translate(0, -0.1, 0); return g; }, []);
   const tex = useMemo(() => groundTex(), []);
   return <group userData={{ noCast: true }}>
     <mesh geometry={geo} receiveShadow><meshStandardMaterial vertexColors map={tex.map} bumpMap={tex.bump} bumpScale={0.25} roughness={1} /></mesh>
@@ -54,7 +55,8 @@ export function Trench() {
     // kazıklar ve ip
     const corners: [number, number][] = [[T.x0 - 0.6, T.z0 - 0.6], [T.x1 + 0.6, T.z0 - 0.6], [T.x1 + 0.6, T.z1 + 0.4], [T.x0 - 0.6, T.z1 + 0.4]];
     for (const [x, z] of corners) { const g = new THREE.CylinderGeometry(0.04, 0.05, 1.1, 6); g.translate(x, natural(x, z) + 0.45, z); posts.push(g); }
-    for (let i = 0; i < 3; i++) { const [ax, az] = corners[i], [bx2, bz] = corners[i + 1], L = Math.hypot(bx2 - ax, bz - az), g = new THREE.CylinderGeometry(0.012, 0.012, L, 4); g.rotateZ(Math.PI / 2); g.rotateY(-Math.atan2(bz - az, bx2 - ax)); g.translate((ax + bx2) / 2, (natural(ax, az) + natural(bx2, bz)) / 2 + 0.85, (az + bz) / 2); rope.push(g); }
+    // ip iki kazığın tepesi arasında; yamacın eğimini izler
+    for (let i = 0; i < 3; i++) { const [a, b] = [corners[i], corners[i + 1]].map(([x, z]) => new THREE.Vector3(x, natural(x, z) + 0.85, z)), d = b.clone().sub(a), g = new THREE.CylinderGeometry(0.012, 0.012, d.length(), 4); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); rope.push(g); }
     return { faces: merge(faces), floors: merge(floors), ramps: merge(ramps), posts: merge(posts), rope: merge(rope) }; }, []);
   const strata = useMemo(() => strataTex(), []);
   const floorTex = useMemo(() => canvasTex(128, 128, (g, r) => { g.fillStyle = '#9d7f5a'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '70,55,40' : '200,180,150'},${0.2 + r() * 0.3})`; g.fillRect(r() * 128, r() * 128, 1.5, 1.5); } }), []);
@@ -77,10 +79,32 @@ export function Finds({ dug }: { dug: number[] }) {
       {done && <group position={[x, y, z]}>
         <mesh position={[0, 0.06, 0]} receiveShadow><boxGeometry args={[0.7, 0.12, 0.5]} /><meshStandardMaterial color="#d8cdb8" roughness={0.9} /></mesh>
         {c.k === 0 && <mesh position={[0, 0.16, 0]} rotation-x={-Math.PI / 2.4} castShadow><boxGeometry args={[0.24, 0.18, 0.04]} /><meshStandardMaterial map={tablet} roughness={0.9} /></mesh>}
-        {c.k === 1 && <mesh geometry={pot} position={[0, 0.12, 0]} castShadow><meshStandardMaterial color="#b9714a" roughness={0.85} side={THREE.DoubleSide} /></mesh>}
+        {c.k === 1 && <>
+          <ScanModel name="kadin" tint="#b98a62" fallback={<mesh geometry={pot} position={[0, 0.12, 0]} castShadow><meshStandardMaterial color="#b9714a" roughness={0.85} side={THREE.DoubleSide} /></mesh>}>{(q) => <mesh geometry={q.geo} material={q.mat} position={[-0.17, 0.12, 0]} scale={1.25} castShadow receiveShadow />}</ScanModel>
+          <ScanModel name="boga" tint="#a87b57">{(q) => <mesh geometry={q.geo} material={q.mat} position={[0.17, 0.12, 0.02]} rotation-y={0.9} scale={1.1} castShadow receiveShadow />}</ScanModel>
+        </>}
         {c.k === 2 && <mesh geometry={jar} position={[0, 0.12, 0]} castShadow><meshStandardMaterial color="#8c6a4c" roughness={0.9} side={THREE.DoubleSide} /></mesh>}
       </group>}
     </group>; })}</group>;
+}
+/** Kazı alanının gerçek fotoğraflarda görülen öğeleri: kenarda kum torbaları, tabanda kerpiç duvar temelleri ve beyaz örtü, yanda toprak yığını (yerleri temsilî) */
+export function DigSite() {
+  const g = useMemo(() => { const r = rng(23), bags: Parts = [], brick: Parts = [], cloth: Parts = [], heap: Parts = [];
+    const bag = (x: number, y: number, z: number, ry: number) => { const b = new THREE.SphereGeometry(1, 12, 8), p = b.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), f = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e); p.setXYZ(i, f(X, 0.6) * 0.33, f(Y, 0.7) * 0.11 * (1 + 0.1 * Math.sin(X * 6 + z)), f(Z, 0.6) * 0.2); } b.computeVertexNormals(); b.rotateY(ry + (r() - 0.5) * 0.25); b.translate(x, y, z); bags.push(b); };
+    for (const s of [-1, 1]) for (let z = T.z0 + 0.4; z < T.z1 - 0.2; z += 0.62) { const x = s * (T.x1 + 0.28); bag(x, natural(x, z) + 0.1, z, Math.PI / 2); if (r() < 0.55) bag(x, natural(x, z) + 0.28, z + 0.3, Math.PI / 2); }
+    for (let x = T.x0 + 0.2; x < T.x1; x += 0.66) bag(x, natural(x, T.z0 - 0.25) + 0.1, T.z0 - 0.25, 0);
+    const row = (x0: number, z0: number, x1: number, z1: number, y: number) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 0.42), a = -Math.atan2(z1 - z0, x1 - x0); for (let i = 0; i < n; i++) for (const k of [-1, 1]) { const t = (i + 0.5) / n, b = bx(0.38, 0.07 + r() * 0.05, 0.2, 1); b.rotateY(a + (r() - 0.5) * 0.08); b.translate(x0 + (x1 - x0) * t + Math.sin(a) * k * 0.11, y + 0.04, z0 + (z1 - z0) * t + Math.cos(a) * k * 0.11); brick.push(b); } };
+    const [A, B, C] = STEPS; row(-4.3, A.z0 + 3.2, 0.6, A.z0 + 3.2, A.y); row(-2, A.z0 + 3.2, -2, A.z1 - 0.6, A.y); row(-4.3, B.z0 + 3.6, 1.4, B.z0 + 3.6, B.y); row(0.2, B.z0 + 3.6, 0.2, B.z1 - 0.5, B.y); row(-4.3, C.z0 + 3.4, 1, C.z0 + 3.4, C.y); row(-3, C.z0 + 3.4, -3, C.z1 - 0.8, C.y);
+    { const c = new THREE.PlaneGeometry(1.7, 1.5, 14, 12), p = c.attributes.position as THREE.BufferAttribute; c.rotateX(-Math.PI / 2); for (let i = 0; i < p.count; i++) p.setY(i, 0.09 + 0.05 * Math.sin(p.getX(i) * 7) * Math.cos(p.getZ(i) * 5) + r() * 0.02); c.computeVertexNormals(); c.translate(-3.6, B.y, B.z1 - 1.3); cloth.push(c); }
+    { const rr = new THREE.RingGeometry(0.01, HEAP.r, 40, 10); rr.rotateX(-Math.PI / 2); const p = rr.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z) / HEAP.r; p.setXYZ(i, x + HEAP.x, natural(x + HEAP.x, z + HEAP.z) - 0.04 + 1.5 * Math.pow(Math.max(0, 1 - d), 1.15) * (1 + 0.16 * Math.sin(x * 2.1) * Math.cos(z * 2.7)), z + HEAP.z); } const uv = rr.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 5, uv.getY(i) * 5); rr.computeVertexNormals(); heap.push(rr); }
+    return { bags: merge(bags), brick: merge(brick), cloth: merge(cloth), heap: merge(heap) }; }, []);
+  const soil = useMemo(() => groundTex(), []);
+  return <group>
+    <mesh geometry={g.bags} castShadow receiveShadow><meshStandardMaterial color="#d9d3c3" roughness={0.95} /></mesh>
+    <mesh geometry={g.brick} castShadow receiveShadow><meshStandardMaterial color="#b08a63" roughness={1} /></mesh>
+    <mesh geometry={g.cloth} receiveShadow><meshStandardMaterial color="#e6e4dc" roughness={0.9} side={THREE.DoubleSide} /></mesh>
+    <mesh geometry={g.heap} castShadow receiveShadow><meshStandardMaterial map={soil.map} color="#b98f68" roughness={1} side={THREE.DoubleSide} /></mesh>
+  </group>;
 }
 /** Kazı çadırı (gölgelik) ve elek */
 export function Camp() {

@@ -50,9 +50,9 @@
   <script>
     (() => {
       const urls = [
+        'vendor/three-global.js',   // Miras. Haritası: yerel three r169 önce (renkler doğru renk uzayında; r128 her şeyi soluk çiziyordu)
         'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
-        'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
-        'vendor/three-global.js'   // Miras. Haritası: CDN'e ulaşılamazsa yerel yedek (three r169, aynı temel API)
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
       ];
       const load = i => {
         if (i >= urls.length) {

@@ -22,13 +22,15 @@ export function groundY(x: number, z: number): number {
     for (const s of STEPS) if (z >= s.z0 && z < s.z1) return s.y; return STEPS[2].y; }
   return natural(x, z);
 }
+/** Açmadan çıkan toprak yığını (yürünmez; yeri temsilî) */
+export const HEAP = { x: -15, z: 139, r: 3.4 };
 export const BOUNDS = { x0: -120, x1: 120, z0: 40, z1: 200 };
 export function walkable(x: number, z: number): boolean {
   if (x < BOUNDS.x0 + 1 || x > BOUNDS.x1 - 1 || z < BOUNDS.z0 + 1 || z > BOUNDS.z1 - 1) return false;
   if (inTrench(x, z, -0.45) && !inTrench(x, z, 0.35)) return false;   // açma kenarı (yan duvar, korkuluk)
   if (inTrench(x, z, 0.35)) { // kesit yüzlerinin dibi: rampalar dışında geçilmez
     for (const s of STEPS.slice(1)) if (Math.abs(z - s.z0) < 0.3 && !(x > RAMP_X[0] && x < RAMP_X[1])) return false; return z > TRENCH.z0 + 0.35; }
-  return true;
+  return Math.hypot(x - HEAP.x, z - HEAP.z) > HEAP.r;
 }
 export function slide(p: V2, dx: number, dz: number): V2 {
   let [x, z] = p; const y = groundY(x, z);
@@ -55,8 +57,8 @@ export interface Cut { k: number; at: V2; face: [number, number, number]; find: 
 export const CUTS: Cut[] = [
   { k: 0, at: [-1.5, 117.6], face: [-1.5, STEPS[0].y + 1.2, TRENCH.z0], find: 'Yazılı tablet parçası', period: 'mo2b',
     text: 'En üstteki kesitten pişmiş toprak bir tablet parçası çıktı. Oylum Höyük\'te MÖ 2. binyılın ikinci yarısına ait birkaç yazılı buluntu bulunmuştur; kazı ekibinin 2025 hedefi Hitit İmparatorluk dönemi katmanını araştırmaktır. (Buluntunun biçimi temsilîdir.)', source: SRC.sabah },
-  { k: 1, at: [-1.5, 123.6], face: [-1.5, STEPS[1].y + 0.8, STEPS[1].z0], find: 'Boyalı çömlek', period: 'mo2a',
-    text: 'Ortadaki kesitten bir çömlek çıktı. Kazı başkanı Atilla Engin, höyüğün MÖ 2000\'lerde Hitit ve Mısır belgelerinde Kuilzila ya da Ukulzat diye geçen kent olabileceğini öne sürer; bu bir öneridir, kesinleşmiş değildir. (Buluntunun biçimi temsilîdir.)', source: SRC.aa },
+  { k: 1, at: [-1.5, 123.6], face: [-1.5, STEPS[1].y + 0.8, STEPS[1].z0], find: 'Kadın ve boğa heykelcikleri', period: 'mo2a',
+    text: 'Ortadaki kesitten iki pişmiş toprak heykelcik çıktı: başı ve kolu kırık bir kadın gövdesi ile bir boğa. İkisi de Oylum Höyük kazısının Orta Tunç Çağı buluntularının 3B taramasıdır; oyunda görülebilsin diye büyütüldü, kesitteki yeri temsilîdir. Kazı başkanı Atilla Engin, höyüğün MÖ 2000\'lerde Hitit ve Mısır belgelerinde Kuilzila ya da Ukulzat diye geçen kent olabileceğini öne sürer; bu bir öneridir, kesinleşmiş değildir.', source: SRC.aa },
   { k: 2, at: [-1.5, 129.6], face: [-1.5, STEPS[2].y + 0.8, STEPS[2].z0], find: 'Kulplu kap', period: 'mo3',
     text: 'En alttaki kesitten bir kap çıktı. Aynı öneriye göre höyük MÖ 3000\'lerde Ulisim adıyla bilinen merkez olabilir. Alttaki katmanlar üsttekilerden daha eskidir: höyük, aynı yerde yüzyıllar boyunca üst üste kurulan yerleşimlerin birikmesiyle yükselir. (Buluntunun biçimi temsilîdir.)', source: SRC.aa },
 ];

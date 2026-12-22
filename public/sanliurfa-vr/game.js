@@ -68,7 +68,7 @@
       }
       return fabricMats.get(color);
     };
-    const waterMat = new THREE.MeshPhongMaterial({ map: waterTexture, color: 0xe8f4ef, specular: 0x9fc1bd, shininess: 64, transparent: true, opacity: .98, side: THREE.DoubleSide });
+    const waterMat = new THREE.MeshPhongMaterial({ map: waterTexture, color: 0xc9d6a6, specular: 0x9fc1bd, shininess: 64, transparent: true, opacity: .98, side: THREE.DoubleSide });
     const copperMat = new THREE.MeshStandardMaterial({ color: 0xb97843, metalness: .48, roughness: .36, flatShading: true });
     const mats = {};
     const mat = (color, rough) => {
@@ -351,6 +351,15 @@
       const m = new THREE.Mesh(new THREE.TorusGeometry(radius, .14, 8, 22, Math.PI), mat(color));
       m.position.set(x, y, z); return add(m);
     }
+    const domeMat = new THREE.MeshStandardMaterial({ map: stoneTexture, bumpMap: mobile ? null : stoneTexture, bumpScale: .02, color: 0xcfae86, roughness: .95 });
+    function pointedShape(w, h) {
+      const s = new THREE.Shape(), r = w / 2, sp = h - r * 1.15;
+      s.moveTo(-r, 0); s.lineTo(-r, sp); s.quadraticCurveTo(-r, sp + r * .75, 0, h); s.quadraticCurveTo(r, sp + r * .75, r, sp); s.lineTo(r, 0); s.closePath(); return s;
+    }
+    function pointedPanel(w, h, color, x, y, z, face) {
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(pointedShape(w, h), 8), mat(color));
+      m.position.set(x, y, z); if (face < 0) m.rotation.y = Math.PI; return add(m, world, false);
+    }
     function mosque(cx, cz, face, variant) {
       const w = 10.8, d = 7.1, h = 4.25, thick = .52, frontZ = cz + face * d / 2, doorW = 2.15;
       box(w - .7, .12, d - .7, 0xd8c49e, cx, .12, cz);
@@ -363,9 +372,13 @@
       stoneWall(cx, h - .36, frontZ, doorW, .72, thick, variant, false);
       box(w + .45, .32, d + .45, 0xb89a70, cx, h + .12, cz);
       for (const dx of [-3.25, 0, 3.25]) {
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(1.42, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xd8c49f));
-        dome.position.set(cx + dx, h + .27, cz); add(dome);
-        cylinder(.045, .045, .4, 0xb48e56, cx + dx, h + 1.7, cz, world, 7);
+        // Rızvaniye'nin göle bakan üç taş kubbesi: alçak kasnak, hafif sivri kubbe, ince alem.
+        const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.66, .55, 12), stoneMats[variant % stoneMats.length]);
+        drum.position.set(cx + dx, h + .52, cz); add(drum);
+        const profile = [[1.56, 0], [1.6, .3], [1.52, .7], [1.32, 1.12], [.98, 1.5], [.54, 1.78], [.16, 1.92], [.001, 1.96]].map(v => new THREE.Vector2(v[0], v[1]));
+        const dome = new THREE.Mesh(new THREE.LatheGeometry(profile, 36), domeMat);
+        dome.position.set(cx + dx, h + .78, cz); add(dome);
+        cylinder(.03, .05, .8, 0x4a4238, cx + dx, h + 3.1, cz, world, 8);
       }
       const portalZ = frontZ + face * .31;
       cylinder(.16, .2, 2.65, 0xe2cea7, cx - 1.2, 1.32, portalZ, world, 9);
@@ -375,23 +388,43 @@
       box(.28, 2.05, .1, 0x795a40, cx - 1.02, 1.02, portalZ + face * .04, world, woodMat);
       box(.28, 2.05, .1, 0x916844, cx + 1.02, 1.02, portalZ + face * .04, world, woodMat);
       for (let tile = -4; tile <= 4; tile++) {
-        box(.28, .14, .13, tile % 2 ? 0x4b8883 : 0xe2a45b, cx + tile * .34, 3.68, portalZ + face * .06);
+        box(.28, .14, .13, tile % 2 ? 0xb99a70 : 0xe6d3ae, cx + tile * .34, 3.68, portalZ + face * .06);
       }
       for (const dx of [-3.9, -2.55, 2.55, 3.9]) {
-        box(.58, 1.1, .08, 0x779287, cx + dx, 2.55, portalZ);
-        box(.76, .12, .13, 0xe1cda7, cx + dx, 3.12, portalZ + face * .05);
+        // Sivri kemerli taş çerçeve içinde ahşap kafesli pencere.
+        pointedPanel(.98, 2.3, 0xe1cda7, cx + dx, 1.25, portalZ - face * .035, face);
+        pointedPanel(.7, 1.95, 0x4a3828, cx + dx, 1.4, portalZ - face * .02, face);
+        for (const gx of [-.2, 0, .2]) box(.03, 1.35, .03, 0x7a5c3e, cx + dx + gx, 2.1, portalZ, world);
+        for (const gy of [1.7, 2.1, 2.5]) box(.62, .03, .03, 0x7a5c3e, cx + dx, gy, portalZ, world);
       }
       for (const dx of [-3.45, 3.45]) cylinder(.18, .22, 3, 0xcdb58e, cx + dx, 1.62, cz, world, 9);
       const niche = box(1.1, 2.1, .2, 0xb89d74, cx, 1.2, cz - face * (d / 2 - .18));
       niche.material = stoneMats[(variant + 1) % stoneMats.length];
+      // Saçak boyunca sivri taş dilimler (göl cephesindeki dantel görünümü).
+      const crest = new THREE.InstancedMesh(new THREE.ShapeGeometry(pointedShape(.36, .5), 5), new THREE.MeshStandardMaterial({ color: 0xd9bf97, roughness: .95, side: THREE.DoubleSide }), 31);
+      for (let i = 0; i < 31; i++) crest.setMatrixAt(i, new THREE.Matrix4().makeTranslation(cx - w / 2 + (i + .5) * w / 31, h + .26, frontZ + face * .3));
+      world.add(crest);
       if (variant === 0) {
-        const mx = cx + 7.15, mz = cz + .2;
-        cylinder(.48, .68, 6.5, 0xcbb38c, mx, 3.25, mz, world, 12);
-        cylinder(.75, .75, .2, 0xe0c99e, mx, 5.15, mz, world, 12);
-        cylinder(.42, .48, 1.35, 0xd1b990, mx, 5.9, mz, world, 11);
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(.42, 1.05, 9), mat(0x85988d)); cap.position.set(mx, 7.08, mz); add(cap);
-        cylinder(.035, .035, .5, 0xd3a95c, mx, 7.82, mz, world, 6);
+        // İnce, yüksek taş minare: çokgen kaide, silindir gövde, şerefe ve küçük külah.
+        const mx = cx + 7.15, mz = cz + .2, shaft = stoneMats[1];
+        cylinder(.56, .56, 3.2, 0xffffff, mx, 1.6, mz, world, 8, shaft);
+        cylinder(.4, .54, .5, 0xffffff, mx, 3.45, mz, world, 16, shaft);
+        cylinder(.36, .4, 7.4, 0xffffff, mx, 7.4, mz, world, 20, shaft);
+        cylinder(.66, .4, .5, 0xd8bd94, mx, 11.2, mz, world, 16);
+        cylinder(.7, .7, .1, 0xe0c99e, mx, 11.5, mz, world, 16);
+        const rail = new THREE.Mesh(new THREE.CylinderGeometry(.68, .68, .5, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0xcfb189, roughness: .95, side: THREE.DoubleSide })); rail.position.set(mx, 11.8, mz); add(rail);
+        cylinder(.28, .3, 1.9, 0xffffff, mx, 12.4, mz, world, 16, shaft);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(.4, 1.3, 16), mat(0x8b8d8c)); cap.position.set(mx, 14, mz); add(cap);
+        cylinder(.025, .035, .6, 0x4a4238, mx, 14.9, mz, world, 6);
         obstacleCircle(mx, mz, .56);
+      } else {
+        // Halilürrahman'ın kare gövdeli minaresi, damın arka köşesinden yükselir.
+        const mx = cx - w / 2 + 1.3, mz = cz - face * (d / 2 - 1.1);
+        stoneWall(mx, h + 3.2, mz, 1.7, 6, 1.7, 1, false);
+        box(1.95, .2, 1.95, 0xd8bd94, mx, h + 6.3, mz);
+        for (const sx of [-.7, .7]) for (const sz of [-.7, .7]) box(.3, 1.5, .3, 0xd3b78d, mx + sx, h + 7.15, mz + sz);
+        box(1.95, .2, 1.95, 0xd8bd94, mx, h + 8, mz);
+        const top = new THREE.Mesh(new THREE.SphereGeometry(.8, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), domeMat); top.position.set(mx, h + 8.1, mz); add(top);
       }
       return { frontZ: frontZ, width: w, depth: d };
     }

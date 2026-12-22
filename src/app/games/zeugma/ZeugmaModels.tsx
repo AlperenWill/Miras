@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bx, groundTex, mountainGeo, stoneTex, useGrassCards, weather } from '../shared/scenery';
-import { BUILD, CASES, DARK_DOOR, HOL_DOOR, PUZZLE_START, ROOMS, SPOTLIGHT, SQUARE, TABLE, WALL_T } from './site';
+import { BUILD, CASES, DARK_DOOR, HOL_DOOR, PUZZLE_START, ROOMS, SPOTLIGHT, SQUARE, TABLE, WALL_T, COLS, MARS } from './site';
 
 type Tier = 'low' | 'medium' | 'high';
 export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
@@ -40,7 +40,7 @@ export function useMats(): Mats {
       glass: new THREE.MeshStandardMaterial({ color: '#cfe6ef', transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0 }),
       mosaic: new THREE.MeshStandardMaterial({ map: mos, roughness: 0.55 }),
       dark: new THREE.MeshStandardMaterial({ color: '#1d1a18', roughness: 1 }),
-      roof: new THREE.MeshStandardMaterial({ map: rf, roughness: 0.9 }),
+      roof: new THREE.MeshStandardMaterial({ map: rf, roughness: 0.9, shadowSide: THREE.DoubleSide }),
       paving: new THREE.MeshStandardMaterial({ color: '#c9bca2', roughness: 0.95 }),
       portrait: new THREE.MeshStandardMaterial({ map: mos, roughness: 0.55 }),
     };
@@ -78,17 +78,8 @@ const designD: Col = (x, y) => { const N = 48, cx = N / 2, cy = N / 2, dx = x - 
   const tail = dx < 0 && Math.abs(dy - 2) < -dx * 0.9 && d < 15; if (tail) return Math.floor(Math.hypot(dx, dy - 2) / 2.5) % 2 ? P.green : P.blue;
   const body = Math.hypot((dx - 2) / 6, (dy - 1) / 4) < 1; if (body) return P.dblue; const head = Math.hypot(dx - 8, dy + 4) < 2.6; if (head) return x === Math.round(cx + 9) && y === Math.round(cy - 5) ? P.white : P.dblue;
   if (dx > 9.5 && dx < 13 && Math.abs(dy + 4) < 0.8) return P.ochre; if (y > cy + 5 && y < cy + 8 && Math.abs(dx - 2) < 1 && x % 3 === 0) return P.brown; if (y > cy + 9 && y < cy + 11) return P.green; return P.cream; };
-/** Temsilî mozaik portre (gerçek eserin kopyası değildir): koyu zemin, dağınık koyu saç, iri gözler */
-const portrait: Col = (x, y) => { const W = 48, H = 60, cx = W / 2, cy = H * 0.44, dx = x - cx, dy = y - cy;
-  const face = Math.hypot(dx / 12, (dy - 1) / 15.5) < 1; const hair = Math.hypot(dx / 19, (dy + 3) / 20) < 1 && !face && y < H * 0.8;
-  if (face) { const lx = Math.abs(dx);
-    if (lx > 2 && lx < 9 && Math.abs(dy + 3) < 2.6) { const ex = lx - 5.5; if (Math.hypot(ex, dy + 3) < 1.6) return '#1a1410'; return Math.hypot(ex / 3.5, (dy + 3) / 2.2) < 1 ? '#f3ede2' : '#c98d66'; }
-    if (lx > 2 && lx < 9.5 && Math.abs(dy + 7.2) < 0.8) return '#3b2418'; if (lx < 1.2 && dy > -2 && dy < 5) return '#a86e4e'; if (lx < 1.8 && Math.abs(dy - 5) < 0.8) return '#8a5a40';
-    if (lx < 4 && Math.abs(dy - 9) < 1.1) return dy < 9 ? '#b0453a' : '#8e3328';
-    return dx > 6 ? '#b97f5c' : dx < -7 ? '#c48a66' : '#d9a37c'; }
-  if (hair) return (Math.sin(x * 1.1 + y * 0.4) + Math.cos(y * 0.9 - x * 0.3)) > 0.2 ? '#2a170f' : '#4a2a1a';
-  if (y > H * 0.76 && Math.abs(dx) < 5 + (y - H * 0.76) * 1.6) return y > H * 0.84 ? '#b2702e' : '#c98d66';
-  return (x + y) % 3 === 0 ? '#1d3836' : '#163130'; };
+/** Gerçek eser fotoğrafları (Dosseman, CC BY-SA 4.0; kaynak photos.ts, bilgi kartında yazar ve lisans görünür). r: fotoğrafın kullanılan bölümü [x, y, genişlik, yükseklik], 0–1 */
+function photoTex(file: string, r: [number, number, number, number]) { const t = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}foto/${file}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(r[2], r[3]); t.offset.set(r[0], 1 - r[1] - r[3]); return t; }
 
 let puzzleURL = '';
 /** Bulmaca panelinde kullanılan aynı mozaiğin resmi (önbellekli) */
@@ -97,15 +88,32 @@ export function puzzleImage(): string { if (!puzzleURL) puzzleURL = (tess(48, 48
 /* ===================== müze binası ===================== */
 /** Restorasyon bulmacasının durumu (oyun yöneticisi yazar) */
 export const puzzleState = { rot: PUZZLE_START.slice() };
-export function useMosaicTextures() { return useMemo(() => ({ a: tess(72, 52, designA, 3), b: tess(72, 52, designB, 4), c: tess(72, 52, designC, 5), d: tess(48, 48, designD, 6, 10), face: tess(48, 60, portrait, 7, 10) }), []); }
+export function useMosaicTextures() { return useMemo(() => ({ a: tess(72, 52, designA, 3), b: tess(72, 52, designB, 4), c: tess(72, 52, designC, 5), d: tess(48, 48, designD, 6, 10), face: photoTex('zeugma/cingene.jpg', [0.062, 0.02, 0.93, 0.95]), akhilleus: photoTex('zeugma/mozaik.jpg', [0.006, 0.01, 0.988, 0.98]) }), []); }
+/** Mars: miğferli, sağ eli mızrakta ayakta genç savaşçı (bronz; genel duruş fotoğraftan, ayrıntılar temsilî) */
+function marsGeo() { const p: Parts = [], cap = (a: [number, number, number], b: [number, number, number], r0: number, r1: number) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, 14), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), M = A.clone().add(B).multiplyScalar(0.5); g.applyQuaternion(q); g.translate(M.x, M.y, M.z); p.push(g); for (const [P, r] of [[A, r0], [B, r1]] as const) { const s = new THREE.SphereGeometry(r, 14, 10); s.translate(P.x, P.y, P.z); p.push(s); } }, ball = (x: number, y: number, z: number, sx: number, sy: number, sz: number) => { const g = new THREE.SphereGeometry(1, 22, 16); g.scale(sx, sy, sz); g.translate(x, y, z); p.push(g); };
+  cap([-0.1, 0.06, 0], [-0.095, 0.42, 0.02], 0.045, 0.058); cap([-0.095, 0.42, 0.02], [-0.075, 0.78, 0], 0.06, 0.088); cap([0.15, 0.06, -0.09], [0.13, 0.42, 0.03], 0.043, 0.056); cap([0.13, 0.42, 0.03], [0.08, 0.78, 0], 0.06, 0.088);   // bacaklar
+  ball(-0.1, 0.035, 0.05, 0.045, 0.035, 0.1); ball(0.16, 0.035, -0.03, 0.045, 0.035, 0.1); ball(0, 0.84, 0, 0.165, 0.11, 0.105); ball(0, 1, 0, 0.145, 0.16, 0.095); ball(0, 1.17, 0.005, 0.185, 0.15, 0.115); ball(-0.07, 1.19, 0.07, 0.075, 0.055, 0.045); ball(0.07, 1.19, 0.07, 0.075, 0.055, 0.045);   // kalça, bel, göğüs
+  cap([-0.19, 1.26, 0], [-0.36, 1.13, 0.05], 0.056, 0.044); cap([-0.36, 1.13, 0.05], [-0.37, 1.4, 0.14], 0.042, 0.032); ball(-0.37, 1.43, 0.15, 0.04, 0.045, 0.04); cap([0.19, 1.26, 0], [0.27, 1, 0], 0.056, 0.043); cap([0.27, 1, 0], [0.34, 0.86, 0.17], 0.04, 0.03); ball(0.345, 0.85, 0.2, 0.038, 0.035, 0.045);   // kollar
+  cap([0, 1.28, 0], [0, 1.38, 0.01], 0.055, 0.05); ball(0, 1.47, 0.015, 0.075, 0.095, 0.085); ball(0, 1.465, 0.1, 0.012, 0.022, 0.014); for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, y = 1.45 + 0.05 * Math.sin(i * 2.4); if (Math.cos(a) > 0.72) continue; ball(Math.sin(a) * 0.088, y, Math.cos(a) * 0.088, 0.028, 0.034, 0.028); }   // baş ve kıvırcık saç
+  const h = new THREE.SphereGeometry(0.098, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2); h.scale(1, 1.05, 1.08); h.translate(0, 1.515, 0.005); p.push(h); const br = new THREE.CylinderGeometry(0.112, 0.12, 0.014, 24); br.translate(0, 1.515, 0.012); p.push(br);   // miğfer
+  cap([-0.37, 0.02, 0.17], [-0.37, 1.95, 0.15], 0.011, 0.011); const tip = new THREE.ConeGeometry(0.025, 0.12, 8); tip.translate(-0.37, 2.01, 0.15); p.push(tip); const base = new THREE.CylinderGeometry(0.33, 0.35, 0.05, 24); base.translate(0, -0.02, 0.02); p.push(base); return merge(p); }
+/** Sütun: kaide, gövde (isteğe bağlı burgulu yiv) ve başlık */
+function column(h: number, r: number, twist: number) { const p: Parts = [], N = 96, K = twist ? 72 : 2, b = new THREE.CylinderGeometry(r * 0.9, r, h - 0.6, N, K, true), q = b.attributes.position as THREE.BufferAttribute, uv = b.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), a = Math.atan2(z, x), k = 1 - 0.075 * Math.pow(Math.abs(Math.cos(a * (twist ? 5 : 10) + y * twist)), 3); q.setXYZ(i, x * k, y, z * k); uv.setXY(i, uv.getX(i) * 0.8, uv.getY(i) * 0.5); } b.computeVertexNormals(); b.translate(0, h / 2, 0); p.push(b);
+  slab(p, -r * 1.45, r * 1.45, -r * 1.45, r * 1.45, 0.14, 0, 1); for (const [y, rr] of [[0.2, 1.32], [0.27, 1.14]] as const) { const t = new THREE.TorusGeometry(r * rr * 0.86, 0.05, 8, 28); t.rotateX(Math.PI / 2); t.translate(0, y, 0); p.push(t); } const cp = new THREE.CylinderGeometry(r * 1.4, r * 0.92, 0.2, 28); cp.translate(0, h - 0.2, 0); p.push(cp); slab(p, -r * 1.45, r * 1.45, -r * 1.45, r * 1.45, 0.1, h - 0.1, 1); return merge(p); }
+function Antiquities({ m }: { m: Mats }) {
+  const g = useMemo(() => { const cols: Parts = []; COLS.forEach(([x, z], i) => { const c = column([2.9, 2.1, 2.7, 2.9, 2.4, 2.9][i], 0.24, 0); c.translate(x, 0, z); cols.push(c); }); const main = column(2.3, 0.27, 3.2); main.translate(MARS.x, 0.3, MARS.z); cols.push(main); const b = new THREE.CylinderGeometry(MARS.r, MARS.r, 0.3, 36); b.translate(MARS.x, 0.15, MARS.z); return { cols: merge(cols), base: b, mars: marsGeo() }; }, []);
+  const bronze = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5b5a45', metalness: 0.55, roughness: 0.42, emissive: '#1a1810' }), []);
+  return <group><mesh geometry={g.cols} material={m.plinth} castShadow receiveShadow /><mesh geometry={g.base} material={m.dark} receiveShadow /><mesh geometry={g.mars} material={bronze} position={[MARS.x, 2.65, MARS.z]} castShadow /></group>;
+}
 export function Museum({ m, tier }: { m: Mats; tier: Tier }) {
   const tx = useMosaicTextures();
   const mats = useMemo(() => { const plaster = canvasTex(256, 256, (g, r) => { g.fillStyle = '#efe9dc'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '160,150,130' : '255,255,250'},${r() * 0.05})`; g.fillRect(r() * 256, r() * 256, 6, 6); } });
     const floor = canvasTex(256, 256, (g, r) => { for (let y = 0; y < 256; y += 128) for (let x = 0; x < 256; x += 128) { const v = 0.92 + r() * 0.08; g.fillStyle = `rgb(${(214 * v) | 0},${(204 * v) | 0},${(186 * v) | 0})`; g.fillRect(x, y, 128, 128); g.strokeStyle = 'rgba(90,80,64,0.35)'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, 126, 126); } for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(120,110,90,${r() * 0.08})`; g.fillRect(r() * 256, r() * 256, 4, 1); } });
     floor.repeat.set(20, 14);
-    const clad = canvasTex(256, 256, (g, r) => { for (let y = 0; y < 256; y += 64) for (let x = 0; x < 256; x += 128) { const v = 0.9 + r() * 0.12, o = (y / 64) % 2 ? 64 : 0; g.fillStyle = `rgb(${(222 * v) | 0},${(206 * v) | 0},${(172 * v) | 0})`; g.fillRect(x + o - 128, y, 126, 62); g.fillRect(x + o, y, 126, 62); } for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(150,128,90,${r() * 0.12})`; g.fillRect(r() * 256, r() * 256, 1 + r() * 3, 1); } });
+    const clad = canvasTex(256, 256, (g, r) => { g.fillStyle = '#b5a485'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 64) for (let x = 0; x < 256; x += 128) { const v = 0.9 + r() * 0.12, o = (y / 64) % 2 ? 64 : 0; g.fillStyle = `rgb(${(222 * v) | 0},${(206 * v) | 0},${(172 * v) | 0})`; g.fillRect(x + o - 128, y, 126, 62); g.fillRect(x + o, y, 126, 62); } for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(150,128,90,${r() * 0.12})`; g.fillRect(r() * 256, r() * 256, 1 + r() * 3, 1); } });
     clad.repeat.set(0.45, 0.45);
-    return { plaster: new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.92 }), floor: new THREE.MeshStandardMaterial({ map: floor, roughness: 0.35, metalness: 0.05 }), clad: new THREE.MeshStandardMaterial({ map: clad, roughness: 0.85 }),
+    return { gallery: new THREE.MeshStandardMaterial({ map: plaster, color: '#8d8a88', roughness: 0.95 }), plaster: new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.92 }), floor: new THREE.MeshStandardMaterial({ map: floor, roughness: 0.35, metalness: 0.05 }), clad: new THREE.MeshStandardMaterial({ map: clad, roughness: 0.85 }),
       darkWall: new THREE.MeshStandardMaterial({ color: '#1e1c1b', roughness: 1 }), rail: new THREE.MeshStandardMaterial({ color: '#4a4540', roughness: 0.4, metalness: 0.6 }), wood: new THREE.MeshStandardMaterial({ color: '#7a5636', roughness: 0.7 }),
       light: new THREE.MeshStandardMaterial({ color: '#fffaf0', emissive: '#fff4dc', emissiveIntensity: 0.9 }), glassDoor: new THREE.MeshStandardMaterial({ color: '#3d4b52', roughness: 0.1, metalness: 0.6 }) }; }, []);
   const walls = useMemo(() => { const p: Parts = [], B = BUILD, t = WALL_T, y = 0;
@@ -147,7 +155,7 @@ export function Museum({ m, tier }: { m: Mats; tier: Tier }) {
   const spotRef = useRef<THREE.SpotLight>(null), tgt = useMemo(() => { const o = new THREE.Object3D(); o.position.set(SPOTLIGHT.x, 1.9, SPOTLIGHT.z - 0.4); return o; }, []);
   useEffect(() => { if (spotRef.current) spotRef.current.target = tgt; }, [tgt]);
   return <group>
-    <mesh geometry={walls} material={mats.plaster} castShadow receiveShadow />
+    <mesh geometry={walls} material={mats.gallery} castShadow receiveShadow />
     <mesh geometry={shell.c} material={mats.clad} castShadow receiveShadow />
     <mesh geometry={shell.dk} material={mats.glassDoor} />
     <mesh position={[0, 4.6, BUILD.z1 + 0.18]}><planeGeometry args={[7, 0.88]} /><meshStandardMaterial map={nameTex} roughness={0.6} /></mesh>
@@ -159,16 +167,17 @@ export function Museum({ m, tier }: { m: Mats; tier: Tier }) {
     <mesh geometry={pits.rl} material={mats.rail} />
     {CASES.map((c, i) => <mesh key={i} rotation-x={-Math.PI / 2} position={[(c.x0 + c.x1) / 2, 0.06, (c.z0 + c.z1) / 2]} receiveShadow><planeGeometry args={[c.x1 - c.x0 + 0.1, c.z1 - c.z0 + 0.1]} /><meshStandardMaterial map={designs[i % 3]} roughness={0.55} /></mesh>)}
     {/* duvar mozaikleri */}
-    <mesh position={[-8, 2.4, ROOMS.salon.z0 + 0.02]}><planeGeometry args={[5, 3.6]} /><meshStandardMaterial map={tx.c} roughness={0.55} /></mesh>
+    <mesh position={[-8, 2.4, ROOMS.salon.z0 + 0.02]}><planeGeometry args={[5, 3.6]} /><meshStandardMaterial map={tx.akhilleus} roughness={0.55} /></mesh>
     <mesh position={[ROOMS.salon.x1 - 0.02, 2.4, 2]} rotation-y={-Math.PI / 2}><planeGeometry args={[5, 3.6]} /><meshStandardMaterial map={tx.b} roughness={0.55} /></mesh>
     {/* restorasyon masası ve döndürülebilir 3×3 pano */}
     <RestoreTable tex={tx.d} wood={mats.wood} />
+    <Antiquities m={m} />
     {/* karanlık salon ve portre */}
     <mesh geometry={dark} material={mats.darkWall} receiveShadow />
     <mesh position={[SPOTLIGHT.x, 0.55, SPOTLIGHT.z]} castShadow receiveShadow><boxGeometry args={[1.6, 1.1, 1.2]} /><primitive object={mats.darkWall} attach="material" /></mesh>
     <group position={[SPOTLIGHT.x, 1.95, SPOTLIGHT.z - 0.3]} rotation-x={-0.12}>
-      <mesh position={[0, 0, -0.06]}><boxGeometry args={[1.5, 1.85, 0.1]} /><primitive object={mats.rail} attach="material" /></mesh>
-      <mesh><planeGeometry args={[1.3, 1.62]} /><meshStandardMaterial map={tx.face} roughness={0.5} /></mesh>
+      <mesh position={[0, 0, -0.06]}><boxGeometry args={[2.02, 1.4, 0.1]} /><primitive object={mats.rail} attach="material" /></mesh>
+      <mesh><planeGeometry args={[1.86, 1.266]} /><meshStandardMaterial map={tx.face} roughness={0.5} /></mesh>
     </group>
     <spotLight ref={spotRef} position={[SPOTLIGHT.x, H - 0.3, SPOTLIGHT.z + 2.4]} angle={0.32} penumbra={0.5} intensity={tier === 'low' ? 26 : 34} distance={9} decay={1.6} color="#fff0d6" />
     <primitive object={tgt} />

@@ -34,3 +34,6 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 - **Başlangıç:** İlk hâlinde oyuncu bir cephenin 2 m önünde başlıyordu; merdivenleri gören bir yere alındı.
 - **Taç kapı:** Nişin üstü düz siyah bir boşluk gibi görünüyordu. Yıldız tonoz desenli bir yüzle değiştirildi; havada duran mukarnas blokları kaldırıldı.
 - **Ova:** Soluk rengi ve yakın pusu yüzünden seçilmiyordu. Tarla renkleri koyulaştırıldı, pus uzaklığı artırıldı.
+- **Kale kayalığı (Aralık 2026):** Yamaç taş duvar örgüsüyle kaplıydı; tabakalı doğal kaya dokusu yapıldı. Havada kalan sur ve burç dipleri kayaya indirildi.
+- **Kubbeler ve dam (Aralık 2026):** Kubbeler düz örgülüydü; fotoğraflardaki gibi dışa taşan dilimler ve kasnakta sivri kemerli niş dizisi yapıldı. Avlu boşluğunun düz korkuluğu yerine alçak taş babalar ve zincir kondu. Dilim (24), niş (20) ve baba sayıları temsilîdir. Bakılan sayfa: [Helen Olimpos Konağı](https://helenolimposkonagi.com/en/mardin/zinciriye-medresesi)
+- **Kale kayalığı:** Surların altına iri kaya kütleleri eklendi; yerleri rastgeledir.

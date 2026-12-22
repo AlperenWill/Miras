@@ -1,5 +1,5 @@
 /**
- * Gaziantep Kalesi — 3B modeller. Höyük üzerinde dairesel kireç taşı surlar ve mazgallar, 12 yuvarlak burç, güneydeki kapı, içeride Osmanlı
+ * Gaziantep Kalesi — 3B modeller. Höyük üzerinde dairesel kireç taşı surlar ve mazgallar, 12 köşeli burç, güneydeki kapı, içeride Osmanlı
  * hamamı ve cami kalıntıları, Panorama Müzesi, kuyu, kalenin çevresindeki kent evleri ve dağlar. Ölçüler, burç yerleşimi ve iç yapılar TEMSİLÎDİR
  * (docs/GAZIANTEP-KALE.md).
  */
@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bx, groundTex, mountainGeo, stoneTex, useGrassCards, weather } from '../shared/scenery';
-import { BATH, GATE_HALF, MOSQUE, MUSEUM, PLAZA_R, RING, TOWERS, TOWER_R, WELL, groundY, DAMAGE, inDamageArc } from './site';
+import { BATH, GATE_HALF, MOSQUE, MUSEUM, PLAZA_R, RAMP, RING, TOWERS, WELL, groundY, moundY, rampY, DAMAGE, inDamageArc } from './site';
 
 type Tier = 'low' | 'medium' | 'high';
 export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
@@ -39,14 +39,16 @@ export function useMats(): Mats {
 
 /* ===================== arazi ===================== */
 export function Terrain({ tier }: { tier: Tier }) {
-  const geo = useMemo(() => { const N = tier === 'high' ? 200 : 140, g = new THREE.PlaneGeometry(260, 260, N, N); g.rotateX(-Math.PI / 2);
+  const geo = useMemo(() => { const N = tier === 'high' ? 230 : 170, g = new THREE.PlaneGeometry(320, 320, N, N); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), earth = new THREE.Color('#a8a07a'), dry = new THREE.Color('#9c9468'), pave = new THREE.Color('#cdbfa4');
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); p.setY(i, groundY(x, z));
-      c.copy(earth).lerp(dry, 0.3 + 0.3 * Math.sin(x * 0.07 + z * 0.05)); if (r > 36 && r < PLAZA_R + 2) c.lerp(pave, 0.7); if (r < 30) c.lerp(pave, 0.25);
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); p.setY(i, z > 33 && Math.abs(x) < RAMP.hw + 1.9 ? Math.min(moundY(x, z), Math.max(0, rampY(z) - 0.35)) : moundY(x, z));
+      c.copy(earth).lerp(dry, 0.3 + 0.3 * Math.sin(x * 0.07 + z * 0.05)); if (r > 51 && r < PLAZA_R + 2) c.lerp(pave, 0.7); if (r < 30) c.lerp(pave, 0.25);
       col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }, [tier]);
   const tex = useMemo(() => groundTex(), []);
-  return <mesh geometry={geo} receiveShadow userData={{ noCast: true }}><meshStandardMaterial vertexColors map={tex.map} bumpMap={tex.bump} bumpScale={0.25} roughness={1} /></mesh>;
+  return <group userData={{ noCast: true }}><mesh geometry={geo} receiveShadow><meshStandardMaterial vertexColors map={tex.map} bumpMap={tex.bump} bumpScale={0.25} roughness={1} /></mesh>
+    {/* kentin ötesinde ova: önceden zemin evlerin arkasında bitiyordu */}
+    <mesh rotation-x={-Math.PI / 2} position-y={-0.25}><ringGeometry args={[120, 1600, 64]} /><meshStandardMaterial color="#8f8763" roughness={1} /></mesh></group>;
 }
 
 /* ===================== sur, burçlar, kapı ===================== */
@@ -54,31 +56,37 @@ export function Terrain({ tier }: { tier: Tier }) {
 export const repairState = { fixed: [] as string[] };
 const STUB = 1.6;   // gedikte ayakta kalan alt duvarın, zeminden yüksekliği
 export function Walls({ m }: { m: Mats }) {
-  // silindir UV'si 0–1: duvar ölçekli doku burçlarda dev taşlar veriyordu; burçlara ayrı tekrar oranlı kopya
-  const towerMat = useMemo(() => { const mm = m.stone.clone(); for (const k of ['map', 'bumpMap'] as const) { const t = m.stone[k]; if (t) { const c = t.clone(); c.repeat.set(12, 5); c.needsUpdate = true; mm[k] = c; } } return mm; }, [m.stone]);
   const ring = useMemo(() => { const parts: Parts = [], N = 540, rm = (RING.r0 + RING.r1) / 2, gate = (GATE_HALF + 3.2) / rm, r = rng(77);
     for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2; const d = Math.abs(((a - Math.PI / 2 + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (d < gate) continue;
       const seg = (2 * Math.PI * rm) / N, x = Math.cos(a) * rm, z = Math.sin(a) * rm, y = groundY(x, z);
       if (inDamageArc(a)) { const h = STUB + 1.35 - 0.6 + r() * 1.2; const g = bx(RING.r1 - RING.r0, h, seg * 1.05, 2.4); g.rotateY(-a); g.translate(x, y - 1.35 + h / 2, z); parts.push(g); continue; }
-      const g = bx(RING.r1 - RING.r0, RING.h + 1.5, seg * 1.05, 2.4); g.rotateY(-a); g.translate(x, y + RING.h / 2 - 0.6, z); parts.push(g);
+      const g = bx(RING.r1 - RING.r0, RING.h + 4.5, seg * 1.05, 2.4); g.rotateY(-a); g.translate(x, y + RING.h / 2 - 2.1, z); parts.push(g);
       if (i % 3 === 0) { const b = bx(RING.r1 - RING.r0 + 0.1, 1.1, seg * 1.6, 1.4); b.rotateY(-a); b.translate(x, y + RING.h + 0.7, z); parts.push(b); } }
     return merge(parts); }, []);
+  // burçlar: köşeli, kesme taş, surdan dışa taşan (gerçek fotoğraflardaki gibi); altları yamaca iner
   const towers = useMemo(() => { const parts: Parts = [];
-    for (const t of TOWERS) { const y = groundY(t[0], t[1]), H = RING.h + 3.4, g = new THREE.CylinderGeometry(TOWER_R, TOWER_R + 0.5, H, 24); g.translate(t[0], y + H / 2 - 0.6, t[1]); parts.push(g);
-      const band = new THREE.CylinderGeometry(TOWER_R + 0.18, TOWER_R + 0.18, 0.35, 24); band.translate(t[0], y + H - 1.2, t[1]); parts.push(band);
-      for (let k = 0; k < 16; k++) { if (k % 2) continue; const a = (k / 16) * Math.PI * 2, mg = bx(0.95, 1.0, 0.6, 1.2); mg.rotateY(-a + Math.PI / 2); mg.translate(t[0] + Math.cos(a) * (TOWER_R - 0.25), y + H + 0.0, t[1] + Math.sin(a) * (TOWER_R - 0.25)); parts.push(mg); } }
+    for (const t of TOWERS) { const a = Math.atan2(t[1], t[0]), y = groundY(t[0], t[1]), H = RING.h + 2.6, put = (g: THREE.BufferGeometry, n: number, yy: number, u = 0) => { g.translate(n, yy, u); g.rotateY(-a); g.translate(t[0], 0, t[1]); parts.push(g); };
+      put(bx(5.2, H + 8, 5, 2.4), 0.4, y + (H - 8) / 2); put(bx(5.7, 6.5, 5.5, 2.4), 0.4, y - 4.6); put(bx(5.45, 0.3, 5.25, 2.4), 0.4, y + H - 0.9);
+      for (const u of [-1.95, 0, 1.95]) { put(bx(0.6, 1, 1.05, 1.2), 2.7, y + H + 0.5, u); put(bx(0.6, 1, 1.05, 1.2), -1.9, y + H + 0.5, u); } for (const n of [-0.6, 1.4]) for (const s of [-1, 1]) put(bx(1.05, 1, 0.6, 1.2), n, y + H + 0.5, s * 2.2); }
     return merge(parts); }, []);
+  const slits = useMemo(() => { const p: Parts = []; for (const t of TOWERS) { const a = Math.atan2(t[1], t[0]), y = groundY(t[0], t[1]); for (const u of [-1.2, 1.2]) { const g = new THREE.PlaneGeometry(0.16, 1.1); g.rotateY(Math.PI / 2); g.translate(3.02, y + 4.6, u); g.rotateY(-a); g.translate(t[0], 0, t[1]); p.push(g); } } return merge(p); }, []);
+  // rampa: höyüğün eteğinden kapıya, yanları duvarlı
+  const ramp = useMemo(() => { const p: Parts = [], N = 20, z0 = RING.r1 - 0.6; for (let i = 0; i < N; i++) { const a = z0 + ((RAMP.z1 - z0) * i) / N, b = z0 + ((RAMP.z1 - z0) * (i + 1)) / N, y = Math.max(groundY(0, a), groundY(0, b)), L = Math.hypot(b - a, groundY(0, a) - groundY(0, b)), tilt = Math.atan2(groundY(0, a) - groundY(0, b), b - a), my = (groundY(0, a) + groundY(0, b)) / 2;
+      const d = bx(2 * RAMP.hw, 0.3, L + 0.02, 1.6); d.rotateX(tilt); d.translate(0, my - 0.12, (a + b) / 2); p.push(d);
+      for (const s of [-1, 1]) { const w = bx(0.5, 0.9, L + 0.05, 1.6); w.rotateX(tilt); w.translate(s * RAMP.hw, my + 0.35, (a + b) / 2); p.push(w); const f = bx(0.5, y + 0.4, b - a + 0.01, 2.4); f.translate(s * RAMP.hw, my - 0.1 - (y + 0.4) / 2, (a + b) / 2); p.push(f); } } return merge(p); }, []);
   // kapı: iki yanda kalın kuleli kütle, ortada sivri kemerli geçit (önceden düz kare delikti), üstte mazgallı korkuluk
   const gate = useMemo(() => { const parts: Parts = [], rm = (RING.r0 + RING.r1) / 2, y = groundY(0, rm), W = GATE_HALF + 3.2, Hh = RING.h + 3.0, D = RING.r1 - RING.r0 + 1.6;
     // dış hat kemeri de içerir (delik kullanılmaz: tabana değen delik üçgenlemede kesilmiyordu)
-    const hw = GATE_HALF - 0.05, sp = 3.0, sh = new THREE.Shape(); sh.moveTo(-W, -1); sh.lineTo(-hw, -1); sh.lineTo(-hw, sp); sh.quadraticCurveTo(-hw, sp + 1.6, 0, sp + 2.0); sh.quadraticCurveTo(hw, sp + 1.6, hw, sp); sh.lineTo(hw, -1); sh.lineTo(W, -1); sh.lineTo(W, Hh); sh.lineTo(-W, Hh); sh.closePath();
+    const hw = GATE_HALF - 0.05, sp = 3.0, sh = new THREE.Shape(); sh.moveTo(-W, -4); sh.lineTo(-hw, -4); sh.lineTo(-hw, sp); sh.quadraticCurveTo(-hw, sp + 1.6, 0, sp + 2.0); sh.quadraticCurveTo(hw, sp + 1.6, hw, sp); sh.lineTo(hw, -4); sh.lineTo(W, -4); sh.lineTo(W, Hh); sh.lineTo(-W, Hh); sh.closePath();
     const g = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false, curveSegments: 12 }); g.translate(0, y - 0.6, rm - D / 2); parts.push(g);
     for (let k = 0; k < 7; k++) { const x = -W + 0.6 + k * ((2 * W - 1.2) / 6), mg = bx(0.9, 1.1, 0.7, 1.2); mg.translate(x, y - 0.6 + Hh + 0.55, rm + D / 2 - 0.35); parts.push(mg); }
     const arch = new THREE.TorusGeometry(hw + 0.25, 0.22, 6, 16, Math.PI); arch.scale(1, 1.1, 1); arch.translate(0, y - 0.6 + sp + 0.6, rm + D / 2 + 0.05); parts.push(arch);
     return merge(parts); }, []);
   return <group>
     <mesh geometry={ring} material={m.stone} castShadow receiveShadow />
-    <mesh geometry={towers} material={towerMat} castShadow receiveShadow />
+    <mesh geometry={towers} material={m.stone} castShadow receiveShadow />
+    <mesh geometry={slits} material={m.dark} />
+    <mesh geometry={ramp} material={m.stone} castShadow receiveShadow />
     <mesh geometry={gate} material={m.stone} castShadow receiveShadow />
     {DAMAGE.map((d) => <DamagePatch key={d.id} id={d.id} a={d.a} half={d.half} m={m} />)}
   </group>;
@@ -136,14 +144,15 @@ export function Inside({ m }: { m: Mats }) {
 
 /* ===================== çevre: kent evleri, ot, dağlar ===================== */
 export function City({ m }: { m: Mats }) {
-  const geo = useMemo(() => { const r = rng(33), walls: Parts = [], roofs: Parts = [];
-    for (let i = 0; i < 90; i++) { const a = r() * Math.PI * 2, d = PLAZA_R + 6 + r() * 24, x = Math.cos(a) * d, z = Math.sin(a) * d, w = 6 + r() * 5, dd = 6 + r() * 5, h = 5 + r() * 6, y = groundY(x, z);
-      const b = bx(w, h, dd, 2.4); b.rotateY(a + (r() - 0.5) * 0.5); b.translate(x, y + h / 2, z); walls.push(b);
-      const t = bx(w + 0.4, 0.4, dd + 0.4, 2); t.rotateY(a); t.translate(x, y + h + 0.2, z); roofs.push(t); }
-    return { walls: merge(walls), roofs: merge(roofs) }; }, []);
+  const geo = useMemo(() => { const r = rng(33), walls: Parts = [], roofs: Parts = [], wins: Parts = [];
+    for (let i = 0; i < 120; i++) { const a = r() * Math.PI * 2, d = PLAZA_R + 8 + r() * 34, x = Math.cos(a) * d, z = Math.sin(a) * d, w = 6 + r() * 5, dd = 6 + r() * 5, n = 1 + Math.floor(r() * 3), h = n * 3 + 0.8, ry = a + (r() - 0.5) * 0.5, put = (g: THREE.BufferGeometry, out: Parts) => { g.rotateY(-ry); g.translate(x, 0, z); out.push(g); };
+      const b = bx(w, h, dd, 2.4); b.translate(0, h / 2, 0); put(b, walls); const t = bx(w + 0.5, 0.35, dd + 0.5, 2); t.translate(0, h + 0.17, 0); put(t, roofs);
+      for (let f = 0; f < n; f++) for (let u = -dd / 2 + 1.2; u < dd / 2 - 0.8; u += 1.9) { const q = new THREE.PlaneGeometry(0.85, 1.3); q.rotateY(-Math.PI / 2); q.translate(-w / 2 - 0.02, f * 3 + 1.8, u); put(q, wins); } }
+    return { walls: merge(walls), roofs: merge(roofs), wins: merge(wins) }; }, []);
   return <group>
     <mesh geometry={geo.walls} material={m.plaster} castShadow receiveShadow />
     <mesh geometry={geo.roofs} material={m.roof} castShadow receiveShadow />
+    <mesh geometry={geo.wins} material={m.dark} />
   </group>;
 }
 export function Grass({ n }: { n: number }) {

@@ -10,9 +10,9 @@ function reach() {
   return (x: number, z: number) => seen[idx(x, z)] === 1;
 }
 describe('Zeugma Mozaik Müzesi', () => {
-  it('meydandan 5 durağın hepsine yürünür', () => {
+  it('meydandan 6 durağın hepsine yürünür', () => {
     expect(walkable(START.at[0], START.at[1])).toBe(true);
-    expect(SPOTS).toHaveLength(5);
+    expect(SPOTS).toHaveLength(6);
     const r = reach();
     for (const s of SPOTS) expect(r(s.at[0], s.at[1]), s.id).toBe(true);
   });

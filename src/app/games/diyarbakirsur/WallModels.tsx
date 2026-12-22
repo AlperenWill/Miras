@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { BIGS, DAG, DAG_GATE, DAG_Y, FACADES, FLIGHTS, HALL, KECI, KECI_POLY, MARDIN_S, NUR, NUR_G, NUR_TOP, NUR_YAZI, OPENINGS, SLOT, TARGETS, TOWERS, WALLS, YK, bigPoly, inPoly, local, nurAt, nurK, onBig, outward, section, terrain, toWorld, towerPoly, wallOf, type Big, type Facade, type Tower, type V2 } from './site';
-import { Buf, Chunks, archDrop, archFrame, face, noise, type Frame, type Hole, type P3 } from './geo';
+import { Buf, Chunks, archDrop, archFrame, face, noise, type Frame, type Hole, type P3 } from '../shared/archgeo';
 import { URL_D, type Mats } from './mats';
 
 const S = 5, S2 = 4.4;   // doku karoları: kaba 5 m, kesme 4,4 m

@@ -25,7 +25,7 @@ import { GameVR } from '../shared/xr/GameVR';
 import { siteVR } from '../shared/xr/siteVR';
 import { walkable } from './site';
 import { BOUNDS, BOUNDS_Z, BUMP, BUMPS, LEVELS, SPOTS, STAIRS, STAIR_LEN, STAIR_W, START, ZIN, boundaryZ, groundY, hazeFar, levelOf, nearestSpot, slide, type Spot } from './site';
-import { Citadel, FarHills, Haze, Plain, SUN_DIR, Skyline, Stairs, Terraces, Zinciriye, useMats } from './MardinModels';
+import { Citadel, FarHills, Haze, Plain, SUN_DIR, LowerTown, Doors, Stairs, Terraces, Zinciriye, useMats } from './MardinModels';
 
 const THEME = { accent: '#9a6b2f' };
 const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
@@ -114,7 +114,7 @@ export default function MardinGame({ onExit }: { onExit: () => void }) {
         {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
         {!S.started && <StartSheet kicker="Mardin · Zinciriye Medresesi · 1385" title="Damdan Dama"
           intro={<>Yamacın dibindeki sokaktan başla. Her evin damı bir üstteki evin terası: merdivenlerden ve abbaranın altından geçip <b>5 dam</b> yüksel, Zinciriye'nin avlusuna gir, damından ovaya bak. <b>8 ayrıntıyı</b> incele.</>}
-          controls={CONTROLS} note="Kademe sayısı, ev düzeni, merdivenler ve medresenin iç düzeni temsilîdir." cta="Tırmanmaya başla" ctaIcon={<Footprints size={18} />}
+          controls={CONTROLS} note="Kademe sayısı, ev düzeni, merdivenler ve medresenin iç düzeni temsilîdir. Aşağıdaki kent gerçek Mardin’in drone taramasıdır (Büyükşehir Mühendislik & Harita, Emrullah Güçlü); ahşap kapı da gerçek bir kapının taramasıdır (bünyaminyakut). İkisi de Sketchfab, CC BY 4.0." cta="Tırmanmaya başla" ctaIcon={<Footprints size={18} />}
           onStart={() => { audio.unlock(); S.set({ started: true }); }} onExit={onExit} />}
         {S.started && done && !S.endShown && !S.card && <EndSheet kicker="Mardin" title="Ovaya bakan kent"
           text="Taş evler yamaca kademe kademe tutunuyor; her dam bir üstteki evin terası. Zinciriye'nin damından Mezopotamya ovası ufka kadar uzanıyor."
@@ -150,7 +150,8 @@ function World({ tier }: { tier: Tier }) {
       <Terraces m={m} />
       <Stairs m={m} />
       <Zinciriye m={m} />
-      <Skyline m={m} />
+      <LowerTown m={m} low={low} />
+      <Doors m={m} />
       <Markers />
     </group>
   );

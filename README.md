@@ -36,7 +36,7 @@ yanıt verir. Gerçek bir dil modeline bağlamak için `.env` dosyasına
 - `src/app/` — ana uygulama (React + TypeScript + Tailwind + React Router + Lucide)
 - `src/data/` — doğrulanmış miras veri seti (her koordinat, testte il sınırına karşı kontrol edilir)
 - `3d/` + `src/main3d.tsx`, `src/scene/` … — Miras. Haritası (3D harita; aşağıda ayrıntılı)
-- `public/sanliurfa-oyun/`, `public/izmir-efes/` — 3D haritadaki Şanlıurfa ve İzmir kartlarından açılan 3D macera oyunları
+- `public/izmir-efes/` — 3D haritadaki İzmir kartından açılan 3D macera oyunu; `public/sanliurfa-oyun/` eski Şanlıurfa oyunu (haritada yerine `oyun/balikligol` geldi; `vendor` klasörü VR için kullanılıyor)
 
 ---
 
