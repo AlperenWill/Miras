@@ -1,6 +1,6 @@
 # Mardin / Zinciriye — yeniden yapım için araştırma notları
 
-Durum: araştırma bitti, modelleme başlamadı. Oyundaki model hâlâ eski sürüm (`docs/MARDIN.md`). Bu dosya işe kalınan yerden devam etmek içindir.
+Durum: model Aralık 2026'da bu notlara göre sıfırdan yapıldı (`docs/MARDIN.md`). Aşağıdaki "bugünkü oyun" eski sürümdür.
 
 ## Kaynaklar
 - Çağlayan ve Tanyeli, mimar.ist 2016/1 (tarih, planların okunması): https://www.researchgate.net/publication/322520279

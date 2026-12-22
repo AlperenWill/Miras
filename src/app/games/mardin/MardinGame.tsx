@@ -1,9 +1,9 @@
 /**
- * Mardin — Zinciriye Medresesi ve taş evler: "Damdan Dama". Ana yönetici (ortak arayüz ve yürüyüş düzeni).
+ * Mardin — Zinciriye Medresesi: "Damdan Dama". Ana yönetici (ortak arayüz ve yürüyüş düzeni).
  *
- * Oyuncu yamacın dibindeki sokaktan başlar; kademe kademe yükselen evlerin damlarından, merdivenlerden ve bir abbaradan geçerek yukarı
- * tırmanır. Her yeni kademe (dam) sayılır; yükseldikçe Mezopotamya ovasının pusu açılır. Zinciriye'nin taç kapısından avluya girer,
- * en üst sokaktan medresenin damına çıkar. 8 ayrıntı (E ile kart) + 5 dam. Kroki (M).
+ * Oyuncu caddeden başlar; abbaranın altından ev damına, oradan medresenin sokağına çıkar. Taç kapıdan girer, avluyu, odaları, üst katı
+ * gezer ve iç merdivenlerden dama tırmanır. Katlar üst üste bindiği için konum (x, y, z) olarak tutulur. Yeni her dam sayılır;
+ * yükseldikçe Mezopotamya ovasının pusu açılır. 8 ayrıntı (E ile kart) + 5 dam. Kroki (M) bulunulan katı gösterir.
  */
 import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
@@ -23,9 +23,8 @@ import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { GameVR } from '../shared/xr/GameVR';
 import { siteVR } from '../shared/xr/siteVR';
-import { walkable } from './site';
-import { BOUNDS, BOUNDS_Z, BUMP, BUMPS, LEVELS, SPOTS, STAIRS, STAIR_LEN, STAIR_W, START, ZIN, boundaryZ, groundY, hazeFar, levelOf, nearestSpot, slide, type Spot } from './site';
-import { Citadel, FarHills, Haze, Plain, SUN_DIR, LowerTown, Doors, Stairs, Terraces, Zinciriye, useMats } from './MardinModels';
+import { BLOCKS, BOUNDS, DAMS as KADEME, DOMES, FLOORS, KATLAR, SPOTS, START, damAt, floorAt, hazeFar, katOf, move, nearestSpot, type Spot } from './site';
+import { Arazi, AsagiKent, Haze, Kale, Kapilar, Kubbeler, SUN_DIR, Yapi, useMats } from './MardinModels';
 
 const THEME = { accent: '#9a6b2f' };
 const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
@@ -34,10 +33,9 @@ const audio = new WalkAudio({ freq: 640, gain: 0.07 }, 'any');
 /* ---------- durum ---------- */
 interface S { started: boolean; card: Spot | null; seen: string[]; near: Spot | null; map: boolean; endShown: boolean; levels: number[]; toast: string | null; set: (p: Partial<S>) => void }
 const INITIAL = { started: false, card: null, seen: [] as string[], near: null, map: false, endShown: false, levels: [] as number[], toast: null as string | null };
-const DAMS = LEVELS - 1;
-const DAM_TEXT = ['', 'Alttaki evlerin damındasın; bu dam bir üstteki evin terası.', 'Bir kademe daha: avlular ve eyvanlar damların üstüne açılır.', 'Zinciriye\'nin avlusu bu kademede; taç kapı doğu yanında.', 'Kubbeler göründü; pus açılıyor.', 'En üst sokak: buradan medresenin damına geçilir.'];
+const DAMS = KADEME.length;
 const useMar = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.02 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
+const live = { x: START.at[0], y: START.at[1], z: START.at[2], view: { yaw: START.yaw, pitch: 0.02 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
 const pause = { on: false };
 const keys = new Set<string>();
 let toastT: ReturnType<typeof setTimeout> | undefined;
@@ -46,7 +44,7 @@ export default function MardinGame({ onExit }: { onExit: () => void }) {
   const [tier, setTier] = useState<Tier>(() => initialTier());
   const S = useMar(), G = useSettings();
   const stick = useRef({ x: 0, y: 0 });
-  const reset = () => { Object.assign(live, { x: START.at[0], z: START.at[1], speed: 0 }); live.view.yaw = START.yaw; live.view.pitch = 0.02; };
+  const reset = () => { Object.assign(live, { x: START.at[0], y: START.at[1], z: START.at[2], speed: 0 }); live.view.yaw = START.yaw; live.view.pitch = 0.02; };
   useEffect(() => { audio.setMuted(G.muted); }, [G.muted]);
   useEffect(() => () => { audio.dispose(); useMar.setState(INITIAL); reset(); }, []);
 
@@ -73,10 +71,11 @@ export default function MardinGame({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (!location.search.includes('debug')) return;
     (window as unknown as { __mardin: unknown }).__mardin = {
-      go: (x: number, z: number) => { live.x = x; live.z = z; useMar.getState().set({ started: true, card: null }); },
+      go: (x: number, z: number, y = 0) => { live.x = x; live.z = z; live.y = y; useMar.getState().set({ started: true, card: null }); },
       look: (yaw: number, pitch = 0) => { live.view.yaw = yaw; live.view.pitch = pitch; },
       map: (v: boolean) => useMar.getState().set({ map: v }),
       fly: (x: number, y: number, z: number) => { live.fly = [x, y, z]; },
+      gy: () => live.y, floorAt,
       land: () => { live.fly = null; },
       seeAll: () => useMar.getState().set({ seen: SPOTS.map((s) => s.id), levels: [1, 2, 3, 4, 5] }),
       SPOTS,
@@ -89,7 +88,7 @@ export default function MardinGame({ onExit }: { onExit: () => void }) {
     <div className="fixed inset-0 select-none overflow-hidden bg-[#efe6d4] text-white" style={{ touchAction: 'none' }} {...fpl.handlers}>
       <HudTheme theme={THEME}>
         <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }}
-          camera={{ fov: FOV, near: 0.1, far: 3500, position: [START.at[0], groundY(START.at[0], START.at[1]) + EYE, START.at[1]] }}
+          camera={{ fov: FOV, near: 0.1, far: 45000, position: [START.at[0], START.at[1] + EYE, START.at[2]] }}
           onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.85; }}>
           {adaptive(G) && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
           <Suspense fallback={null}>
@@ -109,15 +108,15 @@ export default function MardinGame({ onExit }: { onExit: () => void }) {
           <Joystick stick={stick} onTouch={() => audio.unlock()} color="bg-[#9a6b2f]" />
           <LookCrosshair locked={fpl.locked} />
           {!S.card && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
-          {!S.card && <Hint>Joystick ya da WASD ile yürü · merdivenlerden damdan dama tırman · parıltılı ayrıntıda E<span className="hidden [@media(pointer:fine)]:inline"> · M: kroki</span></Hint>}
+          {!S.card && <Hint>Joystick ya da WASD ile yürü · merdivenlerden dama tırman · parıltılı ayrıntıda E<span className="hidden [@media(pointer:fine)]:inline"> · M: kroki</span></Hint>}
         </>)}
         {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
         {!S.started && <StartSheet kicker="Mardin · Zinciriye Medresesi · 1385" title="Damdan Dama"
-          intro={<>Yamacın dibindeki sokaktan başla. Her evin damı bir üstteki evin terası: merdivenlerden ve abbaranın altından geçip <b>5 dam</b> yüksel, Zinciriye'nin avlusuna gir, damından ovaya bak. <b>8 ayrıntıyı</b> incele.</>}
-          controls={CONTROLS} note="Kademe sayısı, ev düzeni, merdivenler ve medresenin iç düzeni temsilîdir. Aşağıdaki kent gerçek Mardin’in drone taramasıdır (Büyükşehir Mühendislik & Harita, Emrullah Güçlü); ahşap kapı da gerçek bir kapının taramasıdır (bünyaminyakut). İkisi de Sketchfab, CC BY 4.0." cta="Tırmanmaya başla" ctaIcon={<Footprints size={18} />}
+          intro={<>Caddeden başla: abbaranın altından ev damına, oradan medresenin sokağına çık. Taç kapıdan gir, avluyu ve odaları gez, iç merdivenlerden dama tırman. <b>5 dam</b> yüksel, <b>8 ayrıntıyı</b> incele.</>}
+          controls={CONTROLS} note="Medrese yayımlanmış kat planlarına göre kuruldu; yükseklikler fotoğraftan kestirildi, aşağıdaki ev, sokak ve abbara temsilîdir. Arazi gerçek yükseklik verisidir. Aşağı kent gerçek Mardin’in drone taraması (Büyükşehir Mühendislik & Harita, Emrullah Güçlü), ahşap kapılar gerçek bir kapının taramasıdır (bünyaminyakut): Sketchfab, CC BY 4.0. Uydu zemini: EOxCloudless (cloudless.eox.at), EOX IT Services GmbH, Copernicus Sentinel verisi 2016, CC BY 4.0 (renkleri değiştirildi)." cta="Tırmanmaya başla" ctaIcon={<Footprints size={18} />}
           onStart={() => { audio.unlock(); S.set({ started: true }); }} onExit={onExit} />}
         {S.started && done && !S.endShown && !S.card && <EndSheet kicker="Mardin" title="Ovaya bakan kent"
-          text="Taş evler yamaca kademe kademe tutunuyor; her dam bir üstteki evin terası. Zinciriye'nin damından Mezopotamya ovası ufka kadar uzanıyor."
+          text="Evler yamaca kademe kademe tutunuyor; her dam bir üstteki evin terası. Zinciriye'nin damından Mezopotamya ovası ufka kadar uzanıyor."
           stayLabel="Damda kal" onStay={() => S.set({ endShown: true })} onExit={onExit} onRestart={restart} />}
       </HudTheme>
     </div>
@@ -144,14 +143,12 @@ function World({ tier }: { tier: Tier }) {
       <hemisphereLight args={['#eef0ec', '#a58a5c', 0.5]} />
       <Sun tier={tier} dir={SUN_DIR} intensity={6} color="#fff0d6" />
       {!low && <Clouds />}
-      <FarHills />
-      <Plain />
-      <Citadel m={m} />
-      <Terraces m={m} />
-      <Stairs m={m} />
-      <Zinciriye m={m} />
-      <LowerTown m={m} low={low} />
-      <Doors m={m} />
+      <Arazi m={m} low={low} />
+      <Kale m={m} />
+      <AsagiKent low={low} />
+      <Yapi m={m} low={low} />
+      <Kubbeler m={m} />
+      <Kapilar m={m} />
       <Markers />
     </group>
   );
@@ -161,14 +158,14 @@ function Markers() {
   const refs = useRef<(THREE.Mesh | null)[]>([]);
   const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0.85, depthWrite: false }), []);
   useFrame(({ clock }) => { const seen = useMar.getState().seen;
-    SPOTS.forEach((s, i) => { const m = refs.current[i]; if (!m) return; m.visible = !seen.includes(s.id); const d = Math.hypot(live.x - s.at[0], live.z - s.at[1]);
+    SPOTS.forEach((s, i) => { const m = refs.current[i]; if (!m) return; m.visible = !seen.includes(s.id); const d = Math.hypot(live.x - s.at[0], live.y - s.at[1], live.z - s.at[2]);
       m.position.y = s.mark[1] + Math.sin(clock.elapsedTime * 2 + i) * 0.1; m.rotation.y = clock.elapsedTime * 1.2; m.scale.setScalar(d < 30 ? 1.4 : 0.8); }); });
   return <group userData={{ noCast: true }}>{SPOTS.map((s, i) => <mesh key={s.id} ref={(m) => { refs.current[i] = m; }} position={s.mark} material={mat}><octahedronGeometry args={[0.12, 0]} /></mesh>)}</group>;
 }
 
 /* ---------- hareket + kamera + dürbün ---------- */
 function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: number }> }) {
-  const { camera } = useThree(), nearId = useRef('');
+  const { camera } = useThree(), nearId = useRef(''), gyRef = useRef(live.y);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useMar.getState(), active = S.started && !S.card && !pause.on;
     const kx = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
@@ -177,44 +174,46 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     const len = Math.hypot(wx, wy); if (len > 1) { wx /= len; wy /= len; }
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, len), y = live.view.yaw, f = -wy, s = wx;
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
-    const [nx, nz] = slide([live.x, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
+    const [nx, ny, nz] = move([live.x, live.y, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.y = ny; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
     live.bob += moved * 2.4;
-    const near = S.started ? nearestSpot(live.x, live.z) : null; if ((near?.id ?? '') !== nearId.current) { nearId.current = near?.id ?? ''; S.set({ near }); }
-    const gy = groundY(live.x, live.z), sway = live.speed > 0.2 ? Math.sin(live.bob) * 0.035 : 0;
+    const near = S.started ? nearestSpot(live.x, live.z, live.y) : null; if ((near?.id ?? '') !== nearId.current) { nearId.current = near?.id ?? ''; S.set({ near }); }
+    if (Math.abs(live.y - gyRef.current) > 1.5) gyRef.current = live.y; gyRef.current += (live.y - gyRef.current) * Math.min(1, dt * 14);
+    const gy = gyRef.current, sway = live.speed > 0.2 ? Math.sin(live.bob) * 0.035 : 0;
     if (live.fly) applyFp(camera, live.fly[0], live.fly[1], live.fly[2], live.view, 0); else applyFp(camera, live.x, gy + EYE, live.z, live.view, sway);
     easeFov(camera, FOV, dt);
     // dam sayacı: oyuncu yeni bir kademeye ilk kez ayak basınca
-    if (S.started) { const lv = levelOf(gy); if (lv >= 1 && Math.abs(gy - lv * 3.6) < 0.05 && !S.levels.includes(lv)) { const levels = [...S.levels, lv].sort(); S.set({ levels }); audio.tone(true); say(`${lv}. dam · ${DAM_TEXT[lv]} · ${levels.length}/${DAMS}`, 4200); } }
+    if (S.started) { const lv = damAt(live.x, live.z, live.y); if (lv && !S.levels.includes(lv)) { const levels = [...S.levels, lv].sort(); S.set({ levels }); audio.tone(true); say(`${levels.length}. dam · ${KADEME[lv - 1].text}`, 4200); } }
   });
   return null;
 }
 
 /* ---------- kroki ---------- */
-const SHADES = ['#e8dcc0', '#ddcda9', '#d2bf94', '#c6b17f', '#b9a26c', '#ab935c'];
+const DOKU = ['cadde', 'ev', 'sokak', 'avlu', 'teras', 'galeri', 'ustAvlu', 'dam', 'kubbeDam'];
+/** Bulunulan katın planı: döşemeler açık, merdivenler koyu, geçilmez kütleler gri */
 function Kroki({ seen, levels }: { seen: string[]; levels: number[] }) {
   const [, force] = useState(0);
   useEffect(() => { const id = setInterval(() => force((x) => x + 1), 200); return () => clearInterval(id); }, []);
-  const W = BOUNDS.x1 - BOUNDS.x0, Hh = BOUNDS.z1 - BOUNDS.z0, sx = (x: number) => x - BOUNDS.x0, sz = (z: number) => z - BOUNDS.z0;
-  const band = (k: number) => { const pts: string[] = []; const N = k < BOUNDS_Z.length ? (x: number) => boundaryZ(k, x) : () => BOUNDS.z0, S2 = k > 0 ? (x: number) => boundaryZ(k - 1, x) : () => BOUNDS.z1;
-    for (let x = BOUNDS.x0; x <= BOUNDS.x1; x += 1) pts.push(`${sx(x)},${sz(Math.max(BOUNDS.z0, N(x)))}`); for (let x = BOUNDS.x1; x >= BOUNDS.x0; x -= 1) pts.push(`${sx(x)},${sz(Math.min(BOUNDS.z1, S2(x)))}`); return pts.join(' '); };
-  void BUMP; void BUMPS;
+  const W = BOUNDS.x1 - BOUNDS.x0, Hh = BOUNDS.z1 - BOUNDS.z0 + 1, sx = (x: number) => x - BOUNDS.x0, sz = (z: number) => z - BOUNDS.z0 + 0.5, kat = katOf(live.y);
+  const box = (f: { x0: number; x1: number; z0: number; z1: number }) => ({ x: sx(f.x0), y: sz(f.z0), width: f.x1 - f.x0, height: f.z1 - f.z0 });
   return (
-    <div className="pointer-events-none absolute right-3 top-[68px] z-30 w-48 rounded-xl bg-[#f7f5f1]/92 p-1.5 text-[#1f1b17] ring-1 ring-black/5 backdrop-blur-md sm:top-[72px] sm:w-64" aria-label="Damlar krokisi">
-      <svg viewBox={`0 0 ${W} ${Hh}`} className="w-full">
-        {Array.from({ length: BOUNDS_Z.length + 1 }, (_, k) => <polygon key={k} points={band(k)} fill={SHADES[k]} stroke={levels.includes(k) ? THEME.accent : '#8a7a5c'} strokeWidth={levels.includes(k) ? 0.8 : 0.3} />)}
-        <rect x={sx(ZIN.x0)} y={sz(ZIN.z0)} width={ZIN.x1 - ZIN.x0} height={ZIN.z1 - ZIN.z0} fill="#c8a46a" stroke="#7a5a2a" strokeWidth={0.6} />
-        {STAIRS.map((s, i) => <rect key={i} x={sx(s.x - STAIR_W / 2)} y={sz(boundaryZ(s.j, s.x))} width={STAIR_W} height={STAIR_LEN} fill="#7a6a4c" />)}
-        {SPOTS.map((s) => <circle key={s.id} cx={sx(s.at[0])} cy={sz(s.at[1])} r={1.8} fill={seen.includes(s.id) ? THEME.accent : '#fff'} stroke={THEME.accent} strokeWidth={0.6} />)}
-        <g transform={`translate(${sx(live.x)} ${sz(live.z)}) rotate(${(-live.view.yaw * 180) / Math.PI})`}><path d="M0,-3 L2.2,2.2 L0,1.1 L-2.2,2.2 Z" fill="#1f1b17" stroke="#fff" strokeWidth={0.4} /></g>
+    <div className="pointer-events-none absolute right-3 top-[68px] z-30 w-48 rounded-xl bg-[#f7f5f1]/95 p-1.5 text-[#1f1b17] ring-1 ring-black/5 backdrop-blur-md sm:top-[72px] sm:w-64" aria-label="Bulunulan katın krokisi">
+      <svg viewBox={kat > 0 ? `${sx(-20.6)} ${sz(-15.3)} 55.3 30` : `0 0 ${W} ${Hh}`} className="w-full">
+        <rect {...box({ x0: -19.6, x1: 33.7, z0: -14.3, z1: 11.3 })} fill="#cdbb94" />
+        {FLOORS.map((f, i) => { const k = [katOf(f.y), katOf(f.y1 ?? f.y)]; if (!k.includes(kat)) return null; return <rect key={i} {...box(f)} fill={f.y1 !== undefined ? '#7a6a4c' : DOKU.includes(f.id) ? '#fbf3df' : '#efe0bd'} />; })}
+        {BLOCKS.map((b, i) => katOf(b.y0) === kat && b.y1 - b.y0 < 4.8 ? <rect key={i} {...box(b)} fill="#a8997a" /> : null)}
+        {kat === 3 && DOMES.map((d) => <circle key={d.id} cx={sx(d.x)} cy={sz(d.z)} r={3.7} fill="#b9a06c" stroke="#7a5a2a" strokeWidth={0.4} />)}
+        {SPOTS.filter((s) => katOf(s.at[1]) === kat).map((s) => <circle key={s.id} cx={sx(s.at[0])} cy={sz(s.at[2])} r={1.5} fill={seen.includes(s.id) ? THEME.accent : '#fff'} stroke={THEME.accent} strokeWidth={0.6} />)}
+        <g transform={`translate(${sx(live.x)} ${sz(live.z)}) rotate(${(-live.view.yaw * 180) / Math.PI})`}><path d="M0,-2.6 L1.9,1.9 L0,1 L-1.9,1.9 Z" fill="#1f1b17" stroke="#fff" strokeWidth={0.4} /></g>
       </svg>
-      <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} ayrıntı · {levels.length}/{DAMS} dam · merdivenler koyu</p>
+      <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">{KATLAR[kat]} · {seen.length}/{SPOTS.length} ayrıntı · {levels.length}/{DAMS} dam</p>
     </div>
   );
 }
 
-/** VR: damdan dama yürüyüş; dam kademeleri Controller'da yer yüksekliğinden sayılır */
+/** VR: aynı yürüyüş; bulunulan kattan uzaklaştıkça ışınlanma toleransı artar, dam sayacı Controller'dadır */
 function vrOpts(inspect: (s: Spot) => void, close: () => void) {
   const st = () => useMar.getState();
-  return siteVR({ accent: THEME.accent, tag: 'Mardin · Zinciriye', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
+  return siteVR({ accent: THEME.accent, tag: 'Mardin · Zinciriye', live, walkable: (x, z) => vrFloor(x, z) !== null, ground: (x, z) => vrFloor(x, z) ?? live.y, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
     objective: () => `Damdan dama · ${st().levels.length}/${DAMS} dam`, progress: () => [st().seen.length + st().levels.length, SPOTS.length + DAMS] });
 }
+const vrFloor = (x: number, z: number) => { const k = 0.55 + Math.min(3, Math.hypot(x - live.x, z - live.z) * 0.25); return floorAt(x, z, live.y, k, k); };

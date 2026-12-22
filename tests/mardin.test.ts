@@ -1,38 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { BOUNDS, BOUNDS_Z, LEVELS, SPOTS, STAIRS, START, STEP, ZIN, boundaryZ, groundY, hazeFar, levelOf, walkable } from '../src/app/games/mardin/site';
+import { BLOCKS, BOUNDS, COURT, DAMS, FLOORS, SPOTS, START, Y, damAt, floorAt, hazeFar, move, nearestSpot, yOf, type V3 } from '../src/app/games/mardin/site';
 
-function reach() {
-  const cell = 0.25, nx = Math.round((BOUNDS.x1 - BOUNDS.x0) / cell) + 1, nz = Math.round((BOUNDS.z1 - BOUNDS.z0) / cell) + 1, seen = new Uint8Array(nx * nz);
-  const at = (i: number, j: number) => [BOUNDS.x0 + i * cell, BOUNDS.z0 + j * cell];
-  const idx = (x: number, z: number) => Math.round((z - BOUNDS.z0) / cell) * nx + Math.round((x - BOUNDS.x0) / cell);
-  const q = [idx(START.at[0], START.at[1])]; seen[q[0]] = 1;
-  while (q.length) { const c = q.pop()!, i = c % nx, j = (c - i) / nx, [x0, z0] = at(i, j);
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= nx || b >= nz) continue; const k = b * nx + a, [x, z] = at(a, b);
-      if (seen[k] || !walkable(x, z) || Math.abs(groundY(x, z) - groundY(x0, z0)) > 0.4) continue; seen[k] = 1; q.push(k); } }
-  return { r: (x: number, z: number) => seen[idx(x, z)] === 1, seen, at, nx };
-}
-describe('Mardin — Damdan Dama', () => {
-  const R = reach();
-  it('alt sokaktan bütün duraklara yürünür; medresenin avlusu ve damı dahil', () => {
-    expect(walkable(START.at[0], START.at[1])).toBe(true); expect(groundY(START.at[0], START.at[1])).toBe(0);
-    for (const s of SPOTS) expect(R.r(s.at[0], s.at[1]), s.id).toBe(true);
-    expect(groundY(0, 8.4)).toBe(5 * STEP);   // dam
-    expect(groundY(2, 0)).toBe(3 * STEP);   // avlu
+/** Oyuncunun gerçekten yürüyebildiği yerler: başlangıçtan 0,2 m adımlarla, kat bilgisiyle */
+const CELL = 0.2, key = (x: number, y: number, z: number) => `${Math.round(x / CELL)},${Math.round(z / CELL)},${Math.round(y * 2)}`;
+const seen = new Map<string, V3>();
+{ const s: V3 = [Math.round(START.at[0] / CELL) * CELL, START.at[1], Math.round(START.at[2] / CELL) * CELL], q: V3[] = [s]; seen.set(key(...s), s);
+  while (q.length) { const [x, y, z] = q.pop()!; for (const [dx, dz] of [[CELL, 0], [-CELL, 0], [0, CELL], [0, -CELL]]) { const f = floorAt(x + dx, z + dz, y); if (f === null) continue; const p: V3 = [x + dx, f, z + dz], k = key(...p); if (!seen.has(k)) { seen.set(k, p); q.push(p); } } } }
+const R = [...seen.values()];
+const reach = (x: number, z: number, y: number, r = 0.5) => R.some((p) => Math.hypot(p[0] - x, p[2] - z) < r && Math.abs(p[1] - y) < 0.4);
+
+describe('Mardin / Zinciriye', () => {
+  it('başlangıçtan her odaya, kata ve dama yürünür', () => { for (const f of FLOORS) { const x = (f.x0 + f.x1) / 2, z = (f.z0 + f.z1) / 2, w = Math.max(f.x1 - f.x0, f.z1 - f.z0) / 2; expect(R.some((p) => p[0] >= f.x0 && p[0] <= f.x1 && p[2] >= f.z0 && p[2] <= f.z1 && Math.abs(p[1] - yOf(f, p[0], p[2])) < 0.05), `${f.id} ${x},${z} ${w}`).toBe(true); } });
+  it('her durağın yanına varılır ve durak bulunur', () => { for (const s of SPOTS) { expect(reach(s.at[0], s.at[2], s.at[1]), s.id).toBe(true); expect(nearestSpot(s.at[0], s.at[2], s.at[1])?.id).toBe(s.id); } });
+  it('beş kademe de sayılır', () => { const d = new Set(R.map((p) => damAt(p[0], p[2], p[1]))); DAMS.forEach((_, i) => expect(d.has(i + 1), `kademe ${i + 1}`).toBe(true)); });
+  it('kütlelerin içine girilmez, sınırdan çıkılmaz', () => { expect(R.filter((p) => !(p[0] > BOUNDS.x0 && p[0] < BOUNDS.x1 && p[2] > BOUNDS.z0 && p[2] < BOUNDS.z1) || BLOCKS.some((b) => p[0] > b.x0 && p[0] < b.x1 && p[2] > b.z0 && p[2] < b.z1 && p[1] >= b.y0 - 0.1 && p[1] < b.y1 - 0.1))).toEqual([]); });
+  it('damdan avluya düşülmez; katlar karışmaz', () => {
+    let p: V3 = [0, Y.ust, -7]; for (let i = 0; i < 100; i++) p = move(p, 0, 0.2); expect(p[1]).toBe(Y.ust); expect(p[2]).toBeLessThan(COURT.z0);
+    p = [0, 0, 4]; for (let i = 0; i < 100; i++) p = move(p, 0, 0.2); expect(p[1]).toBe(0); expect(p[2]).toBeLessThan(10);
   });
-  it('her kademeye çıkılır; kademe sınırları merdiven dışında geçilmez', () => {
-    const levels = new Set<number>();
-    R.seen.forEach((v, k) => { if (!v) return; const i = k % R.nx, j = (k - i) / R.nx, [x, z] = R.at(i, j); levels.add(levelOf(groundY(x, z))); });
-    for (let k = 0; k < LEVELS; k++) expect(levels.has(k), `kademe ${k}`).toBe(true);
-    for (let j = 0; j < BOUNDS_Z.length; j++) for (let x = -58; x < 58; x += 0.5) { if (STAIRS.some((s) => s.j === j && Math.abs(s.x - x) < 2.5)) continue; if ((j === 4 || j === 3) && x > ZIN.x0 && x < ZIN.x1) continue;
-      expect(walkable(x, boundaryZ(j, x)), `${j}:${x}`).toBe(false); }
-  });
-  it('yürünen yolda ani yükseklik sıçraması yok', () => {
-    for (let k = 0; k < R.seen.length; k++) { if (!R.seen[k]) continue; const i = k % R.nx, j = (k - i) / R.nx, [x, z] = R.at(i, j);
-      for (const [dx, dz] of [[0.25, 0], [0, 0.25]]) { if (!R.r(x + dx, z + dz) || !walkable(x + dx / 2, z + dz / 2)) continue; expect(Math.abs(groundY(x + dx, z + dz) - groundY(x, z)), `${x},${z}`).toBeLessThan(0.4); } }
-  });
-  it('duraklar kaynaklı ve ayrık; pus yükseldikçe açılır', () => {
-    for (const s of SPOTS) expect(s.source.url).toMatch(/^https:\/\//);
-    for (const a of SPOTS) for (const b of SPOTS) if (a !== b) expect(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]), `${a.id}-${b.id}`).toBeGreaterThan(5);
-    expect(hazeFar(18)).toBeGreaterThan(hazeFar(0) * 3);
-  });
+  it('adım adım yükseklik sıçramaz', () => { const d = R.flatMap((p) => [[0.2, 0], [0, 0.2]].map(([dx, dz]) => Math.abs((floorAt(p[0] + dx, p[2] + dz, p[1]) ?? p[1]) - p[1]))); expect(d.reduce((a, b) => Math.max(a, b), 0)).toBeLessThan(0.56); });
+  it('duraklar kaynaklı; pus yükseldikçe açılır', () => { for (const s of SPOTS) expect(s.source.url).toMatch(/^https:\/\//); expect(hazeFar(Y.dam)).toBeGreaterThan(hazeFar(Y.cadde) * 3); });
 });

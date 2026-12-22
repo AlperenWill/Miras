@@ -814,6 +814,10 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [nationalgeographic.com — turkey flooding dams displaced antiquities mesopotamia](https://www.nationalgeographic.com/magazine/article/turkey-flooding-dams-displaced-antiquities-mesopotamia)
 - [npr.org — turkish valley home to human settlements for millenia soon will be a lake](https://www.npr.org/2019/12/01/783932621/turkish-valley-home-to-human-settlements-for-millenia-soon-will-be-a-lake)
 - [Vikipedi (TR) — Hasankeyf](https://tr.wikipedia.org/wiki/Hasankeyf)
+- [Hasankeyf Kaymakamlığı — Tarihî eserler](https://www.hasankeyf.gov.tr/tarihi-eserler)
+- [TDV İslâm Ansiklopedisi — Dicle Köprüsü](https://islamansiklopedisi.org.tr/dicle-koprusu--hasankeyf)
+- [Vikipedi (EN) — Ilısu Dam](https://en.wikipedia.org/wiki/Il%C4%B1su_Dam) (525 m işletme kotu)
+- [EOxCloudless 2016](https://cloudless.eox.at) (uydu zemini, CC BY 4.0) · [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (yükseklik) · [OpenStreetMap](https://www.openstreetmap.org/copyright) (yapı yerleri, ODbL)
 
 ### Nemrut Dağı (Adıyaman)
 
@@ -865,6 +869,8 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [cnnturk.com — antik kent mardinin gizemli yapilari abbaralar](https://www.cnnturk.com/seyahat/antik-kent-mardinin-gizemli-yapilari-abbaralar)
 - [hurriyet.com.tr — mimari harikasi mardin evleri 41689947](https://www.hurriyet.com.tr/seyahat/mimari-harikasi-mardin-evleri-41689947)
 - [Vikipedi (TR) — Zinciriye Medresesi](https://tr.wikipedia.org/wiki/Zinciriye_Medresesi)
+- [Çağlayan ve Tanyeli, mimar.ist 2016/1](https://www.researchgate.net/publication/322520279) (tarih ve planların okunması)
+- [EOxCloudless](https://cloudless.eox.at) (uydu zemini, Copernicus Sentinel 2016, CC BY 4.0)
 
 ## İnceleme notları
 
