@@ -1,4 +1,5 @@
 /** Trabzon Ayasofya: metin ve görünüm. Model: scripts/blender/yerler/trabzon_ayasofya.py */
+import { PHOTOS } from './photos';
 import type { Yer } from '../shared/yer/tur';
 
 const K1 = { title: 'TDV İslâm Ansiklopedisi: Ayasofya Camii (Trabzon)', url: 'https://islamansiklopedisi.org.tr/ayasofya-camii--trabzon' };
@@ -9,7 +10,7 @@ const K5 = { title: 'Ancient History Sites: Hagia Sophia, Trabzon', url: 'https:
 
 const yer: Yer = {
   id: 'trabzon-ayasofya', ad: 'Trabzon Ayasofya', accent: '#2f5a4e', arka: '#e9e6dc',
-  bas: { yaw: 0.16, pitch: 0.06 }, foto: {},
+  bas: { yaw: 0.16, pitch: 0.06 }, foto: PHOTOS,
   duraklar: [
     { id: 'komnenos', name: 'Komnenosların kilisesi', kicker: 'Tarih', at: [4, 25], y: 0, reach: 6, mark: [2, 3.2, 20.5], source: K1, text: "Trabzon İmparatorluğu'nu yöneten Komnenos hanedanı döneminde yapıldı. Yaptıranın I. Manuel Komnenos (1238–1263) olduğu kabul edilir; yapım tarihi 1245–1255 yılları arasına tahmin edilir." },
     { id: 'kule', name: 'Çan kulesi', kicker: 'Kule', at: [-5, 44], y: 0, reach: 6, mark: [-5, 3.2, 39.2], source: K1, text: 'Kilisenin batısındaki çan kulesi, süslemelerindeki bir yazıya göre 1443 tarihlidir. İç duvarları resimlidir; Osmanlı döneminde minare olarak kullanılmıştır.' },

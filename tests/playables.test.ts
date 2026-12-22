@@ -13,6 +13,7 @@ import guneydogu from '../src/data/heritage/guneydogu';
 
 const sites = new Map([marmara, ege, akdeniz, icanadolu, karadeniz, doguanadolu, guneydogu].flat().map((s) => [s.id, s]));
 const app = readFileSync('src/app/App.tsx', 'utf8');
+const yerler = new Set([...readFileSync('src/app/pages/YerPage.tsx', 'utf8').matchAll(/^ {2}'([a-z-]+)': oyun\(/gm)].map((m) => `oyun/${m[1]}`));   // ortak "yer" motorunun oyunları
 
 describe('oynanabilir yerler', () => {
   it('her kayıt miras verisindeki bir noktaya bağlı; il ve konum tutuyor; kimlikler tekil', () => {
@@ -27,7 +28,7 @@ describe('oynanabilir yerler', () => {
     for (const p of PLAYABLES) {
       if (p.kind === 'static') expect(existsSync(`public/${p.path.split('?')[0]}`), p.path).toBe(true);   // ?mekan= gibi parametreler dosya yolu değildir
       else if (p.path.startsWith('anit/')) expect(app).toContain('path="anit/:id"');
-      else expect(app, p.path).toContain(`path="${p.path.split('?')[0]}"`);
+      else if (!yerler.has(p.path.split('?')[0])) expect(app, p.path).toContain(`path="${p.path.split('?')[0]}"`);
     }
   });
 });

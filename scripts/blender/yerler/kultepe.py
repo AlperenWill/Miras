@@ -12,8 +12,8 @@ def zemin(x, z):
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 YOL = [([(3, 48), (2.4, 40), (0, 32), (0, 20), (0, 4), (0, -14)], 2.6), ([(0, -14), (6, -22), (9, -32), (3, -40), (-6, -46), (-4, -54), (0, -60), (0, -64)], 2.0)]; EG, yolu = yolag(YOL)
 def renk(x, z, y, ny):
-    n = .5 + .5 * fgur(x * .03, z * .03, 0, 1); g = karis(linr('#8d8a4b'), linr('#b3a061'), n); ic = (np.abs(x) < 27) & (z > -15) & (z < 29); g = karis(g, linr('#ab9067'), np.where(ic, .9, 0)); g = karis(g, linr('#ab9067'), yumusak((38 - np.maximum(np.abs(x), np.abs(z - HY[1]) * 1.1)) / 5) * .85 * (z < -50)); x0, z0, x1, z1_, _ = CUK; g = karis(g, linr('#8f6f4c'), ((x > x0) & (x < x1) & (z > z0) & (z < z1_)) * .9)
-    t = yumusak(.5 + 3 * gur(np.floor(x / 34) * 3.7, np.floor(z / 22) * 5.1, 0, 2)) * (np.hypot(x, z + 40) > 130) * (np.hypot(x, z) < 700); g = karis(g, linr('#c8ad5a'), t * .7); g = karis(g, linr('#9a8f7c'), yumusak((y - 60) / 60) * .7); return karis(g, linr('#f2f4f6'), yumusak((y - 215 + 40 * n) / 40))
+    n = .5 + .5 * fgur(x * .03, z * .03, 0, 1); g = karis(linr('#8d8a4b'), linr('#aaa06c'), n); ic = (np.abs(x) < 27) & (z > -15) & (z < 29); g = karis(g, linr('#a3937a'), np.where(ic, .9, 0)); g = karis(g, linr('#a3937a'), yumusak((38 - np.maximum(np.abs(x), np.abs(z - HY[1]) * 1.1)) / 5) * .85 * (z < -50)); x0, z0, x1, z1_, _ = CUK; g = karis(g, linr('#8d7a62'), ((x > x0) & (x < x1) & (z > z0) & (z < z1_)) * .9)
+    t = yumusak(.5 + 3 * gur(np.floor(x / 34) * 3.7, np.floor(z / 22) * 5.1, 0, 2)) * (np.hypot(x, z + 40) > 130) * (np.hypot(x, z) < 700); g = karis(g, linr('#bcab6c'), t * .7); g = karis(g, linr('#9a8f7c'), yumusak((y - 60) / 60) * .7); return karis(g, linr('#f2f4f6'), yumusak((y - 215 + 40 * n) / 40))
 ARAZI = dict(cx=0, cz=-30, yari=110, R=3200, n=280, mal='toprak', isik=90)
 def temel(B, x0, z0, x1, z1_, h=.55, w=.62, tohum=0, kerpic=.35, yf=None):
     """Kazıda açılmış taş temel; üstünde yer yer kerpiç duvar kalıntısı"""

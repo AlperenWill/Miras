@@ -24,6 +24,7 @@ import { interact } from './interact';
 import { VRBridge, walker } from './vrBridge';
 import { Trees, type TreeItem } from './trees';
 import { QuestVisuals } from './AnitkabirQuest';
+import { Ankara } from './Ankara';
 import { BlenderAnitkabir, BlenderSculpt, type Sculpt } from './BlenderModel';
 import { Grade } from './Grade';
 
@@ -492,7 +493,7 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
 
 /** Çim zemin: Aslanlı Yol girişinin önündeki çukurun yeri açık bırakılır (Hollow doldurur) */
 const GROUND = (() => {
-  const s = new THREE.Shape().absarc(0, 0, 950, 0, Math.PI * 2, false), [x0, z0, x1, z1] = ENTRY_HOLLOW, X = (x: number) => x - 20, Y = (z: number) => -(z + 60);
+  const s = new THREE.Shape().absarc(0, 0, 560, 0, Math.PI * 2, false), [x0, z0, x1, z1] = ENTRY_HOLLOW, X = (x: number) => x - 20, Y = (z: number) => -(z + 60);
   s.holes.push(new THREE.Path([new THREE.Vector2(X(x0), Y(z0)), new THREE.Vector2(X(x0), Y(z1)), new THREE.Vector2(X(x1), Y(z1)), new THREE.Vector2(X(x1), Y(z0))]));
   return new THREE.ShapeGeometry(s, 48).rotateX(-Math.PI / 2);
 })();
@@ -563,10 +564,10 @@ function Lamps({ night, quality }: { night: boolean; quality: Quality }) {
    IŞIK, ATMOSFER, PARTİKÜLLER
    ========================================================= */
 const TIMES: Record<TimeOfDay, { sun: V3; sunColor: string; sunI: number; sky: string; ground: string; hemiI: number; bg: string; fog: number }> = {
-  sabah: { sun: [0.5, 0.34, -0.85], sunColor: '#ffd3a1', sunI: 2.0, sky: '#cfe0f5', ground: '#8a7a5a', hemiI: 0.6, bg: '#e6dccf', fog: 0.0019 },
-  ogle: { sun: [-0.4, 1, 0.55], sunColor: '#fff0d6', sunI: 3.3, sky: '#dcebfa', ground: '#9c8a66', hemiI: 0.75, bg: '#cfdfec', fog: 0.0013 },
-  aksam: { sun: [-0.9, 0.26, 0.4], sunColor: '#ff9d5c', sunI: 2.1, sky: '#f0c5a0', ground: '#6a5a48', hemiI: 0.5, bg: '#eab38d', fog: 0.002 },
-  gece: { sun: [0.35, 0.8, 0.4], sunColor: '#8fa6d8', sunI: 0.3, sky: '#2a3757', ground: '#0d0e14', hemiI: 0.45, bg: '#0b1020', fog: 0.0022 },
+  sabah: { sun: [0.5, 0.34, -0.85], sunColor: '#ffd3a1', sunI: 2.0, sky: '#cfe0f5', ground: '#8a7a5a', hemiI: 0.6, bg: '#e6dccf', fog: 0.0006 },
+  ogle: { sun: [-0.4, 1, 0.55], sunColor: '#fff0d6', sunI: 3.3, sky: '#dcebfa', ground: '#9c8a66', hemiI: 0.75, bg: '#cfdfec', fog: 0.0004 },
+  aksam: { sun: [-0.9, 0.26, 0.4], sunColor: '#ff9d5c', sunI: 2.1, sky: '#f0c5a0', ground: '#6a5a48', hemiI: 0.5, bg: '#eab38d', fog: 0.0006 },
+  gece: { sun: [0.35, 0.8, 0.4], sunColor: '#8fa6d8', sunI: 0.3, sky: '#2a3757', ground: '#0d0e14', hemiI: 0.45, bg: '#0b1020', fog: 0.0007 },
 };
 /** Gökyüzü kubbesi (gündüz): fotoğraflardaki gibi açık ufuk, mavi tepe ve yumuşak bulutlar. HDRI yalnızca ışık için kalır. */
 /** Gökyüzü: fiziksel atmosfer saçılımı (Preetham) — güneş yönü sahnedeki güneş ışığıyla aynı; sabah ve akşam ufukta kızıllık, öğlen açık mavi */
@@ -908,6 +909,7 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
           <PlazaAndBuildings m={m} quality={q} glb={glb} />
           <LionRoad m={m} quality={q} glb={glb} />
           <PeacePark m={m} quality={q} />
+          <Ankara quality={q} night={night} />
           <Lamps night={night} quality={q} />
           {q !== 'low' && <Motes night={night} />}
           {q !== 'low' && !night && <Birds />}
@@ -950,7 +952,7 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
         frameloop={isActive ? 'always' : 'never'}
         dpr={quality === 'high' ? [1, 1.75] : quality === 'medium' ? [1, 1.4] : 1}
         gl={{ antialias: quality !== 'low', powerPreference: 'high-performance' }}
-        camera={{ fov: 42, near: 1, far: 2600, position: [120, 240, 200] }}
+        camera={{ fov: 42, near: 1, far: 4200, position: [120, 240, 200] }}
       >
         {/* FPS düşerse kalite bir kademe iner (yüksek → orta → düşük) */}
         {!pinnedQuality && <PerformanceMonitor onDecline={() => { const s = useMonumentStore.getState(); s.setQuality(s.quality === 'high' ? 'medium' : 'low'); }} />}

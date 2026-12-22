@@ -1,4 +1,5 @@
 /** Amasya: metin ve görünüm. Model: scripts/blender/yerler/amasya.py */
+import { PHOTOS } from './photos';
 import type { Yer } from '../shared/yer/tur';
 
 const K1 = { title: 'GoTürkiye: Amasya', url: 'https://goturkiye.com/amasya/see' };
@@ -11,7 +12,7 @@ const K7 = { title: "Amasya İl Kültür ve Turizm Müdürlüğü: The Kings' Ro
 
 const yer: Yer = {
   id: 'amasya', ad: 'Amasya', accent: '#9a5b2e', arka: '#ece4d4',
-  bas: { yaw: 0.12, pitch: 0.1 }, foto: {},
+  bas: { yaw: 0.12, pitch: 0.1 }, foto: PHOTOS,
   duraklar: [
     { id: 'yaliboyu', name: 'Yalıboyu evleri', kicker: 'Kıyı', at: [-8, 15], y: 0, reach: 5, mark: [-12, 4.4, -12], source: K1, text: 'Yeşilırmak kıyısına dizilen evler geç Osmanlı dönemi sivil mimarisinin örnekleridir. İki ya da üç katlıdır; taş ve ahşapla yapılmıştır. Arkalarındaki sarp kayalıkla birlikte kentin bilinen görüntüsünü oluşturur. (Evlerin sayısı ve renkleri temsilîdir.)' },
     { id: 'kopru', name: 'Taş köprü', kicker: 'Yeşilırmak', at: [-26, 2], y: 1.6, reach: 5, mark: [-23.6, 2.6, -2], source: K1, text: 'Nehir kenti ikiye böler: bir yanda bugünkü çarşı, öbür yanda eski evler ve dağ. Köprüden bakınca evlerin eski sur duvarının üstüne oturduğu görülür. (Köprünün biçimi temsilîdir.)' },

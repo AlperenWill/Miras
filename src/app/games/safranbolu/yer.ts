@@ -1,4 +1,5 @@
 /** Safranbolu: metin ve görünüm. Model: scripts/blender/yerler/safranbolu.py */
+import { PHOTOS } from './photos';
 import type { Yer } from '../shared/yer/tur';
 
 const UNESCO = { title: 'UNESCO: City of Safranbolu', url: 'https://whc.unesco.org/en/list/614' };
@@ -11,7 +12,7 @@ const MODEL = { title: 'Sketchfab: Safranbolu Kent Tarih Müzesi (okansafak, CC 
 
 const yer: Yer = {
   id: 'safranbolu', ad: 'Safranbolu', accent: '#8a3f2a', arka: '#efe6d8',
-  bas: { yaw: 0, pitch: 0.06 }, foto: {},
+  bas: { yaw: 0, pitch: 0.06 }, foto: PHOTOS,
   duraklar: [
     { id: 'meydan', name: 'Çarşı meydanı', kicker: 'Kervan yolunun durağı', at: [3, 5], reach: 5, mark: [1, 2.2, 2], source: UNESCO, text: 'Safranbolu, Karadeniz ile iç bölgeler arasındaki kervan yolu üzerinde büyüdü. Ticaret bitince kent yavaşladı; evler ve sokaklar da bu yüzden büyük ölçüde değişmeden kaldı. 1994’te UNESCO Dünya Mirası Listesi’ne girdi.' },
     { id: 'arasta', name: 'Yemeniciler Arastası', kicker: 'Aynı işi yapan dükkânlar', at: [-6.7, -14], reach: 4, mark: [-6.7, 2.1, -16], source: UNESCO, text: 'Arasta, aynı zanaatın ustalarını yan yana toplayan çarşıdır. Burada yemeni denen hafif deri ayakkabılar yapılırdı. Dükkânların kepengi açılınca altı tezgâh, üstü gölgelik olur. Bugün sergilenen mallar temsilîdir.' },

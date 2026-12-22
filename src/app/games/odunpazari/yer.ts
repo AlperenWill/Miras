@@ -1,4 +1,5 @@
 /** Odunpazarı: metin ve görünüm. Model: scripts/blender/yerler/odunpazari.py */
+import { PHOTOS } from './photos';
 import type { Yer } from '../shared/yer/tur';
 
 const K1 = { title: 'Küre Ansiklopedisi: Odunpazarı Evleri', url: 'https://kureansiklopedi.com/tr/detay/odunpazari-evleri-88d0a' };
@@ -9,7 +10,7 @@ const K5 = { title: 'Eskisehir.net: Kurşunlu Camii ve Külliyesi', url: 'https:
 
 const yer: Yer = {
   id: 'odunpazari', ad: 'Odunpazarı', accent: '#b8742a', arka: '#f1e6cf',
-  bas: { yaw: 0.02, pitch: 0.08 }, foto: {},
+  bas: { yaw: 0.02, pitch: 0.08 }, foto: PHOTOS,
   duraklar: [
     { id: 'sokak', name: 'Dar sokak', kicker: 'Sokak', at: [-4.6, 17], y: -0.84, reach: 5, mark: [-6.6, 1.4, 14], source: K1, text: "Evliya Çelebi'nin övdüğü sokakların birçoğu, Odunpazarı'nda hâlâ özgün adlarını koruyor. Sokaklar dar ve kıvrımlıdır; evler birbirine yakın dizilmiştir." },
     { id: 'cumba', name: 'Cumba', kicker: 'Mimari', at: [-3.2, 9], y: -0.15, reach: 5, mark: [-4.0, 5.4, 3.6], source: K1, text: 'Konakların en belirgin özelliği, sokağa doğru taşan üst kat çıkmalarıdır (cumba). Kaynaklar, 19. yüzyıl Osmanlı sivil mimarisinin bu öğesini tanıtır; büyüklüğünün sahibinin toplumsal durumuyla ilişkilendirildiği aktarılır.' },
