@@ -1,14 +1,22 @@
-# Karabük — Safranbolu: "Dönme Dolap" (detaylı)
+# Karabük — Safranbolu
 
-Rota: `oyun/safranbolu` · Kod: `src/app/games/safranbolu/` · Test: `tests/safranbolu.test.ts`
+Rota: `oyun/safranbolu` · Metin: `src/app/games/safranbolu/yer.ts` · Model: `scripts/blender/yerler/safranbolu.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
+
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-- **Çarşı ve han:** Çarşı meydanından Cinci Hanı'nın kapısından girilir; avlu ve revaklarda dolaşılır.
-- **Yokuş:** Kıvrılarak yükselen sokağın iki yanında taş zemin katlı, sokağa çıkmalı evler var.
-- **Kaymakamlar Evi:** Zemin kattaki taşlıktan merdivenle üst kattaki sofaya çıkılır. Sofadan harem ve selamlık odalarına geçilir. Odalarda sedir, yüklük ve gusülhane, ocak ve göbekli tavan bulunur.
-- **Yürüme:** İki katlıdır; kat bilgisi merdivende değişir.
-- **Dönme dolap (ana mekanik):** Selamlıktaki misafirin istediği ikram haremde dolabın raflarına konur, sonra dolap çevrilir. Üç tur var. Yanlış ikramda dolap geri döner.
-- **Hedef:** 7 ayrıntı ve dolap.
+- **Çarşı meydanı** (Kervan yolunun durağı): [UNESCO: City of Safranbolu](https://whc.unesco.org/en/list/614)
+- **Yemeniciler Arastası** (Aynı işi yapan dükkânlar): [UNESCO: City of Safranbolu](https://whc.unesco.org/en/list/614)
+- **Köprülü Mehmet Paşa Camii** (Çarşının camisi): [UNESCO: City of Safranbolu](https://whc.unesco.org/en/list/614)
+- **Cinci Hanı** (Tüccarların kaldığı yer): [TDV İslâm Ansiklopedisi: Cinci Hanı](https://islamansiklopedisi.org.tr/cinci-hani)
+- **Kaymakamlar Evi** (Müze ev): [Lonely Planet: Kaymakamlar House Museum](https://www.lonelyplanet.com/points-of-interest/kaymakamlar-house-museum/1263253)
+- **Taşlık** (Alt kat: iş ve depo): [Küre Ansiklopedisi: Safranbolu Evleri](https://kureansiklopedi.com/tr/detay/safranbolu-evleri-a30ba)
+- **Başoda ve dönme dolap** (Görünmeden ikram): [Lonely Planet: Kaymakamlar House Museum](https://www.lonelyplanet.com/points-of-interest/kaymakamlar-house-museum/1263253)
+- **Dolaptaki banyo** (Yüklük ve gusülhane): [DergiPark: Safranbolu evleri üzerine makale](https://dergipark.org.tr/en/download/article-file/175466)
+- **Eski Hükümet Konağı** (Kale tepesi): [Sketchfab: Safranbolu Kent Tarih Müzesi (okansafak, CC BY 4.0)](https://sketchfab.com/okansafak)
+
+## Temsilî olanlar
+Hükümet Konağı gerçek taramadır. Öteki yapılar Blender’da kuruldu: sokakların yönü gerçeğe benzer, aralar kısaltıldı; han ve ev içi temsilîdir.
 
 ## Kaynaklarda bulunanlar
 Bilgiler arama sonuçlarındaki özetlerden alındı.
@@ -22,9 +30,3 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 - **Kaymakamlar Evi'nin oda sayısı:** Kaynaklarda farklı veriliyor (iki kat ve dokuz oda ya da üç kat ve yedi oda). Oyundaki oda düzeni temsilîdir.
 - **Cinci Hanı'nın oda sayısı:** Güvenilir bir kaynakta bulunamadı.
 - **İkram çeşitleri:** Kahve, su, lokum ve şerbet temsilîdir.
-
-## Temsilî olanlar
-- **Ölçüler:** Hanın, sokağın ve konağın ölçüleri ile sokağın biçimi.
-- **Evler:** Yerleşimleri.
-- **Cinci Hanı:** Kemer sayıları ve baca yerleri.
-- **Kaymakamlar Evi:** Odaların yeri, dolabın konumu ve iç donanımın yerleşimi.

@@ -1,12 +1,22 @@
-# Bartın — Amasra Kalesi: "Taştaki Armalar" (kısa)
+# Bartın — Amasra Kalesi: “Amasra”
 
-Rota: `oyun/amasra` · Kod: `src/app/games/amasra/` · Test: `tests/amasra.test.ts`
+Rota: `oyun/amasra` · Metin: `src/app/games/amasra/yer.ts` · Model: `scripts/blender/yerler/amasra.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
+
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-- **Kaleye giriş:** Kara tarafından, iki limanın arasındaki boyundan Zindan Kapısı'na yürünür.
-- **Kabartmalar:** Surların iç yüzünde dört kabartma aranır ve E ile incelenir: Cenova arması, aile arması, kartal, öküzbaşı.
-- **Boztepe:** Kemere Köprüsü'nden Boztepe'ye geçilir; ucundaki seyir yerinde "Çeşm-i Cihan" kartı açılır.
-- **Hedef:** 3 ayrıntı, 4 kabartma ve seyir yeri.
+- **İki liman** (Kıyı): [Jolly Tur: Amasra rehberi](https://www.jollytur.com/blog/?p=28932)
+- **Cenova arması** (Kapının üstünde): [Küre Ansiklopedisi: Amasra Kalesi](https://kureansiklopedi.com/tr/detay/amasra-kalesi-84c1d)
+- **Aile arması** (Kulenin yüzünde): [Jolly Tur: Amasra rehberi](https://www.jollytur.com/blog/?p=28932)
+- **Fatih Camii** (Kiliseden camiye): [Türkiye Gazetesi: Dünyanın ve Fatih’in göz bebeği Amasra](https://www.turkiyegazetesi.com.tr/kose-yazilari/behcet-fakihoglu-irfan-ozfatura/dunyanin-ve-fatihin-goz-bebegi-amasra-436602)
+- **Zindan ve Sormagir** (Kale): [Küre Ansiklopedisi: Amasra Kalesi](https://kureansiklopedi.com/tr/detay/amasra-kalesi-84c1d)
+- **Kartal** (Surdaki figürler): [Küre Ansiklopedisi: Amasra Kalesi](https://kureansiklopedi.com/tr/detay/amasra-kalesi-84c1d)
+- **Öküzbaşı** (Köprü kapısında): [Küre Ansiklopedisi: Amasra Kalesi](https://kureansiklopedi.com/tr/detay/amasra-kalesi-84c1d)
+- **Kemere Köprüsü** (Köprü): [Küre Ansiklopedisi: Kemere Köprüsü](https://kureansiklopedi.com/tr/detay/kemere-koprusu-8d24b)
+- **Çeşm-i Cihan** (Boztepe’den bakış): [DergiPark: Amasra’nın fethi](https://dergipark.org.tr/en/download/article-file/861021)
+
+## Temsilî olanlar
+Yarımadanın ölçüsü, evler, caminin planı ve kabartmaların yeri temsilîdir.
 
 ## Kaynaklarda bulunanlar
 Bilgiler arama sonuçlarındaki özetlerden alındı.
@@ -21,9 +31,3 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 - **Kapı adları:** Kaynaklar farklı ad veriyor (Sormagir ve Zindan kapıları ya da Büyükliman, Küçük Liman ve Zindan kapıları).
 - **Surların uzunluğu ve burç sayısı:** Kaynaklarda farklı. Bir kaynak 2 km diyor; başka bir kaynak surların 65 ile 200 m arasında değiştiğini ve 8 burç olduğunu yazıyor.
 - **Devşirme taşlar:** Taşların eski yapılardan alınıp yeniden kullanıldığı oyunda "doğrulanmadı" diye işaretlendi.
-
-## Temsilî olanlar
-- **Coğrafya:** Yarımadanın, boynun ve Boztepe'nin biçimi ve ölçüsü.
-- **Surlar:** Sur çizgisi, burçların sayısı ve yeri.
-- **Kabartmalar:** Biçimleri ve yerleri; Cenova ve aile armalarının deseni.
-- **Kent:** Kaleiçi ve kentteki evler, tekneler.

@@ -20,7 +20,7 @@ const yer: Yer = {
     { id: 'koridor', name: 'Apsisin arkası', kicker: 'Koridor', at: [15.4, 0], y: 0.06, reach: 4, mark: [11.6, 3.2, 1.5], source: K1, text: 'Sütunların arasından kiliseye geriye doğru bakıyorsun. Işık önce koridora, oradan kemerlerin arasından apsise süzülür.' },
     { id: 'koruma', name: 'Restorasyon', kicker: 'Bugün', at: [21, 8], reach: 7, mark: [12, 14, 2], source: K3, text: 'Kilise 1987’den beri koruma altında. Türkiye ile Gürcistan arasındaki protokolle 2012’de restorasyon başladı. Kaynaklar kilisenin ziyarete kapalı olduğunu, gelenlerin taşa çıkıp pencereden baktığını yazar; oyunda içeri girebilirsin.' },
   ],
-  giris: { kicker: 'Artvin · Yusufeli', title: 'İşhan Kilisesi', intro: 'Şapelin kapısındaki yazıtı bul, kiliseye gir, sekiz sütunlu apsisin arkasına dolan.', note: 'Dış ölçüler kaynaktan. Yükseklikler, yan bölmeler, giriş yapıları, resimler ve köy temsilîdir.', cta: 'Kiliseye yürü' },
+  giris: { kicker: 'Artvin · Yusufeli', title: 'İşhan Kilisesi', intro: 'Şapelin kapısındaki yazıtı bul, kiliseye gir, sekiz sütunlu apsisin arkasına dolan.', note: 'Dış ölçüler kaynaktan. Yükseklikler, yan bölmeler, giriş yapıları, resimler ve köy temsilîdir. Fresk dokusu JaminWolfe ve andrea.notarstefano’nun Ihlara ve Göreme taramalarından kesildi (CC BY 4.0); bu yapının kendi resimleri değildir.', cta: 'Kiliseye yürü' },
   gorev: 'Kubbeye ve apsise bak', son: { title: 'Bin yıllık taş', text: 'Taşlar 11. yüzyıldan, apsis daha da eski. Kubbedeki haç hâlâ dört meleğin elinde.', kal: 'Kilisede kal' },
   hava: { sis: '#e3e7e6', yakin: 220, uzak: 2600, pozlama: 1.05 },
   ufuk: { sirt: [[2700, 520, '#a9b3b6'], [1900, 330, '#98a59c']], taban: -8 },

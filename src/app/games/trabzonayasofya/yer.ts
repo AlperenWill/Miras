@@ -21,7 +21,7 @@ const yer: Yer = {
     { id: 'kartal', name: 'Apsisteki kartal', kicker: 'Kabartma', at: [0, -15.6], y: 0, reach: 4, mark: [0, 6.8, -11.6], source: K5, text: 'Üç sundurmanın dışındaki az sayıdaki kabartmadan biri, ana apsisin dış yüzündeki kartaldır.' },
     { id: 'deniz', name: "Karadeniz'e bakan tepe", kicker: 'Manzara', at: [-21, -4], y: 0, reach: 6, mark: [-27, 2.4, -4], source: K3, text: 'Kilise, Trabzon şehir merkezinin yaklaşık 3 km batısında, Karadeniz’e bakan alçak bir tepenin üzerindedir. Denizden gelen gemiler onu uzaktan görürdü.' },
   ],
-  giris: { kicker: 'Trabzon · 13. yüzyıl', title: 'Trabzon Ayasofya', intro: 'Deniz kıyısındaki bahçeden başla. Taş kabartmaları bul, sonra narteksten geçip kubbenin altına gir.', note: 'Yapı ve bahçe Blender’da kuruldu. Plan gerçeğe uyar; ölçülerin bir bölümü yaklaşıktır, freskler temsilîdir.', cta: 'Bahçeye gir' },
+  giris: { kicker: 'Trabzon · 13. yüzyıl', title: 'Trabzon Ayasofya', intro: 'Deniz kıyısındaki bahçeden başla. Taş kabartmaları bul, sonra narteksten geçip kubbenin altına gir.', note: 'Yapı ve bahçe Blender’da kuruldu. Plan gerçeğe uyar; ölçülerin bir bölümü yaklaşıktır, freskler temsilîdir. Fresk dokusu JaminWolfe ve andrea.notarstefano’nun Ihlara ve Göreme taramalarından kesildi (CC BY 4.0); bu yapının kendi resimleri değildir.', cta: 'Bahçeye gir' },
   gorev: 'Kilisenin izlerini bul', son: { title: 'Ayasofya’yı gezdin', text: 'Güney kapısındaki frizden kubbenin altına: denize bakan bu yapı kilise, cami ve müze oldu.', kal: 'Bahçede gezmeye devam et' },
   hava: { sis: '#dbe6ee', yakin: 150, uzak: 1700, pozlama: 1 },
   ufuk: { sirt: [[2300, 420, '#8ea3a6'], [1600, 230, '#7d9583']], taban: -26, deniz: [[3.0, 6.4]] },

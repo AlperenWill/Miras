@@ -1,13 +1,21 @@
-# Amasya — Kral Kaya Mezarları ve Yalıboyu Evleri: "Kayadan Ayır" (detaylı)
+# Amasya — Kral Kaya Mezarları ve Yalıboyu Evleri: “Amasya”
 
-Rota: `oyun/amasya` · Kod: `src/app/games/amasya/` · Test: `tests/amasya.test.ts`
+Rota: `oyun/amasya` · Metin: `src/app/games/amasya/yer.ts` · Model: `scripts/blender/yerler/amasya.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
+
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-- **Başlangıç:** Güney kıyıdaki gezinti yolu. Karşıda Yalıboyu evleri, arkalarında Harşena kayalığı ve kral mezarları görünür.
-- **Yol:** Köprüden karşıya geçilir. Evlerin arasındaki geçitten sokağa çıkılır. Sokağın doğusundaki üç kollu kaya merdiveniyle mezar terasına varılır.
-- **Mezarlar:** Teraslarda üç yan yana mezar ve Büyük Kral Mezarı var. Her bloğun çevresindeki ters U galeriye girilip bloğun arkasından dolaşılabilir. Batıdaki kaya tüneli iki mezara daha götürür.
-- **Oyma (ana mekanik):** Terasın doğusunda yarım bırakılmış bir niş var. Galeri hücreleri yukarıdan aşağıya oyulur; yalnızca üstü açılmış hücreler oyulabilir. Bloğa vurmak çatlak açar; 3 çatlakta oyma baştan başlar.
-- **Hedef:** 7 ayrıntı ve oyma.
+- **Yalıboyu evleri** (Kıyı): [GoTürkiye: Amasya](https://goturkiye.com/amasya/see)
+- **Taş köprü** (Yeşilırmak): [GoTürkiye: Amasya](https://goturkiye.com/amasya/see)
+- **Hazeranlar Konağı** (Konak): [Amasya İl Kültür ve Turizm Müdürlüğü: Hazeranlar Konağı Etnografya Müzesi](https://amasya.ktb.gov.tr/EN-259003/hazeranlar-mansion-ethnography-museum.html)
+- **Harşena Dağı** (Dağ): [Wikipedia: Tombs of the kings of Pontus](https://en.wikipedia.org/wiki/Tombs_of_the_kings_of_Pontus)
+- **Pontus kralları** (Mezarlar): [Kültür Envanteri: Harşena Dağı ve Pontus Kralları Kaya Mezarları](https://kulturenvanteri.com/en/yer/amasya-pontus-kral-mezarlari/)
+- **Ters U galeri** (Yapım): [Küre Ansiklopedisi: Kral Kaya Mezarları](https://kureansiklopedi.com/tr/detay/kral-kaya-mezarlari-2)
+- **Kaya tüneli** (Geçit): [Lonely Planet: Tombeaux des rois du Pont](https://www.lonelyplanet.fr/poi/tombeaux-des-rois-du-pont)
+- **Büyük Kral Mezarı** (En büyüğü): [Amasya İl Kültür ve Turizm Müdürlüğü: The Kings' Rock Tombs](https://amasya.ktb.gov.tr/EN-262598/the-kings39-rock-tombs.html)
+
+## Temsilî olanlar
+Gerçekte mezarlar nehirden yaklaşık 100 m yukarıdadır; burada yol kısaltıldı. Evlerin sayısı, konağın içi ve köprü temsilîdir. Fotoğraflardan ve yayımlanmış ölçülerden modellendi.
 
 ## Kaynaklarda bulunanlar
 Bilgiler arama sonuçlarındaki özetlerden alındı.
@@ -24,10 +32,3 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 - **Büyük mezarın sahibi:** Bir turizm sitesi Pharnakes için yapıldığını yazar; doğrulanmadı, oyunda adı verilmedi.
 - **Başkentlik tarihleri:** Amasya'nın başkent olduğu dönem kaynaklarda farklı verilir.
 - **Oyma yöntemi:** İşçilerin mezarları yukarıdan aşağıya oyduğu bu oyun için yapılmış bir varsayımdır; kaynaklarda ayrıntılı anlatılmaz.
-
-## Temsilî olanlar
-- **Teras:** Yüksekliği 18 m alındı; gerçekte mezarlar nehirden yaklaşık 100 m yukarıdadır.
-- **Mezarlar:** Yerleşimleri, sayıları (6) ve ölçüleri. Büyük mezar dışındakilerin ölçüleri tahmindir.
-- **Yollar:** Merdivenin biçimi ve tünelin uzunluğu.
-- **Yalıboyu evleri:** Sayıları, renkleri ve cepheleri. Hazeranlar'ın görünüşü de temsilîdir.
-- **Çevre:** Köprü, karşı kıyı yapıları ve ağaçlar.

@@ -1,18 +1,23 @@
-# Prusias ad Hypium (Konuralp) — "Kazı Sezonu" (kısa oyun)
+# Prusias ad Hypium (Konuralp): “Prusias ad Hypium”
 
-Düzce · `oyun/konuralp` · kod: `src/app/games/konuralp/` · test: `tests/konuralp.test.ts`
+Rota: `oyun/konuralp` · Metin: `src/app/games/konuralp/yer.ts` · Model: `scripts/blender/yerler/konuralp.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
+
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-Roma tiyatrosunda ve çevresinde beş kazı açması var: alt cavea, orkestra, sahne önü, sahne binasının arkası ve üst portiko. Açmaya yaklaş, **E** ile toprağı katman katman kaldır (4 katman). Buluntu ortaya çıkınca bilgi kartı açılır:
-- pişmiş toprak tiyatro bileti
-- thyrsus başı
-- Apollon heykeli
-- maskeli blok
-- aslanlı mozaik
+- **Prusias ad Hypium** (Kentin adı): [Ekonomim: Batı Karadeniz'in Efes'i: Konuralp](https://www.ekonomim.com/sektorler/turizm/bati-karadenizin-efesi-konuralp-haberi-882597)
+- **Sahne binası** (Tiyatro): [DergiPark: Prusias ad Hypium Tiyatrosu, tonoz örtülü galeriler](https://dergipark.org.tr/tr/download/article-file/2137036)
+- **Pişmiş toprak tiyatro bileti** (Alt cavea): [Cumhuriyet: Düzce'de 2 bin yıllık "tiyatro bileti" bulundu](https://www.cumhuriyet.com.tr/yasam/duzcede-kazi-ekibini-sasirtan-olay-2-bin-yillik-tiyatro-bileti-2274650)
+- **Thyrsus başı** (Orkestra): [Cumhuriyet: Düzce'de 2 bin yıllık "tiyatro bileti" bulundu](https://www.cumhuriyet.com.tr/yasam/duzcede-kazi-ekibini-sasirtan-olay-2-bin-yillik-tiyatro-bileti-2274650)
+- **Apollon heykeli** (Sahne önü): [Arkeofili: Düzce'deki antik tiyatroda Apollon heykeli bulundu](https://arkeofili.substack.com/p/duzcedeki-antik-tiyatroda-apollon)
+- **Maskeli blok** (Sahne binası): [Aydınlık: Batı Karadeniz'in görkemli geçmişe sahip antik kenti](https://www.aydinlik.com.tr/fotogaleri/bati-karadenizin-gorkemli-gecmise-sahip-antik-kenti-prusias-ad-hypium-antik-kent-arkeoloji-haberleri-prusias-ad-hypium-antik-kenti-nerede-kazi-calismasi-339181)
+- **Roma tiyatrosu** (10 bin kişilik): [Hürriyet Daily News: Excavations in Prusias ad Hypium reveal 10,000-seat theater](https://hurriyetdailynews.com/excavations-in-prusias-ad-hypium-reveal-10-000-seat-theater-201828)
+- **Tonozlu galeriler** (Dış duvar): [DergiPark: Prusias ad Hypium Tiyatrosu: tonoz örtülü galerilere bakış](https://dergipark.org.tr/tr/download/article-file/2137036)
+- **Aslanlı mozaik** (Üst portiko): [Aydınlık: Batı Karadeniz'in görkemli geçmişe sahip antik kenti](https://www.aydinlik.com.tr/fotogaleri/bati-karadenizin-gorkemli-gecmise-sahip-antik-kenti-prusias-ad-hypium-antik-kent-arkeoloji-haberleri-prusias-ad-hypium-antik-kenti-nerede-kazi-calismasi-339181)
+- **Şapel** (Kuzey yamaç): [Milliyet: Kazmayı vurdukça tarih fışkırdı](https://www.milliyet.com.tr/gundem/kazmayi-vurdukca-tarih-fiskirdi-gizemli-yapilar-tek-tek-ortaya-cikti-ne-oldugunu-zamanla-cozecegiz-7410762)
 
-Ayrıca dört ayrıntı incelenir: kentin adı, tiyatro, tonozlu galeriler ve şapel.
-
-Oturma sıraları basamaklıdır ve yürünür. Yan uçlardaki dış duvar ve istinat duvarları aşılmaz. Orkestraya yan geçitlerden (parodos) ya da tepeden sıralarla inilir.
+## Temsilî olanlar
+Bilgiler haber ve makalelerden alındı. Ölçüler, buluntuların yeri ve biçimi, mozaiğin deseni temsilîdir.
 
 ## Kaynaklar
 - [Hürriyet Daily News — 10,000-seat theater](https://hurriyetdailynews.com/excavations-in-prusias-ad-hypium-reveal-10-000-seat-theater-201828)

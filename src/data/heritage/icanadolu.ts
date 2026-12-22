@@ -255,7 +255,7 @@ const sites: HeritageSite[] = [
     summary: 'Kentin en eski bölümüne hâkim tepedeki kale; bugünkü surların önemli kısmı Bizans döneminden kalır.',
     didYouKnow: 'Kale duvarlarında Roma dönemine ait devşirme yazıtlı taşlar ve sütun parçaları görülebilir.',
   },
-  // ---- Saha Defteri zip'i (public/saha-defteri-*) için eklenen noktalar ----
+  // ---- Sonradan eklenen noktalar ----
   {
     id: 'cankiri-tuz-magarasi', name: 'Çankırı Tuz Mağarası', province: 'Çankırı', category: 'kultur-peyzaji', period: 'antik',
     coord: [33.7596, 40.5444], wiki: 'Çankırı Tuz Mağarası',

@@ -1,14 +1,23 @@
-# Tokat — Yazmacılık: "Kalıp Bas" (kısa)
+# Tokat — Yazmacılık: “Yazmacılar Hanı”
 
-Rota: `oyun/tokat` · Kod: `src/app/games/tokat/` · Test: `tests/tokat.test.ts`
+Rota: `oyun/tokat` · Metin: `src/app/games/tokat/yer.ts` · Model: `scripts/blender/yerler/tokat.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
+
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-- **Atölye:** Küçük bir yazma atölyesi. Ortada baskı tezgâhı var, raflarda ıhlamur kalıplar duruyor, iplerde yazmalar kuruyor. Duvarda örnek yazma asılı.
-- **Baskı (ana mekanik):**
-  1. Örnek yazmaya bakılarak önce doğru kalıpla her motifin çizgisi kara boyayla basılır.
-  2. Sonra motiflerin içi doğru renkle fırçayla boyanır (kalıp-kalem).
-  3. Yanlış kalıp ya da renk hata sayılır. 3 hatada yeni bez serilir.
-- **Hedef:** 3 ayrıntı ve yazma.
+- **Yazmacılar Hanı** (19. yüzyıl): [Tokat360: Yazmacılar Hanı](https://www.tokat360.com/mekan/turistik-tarihi-yer/han/merkez/yazmacilar-hani-p21)
+- **Kuruyan yazmalar** (Avlu): [Tokat360: Yazmacılar Hanı](https://www.tokat360.com/mekan/turistik-tarihi-yer/han/merkez/yazmacilar-hani-p21)
+- **Yazmacı dükkânı** (Dar kumaş, bol renk): [DergiPark: Tokat yazmacılığı ve motifleri](https://dergipark.org.tr/en/download/article-file/4084582)
+- **Boyacının çuvalları** (Kökten renk): [DergiPark: Tokat yazmacılığı ve motifleri](https://dergipark.org.tr/en/download/article-file/4084582)
+- **Baskı tezgâhı** (Karakalem): [Haber Kenti: Tokat yazması](https://www.haberkenti.com/tokat-yazmasi-ihlamur-kaliplarla-kusaktan-kusaga-aktariliyor)
+- **Ihlamur kalıplar** (Kalıp): [Haber Kenti: Tokat yazması ıhlamur kalıplarla kuşaktan kuşağa aktarılıyor](https://www.haberkenti.com/tokat-yazmasi-ihlamur-kaliplarla-kusaktan-kusaga-aktariliyor)
+- **Taş boya havuzları** (Üst kat): [Tokat360: Yazmacılar Hanı](https://www.tokat360.com/mekan/turistik-tarihi-yer/han/merkez/yazmacilar-hani-p21)
+- **Elvan** (Çok renkli): [Tokat360: Yazmacılar Hanı](https://www.tokat360.com/mekan/turistik-tarihi-yer/han/merkez/yazmacilar-hani-p21)
+- **Bitkisel motifler** (Desen): [DergiPark: Tokat yazmacılığı üzerine makale](https://dergipark.org.tr/tr/download/article-file/2091817)
+- **Tokat Kalesi** (Revaktan bakış): [Tokat360: Yazmacılar Hanı](https://www.tokat360.com/mekan/turistik-tarihi-yer/han/merkez/yazmacilar-hani-p21)
+
+## Temsilî olanlar
+Odaların kullanımı, donanım, desenler ve çevre temsilîdir. Han restore edildi; 2019’dan beri otel olarak kullanılıyor.
 
 ## Kaynaklarda bulunanlar
 Bilgiler arama sonuçlarındaki özetlerden alındı; hangi bilginin hangi makaleden geldiği tam doğrulanmadı.
@@ -21,7 +30,3 @@ Bilgiler arama sonuçlarındaki özetlerden alındı; hangi bilginin hangi makal
 - **Evliya Çelebi:** Tokat yazmalarını övdüğü yazılır; oyunda kullanılmadı.
 - **Selçuklu dönemi:** Geometrik motiflerle süslendiği iddiası doğrulanmadı; oyunda kullanılmadı.
 - **Her renk için ayrı kalıp:** Miras verisindeki "her renk için ayrı kalıp kullanılır" notu bu aramada doğrulanmadı. Oyun bunun yerine kalıp-kalem tekniğini anlatıyor.
-
-## Temsilî olanlar
-- **Örnek yazma:** Gül, yaprak ve nar çiçeği motifleri, renkleri ve 3×3 düzeni.
-- **Atölye:** Düzeni ve donanımı.

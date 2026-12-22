@@ -2,7 +2,7 @@
 
 Bu belge sitedeki oyunların, bilgi kartlarının ve haritanın dayandığı kaynakları bir araya getirir. Bağlantılar projenin kodundan, oyun notlarından (`docs/`) ve zip ile gelen oyunların derlenmiş dosyalarından otomatik olarak toplandı, sonra elle ayıklandı.
 
-- Oyun ve yer kaynakları: **531** bağlantı, **90** oyun/yer
+- Oyun ve yer kaynakları: **575** bağlantı, **99** oyun/yer
 - Bilgi kartı fotoğrafları: 197 fotoğraf, hepsi Wikimedia Commons (yazar ve lisanslar: [`public/foto/KAYNAKLAR.md`](../public/foto/KAYNAKLAR.md))
 - Bağlantıların hâlâ açıldığı bu derlemede tek tek denetlenmedi.
 
@@ -422,10 +422,15 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kureansiklopedi.com — cacabey ve gokbilim medresesi 2581b](https://kureansiklopedi.com/tr/detay/cacabey-ve-gokbilim-medresesi-2581b)
 - [istiklal.com.tr — ilk astronomi mektebi kirsehir cacabey medresesinin sirri 1090605h](https://www.istiklal.com.tr/islam/ilk-astronomi-mektebi-kirsehir-cacabey-medresesinin-sirri-1090605h)
 - [Vikipedi (TR) — Cacabey Medresesi](https://tr.wikipedia.org/wiki/Cacabey_Medresesi)
+- [Anadolu Selçuklu Mimarisi: Caca Bey Medresesi](https://www.anadoluselcuklumimarisi.com/360/veri-tabani/caca-bey-medresesi)
 
 ### Kapadokya (Göreme) (Nevşehir)
 
 - [Vikipedi (TR) — Kapadokya](https://tr.wikipedia.org/wiki/Kapadokya)
+- [Sketchfab: Göreme taraması (GeopilotXYZ, CC BY 4.0)](https://sketchfab.com/GeopilotXYZ)
+- [KÜRE Ansiklopedi: Göreme Açık Hava Müzesi](https://kureansiklopedi.com/tr/detay/goreme-acik-hava-muzesi-d7e97)
+- [Sketchfab: Meryem Ana Kilisesi taraması (andrea.notarstefano, CC BY 4.0)](https://sketchfab.com/andrea.notarstefano)
+- [Özaydın Sipahi ve Kulak Torun (2023): Göreme’deki Bizans kiliseleri](https://dergipark.org.tr/tr/download/article-file/3348579)
 
 ### Kerkenes Dağı (Yozgat)
 
@@ -437,6 +442,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [sciences.ucf.edu — research activities](https://sciences.ucf.edu/anthropology/kerkenes/research-activities/)
 - [sciences.ucf.edu — KerkNews2016 2017.pdf](https://sciences.ucf.edu/anthropology/kerkenes/wp-content/uploads/sites/3/2018/11/KerkNews2016-2017.pdf)
 - [Vikipedi (TR) — Kerkenes](https://tr.wikipedia.org/wiki/Kerkenes)
+- [Kerkenes News 13: Kapadokya Kapısı ve Saray Yapı Grubu](https://kerkenesarchive.metu.edu.tr/kerk1/12propub/kerknews/2010/Turkce/kn12s1011.html)
 
 ### Mevlana Müzesi (Konya)
 
@@ -447,6 +453,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kulturportali.gov.tr — catalhoyukneolitikkenti](https://www.kulturportali.gov.tr/portal/catalhoyukneolitikkenti)
 - [kulturportali.gov.tr — mevlna muzesi](https://www.kulturportali.gov.tr/turkiye/konya/gezilecekyer/mevlna-muzesi)
 - [Vikipedi (TR) — Mevlana Müzesi](https://tr.wikipedia.org/wiki/Mevlana_M%C3%BCzesi)
+- [TDV İslâm Ansiklopedisi: Mevlânâ Külliyesi](https://islamansiklopedisi.org.tr/mevlana-kulliyesi)
 
 ### Odunpazarı Evleri (Eskişehir)
 
@@ -456,6 +463,56 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [odunpazari.bel.tr — historical odunpazari houses](https://odunpazari.bel.tr/en-US/detay/historical-odunpazari-houses)
 - [whc.unesco.org — en/tentativelists/5733](https://whc.unesco.org/en/tentativelists/5733)
 - [Vikipedi (TR) — Odunpazarı](https://tr.wikipedia.org/wiki/Odunpazar%C4%B1)
+- [Vikipedi: Lületaşı](https://tr.wikipedia.org/wiki/L%C3%BCleta%C5%9F%C4%B1)
+- [Eskisehir.net: Kurşunlu Camii ve Külliyesi](https://www.eskisehir.net/odunpazarinin-simgesi-kursunlu-camii-ve-kulliyesi-ziyaretcileri-tarihi-bir-yolculuga-cikariyor)
+
+### Çatalhöyük (Konya)
+
+- [UNESCO: Neolithic Site of Çatalhöyük](https://whc.unesco.org/en/list/1405/)
+- [Çatalhöyük Araştırma Projesi: Mimari](https://www.catalhoyuk.com/tr/sit/mimari)
+- [Kültür Portalı: Çatalhöyük Neolitik Kenti](https://www.kulturportali.gov.tr/portal/catalhoyukneolitikkenti)
+
+### Çankırı Tuz Mağarası (Çankırı)
+
+- [Vikipedi: Tuz Mağarası](https://tr.wikipedia.org/wiki/Tuz_Ma%C4%9Faras%C4%B1)
+- [Milliyet / AA: Yer Altı Tuz Şehri](https://www.milliyet.com.tr/gundem/yerin-150-metre-altinda-essiz-deneyim-sanki-200-yil-geriye-gitmis-gibi-oldum-7227281)
+
+### Çeşnigir Köprüsü (Kırıkkale)
+
+- [KÜRE Ansiklopedi: Çeşnigir Köprüsü](https://kureansiklopedi.com/tr/detay/cesnigir-koprusu-7f5c9)
+- [Kanal23: Selçuklular’dan kalma Çeşnigir Köprüsü](https://www.kanal23.com/haber/kultur-sanat/selcuklulardan-kalma-cesnigir-koprusu-turistlerin-ilgisini-cekiyor-38oXPzqt)
+
+### Divriği Ulu Camii ve Darüşşifası (Sivas)
+
+- [UNESCO Dünya Mirası: Great Mosque and Hospital of Divriği](https://whc.unesco.org/en/list/358)
+- [Dr. Ersin Gin: Divriği Ulu Cami’nin içi](https://ersingin.com.tr/index.php/yurtici-gezilerim/yurtici-gezilerim-4/sivas/234-divrigi-ulu-cami-nin-ici-interiors-of-the-great-mosque-divrigi-sivas-tuerkiye-tr-58-a-8)
+- [Vikipedi: Divriği Ulu Camii ve Darüşşifası](https://tr.wikipedia.org/wiki/Divri%C4%9Fi_Ulu_Camii_ve_Dar%C3%BC%C5%9F%C5%9Fifas%C4%B1)
+
+### Gümüşler Manastırı (Niğde)
+
+- [Anadolu Ajansı (7.8.2024): Gümüşler Manastırı](https://www.aa.com.tr/tr/kultur/gumusler-manastiri-gulen-meryem-ana-freskiyle-one-cikiyor/3297542)
+- [KÜRE Ansiklopedi: Gümüşler Manastırı](https://kureansiklopedi.com/tr/detay/gumusler-manastiri-0e5b4)
+
+### Ihlara Vadisi (Aksaray)
+
+- [Kültür ve Turizm Bakanlığı: Ihlara Vadisi broşürü (PDF)](https://turkishmuseums.com/Uploads/M%C3%BCze/Dosya/96cc92a4-5265-48b9-a0c1-c553ee84bf68.pdf)
+- [muze.gov.tr: Ihlara Vadisi Örenyeri](https://muze.gov.tr/muze-detay?SectionId=IH101&DistId=IH1)
+- [Sketchfab: Ihlara kaya kilisesi (JaminWolfe, CC BY 4.0)](https://sketchfab.com/3d-models/ihlara-valley-rock-cut-church-6th-century-ce-8db8e4d054eb4dd199294da9469bf183)
+
+### Karatay Medresesi (Konya)
+
+- [TDV İslâm Ansiklopedisi: Karatay Medresesi](https://islamansiklopedisi.org.tr/karatay-medresesi)
+- [Kültür Portalı: Karatay Medresesi (Çini Eserler Müzesi)](https://kulturportali.gov.tr/turkiye/konya/gezilecekyer/karatay-medresesi-cini-eserler-muzesi)
+
+### Kültepe Kaniş-Karum (Kayseri)
+
+- [Arkeo-TR: Assur Ticaret Kolonileri Çağı’nda Kültepe](https://www.arkeo-tr.com/assur-ticaret-kolonileri-caginda-kultepe.html)
+- [NTV: 77 yıldır kazılıyor, sarayın altından saray çıktı](https://www.ntv.com.tr/galeri/yerel-haberler/77-yildir-kaziliyor-sarayin-altindan-saray-cikti-1702466)
+
+### Manazan Mağaraları (Karaman)
+
+- [Anadolu Ajansı: Taşkale ve Manazan](https://www.aa.com.tr/tr/kultur/tarihi-taskale-tahil-ambarlari-ve-manazan-magaralari-ziyaretcilerin-ilgisini-cekiyor/2749930)
+- [KÜRE Ansiklopedi: Manazan Mağaraları](https://kureansiklopedi.com/tr/detay/manazan-magaralari-2eed8)
 
 ## Karadeniz
 
@@ -467,6 +524,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kureansiklopedi.com — kemere koprusu 8d24b](https://kureansiklopedi.com/tr/detay/kemere-koprusu-8d24b)
 - [jollytur.com — blog](https://www.jollytur.com/blog/?p=28932)
 - [Vikipedi (TR) — Amasra Kalesi](https://tr.wikipedia.org/wiki/Amasra_Kalesi)
+- [Türkiye Gazetesi: Dünyanın ve Fatih’in göz bebeği Amasra](https://www.turkiyegazetesi.com.tr/kose-yazilari/behcet-fakihoglu-irfan-ozfatura/dunyanin-ve-fatihin-goz-bebegi-amasra-436602)
 
 ### Amasya Kral Kaya Mezarları (Amasya)
 
@@ -495,6 +553,8 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [islamansiklopedisi.org.tr — bayburt kalesi](https://islamansiklopedisi.org.tr/bayburt-kalesi)
 - [hurriyetdailynews.com — bayburt castle a key point on historic silk road 224979](https://www.hurriyetdailynews.com/bayburt-castle-a-key-point-on-historic-silk-road-224979)
 - [Vikipedi (TR) — Bayburt Kalesi](https://tr.wikipedia.org/wiki/Bayburt_Kalesi)
+- [Doğu Karadeniz Kültür Envanteri: Bayburt Kalesi](https://karadeniz.gov.tr/bayburt-kalesi/)
+- [Türkiye Turizm Ansiklopedisi: Bayburt Kalesi](http://turkiyeturizmansiklopedisi.com/bayburt-kalesi--11548)
 
 ### Giresun Adası (Giresun)
 
@@ -505,12 +565,14 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kureansiklopedi.com — giresun adasi aa417](https://kureansiklopedi.com/tr/detay/giresun-adasi-aa417)
 - [gazetebirlik.com](https://www.gazetebirlik.com/kultur-sanat/3-bin-yillik-rituel-giresunda-yeniden-hayat-buldu-dereye-tas-attilar-dilek-dilediler/999961)
 - [Vikipedi (TR) — Giresun Adası](https://tr.wikipedia.org/wiki/Giresun_Adas%C4%B1)
+- [Arkeolojik Haber: Giresun Adası](https://www.arkeolojikhaber.com/haber-giresun-adasi-artik-yabanci-turistlerin-de-gezi-listesinde-yer-aliyir-37776/)
 
 ### Hattuşa (Çorum)
 
 - [Vikipedi (TR) — Hattuşaş](https://tr.wikipedia.org/wiki/Hattu%C5%9Fa%C5%9F)
 - [Vikipedi (TR) — Yazılıkaya](https://tr.wikipedia.org/wiki/Yaz%C4%B1l%C4%B1kaya)
 - [whc.unesco.org — en/list/377](https://whc.unesco.org/en/list/377)
+- [Madain Project: Gates of Ancient Hattusa](https://madainproject.com/gates_of_ancient_hattusa)
 
 ### Kasaba Köyü Mahmut Bey Camii (Kastamonu)
 
@@ -528,6 +590,9 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [trthaber.com — mudurnuda hedef unesco dunya mirasi listesi 377611](https://www.trthaber.com/haber/yasam/mudurnuda-hedef-unesco-dunya-mirasi-listesi-377611.html)
 - [yolcu360.com — mudurnu tarihi ahi kenti](https://yolcu360.com/blog/mudurnu-tarihi-ahi-kenti/)
 - [Vikipedi (TR) — Mudurnu](https://tr.wikipedia.org/wiki/Mudurnu)
+- [UNESCO Geçici Listesi: Mudurnu](https://whc.unesco.org/en/tentativelists/6038/)
+- [Mudurnu Belediyesi: tarihi eserler](https://mudurnu.bel.tr/mudurnu/tarihi-eserler)
+- [Küre Ansiklopedisi: Yıldırım Bayezid Külliyesi](https://kureansiklopedi.com/tr/detay/yildirim-bayezid-kulliyesi)
 
 ### Prusias ad Hypium (Konuralp) (Düzce)
 
@@ -550,6 +615,8 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [whc.unesco.org — en/list/614](https://whc.unesco.org/en/list/614)
 - [lonelyplanet.com](https://www.lonelyplanet.com/turkey/safranbolu/attractions/kaymakamlar-muze-evi/a/poi-sig/1263253/360884)
 - [Vikipedi (TR) — Safranbolu](https://tr.wikipedia.org/wiki/Safranbolu)
+- [Lonely Planet: Kaymakamlar House Museum](https://www.lonelyplanet.com/points-of-interest/kaymakamlar-house-museum/1263253)
+- [Sketchfab: Safranbolu Kent Tarih Müzesi (okansafak, CC BY 4.0)](https://sketchfab.com/okansafak)
 
 ### Santa Harabeleri (Gümüşhane)
 
@@ -558,6 +625,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [gazetevatan.com — sisler arasindaki masal kent santa harabeleri ziyaretcilerini buyuluyor 2391462](https://www.gazetevatan.com/galeri/sisler-arasindaki-masal-kent-santa-harabeleri-ziyaretcilerini-buyuluyor-2391462)
 - [haberler.com — rumlar tarafindan kuruldugu dusunulen santa osmanl 16402809 haberi](https://www.haberler.com/rumlar-tarafindan-kuruldugu-dusunulen-santa-osmanl-16402809-haberi/)
 - [Vikipedi (TR) — Santa Harabeleri](https://tr.wikipedia.org/wiki/Santa_Harabeleri)
+- [Kültür Varlıkları: Santa Harabeleri](https://kulturvarliklari.com.tr/en/yer/santa-harabeleri.html)
 
 ### Sinop Tarihi Cezaevi (Sinop)
 
@@ -594,6 +662,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [dergipark.org.tr — tr/download/article-file/2091817](https://dergipark.org.tr/tr/download/article-file/2091817)
 - [haberkenti.com — tokat yazmasi ihlamur kaliplarla kusaktan kusaga aktariliyor](https://www.haberkenti.com/tokat-yazmasi-ihlamur-kaliplarla-kusaktan-kusaga-aktariliyor)
 - [Vikipedi (TR) — Tokat yazması](https://tr.wikipedia.org/wiki/Tokat_yazmas%C4%B1)
+- [Tokat360: Yazmacılar Hanı](https://www.tokat360.com/mekan/turistik-tarihi-yer/han/merkez/yazmacilar-hani-p21)
 
 ### Trabzon Ayasofya (Trabzon)
 
@@ -620,6 +689,8 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kulturenvanteri.com — zilkale](https://kulturenvanteri.com/en/yer/zilkale/)
 - [kureansiklopedi.com — kale hala koprusu 993cd](https://kureansiklopedi.com/tr/detay/kale-hala-koprusu-993cd)
 - [Vikipedi (TR) — Zilkale](https://tr.wikipedia.org/wiki/Zilkale)
+- [Vikipedi: Serender](https://tr.wikipedia.org/wiki/Serender)
+- [Karen Dergisi (KTÜ): Zilkale](https://www.ktu.edu.tr/dosyalar/karendergi_e06ab.pdf)
 
 ### İşhan Manastırı (Artvin)
 

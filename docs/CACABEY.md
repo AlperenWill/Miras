@@ -1,30 +1,22 @@
-# Cacabey Medresesi — "Göğe Açılan Kubbe"
+# Cacabey Medresesi
 
-Kod: `src/app/games/cacabey/`
-- `site.ts`: meydan, medresenin bölümleri, kuyu, minare ve duraklar. Saf veridir, test edilir (`tests/cacabey.test.ts`).
-- `CacabeyModels.tsx`: 3B modeller.
-- `CacabeyGame.tsx`: oyun yöneticisi. Öteki yeni oyunlarla aynı ortak arayüzü kullanır.
+Rota: `oyun/cacabey` · Metin: `src/app/games/cacabey/yer.ts` · Model: `scripts/blender/yerler/cacabey.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
 
-Kapsam: kısa oyun (`depth: 'kisa'`).
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-Oyuncu meydanda dolaşır ve taçkapıdan girer. Giriş holünden kubbeli orta avluya, kuyunun çevresine ve eyvana yürür. 7 ayrıntı:
-1. taçkapı ve yazıt
-2. iki dilli vakfiye
-3. aydınlık feneri
-4. kuyu ve havuz
-5. eyvan ve odalar
-6. köşedeki kule
-7. cephanelikten camiye
+- **Taçkapı ve yazıt** (Giriş): [TDV İslâm Ansiklopedisi: Caca Bey Medresesi](https://islamansiklopedisi.org.tr/caca-bey-medresesi)
+- **Aydınlık feneri** (Kubbe): [İstiklal: İlk astronomi mektebi Kırşehir Cacabey Medresesi'nin sırrı](https://www.istiklal.com.tr/islam/ilk-astronomi-mektebi-kirsehir-cacabey-medresesinin-sirri-1090605h)
+- **Kuyu ve havuz** (Gözlem): [Küre Ansiklopedisi: Cacabey ve Gökbilim Medresesi](https://kureansiklopedi.com/tr/detay/cacabey-ve-gokbilim-medresesi-2581b)
+- **Ana eyvan ve mihrap** (Güney): [Anadolu Selçuklu Mimarisi: Caca Bey Medresesi](https://www.anadoluselcuklumimarisi.com/360/veri-tabani/caca-bey-medresesi)
+- **Öğrenci odaları** (Medrese): [Anadolu Selçuklu Mimarisi: Caca Bey Medresesi](https://www.anadoluselcuklumimarisi.com/360/veri-tabani/caca-bey-medresesi)
+- **İki dilli vakfiye** (Belge): [TDV İslâm Ansiklopedisi: Caca Bey Medresesi](https://islamansiklopedisi.org.tr/caca-bey-medresesi)
+- **Türbe** (Yan eyvandan): [Anadolu Selçuklu Mimarisi: Caca Bey Medresesi](https://www.anadoluselcuklumimarisi.com/360/veri-tabani/caca-bey-medresesi)
+- **Köşedeki kule** (Minare): [Küre Ansiklopedisi: Cacabey ve Gökbilim Medresesi](https://kureansiklopedi.com/tr/detay/cacabey-ve-gokbilim-medresesi-2581b)
+- **Cephanelikten camiye** (Bugün): [Wikipedia: Cacabey Madrasa](https://en.wikipedia.org/wiki/Cacabey_Madrasa)
 
-## Kuyudan gözle (mekanik)
-Kuyunun doğu kenarında **E** ile gözlem paneli açılır: kubbedeki aydınlık fenerinden görünen gece göğü suya yansır. Yıldız açıklığın tam ortasındaki halkadan geçerken **İşaretle**'ye basılır; üç yıldız işaretlenince kart açılır. Erken ya da geç basınca ipucu çıkar. Hedef toplam 8: 7 ayrıntı ve gözlem.
-- **Kaynak:** Kubbe açıklığından görünen gökyüzünün kuyuya yansıdığı ve gözlemlerin vakit belirleme, takvim ve kıble tayini için kullanıldığı [İstiklal](https://www.istiklal.com.tr/islam/ilk-astronomi-mektebi-kirsehir-cacabey-medresesinin-sirri-1090605h) haberinde aktarılıyor; bu bir aktarımdır.
-- **Temsilî:** Yıldızların hızı ve yolu, gözlemin bu biçimde yapılışı. Bir yıldızın açıklığın ortasından geçmesinin başucuna en yakın an olduğu genel bir gökbilim bilgisidir; bu medresede böyle kullanıldığı doğrulanmadı.
-- **Test:** `tests/cacabey.test.ts`, üç yıldızın her birinin halkada yakalanabilecek kadar kaldığını doğrular.
-
-## Model düzeltmeleri
-- Eyvanın beşik tonozu ters çiziliyordu: yarım silindirin alt yarısı seçilmişti, tonoz hamak gibi aşağı sarkıyordu ve üstünden gökyüzü görünüyordu. Üst yarısı seçildi. Dışa taş kabuk, avlu tarafına kemer silmesi, kuzey ucuna yarım daire alınlık eklendi.
+## Temsilî olanlar
+Plan ve tarih kaynaktan alındı. Oda ölçüleri, yükseklikler, eşyalar ve çevre temsilîdir.
 
 ## Kaynaklarda bulunanlar
 - **Yapım:** Taçkapı yazıtına göre hicrî 671 (1272–73) yılında, III. Keyhüsrev döneminde Kırşehir valisi Nûreddin Cebrâil bin Caca yaptırdı. Bazı kaynaklar 1271–72 diyor. [TDV İslâm Ansiklopedisi](https://islamansiklopedisi.org.tr/caca-bey-medresesi)
@@ -35,11 +27,3 @@ Kuyunun doğu kenarında **E** ile gözlem paneli açılır: kubbedeki aydınlı
 - **Dikkat:** "Dünyanın ilk astronomi okulu" nitelemesi tanıtım dilidir, akademik olarak kanıtlanmış değildir. Oyunda bu böyle belirtildi.
 
 Not: Sayfalar çalışma ortamından açılamadı; bilgiler arama sonuçlarındaki özetlerden alındı.
-
-## Temsilî olanlar
-- Ölçüler ve iç düzen: hol, avlu, eyvan, oda sayısı.
-- Kubbenin kasnağı ve geçiş öğeleri.
-- Taçkapının biçimi, mukarnas kavsara ve geometrik bezeme kuşakları.
-- Kuyunun biçimi ve ışık huzmesi.
-- Minarenin bezemesi. Turkuaz kuşaklar temsilî; kaynakta doğrulanmadı.
-- Meydan, ağaçlar ve çevredeki evler.

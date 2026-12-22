@@ -1,30 +1,21 @@
-# Kerkenes Dağı — "Taş Surlu Kent"
+# Kerkenes Dağı
 
-Kod: `src/app/games/kerkenes/`
-- `site.ts`: tepe yüksekliği, dairesel sur ve yedi kapı, ışınsal sokaklar, evler, saray kompleksi, kazı çukuru ve duraklar. Saf veridir, test edilir (`tests/kerkenes.test.ts`).
-- `KerkenesModels.tsx`: 3B modeller (arazi, sur ve kuleler, sokaklar, evler, saray, kazı çukuru, çimen, dağlar).
-- `KerkenesGame.tsx`: oyun yöneticisi. Öteki yeni oyunlarla aynı ortak arayüzü kullanır.
+Rota: `oyun/kerkenes` · Metin: `src/app/games/kerkenes/yer.ts` · Model: `scripts/blender/yerler/kerkenes.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
 
-Kapsam: detaylı (`depth: 'detayli'`). Miras verisindeki kayıt: `kerkenes` (`src/data/heritage/icanadolu.ts`).
-
-Ölçek: Gerçek kentin surları yaklaşık 7 km uzunluğunda; oyundaki sur çapı yaklaşık 250 m. Kent gerçek ölçeğinin küçük bir kesitidir.
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-Oyuncu güney kapısından surların içine girer, ışınsal sokaklarda dolaşır, saray kompleksinin önüne ve kazı çukuruna gelir. 5 ayrıntı:
-1. Taş surlu kent
-2. Yedi kapı
-3. Saray kompleksi
-4. Kazı alanı
-5. Yıkım ve son
+- **Kapadokya Kapısı** (Yedi kapıdan biri): [Kerkenes News 13: Kapadokya Kapısı ve Saray Yapı Grubu](https://kerkenesarchive.metu.edu.tr/kerk1/12propub/kerknews/2010/Turkce/kn12s1011.html)
+- **Taş idol ve dikme** (Geçidin içinde): [Kerkenes News 13: Kapadokya Kapısı ve Saray Yapı Grubu](https://kerkenesarchive.metu.edu.tr/kerk1/12propub/kerknews/2010/Turkce/kn12s1011.html)
+- **Taş surlu kent** (Kent): [Küre Ansiklopedisi: Kerkenes Harabeleri](https://kureansiklopedi.com/tr/detay/kerkenes-harabeleri-8ba67)
+- **Toprağın altındaki harita** (Manyetik tarama): [METU Kerkenes Projesi: jeofizik](https://kerkenes.metu.edu.tr/en/node/55)
+- **Saray kompleksi** (Yapı): [UCF: The Kerkenes Project (overview)](https://sciences.ucf.edu/anthropology/kerkenes/overview/)
+- **Kabul salonu** (Saray): [Kerkenes News 13: Kapadokya Kapısı ve Saray Yapı Grubu](https://kerkenesarchive.metu.edu.tr/kerk1/12propub/kerknews/2010/Turkce/kn12s1011.html)
+- **Kazı alanı** (Arkeoloji): [UCF: The Kerkenes Project (overview)](https://sciences.ucf.edu/anthropology/kerkenes/overview/)
+- **Yıkım ve son** (Tarih): [University of Sydney: The Kerkenes Project](https://neaf.sydney.edu.au/?p=1216)
 
-## Manyetik tarama (mekanik)
-Kentte iple çevrili üç tarama alanı var (20 × 20 m, 2 m'lik hücreler). Oyuncu içinde yürüdükçe geçtiği yaklaşık 2 m'lik şerit taranır. Taranan hücreler zeminde manyetik harita gibi açık ya da koyu renkle belirir; sol üstteki panel de aynı ızgarayı gösterir. Alanın %85'i taranınca gömülü duvarların planı zeminde parlayan çizgilerle ortaya çıkar ve kart açılır. Hedef toplam 8: 5 ayrıntı ve 3 alan.
-- **Kaynak:** Manyetik tarama 1993'te başladı ve 2002'de tamamlandı. Gradyometrelerle, kentin 271 hektarının %90'ından fazlasında gömülü duvarlar, yapılar ve kent adaları ortaya çıkarıldı. İzlerin net olmasının nedenleri: granit ana kaya, tek yapım evresi, duvar üstlerinin yüzeye yakınlığı ve kentin yangınla yok olması. Sonradan özdirenç ve elektromanyetik ölçümler eklendi; kazı açmaları bu haritaya göre yerleştirildi. [METU — Kerkenes jeofizik](https://kerkenes.metu.edu.tr/en/node/55), [UCF — Research activities](https://sciences.ucf.edu/anthropology/kerkenes/research-activities/). Bilgiler arama sonucu özetlerinden alındı.
-- **Temsilî:** Tarama alanlarının yeri, altlarındaki yapı planları, hücre değerleri ve tarama şeridinin genişliği.
-
-## Model düzeltmeleri
-- Sur, aralarında koyu boşluklar olan ayrı kutulardan ve kalın sırt boyunca dizilmiş mazgallardan oluşuyordu; havadan basamak gibi görünüyordu. Kesintisiz bir taş sırt yapıldı: iç ve dış yüzü eğimli, tepe yüksekliği yer yer düşüyor. Kapılarda yıkık kule tabanları var.
-- Evler çatılı ve sağlamdı. Kent MÖ 540 dolayında yanarak terk edildiği için evler yarı yıkık taş temel kalıntısına çevrildi; kapı boşlukları, iç bölmeler ve yanık koyu tabanlar var. Duvar yükseklikleri temsilî.
+## Temsilî olanlar
+Uzaklıklar kısaltıldı: gerçek surlar yaklaşık 7 km. Duvar yükseklikleri, idoller ve harita çizimi temsilîdir.
 
 ## Kaynaklarda bulunanlar
 - **Boyut:** Kerkenes Dağı, Anadolu platosundaki en büyük Demir Çağı yerleşimlerinden biridir; yaklaşık 7 km taş sur ve yaklaşık 2,5 km² alan. [Küre Ansiklopedisi](https://kureansiklopedi.com/tr/detay/kerkenes-harabeleri-8ba67)
@@ -40,13 +31,3 @@ Kentte iple çevrili üç tarama alanı var (20 × 20 m, 2 m'lik hücreler). Oyu
 - **Yıkım–Kiros/Kroisos bağlantısı:** Bir hipotez; oyunda "bir hipotezdir ve tartışmalıdır" diye işaretlendi.
 - **Antik ad:** Kentin adı bilinmiyor; oyunda yalnızca "Kerkenes Dağı" kullanılıyor.
 - Bilgiler arama sonuçlarının özetlerinden alındı; sayfalar açılıp okunmadı.
-
-## Temsilî olanlar
-- Sur çapı ve kapı sayısı oyun ölçeğinde kısaltıldı; kapılar gerçek kentteki yedi kapının yerlerine göre dizilmedi.
-- Evlerin sayısı, biçimi ve dağılımı; sokakların genişliği.
-- Saray kompleksinin düzeni ve sütunları.
-- Kazı çukurunun ve ip ağının biçimi.
-- Tepenin yüksekliği ve arazi eğimi.
-
-## Bilinen görsel sorun
-- Yukarı doğru bakıldığında gökyüzü kubbesinin üst kısmı koyu kahverengi görünüyor (drei `Sky` ayarları). Görüntü yalnızca kamera çok yukarı baktığında çıkıyor; sonraki turda gökyüzü ayarları düzeltilecek.

@@ -1,18 +1,24 @@
-# Tios (Filyos) Antik Kenti — "Gözcü Kulesi" (kısa oyun)
+# Tios (Filyos) Antik Kenti: “Tios Antik Kenti”
 
-Zonguldak · `oyun/tios` · kod: `src/app/games/tios/` · test: `tests/tios.test.ts`
+Rota: `oyun/tios` · Metin: `src/app/games/tios/yer.ts` · Model: `scripts/blender/yerler/tios.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
+
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-Akropole güneydoğudaki kapıdan girilir. Kuzeybatıdaki gözcü kulesinin kapısında **E** ile kuleye çıkılır; çıkışın canlandırması yok. Kulede bakış yakınlaşır ve göz, bakılan yönün korkuluğuna yaslanır.
+- **Milet kolonisi** (MÖ 7. yüzyıl): [Belleten: Tios (Tieion) üzerine makale](https://belleten.gov.tr/tam-metin/3656/tur)
+- **Hamam** (Kent merkezi): [Küre Ansiklopedi: Filyos (Tios) Örenyeri](https://kureansiklopedi.com/tr/detay/filyos-tios-orenyeri)
+- **Anıtsal çeşme** (Nymphaeum): [Küre Ansiklopedi: Filyos (Tios) Örenyeri](https://kureansiklopedi.com/tr/detay/filyos-tios-orenyeri)
+- **Tiyatro** (Kıyıda): [Küre Ansiklopedi: Filyos (Tios) Örenyeri](https://kureansiklopedi.com/tr/detay/filyos-tios-orenyeri)
+- **Surlar** (Akropol kapısı): [Trakya Üniversitesi: Tios antik kenti savunma mimarisi](https://acikerisim.trakya.edu.tr/items/4868aa6e-2cd3-45fb-857f-e8993d7978d1)
+- **Sarnıç** (Akropol): [Küre Ansiklopedi: Filyos (Tios) Örenyeri](https://kureansiklopedi.com/tr/detay/filyos-tios-orenyeri)
+- **Tapınak terası ve kripta** (Akropol): [Habertürk: 2700 yıllık antik kentin kriptosu ortaya çıkartıldı](https://www.haberturk.com/2700-yillik-antik-kentin-kriptosu-ortaya-cikartildi-2730629)
+- **Batık liman** (Batıda, denizde): [Sönmez 2008: Tios limanı](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Bosphorus-BlackSea/Tios-Sonmez2008.pdf)
+- **Filyos Çayı’nın ağzı** (Doğuda): [Belleten: Tios (Tieion) üzerine makale](https://belleten.gov.tr/tam-metin/3656/tur)
+- **Su kemeri** (Güneyde): [Belleten: Tios (Tieion) üzerine makale](https://belleten.gov.tr/tam-metin/3656/tur)
+- **Nekropol** (Güneydoğuda): [Küre Ansiklopedi: Filyos (Tios) Örenyeri](https://kureansiklopedi.com/tr/detay/filyos-tios-orenyeri)
 
-Ortadaki nişangâh bir yerin üzerine getirilip **E**'ye basılır:
-- batık liman
-- tiyatro
-- Filyos Çayı'nın ağzı
-- su kemeri
-- nekropol
-
-Tutturma payı yaklaşık 7°. Tutmazsa en yakın hedefin yönü söylenir (sağa/sola, yukarı/aşağı). **Q** ya da düğme ile kuleden inilir. Ayrıca beş ayrıntı incelenir: Milet kolonisi, surlar, sarnıç, tapınak terası ve kripta, hamam ve nymphaeum.
+## Temsilî olanlar
+Yerleşim, uzaklıklar ve yapıların biçimi temsilîdir. Kriptanın bilgisi tek bir habere dayanır.
 
 ## Kaynaklar
 - [Belleten — Tios (Tieion) üzerine makale](https://belleten.gov.tr/tam-metin/3656/tur): MÖ 7. yüzyılın ikinci yarısı, Miletos kolonisi, rahip Tios; Billaios (Filyos) Çayı.

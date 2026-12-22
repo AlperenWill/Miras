@@ -1,0 +1,43 @@
+# Yer motoru: Karadeniz ve İç Anadolu oyunları
+
+32 yer aynı motoru kullanır. Bir yer iki dosyadan oluşur: Blender modeli (`scripts/blender/yerler/<id>.py`) ve metni (`src/app/games/<klasör>/yer.ts`). Kimlikteki tire Python dosyasında alt çizgi olur (`sinop-cezaevi` → `sinop_cezaevi.py`).
+
+## Akış
+
+1. `scripts/yer_ozel_doku.py YER CALISMA`: yalnız o yere ait resimler (`img:` malzemeleri). Aynı adda işlev yoksa atlanır.
+2. `scripts/blender/yer_tarama.py`: varsa taramayı yerleştirir, keser, küçültür. Lisans kuralı: `docs/TARAMALAR.md`.
+3. `scripts/blender/yer_pisir.py YER CALISMA public/yer/doku tam`: modeli kurar; ışık haritasını, araziyi, ağaçları, yürüme haritasını ve krokiyi üretir.
+4. `scripts/yer_paket.py YER CALISMA`: sonucu `public/yer/<id>/` klasörüne sıkıştırır.
+
+`taslak` hızlı deneme ışığıdır. `nav` yalnız araziyi, ağaçları, yürüme haritasını ve krokiyi yeniler. `bak` belirli noktalardan görüntü alır. `CALISMA` depo dışında bir klasördür.
+
+Gerekenler: Blender'ın Python paketi (`bpy`), numpy, scipy, Pillow ve `package.json`'daki araçlar. Pişirme işlemcide çalışır; yer başına yaklaşık 5–10 dakika sürer (4 çekirdekte).
+
+## Yer dosyası
+
+Eksenler three.js ile aynıdır: x sağa, y yukarı, z oyuncuya doğru. Birim metredir. Zorunlu olanlar `BAS`, `SINIR` ve `model()`; isteğe bağlı olanlar `yer_pisir.py` dosyasının başında yazılıdır. Duvar, çatı, kubbe, kemer ve merdiven yardımcıları `scripts/blender/yer_kit.py` içindedir.
+
+Sık yapılan hatalar:
+
+- Üst üste binen yüzler siyah çıkar; birini 2–4 cm öne al.
+- Kapı 1,1 m'den darsa oyuncu geçemeyebilir. Basamak en çok 46 cm, geçiş yüksekliği en az 1,72 m olmalı.
+- Lamba duvarın içinde ya da odanın dışında kalırsa oda siyah olur.
+- Işık haritası `SCALE = 2` ile saklanır; `YerSahne.tsx` içindeki `LIGHT_SCALE` aynı olmalıdır.
+
+## Metin dosyası
+
+`src/app/games/shared/yer/tur.ts` türü tanımlar. En az 5 durak bulunur ve her durağın bir kaynağı vardır. `giris.note` neyin temsilî olduğunu açıkça yazar. Taramadan ya da taramanın dokusundan yararlanan yer, yapanın adını bu notta verir.
+
+## Yeni yer eklemek
+
+1. Model dosyasını yaz, pişir, paketle.
+2. `yer.ts` dosyasını yaz.
+3. `src/app/pages/YerPage.tsx` içindeki `YERLER` listesine ekle. Rota kendiliğinden açılır.
+4. `src/data/playables.ts` listesine `kind: 'route'`, `path: 'oyun/<id>'`, `vr: true` ile ekle. VR kaydı kendiliğinden oluşur.
+5. `npx vitest run tests/yer.test.ts`: dosyaları, kaynakları ve her durağa başlangıçtan yürünebildiğini denetler.
+
+## Oyun
+
+Yürüme yüzeyi modelden çıkarılmış haritadır (`nav.bin`, 20 cm ızgara, birden çok kat). Bu yüzden kapı, merdiven ve kat geçişi kararmadan çalışır. Yaklaşınca “İncele … E” istemi çıkar; kart ancak basınca açılır. M krokiyi açar. Telefonda joystick ve dokunma vardır; kare hızı düşerse kalite kendiliğinden iner.
+
+Gerçek telefonda ve Quest'te kare hızı ölçülmedi.

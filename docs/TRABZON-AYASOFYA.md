@@ -1,19 +1,21 @@
-# Trabzon Ayasofya — "Kubbenin Altında"
+# Trabzon Ayasofya
 
-Kod: `src/app/games/trabzonayasofya/`
-- `site.ts`: bahçe, kilisenin bölümleri, çan kulesi ve duraklar. Saf veridir, test edilir (`tests/trabzonayasofya.test.ts`).
-- `AyasofyaModels.tsx`: 3B modeller.
-- `TrabzonAyasofyaGame.tsx`: oyun yöneticisi. Öteki yeni oyunlarla aynı ortak arayüzü kullanır.
+Rota: `oyun/trabzon-ayasofya` · Metin: `src/app/games/trabzonayasofya/yer.ts` · Model: `scripts/blender/yerler/trabzon_ayasofya.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
+
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-Oyuncu Karadeniz'e bakan bahçede dolaşır. Batı sundurmasından nartekse, oradan kubbenin altındaki naosa girer. Kuzey ve güney sundurmalarına bahçeden girilir. 7 ayrıntı:
-1. Komnenosların kilisesi
-2. Âdem ile Havva frizi
-3. apsisteki kartal
-4. çan kulesi
-5. kubbenin altında (freskler)
-6. kilise, cami, müze
-7. Karadeniz'e bakan tepe
+- **Komnenosların kilisesi** (Tarih): [TDV İslâm Ansiklopedisi: Ayasofya Camii (Trabzon)](https://islamansiklopedisi.org.tr/ayasofya-camii--trabzon)
+- **Çan kulesi** (Kule): [TDV İslâm Ansiklopedisi: Ayasofya Camii (Trabzon)](https://islamansiklopedisi.org.tr/ayasofya-camii--trabzon)
+- **Âdem ile Havva frizi** (Kabartma): [World4: Hagia Sophia Trebizond](https://world4.eu/hagia-sophia-trebizond/)
+- **Narteks** (Ön bölüm): [TDV İslâm Ansiklopedisi: Ayasofya Camii (Trabzon)](https://islamansiklopedisi.org.tr/ayasofya-camii--trabzon)
+- **Kubbenin altında** (Freskler): [History Hit: Hagia Sophia, Trabzon](https://www.historyhit.com/locations/hagia-sophia-trabzon/)
+- **Kilise, cami, müze** (Dönüşüm): [Wikipedia: Hagia Sophia, Trabzon](https://en.wikipedia.org/wiki/Hagia_Sophia,_Trabzon)
+- **Apsisteki kartal** (Kabartma): [Ancient History Sites: Hagia Sophia, Trabzon](https://www.ancient-history-sites.com/sites/hagia-sophia-2/)
+- **Karadeniz'e bakan tepe** (Manzara): [History Hit: Hagia Sophia, Trabzon](https://www.historyhit.com/locations/hagia-sophia-trabzon/)
+
+## Temsilî olanlar
+Yapı ve bahçe Blender’da kuruldu. Plan gerçeğe uyar; ölçülerin bir bölümü yaklaşıktır, freskler temsilîdir.
 
 ## Kaynaklarda bulunanlar
 - **Yapım:** Komnenos döneminde yapıldı; tahmini tarih 1245–1255. Çan kulesi bir yazıta göre 1443 tarihli; iç duvarları resimli, Osmanlı döneminde minare olarak kullanıldı. [TDV İslâm Ansiklopedisi](https://islamansiklopedisi.org.tr/ayasofya-camii--trabzon)
@@ -24,10 +26,3 @@ Oyuncu Karadeniz'e bakan bahçede dolaşır. Batı sundurmasından nartekse, ora
 - **Konum:** Şehir merkezinin yaklaşık 3 km batısında, Karadeniz kıyısında alçak bir tepe.
 
 Not: Sayfalar çalışma ortamından açılamadı; bilgiler arama sonuçlarındaki özetlerden alındı.
-
-## Temsilî olanlar
-- Ölçüler ve bahçe düzeni.
-- Kasnağın biçimi (12 köşe) ve kubbenin örtüsü.
-- Pencereler, çatılar ve çan kulesinin katları.
-- Fresk ve kabartma görüntüleri. Gerçek sahneler değil, figür bantları ve kartal silüeti.
-- Şehrin yeri ve dokusu.
