@@ -4,11 +4,13 @@
  * Koordinat: kule (0, 0), x doğu, z güney (three.js'te -z kuzeydir). Yön (bearing): kuzey 0°, saat yönünde.
  * Yürünebilir alan = kulenin çevresindeki meydan dairesi + ondan çıkan sokak dikdörtgenleri; kule gövdesi engeldir.
  *
- * DOĞRULANMADI: sokak adları gerçektir ama yönleri, genişlikleri ve uzunlukları fotoğraflardan ve genel bilgiden
- * tahmindir (ölçülmedi). Dükkânlar temsilîdir: gerçek bir işletmeyi göstermez, adları türdür (müzik aletçisi, simitçi…).
- * Galata Mevlevihanesi gerçekte kuleden ~400 m uzaktadır; burada Galip Dede Caddesi'nin ucuna yakın, temsilî konur.
+ * Sokakların kuleden çıkış yönü gerçektir (Overture/OSM yol çizgilerinden); oyunda hepsi düz birer çizgidir, genişlik ve uzunluk
+ * tahmindir. Dükkânlar kulenin çevresindeki gerçek işletmelerdir (dukkanlar.ts): ad, tür, adres, sıra ve kaldırım veriden;
+ * cephe, vitrin ve tabela tasarımı temsilîdir, logo kullanılmaz. Verideki bir işletme kapanmış ya da taşınmış olabilir.
+ * Galata Mevlevihanesi gerçekte kuleden ~400 m uzaktadır; burada Galip Dede Caddesi'nin ucuna konur.
  */
 import type { XZ } from './firstPerson';
+import { DUKKANLAR } from './dukkanlar';
 
 export const TOWER_BASE_R = 8.3;        // TowerExterior R.base ile aynı
 export const PLAZA_R = 24;              // meydan dairesi yarıçapı (m)
@@ -19,11 +21,12 @@ export const dirOf = (bearingDeg: number): XZ => { const b = (bearingDeg * Math.
 
 export interface Street { id: string; name: string; bearing: number; width: number; length: number; note: string }
 /** Meydandan çıkan sokaklar: eksen meydan merkezinden başlar, `length` merkezden ölçülür */
-export const STREETS: Street[] = [
-  { id: 'galip-dede', name: 'Galip Dede Caddesi', bearing: 350, width: 7, length: 95, note: 'Tünel’e çıkan, müzik aleti dükkânlarıyla bilinen yokuş' },
-  { id: 'serdar', name: 'Serdar-ı Ekrem Sokağı', bearing: 300, width: 6, length: 85, note: 'Renkli cumbalı binaların arasından kuleye bakan dar sokak' },
-  { id: 'hendek', name: 'Büyük Hendek Caddesi', bearing: 252, width: 8, length: 85, note: 'Şişhane yönüne inen cadde' },
-  { id: 'kule-sokak', name: 'Galata Kulesi Sokağı', bearing: 165, width: 7, length: 75, note: 'Karaköy’e inen sokak' },
+export const STREETS: Street[] = [   // yön ve uzunluk scripts/galata_dukkanlar.py ile aynı olmalı
+  { id: 'galip-dede', name: 'Galip Dede Caddesi', bearing: 45, width: 7, length: 105, note: 'Şahkapısı Sokağı’ndan geçilen, Tünel’e çıkan, müzik aleti dükkânlarıyla bilinen yokuş' },
+  { id: 'yuksek-kaldirim', name: 'Yüksek Kaldırım Caddesi', bearing: 100, width: 7, length: 95, note: 'Karaköy’e inen dik yokuş ve Lüleci Hendek yönü' },
+  { id: 'camekan', name: 'Camekan Sokağı', bearing: 158, width: 6, length: 90, note: 'Kuleden güneye inen, kafe ve atölyelerle dolu dar sokak' },
+  { id: 'kule-sokak', name: 'Galata Kulesi Sokağı', bearing: 215, width: 7, length: 90, note: 'Bankalar Caddesi’ne inen sokak' },
+  { id: 'hendek', name: 'Büyük Hendek Caddesi', bearing: 321, width: 8, length: 105, note: 'Şişhane yönüne giden cadde' },
 ];
 export const streetById = (id: string) => STREETS.find((s) => s.id === id)!;
 
@@ -59,39 +62,37 @@ export const TOWER_DOOR_REACH = 1.6;
 /** Oyuncu meydana güneyden, Galata Kulesi Sokağı'nın içinden kuleye bakarak başlar */
 export const MEYDAN_SPAWN = (() => { const st = streetById('kule-sokak'); const [x, z] = fromStreet(st, 40, 0); return { x, z, yaw: Math.atan2(x, z) }; })();
 
-export type ShopKind = 'muzik' | 'ney' | 'mevlevihane' | 'simit' | 'kahve' | 'lokum' | 'cini' | 'antika' | 'sahaf' | 'firin' | 'dondurma' | 'kartpostal';
+export type ShopKind = 'simit' | 'kahve' | 'mevlevihane' | keyof typeof TURLER;
+/** Dükkân türlerinin Türkçe adı */
+export const TURLER = {
+  kafe: 'Kafe', restoran: 'Restoran', bar: 'Bar', bufe: 'Büfe', firin: 'Fırın ve pastane', tatli: 'Tatlıcı', sarap: 'Şarap evi', market: 'Market', kozmetik: 'Kozmetik ve bakım', otel: 'Otel', butik: 'Butik', dokuma: 'Dokuma ve tekstil', deri: 'Deri mağazası',
+  taki: 'Takı ve aksesuar', hediyelik: 'Hediyelik eşya', galeri: 'Sanat galerisi', cam: 'Cam sanatı atölyesi', lamba: 'Lamba ve aydınlatma', muzik: 'Müzik aletleri', plak: 'Plakçı', kitap: 'Kitabevi', antika: 'Vintage ve ikinci el',
+  optik: 'Optik', kuafor: 'Güzellik ve bakım', iletisim: 'İletişim', elektrik: 'Elektrik malzemesi', atolye: 'Atölye',
+} as const;
 export interface Shop {
   id: string; kind: ShopKind; name: string; sign: string;
   /** Sokakta: sokak id, eksen boyunca s, taraf (+1 sağ, -1 sol). Meydanda: street = 'meydan', s = yön (derece). */
   street: string; s: number; side: 1 | -1;
   text: string; source: { title: string; url: string };
 }
-const W_GALATA = { title: 'Wikipedia — Galata', url: 'https://en.wikipedia.org/wiki/Galata' };
+const HARITA = { title: 'Overture Maps — Places', url: 'https://docs.overturemaps.org/guides/places/' };
+/** Türe özgü kısa bilgi (varsa kartta eklenir) */
+const BILGI: Partial<Record<ShopKind, string>> = {
+  muzik: 'Galip Dede Caddesi ve çevresi, vitrinleri ud, bağlama ve gitarla dolu dükkânlarıyla bilinir.',
+  tatli: 'Baklava, ince yufkaların arasına fıstık ya da ceviz konup şerbetlenerek yapılır.',
+};
+const gercek: Shop[] = DUKKANLAR.map(([id, name, kind, street, s, side, adres]) => ({
+  id, kind, name, sign: name, street, s, side, source: HARITA,
+  text: `${TURLER[kind as keyof typeof TURLER]}.${adres ? ` Adresi: ${adres}.` : ''}${BILGI[kind] ? ' ' + BILGI[kind] : ''} Adı ve yeri haritadan alındı; vitrini temsilîdir.`,
+}));
 export const SHOPS: Shop[] = [
-  { id: 'muzik', kind: 'muzik', name: 'Müzik aletleri dükkânı', sign: 'MÜZİK ALETLERİ', street: 'galip-dede', s: 36, side: 1,
-    text: 'Galip Dede Caddesi, vitrinleri ud, bağlama, darbuka ve gitarla dolu dükkânlarıyla bilinir. Kulenin dibinden Tünel’e kadar yokuş boyunca sıralanırlar.', source: W_GALATA },
-  { id: 'ney', kind: 'ney', name: 'Ney ve ud atölyesi', sign: 'NEY · UD ATÖLYESİ', street: 'galip-dede', s: 58, side: -1,
-    text: 'Ney, kamıştan yapılan üflemeli bir sazdır ve Mevlevî musikisinin baş sazıdır. Caddenin yukarısındaki Mevlevîhane yüzünden bu sokakta ney ustalarına rastlamak şaşırtıcı değildir.', source: { title: 'Wikipedia — Ney', url: 'https://en.wikipedia.org/wiki/Ney' } },
-  { id: 'mevlevihane', kind: 'mevlevihane', name: 'Galata Mevlevîhanesi kapısı', sign: 'GALATA MEVLEVÎHANESİ', street: 'galip-dede', s: 86, side: 1,
-    text: 'İstanbul’un ilk Mevlevîhanesi 1491’de kuruldu; bugün müzedir ve semâ törenleriyle bilinir. Gerçekte kuleden yaklaşık 400 m uzaktadır; oyunda caddenin ucuna temsilî olarak kondu.', source: { title: 'Wikipedia — Galata Mevlevi House', url: 'https://en.wikipedia.org/wiki/Galata_Mevlevi_House' } },
-  { id: 'kahve', kind: 'kahve', name: 'Kahvehane', sign: 'TÜRK KAHVESİ', street: 'meydan', s: 70, side: 1,
-    text: 'Kulenin dibindeki kahvehanelerde Türk kahvesi cezvede pişirilir, köpüğüyle ve bir bardak suyla gelir. Türk kahvesi kültürü 2013’te UNESCO Somut Olmayan Kültürel Miras listesine girdi.', source: { title: 'UNESCO — Turkish coffee culture and tradition', url: 'https://ich.unesco.org/en/RL/turkish-coffee-culture-and-tradition-00645' } },
-  { id: 'simit', kind: 'simit', name: 'Simit arabası', sign: 'SİMİT', street: 'meydan', s: 205, side: 1,
+  { id: 'kahve', kind: 'kahve', name: 'Ceneviz Cafe', sign: 'Ceneviz Cafe', street: 'meydan', s: 74, side: 1,
+    text: 'Fırçacı Sokak No: 4’te, kulenin dibinde. Oyunda masalarına oturup çay ya da kahve içebilirsin. Türk kahvesi kültürü 2013’te UNESCO Somut Olmayan Kültürel Miras listesine girdi. Cephesi ve masaları temsilîdir.', source: { title: 'UNESCO — Turkish coffee culture and tradition', url: 'https://ich.unesco.org/en/RL/turkish-coffee-culture-and-tradition-00645' } },
+  { id: 'simit', kind: 'simit', name: 'Simit arabası', sign: 'SİMİT', street: 'meydan', s: 259, side: 1,
     text: 'Susamlı simit İstanbul sokaklarının en tanıdık yiyeceğidir; seyyar camlı arabalarda satılır. Kule meydanında da sabahtan akşama simitçi bulunur.', source: { title: 'Wikipedia — Simit', url: 'https://en.wikipedia.org/wiki/Simit' } },
-  { id: 'lokum', kind: 'lokum', name: 'Lokum ve akide şekercisi', sign: 'LOKUM · AKİDE', street: 'serdar', s: 32, side: -1,
-    text: 'Lokum nişasta ve şekerle yapılır; gül, fıstık ve fındıklı çeşitleri vardır. Akide şekeri Osmanlı’da yeniçerilere ulufe günü dağıtılan sert şekerdi.', source: { title: 'Wikipedia — Turkish delight', url: 'https://en.wikipedia.org/wiki/Turkish_delight' } },
-  { id: 'cini', kind: 'cini', name: 'Çini ve seramik dükkânı', sign: 'ÇİNİ · SERAMİK', street: 'serdar', s: 52, side: 1,
-    text: 'Vitrindeki mavi-beyaz tabaklar İznik çinisinin desenlerini taklit eder. İznik çinisi 16. yüzyılda Osmanlı camilerinin duvarlarını süsledi.', source: { title: 'Wikipedia — İznik pottery', url: 'https://en.wikipedia.org/wiki/%C4%B0znik_pottery' } },
-  { id: 'antika', kind: 'antika', name: 'Antikacı', sign: 'ANTİKA', street: 'hendek', s: 34, side: 1,
-    text: 'Beyoğlu’nun eski sokaklarında antikacılar, gramofonlardan bakır cezvelere kadar şehrin eski eşyalarını satar.', source: W_GALATA },
-  { id: 'sahaf', kind: 'sahaf', name: 'Sahaf', sign: 'SAHAF', street: 'hendek', s: 56, side: -1,
-    text: 'Sahaf, eski ve ikinci el kitap satan dükkândır. Rafların arasında eski İstanbul kartpostalları ve haritalar da bulunur.', source: W_GALATA },
-  { id: 'firin', kind: 'firin', name: 'Fırın', sign: 'FIRIN', street: 'hendek', s: 72, side: 1,
-    text: 'Mahalle fırınları sabahın erken saatinde ekmek, poğaça ve açma çıkarır; sokak sabah bu kokuyla uyanır.', source: W_GALATA },
-  { id: 'dondurma', kind: 'dondurma', name: 'Dondurmacı', sign: 'DONDURMA', street: 'kule-sokak', s: 30, side: -1,
-    text: 'Salep ve sakızla yapılan dövme dondurma uzayan, sakızlı bir dokudadır; satıcısı külahı müşteriye uzatıp geri çekerek şov yapar.', source: { title: 'Wikipedia — Dondurma', url: 'https://en.wikipedia.org/wiki/Dondurma' } },
-  { id: 'kartpostal', kind: 'kartpostal', name: 'Kartpostal ve fotoğrafçı', sign: 'KARTPOSTAL', street: 'kule-sokak', s: 50, side: 1,
-    text: 'Galata Kulesi 19. yüzyıldan beri İstanbul kartpostallarının en sık görülen yapılarından biridir. Külahı 1965–67 onarımında bugünkü konik biçimine kavuştu.', source: { title: 'Wikipedia — Galata Tower', url: 'https://en.wikipedia.org/wiki/Galata_Tower' } },
+  { id: 'mevlevihane', kind: 'mevlevihane', name: 'Galata Mevlevîhanesi kapısı', sign: 'GALATA MEVLEVÎHANESİ', street: 'galip-dede', s: 100.5, side: 1,
+    text: 'İstanbul’un ilk Mevlevîhanesi 1491’de kuruldu; bugün müzedir ve semâ törenleriyle bilinir. Gerçekte kuleden yaklaşık 400 m uzaktadır; oyunda caddenin ucuna kondu.', source: { title: 'Wikipedia — Galata Mevlevi House', url: 'https://en.wikipedia.org/wiki/Galata_Mevlevi_House' } },
+  ...gercek,
 ];
 export const SHOPS_TO_SEE = 4;
 

@@ -241,9 +241,17 @@ export function Skyline() {
  * Arazi: `texture` tüm `extent`i kaplar; `near` verilirse kulenin çevresindeki `nearExtent` karede onun yerine
  * daha keskin yakın doku kullanılır (kenarda 200 m'lik yumuşak geçiş).
  */
+/** Terrain ağının (EXTENT_T m, SEG bölme) bir noktadaki yüzey yüksekliği: üstüne serilen yollar ağa oturur (landHeight ağın köşeleri arasında farklıdır) */
+const EXTENT_T = 9000, SEG = 220, NODE = new Map<number, number>();
+const nodeY = (i: number, j: number) => { const k = j * (SEG + 1) + i; let y = NODE.get(k); if (y === undefined) { const x = (i / SEG - 0.5) * EXTENT_T, z = (j / SEG - 0.5) * EXTENT_T; NODE.set(k, (y = isWater(x, z) ? -3 : landHeight(x, z))); } return y; };
+export function terrainY(x: number, z: number) {
+  const u = (x / EXTENT_T + 0.5) * SEG, v = (z / EXTENT_T + 0.5) * SEG, i = Math.min(SEG - 1, Math.max(0, Math.floor(u))), j = Math.min(SEG - 1, Math.max(0, Math.floor(v))), a = u - i, b = v - j;
+  const y00 = nodeY(i, j), y10 = nodeY(i + 1, j), y01 = nodeY(i, j + 1), y11 = nodeY(i + 1, j + 1);   // PlaneGeometry köşegeni: (i, j+1) – (i+1, j)
+  return -0.5 + (a + b <= 1 ? y00 + (y10 - y00) * a + (y01 - y00) * b : y11 + (y01 - y11) * (1 - a) + (y10 - y11) * (1 - b));
+}
 export function Terrain({ texture, extent, near, nearExtent = 0 }: { texture: THREE.Texture; extent: number; near?: THREE.Texture | null; nearExtent?: number }) {
   const geo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(extent, extent, 220, 220); g.rotateX(-Math.PI / 2);
+    const g = new THREE.PlaneGeometry(extent, extent, SEG, SEG); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, isWater(x, z) ? -3 : landHeight(x, z)); }
     g.computeVertexNormals(); return g;

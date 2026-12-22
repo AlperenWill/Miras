@@ -139,19 +139,16 @@ export function facadeTextures() {
 const canvas = (w: number, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 let plasterCache: THREE.CanvasTexture | null = null;
-/** Eskimiş sıva: açık gri lekeler, pencere altı akıntıları, dökülmüş yamalar. 512 px = 4 m (UV metre/4). */
+/** Sıva: yumuşak ton farkı ve hafif yağmur izi (çatlak, leke ve yazı çizilmez). 512 px = 4 m (UV metre/4). */
 export function plasterTexture() {
   if (plasterCache) return plasterCache;
   const N = 512, cv = canvas(N), g = cv.getContext('2d')!, r = rng(41);
   g.fillStyle = '#f2f2f2'; g.fillRect(0, 0, N, N);
   for (let i = 0; i < 90; i++) { const x = r() * N, y = r() * N, rad = 20 + r() * 90, v = r() < 0.5 ? 0 : 255, gr = g.createRadialGradient(x, y, 0, x, y, rad);
     gr.addColorStop(0, `rgba(${v},${v},${v},${0.04 + r() * 0.06})`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
-  for (let i = 0; i < 26; i++) { const x = r() * N, len = 60 + r() * 220, gr = g.createLinearGradient(0, 0, 0, len); gr.addColorStop(0, 'rgba(70,60,50,.16)'); gr.addColorStop(1, 'rgba(70,60,50,0)');
+  for (let i = 0; i < 12; i++) { const x = r() * N, len = 60 + r() * 220, gr = g.createLinearGradient(0, 0, 0, len); gr.addColorStop(0, 'rgba(70,60,50,.08)'); gr.addColorStop(1, 'rgba(70,60,50,0)');
     g.save(); g.translate(x, r() * N); g.fillStyle = gr; g.fillRect(0, 0, 2 + r() * 10, len); g.restore(); }
-  for (let i = 0; i < 7; i++) { const x = r() * N, y = r() * N; g.fillStyle = 'rgba(150,135,118,.35)'; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) g.lineTo(x + (r() - 0.3) * 40, y + (r() - 0.3) * 30); g.fill(); }
   for (let i = 0; i < 9000; i++) { g.fillStyle = r() < 0.5 ? `rgba(0,0,0,${r() * 0.06})` : `rgba(255,255,255,${r() * 0.08})`; g.fillRect(r() * N, r() * N, 2, 2); }
-  g.strokeStyle = 'rgba(60,50,40,.18)'; g.lineWidth = 1;
-  for (let i = 0; i < 6; i++) { let x = r() * N, y = r() * N; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (r() - 0.5) * 18; y += r() * 14; g.lineTo(x, y); } g.stroke(); }
   return (plasterCache = tex(cv, true, 1));
 }
 
@@ -209,36 +206,22 @@ export function fillerFacadeTexture() {
 
 /* ---------- meydan atlası: pencere, kepenk, vitrin, tabela, tente, kapı, korkuluk tek dokuda (tek çizim çağrısı) ---------- */
 export type AtlasRect = [number, number, number, number];   // u0, v0 (alt), u1, v1 (üst)
-export type VitrinKind = 'muzik' | 'ney' | 'mevlevihane' | 'simit' | 'kahve' | 'lokum' | 'cini' | 'antika' | 'sahaf' | 'firin' | 'dondurma' | 'kartpostal';
+type Ozel = 'simit' | 'mevlevihane';
 export interface MeydanAtlas {
   texture: THREE.CanvasTexture;
-  window: AtlasRect[]; door: AtlasRect[]; shutter: AtlasRect[]; interior: AtlasRect[]; awning: AtlasRect[]; sign: AtlasRect[];
-  special: Record<string, AtlasRect>; specialSign: Record<string, AtlasRect>;
+  window: AtlasRect[]; door: AtlasRect[]; shutter: AtlasRect[];
+  special: Record<Ozel, AtlasRect>; specialSign: Record<Ozel, AtlasRect>;
   railing: AtlasRect; flag: AtlasRect; check: AtlasRect; ac: AtlasRect; banner: AtlasRect; poster: AtlasRect; glass: AtlasRect;
 }
-export const GENERIC_SIGNS: [string, string, string][] = [   // metin, zemin, yazı
-  ['BAKKAL', '#1f4d3a', '#f3e6c4'], ['BÜFE', '#7a1f24', '#ffffff'], ['KUAFÖR', '#1d1d1f', '#e8c46a'], ['TERZİ', '#2c3e64', '#ffffff'],
-  ['HEDİYELİK EŞYA', '#5b2333', '#f6dfa8'], ['CAFE', '#0f5a44', '#bff5c8'], ['LOKANTA', '#6b3a1c', '#ffe3a3'], ['OTEL', '#f1ece2', '#26324a'],
-  ['ECZANE', '#ffffff', '#c8102e'], ['BUTİK', '#111111', '#ffffff'], ['NAZAR', '#14427a', '#ffffff'], ['SANAT GALERİSİ', '#2a2a2a', '#d9c28c'],
-  ['KUYUMCU', '#1d1d1f', '#d9b45a'], ['HALI · KİLİM', '#7a1f24', '#f3d9a0'], ['ÇİÇEKÇİ', '#f4f0e6', '#3f7a3a'], ['BAHARAT', '#8e3b12', '#ffe3a3'],
-  ['SAATÇİ', '#26324a', '#e8d6a8'], ['OPTİK', '#ffffff', '#1f4d7a'], ['AYAKKABI', '#3a2a22', '#ffffff'], ['MOZAİK LAMBA', '#14313f', '#f2b84b'],
-  ['MEYHANE', '#2f4a3a', '#f3e6c4'], ['TATLICI', '#f8e9ef', '#a3164a'], ['PLAK', '#111111', '#f2d23c'], ['KIRTASİYE', '#1f5b9a', '#ffffff'],
-];
-/** Açık genel dükkânlar: tabela (GENERIC_SIGNS sırası) + ona uyan vitrin içi (interior sırası). Her biri bir kez kullanılır, sonra deste yeniden karışır. */
-export const GENERIC_SHOPS: [sign: number, interior: number][] = [
-  [0, 0], [2, 10], [3, 1], [10, 2], [19, 3], [5, 8], [6, 4], [8, 9], [11, 6], [12, 5], [13, 7], [14, 11], [15, 12], [16, 13], [17, 14], [18, 15], [9, 1], [20, 4],
-];
-/** Kepenkli dükkânların tabelaları (açık dükkânlarda olmayanlar dahil) */
-export const CLOSED_SIGNS = [1, 4, 7, 9, 20, 21, 22, 23, 0, 3, 13, 17];
 let atlasCache: { key: string; a: MeydanAtlas } | null = null;
-/** 2048² atlas. `specials`: [id, tür, tabela metni] */
-export function meydanAtlas(specials: [string, VitrinKind, string][]): MeydanAtlas {
-  const key = specials.map((s) => s.join(':')).join('|');
+/** Atlas; işletme tabelaları ayrı dokudadır (signAtlas) */
+export function meydanAtlas(): MeydanAtlas {
+  const key = 'meydan', specials: [Ozel, string][] = [['simit', 'SİMİT'], ['mevlevihane', 'GALATA MEVLEVÎHANESİ']];
   if (atlasCache && atlasCache.key === key) return atlasCache.a;
-  const S = 2048, SH = 2816, cv = canvas(S, SH), g = cv.getContext('2d')!, r = rng(91);   // 2048 geniş, 2816 yüksek (ek vitrin ve tabela sırası)
+  const S = 2048, SH = 1024, cv = canvas(S, SH), g = cv.getContext('2d')!, r = rng(91);   
   g.clearRect(0, 0, S, SH);
   const R = (x: number, y: number, w: number, h: number): AtlasRect => [(x + 2) / S, 1 - (y + h - 2) / SH, (x + w - 2) / S, 1 - (y + 2) / SH];
-  const a = { window: [], door: [], shutter: [], interior: [], awning: [], sign: [], special: {}, specialSign: {} } as unknown as MeydanAtlas;
+  const a = { window: [], door: [], shutter: [], special: {}, specialSign: {} } as unknown as MeydanAtlas;
 
   // --- pencereler (128×256): 0 beyaz çift kanat, 1 ahşap+perde, 2 beyaz+yarı jaluzi, 3 yeşil panjur, 4 kahve panjur, 5 içi ışıklı, 6 kemerli (alfa), 7 PVC+perde
   const glassFill = (x: number, y: number, w: number, h: number, lit = false) => { const gr = g.createLinearGradient(x, y, x + w, y + h);
@@ -295,68 +278,39 @@ export function meydanAtlas(specials: [string, VitrinKind, string][]): MeydanAtl
     g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y, 10, 256); g.fillRect(x + 246, y, 10, 256);
     a.shutter.push(R(x, y, 256, 256));
   }
-  // --- genel vitrinler (256×256): sıcak ışıklı iç mekân
-  const shelf = (x: number, y: number, w: number, rows: number, item: (ix: number, iy: number) => void) => { for (let rr = 0; rr < rows; rr++) { const yy = y + 40 + rr * 52; g.fillStyle = '#5a4030'; g.fillRect(x + 10, yy + 40, w - 20, 5); for (let ix = x + 16; ix < x + w - 24; ix += 18) item(ix, yy + 40); } };
-  const room = (x: number, y: number, wall: string) => { const gr = g.createLinearGradient(x, y, x, y + 256); gr.addColorStop(0, wall); gr.addColorStop(1, '#2a2018'); g.fillStyle = gr; g.fillRect(x, y, 256, 256); g.fillStyle = 'rgba(255,220,160,.35)'; g.beginPath(); g.ellipse(x + 128, y + 20, 110, 30, 0, 0, Math.PI * 2); g.fill(); };
-  const frameGlass = (x: number, y: number) => { g.fillStyle = 'rgba(190,215,235,.10)'; g.beginPath(); g.moveTo(x, y + 90); g.lineTo(x + 120, y); g.lineTo(x + 170, y); g.lineTo(x, y + 150); g.fill(); g.strokeStyle = '#1e1c1a'; g.lineWidth = 10; g.strokeRect(x + 5, y + 5, 246, 246); g.lineWidth = 6; g.beginPath(); g.moveTo(x + 128, y); g.lineTo(x + 128, y + 256); g.stroke(); };
-  const pick = <T,>(arr: T[]) => arr[(r() * arr.length) | 0];
-  const interiors: ((x: number, y: number) => void)[] = [
-    (x, y) => { room(x, y, '#d9c7a4'); shelf(x, y, 256, 4, (ix, iy) => { g.fillStyle = pick(['#d23b2e', '#f2c230', '#2f7fc1', '#3aa04a', '#f07f2c', '#ffffff']); g.fillRect(ix, iy - 14 - r() * 14, 13, 30); }); },   // bakkal
-    (x, y) => { room(x, y, '#e8ddd0'); g.fillStyle = '#444'; g.fillRect(x + 20, y + 60, 216, 4); for (let ix = x + 26; ix < x + 230; ix += 22) { g.fillStyle = pick(['#a6343a', '#25344f', '#e8d6b0', '#6b8f71', '#1d1d1d', '#c97b52']); g.beginPath(); g.moveTo(ix, y + 64); g.lineTo(ix + 20, y + 64); g.lineTo(ix + 24, y + 160); g.lineTo(ix - 4, y + 160); g.fill(); } },   // butik
-    (x, y) => { room(x, y, '#2b3a55'); for (let i = 0; i < 26; i++) { const cx = x + 20 + r() * 216, cy = y + 30 + r() * 150, rr = 7 + r() * 9; g.fillStyle = '#1f4fa8'; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, rr * 0.6, 0, 7); g.fill(); g.fillStyle = '#7fc4f0'; g.beginPath(); g.arc(cx, cy, rr * 0.4, 0, 7); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(cx, cy, rr * 0.2, 0, 7); g.fill(); } },   // nazarlık
-    (x, y) => { room(x, y, '#3a2a22'); for (let i = 0; i < 14; i++) { const cx = x + 20 + (i % 5) * 50, cy = y + 30 + Math.floor(i / 5) * 60; g.fillStyle = pick(['#ff9f43', '#e84393', '#00b894', '#fdcb6e', '#0984e3', '#d63031']); g.beginPath(); g.ellipse(cx, cy + 20, 15, 18, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(cx - 2, cy, 4, 6); g.strokeStyle = '#c9a55a'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, y); g.lineTo(cx, cy + 2); g.stroke(); } },   // mozaik lamba
-    (x, y) => { room(x, y, '#e0d3bd'); for (const tx of [x + 40, x + 150]) { g.fillStyle = '#f5f1e8'; g.fillRect(tx, y + 150, 70, 8); g.fillStyle = '#5a3d2a'; g.fillRect(tx + 32, y + 158, 6, 60); g.fillStyle = '#3a2a20'; g.fillRect(tx - 10, y + 165, 14, 50); g.fillRect(tx + 66, y + 165, 14, 50); } },   // lokanta
-    (x, y) => { room(x, y, '#141414'); for (let i = 0; i < 40; i++) { g.fillStyle = pick(['#f5d77a', '#ffffff', '#e0b84c']); g.fillRect(x + 20 + r() * 216, y + 80 + r() * 90, 3, 3); } g.fillStyle = '#2a2a2a'; g.fillRect(x + 10, y + 180, 236, 40); },   // kuyumcu
-    (x, y) => { room(x, y, '#f0ede6'); for (let i = 0; i < 5; i++) { const fx = x + 18 + i * 46, fy = y + 50 + (i % 2) * 30; g.fillStyle = '#2a2622'; g.fillRect(fx, fy, 40, 52); g.fillStyle = pick(['#d9a441', '#4a7fb5', '#c0504d', '#6b9e6b', '#e8c39e']); g.fillRect(fx + 4, fy + 4, 32, 44); } },   // galeri
-    (x, y) => { room(x, y, '#c9a27a'); shelf(x, y, 256, 3, (ix, iy) => { g.fillStyle = pick(['#8a2b2b', '#c46b2b', '#e2c27a', '#2b4f8a']); g.beginPath(); g.arc(ix + 6, iy - 10, 9, 0, 7); g.fill(); }); g.fillStyle = '#b53'; g.fillRect(x + 20, y + 200, 216, 30); for (let k = 0; k < 8; k++) { g.fillStyle = pick(['#a3161f', '#1f4d7a', '#e0b84c']); g.fillRect(x + 22 + k * 27, y + 202, 22, 26); } },   // halı-kilim
-  ];
-  // ek vitrinler (2. sıra, y 2048): kafe, eczane, kuaför, çiçekçi, baharatçı, saatçi, optik, ayakkabıcı
-  const counter = (x: number, y: number, col: string) => { g.fillStyle = col; g.fillRect(x + 8, y + 176, 240, 64); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x + 8, y + 176, 240, 5); };
-  interiors.push(
-    (x, y) => { room(x, y, '#d8c3a5'); g.fillStyle = '#2a1d14'; g.fillRect(x + 20, y + 30, 216, 60); g.fillStyle = '#f3e6c4'; g.font = 'bold 15px sans-serif'; for (let k = 0; k < 4; k++) g.fillRect(x + 32, y + 42 + k * 12, 90 + r() * 80, 4); counter(x, y, '#6b4a32'); g.fillStyle = '#b9b9b6'; g.fillRect(x + 150, y + 130, 60, 46); g.fillStyle = '#333'; g.fillRect(x + 160, y + 150, 10, 20); for (let k = 0; k < 5; k++) { g.fillStyle = '#fff'; g.fillRect(x + 30 + k * 22, y + 160, 14, 16); } },   // kafe
-    (x, y) => { room(x, y, '#f4f6f4'); shelf(x, y, 256, 3, (ix, iy) => { g.fillStyle = pick(['#ffffff', '#e8f1f8', '#d8eedd', '#fbe9e7']); g.fillRect(ix, iy - 20, 14, 20); g.fillStyle = pick(['#2a8a4a', '#c8102e', '#1f5b9a']); g.fillRect(ix + 2, iy - 14, 10, 4); }); g.fillStyle = '#2bb24c'; g.fillRect(x + 108, y + 196, 40, 12); g.fillRect(x + 122, y + 182, 12, 40); },   // eczane
-    (x, y) => { room(x, y, '#e9e4dc'); for (const mx of [x + 22, x + 100, x + 178]) { g.fillStyle = '#c9d6df'; g.fillRect(mx, y + 40, 56, 90); g.strokeStyle = '#1d1d1f'; g.lineWidth = 4; g.strokeRect(mx, y + 40, 56, 90); g.fillStyle = '#1d1d1f'; g.fillRect(mx + 8, y + 150, 40, 34); g.fillRect(mx + 24, y + 184, 8, 40); } },   // kuaför
-    (x, y) => { room(x, y, '#eef3e6'); for (let i = 0; i < 9; i++) { const cx = x + 22 + (i % 5) * 52 + (i > 4 ? 26 : 0), cy = y + 150 - (i > 4 ? 70 : 0); g.fillStyle = '#6d6a60'; g.fillRect(cx - 14, cy + 20, 28, 40); g.fillStyle = '#3f7a3a'; g.beginPath(); g.arc(cx, cy + 6, 20, 0, 7); g.fill(); for (let k = 0; k < 6; k++) { g.fillStyle = pick(['#e84a5f', '#f7d046', '#ffffff', '#b05cc6', '#ff8c42']); g.beginPath(); g.arc(cx + (r() - 0.5) * 30, cy + (r() - 0.5) * 24, 6, 0, 7); g.fill(); } } },   // çiçekçi
-    (x, y) => { room(x, y, '#b98a5a'); for (let k = 0; k < 8; k++) { const cx = x + 20 + (k % 4) * 58, cy = y + 70 + Math.floor(k / 4) * 90; g.fillStyle = '#d9c7a1'; g.fillRect(cx, cy + 10, 48, 60); g.fillStyle = ['#c0392b', '#e67e22', '#f1c40f', '#7d5a3c', '#5a7d2a', '#8e2b1f', '#d35400', '#b7950b'][k]; g.beginPath(); g.ellipse(cx + 24, cy + 12, 24, 10, 0, 0, 7); g.fill(); } },   // baharat
-    (x, y) => { room(x, y, '#3a2c24'); for (let k = 0; k < 9; k++) { const cx = x + 40 + (k % 3) * 88, cy = y + 50 + Math.floor(k / 3) * 66, rr = 18 + (k % 2) * 6; g.fillStyle = '#c9a55a'; g.beginPath(); g.arc(cx, cy, rr + 4, 0, 7); g.fill(); g.fillStyle = '#f4efe2'; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fill(); g.strokeStyle = '#222'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + rr * 0.6 * Math.cos(k), cy + rr * 0.6 * Math.sin(k)); g.moveTo(cx, cy); g.lineTo(cx, cy - rr * 0.8); g.stroke(); } },   // saatçi
-    (x, y) => { room(x, y, '#f2efe9'); for (let row = 0; row < 4; row++) { g.fillStyle = '#d9d4cc'; g.fillRect(x + 14, y + 60 + row * 44, 228, 4); for (let k = 0; k < 6; k++) { const cx = x + 32 + k * 38, cy = y + 50 + row * 44; g.strokeStyle = pick(['#1d1d1f', '#8a5a2b', '#a3161f', '#1f4d7a']); g.lineWidth = 3; g.beginPath(); g.arc(cx - 7, cy, 7, 0, 7); g.arc(cx + 7, cy, 7, Math.PI, Math.PI * 3); g.stroke(); } } },   // optik
-    (x, y) => { room(x, y, '#e6ddd0'); shelf(x, y, 256, 3, (ix, iy) => { g.fillStyle = pick(['#2a2a2a', '#7a4a2a', '#f2f2f2', '#a3161f', '#1f4d7a']); g.beginPath(); g.moveTo(ix, iy); g.lineTo(ix + 22, iy); g.lineTo(ix + 22, iy - 8); g.lineTo(ix + 8, iy - 14); g.lineTo(ix, iy - 14); g.fill(); }); },   // ayakkabı
-  );
-  interiors.forEach((f, k) => { const x = (k % 8) * 256, y = k < 8 ? 512 : 2048; f(x, y); frameGlass(x, y); a.interior.push(R(x, y, 256, 256)); });
-
-  // --- özel vitrinler (256×256): dükkân türüne göre mal
-  const ud = (cx: number, cy: number, s: number, col = '#8a5a2b') => { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy + 22 * s, 20 * s, 26 * s, 0, 0, 7); g.fill(); g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(cx, cy + 18 * s, 5 * s, 0, 7); g.fill(); g.fillStyle = col; g.fillRect(cx - 3 * s, cy - 30 * s, 6 * s, 30 * s); g.fillStyle = '#2a1a10'; g.fillRect(cx - 4 * s, cy - 34 * s, 8 * s, 6 * s); };
-  const guitar = (cx: number, cy: number, col: string) => { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy + 30, 17, 15, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(cx, cy + 8, 13, 12, 0, 0, 7); g.fill(); g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(cx, cy + 20, 5, 0, 7); g.fill(); g.fillStyle = '#3a2516'; g.fillRect(cx - 3, cy - 42, 6, 46); };
-  const drawSpecial: Record<VitrinKind, (x: number, y: number) => void> = {
-    muzik: (x, y) => { room(x, y, '#c08a52'); ud(x + 45, y + 70, 1.1); ud(x + 110, y + 62, 1.2, '#a8743c'); guitar(x + 175, y + 80, '#c4472d'); guitar(x + 220, y + 76, '#d9a441'); ud(x + 70, y + 160, 1, '#6e4521'); g.fillStyle = '#9b6b3a'; g.beginPath(); g.ellipse(x + 160, y + 205, 26, 14, 0, 0, 7); g.fill(); g.fillStyle = '#e8d9b8'; g.beginPath(); g.ellipse(x + 160, y + 198, 24, 7, 0, 0, 7); g.fill(); g.fillStyle = '#9b6b3a'; g.fillRect(x + 145, y + 200, 30, 40); },
-    ney: (x, y) => { room(x, y, '#3f5a46'); for (let k = 0; k < 16; k++) { const px = x + 16 + k * 14; g.fillStyle = k % 3 ? '#d8c38f' : '#c7ad72'; g.fillRect(px, y + 30 + (k % 2) * 8, 6, 170); for (let j = 0; j < 4; j++) { g.fillStyle = 'rgba(80,60,30,.6)'; g.fillRect(px, y + 70 + j * 32, 6, 2); } } ud(x + 200, y + 150, 1, '#7a4a22'); },
+  // --- mevlevîhane kapısı ve simit camekânı (256×256)
+  const drawSpecial: Record<Ozel, (x: number, y: number) => void> = {
     mevlevihane: (x, y) => { g.fillStyle = '#e6dcc6'; g.fillRect(x, y, 256, 256); g.fillStyle = '#2f4a3a'; g.beginPath(); g.moveTo(x + 40, y + 256); g.lineTo(x + 40, y + 110); g.arc(x + 128, y + 110, 88, Math.PI, 0); g.lineTo(x + 216, y + 256); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 4; g.beginPath(); g.moveTo(x + 128, y + 30); g.lineTo(x + 128, y + 256); g.stroke(); for (const px of [x + 60, x + 140]) for (const py of [y + 120, y + 190]) g.strokeRect(px, py, 56, 56); g.fillStyle = '#c9a55a'; g.beginPath(); g.arc(x + 118, y + 170, 4, 0, 7); g.arc(x + 138, y + 170, 4, 0, 7); g.fill(); },
     simit: (x, y) => { g.fillStyle = '#f3e7cf'; g.fillRect(x, y, 256, 256); for (let row = 0; row < 5; row++) for (let k = 0; k < 6; k++) { const cx = x + 26 + k * 41 + (row % 2) * 18, cy = y + 40 + row * 44; g.strokeStyle = '#a5652a'; g.lineWidth = 12; g.beginPath(); g.ellipse(cx, cy, 16, 12, 0, 0, 7); g.stroke(); g.fillStyle = 'rgba(250,240,210,.8)'; for (let s = 0; s < 6; s++) g.fillRect(cx - 14 + r() * 28, cy - 12 + r() * 6, 2, 2); } g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 6; g.strokeRect(x + 3, y + 3, 250, 250); },
-    kahve: (x, y) => { room(x, y, '#8a5a3a'); shelf(x, y, 256, 2, (ix, iy) => { g.fillStyle = '#b87333'; g.beginPath(); g.moveTo(ix, iy); g.lineTo(ix + 12, iy); g.lineTo(ix + 10, iy - 16); g.lineTo(ix + 2, iy - 16); g.fill(); g.fillRect(ix + 10, iy - 14, 8, 3); }); for (const tx of [x + 50, x + 170]) { g.fillStyle = '#f2ead8'; g.beginPath(); g.ellipse(tx, y + 190, 34, 8, 0, 0, 7); g.fill(); g.fillStyle = '#3a2a20'; g.fillRect(tx - 3, y + 192, 6, 50); g.fillStyle = '#fff'; g.fillRect(tx - 10, y + 178, 8, 9); g.fillRect(tx + 6, y + 178, 8, 9); } },
-    lokum: (x, y) => { room(x, y, '#f0dfe2'); for (let row = 0; row < 4; row++) { const yy = y + 40 + row * 52, col = ['#e88fae', '#9ccf6e', '#f6f1e6', '#f4c542', '#d9534f'][row % 5]; g.fillStyle = '#c0c0c0'; g.fillRect(x + 12, yy + 30, 232, 6); for (let k = 0; k < 12; k++) { g.fillStyle = k % 4 === 3 ? '#9ccf6e' : col; g.fillRect(x + 16 + k * 19, yy + 12 + (k % 2) * 2, 15, 16); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x + 16 + k * 19, yy + 12, 15, 3); } } for (let k = 0; k < 4; k++) { g.fillStyle = 'rgba(220,240,255,.5)'; g.fillRect(x + 20 + k * 58, y + 210, 40, 40); g.fillStyle = ['#e74c3c', '#f39c12', '#27ae60', '#8e44ad'][k]; g.fillRect(x + 24 + k * 58, y + 226, 32, 22); } },
-    cini: (x, y) => { room(x, y, '#f2f0ea'); for (let row = 0; row < 3; row++) for (let k = 0; k < 4; k++) { const cx = x + 36 + k * 61, cy = y + 50 + row * 70, rr = 26; g.fillStyle = '#fbfbfb'; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fill(); g.strokeStyle = '#1d4fa0'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, rr - 3, 0, 7); g.stroke(); g.fillStyle = (row + k) % 3 === 0 ? '#c0392b' : '#1d4fa0'; for (let p = 0; p < 6; p++) { const an = (p / 6) * Math.PI * 2; g.beginPath(); g.ellipse(cx + Math.cos(an) * 12, cy + Math.sin(an) * 12, 5, 3, an, 0, 7); g.fill(); } g.fillStyle = '#2e8b57'; g.beginPath(); g.arc(cx, cy, 5, 0, 7); g.fill(); } },
-    antika: (x, y) => { room(x, y, '#6b4a32'); g.fillStyle = '#c9a55a'; g.beginPath(); g.moveTo(x + 60, y + 140); g.lineTo(x + 20, y + 60); g.quadraticCurveTo(x + 70, y + 50, x + 90, y + 80); g.closePath(); g.fill(); g.fillStyle = '#4a2f1d'; g.fillRect(x + 40, y + 140, 50, 40); for (let i = 0; i < 4; i++) { g.fillStyle = '#b87333'; g.beginPath(); g.arc(x + 130 + i * 30, y + 190, 12, 0, 7); g.fill(); } g.strokeStyle = '#c9a55a'; g.lineWidth = 6; g.strokeRect(x + 140, y + 40, 80, 100); g.fillStyle = '#3a5a6a'; g.fillRect(x + 146, y + 46, 68, 88); g.fillStyle = '#e6d8a8'; g.beginPath(); g.arc(x + 200, y + 20, 14, 0, 7); g.fill(); },
-    sahaf: (x, y) => { room(x, y, '#4a3626'); for (let row = 0; row < 4; row++) { const yy = y + 24 + row * 56; g.fillStyle = '#2e2016'; g.fillRect(x + 8, yy + 48, 240, 6); for (let bx = x + 10; bx < x + 244;) { const w = 6 + r() * 9, h = 30 + r() * 16; g.fillStyle = pick(['#7a1f24', '#1f3d6b', '#2e5d3a', '#c9a55a', '#d8cbb0', '#5b2a4a', '#8a5a2b', '#1d1d1d']); g.fillRect(bx, yy + 48 - h, w, h); bx += w + 1; } } },
-    firin: (x, y) => { room(x, y, '#e6c38f'); for (let row = 0; row < 3; row++) { const yy = y + 50 + row * 62; g.fillStyle = '#8a8a8a'; g.fillRect(x + 12, yy + 24, 232, 4); for (let k = 0; k < 6; k++) { g.fillStyle = pick(['#c4823a', '#b0702c', '#d9a05a']); g.beginPath(); g.ellipse(x + 34 + k * 38, yy + 12, 16, 10, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,240,200,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 26 + k * 38, yy + 8); g.lineTo(x + 40 + k * 38, yy + 14); g.stroke(); } } },
-    dondurma: (x, y) => { room(x, y, '#f3ece0'); g.fillStyle = '#d0d4d8'; g.fillRect(x + 10, y + 150, 236, 90); for (let k = 0; k < 6; k++) { g.fillStyle = ['#f7e7c6', '#c46b8a', '#6bc48a', '#8a5a3a', '#f2d23c', '#e8e8e8'][k]; g.beginPath(); g.ellipse(x + 32 + k * 38, y + 160, 16, 9, 0, 0, 7); g.fill(); } g.fillStyle = '#c0392b'; g.fillRect(x + 100, y + 40, 40, 26); g.fillStyle = '#1d1d1d'; g.fillRect(x + 118, y + 34, 4, 8); for (let k = 0; k < 5; k++) { g.fillStyle = '#d9a05a'; g.beginPath(); g.moveTo(x + 30 + k * 46, y + 120); g.lineTo(x + 40 + k * 46, y + 90); g.lineTo(x + 20 + k * 46, y + 90); g.fill(); g.fillStyle = '#f7e7c6'; g.beginPath(); g.arc(x + 30 + k * 46, y + 86, 10, 0, 7); g.fill(); } },
-    kartpostal: (x, y) => { room(x, y, '#ece6da'); for (let row = 0; row < 4; row++) for (let k = 0; k < 6; k++) { const px = x + 14 + k * 39, py = y + 24 + row * 54, gr = g.createLinearGradient(px, py, px, py + 44); gr.addColorStop(0, pick(['#3a6ea5', '#5aa0d8', '#f2b36b', '#1f2f5a'])); gr.addColorStop(1, pick(['#f2d4a0', '#d97b4a', '#8fb3c9'])); g.fillStyle = gr; g.fillRect(px, py, 34, 46); g.fillStyle = '#222'; g.fillRect(px + 15, py + 16, 5, 26); g.beginPath(); g.moveTo(px + 13, py + 17); g.lineTo(px + 17.5, py + 6); g.lineTo(px + 22, py + 17); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(px, py, 34, 46); } },
   };
-  specials.forEach(([id, kind], k) => { const x = (k % 8) * 256, y = 768 + Math.floor(k / 8) * 256; drawSpecial[kind](x, y); if (kind !== 'mevlevihane' && kind !== 'simit') frameGlass(x, y); a.special[id] = R(x, y, 256, 256); });
-  // --- tenteler (256×256, 4 adet): dikey çizgili / düz
-  const awnCols: [string, string][] = [['#a3161f', '#f4ede0'], ['#1f5b3a', '#f4ede0'], ['#7a1f24', '#7a1f24'], ['#2b2b2b', '#2b2b2b']];
-  awnCols.forEach(([c1, c2], k) => { const x = 1024 + k * 256, y = 1024; for (let s = 0; s < 8; s++) { g.fillStyle = s % 2 ? c2 : c1; g.fillRect(x + s * 32, y, 32, 256); } g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x, y + 230, 256, 26); a.awning.push(R(x, y, 256, 256)); });
-
+  specials.forEach(([kind], k) => { drawSpecial[kind](k * 256, 512); a.special[kind] = R(k * 256, 512, 256, 256); });
   // --- tabelalar (512×128)
   const signBoard = (x: number, y: number, text: string, bg: string, fg: string, gold = false) => {
     g.fillStyle = bg; g.fillRect(x, y, 512, 128); g.strokeStyle = gold ? '#c9a55a' : 'rgba(255,255,255,.35)'; g.lineWidth = 6; g.strokeRect(x + 8, y + 8, 496, 112);
     let fs = 78; g.font = `bold ${fs}px "Trebuchet MS", "DejaVu Sans", sans-serif`; while (g.measureText(text).width > 450 && fs > 24) { fs -= 4; g.font = `bold ${fs}px "Trebuchet MS", "DejaVu Sans", sans-serif`; }
     g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x + 256, y + 68); g.textBaseline = 'alphabetic';
   };
-  GENERIC_SIGNS.forEach(([t, bg, fg], k) => { const x = (k % 4) * 512, y = k < 12 ? 1280 + Math.floor(k / 4) * 128 : 2304 + Math.floor((k - 12) / 4) * 128; signBoard(x, y, t, bg, fg); a.sign.push(R(x, y, 512, 128)); });
-  const specialBg: Record<VitrinKind, [string, string]> = { muzik: ['#1d1d1f', '#e8c46a'], ney: ['#22402f', '#f3e6c4'], mevlevihane: ['#e9e2d0', '#2f4a3a'], simit: ['#b3261e', '#ffffff'], kahve: ['#3b2418', '#f0d39a'],
-    lokum: ['#8a1f4a', '#fde8f0'], cini: ['#1d4fa0', '#ffffff'], antika: ['#2a2622', '#d9c28c'], sahaf: ['#5b2a22', '#f3e6c4'], firin: ['#f3e6c4', '#7a3b1c'], dondurma: ['#ffffff', '#c0392b'], kartpostal: ['#26324a', '#ffffff'] };
-  specials.forEach(([id, kind, text], k) => { const x = (k % 4) * 512, y = 1664 + Math.floor(k / 4) * 128; signBoard(x, y, text, specialBg[kind][0], specialBg[kind][1], true); a.specialSign[id] = R(x, y, 512, 128); });
+  specials.filter(([, text]) => text).forEach(([kind, text], k) => { const x = k * 512, y = 768; signBoard(x, y, text, kind === 'simit' ? '#b3261e' : '#e9e2d0', kind === 'simit' ? '#ffffff' : '#2f4a3a', true); a.specialSign[kind] = R(x, y, 512, 128); });
 
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true;
   a.texture = t; atlasCache = { key, a }; return a;
+}
+
+/* ---------- işletme tabelaları: her dükkâna bir şerit (512×84), ayrı doku ---------- */
+const TABELA: [string, string, string][] = [   // zemin, yazı, çizgi
+  ['#1d1d1f', '#f2ead8', '#c9a55a'], ['#22402f', '#f3e6c4', '#f3e6c4'], ['#5b1f22', '#fbeed3', '#d9b45a'], ['#f4efe4', '#2a2622', '#8a6a44'], ['#26324a', '#ffffff', '#9fb4d0'], ['#3b2418', '#f0d39a', '#f0d39a'], ['#e8e2d6', '#7a1f24', '#7a1f24'], ['#14474f', '#f6f1e6', '#e0b84c'], ['#6b3a1c', '#ffe9c0', '#ffe9c0'], ['#ffffff', '#1d1d1f', '#b9b2a6'],
+];
+const YAZI = ['bold 50px Georgia, "DejaVu Serif", serif', '600 48px "Trebuchet MS", "DejaVu Sans", sans-serif', 'bold 46px "Arial Narrow", "DejaVu Sans Condensed", sans-serif', 'italic 600 50px Georgia, "DejaVu Serif", serif'];
+let signCache: { key: string; t: THREE.CanvasTexture; rect: Record<string, AtlasRect> } | null = null;
+export function signAtlas(signs: [id: string, text: string][]) {
+  const key = signs.map((x) => x[1]).join('|'); if (signCache?.key === key) return signCache;
+  const W = 2048, RH = 84, rows = Math.ceil(signs.length / 4), H = THREE.MathUtils.ceilPowerOfTwo(rows * RH), cv = canvas(W, H), g = cv.getContext('2d')!, rect: Record<string, AtlasRect> = {};
+  signs.forEach(([id, text], k) => {
+    const x = (k % 4) * 512, y = Math.floor(k / 4) * RH, h = (k * 7 + text.length * 3) % TABELA.length, [bg, fg, line] = TABELA[h], font = YAZI[(k * 5 + text.length) % YAZI.length];
+    g.fillStyle = bg; g.fillRect(x, y, 512, RH); g.strokeStyle = line; g.lineWidth = 3; if (k % 3) g.strokeRect(x + 7, y + 7, 498, RH - 14); else { g.beginPath(); g.moveTo(x + 40, y + RH - 12); g.lineTo(x + 472, y + RH - 12); g.stroke(); }
+    let size = Number(/(\d+)px/.exec(font)![1]); g.font = font; while (g.measureText(text).width > 466 && size > 20) { size -= 2; g.font = font.replace(/\d+px/, `${size}px`); }
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x + 256, y + RH / 2 + 1);
+    rect[id] = [(x + 1) / W, 1 - (y + RH - 1) / H, (x + 511) / W, 1 - (y + 1) / H];
+  });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (signCache = { key, t, rect });
 }

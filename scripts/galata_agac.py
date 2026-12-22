@@ -6,14 +6,14 @@ park/bahçe/mezarlık alanları seyrek ve rastgele (tohumlu) doldurulur. Bina ta
 Mezarlıklardakiler servidir (İstanbul mezarlıklarının bilinen görünümü).
 Kaynak: Overture Maps (base/land, base/land_use, buildings/building; OpenStreetMap, ODbL). https://docs.overturemaps.org/
 Kullanım: python galata_agac.py land.parquet land_use.parquet building.parquet çıktı.bin
-Biçim: uint32 sayı; her ağaç için int16 x·10, int16 z·10 (m, kuleye göre; x doğu, z güney), uint8 tür (0 yaprak, 1 servi), uint8 boy·10
+Biçim: uint32 sayı; her ağaç için int16 x·5, int16 z·5 (m, kuleye göre; x doğu, z güney), uint8 tür (0 yaprak, 1 servi), uint8 boy·10
 """
 import sys, math, random, struct
 import pyarrow.parquet as pq, shapely
 from shapely.strtree import STRtree
 
 G = (28.97413, 41.02562); M = 111320; C = math.cos(math.radians(G[1]))
-R_MIN, R_MAX = 262, 2300
+R_MIN, R_MAX = 262, 4300
 def L(lon, lat): return ((lon - G[0]) * M * C, -(lat - G[1]) * M)
 def geoms(g): return getattr(g, 'geoms', [g])
 
@@ -40,13 +40,13 @@ for r in pq.read_table(land).to_pylist():
             if l.geom_type != 'LineString': continue
             n = max(2, int(l.length * M / 9))
             for k in range(n + 1): q = l.interpolate(k / n, normalized=True); add(q.x, q.y, 0, 7 + rnd.random() * 3)
-    elif c in ('forest', 'wood', 'tree'): scatter(g, 1 / 45, 0, 8, 14)
+    elif c in ('forest', 'wood', 'tree'): scatter(g, 1 / 38, 0, 8, 14)
     elif c in ('shrub', 'scrub'): scatter(g, 1 / 120, 0, 4, 6)
 for r in pq.read_table(lu).to_pylist():
     c = r['class']; g = shapely.from_wkb(r['geometry'])
-    if c in ('cemetery', 'grave_yard'): scatter(g, 1 / 70, 1, 12, 18)
-    elif c in ('park', 'garden'): scatter(g, 1 / 160, 0, 7, 12)
-    elif c in ('grass', 'meadow'): scatter(g, 1 / 500, 0, 6, 10)
+    if c in ('cemetery', 'grave_yard'): scatter(g, 1 / 60, 1, 12, 18)
+    elif c in ('park', 'garden'): scatter(g, 1 / 85, 0, 7, 12)
+    elif c in ('grass', 'meadow'): scatter(g, 1 / 260, 0, 6, 10)
 
 blds = [shapely.from_wkb(r['geometry']) for r in pq.read_table(bld, columns=['geometry']).to_pylist()]
 tree = STRtree(blds)
@@ -57,5 +57,5 @@ for t in trees:
 keep.sort(key=lambda t: math.hypot(t[0], t[1]))   # yakından uzağa (düşük cihazda ilk N)
 with open(out, 'wb') as f:
     f.write(struct.pack('<I', len(keep)))
-    for x, z, kind, size, *_ in keep: f.write(struct.pack('<hhBB', round(x * 10), round(z * 10), kind, min(255, round(size * 10))))
+    for x, z, kind, size, *_ in keep: f.write(struct.pack('<hhBB', round(x * 5), round(z * 5), kind, min(255, round(size * 10))))
 print(len(trees), '→', len(keep))

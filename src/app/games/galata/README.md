@@ -38,7 +38,7 @@ saf hareket mantığı `firstPerson.ts`'te.
 
 | Bölüm | Mekanik | Neden |
 |---|---|---|
-| Meydan (Kuledibi) | Kulenin dibindeki kalabalık meydanda ve ondan çıkan 4 sokakta (Galip Dede, Serdar-ı Ekrem, Büyük Hendek, Galata Kulesi Sokağı) yürü; bir dükkânın vitrinine yaklaşıp bakınca "Dükkâna bak" (E) kartı açar (12 dükkândan 4'üne bakmak görevdir, zorunlu değil); kule kapısına yürüyünce içeri girilir | Kuleye gelen herkes önce Kuledibi'nin kalabalığından geçer; çevredeki esnaf (müzik aletçileri, simitçi, kahvehane) kulenin bugünkü hayatıdır |
+| Meydan (Kuledibi) | Kulenin dibindeki kalabalık meydanda ve ondan çıkan 5 sokakta (Galip Dede, Yüksek Kaldırım, Camekan, Galata Kulesi Sokağı, Büyük Hendek) yürü; bir dükkânın vitrinine yaklaşıp bakınca "Dükkâna bak" (E) kartı açar (125 duraktan 4'üne bakmak görevdir, zorunlu değil); kule kapısına yürüyünce içeri girilir | Kuleye gelen herkes önce Kuledibi'nin kalabalığından geçer; çevredeki esnaf (müzik aletçileri, simitçi, kahvehane) kulenin bugünkü hayatıdır |
 | Zindan (Ceneviz) | Odada serbest dolaş; fener baktığın yere düşer; 3 gizli armaya feneri 1,2 sn tut; sonra ışıklı kapıya yürü | 16. yy'da kule zindandı; karanlık + tek ışık yavaş ve dikkatli bakmayı öğretir |
 | Merdiven | Sarmal merdiveni yürüyerek çık (konumun açısından basamak yüksekliği). Çıkmak nefes harcar; nefes azalınca adımlar ağırlaşır, durunca (pencere önünde daha hızlı) dolar. 3 sahanlık penceresinden bakınca kulenin tarihinden bir an anlatılır | Dar sarmalı çıkmak yorucudur; nefes molası tempoyu yavaşlatır, pencereler molayı ödüllendirir |
 | Sergi (Osmanlı → Cumhuriyet) | Salonda dolaş; vitrine yaklaşıp bakınca "İncele" (E); 4 vitrin bitince terasa çıkan kapıya yürü | Müze katında beceri değil dinleme istenir |
@@ -48,8 +48,8 @@ Kaybetme ve süre baskısı yok. Nefes tükenince oyuncu durmaz, yalnızca yava�
 Kısa tutulan nefes cezasız tekrarlanır. Kaydıramayanlar için ekranda "basamak çık" düğmesi de vardır.
 
 ### Meydan: tahmin ve temsil (açıkça)
-- Sokak adları gerçektir; ama sokakların **yönleri, genişlikleri ve uzunlukları tahmindir** (fotoğraflardan ve genel bilgiden; ölçülmedi). Meydan dairesi (yarıçap 24 m) de tahmindir.
-- Dükkânlar **temsilîdir**: gerçek bir işletmeyi göstermez, adları türdür (müzik aletçisi, simitçi…). Galata Mevlevîhanesi gerçekte kuleden ~400 m uzaktadır; oyunda Galip Dede Caddesi'nin ucuna temsilî olarak kondu. Ayrıntı: `meydan.ts` başlığı.
+- Sokakların adı ve kuleden çıkış **yönü gerçektir** (Overture/OSM yol çizgileri); oyunda her biri düz çizgidir. Galip Dede gerçekte kuleye doğrudan bağlanmaz, Şahkapısı Sokağı'ndan geçilir. Genişlik, uzunluk ve meydan dairesi (yarıçap 24 m) **tahmindir**.
+- Dükkânlar kulenin çevresindeki **gerçek işletmelerdir** (`dukkanlar.ts`, 122 işletme + Ceneviz Cafe): ad ve adres [Overture Maps Places](https://docs.overturemaps.org/guides/places/) 2026-12-16 sürümünden, tür verinin kategorisine bakılarak elle yazıldı, sıra ve kaldırım gerçek konumdan (`scripts/galata_dukkanlar.py`). Aralıklar açıldığı için metre metre aynı yerde değildir; aynı türdekiler aynı vitrin çizimlerini paylaşır. **Cephe, vitrin ve tabela tasarımı temsilîdir**, logo kullanılmaz. Bir işletme kapanmış ya da taşınmış olabilir (tek tek doğrulanmadı). Haritada adı olmayan cepheler tabelasızdır. Simit arabası temsilîdir; Galata Mevlevîhanesi gerçekte kuleden ~400 m uzaktadır, Galip Dede Caddesi'nin ucuna kondu.
 - Kalabalık uğultusu, martılar ve sokak müziği notaları Web Audio ile sentezlenir (ses dosyası yok).
 - Meydanın telefondaki performansı (kalabalık, cepheler) **ölçülmedi**.
 
@@ -125,19 +125,24 @@ Doğrulanamayan ya da yaklaşık olanlar: gövde çapı (~16,4 m) ve duvar kalı
 yaygın olarak verilen değerler, birincil kaynakla doğrulanmadı. Yükseklik kaynağa göre 62,59 m (külahsız) ya da 66,9 m (külahla).
 Zindan geçidinin biçimi, armaların yeri ve merdivenin basamak sayısı **kurgusaldır**. Hezarfen'in uçuşu kanıtlanmamış bir efsanedir ve oyunda öyle anlatılır.
 
-**Teras manzarası — gerçek şehir verisi:** Kulenin 262–2300 m çevresindeki ~19 900 bina gerçek taban çizgisinden yükseltilir
-(`OsmCity.tsx`, `galata-binalar.bin`). Dışbükey ve 1500 m²'den küçük tabanların çoğu kırma kiremit çatı alır (mahya uzun eksende),
-kalanı düz damdır; cepheler dört üsluptan biridir (Beyoğlu apartmanı, panjurlu ev, balkonlu beton, sade).
-Zemin iki gerçek kuşbakışı dokudur: yakın 4,8 km kare ~1,2 m/px (`galata-zemin-yakin.jpg`: yol sınıfına göre genişlikte sokaklar,
-park/çimen/mezarlık, ağaç tepeleri; 3B binaların altında çatı değil koyu temas gölgesi) ve uzak 9 km kare ~4,4 m/px (`galata-zemin.jpg`).
-~9 600 ağaç gerçek ağaç noktaları, ağaç sıraları ve park/mezarlık alanlarından yerleştirilir (`galata-agaclar.bin`; mezarlıklarda servi;
-park içindeki konumlar rastgele, tohumlu). Su maskesi gerçek kıyı çizgisidir (`waterMask.ts`, ±4,8 km, 15 m hücre).
-Üretim betikleri: `scripts/galata_binalar.py`, `scripts/galata_zemin.py`, `scripts/galata_agac.py`, `scripts/galata_su.py`
-(Overture Maps 2026-12-16 sürümü, anonim S3; zemin için transportation/segment de kullanılır).
-Bina yükseklikleri çoğunlukla **temsilîdir**: verilerin ~%2'sinde kat sayısı ya da yükseklik var, kalanına kimliğinden türetilen 3–7 kat verilir.
-Çatı biçimi de veriden değil, tabandan türetilir. 2300 m'nin ötesini silüet şeritleri doldurur. Telefonda kare hızı ölçülmedi
-(tümü yüklendiğinde binalar ~690 bin köşe / ~295 bin üçgen, 5 çizim çağrısı; düşük kademe yakından uzağa ilk 10 000 binayı ve 3 000 ağacı alır;
-zemin dokuları ~3,8 MB indirme).
+**Teras manzarası — gerçek şehir verisi:** Kulenin 262–4300 m çevresindeki ~53 300 bina gerçek taban çizgisinden yükseltilir
+(`OsmCity.tsx`, `galata-binalar.bin`; 1,5 km'den sonra taban sadeleştirilir, 35 m²'den küçükler atılır). Dışbükey ve 1500 m²'den küçük tabanların çoğu
+kırma kiremit çatı alır, kalanı düz damdır; cepheler dört üsluptan biridir; her üslubun 80 penceresi tek tek değişir ve her bina dokunun farklı yerinden başlar.
+- **İçi boş kabuk:** seyirci hep kulede olduğu için kuleden görünmeyen duvar ve çatı yüzleri hiç üretilmez, köşe verisi sıkıştırılır (44 → 24 bayt) ve şehir altı
+  dilime bölünür (yalnız bakılan yön çizilir). Ölçülen: 53 268 bina 932 bin köşe / 389 bin üçgen / 21 MB; aynı şehir dolu olsa 1 736 bin köşe / 735 bin üçgen / 38 MB.
+  Kademeye göre ilk 18 000 (2,3 km), 39 600 (3,4 km) ya da hepsi yüklenir; kalan uzaklığı silüet şeritleri doldurur.
+- **Ağaçlar:** ~64 600 ağaç; konumlar gerçek ağaç noktaları, ağaç sıraları ve park/orman/mezarlık alanlarından (alan içindekiler rastgele, tohumlu).
+  Her biri Blender'da modellenmiş ağacın saydam görüntüsüdür ve kameraya döner (ağaç başına 2 üçgen). Tür dağılımı temsilîdir; mezarlıklarda servi.
+- **Yollar:** ~500 km gerçek yol çizgisi araziye oturan şeritlere çevrilir (`Roads.tsx`, `galata-yollar.bin`): kaldırım, bordür, şerit çizgisi. Genişlikler yol sınıfından
+  tahmindir. Araçlar temsilîdir. Altındaki zemin dokuları: yakın 4,8 km ~1,2 m/px, uzak 9 km ~4,4 m/px. Su maskesi gerçek kıyı çizgisidir (`waterMask.ts`).
+
+Bina yükseklikleri çoğunlukla **temsilîdir**: verilerin ~%2'sinde kat sayısı ya da yükseklik var, kalanına kimliğinden türetilen 3–7 kat verilir; çatı biçimi tabandan türetilir.
+Üretim: `scripts/galata_binalar.py`, `galata_agac.py`, `galata_yol.py`, `galata_zemin.py`, `galata_su.py` (Overture Maps 2026-12-16, anonim S3); ağaç modeli
+`scripts/blender/galata_agac_model.py`. Telefonda kare hızı ölçülmedi.
+
+**Dükkânlar (3B):** `scripts/blender/galata_dukkan.py` 42 mağaza içini (ışığı hesaplanmış, tek dokulu) ve ortak cephe parçalarını (dört cephe biçimi, tente, masa, saksı, pano, stand) modeller;
+`scripts/galata_dukkan_paket.py` oyuna hazırlar. `dukkanPlani.ts` her işletmeye türüne uygun iç, cephe ve rengi **tekrarsız** dağıtır: komşu iki dükkânın içi, rengi ve tentesi farklıdır, iç + ayna + cephe + renk bileşimi hiçbir iki dükkânda aynı değildir (`tests/galata.test.ts`). Kafelerin 5, restoranların ve butiklerin 3 ayrı içi vardır; aynı içi kullananlar ayna ve ton farkıyla ayrılır. `Shopfronts.tsx` çizer: 24 m'den yakındakiler gerçek 3B'dir ve
+türün modeli ilk gerektiğinde indirilir (0,1–0,6 MB), uzaktakilerin içi önden çekilmiş görüntüdür. **Tasarımlar temsilîdir**; tür gerçektir, hiçbir mağazanın iç ya da dış kopyası değildir.
 
 ## Kaynaklar
 - [Overture Maps — buildings / base (OpenStreetMap + Microsoft ML Buildings, ODbL)](https://docs.overturemaps.org/) · [© OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright)
