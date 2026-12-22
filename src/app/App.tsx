@@ -5,7 +5,7 @@ import Home from './pages/Home';
 import SourcesPage from './pages/SourcesPage';
 import SettingsPage from './pages/SettingsPage';
 import NotFound from './pages/NotFound';
-
+import { YERLER } from './pages/YerPage';
 const MapPage = lazy(() => import('./pages/MapPage'));
 const MonumentPage = lazy(() => import('./pages/MonumentPage'));
 const GalataPage = lazy(() => import('./pages/GalataPage'));
@@ -75,7 +75,6 @@ const TroyaPage = lazy(() => import('./pages/TroyaPage'));
 const AniPage = lazy(() => import('./pages/AniPage'));
 const IshakPasaPage = lazy(() => import('./pages/IshakPasaPage'));
 const AkdamarPage = lazy(() => import('./pages/AkdamarPage'));
-const HattusaPage = lazy(() => import('./pages/HattusaPage'));
 
 const Loading = () => (
   <div className="grid min-h-[50vh] place-items-center text-ink-muted" role="status">
@@ -109,6 +108,7 @@ export default function App() {
           <Route path="oyun/munzur" element={<MunzurPage />} />
           <Route path="oyun/yuzen-adalar" element={<YuzenAdaPage />} />
           <Route path="oyun/sumela" element={<SumelaPage />} />
+          {Object.entries(YERLER).map(([id, Sayfa]) => <Route key={id} path={`oyun/${id}`} element={<Sayfa />} />)}
           <Route path="oyun/trabzon-ayasofya" element={<TrabzonAyasofyaPage />} />
           <Route path="oyun/sagalassos" element={<SagalassosPage />} />
           <Route path="oyun/cacabey" element={<CacabeyPage />} />
@@ -158,7 +158,6 @@ export default function App() {
           <Route path="oyun/ani" element={<AniPage />} />
           <Route path="oyun/ishakpasa" element={<IshakPasaPage />} />
           <Route path="oyun/akdamar" element={<AkdamarPage />} />
-          <Route path="oyun/hattusa" element={<HattusaPage />} />
           <Route path="kaynakca" element={<SourcesPage />} />
           <Route path="ayarlar" element={<SettingsPage />} />
           <Route path="*" element={<NotFound />} />

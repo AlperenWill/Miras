@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Tek yere özgü çizilmiş dokular ('img:' malzemeleri). Çalıştırma: python scripts/yer_ozel_doku.py YER CALISMA"""
+import os, sys
+YER, CAL = sys.argv[1:3]; OUT = f'{CAL}/{YER}'; os.makedirs(OUT, exist_ok=True); sys.argv = [sys.argv[0], OUT, OUT]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import math
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from sumela_doku import fbm
+pi, sin, cos = np.pi, np.sin, np.cos
+def bitir(ad, im, w, h, eski=.06, leke=.06, q=88):
+    a = np.asarray(im.convert('RGB').resize((w, h), Image.LANCZOS), np.float32) / 255; g = a.mean(-1, keepdims=True); a = g + (a - g) * (1 - eski); n = np.asarray(Image.fromarray(fbm(512, 512, 7, 4, 6, .6).astype(np.float32)).resize((w, h))); Image.fromarray((np.clip(a * (1 + leke * n)[..., None], 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/{ad}.webp', quality=q, method=5); print(ad, w, h)
+def cokgen(c, R, n, f=0): return [(c[0] + R * cos(f + 2 * pi * i / n), c[1] + R * sin(f + 2 * pi * i / n)) for i in range(n)]
+def yildizp(c, R, r, n, f=0): return [(c[0] + (R if i % 2 == 0 else r) * cos(f + pi * i / n), c[1] + (R if i % 2 == 0 else r) * sin(f + pi * i / n)) for i in range(2 * n)]
+def karatay():
+    # kubbe: Mercator tuval; yıldızlar yukarı çıktıkça doğru oranda küçülür. 24 kollu güneşler ve aralarındaki geçmeler
+    W, H = 4096, 1408; im = Image.new('RGB', (W, H), '#0f1c38'); d = ImageDraw.Draw(im); n = 8; m = W / n; sat = H / 3; AK, FI, LA = '#e9e3d2', '#1b97a3', '#132a55'
+    M = [((i + (j % 2) * .5) * m, H - (j + .5) * sat) for j in range(-1, 5) for i in range(-1, n + 2)]
+    for c in M:
+        for k in range(24):
+            a = 2 * pi * k / 24; R = m * (.55 if k % 2 else .46)
+            for g, renk in ((.050, AK), (.030, FI if k % 2 else LA)): d.polygon([(c[0] + m * .2 * cos(a - g * .8), c[1] + m * .2 * sin(a - g * .8)), (c[0] + R * .8 * cos(a - g), c[1] + R * .8 * sin(a - g)), (c[0] + R * (1 if g > .04 else .97) * cos(a), c[1] + R * (1 if g > .04 else .97) * sin(a)), (c[0] + R * .8 * cos(a + g), c[1] + R * .8 * sin(a + g)), (c[0] + m * .2 * cos(a + g * .8), c[1] + m * .2 * sin(a + g * .8))], fill=renk)
+    for c in M:
+        for e in ((m * .5, 0), (m * .25, sat * .5), (-m * .25, sat * .5)): z = (c[0] + e[0], c[1] + e[1]); d.polygon(yildizp(z, m * .075, m * .035, 5, .3), fill=AK); d.polygon(yildizp(z, m * .055, m * .024, 5, .3), fill=FI)
+        d.polygon(yildizp(c, m * .27, m * .20, 24), fill=AK); d.polygon(yildizp(c, m * .25, m * .185, 24), fill=FI); d.ellipse([c[0] - m * .15, c[1] - m * .15, c[0] + m * .15, c[1] + m * .15], fill=AK); d.polygon(yildizp(c, m * .14, m * .10, 12), fill=LA); d.polygon(yildizp(c, m * .08, m * .045, 6), fill=FI); d.ellipse([c[0] - 12, c[1] - 12, c[0] + 12, c[1] + 12], fill=AK)
+    bitir('kubbe', im, 3072, 1056, .04, .05)
+    # Kubadabad yıldız-haç çinileri: yıldızlarda sadeleştirilmiş kuş, balık ve bitki
+    N = 2048; m = N // 4; im = Image.new('RGB', (N, N), '#2a9aa0'); d = ImageDraw.Draw(im); r = np.random.default_rng(4)
+    for j in range(5):
+        for i in range(5):
+            c = (i * m, j * m); R = m * .5; S8 = [p for k in range(8) for p in ((c[0] + R * cos(pi / 4 * k), c[1] + R * sin(pi / 4 * k)), (c[0] + R * .765 * cos(pi / 4 * k + pi / 8), c[1] + R * .765 * sin(pi / 4 * k + pi / 8)))]; d.polygon(S8, fill='#e8e1cb', outline='#6b6558'); t = (i % 4 * 5 + j % 4 * 3) % 4; K = '#7a5a34' if (i + j) % 2 else '#26456f'; x, y = c
+            d.line(S8 + S8[:1], fill='#8a8272', width=7)
+            if t == 0: d.ellipse([x - 105, y - 40, x + 70, y + 62], fill=K); d.ellipse([x + 38, y - 108, x + 100, y - 46], fill=K); d.polygon([(x + 98, y - 84), (x + 132, y - 70), (x + 94, y - 62)], fill=K); d.polygon([(x - 90, y + 6), (x - 178, y - 44), (x - 168, y + 40)], fill=K); d.arc([x - 70, y - 34, x + 40, y + 50], 20, 200, fill='#e8e1cb', width=9); [d.line([(x + q, y + 58), (x + q, y + 108)], fill=K, width=9) for q in (-22, 12)]
+            elif t == 1: [(d.ellipse([x + 92 * cos(a) - 36, y + 92 * sin(a) - 36, x + 92 * cos(a) + 36, y + 92 * sin(a) + 36], fill=K), d.line([(x, y), (x + 92 * cos(a), y + 92 * sin(a))], fill=K, width=14)) for a in [pi / 4 * q for q in range(8)]]; d.ellipse([x - 38, y - 38, x + 38, y + 38], fill='#2a9aa0')
+            elif t == 2: [(d.ellipse([x - 110, y + s * 52 - 34, x + 76, y + s * 52 + 34], fill=K), d.polygon([(x + 66, y + s * 52), (x + 128, y + s * 52 - 38), (x + 128, y + s * 52 + 38)], fill=K)) for s in (-1, 1)]
+            else: d.ellipse([x - 52, y - 118, x + 52, y - 14], fill='#e0c9a8', outline=K, width=10); d.polygon([(x - 92, y + 128), (x - 52, y - 4), (x + 52, y - 4), (x + 92, y + 128)], fill=K); d.arc([x - 66, y - 136, x + 66, y - 6], 150, 390, fill=K, width=22); [d.ellipse([x + q - 6, y - 72, x + q + 6, y - 60], fill='#33261c') for q in (-19, 19)]; [d.ellipse([x + q - 9, y + 40 + w, x + q + 9, y + 58 + w], fill='#e8e1cb') for q in (-34, 0, 34) for w in (0, 40)]
+    bitir('kubadabad', im, 1024, 1024, .05, .05)
+def mevlana():
+    # kalem işi: krem zemin, dilimli şemseler, rumi kıvrımlar (tekrarlanabilir 2,4 m karo)
+    N = 2048; im = Image.new('RGB', (N, N), '#e9dfc6'); d = ImageDraw.Draw(im); KI, LA, YE, AL, KO = '#9c3b2c', '#27466e', '#4d6f55', '#c79a45', '#3b2a22'
+    def ruz(c, R, k=1, f=0.):
+        for i in range(8):
+            a = f + pi / 4 * i; P = [(c[0] + R * (.2 + .8 * t) * cos(a + .42 * sin(t * pi * 1.2)), c[1] + R * (.2 + .8 * t) * sin(a + .42 * sin(t * pi * 1.2))) for t in np.linspace(0, 1, 26)]; d.line(P, fill=YE, width=9, joint='curve')
+            for t, s, q in ((.35, .075, KI), (.6, .09, LA), (.85, .07, KI)): p = P[int(t * 25)]; d.polygon([(p[0] + R * s * r_ * cos(a + t_), p[1] + R * s * r_ * sin(a + t_)) for t_, r_ in ((0, 1.7), (.8, .8), (1.9, 1), (3.1, .5), (4.4, 1), (5.5, .8))], fill=q)
+    def semse(c, R, n=12):
+        for f, q in ((1, AL), (.95, LA), (.70, AL), (.665, KI), (.36, AL), (.33, LA)): d.polygon([(c[0] + R * f * (1 + .10 * abs(cos(n * a / 2))) * cos(a), c[1] + R * f * (1 + .10 * abs(cos(n * a / 2))) * sin(a)) for a in np.linspace(0, 2 * pi, 240)], fill=q)
+        for i in range(n): a = 2 * pi * i / n + pi / n; p = (c[0] + R * .82 * cos(a), c[1] + R * .82 * sin(a)); d.ellipse([p[0] - R * .07, p[1] - R * .07, p[0] + R * .07, p[1] + R * .07], fill='#e9dfc6'); q = (c[0] + R * .51 * cos(a), c[1] + R * .51 * sin(a)); d.polygon(yildizp(q, R * .085, R * .03, 5, a), fill=AL)
+        d.polygon(yildizp(c, R * .24, R * .1, 8), fill='#e9dfc6')
+    for c in ((0, 0), (N, 0), (0, N), (N, N), (N / 2, N / 2)): ruz(c, N * .46, f=.2)
+    for c in ((0, 0), (N, 0), (0, N), (N, N)): semse(c, N * .17, 10)
+    semse((N / 2, N / 2), N * .23, 14)
+    for c in ((N / 2, 0), (N / 2, N), (0, N / 2), (N, N / 2)): d.polygon(yildizp(c, N * .05, N * .024, 8), fill=KI); d.ellipse([c[0] - 22, c[1] - 22, c[0] + 22, c[1] + 22], fill=AL)
+    bitir('nakis', im, 1024, 1024, .12, .05)
+def ayna(im, w=1024): a = np.asarray(im.resize((w // 2, w // 2), Image.LANCZOS)); a = np.concatenate([a, a[:, ::-1]], 1); return Image.fromarray(np.concatenate([a, a[::-1]], 0))
+def dolgu(im): a = np.asarray(im).copy(); m = np.asarray(Image.fromarray(((a.sum(-1) < 30) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0; a[m] = (186, 166, 138); return Image.fromarray(a)
+def fresk_tarama():
+    """Gerçek freskler: Göreme Meryem Ana (andrea.notarstefano) ve Ihlara (JaminWolfe) taramalarının yer_orto.py ile alınmış dik görünüşlerinden. CC BY 4.0, docs/TARAMALAR.md"""
+    O = 'public/yer/doku'; ac = lambda ad: Image.open(f'{os.path.dirname(sys.argv[2])}/{ad}.png').convert('RGB'); M, E, I = ac('OM-ust'), ac('OM-e'), ac('OI-ust'); k = M.width / 900; kes = lambda im, x, y, w, h: dolgu(im.crop([int(v * im.width / 900) for v in (x, y, x + w, y + h)])); kay = lambda ad, im: (im.save(f'{O}/{ad}.webp', quality=84, method=5), print(ad, im.size))
+    kay('fresk-tonoz', ayna(kes(M, 252, 196, 250, 250)))
+    N = 1024; Y, X = np.mgrid[0:N, 0:N]; dx, dy = (X - N / 2) / (N / 2), (Y - N / 2) / (N / 2); r = np.hypot(dx, dy); a = np.arctan2(dy, dx); im = np.zeros((N, N, 3), np.uint8)
+    med = np.asarray(kes(I, 531, 351, 148, 148).resize((N, N), Image.LANCZOS)); q = r < .42; im[q] = med[np.clip((dy[q] / .42 * .5 + .5) * N, 0, N - 1).astype(int), np.clip((dx[q] / .42 * .5 + .5) * N, 0, N - 1).astype(int)]
+    ser = np.asarray(kes(M, 256, 325, 88, 122).rotate(90, expand=True).resize((1220, 880), Image.LANCZOS)); u = (a / (2 * pi) + .5) * 6; f = np.abs((u % 2) - 1); v = np.clip((r - .42) / .58, 0, 1); q = r >= .42; im[q] = ser[((1 - v[q]) * 879).astype(int), (f[q] * 1219).astype(int)]; kay('fresk-kubbe', Image.fromarray(im))
+    a = np.asarray(kes(E, 318, 252, 213, 213).resize((512, 512), Image.LANCZOS)); a = np.concatenate([a, a[:, ::-1]], 1); kay('fresk-aziz', Image.fromarray(np.concatenate([a, a], 0)))
+def fresk():
+    r = np.random.default_rng(3); N = 2048; O = 'public/yer/doku'
+    def son(ad, im, w=1024, h=1024, q=84):
+        a = np.asarray(im.convert('RGB').resize((w, h), Image.LANCZOS), np.float32) / 255; G = np.asarray(Image.fromarray(fbm(512, 512, 11, 4, 6, .62).astype(np.float32)).resize((w, h))); I = np.asarray(Image.fromarray(fbm(1024, 1024, 5, 16, 6, .7).astype(np.float32)).resize((w, h))); g = a.mean(-1, keepdims=True); a = g + (a - g) * .82; a = a * (1 + .16 * G + .12 * I)[..., None]; k = np.clip((I * .6 + G * .8 - .62) * 7, 0, 1)[..., None]; siva = np.array([.80, .73, .60]) * (1 + .1 * I)[..., None]; a = a * (1 - k) + siva * k; Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(f'{O}/{ad}.webp', quality=q, method=5); print(ad, w, h)
+    im = Image.new('RGB', (N, N), '#ded2b6'); d = ImageDraw.Draw(im); K = '#9c3f2a'                           # kırmızı aşı boyalı geometrik bezeme (Azize Barbara tarzı)
+    for y in np.arange(0, N, N / 8): d.line([(0, y), (N, y)], fill=K, width=7)
+    for j in range(8):
+        for x in np.arange((j % 2) * N / 16, N, N / 8): d.line([(x, j * N / 8), (x, (j + 1) * N / 8)], fill=K, width=6)
+    for c in ((N * .28, N * .3), (N * .78, N * .78)): d.ellipse([c[0] - 250, c[1] - 250, c[0] + 250, c[1] + 250], fill='#ded2b6', outline=K, width=26); [d.pieslice([c[0] - 190, c[1] - 190, c[0] + 190, c[1] + 190], a - 24, a + 24, fill=K) for a in (0, 90, 180, 270)]; d.ellipse([c[0] - 46, c[1] - 46, c[0] + 46, c[1] + 46], fill='#ded2b6')
+    for c in ((N * .75, N * .27), (N * .25, N * .76)): [d.polygon([(c[0] + 210 * cos(a - .1), c[1] + 210 * sin(a - .1)), (c[0] + 210 * cos(a + .1), c[1] + 210 * sin(a + .1)), (c[0] + 60 * cos(a), c[1] + 60 * sin(a))], fill=K) for a in np.arange(0, 2 * pi, pi / 6)]; d.ellipse([c[0] - 60, c[1] - 60, c[0] + 60, c[1] + 60], outline=K, width=16)
+    d.rectangle([0, 0, N, 60], fill=K); [d.polygon([(x, 8), (x + 42, 52), (x + 84, 8)], fill='#ded2b6') for x in np.arange(0, N, N / 24)]; son('fresk-asi', im)
+def kabartma(ad, W, H, K, px=230, renk='#a8a08f', tohum=5, asin=.5, guc=7.):
+    """Kaya yüzünde alçak kabartma: yuvarlak uçlu parçalardan yükseklik haritası → yandan ışıklı doku. K: [(x1, y1, x2, y2, r1, r2, h)] metre, y yukarı"""
+    from scipy.ndimage import gaussian_filter as gf
+    w, h = int(W * px), int(H * px); X, Y = np.meshgrid(np.linspace(-W / 2, W / 2, w), np.linspace(H, 0, h)); Z = np.zeros((h, w)); E = np.zeros((h, w)); N = lambda s, t, o=6: np.asarray(Image.fromarray(fbm(1024, 1024, tohum + s, t, o, .62).astype(np.float32)).resize((max(w, 1024), max(h, 1024))).crop((0, 0, w, h)))
+    n1, n2 = N(1, 5), N(2, 24); X = X + .006 * n2; Y = Y + .006 * n1
+    for x1, y1, x2, y2, r1, r2, k in K:
+        dx, dy = x2 - x1, y2 - y1; L = dx * dx + dy * dy; t = np.clip(((X - x1) * dx + (Y - y1) * dy) / L, 0, 1) if L > 1e-9 else 0 * X; d = np.hypot(X - x1 - t * dx, Y - y1 - t * dy) / (r1 + (r2 - r1) * t); q = np.maximum(0, 1 - d ** 3.2) ** .5 * abs(k)
+        if k > 0: Z = np.maximum(Z, q)
+        else: E = np.maximum(E, q)
+    Z = gf(np.maximum(Z - E, 0), 1.6); Z = Z * (1 - asin * np.clip(n1 * .7 + .1, 0, 1)) + .010 * n1 + .004 * n2; gy_, gx = np.gradient(Z, 1 / px); I = 1 + guc * .16 * (gx * .75 - gy_ * -.0 + gy_ * .75); ao = np.clip((Z - gf(Z, px * .05)) * 9, -.45, .22); base = np.array([int(renk[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+    c = base * (1 + .16 * n1 + .10 * n2)[..., None] * np.clip(I + ao, .35, 1.7)[..., None]; li = np.clip((N(3, 9) - .75) * 4, 0, 1)[..., None]; c = c * (1 - .35 * li) + np.array([.47, .43, .30]) * .35 * li; Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/{ad}.webp', quality=88); print(ad, w, h)
+TANRI = [(0, .80, 0, .82, .058, .05, .05), (0, .87, .012, 1.06, .052, .012, .045), (0, .5, 0, .71, .075, .095, .05), (0, .37, 0, .5, .09, .07, .05), (.02, .36, .10, .07, .04, .028, .045), (-.02, .36, -.09, .07, .04, .028, .04), (.09, .045, .17, .04, .026, .018, .04), (-.1, .045, -.03, .04, .026, .018, .035), (.06, .68, .17, .60, .026, .022, .045), (.17, .60, .19, .76, .022, .02, .045), (-.06, .68, -.13, .58, .026, .02, .04), (-.13, .58, -.2, .84, .016, .014, .04), (.045, .79, .075, .785, .02, .01, .05)]
+TANRICA = [(0, .80, 0, .82, .055, .05, .05), (0, .87, 0, 1.0, .06, .064, .045), (0, .5, 0, .71, .07, .085, .05), (0, .07, 0, .5, .13, .075, .05), (.06, .045, .15, .04, .026, .018, .04), (.05, .68, .16, .62, .024, .02, .045), (.16, .62, .17, .78, .02, .018, .045), (.05, .64, .14, .54, .024, .02, .04), (-.05, .78, -.09, .5, .03, .02, .03), (.045, .79, .07, .785, .02, .01, .05)]
+def hattusa():
+    r = np.random.default_rng(4); koy = lambda F, x, y, k, s=1: [(x + s * a * k, y + b * k, x + s * c * k, y + d * k, e * k, f * k, g * .5) for a, b, c, d, e, f, g in F]; sira = lambda F, n, w, k, s, y=.12: [q for i in range(n) for q in koy(F, -w / 2 + (i + .5) * w / n, y, k * r.uniform(.96, 1.05), s)]
+    ORAK = [(.17, .62, .30, .98, .018, .022, .05), (.30, .98, .20, 1.10, .022, .012, .05)]; TOPUZ = [(-.2, .55, -.2, .95, .018, .018, .05), (-.2, .98, -.2, 1.0, .05, .05, .055)]
+    kabartma('tanrilar', 8.2, 1.9, sira(TANRI, 8, 8.2, 1.5, 1), tohum=11); kabartma('tanricalar', 6.2, 1.9, sira(TANRICA, 6, 6.2, 1.5, -1), tohum=23)
+    dag = lambda x: [(x, .05, x, .42, .30, .17, .05), (x, .5, x, .56, .12, .11, .055), (x, .62, x, .78, .09, .02, .05)]; pars = [(1.5, .55, 2.5, .6, .17, .15, .06), (2.6, .72, 2.68, .78, .13, .11, .065), (1.6, .5, 1.55, .12, .06, .045, .055), (2.4, .5, 2.5, .12, .06, .045, .055), (1.35, .6, 1.12, .95, .04, .025, .045)]
+    kabartma('ana', 9.6, 3.0, dag(-1.35) + dag(-.65) + koy(TANRI, -1.0, .62, 2.0) + koy(TOPUZ, -1.0, .62, 2.0) + koy(TANRI, -2.9, .62, 1.85) + koy(ORAK, -2.9, .62, 1.85) + koy(TANRI, -4.1, .5, 1.6) + koy(TANRICA, .95 + .15, .62, 1.95, -1) + [(-x + 3.0 if 0 else x - .4, y + .02, a - .4, b + .02, c, d, e) for x, y, a, b, c, d, e in pars] + koy(TANRI, 2.6, .85, 1.5, -1) + koy(TANRICA, 3.45, .85, 1.45, -1) + koy(TANRICA, 4.25, .85, 1.45, -1), tohum=31)
+    kabartma('oniki', 6.2, 1.55, sira(TANRI + ORAK, 12, 6.1, 1.22, 1, .1), tohum=41); kabartma('sarruma', 1.8, 2.7, koy(TANRI, .12, .2, 2.15, -1) + koy(TANRICA, -.38, .25, 1.45, -1), tohum=47)
+    kabartma('kilic', 1.8, 3.2, [(0, .15, 0, 1.55, .03, .16, .07), (0, .15, 0, 1.5, .012, .02, -.02), (0, 1.62, 0, 1.95, .20, .20, .08), (-.36, 1.72, -.36, 2.1, .13, .16, .09), (.36, 1.72, .36, 2.1, .13, .16, .09), (-.36, 1.78, -.34, 1.8, .03, .03, -.05), (.36, 1.78, .34, 1.8, .03, .03, -.05), (0, 2.28, 0, 2.42, .18, .18, .1), (0, 2.5, 0, 2.95, .16, .03, .09), (-.07, 2.38, -.06, 2.38, .025, .025, -.04), (.07, 2.38, .06, 2.38, .025, .025, -.04), (0, 2.25, 0, 2.34, .03, .02, .13)], tohum=53)
+    kabartma('tuthaliya', 2.6, 3.2, koy([(0, .80, 0, .84, .062, .06, .06), (0, .88, 0, .90, .075, .07, .06), (0, .08, 0, .66, .15, .10, .05), (.09, .05, .17, .04, .03, .02, .05), (.05, .66, .17, .60, .03, .025, .055), (.17, .46, .19, .92, .014, .014, .05), (.19, .92, .13, .97, .014, .02, .05), (-.02, .1, -.02, .6, .008, .008, -.015), (.05, .1, .05, .55, .008, .008, -.015), (-.08, .1, -.08, .55, .008, .008, -.015)], -.1, .3, 2.6) + dag(.0) + [(.75, 2.35, .75, 2.75, .05, .05, .05), (.55, 2.7, .95, 2.7, .05, .05, .05), (.75, 2.85, .75, 2.86, .13, .13, .05)], tohum=59)
+def catalhoyuk():
+    # Neolitik duvar resimleri: buluntulardan esinlenen temsilî düzenler (av, geometrik desen, yerleşim ve dağ)
+    r = np.random.default_rng(3); AS, KA, KR = '#93331f', '#2e211b', '#ece2cf'
+    def boya(ad, im, w, h):   # fırça izi: kenar titremesi, solma, sıva çatlağı
+        im = im.filter(ImageFilter.GaussianBlur(2)); a = np.asarray(im, np.float32) / 255; H, W = a.shape[:2]; n = np.asarray(Image.fromarray(fbm(512, 512, 6, 4, 6, .6).astype(np.float32)).resize((W, H))); n = (n - n.mean()) / (n.std() + 1e-6); z = np.array([236, 226, 207]) / 255; k = np.clip(.88 - .22 * np.clip(n - .5, 0, 2), .25, 1)[..., None]; a = z + (a - z) * k; a *= (1 + .035 * n)[..., None]; Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS).save(f'{OUT}/{ad}.webp', quality=88)
+    W, H = 3072, 1024; im = Image.new('RGB', (W, H), KR); d = ImageDraw.Draw(im)
+    def boga(x, y, s, renk=AS):
+        P = lambda L: [(x + a * s, y + b * s) for a, b in L]; d.polygon(P([(-3.2, -.6), (-2.6, -1.25), (-1.2, -1.15), (.4, -1.55), (1.7, -1.5), (2.5, -.95), (3.3, -.75), (3.75, -.1), (3.3, .3), (2.6, .15), (2.1, .75), (1.0, .95), (-1.2, .85), (-2.6, .8), (-3.2, .2)]), fill=renk)
+        for lx in (-2.7, -2.0, 1.2, 1.9): d.polygon(P([(lx - .28, .5), (lx + .28, .5), (lx + .16, 2.1), (lx + .3, 2.25), (lx - .2, 2.25), (lx - .12, 2.1)]), fill=renk)
+        d.line(P([(3.0, -.8), (3.2, -1.5), (3.8, -1.75)]), fill=renk, width=int(.18 * s)); d.line(P([(2.75, -.85), (2.75, -1.65), (3.2, -2.05)]), fill=renk, width=int(.18 * s)); d.line(P([(-3.1, -.6), (-3.6, .2), (-3.5, 1.2)]), fill=renk, width=int(.12 * s))
+    def insan(x, y, s, y_=1, renk=AS, yay=True):
+        P = lambda L: [(x + a * s * y_, y + b * s) for a, b in L]; d.ellipse([x - .22 * s, y - 1.5 * s, x + .22 * s, y - 1.06 * s], fill=renk); d.line(P([(0, -1.1), (-.05, 0)]), fill=renk, width=int(.34 * s)); d.line(P([(-.05, 0), (.45, .55), (.35, 1.15)]), fill=renk, width=int(.2 * s)); d.line(P([(-.05, 0), (-.5, .5), (-.75, 1.05)]), fill=renk, width=int(.2 * s)); d.line(P([(0, -.9), (.5, -.75), (.85, -1.0)]), fill=renk, width=int(.13 * s)); d.line(P([(0, -.9), (-.45, -.55), (-.25, -.2)]), fill=renk, width=int(.13 * s)); d.polygon(P([(-.3, -.3), (.25, -.3), (.35, .15), (-.4, .15)]), fill=KA)
+        yay and d.arc([x + (.45 if y_ > 0 else -1.25) * s, y - 1.6 * s, x + (1.25 if y_ > 0 else -.45) * s, y - .3 * s], -80 if y_ > 0 else 100, 80 if y_ > 0 else 260, fill=KA, width=int(.09 * s))
+    boga(1560, 470, 165)
+    for x, y, s, k in ((330, 300, 110, 1), (560, 640, 118, 1), (780, 260, 95, 1), (250, 760, 100, 1), (850, 800, 92, 1), (2420, 320, 112, -1), (2660, 660, 116, -1), (2300, 760, 92, -1), (2850, 330, 96, -1), (1300, 900, 74, 1), (1800, 915, 74, -1)): insan(x, y, s, k, AS if (x // 10) % 3 else '#6b2a1c')
+    d.rectangle([0, 0, W, 26], fill=AS); d.rectangle([0, H - 40, W, H], fill=AS); boya('av', im, 1536, 512)
+    W = 2048; im = Image.new('RGB', (W, 1024), KR); d = ImageDraw.Draw(im); m = 256
+    for i in range(8):
+        for j in range(4):
+            x, y = i * m, j * m; k = (i + j) % 2
+            for q, renk in ((0, AS if k else KA), (42, KR), (74, KA if k else AS)): d.polygon([(x + m / 2, y + q), (x + m - q, y + m / 2), (x + m / 2, y + m - q), (x + q, y + m / 2)], fill=renk)
+            d.rectangle([x + m / 2 - 14, y + m / 2 - 14, x + m / 2 + 14, y + m / 2 + 14], fill=KR)
+    for i in range(33): d.polygon([(i * 64 - 32, 1024), (i * 64, 960), (i * 64 + 32, 1024)], fill=AS); d.polygon([(i * 64 - 32, 0), (i * 64, 64), (i * 64 + 32, 0)], fill=AS)
+    boya('desen', im, 1024, 512)
+    W, H = 2048, 1024; im = Image.new('RGB', (W, H), KR); d = ImageDraw.Draw(im); d.polygon([(560, 420), (760, 110), (870, 180), (980, 120), (1080, 210), (1210, 90), (1500, 430)], fill=AS)
+    for _ in range(170): x, y = r.uniform(640, 1420), r.uniform(150, 420); d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=KA)
+    for k in range(5): d.line([(1210 + k * 14, 85), (1240 + k * 40, 20)], fill=KA, width=7)
+    y = 500
+    while y < 1000:
+        x = 20 + r.uniform(0, 40)
+        while x < W - 60: w = r.uniform(80, 170); h = r.uniform(70, 100); d.rectangle([x, y, x + w, y + h], outline=AS, width=11); r.random() < .75 and d.rectangle([x + w * .35, y + h * .35, x + w * .65, y + h * .65], fill=AS); x += w + r.uniform(8, 22)
+        y += 112
+    boya('dag', im, 1024, 512)
+if __name__ == '__main__': globals()[YER.replace('-', '_')]()

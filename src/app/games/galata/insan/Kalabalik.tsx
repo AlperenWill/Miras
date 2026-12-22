@@ -9,7 +9,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { dunya } from '../dunya';
 import { KARE, KEMIK_SAYISI, KLIPLER, adimBoyu, kemikDokusu, yuruyus, type Klip } from './hareket';
 import { OLCEK, parseInsan } from './model';
-import { TIPLER, kalabalik, konum } from './plan';
+import { TIPLER, kalabalik, konum, type Kisi } from './plan';
 
 const URL_I = `${import.meta.env.BASE_URL}galata-kulesi/insan/`;
 const GLSL = (d: number) => `
@@ -69,8 +69,11 @@ async function yukle(tip: number, adet: number, shadows: boolean): Promise<Govde
 }
 const birak = (G: Govde) => { for (const c of G.duzey) { c.mesh.geometry.dispose(); (c.mesh.material as THREE.Material).dispose(); c.mesh.customDepthMaterial?.dispose(); c.mesh.dispose(); } G.kem.dispose(); G.map.dispose(); };
 
-export default function Kalabalik({ shadows }: { shadows: boolean }) {
-  const kisiler = useMemo(() => kalabalik(), []), grup = useRef<THREE.Group>(null), gov = useRef<(Govde | null)[]>(TIPLER.map(() => null)), { gl } = useThree();
+export default function Kalabalik({ shadows }: { shadows: boolean }) { const kisiler = useMemo(() => kalabalik(), []); return <Insanlar kisiler={kisiler} shadows={shadows} acik={disarida} />; }
+const disarida = () => dunya.disariAcik, duz = () => 0;
+/** Verilen kişileri çizer (başka oyunlar da kullanır); `yer` kişinin bastığı yükseklik */
+export function Insanlar({ kisiler, shadows, acik, yer = duz }: { kisiler: Kisi[]; shadows: boolean; acik?: () => boolean; yer?: (k: Kisi, x: number, z: number) => number }) {
+  const grup = useRef<THREE.Group>(null), gov = useRef<(Govde | null)[]>(TIPLER.map(() => null)), { gl } = useThree();
   const golge = useMemo(() => { const m = new THREE.InstancedMesh(new THREE.CircleGeometry(0.34, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.2, depthWrite: false }), kisiler.length); m.frustumCulled = false; m.count = 0; return m; }, [kisiler]);
   useEffect(() => {
     let bitti = false; const g = gov.current;
@@ -80,20 +83,20 @@ export default function Kalabalik({ shadows }: { shadows: boolean }) {
   useEffect(() => () => { golge.geometry.dispose(); (golge.material as THREE.Material).dispose(); }, [golge]);
   const T = useMemo(() => ({ fr: new THREE.Frustum(), pm: new THREE.Matrix4(), s: new THREE.Sphere(new THREE.Vector3(), 1.3), m: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), o: new THREE.Vector3(), k: { x: 0, z: 0, yaw: 0, yol: 0 } }), []);
   useFrame(({ clock, camera }) => {
-    if (!dunya.disariAcik) return;
+    if (acik && !acik()) return;
     if (gl.xr.isPresenting) camera.updateMatrixWorld();
     const t = clock.elapsedTime, G = gov.current, c = camera.position, y1 = shadows ? 11 : 7, y2 = shadows ? 38 : 24; let gn = 0;
     T.fr.setFromProjectionMatrix(T.pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const g of G) if (g) for (const d of g.duzey) d.mesh.count = 0;
     for (const k of kisiler) {
       const g = G[k.tip]; if (!g) continue; konum(k, t, T.k); let { x, z } = T.k; const { yaw, yol } = T.k;
       const dx = x - c.x, dz = z - c.z, du = Math.hypot(dx, dz);
-      if (du < 1.3 && c.y < 3 && yuruyus(k.klip)) { const it = (1.3 - du) * 0.9, sx = Math.cos(yaw), sz = -Math.sin(yaw), yn = dx * sx + dz * sz >= 0 ? 1 : -1; x += sx * it * yn; z += sz * it * yn; }   // yürüyen, oyuncunun yanından geçer
-      T.s.center.set(x, 0.9, z); const ds = Math.hypot(du, c.y - 1), gorunur = T.fr.intersectsSphere(T.s); if (!gorunur && !(shadows && ds < 16)) continue;
+      const y = yer(k, x, z); if (du < 1.3 && Math.abs(c.y - y) < 3 && yuruyus(k.klip)) { const it = (1.3 - du) * 0.9, sx = Math.cos(yaw), sz = -Math.sin(yaw), yn = dx * sx + dz * sz >= 0 ? 1 : -1; x += sx * it * yn; z += sz * it * yn; }   // yürüyen, oyuncunun yanından geçer
+      T.s.center.set(x, y + 0.9, z); const ds = Math.hypot(du, c.y - y - 1), gorunur = T.fr.intersectsSphere(T.s); if (!gorunur && !(shadows && ds < 16)) continue;
       const d = gorunur ? (ds < y1 ? 0 : ds < y2 ? 1 : 2) : 1, C = g.duzey[d], i = C.mesh.count++, ad = g.adim[k.klip];
-      T.q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, yaw); T.m.compose(T.v.set(x, 0.02, z), T.q, T.o.setScalar(k.olcek)); C.mesh.setMatrixAt(i, T.m);
+      T.q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, yaw); T.m.compose(T.v.set(x, y + 0.02, z), T.q, T.o.setScalar(k.olcek)); C.mesh.setMatrixAt(i, T.m);
       const f = ad ? yol / (ad * k.olcek) : t / (5.5 + k.faz * 2) + k.faz;
       C.anim.setXYZW(i, KLIPLER.indexOf(k.klip) * KARE, 0, ((f % 1) + 1) % 1, (k.telefon ? 1 : 0) + (k.canta ? 2 : 0)); C.r0.setXYZ(i, k.renk[0], k.renk[1], k.renk[2]); C.r1.setXYZ(i, k.renk[3], k.renk[4], k.renk[5]);
-      if (ds < 45) golge.setMatrixAt(gn++, T.m.makeScale(k.olcek, 1, k.olcek).setPosition(x, 0.03, z));
+      if (ds < 45) golge.setMatrixAt(gn++, T.m.makeScale(k.olcek, 1, k.olcek).setPosition(x, y + 0.03, z));
     }
     golge.count = gn; golge.instanceMatrix.needsUpdate = true;
     for (const g of G) if (g) for (const d of g.duzey) if (d.mesh.count) { d.mesh.instanceMatrix.needsUpdate = true; for (const a of [d.anim, d.r0, d.r1]) a.needsUpdate = true; }
