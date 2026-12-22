@@ -6,7 +6,9 @@ const SOURCES = [
   { name: 'UNESCO Dünya Mirası Merkezi — Türkiye', url: 'https://whc.unesco.org/en/statesparties/tr', desc: 'Türkiye’deki Dünya Mirası alanlarının resmî listesi ve açıklamaları.' },
   { name: 'UNESCO Somut Olmayan Kültürel Miras', url: 'https://ich.unesco.org/en/state/turkiye-TR', desc: 'Türkiye’nin somut olmayan kültürel miras listesi.' },
   { name: 'Müzeler ve Ören Yerleri (muze.gov.tr)', url: 'https://muze.gov.tr', desc: 'Resmî müze ve ören yeri bilgileri, ziyaret saatleri.' },
-  { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', desc: 'Harita altlığı ve il sınırları verisi (ODbL lisansı).' },
+  { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', desc: 'Harita altlığı, il sınırları ve Diyarbakır oyununun kent planı (ODbL lisansı).' },
+  { name: 'Wikimedia Commons — Dosseman', url: 'https://commons.wikimedia.org/wiki/User:Dosseman', desc: 'Diyarbakır burçlarının cepheleri ve bazalt dokuları bu fotoğraflardan üretildi (CC BY-SA 4.0).' },
+  { name: 'AWS Terrain Tiles', url: 'https://registry.opendata.aws/terrain-tiles/', desc: 'Diyarbakır oyununun arazi yükseklikleri.' },
 ];
 
 export default function SourcesPage() {

@@ -770,6 +770,14 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kureansiklopedi.com — diyarbakir surlari](https://kureansiklopedi.com/tr/detay/diyarbakir-surlari)
 - [whc.unesco.org — en/list/1488](https://whc.unesco.org/en/list/1488)
 - [Vikipedi (TR) — Diyarbakır Surları](https://tr.wikipedia.org/wiki/Diyarbak%C4%B1r_Surlar%C4%B1)
+- [Vikipedi (EN) — Fortifications of Diyarbakır](https://en.wikipedia.org/wiki/Fortifications_of_Diyarbak%C4%B1r)
+- [Vikipedi (EN) — Ulu Beden Tower](https://en.wikipedia.org/wiki/Ulu_Beden_Tower)
+- [diyarbakir.gov.tr — yedi kardesler burcu](https://www.diyarbakir.gov.tr/yedi-kardesler-burcu)
+- [diyarbakir.org.tr — nur meliksah burcu](https://diyarbakir.org.tr/mekan/nur-meliksah-burcu/)
+- [turkishstudies.net — Canan Parla, iki zafer burcu](https://turkishstudies.net/turkishstudies?mod=makale_tr_ozet&makale_id=18020)
+- [OpenStreetMap — plan verisi (ODbL)](https://www.openstreetmap.org/copyright)
+- [AWS Terrain Tiles — arazi yüksekliği](https://registry.opendata.aws/terrain-tiles/)
+- [Wikimedia Commons — Dosseman fotoğrafları (CC BY-SA 4.0)](https://commons.wikimedia.org/wiki/User:Dosseman)
 
 ### Gaziantep Kalesi (Gaziantep)
 

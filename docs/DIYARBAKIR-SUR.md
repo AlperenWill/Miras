@@ -3,32 +3,32 @@
 Rota: `oyun/diyarbakir-sur` · Kod: `src/app/games/diyarbakirsur/` · Test: `tests/diyarbakirsur.test.ts` · Derinlik: detaylı.
 
 ## Oyun
-- **Yol:** Oyuncu Mardin Kapı'nın önünden başlar. Surun dışından Nur Burcu, Yedi Kardeş ve Ulu Beden burçlarına yürür. Kapıdan içeri girer, merdivenle sur üstüne çıkar. Sur yolundan ve büyük burçların tepesinden geçer. Doğuda Hevsel Bahçeleri'ne ve Dicle kıyısındaki On Gözlü Köprü'ye iner.
-- **Ayrıntılar:** 8 ayrıntı E ile incelenir: bazalt surlar, Mardin Kapı, Yedi Kardeş, Ulu Beden, burçlar, 63 kitabe, Hevsel Bahçeleri ve On Gözlü Köprü.
-- **Mekanik, dürbün:** Dürbün B tuşu ya da düğmeyle açılır. Görüş yaklaşık 14°'ye daralır, bakış duyarlılığı düşer. Surdaki 6 kitabe ve kabartma artı işaretinin ortasında kısa bir süre (0,7 sn) tutulunca "okunur".
-- **Kitabe kuralları:** Kitabe yalnızca yüzünün önünden, belirli bir uzaklık içinden okunur. Kaynaktaki "surlarda 63 kitabe var" bilgisine dayanır. Kroki (M) okunan kitabeleri gösterir.
+- **Yol:** Oyuncu Mardin Kapı'nın önünden başlar. 10 durak vardır: Mardin Kapı, bazalt surlar, Keçi Burcu, Nur Burcu, Yedi Kardeş, Yedi Kardeş'in içi, sur yolu, Ulu Beden, Hevsel ve On Gözlü Köprü.
+- **Ölçek:** Alan gerçek plandadır ve 1 birim 1 metredir. Uzaklar için kroki (M) durağa dokununca oraya götürür. Sur üstüne 4 merdiven çıkar; Yedi Kardeş'in içine kentten girilir.
+- **Dürbün:** B tuşu ya da düğme. Görüş 14°'ye daralır. 12 kitabe ve kabartma artı işaretinin ortasında 0,7 sn tutulunca "okunur"; yalnızca yüzünün önünden ve menzil içinden okunur.
+
+## Gerçek veriden gelenler
+- **Plan:** Surların izi, burçların yeri ve biçimi, yollar, Dicle, köprü ve 809 bina ile 27 cami OpenStreetMap'ten alındı (© OpenStreetMap katkıcıları, [ODbL](https://www.openstreetmap.org/copyright)). Araç: `scripts/diyarbakir/plan.py`.
+- **Arazi:** [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) yükseklik karoları (SRTM ve diğer açık kaynaklar).
+- **Burç cepheleri:** Yedi Kardeş, Ulu Beden ve Nur Burcu'nun yazı ve kabartmaları gerçek fotoğraftan açıldı (`cephe.py`, `nur.py`, `kabartma.py`). Mardin Kapı'daki yazı ve hayvan kabartmaları ile bazalt dokuları da fotoğraftandır. Kabartma derinliği fotoğraftan ölçülemez; elle verildi.
+- **Fotoğraflar:** Dosseman, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Commons sınıfları: [Yedi Kardeş](https://commons.wikimedia.org/wiki/Category:Yedi_Karde%C5%9F_Burcu), [Evli Beden](https://commons.wikimedia.org/wiki/Category:Evli_Beden_Burcu), [Keçi Burcu](https://commons.wikimedia.org/wiki/Category:Ke%C3%A7i_Burcu). `public/diyarbakir/` altındaki türev dokular aynı lisansla paylaşılır.
 
 ## Kaynaklarda bulunanlar
-Bilgiler arama sonuçlarındaki özetlerden alındı. Sayfaların tamamı açılamadı; ağ izni Wikipedia ve Küre'ye doğrudan erişime izin vermedi.
-- **UNESCO:** 2015'te kültürel peyzaj olarak listeye alındı. Kapsamında İçkale (Amida Höyüğü), surlar (burçlar, kapılar, kitabeler), Hevsel Bahçeleri, Dicle ve On Gözlü Köprü var. Surlar 5.800 m uzunluğunda ve üzerlerinde 63 kitabe var. [UNESCO](https://whc.unesco.org/en/list/1488)
-- **Surlar:** Bazalttan örülmüş, 8–12 m yüksekliğinde, 3–5 m kalınlığında. II. Constantius döneminde 349'da genişletildi. Dört ana kapısı Dağ Kapı, Urfa Kapı, Mardin Kapı ve Yeni Kapı. [Küre Ansiklopedisi](https://kureansiklopedi.com/tr/detay/diyarbakir-surlari)
-- **Yedi Kardeş ve Ulu Beden:** Artuklu Melik Salih Mahmud döneminde, 1208–1209'da yapıldı. Yedi Kardeş'in çapı 27,8 m; Ulu Beden biraz daha küçük. İkisi arası yaklaşık 400 m. [Wikipedia — Yedi Kardeş Tower](https://en.wikipedia.org/wiki/Yedi_Karde%C5%9F_Tower) · [Küre Ansiklopedisi](https://kureansiklopedi.com/tr/detay/diyarbakir-surlari)
-- **Çift başlı kartal:** Yedi Kardeş, Selçuklu dönemi çift başlı kartal figürlerinin örnekleri arasında anılır. [DergiPark makalesi](https://dergipark.org.tr/en/download/article-file/28943)
-- **Hevsel:** Yaklaşık 700 hektar. [Wikipedia — Hevsel Gardens](https://en.wikipedia.org/wiki/Hevsel_Gardens)
-- **On Gözlü Köprü:** Mervani dönemi, 1065 dolayı (457/1064-65). Kitabesine göre mimarı Ubeyd oğlu Yusuf. Uzunluğu 172–180 m arası veriliyor, oyunda 178 m alındı. [Kültür Envanteri](https://kulturenvanteri.com/en/yer/on-gozlu-kopru-diyarbakir/)
+- **UNESCO:** 2015'te kültürel peyzaj olarak listeye alındı; surlarda 63 kitabe var. [UNESCO](https://whc.unesco.org/en/list/1488)
+- **Surlar:** Yaklaşık 5,8 km, 8–12 m yüksek, 3–5 m kalın. [Küre Ansiklopedisi](https://kureansiklopedi.com/tr/detay/diyarbakir-surlari) · [Wikipedia](https://en.wikipedia.org/wiki/Fortifications_of_Diyarbak%C4%B1r)
+- **Yedi Kardeş ve Ulu Beden:** 1208–1209, Artuklu Melik Salih Mahmud. Yedi Kardeş'in çapı 27,8 m. [Yedi Kardeş](https://en.wikipedia.org/wiki/Yedi_Karde%C5%9F_Tower) · [Ulu Beden](https://en.wikipedia.org/wiki/Ulu_Beden_Tower) · [Diyarbakır Valiliği](https://www.diyarbakir.gov.tr/yedi-kardesler-burcu)
+- **Nur (Melikşah) Burcu:** 1089, Büyük Selçuklu sultanı Melikşah; usta Urfalı Selame oğlu Muhammed. İki aslan, iki geyik, iki at, iki kartal ve bağdaş kurmuş kadın kabartmaları. Yedi Kardeş'in doğusunda. [Diyarbakır Tanıtım Portalı](https://diyarbakir.org.tr/mekan/nur-meliksah-burcu/) · [Canan Parla, Turkish Studies 2014](https://turkishstudies.net/turkishstudies?mod=makale_tr_ozet&makale_id=18020)
+- **Hevsel:** Yaklaşık 700 hektar. [Wikipedia](https://en.wikipedia.org/wiki/Hevsel_Gardens)
+- **On Gözlü Köprü:** 1065, usta Ubeyd oğlu Yusuf, 178 m. [Kültür Envanteri](https://kulturenvanteri.com/en/yer/on-gozlu-kopru-diyarbakir/)
+
+## Temsilî ya da yaklaşık olanlar
+- **Evler:** OSM'de çizilmemiş yerlere 5.115 dolgu ev üretildi; bunlar gerçek bina değildir. Cephe renkleri, kat sayıları ve ufuktaki uzak mahalleler de temsilîdir.
+- **Yükseklikler:** Sur ve burç yükseklikleri 8–12 m aralığında yaklaşıktır. Nur Burcu'nun yüksekliği (≈16 m) ve daralması fotoğraftan kestirildi.
+- **Yedi Kardeş'in içi:** Ölçüler yazılı tarife göre yaklaşıktır.
+- **Merdivenler:** Sur üstüne çıkan merdivenlerin yeri oyun için seçildi.
+- **Ağaçlar ve tarlalar:** Alanlar plandan, tek tek ağaçlar üretimdir.
 
 ## Belirsiz ya da çelişkili olanlar
-- **Burç sayısı:** Kaynaklar 82 ile 101 arasında farklı sayılar veriyor. Kartta iki sayı da yazıyor.
-- **Roma tarihleri:** Roma'nın kente hâkim olma tarihi ve surların ilk yapımı kaynağa göre değişiyor (MÖ 69, MS 66, MS 297). Kartta yalnızca 349 genişletmesi geçiyor.
-- **Ulu Beden kabartmaları:** Kabartmaların ne gösterdiği doğrulanamadı. Oyunda Ulu Beden'de yalnızca yazı kuşağı var.
-
-## Temsilî olanlar
-- **Yerleşim:** Uzaklıklar çok kısaltıldı. Burçlar arası uzaklık, köprünün kente yakınlığı ve Hevsel'in konumu gerçek değil.
-- **Biçimler:** Kapı biçimi, kare burçların yeri, sur içi evler ve minare temsilî.
-- **Yazılar:** Yazı kuşaklarının ve kitabelerin görünümü okunur bir metin değil, kufi benzeri işaretler.
-- **Kitabelerin içeriği:** Yalnızca Yedi Kardeş ve Ulu Beden'inkiler (Artuklu, 1208–1209) kaynağa dayanıyor. Mardin Kapı, Nur Burcu ve duvar kitabelerinin yeri ve içeriği temsilî; oyunda da öyle yazıyor.
-
-## Model notları
-- **Burç tepesi:** Korkuluk halkası ilk hâlinde gövdeden 10 cm dışarı taşıyordu; alttan bakınca aradan gökyüzü görünüyordu. Gövdeyle aynı yarıçapa alındı. Silme halkası torus yerine ince silindir kuşak yapıldı.
-- **Sur içi:** İlk hâlinde boş, düz bir alandı. Sıkışık bazalt ev blokları ve bir minare eklendi.
-- **Doku ölçeği:** Burç tabanındaki eğimli pabucun dokusu dünya ölçeğine çekildi.
+- **Burç sayısı:** Kaynaklar 82 ile 101 arasında farklı sayılar veriyor.
+- **Nur Burcu'nun yılı:** Tanıtım portalı 1089 der; hicri 481 yılı 1088–1089'a denk gelir.
+- **Performans:** Gerçek telefonda ve gözlükte ölçülmedi.
