@@ -1,19 +1,20 @@
 # Sümela Manastırı — "Kayadaki Manastır"
 
 Kod: `src/app/games/sumela/`
-- `site.ts`: kaya yüzü, oyuk, patika, yapılar, su kemeri ve duraklar. Saf veridir, test edilir (`tests/sumela.test.ts`).
-- `SumelaModels.tsx`: 3B modeller.
+- `site.ts`: yollar, avlu, kilise, su kemeri, yürüme yüzeyi, arazi ve duraklar. Saf veridir, test edilir (`tests/sumela.test.ts`).
+- `SumelaModels.tsx`: sahne (tarama, modeller, arazi, orman, sis).
 - `SumelaGame.tsx`: oyun yöneticisi. Öteki yeni oyunlarla aynı ortak arayüzü kullanır.
 
 ## Oyun
-Oyuncu ormandan kıvrılan patikayla kaya yüzünün dibine tırmanır. Su kemerinin altından geçip kemerli kapıdan manastırın oturduğu kaya oyuğuna girer ve 7 ayrıntıyı bulur:
-1. Altındere Vadisi
-2. su kemeri
-3. kuruluş rivayeti
-4. kaya kilisesi
-5. freskler
-6. sessiz yıllar (terk)
-7. kayalar ve restorasyon
+Oyuncu orman patikasından tırmanır, su kemerinin yanındaki uzun merdiveni çıkar, kapıdan sahanlığa girer, avluya iner ve kaya kilisesinin içine yürür. Geçiş ekranı yoktur. 8 ayrıntı: su kemeri, Altındere Vadisi, terk edilişi, kutsal su, kuruluş rivayeti, restorasyon, dış duvardaki freskler, kaya kilisesi.
+
+## Yapım zinciri
+1. `npx vite-node scripts/blender/dump-sumela.ts > plan.json`: plan `site.ts`'ten okunur.
+2. `scripts/blender/sumela_tarama.py`: GeopilotXYZ'nin taramasını (CC BY 4.0, `docs/TARAMALAR.md`) metreye çevirir, brandaları ve avluyu çıkarır, 154 bin üçgene indirir.
+3. `scripts/sumela_fresk.cjs`, `scripts/sumela_doku.py`: freskler (kendi çizimimiz, yıpratılmış) ve taş dokuları.
+4. `scripts/blender/sumela_yapi.py`: önce `kaya` (komşu kayalık), sonra `pisir avlu` ve `pisir yol` (modeller + ışık haritası). `bak` denetim görüntüsü verir.
+5. `scripts/blender/sumela_agac_model.py`, `scripts/sumela_agac_atlas.py`: ladin, kayın, eğrelti.
+6. `scripts/sumela_paket.py`: hepsini `public/sumela/` altına yazar.
 
 ## Kaynaklarda bulunanlar
 - **Kuruluş:** Rivayete göre MS 386'da Atinalı keşişler Barnabas ve Sophronios kurdu. Semavi Eyice bu efsanenin sağlam bir dayanağı olmadığını belirtiyor. [Belleten](https://www.belleten.gov.tr/tam-metin/3260/tur), [Wikipedia](https://en.wikipedia.org/wiki/Sumela_Monastery)
@@ -31,9 +32,8 @@ Oyuncu ormandan kıvrılan patikayla kaya yüzünün dibine tırmanır. Su kemer
 
 Not: Sayfalar çalışma ortamından açılamadı; bilgiler arama sonuçlarındaki özetlerden alındı. Kaynaklarda restorasyon ve açılış tarihleri birbirini tam tutmuyor.
 
-## Temsilî olanlar
-- Vadi derinliği. Gerçekte yaklaşık 300 m; oyunda kısaltıldı.
-- Oyuğun ve yapıların yerleşimi, kat sayıları, pencereler ve balkonlar.
-- Kaya kilisesinin içi.
-- Fresk görüntüleri. Gerçek sahneler değil, temsilî figür bantları.
-- Su kemerinin yeri ve biçimi; patikanın yeri.
+## Neyin kaynağı ne
+- **Taramadan:** vadiye bakan cephe, teraslar, sağdaki yapılar, kayalık ve yerleşim.
+- **Fotoğraflara göre modellendi:** avlu, kaya kilisesinin cephesi ve şapel çıkması, çeşme, sol sıradaki yapılar, kapı, merdivenler, su kemeri. Taramada bu bölümü restorasyon brandaları kapatıyordu.
+- **Kestirim:** ölçek (kat aralığı ~3 m olacak biçimde seçildi) ve buna bağlı bütün uzunluklar.
+- **Temsilî:** fresk sahneleri (kendi çizimimiz; gerçek sahnelerin yeri ve sırası değildir), kilisenin iç düzeni ve eşyası, patikanın biçimi, vadinin derinliği (~250 m), taramanın iki yanındaki kayalık, ağaçların yeri.
