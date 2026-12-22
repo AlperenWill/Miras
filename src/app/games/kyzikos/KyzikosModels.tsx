@@ -1,11 +1,12 @@
 /** Kyzikos modelleri: gerçek arazi, tapınak höyüğü ve galeriler, mermer parçalar, amfiteatr vadisi, zaman merceği (docs/KYZIKOS.md) */
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useLoader } from '@react-three/fiber';
 import { Buf, archFrame, face, noise, type Frame, type P3 } from '../shared/archgeo';
 import { leafMat, makeTree, type TreeSpec } from '../shared/trees';
 import { useGrassCards } from '../shared/scenery';
-import { AMFI, BLOCKS, CAPITAL, CREST, CROWN, DRUM, GAL, KILN, LINK, LION, ORTA, PATCH, PIERS, POD, RC, SEA, SPOIL, SPRING, STEP, TREES, UZAK, VENTS, WEST, ell, inR, lensY, mound, n2, reconColumns, rng, roadZ, sample, sm, spoilY, stream, terrainY, yerOf, type Grid, type Pier, type Rect, type Yer } from './site';
+import { Inst, NOISE, WORLD, axis, chipped, gridMesh, patina, pebble, seq, tri } from '../shared/stonekit';
+import { AMFI, BLOCKS, CAPITAL, CREST, CROWN, DRUM, GAL, KILN, LINK, LION, ORTA, PATCH, PIERS, POD, RC, SEA, SPOIL, SPRING, STEP, TREES, UZAK, VENTS, WEST, ell, inR, lensY, mound, n2, reconColumns, rng, roadZ, sample, sm, spoilY, stream, terrainY, yerOf, type Pier, type Rect, type Yer } from './site';
 
 const { sin, cos, PI, abs, min, max, hypot, sqrt, exp } = Math;
 export const SUN_DIR = new THREE.Vector3(0.42, 0.72, 0.56).normalize();
@@ -13,30 +14,6 @@ export const lens = { v: 0 };
 const U_LENS = { value: 0 };
 
 /* ===================== malzemeler ===================== */
-const NOISE = `float ph(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float pn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(ph(i),ph(i+vec3(1,0,0)),f.x),mix(ph(i+vec3(0,1,0)),ph(i+vec3(1,1,0)),f.x),f.y),mix(mix(ph(i+vec3(0,0,1)),ph(i+vec3(1,0,1)),f.x),mix(ph(i+vec3(0,1,1)),ph(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-const WORLD = `#include <project_vertex>
-vec4 wq = vec4(transformed, 1.0);
-#ifdef USE_INSTANCING
-wq = instanceMatrix * wq;
-#endif
-vW = (modelMatrix * wq).xyz;`;
-/** Dünya konumundan üç yönlü doku: eğri ve kırık yüzeylerde doku çekilmez; büyük lekeler tekrarı gizler */
-function tri(o: THREE.MeshStandardMaterialParameters, map: THREE.Texture, size: number, stain = 0.35, soft = 0) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.9, ...o });
-  m.onBeforeCompile = (sh) => { sh.uniforms.tT = { value: map };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', WORLD);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform sampler2D tT;\n${NOISE}`).replace('#include <map_fragment>', `
-vec3 fn = abs(normalize(cross(dFdx(vW), dFdy(vW)))); fn = pow(fn, vec3(4.)); fn /= fn.x+fn.y+fn.z; vec3 q = vW/${size.toFixed(2)};
-diffuseColor.rgb *= mix(texture2D(tT, q.zy).rgb*fn.x + texture2D(tT, q.xz).rgb*fn.y + texture2D(tT, q.xy).rgb*fn.z, vec3(.86,.85,.82), ${soft.toFixed(2)});
-diffuseColor.rgb *= ${(1.05 - stain * 0.5).toFixed(3)} + ${stain.toFixed(3)}*(pn(vW*.7)*.6 + pn(vW*2.3)*.4);`); };
-  m.customProgramCacheKey = () => 'tri' + size + '_' + stain + '_' + soft; return m;
-}
-function patina(m: THREE.MeshStandardMaterial, k = 0.4) {
-  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', WORLD);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;\n${NOISE}`).replace('#include <map_fragment>', `#include <map_fragment>\ndiffuseColor.rgb *= ${(1.05 - k * 0.5).toFixed(3)} + ${k.toFixed(3)}*(pn(vW*vec3(.5,.8,.5))*.6+pn(vW*1.9)*.4);`); };
-  m.customProgramCacheKey = () => 'pat' + k; return m;
-}
 const K = '/kyzikos/', D = '/diyarbakir/';
 const FILES = { mermer: K, 'mermer-n': K, moloz: K, 'moloz-n': K, yonu: K, 'yonu-n': K, silme: K, 'silme-n': K, dere: K, 'uydu-genis': K, 'uydu-yakin': K, cim: D, toprak: D, asfalt: D } as Record<string, string>;
 export function useMats() {
@@ -72,25 +49,10 @@ class Skin { p: number[] = []; i: number[] = [];
   patch(f: (u: number, v: number) => P3, nu: number, nv: number) { const o = this.p.length / 3; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) this.p.push(...f(i / nu, j / nv)); for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = o + j * (nu + 1) + i, b = a + 1, c = a + nu + 1; this.i.push(a, b, c + 1, a, c + 1, c); } return this; }
   add(g: THREE.BufferGeometry) { const o = this.p.length / 3; this.p.push(...(g.attributes.position.array as Float32Array)); for (const k of g.index!.array) this.i.push(o + k); return this; }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setIndex(this.i); g.computeVertexNormals(); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((this.p.length / 3) * 2), 2)); return g; } }
-/** Kırık kenarlı taş blok (1×1×1) */
-function chipped(seed: number, k = 0.09) { const g = new THREE.BoxGeometry(1, 1, 1, 6, 5, 6).toNonIndexed(), p = g.attributes.position, s = seed * 7.3; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const c = max(0, abs(x) + abs(y) + abs(z) - 1.02), n = n2(x * 2.1 + s, z * 2.1 + y * 1.7), m = n2(y * 2.6 + s, x * 1.9 - z * 2.2); const f = 1 - c * (0.35 + 0.35 * n); x = x * f + n * k * 0.6; y = y * f + m * k * 0.7; z = z * f + n2(x * 3 + s, y * 3) * k * 0.6; p.setXYZ(i, x, y, z); } g.computeVertexNormals(); return g; }
-function pebble(seed: number) { const g = new THREE.IcosahedronGeometry(0.5, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 0.82 + 0.34 * n2(x * 2.4 + seed * 5, y * 2.4 + z * 2.9); p.setXYZ(i, x * f, y * f * 0.8, z * f); } g.computeVertexNormals(); return g; }
 /** Yivli sütun gövdesi: r1 alt, r2 üst yarıçap, 24 yiv */
 function fluted(r1: number, r2: number, h: number, per = 4, caps = true) { const s = new Skin(), R = (a: number, r: number) => r * (1 - 0.055 * abs(sin(a * 12)) ** 0.7); s.patch((u, v) => { const a = -u * 2 * PI, r = R(a, r1 + (r2 - r1) * v); return [sin(a) * r, h * v, cos(a) * r]; }, 24 * per, 3); if (caps) for (const [y, r, d] of [[0, r1, 1], [h, r2, -1]]) s.patch((u, v) => { const a = d * u * 2 * PI, q = R(a, r) * v; return [sin(a) * q, y, cos(a) * q]; }, 48, 1); return s.geo(); }
-function Inst({ geo, mat, list, noCast, colors }: { geo: THREE.BufferGeometry; mat: THREE.Material; list: { p: P3; s: P3; r: P3 }[]; noCast?: boolean; colors?: (i: number) => THREE.Color }) {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  useLayoutEffect(() => { const m = ref.current, o = new THREE.Object3D(); if (!m) return; list.forEach((l, i) => { o.position.set(...l.p); o.rotation.set(...l.r); o.scale.set(...l.s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (colors) m.setColorAt(i, colors(i)); }); m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); }, [list, colors, geo]);
-  return list.length ? <instancedMesh ref={ref} args={[geo, mat, list.length]} userData={{ noCast }} /> : null;
-}
-
 /* ===================== arazi ===================== */
-const seq = (a: number, b: number, d: number) => Array.from({ length: Math.round((b - a) / d) }, (_, i) => a + i * d);
-function gridMesh(xs: number[], zs: number[], y: (x: number, z: number) => number, skip: (x: number, z: number) => boolean, uv: (x: number, z: number) => [number, number]) {
-  const p: number[] = [], t: number[] = [], ix: number[] = [], n = xs.length; for (const z of zs) for (const x of xs) { p.push(x, y(x, z), z); t.push(...uv(x, z)); }
-  for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < n - 1; i++) { if (skip((xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2)) continue; const a = j * n + i, c = a + n; ix.push(a, c, a + 1, a + 1, c, c + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(t, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
-}
-const axis = (g: Grid, o: number) => Array.from({ length: g.k }, (_, i) => o + i * g.d), OR: Rect = { x0: ORTA.x0, x1: ORTA.x0 + (ORTA.k - 1) * ORTA.d, z0: ORTA.z0, z1: ORTA.z0 + (ORTA.k - 1) * ORTA.d };
+const OR: Rect = { x0: ORTA.x0, x1: ORTA.x0 + (ORTA.k - 1) * ORTA.d, z0: ORTA.z0, z1: ORTA.z0 + (ORTA.k - 1) * ORTA.d };
 const uvs = (L: number) => (x: number, z: number): [number, number] => [(x - 600) / L + 0.5, 0.5 - (z + 600) / L];
 function nearGeo(yer: Yer) {
   const r = PATCH[yer], T = yer === 'tapinak', xs = T ? [...seq(r.x0, -90, 5), ...seq(-90, 105, 1), ...seq(105, r.x1, 5), r.x1] : [...seq(r.x0, r.x1, 2.5), r.x1], zs = T ? [...seq(r.z0, -90, 5), ...seq(-90, 70, 1), ...seq(70, r.z1, 5), r.z1] : [...seq(r.z0, r.z1, 2.5), r.z1];

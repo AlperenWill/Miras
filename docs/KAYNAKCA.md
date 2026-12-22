@@ -817,6 +817,16 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Nemrut Dağı (Adıyaman)
 
+- [nemrut.org.tr — About Nemrut](http://nemrut.org.tr/en/about-nemrut/)
+- [followinghadrianphotography.com — Mount Nemrut](https://followinghadrianphotography.com/2019/01/21/mount-nemrut/)
+- [livius.org — Nemrud Dağı, eastern terrace](https://www.livius.org/articles/place/nemrud-dagi/nemrud-dagi-eastern-terrace)
+- [Vikipedi (EN) — Mount Nemrut](https://en.wikipedia.org/wiki/Mount_Nemrut)
+- [learningsites.com — Nemrud Dağı](https://www.learningsites.com/NemrudDagi/NemrudDagi_home.php)
+- [Humann ve Puchstein, Reisen in Kleinasien und Nordsyrien (1890)](https://digi.ub.uni-heidelberg.de/diglit/humann1890bd1)
+- [Sketchfab — Nemrut statue (nahsangungoren, CC BY 4.0)](https://sketchfab.com/3d-models/nemrut-statue-cvre-144d6b76dd464e8898307b3d45244b3b)
+- [EOxCloudless — Sentinel-2 2016, CC BY 4.0](https://cloudless.eox.at)
+- [Poly Haven — taş dokuları, CC0](https://polyhaven.com)
+- [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
 - [iranicaonline.org — nemrud dagi](https://iranicaonline.org/articles/nemrud-dagi)
 - [whc.unesco.org — en/list/448](https://whc.unesco.org/en/list/448/)
 - [britannica.com — Nemrut Dag](https://www.britannica.com/place/Nemrut-Dag)

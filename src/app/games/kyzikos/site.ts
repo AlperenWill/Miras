@@ -5,19 +5,14 @@
  * Amfiteatr gerçek yerindedir (tapınağın ~1,6 km kuzeydoğusu); oyuncu oraya düğmeyle geçer. Kaynaklar ve temsilî olanlar: docs/KYZIKOS.md
  */
 import ARAZI from './arazi.json';
+import { dec, n2, rng, sample, sm, type Grid } from '../shared/grid';
+export { n2, rng, sample, sm, type Grid };
 export type V2 = [number, number];
 export type Rect = { x0: number; x1: number; z0: number; z1: number };
 export const inR = (r: Rect, x: number, z: number, m = 0) => x > r.x0 + m && x < r.x1 - m && z > r.z0 + m && z < r.z1 - m;
-export const sm = (a: number, b: number, t: number) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
-export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
-/** Yumuşak iki boyutlu gürültü, −1…1 */
-export function n2(x: number, z: number) { const h = (i: number, j: number) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; }, i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; }
 
 /* ===================== gerçek arazi (iç içe iki ızgara) ===================== */
-export interface Grid { x0: number; z0: number; d: number; k: number; h: Int16Array }
-function dec(g: { x0: number; z0: number; d: number; k: number; h: string }): Grid { const s = atob(g.h), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return { ...g, h: new Int16Array(b.buffer) }; }
 export const UZAK = dec(ARAZI.uzak), ORTA = dec(ARAZI.orta), SEA = -6.5;
-export function sample(g: Grid, x: number, z: number) { const u = Math.max(0, Math.min(g.k - 1.001, (x - g.x0) / g.d)), v = Math.max(0, Math.min(g.k - 1.001, (z - g.z0) / g.d)), i = Math.floor(u), j = Math.floor(v), f = u - i, w = v - j, a = (p: number, q: number) => g.h[q * g.k + p] / 20; return (a(i, j) * (1 - f) + a(i + 1, j) * f) * (1 - w) + (a(i, j + 1) * (1 - f) + a(i + 1, j + 1) * f) * w; }
 /** Ayrıntılı zemin parçaları: ORTA ızgarasının hücrelerine tam oturur */
 export const PATCH = { tapinak: { x0: -200, x1: 200, z0: -175, z1: 125 }, amfi: { x0: 1000, x1: 1400, z0: -1350, z1: -950 } } satisfies Record<string, Rect>;
 const edge = (r: Rect, x: number, z: number) => sm(0, 14, Math.min(x - r.x0, r.x1 - x, z - r.z0, r.z1 - z));

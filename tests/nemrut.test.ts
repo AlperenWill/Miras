@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BEST_HOUR, DRAG_HZ, GOLDEN, SUNRISE, SUNSET, approach, atmosphere, inGolden, phaseOf, restoreTarget, shouldUpdate, sunPosition, sunVector } from '../src/app/games/nemrut/DynamicLightingSystem';
-import { FIGURES, PLATEAU_R, STATUE, TERRACE_X, TUMULUS, fallenSpot, heightAt, scatter, statueSpots } from '../src/app/games/nemrut/terrain';
+import { BATI, COURT, DOGU, FIGURES, FRAME, ORTA, PATCH, TUMULUS, at, headSpot, heightAt, local, statueSpots } from '../src/app/games/nemrut/terrain';
+import { walkable } from '../src/app/games/nemrut/site';
+import { sample } from '../src/app/games/shared/grid';
 import { wrapHour, clock } from '../src/app/games/nemrut/time';
 
 describe('Nemrut: güneş ve atmosfer', () => {
@@ -42,22 +44,21 @@ describe('Nemrut: restore', () => {
 });
 
 describe('Nemrut: arazi ve heykeller', () => {
-  it('tümülüs ~50 m; teraslar düz; plato dışında yamaç dik iner', () => {
-    expect(heightAt(0, 0)).toBeGreaterThan(44); expect(heightAt(0, 0)).toBeLessThanOrEqual(TUMULUS.h); expect(heightAt(TUMULUS.r, 0)).toBeCloseTo(0, 5);
-    for (const s of [1, -1]) for (const z of [-20, 0, 20]) { expect(Math.abs(heightAt(s * TERRACE_X, z))).toBeLessThan(0.01); expect(Math.abs(heightAt(s * (TERRACE_X + 12), z))).toBeLessThan(0.01); }
-    expect(heightAt(PLATEAU_R + 200, 0)).toBeLessThan(-100);
+  it('tümülüs ~50 m, 145 m çap; teraslar düz ve gerçek kot farkında; dışarıda yamaç dik iner', () => {
+    expect(TUMULUS.r * 2).toBe(145); expect(heightAt(0, 0) - heightAt(0, -80)).toBeGreaterThan(44); expect(heightAt(0, 0)).toBeLessThan(TUMULUS.h + 1);
+    for (const s of [-10, 0, 10]) { for (const d of [14, 20, 28]) expect(Math.abs(heightAt(...at(DOGU, s, d)) - COURT.dogu)).toBeLessThan(0.1); for (const d of [5, 12, 19]) expect(Math.abs(heightAt(...at(BATI, s, d)) - COURT.bati)).toBeLessThan(0.1); }
+    expect(heightAt(-240, 0)).toBeLessThan(-40); expect(heightAt(0, 240)).toBeLessThan(-40);
+  });
+  it('ayrıntılı zemin kenarda gerçek yükseklik verisiyle birleşir', () => {
+    for (let t = -PATCH; t <= PATCH; t += 25) for (const [x, z] of [[t, -PATCH], [t, PATCH], [-PATCH, t], [PATCH, t]]) expect(heightAt(x, z)).toBeCloseTo(sample(ORTA, x, z), 4);
+  });
+  it('yürünen her yerde zemin basamaksız: yarım metrede en çok 0,6 m', () => {
+    for (let x = -110; x < 115; x += 1) for (let z = -100; z < 115; z += 1) if (walkable(x, z)) for (const [dx, dz] of [[0.5, 0], [0, 0.5]]) if (walkable(x + dx, z + dz)) expect(Math.abs(heightAt(x + dx, z + dz) - heightAt(x, z)), `${x},${z}`).toBeLessThan(0.6);
   });
   it('beş dev heykel, yüzleri tümülüsten dışarı; başlar önlerinde yerde', () => {
     expect(FIGURES.map((f) => f.id)).toEqual(['antiochos', 'kommagene', 'zeus', 'apollon', 'herakles']);
-    expect(STATUE.total).toBeGreaterThanOrEqual(8); expect(STATUE.total).toBeLessThanOrEqual(10);
-    for (const side of [1, -1] as const) {
-      const sp = statueSpots(side); expect(sp).toHaveLength(5); expect(sp[2].z).toBe(0);
-      sp.forEach((s, i) => { const f = fallenSpot(side, i); expect(Math.abs(f.x)).toBeGreaterThan(Math.abs(s.x) + 7); expect(Math.abs(heightAt(f.x, f.z))).toBeLessThan(0.01); });
-    }
-  });
-  it('kaya/çalı saçılımı tekrarlanabilir; heykel sırasına düşmez', () => {
-    const a = scatter(300, 11, 80, 330), b = scatter(300, 11, 80, 330); expect(a).toEqual(b); expect(a).toHaveLength(300);
-    for (const s of a) { expect(Math.abs(Math.abs(s.x) - TERRACE_X) < 9 && Math.abs(s.z) < 30).toBe(false); }
+    for (const side of ['dogu', 'bati'] as const) { const sp = statueSpots(side), f = FRAME[side]; expect(sp).toHaveLength(5);
+      sp.forEach((s, i) => { const h = headSpot(side, i); expect(local(f, h.x, h.z)[1]).toBeGreaterThan(local(f, s.x, s.z)[1] + 7); expect(Math.hypot(h.x, h.z)).toBeGreaterThan(Math.hypot(s.x, s.z)); }); }
   });
   it('saat 0–24 arasında sarar ve biçimlenir', () => {
     expect(wrapHour(25)).toBe(1); expect(wrapHour(-1)).toBe(23); expect(clock(18.5)).toBe('18:30');

@@ -27,10 +27,9 @@ import { newRig } from '../kiz-kulesi/NPCController';
 import { keys, readKeys, walk } from '../kiz-kulesi/input';
 import { Joystick } from '../shared/Joystick';
 import { PHASE_LABEL, SUNRISE, WIND_DIR, approach, atmosphere, phaseOf, shouldUpdate } from './DynamicLightingSystem';
-import { FIGURES, TERRACE_X, heightAt } from './terrain';
+import { BATI, DOGU, FIGURES, at, heightAt } from './terrain';
 import { AREA_LABEL, FRAGMENTS, HOROSCOPE, QUESTS, START, THINGS, areaAt, hitPlanet, matches, nearFragment, nearestThing, slide, watching, type Area, type Fragment, type Persian, type Progress, type Thing } from './site';
-import { Scatter, Terrain, type Tier } from './ProceduralTerrain';
-import { Monuments } from './Monuments';
+import { Nemrut, type Tier } from './NemrutModels';
 import { clock, wrapHour } from './time';
 import { nemrutAudio } from './AudioManager';
 import { GameVR, useXr, type GameVROpts, type VRBtn } from '../shared/xr/GameVR';
@@ -53,7 +52,7 @@ interface S extends Omit<Progress, 'area' | 'hour'> {
 const INITIAL = { started: false, area: 'guney' as Area, hourShown: SUNRISE - 0.45, speed: 1 as const, card: null, prompt: null, frag: null, puzzle: false, journal: false, toast: null, endShown: false, read: [] as string[], frags: [] as string[], placed: [] as string[], planets: [] as string[], seen: [] as string[], watched: [] as string[] };
 const useNem = create<S>((set) => ({ ...INITIAL, muted: false, tts: true, set: (p) => set(p) }));
 const pause = { on: false };   // ≡ menü açıkken oyun durur
-const live = { player: newRig(START.at[0], START.at[1], START.yaw), cam: { yaw: START.yaw, pitch: 0 }, hour: SUNRISE - 0.45, restore: { current: 0 }, dragging: false };
+const live = { player: newRig(START.at[0], START.at[1], START.yaw), cam: { yaw: START.yaw, pitch: 0 }, hour: SUNRISE - 0.45, restore: { current: 0 }, dragging: false, /** yalnız ?debug: serbest kamera */ fly: null as [number, number, number] | null };
 const progress = (s: S): Progress => ({ area: s.area, hour: live.hour, read: s.read, frags: s.frags, placed: s.placed, planets: s.planets, seen: s.seen, watched: s.watched });
 const toast = (text: string, ok = true) => { useNem.getState().set({ toast: { text, ok, t: performance.now() } }); nemrutAudio.chime(ok); };
 
@@ -116,6 +115,8 @@ function Game({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (!location.search.includes('debug')) return;
     (window as unknown as { __nem: unknown }).__nem = {
+      go: (x: number, z: number) => { Object.assign(live.player, { x, z }); useNem.getState().set({ started: true }); }, gy: heightAt, look: (yaw: number, pitch: number) => Object.assign(live.cam, { yaw, pitch }),
+      fly: (x: number, y: number, z: number) => { live.fly = [x, y, z]; },
       tp: (x: number, z: number, yaw = 0, pitch = 0) => { Object.assign(live.player, { x, z, yaw }); Object.assign(live.cam, { yaw, pitch }); useNem.getState().set({ started: true }); },
       hour: (h: number) => { live.hour = h; }, inspect: (id: string) => { const th = THINGS().find((x) => x.id === id); if (th) inspect(th); },
       give: (p: Partial<S>) => useNem.getState().set(p), state: () => ({ ...useNem.getState(), player: { ...live.player }, hour: live.hour }),
@@ -129,20 +130,18 @@ function Game({ onExit }: { onExit: () => void }) {
     <div className="fixed inset-0 select-none overflow-hidden bg-[#05070d] text-white" style={{ touchAction: 'none' }}
       {...fpl.handlers}>
       <HudTheme theme={THEME}>
-      <Canvas shadows={t !== 'low'} dpr={t === 'low' ? 1 : [1, 1.6]} gl={{ antialias: t === 'high', powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.3, far: 6000, position: [150, 60, 160] }}
+      <Canvas shadows={t !== 'low'} dpr={t === 'low' ? 1 : [1, 1.6]} gl={{ antialias: t === 'high', powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.2, far: 42000, position: [92, 13, -44] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }}>
         <Suspense fallback={null}>
           <Atmos tier={t} volumetric={t !== 'low'} />
-          <Terrain tier={t} />
-          <Scatter tier={t} />
-          <Monuments restoreEast={live.restore} collected={S.frags} placed={S.placed} shadows={t !== 'low'} hi={t !== 'low'} />
+          <Nemrut tier={t} restore={live.restore} collected={S.frags} placed={S.placed} />
           {S.started ? <Controller /> : <TitleCam />}
           <GameVR opts={vrOpts(inspect, closeCard, place, pick)} />
         </Suspense>
       </Canvas>
 
       {/* üst çubuk */}
-      <TopRow onExit={onExit} objective={S.started ? <Objective icon={<BookOpen size={15} />} label={`${clock(S.hourShown)} · ${PHASE_LABEL[ph]} · ${AREA_LABEL[S.area]}`} done={doneCount} total={QUESTS.length} /> : undefined}
+      <TopRow onExit={onExit} objective={S.started ? <Objective icon={<BookOpen size={15} />} label={<>{clock(S.hourShown)}<span className="hidden sm:inline"> · {PHASE_LABEL[ph]}</span> · {AREA_LABEL[S.area]}</>} done={doneCount} total={QUESTS.length} /> : undefined}
         right={<>{S.started && <IconButton label="Keşif defteri" active={S.journal} onClick={() => S.set({ journal: !S.journal })}><BookOpen size={18} /></IconButton>}{S.started && <IconButton label="Zamanı hızlandır" active={S.speed === 20} onClick={() => S.set({ speed: S.speed === 1 ? 20 : 1 })}><FastForward size={18} /></IconButton>}<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onExit={onExit} /></>} />
       {S.journal && <Journal onClose={() => S.set({ journal: false })} />}
 
@@ -176,7 +175,7 @@ function Game({ onExit }: { onExit: () => void }) {
 /* ---------- oyuncu ve kamera ---------- */
 function TitleCam() {
   const { camera } = useThree();
-  useFrame(({ clock: c }) => { const a = c.elapsedTime * 0.03 + 0.4; camera.position.set(TERRACE_X + 40 + Math.cos(a) * 18, 9 + Math.sin(a) * 2, Math.sin(a) * 30); camera.lookAt(TERRACE_X, 6, 0); });
+  useFrame(({ clock: c }) => { const a = c.elapsedTime * 0.05, [x, z] = at(DOGU, Math.sin(a) * 7, 25 + Math.cos(a) * 2), [u, v] = at(DOGU, 0, 0); camera.position.set(x, 13.6, z); camera.lookAt(u, 16.5, v); });
   return null;
 }
 const _f = new THREE.Vector3();
@@ -197,7 +196,7 @@ function Controller() {
       const [nx, nz] = slide([p.x, p.z], (mx / ml) * speed * dt, (mz / ml) * speed * dt), moved = Math.hypot(nx - p.x, nz - p.z);
       p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz; st.current.bob += moved * 3.1;
     } else p.speed = 0;
-    p.yaw = cam.yaw; p.y = Math.max(0, heightAt(p.x, p.z));
+    p.yaw = cam.yaw; p.y = heightAt(p.x, p.z);
     p.wind = atmosphere(live.hour).wind;
     // bölüm, parça toplama, yakındaki nesne, gün doğumu/batımı
     const area = areaAt(p.x, p.z); if (area !== st.current.area) { st.current.area = area; S.set({ area }); }
@@ -209,9 +208,9 @@ function Controller() {
     live.restore.current = approach(live.restore.current, S.placed.length >= 3 ? 1 : 0, dt, 1.4);
 
     // kamera: birinci şahıs, göz hizasında (inceleme kartı kamerayı oynatmaz)
-    applyFp(camera, p.x, p.y + 1.62, p.z, cam, p.speed > 0.1 ? Math.sin(st.current.bob) * 0.03 : 0); easeFov(camera, 64, dt);
+    applyFp(camera, p.x, p.y + 1.62, p.z, cam, p.speed > 0.1 ? Math.sin(st.current.bob) * 0.03 : 0); easeFov(camera, 64, dt); if (live.fly) camera.position.set(...live.fly);
     camera.getWorldDirection(_f);
-    nemrutAudio.update(atmosphere(live.hour).wind, [camera.position.x, camera.position.y, camera.position.z], [_f.x, _f.y, _f.z], p.x < 0 ? -TERRACE_X : TERRACE_X);
+    nemrutAudio.update(atmosphere(live.hour).wind, [camera.position.x, camera.position.y, camera.position.z], [_f.x, _f.y, _f.z], (p.x < 0 ? BATI : DOGU).o[0]);
   });
   return null;
 }
@@ -222,28 +221,28 @@ function Atmos({ tier, volumetric }: { tier: Tier; volumetric: boolean }) {
   const sun = useRef<THREE.DirectionalLight>(null!), hemi = useRef<THREE.HemisphereLight>(null!), disc = useRef<THREE.Mesh>(null!), stars = useRef<THREE.Points>(null!), fogs = useRef<THREE.InstancedMesh>(null!);
   const sky = useRef<{ material: THREE.ShaderMaterial }>(null!);
   const st = useRef({ last: -1, t: 0 });
-  const starGeo = useMemo(() => { const n = tier === 'low' ? 700 : 2200, a = new Float32Array(n * 3); let s = 5; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < n; i++) { const u = r() * Math.PI * 2, v = Math.acos(r() * 0.98), R = 3800; a.set([Math.cos(u) * Math.sin(v) * R, Math.cos(v) * R, Math.sin(u) * Math.sin(v) * R], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); return g; }, [tier]);
+  const starGeo = useMemo(() => { const n = tier === 'low' ? 700 : 2200, a = new Float32Array(n * 3); let s = 5; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < n; i++) { const u = r() * Math.PI * 2, v = Math.acos(r() * 0.98), R = 30000; a.set([Math.cos(u) * Math.sin(v) * R, Math.cos(v) * R, Math.sin(u) * Math.sin(v) * R], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); return g; }, [tier]);
   const fog = useMemo(() => {
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!, gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-    const n = tier === 'medium' ? 26 : 44, seeds = Array.from({ length: n }, (_, i) => ({ a: (i * 2.399) % (Math.PI * 2), d: 160 + ((i * 53) % 260), y: -30 + ((i * 17) % 50), s: 90 + ((i * 31) % 110), ph: i * 37.7 }));
+    const n = tier === 'medium' ? 26 : 44, seeds = Array.from({ length: n }, (_, i) => ({ a: (i * 2.399) % (Math.PI * 2), d: 230 + ((i * 53) % 320), y: -110 + ((i * 17) % 50), s: 90 + ((i * 31) % 110), ph: i * 37.7 }));
     return { tex: new THREE.CanvasTexture(c), n, seeds };
   }, [tier]);
   useEffect(() => { scene.fog = volumetric ? new THREE.FogExp2('#888', 0.002) : new THREE.Fog('#888', 120, 1400); scene.background = new THREE.Color('#05070d'); return () => { scene.fog = null; }; }, [scene, volumetric]);
-  useEffect(() => { const c = sun.current.shadow.camera; c.left = -45; c.right = 45; c.top = 45; c.bottom = -45; c.near = 10; c.far = 600; c.updateProjectionMatrix(); }, []);
+  useEffect(() => { const c = sun.current.shadow.camera; c.left = -45; c.right = 45; c.top = 45; c.bottom = -45; c.near = 200; c.far = 400; c.updateProjectionMatrix(); }, []);
   const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), s: new THREE.Vector3(), c: new THREE.Color() }), []);
   useFrame(({ clock: c }, raw) => {
     const dt = Math.min(raw, 0.1), S = st.current, now = c.elapsedTime;
-    if (!shouldUpdate(now, S.last, live.dragging)) return; S.last = now;
+    if (!shouldUpdate(now, S.last, live.dragging)) return; S.last = now; if (!scene.fog) return;
     const a = atmosphere(live.hour), ex = a.exposure, p = live.player;
     const night = a.day < 0.04, dir = night ? [-a.sun[0], Math.max(0.35, -a.sun[1]), -a.sun[2]] : [a.sun[0], Math.max(0.03, a.sun[1]), a.sun[2]];
-    sun.current.position.set(p.x + dir[0] * 300, dir[1] * 300, p.z + dir[2] * 300); sun.current.target.position.set(p.x, 2, p.z); sun.current.target.updateMatrixWorld();
-    if (night) sun.current.color.setRGB(0.45, 0.55, 0.8); else sun.current.color.setRGB(...a.sunColor); sun.current.intensity = (night ? 0.12 : a.sunIntensity) * ex;
-    hemi.current.color.setRGB(...a.ambientSky); hemi.current.groundColor.setRGB(...a.ambientGround); hemi.current.intensity = a.ambient * ex;
+    sun.current.position.set(p.x + dir[0] * 300, (p.y ?? 0) + dir[1] * 300, p.z + dir[2] * 300); sun.current.target.position.set(p.x, (p.y ?? 0) + 2, p.z); sun.current.target.updateMatrixWorld();
+    if (night) sun.current.color.setRGB(0.45, 0.55, 0.8); else sun.current.color.setRGB(...a.sunColor); sun.current.intensity = (night ? 0.16 : a.sunIntensity * 1.45) * ex;
+    /* gece tabanı: şafaktan önce de yol seçilsin */ const [r, g, b] = a.ambientSky, [gr, gg, gb] = a.ambientGround; hemi.current.color.setRGB(Math.max(r, 0.2), Math.max(g, 0.26), Math.max(b, 0.42)); hemi.current.groundColor.setRGB(Math.max(gr, 0.1), Math.max(gg, 0.11), Math.max(gb, 0.15)); hemi.current.intensity = Math.max(0.9, a.ambient * 2.3) * ex;
     tmp.c.setRGB(...a.fogColor); scene.fog!.color.copy(tmp.c); (scene.background as THREE.Color).copy(tmp.c);
-    if (scene.fog instanceof THREE.FogExp2) scene.fog.density = a.fogDensity * 0.85; else { (scene.fog as THREE.Fog).near = 60; (scene.fog as THREE.Fog).far = Math.min(2600, 2.2 / a.fogDensity); }
+    if (scene.fog instanceof THREE.FogExp2) scene.fog.density = a.fogDensity * 0.06; else { (scene.fog as THREE.Fog).near = 200; (scene.fog as THREE.Fog).far = Math.min(24000, 26 / a.fogDensity); }
     if (sky.current) { const u = sky.current.material.uniforms; u.sunPosition.value.set(a.sun[0], a.sun[1], a.sun[2]).multiplyScalar(1000); u.rayleigh.value = 0.6 + (1 - Math.min(1, Math.max(0, a.elevation / 30))) * 2.6; u.turbidity.value = 4 + a.fogDensity * 2200; }
     (stars.current.material as THREE.PointsMaterial).opacity = a.stars; stars.current.visible = a.stars > 0.02; stars.current.rotation.y = live.hour * 0.26;
-    disc.current.position.set(camera.position.x + a.sun[0] * 3000, camera.position.y + a.sun[1] * 3000, camera.position.z + a.sun[2] * 3000);
+    disc.current.position.set(camera.position.x + a.sun[0] * 28000, camera.position.y + a.sun[1] * 28000, camera.position.z + a.sun[2] * 28000);
     disc.current.visible = a.elevation > -3; (disc.current.material as THREE.MeshBasicMaterial).color.setRGB(a.sunColor[0], a.sunColor[1], a.sunColor[2]).multiplyScalar(0.5 + a.godRays * 2.5);
     if (fogs.current) {
       S.t += dt * (8 + a.wind * 26); const dens = Math.min(1, a.fogDensity / 0.006);
@@ -255,9 +254,9 @@ function Atmos({ tier, volumetric }: { tier: Tier; volumetric: boolean }) {
     <>
       <Sky ref={sky as never} distance={450000} sunPosition={[0, 1, 0]} mieCoefficient={0.006} mieDirectionalG={0.85} />
       <points ref={stars} geometry={starGeo}><pointsMaterial color="#dfe8ff" size={tier === 'low' ? 2.2 : 1.7} sizeAttenuation={false} transparent depthWrite={false} fog={false} /></points>
-      <mesh ref={disc}><sphereGeometry args={[70, 20, 14]} /><meshBasicMaterial color="#fff2cc" fog={false} toneMapped={false} transparent depthWrite={false} /></mesh>
+      <mesh ref={disc}><sphereGeometry args={[620, 20, 14]} /><meshBasicMaterial color="#fff2cc" fog={false} toneMapped={false} transparent depthWrite={false} /></mesh>
       <hemisphereLight ref={hemi} args={['#fff', '#444', 0.6]} />
-      <directionalLight ref={sun} castShadow={tier !== 'low'} shadow-mapSize={tier === 'high' ? [2048, 2048] : [1024, 1024]} shadow-bias={-0.0005} shadow-normalBias={0.05} />
+      <directionalLight ref={sun} castShadow={tier !== 'low'} shadow-mapSize={tier === 'high' ? [2048, 2048] : [1024, 1024]} shadow-bias={-0.00015} shadow-normalBias={0.04} />
       {volumetric && <instancedMesh ref={fogs} args={[undefined, undefined, fog.n]} frustumCulled={false}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={fog.tex} transparent depthWrite={false} fog={false} /></instancedMesh>}
       {volumetric && <Rays disc={disc} />}
     </>
@@ -318,7 +317,7 @@ function Card({ th, onClose, onPlace, onPuzzle }: { th: Thing; onClose: () => vo
             : <p className="mt-3 text-xs text-slate-500">Yazıtın Pers adı eksik. Kırılan parçalar zirvenin çevresine dağılmış.</p>)}
         {needs && th.terrace === 'bati' && carried.length > 0 && <p className="mt-3 text-xs text-slate-500">Parçalar doğu terasındaki tahtlara ait.</p>}
         {th.kind === 'aslan' && <button onClick={onPuzzle} className="mt-3 inline-flex h-11 items-center gap-2 rounded-xl bg-[#c0612b] px-4 font-semibold text-white"><Sparkles size={16} /> Gezegenleri bul ({s.planets.length}/3)</button>}
-        <p className="mt-3 text-[11px] text-slate-500">Oyun kurgusu: yazıt parçası bulmacası gerçek bir buluntuyu temsil etmez. Heykeller stilizedir.</p>
+        <p className="mt-3 text-[11px] text-slate-500">Oyun kurgusu: yazıt parçası bulmacası gerçek bir buluntuyu temsil etmez. Heykellerin çoğu fotoğraflara göre modellendi.</p>
         <a href={th.source.url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-amber-800 underline">{th.source.title} <ExternalLink size={12} /></a>
       </div>
     </div>
@@ -326,30 +325,23 @@ function Card({ th, onClose, onPlace, onPuzzle }: { th: Thing; onClose: () => vo
 }
 /** Aslan Horoskobu bulmacası: kabartmadaki 19 yıldız arasından üç gezegeni bul */
 function Horoscope({ onClose }: { onClose: () => void }) {
-  const s = useNem(), [msg, setMsg] = useState('Üç büyük, çok kollu yıldız gezegenleri gösterir. Kabartmaya dokun.');
+  const s = useNem(), [msg, setMsg] = useState('Aslanın sırtının üstündeki üç büyük yıldız gezegenleri gösterir. Kabartmaya dokun.');
   const tap = (e: React.MouseEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100, p = hitPlanet(x, y);
     if (p) { if (!s.planets.includes(p.id)) { s.set({ planets: [...s.planets, p.id] }); nemrutAudio.chime(true); } setMsg(`Gezegen: ${p.name}`); }
     else if (HOROSCOPE.stars.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < 5)) setMsg('Bu, Aslan takımyıldızının 19 yıldızından biri.');
     else if (Math.hypot(HOROSCOPE.moon[0] - x, HOROSCOPE.moon[1] - y) < 7) setMsg('Aslanın boynundaki hilal: Ay.');
   };
-  const star = (x: number, y: number, r: number, n: number) => Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? r * 0.4 : r; return `${x + Math.cos(a) * rr},${y + Math.sin(a) * rr}`; }).join(' ');
   return (
     <div className="absolute inset-0 z-50 grid place-items-center bg-[#f7f5f1]/90 text-[#1f1b17] ring-1 ring-black/5 p-4" onPointerDown={(e) => e.stopPropagation()}>
       <div className="w-full max-w-md rounded-2xl bg-[#2a2118] p-4 shadow-[0_10px_30px_rgba(31,27,23,0.18)]">
-        <div className="flex items-center"><h2 className="font-bold">Aslan Horoskobu · {s.planets.length}/3</h2><button onClick={onClose} className="ml-auto grid h-9 w-9 place-items-center rounded-full bg-black/5" aria-label="Kapat"><X size={16} /></button></div>
-        <svg viewBox="0 0 100 100" className="mt-3 w-full cursor-crosshair rounded-xl bg-[#c9b998]" onClick={tap} role="img" aria-label="Aslan kabartması">
-          <g fill="#a8966f" stroke="#8a7852" strokeWidth={0.6}>
-            <ellipse cx={50} cy={60} rx={36} ry={13} /><ellipse cx={83} cy={47} rx={11} ry={12} />
-            {[25, 38, 62, 76].map((x) => <rect key={x} x={x - 3} y={66} width={6} height={24} rx={2} />)}
-            <path d="M15,58 Q4,44 11,32" fill="none" strokeWidth={3} />
-          </g>
-          <path d={`M${HOROSCOPE.moon[0] - 5},${HOROSCOPE.moon[1] - 4} A6,6 0 1,0 ${HOROSCOPE.moon[0] + 5},${HOROSCOPE.moon[1] - 4}`} fill="none" stroke="#fff7e0" strokeWidth={1.8} />
-          {HOROSCOPE.stars.map(([x, y], i) => <polygon key={i} points={star(x, y, 2.2, 8)} fill="#fff7e0" />)}
-          {HOROSCOPE.planets.map((p) => <polygon key={p.id} points={star(p.at[0], p.at[1], 4.2, 12)} fill={s.planets.includes(p.id) ? '#ffcc55' : '#fff7e0'} />)}
+        <div className="flex items-center"><h2 className="font-bold text-[#f3e9d6]">Aslan Horoskobu · {s.planets.length}/3</h2><button onClick={onClose} className="ml-auto grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white" aria-label="Kapat"><X size={16} /></button></div>
+        <svg viewBox="0 0 100 75" className="mt-3 w-full cursor-crosshair rounded-xl bg-[#c9b998]" onClick={tap} role="img" aria-label="Aslan Horoskobu kabartması">
+          <image href="/nemrut/horoskop.webp" width={100} height={75} preserveAspectRatio="none" />
+          {HOROSCOPE.planets.filter((p) => s.planets.includes(p.id)).map((p) => <circle key={p.id} cx={p.at[0]} cy={p.at[1] * 0.75} r={5} fill="none" stroke="#ffcc55" strokeWidth={1.2} />)}
         </svg>
-        <p className="mt-3 min-h-[2.5rem] text-sm text-[#4a433c]">{msg}</p>
-        <p className="mt-1 text-[11px] text-[#857b70]">Yıldızların yeri stilize bir yerleşimdir. Yazıtlarda gezegenler Yunanca adlarıyla geçer.</p>
+        <p className="mt-3 min-h-[2.5rem] text-sm text-[#f3e9d6]">{msg}</p>
+        <p className="mt-1 text-[11px] text-[#cdbfa9]">Görüntü: Humann ve Puchstein, 1890 (kamu malı). Yazıtlarda gezegenler Yunanca adlarıyla geçer.</p>
       </div>
     </div>
   );
@@ -369,8 +361,8 @@ const CONTROLS = [
   { icon: <Info size={16} />, text: <>T: zamanı hızlandır</> },
 ];
 function TitleCard({ onStart, onExit }: { onStart: () => void; onExit?: () => void }) {
-  return <StartSheet kicker="Adıyaman · UNESCO Dünya Mirası · ~2.134 m" title="Nemrut Dağı: Tanrıların Tahtı" intro={<>Şafaktan önce zirvedesin. Kral I. Antiochos’un tanrılarla yan yana oturduğu teraslarda kendi başına dolaş: gün doğumunu izle, kırık yazıtların parçalarını bul, tanrıların Pers adlarını yerine koy, Aslan Horoskobu’nun gezegenlerini ara.</>}
-    controls={CONTROLS} note="Arazi, heykeller ve yerleşim stilizedir; ölçüler yaklaşıktır. Herakles’in başı gerçek heykelin 3B taramasıdır (nahsangungoren, Sketchfab, CC BY 4.0). Tümülüse çıkılmaz (gerçekte de yasaktır)." cta="Zirveye çık" ctaIcon={<Sunrise size={18} />} onStart={onStart} onExit={onExit} />;
+  return <StartSheet kicker="Adıyaman · UNESCO Dünya Mirası · 2.206 m" title="Nemrut Dağı: Tanrıların Tahtı" intro={<>Şafaktan önce zirvedesin. Kral I. Antiochos’un tanrılarla yan yana oturduğu teraslarda kendi başına dolaş: gün doğumunu izle, kırık yazıtların parçalarını bul, tanrıların Pers adlarını yerine koy, Aslan Horoskobu’nun gezegenlerini ara.</>}
+    controls={CONTROLS} note="Arazi gerçek yükseklik verisidir; teraslar yayımlanmış planlara göre kuruldu. Herakles’in başı gerçek heykelin 3B taramasıdır (nahsangungoren, Sketchfab, CC BY 4.0); öteki heykeller fotoğraflara bakılarak modellendi. Uydu zemini: EOxCloudless (cloudless.eox.at), EOX IT Services GmbH, Copernicus Sentinel verisi 2016, CC BY 4.0 (renkleri değiştirildi). Tümülüse çıkılmaz (gerçekte de yasaktır)." cta="Zirveye çık" ctaIcon={<Sunrise size={18} />} onStart={onStart} onExit={onExit} />;
 }
 function EndCard({ onStay, onExit, onRestart }: { onStay: () => void; onExit: () => void; onRestart?: () => void }) {
   return <EndSheet kicker="Defter tamamlandı" title="Tanrıların tahtı yeniden okundu" text="Gün doğumundan gün batımına kadar zirveyi gezdin, yazıtları tamamladın ve Aslan Horoskobu’nun gezegenlerini buldun. Gece çökünce yıldızlar da çıkar." stayLabel="Zirvede kal" onStay={onStay} onExit={onExit} onRestart={onRestart} />;
@@ -399,7 +391,7 @@ function vrOpts(inspect: (t: Thing) => void, close: () => void, place: (f: Persi
     accent: '#c0612b',
     getPose: () => ({ x: p.x, z: p.z, yaw: live.cam.yaw }),
     setPose: (x, z, yaw) => { p.x = x; p.z = z; live.cam.yaw = yaw; },
-    ground: (x, z) => Math.max(0, heightAt(x, z)), walkable, walkSpeed: WALK_SPEED,
+    ground: (x, z) => heightAt(x, z), walkable, walkSpeed: WALK_SPEED,
     canMove: () => { const s = st(); return s.started && !s.card && !s.puzzle; },
     hud: () => { const s = st(); if (!s.started) return null; const d = QUESTS.filter((q) => q.done(progress(s))).length;
       return { tag: 'Nemrut Dağı', title: s.prompt ? 'İncele: ' + s.prompt.name : `${clock(s.hourShown)} · ${AREA_LABEL[s.area]}`, lines: ['A / X: seç · ışınla işaret edip tetiğe bas'], done: d, total: QUESTS.length }; },
