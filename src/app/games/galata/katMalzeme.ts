@@ -14,7 +14,7 @@ import { HALL_R } from './hall';
 export const LIGHT_SCALE = 2.5;
 const TILED: Record<string, string> = { tas: 'tas.jpg', tugla: 'tugla.jpg', parke: 'parke.jpg', balik: 'balik.jpg', cakil: 'cakil.jpg', ahsap: 'parke.jpg' };
 /** Yansıma: [taban, eğik bakışta artış, metal mi] */
-const PARLAK: Record<string, [number, number, number]> = { krom: [0.75, 0.2, 1], gri: [0.3, 0.3, 1], celik: [0.12, 0.3, 0], altin: [0.45, 0.3, 1], parke: [0.05, 0.42, 0], balik: [0.05, 0.42, 0], mermer: [0.03, 0.3, 0] };
+const PARLAK: Record<string, [number, number, number]> = { krom: [0.75, 0.2, 1], gri: [0.3, 0.3, 1], celik: [0.12, 0.3, 0], altin: [0.45, 0.3, 1], parke: [0.05, 0.42, 0], balik: [0.05, 0.42, 0], mermer: [0.03, 0.3, 0], lake: [0.03, 0.32, 0], pirinc: [0.3, 0.35, 1] };
 
 function yansit(m: THREE.MeshBasicMaterial, [f0, f1, metal]: [number, number, number], yans: THREE.Texture, R: number, H: number) {
   m.onBeforeCompile = (sh) => {

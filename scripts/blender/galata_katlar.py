@@ -337,22 +337,46 @@ class Floor:
         s.L.pop(); c = (B.T[-1] @ V(0, 1.3, .05, 1))[:3]; t = (B.T[-1] @ V(0, .9, 4, 1))[:3]; s.area(c, t, 90, w, h, (.78, .9, 1))
         for i in range(24): B.box('siyah' if i % 2 else 'img:sari', (-w / 2 + (i + .5) * w / 24, .004, .55), (w / 24, .006, .07))
     def i_rasat(s, it, z):
-        """Kavisli koyu pano + önünde kavisli beyaz masa, cam fanus, usturlap"""
-        B = s.B; a0 = .33; Rr = R - .35; c = V(0, 0, WR)                        # yerel merkez: oda ortası
-        P = lambda t, r, y: (r * sin(t), y, WR - r * cos(t)); N = 20
-        for i in range(N):
-            t0, t1 = -a0 + 2 * a0 * i / N, -a0 + 2 * a0 * (i + 1) / N; u0, u1 = i / N, (i + 1) / N; o = V(0, 1.4, WR)
-            m = 'txt:k2-rasat' if u1 <= .401 else ('img:rasathane' if u1 <= .651 else 'txt:k2-rasat2'); lo, hi = (0, .4) if u1 <= .401 else (.4, .65) if u1 <= .651 else (.65, 1)
-            U = lambda u: (u - lo) / (hi - lo)
-            B.face(m, [P(t0, Rr, .82), P(t1, Rr, .82), P(t1, Rr, 2.25), P(t0, Rr, 2.25)], [(U(u0), 0), (U(u1), 0), (U(u1), 1), (U(u0), 1)], toward=o, smooth=True)
-            B.face('mor', [P(t0, Rr, 2.25), P(t1, Rr, 2.25), P(t1, Rr + .08, 2.25), P(t0, Rr + .08, 2.25)], toward=V(0, 99, 0))
-            B.face('beyaz', [P(t0, Rr, .82), P(t1, Rr, .82), P(t1, Rr - .62, .82), P(t0, Rr - .62, .82)], toward=V(0, 99, 0)); B.face('beyaz', [P(t0, Rr - .62, 0), P(t1, Rr - .62, 0), P(t1, Rr - .62, .82), P(t0, Rr - .62, .82)], toward=o, smooth=True)
-        for t in (-a0, a0): B.face('beyaz', [P(t, Rr - .62, 0), P(t, Rr, 0), P(t, Rr, .82), P(t, Rr - .62, .82)], toward=V(math.copysign(50, t), .4, .5)); B.face('mor', [P(t, Rr, .82), P(t, Rr + .08, .82), P(t, Rr + .08, 2.25), P(t, Rr, 2.25)], toward=V(math.copysign(50, t), .4, .5))
-        def on(t): return tr(*P(t, Rr - .33, .82)) @ ry(-t)
-        B.push(on(.02)); B.push(tr(0, .17, 0) @ rx(.25)); B.tube('altin', [(.12 * cos(i / 28 * 2 * pi), .12 * sin(i / 28 * 2 * pi), 0) for i in range(28)], .009, closed=True); B.cyl('altin', (0, 0, 0), .1, .006, 28, (pi / 2, 0, 0)); B.box('celik', (0, 0, .008), (.2, .012, .006), (0, 0, .6)); B.pop(); B.box('celik', (0, .025, 0), (.1, .05, .08))
-        s.G.push(B.T[-1]); s.G.box('cam', (0, .22, 0), (.62, .44, .4), skip='b'); s.G.pop(); B.pop()
-        B.push(on(-.17)); B.box('altin', (0, .09, 0), (.14, .14, .012), (0, 0, .5)); B.box('ahsap', (0, .015, 0), (.16, .03, .08)); s.label(.06, .2, .2); B.pop()
-        B.push(on(.2)); B.lathe('ahsap', [(0, 0), (.09, 0), (.09, .03), (0, .03)], (0, 0, 0), 20); B.box('ahsap', (0, .1, -.08), (.17, .16, .015), (-.25, 0, 0)); B.box('kirmizi', (0, .033, 0), (.012, .004, .13), (0, .6, 0)); s.label(.06, .2, .2); B.pop()
+        """Rasathane sergisi (kullanıcının 2. kat fotoğrafına göre): gri-kahve kavisli pano, ortada bordürlü minyatür, iki ayaklı parlak kavisli masa,
+        cam vitrinde kutulu rubu tahtası, sekstant ve dürbün; dışında kaideli usturlaplar ve ahşap kutu"""
+        B = s.B; a0 = .33; Rr = R - .35; N = 40; D, Y, TH, TOP = .66, .84, .07, 2.36; o = V(0, 1.4, WR); UP = V(0, 99, 0)
+        P = lambda t, r, y: (r * sin(t), y, WR - r * cos(t)); T = [-a0 + 2 * a0 * i / N for i in range(N + 1)]; ayak = .1 / (Rr - D)
+        for i, (t0, t1) in enumerate(zip(T, T[1:])):
+            u0, u1 = i / N, (i + 1) / N; lo, hi, m = (0, .4, 'txt:k2-rasat') if u1 <= .401 else (.4, .65, 'img:rasathane') if u1 <= .651 else (.65, 1, 'txt:k2-rasat2'); U = lambda u: (u - lo) / (hi - lo)
+            q = lambda mat, r0, y0, r1, y1, **k: B.face(mat, [P(t0, r0, y0), P(t1, r0, y0), P(t1, r1, y1), P(t0, r1, y1)], **k)
+            q(m, Rr, Y, Rr, TOP, uvs=[(U(u0), 0), (U(u1), 0), (U(u1), 1), (U(u0), 1)], toward=o, smooth=True); q('sergipano', Rr, TOP, Rr + .08, TOP, toward=UP)
+            q('lake', Rr, Y, Rr - D, Y, toward=UP, smooth=True); q('lake', Rr - D, Y - TH, Rr - D, Y, toward=o, smooth=True); q('lake', Rr, Y - TH, Rr - D, Y - TH, toward=-UP); q('lake', Rr - .14, 0, Rr - .14, Y - TH, toward=o, smooth=True)
+        for g in (-1, 1):                                                   # yan ayaklar ve panonun yan kenarı
+            t0, t1 = g * a0, g * (a0 - ayak); d = V(g * 50, .4, .5); B.face('sergipano', [P(t0, Rr, 0), P(t0, Rr + .08, 0), P(t0, Rr + .08, TOP), P(t0, Rr, TOP)], toward=d); B.face('lake', [P(t0, Rr - D, 0), P(t0, Rr, 0), P(t0, Rr, Y), P(t0, Rr - D, Y)], toward=d)
+            B.face('lake', [P(t1, Rr - D, 0), P(t1, Rr - .14, 0), P(t1, Rr - .14, Y - TH), P(t1, Rr - D, Y - TH)], toward=-d); B.face('lake', [P(t0, Rr - D, 0), P(t1, Rr - D, 0), P(t1, Rr - D, Y - TH), P(t0, Rr - D, Y - TH)], toward=o)
+        on = lambda t, r=.33: B.push(tr(*P(t, Rr - r, Y)) @ ry(-t))
+        def levha(img, w, d):                                               # eğik bilgi levhası
+            B.box('sergipano', (0, .024, 0), (w, .008, d), (.3, 0, 0)); B.quad(img, (0, .0285, .0014), w - .006, d - .006, (.3 - pi / 2, 0, 0)); B.box('siyah', (0, .01, -d * .3), (w * .8, .02, .02))
+        def usturlap(k):                                                    # pirinç usturlap, ahşap takozda
+            B.push(tr(0, 0, 0) @ ry(-.12)); B.prism('ahsap', [(-.07 * k, -.04 * k), (.07 * k, -.04 * k), (.07 * k, .045 * k), (-.07 * k, .045 * k)], 0, .035 * k); B.box('ahsap', (0, .045 * k, 0), (.1 * k, .03 * k, .05 * k)); B.push(tr(0, .155 * k, 0) @ rx(-.16)); n = 36; C = [(.105 * k * cos(i / n * 2 * pi), .105 * k * sin(i / n * 2 * pi)) for i in range(n)]
+            B.cyl('pirinc', (0, 0, -.006 * k), .108 * k, .014 * k, n, (pi / 2, 0, 0)); B.face('img:usturlap', [(x, y, .0022 * k) for x, y in C], [(.5 + x / (.212 * k), .5 + y / (.212 * k)) for x, y in C], toward=V(0, 0, 9)); B.tube('pirinc', [(x * 1.02, y * 1.02, .001) for x, y in C], .0045 * k, 6, closed=True); B.cyl('pirinc', (0, 0, .008 * k), .01 * k, .016 * k, 12, (pi / 2, 0, 0))
+            B.face('pirinc', [(-.045 * k, .096 * k, .001), (.045 * k, .096 * k, .001), (.014 * k, .142 * k, .001), (-.014 * k, .142 * k, .001)], toward=V(0, 0, 9)); B.face('pirinc', [(-.045 * k, .096 * k, -.012 * k), (.045 * k, .096 * k, -.012 * k), (.014 * k, .142 * k, -.012 * k), (-.014 * k, .142 * k, -.012 * k)], toward=V(0, 0, -9)); B.tube('pirinc', [(.02 * k * cos(t), .158 * k + .02 * k * sin(t), -.005 * k) for t in [i / 16 * 2 * pi for i in range(16)]], .0035 * k, 6, closed=True); B.pop(); B.pop()
+        K = [(-.1, 0), (.1, 0)] + [(.1 * cos(i / 18 * pi), .05 + .15 * sin(i / 18 * pi)) for i in range(19)]           # rubu kutusunun kapağı: bir kenarı düz, öteki sivri yay
+        def kanat(ic, k, ust):
+            """Kutu kanadı: `ust` ise iç yüz yukarı bakar, değilse aşağı (dik duran kapak)"""
+            A = [(x * k, zz * k) for x, zz in K]; B.prism('ahsapkutu', A, 0, .022 * k); y = .0225 * k if ust else -.0005; I = [(x * .88, .012 * k + zz * .9) for x, zz in A]; B.face(ic, [(x, y, zz) for x, zz in I], [((x / k + .1) / .2, zz / k / .2) for x, zz in I], toward=V(0, 99 if ust else -99, 0))
+        # cam vitrin
+        on(.035, .3); w, h, d = 1.02, .43, .46; B.box('#dfe6df', (0, .008, 0), (w - .02, .016, d - .02)); s.G.push(B.T[-1]); s.G.box('cam', (0, h / 2, 0), (w, h, d), skip='b'); s.G.pop()
+        for x in (-1, 1):
+            for zz in (-1, 1): B.box('camkenar', (x * w / 2, h / 2, zz * d / 2), (.007, h, .007))
+            B.box('camkenar', (x * w / 2, h, 0), (.007, .007, d))
+        for zz in (-1, 1): B.box('camkenar', (0, h, zz * d / 2), (w, .007, .007))
+        B.push(tr(-.3, .016, -.045) @ ry(.3)); kanat('img:rubu', 1.12, True); B.push(tr(0, .024, 0) @ rx(-(pi / 2 + .16))); kanat('#2b1d15', 1.12, False); B.pop(); [B.cyl('pirinc', (x, .024, -.004), .006, .04, 8, (0, 0, pi / 2)) for x in (-.06, .06)]; B.pop()
+        # sekstant: 60° yay, iki kol, gösterge kolu, aynalar, dürbün
+        B.push(tr(.12, .016, -.02)); B.box('#e8e4d8', (0, .018, 0), (.2, .036, .13)); B.cyl('pirinc', (0, .06, 0), .007, .06, 10); B.push(tr(0, .315, 0) @ ry(-.35)); q = .235; A = [(q * sin(t), -q * cos(t), 0) for t in [-.56 + i / 20 * 1.12 for i in range(21)]]
+        B.tube('pirinc', A, .009, 8); B.tube('pirinc', [(x * .87, y * .87, 0) for x, y, _ in A], .0045, 6); [B.tube('pirinc', [(0, 0, 0), (x * 1.0, y * 1.0, 0)], .0065, 8) for x, y, _ in (A[0], A[-1])]; B.tube('demir', [(-.06, -.115, 0), (.06, -.115, 0)], .005, 6); B.tube('pirinc', [(0, .01, .013), (.07, -.24, .013)], .0062, 8); B.cyl('pirinc', (0, 0, .006), .022, .022, 18, (pi / 2, 0, 0)); B.box('#b9cdd0', (.006, .02, .022), (.045, .04, .005), (0, .5, 0)); B.box('#6d2c22', (-.055, -.07, .02), (.004, .035, .03)); B.box('#b9cdd0', (-.075, -.1, .02), (.004, .034, .03))
+        B.push(tr(.055, -.085, .034) @ rz(pi / 2 + .1)); B.cyl('pirinc', (0, 0, 0), .0125, .13, 14); B.cyl('siyah', (0, -.075, 0), .0155, .025, 14); B.cyl('siyah', (0, .07, 0), .0145, .014, 14); B.pop(); B.pop(); B.pop()
+        # ince çubukta el dürbünü
+        B.push(tr(.37, .016, -.03)); B.cyl('siyah', (0, .006, 0), .032, .012, 20); B.cyl('siyah', (0, .13, 0), .0042, .25, 8); B.push(tr(0, .265, 0) @ ry(.5) @ rz(1.2)); B.cyl('pirinc', (0, -.05, 0), .017, .1, 16); B.cyl('demir', (0, .035, 0), .0215, .09, 16); B.cyl('pirinc', (0, .084, 0), .024, .012, 16); B.cyl('siyah', (0, -.105, 0), .0195, .014, 16); B.pop(); B.pop(); B.pop()
+        on(.035, .6); levha('img:rasatlevha', .86, .1); B.pop()
+        on(-.2, .3); usturlap(1.3); B.pop(); on(-.165, .5); levha('img:rasatlevha1', .26, .15); B.pop()
+        on(.235, .24); B.push(tr(.06, .012, -.05) @ rx(-(pi / 2 - .02 + .12)) @ rz(0)); kanat('ahsapkutu', 1.15, False); B.pop(); B.pop(); on(.215, .36); usturlap(.72); B.pop(); on(.25, .52); levha('img:rasatlevha2', .24, .13); B.pop()
+        g = lambda x, y, zz: (B.T[-1] @ V(x, y, zz, 1))[:3]; [s.spot(g(x, 3.25, 1.9), g(x * .8, 1.35, -.1), 34, 62) for x in (-.95, .15, 1.15)]
     def i_totem(s, it, z):
         """3. kat ortası: ahşap yuvarlak kaide, gravürlü yüksek pano ve siyah çelik çerçeveler"""
         B = s.B; B.cyl('ahsap', (0, .05, 0), 1.0, .1, 48); B.box('beyaz', (0, 1.45, 0), (1.5, 2.7, .12), skip=''); B.quad('img:pano3', (0, 1.45, .062), 1.5, 2.7); B.quad('img:pano3', (0, 1.45, -.062), 1.5, 2.7, (0, pi, 0))

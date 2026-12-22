@@ -15,6 +15,7 @@ MATS = {
     'kirmizi': ('#b3241f', .8, 0), 'siyah': ('#232327', .5, 0), 'cerceve': ('#1f2f29', .5, 0), 'demir': ('#4a3a30', .75, .3), 'mor': ('#5a4a52', .8, 0), 'ten': ('#d9c7ae', .8, 0),
     'yesil': ('#5f7a45', 1, 0), 'mavi': ('#3f6485', .7, 0), 'krom': ('#b9bcc0', .25, .9), 'seramik': ('#e9e4d6', .3, 0), 'turkuaz': ('#2f8a93', .3, 0),
     'kubbe': ('#a39684', .95, 0), 'cam': ('#dfeaec', .05, 0), 'isik': ('#fff1d8', 1, 0),
+    'lake': ('#efece5', .3, 0), 'sergipano': ('#6b5d55', .7, 0), 'pirinc': ('#cba24f', .3, .9), 'ahsapkutu': ('#b9712f', .5, 0), 'camkenar': ('#93bfb0', .3, 0),
 }
 col = lambda h: [(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)] + [1]
 
