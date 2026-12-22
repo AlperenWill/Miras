@@ -104,6 +104,12 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [gazetebirlik.com](https://www.gazetebirlik.com/kultur-sanat/kyzikos-antik-kentinde-kazi-donemi-basladi/182015)
 - [turkeyfromtheinside.com](https://www.turkeyfromtheinside.com/?p=1753)
 - [Vikipedi (TR) — Kyzikos](https://tr.wikipedia.org/wiki/Kyzikos)
+- [Kültür Envanteri — Hadrian Tapınağı](https://kulturenvanteri.com/en/asset/kyzikos-hadrian-tapinagi)
+- [Kültür Envanteri — Amfitiyatro](https://kulturenvanteri.com/en/asset/kyzikos-amfitiyatro)
+- [DergiPark — Kyzikos Hadrian Tapınağı](https://dergipark.org.tr/tr/pub/ataunigsed/issue/45076/562991)
+- [Following Hadrian — Cyzicus](https://followinghadrianphotography.com/2024/02/25/cyzicus/)
+- [Yapı — dev sütun başlığı](https://www.yapi.com.tr/haberler/kyzikostan-bir-dunya-harikasi-daha-cikti_112979.html)
+- [Sentinel-2 cloudless 2016, EOX](https://s2maps.eu) (CC BY 4.0)
 
 ### Kız Kulesi (İstanbul)
 

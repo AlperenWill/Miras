@@ -1,49 +1,33 @@
 # Kyzikos Antik Kenti (Balıkesir) — "Hadrian'ın Tapınağı"
 
-Kod: `src/app/games/kyzikos/`
-- `site.ts`: tapınak podyumu ve rampası, amfiteatr çanağı, kazı çukurları, devasa başlık, kırık sütunlar, çıpa taşı ve duraklar. Saf veridir, test edilir (`tests/kyzikos.test.ts`).
-- `KyzikosModels.tsx`: 3B modeller (ova, podyum, kırık sütunlar, düşmüş kolon kütükleri, başlık bloğu, çanak, çukurlar, çıpa taşı, kavaklar, dağ ve deniz).
-- `KyzikosGame.tsx`: oyun yöneticisi. Öteki yeni oyunlarla aynı ortak arayüzü kullanır.
+Oyun sıfırdan yeniden modellendi. Eski sürümde ayakta kırık sütunlar ve rampa vardı; bugün alanda ayakta sütun yoktur.
 
-Kapsam: kısa oyun (`depth: 'kisa'`). Miras verisindeki kayıt: `kyzikos` (`src/data/heritage/marmara.ts`).
+Kod: `src/app/games/kyzikos/`
+- `site.ts`: ölçüler, arazi, galeriler, duraklar, yürünebilir alan, zaman merceği. Saf veridir, test edilir (`tests/kyzikos.test.ts`).
+- `KyzikosModels.tsx`: 3B modeller. `KyzikosGame.tsx`: oyun yöneticisi (ortak arayüz). `arazi.json`: yükseklik ızgarası.
+- `scripts/kyzikos/varlik.py`: dokuları (`public/kyzikos/`) ve yükseklik ızgarasını üretir.
+
+Kapsam: kısa oyun. İki yer vardır, aralarında ok düğmesi ya da **G** ile geçilir: Hadrian Tapınağı ve amfitiyatro (yaklaşık 1,6 km kuzeydoğuda). Çevredeki ova, köyler, tepeler ve deniz yalnızca uzak manzaradır; oraya yürünmez.
 
 ## Oyun
-Oyuncu kıstaktaki yoldan ovaya girer, rampayla tapınak podyumuna çıkar ve batıdaki amfiteatr çanağına iner. 6 ayrıntı:
-1. Kıstaktaki liman kenti
-2. Hadrian Tapınağı
-3. Deprem ve imparator
-4. Amfiteatr
-5. Argonotların çıpa taşı
-6. Kazı çalışmaları
+9 durak ve zaman merceğinde (saat düğmesi ya da **T**) 2 eski hâl, toplam 11 hedef. Duraklar: höyük, dev başlık, basamaklar ve havalandırma delikleri, aslanlı blok, tonozlu galeri, kireç ocağı, höyüğün tepesi, amfitiyatro ayakları, Kleite deresi.
 
-## Zaman merceği
-Saat düğmesi ya da **T** ile açılır. Açıkken Hadrian Tapınağı'nın ve amfiteatrın eski hâli, kalıntıların üstünde yarı saydam olarak belirir; ekran sıcak bir tona döner. Oyuncu mercek açıkken tapınağın (34 m) ve amfiteatrın (28 m) yakınına gelince o yapının eski hâli "görüldü" sayılır. Hedef toplam 8: 6 ayrıntı ve 2 eski hâl.
-- **Tapınak canlandırması:** Çift sıra Korint sütunu (dipteros), kapalı naos, saçaklık ve alınlıklı çatı. Kaynaklar yalnızca dipteros ve Korint düzenini söylüyor. Sütun sayısı, sütun yüksekliği (14 m), naos ve çatı biçimi temsilîdir; gerçek tapınak çok daha büyüktü.
-- **Amfiteatr canlandırması:** Dış elips cephe ve basamaklı oturma kuşağı, tamamen temsilî.
-- **Kalıntıdaki yeni modeller:** Yivli sütunlar, Attik kaideler, Korint başlıkları (dev başlık dahil), devrik arşitrav ve silme blokları, amfiteatrın kenarında kemerli taşıyıcı ayak kalıntıları, çevrede zeytinlikler. Bunların hepsi temsilîdir; amfiteatr ayaklarının sayısı ve yeri bir kaynaktan alınmadı.
+## Kaynaklardan alınanlar
+- Tapınak bugün 6–8 m yüksekliğinde bir höyüktür. Güney kenarı 116,23 m; altında birbirine koşut yedi tonozlu galeri, beşinci basamakta 15 havalandırma boşluğu var. [DergiPark](https://dergipark.org.tr/tr/pub/ataunigsed/issue/45076/562991), [Kültür Envanteri](https://kulturenvanteri.com/en/asset/kyzikos-hadrian-tapinagi)
+- Sütunların yüksekliği yaklaşık 21,3 m. 2013'te bulunan Korint başlığı 2,5 m yüksekliğinde, 1,9 m çapında, yaklaşık 20 ton. [Yapı](https://www.yapi.com.tr/haberler/kyzikostan-bir-dunya-harikasi-daha-cikti_112979.html)
+- Kireç ocağı: çap 3,30 m, derinlik 2,50 m. Taşlar 20. yüzyıl ortasına kadar kireç için yakıldı. 1431'de Ancona'lı Cyriacus 31 sütunu ayakta gördü. [DergiPark](https://dergipark.org.tr/tr/pub/ataunigsed/issue/45076/562991), [Following Hadrian](https://followinghadrianphotography.com/2024/02/25/cyzicus/)
+- Amfitiyatro yaklaşık 155 × 180 m; içinden Kleite deresi geçer, ayakları "Kaleler" diye anılır. [Kültür Envanteri](https://kulturenvanteri.com/en/asset/kyzikos-amfitiyatro)
 
-## Kaynaklarda bulunanlar
-- **Konum ve kuruluş:** Kapıdağ Yarımadası'nın anakarayla birleştiği kıstakta; Miletos kolonisi, M.Ö. 756 (kaynaklar 8. yüzyılı gösterir). Limanlarında 200'den fazla gemi barındığı yazılır. [DergiPark — Kyzikos, Hellespontus'da bir eyalet merkezi](https://dergipark.org.tr/en/pub/ataunigsed/issue/2584/33252)
-- **Tapınak:** Korinth düzeninde, çift sıra sütunlu (dipteros). Bir haberde boyutları yaklaşık 116 × 62 m olarak tahmin ediliyor. [Daily Sabah](https://www.dailysabah.com/turkiye/cyzicus-worlds-largest-temple-column-capital/news)
-- **Deprem ve Hadrian:** Deprem yılı kaynaklarda MS 117 ya da 123; Hadrian'ın ziyareti MS 124. [DergiPark](https://dergipark.org.tr/en/pub/ataunigsed/issue/2584/33252)
-- **Amfiteatr:** Anadolu'daki üç amfiteatrdan en sağlamı olduğu söyleniyor. [DergiPark](https://dergipark.org.tr/en/pub/ataunigsed/issue/2584/33252)
-- **Argonotlar:** Apollonios Rhodios, Argonotların yarımadada durduğunu ve bir çıpa taşı bıraktığını anlatır. [Turkey From the Inside](https://www.turkeyfromtheinside.com/?p=1753)
-- **Kazı:** İlk dönem 1989–1996, ikinci dönem 2006'dan beri; alan büyük ölçüde özel mülkiyette. [Yeni Birlik](https://www.gazetebirlik.com/kultur-sanat/kyzikos-antik-kentinde-kazi-donemi-basladi/182015)
+## Temsilî ya da doğrulanmamış
+- Galerilerin içi, uzunluğu, birbirine geçişi ve bugün girilip girilemediği. Yedi galeriden üçüne girilebilir.
+- Podyumun kısa kenarı (modelde 62 m; kaynaklarda yaklaşık 70 m tahmini de var).
+- Küçük mermer blokların yeri, aslanlı bloğun biçimi ve yeri.
+- Amfitiyatro ayaklarının yeri ve biçimi (fotoğraflardan yaklaşık).
+- Köy evleri, rüzgâr türbinleri, ağaçların tek tek yeri.
+- Zaman merceğinin tamamı. Sütun düzeni 8 × 16 alındı; 8 × 15, 8 × 17 ve 6 × 15 önerileri de var. Alınlık, naos ve amfitiyatro cephesi canlandırmadır.
+- Gerçek telefonda ve gerçek gözlükte performans ölçülmedi; VR yalnızca öykünücüde denendi.
 
-Not: Bilgiler arama sonuçlarının özetlerinden alındı; sayfalar açılıp okunmadı. Tarih ve ölçü verileri kaynaklar arasında tutarsız.
-
-## Doğrulanmayanlar ve tutarsızlıklar
-- **"Dünyanın en büyük tapınağı", "dünyanın sekizinci harikası":** Turizm kaynaklarında geçiyor; oyuna alınmadı.
-- **Tiyatro:** Bir makalede kavea ve orkestra çapları verilmiş; doğrulanamadığı ve oyunda tiyatro olmadığı için kullanılmadı.
-- **Stadyum:** Bu aramada bilgi çıkmadı.
-- **Deprem yılı:** MS 117 / 123 çelişkisi metinde belirtildi.
-
-## Temsilî olanlar
-- Podyumun, rampanın ve sütunların ölçüleri; sütun sayısı ve hangilerinin ayakta olduğu. Gerçek tapınak çok daha büyüktür.
-- Amfiteatrin biçimi (elips çukur) ve oturma sıraları.
-- Kazı çukurlarının yeri ve çıpa taşının biçimi.
-- Ovanın bitki örtüsü ve kavaklar.
-
-## Model düzeltmeleri (ikinci tarama)
-- Yivli sütunlar, başlıklar ve kütükler taş blok dokusuyla kırmızı derzli tuğla baca gibi görünüyordu. Bunlara derzsiz, hafif damarlı bir mermer dokusu verildi.
-- Amfiteatr ayaklarının üstündeki kırık kemer başlangıçları havada kanca gibi duruyordu. Kaldırıldı; ayakların üstüne kemerin oturduğu bir taş silme kondu. Yakın ayaklar arasındaki tam kemerler duruyor.
+## Görsel kaynaklar
+- Uydu görüntüsü: [Sentinel-2 cloudless 2016, EOX](https://s2maps.eu) (CC BY 4.0). Yükseklik: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
+- Taş ve çakıl dokuları: [Poly Haven](https://polyhaven.com) (CC0). Mermer ve silme dokuları kodla üretildi. Çim, toprak ve asfalt dokuları Diyarbakır oyunuyla ortaktır (`docs/DIYARBAKIR-SUR.md`).
+- Alan fotoğraflarına yalnızca bakıldı; hiçbiri oyunda yer almaz.

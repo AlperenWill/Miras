@@ -135,7 +135,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'kyzikos', name: 'Kyzikos Antik Kenti', province: 'Balıkesir', category: 'arkeoloji', period: 'antik',
-    coord: [27.8800, 40.3900], wiki: 'Kyzikos',
+    coord: [27.8704, 40.3879], wiki: 'Kyzikos',
     summary: 'Kapıdağ Yarımadası’nın girişindeki antik liman kenti; Hadrianus Tapınağı’nın kalıntılarıyla bilinir.',
     didYouKnow: 'Kentin elektron sikkeleri “kyzikenos” adıyla antik dünyada uluslararası para gibi kullanıldı.',
   },
