@@ -3,9 +3,10 @@
  * tekrar girişte internet gerekmez. Strateji:
  *  - Sayfa (HTML) istekleri: önce ağ, ağ yoksa önbellek (güncel sürüm öncelikli)
  *  - /assets, /data ve Google Fonts: önce önbellek (dosya adları içerik özetli, değişmez)
+ * Bunlardan birine HTML yanıtı gelirse dosya yok demektir; önbelleğe alınmaz.
  * Sürüm değişince eski önbellek silinir.
  */
-const CACHE = 'miras-v1';
+const CACHE = 'miras-v2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -24,7 +25,8 @@ self.addEventListener('fetch', (e) => {
   }
   if (fonts || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/data/') || url.pathname.startsWith('/3d/')) {
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => {
-      if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(CACHE).then((x) => x.put(req, c)); }
+      const html = (r.headers.get('content-type') || '').includes('text/html');
+      if ((r.ok && !html) || r.type === 'opaque') { const c = r.clone(); caches.open(CACHE).then((x) => x.put(req, c)); }
       return r;
     })));
   }
