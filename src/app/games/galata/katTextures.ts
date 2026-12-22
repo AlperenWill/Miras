@@ -32,15 +32,6 @@ function composed(w: number, h: number, srcs: string[], f: (g: CanvasRenderingCo
 function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, w: number, lh: number) {
   let line = ''; for (const word of text.split(' ')) { const t = line ? line + ' ' + word : word; if (g.measureText(t).width > w && line) { g.fillText(line, x, y); y += lh; line = word; } else line = t; } g.fillText(line, x, y); return y + lh;
 }
-/** Rasathane minyatürü (temsilî çizim, belirli bir eserin kopyası değildir): kubbeli yapı, minareler, deniz, usturlap tutan gökbilimciler */
-const miniature = () => drawn(520, 720, (g, w, h) => {
-  g.fillStyle = '#d9b45c'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f6fa5'; g.fillRect(22, 22, w - 44, 330); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3; for (let y = 40; y < 340; y += 18) { g.beginPath(); for (let x = 22; x <= w - 22; x += 12) g.lineTo(x, y + Math.sin(x * 0.09 + y) * 4); g.stroke(); }
-  g.fillStyle = '#7fa35c'; g.beginPath(); g.moveTo(22, 330); g.quadraticCurveTo(w / 2, 230, w - 22, 330); g.lineTo(w - 22, h - 22); g.lineTo(22, h - 22); g.fill();
-  const minar = (x: number) => { g.fillStyle = '#f0e6cf'; g.fillRect(x - 9, 150, 18, 260); g.fillRect(x - 15, 205, 30, 10); g.fillStyle = '#3f5f8a'; g.beginPath(); g.moveTo(x - 11, 150); g.lineTo(x, 88); g.lineTo(x + 11, 150); g.fill(); }; [96, 170, 350, 424].forEach(minar);
-  g.fillStyle = '#f0e6cf'; g.fillRect(140, 300, 240, 150); g.fillStyle = '#6f8fae'; g.beginPath(); g.arc(260, 300, 88, Math.PI, 0); g.fill(); g.beginPath(); g.arc(165, 306, 26, Math.PI, 0); g.arc(355, 306, 26, Math.PI, 0); g.fill(); g.fillStyle = '#b3402e'; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(158 + k * 46, 440); g.lineTo(158 + k * 46, 385); g.arc(172 + k * 46, 385, 14, Math.PI, 0); g.lineTo(186 + k * 46, 440); g.fill(); }
-  g.fillStyle = '#e9d9b4'; g.fillRect(60, 480, 400, 200); g.strokeStyle = '#a8503a'; g.lineWidth = 6; g.strokeRect(60, 480, 400, 200); [['#b3402e', 120], ['#2f6fa5', 205], ['#4f7a45', 300], ['#8a4f86', 390]].forEach(([c, x]) => { const X = x as number; g.fillStyle = c as string; g.beginPath(); g.moveTo(X - 34, 662); g.quadraticCurveTo(X, 540, X + 34, 662); g.fill(); g.fillStyle = '#e2b98c'; g.beginPath(); g.arc(X, 558, 14, 0, 7); g.fill(); g.fillStyle = '#fbf6ea'; g.beginPath(); g.ellipse(X, 544, 20, 12, 0, 0, 7); g.fill(); });
-  g.strokeStyle = '#c79a45'; g.lineWidth = 5; for (const x of [162, 346]) { g.beginPath(); g.arc(x, 602, 17, 0, 7); g.moveTo(x - 17, 602); g.lineTo(x + 17, 602); g.stroke(); } g.strokeStyle = '#7b2b25'; g.lineWidth = 10; g.strokeRect(12, 12, w - 24, h - 24);
-});
 /** Koyu mor-kahve bilgi panosu (4. kattaki gibi): ince çerçeve, başlık, metin */
 const panel = (title: string, body: string, w = 640, h = 1067): THREE.Texture => drawn(w, h, (g) => {
   g.fillStyle = '#584a50'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(240,230,215,.55)'; g.lineWidth = 2; g.strokeRect(26, 26, w - 52, h - 52);
@@ -50,6 +41,17 @@ const panel = (title: string, body: string, w = 640, h = 1067): THREE.Texture =>
   const lines = () => { g.font = `${size}px Georgia, serif`; let n = 1, l = ''; for (const q of body.split(' ')) { const t = l ? l + ' ' + q : q; if (g.measureText(t).width > w - 116 * k && l) { n++; l = q; } else l = t; } return n; };
   while (size > 16 * k && y + 50 * k + lines() * size * 1.45 > h - 50 * k) size *= 0.94;   // metin panoya sığana kadar küçült
   y = wrap(g, body, 58 * k, y + 50 * k, w - 116 * k, size * 1.45);
+});
+/** Rasathane sergisinin panosu (gri-kahve zemin, beyaz sans yazı): `yan` tarafı dış kenardır, ince beyaz çerçeve orada kapanır */
+const SERGI = '#6b5d55';
+const sergiPano = (yan: 'sol' | 'sag', baslik: string, metin: string[], w: number, h: number, punto: number) => drawn(w, h, (g) => {
+  g.fillStyle = SERGI; g.fillRect(0, 0, w, h); const m = 46, x0 = yan === 'sol' ? m : -9, x1 = yan === 'sol' ? w + 9 : w - m; g.strokeStyle = 'rgba(255,252,245,.92)'; g.lineWidth = 5; g.strokeRect(x0, m, x1 - x0, h - 2 * m);
+  const X = yan === 'sol' ? 150 : 84, W = w - X - (yan === 'sol' ? 84 : 130); g.fillStyle = '#fbf8f1'; g.font = `700 ${punto * 1.5}px Inter, system-ui, sans-serif`; let y = wrap(g, baslik, X, 160, W, punto * 1.85) + punto * 0.5; g.font = `500 ${punto}px Inter, system-ui, sans-serif`; for (const p of metin) y = wrap(g, p, X, y, W, punto * 1.5) + punto * 0.8;
+});
+/** Masadaki levha: başlık ve kısa açıklama */
+const levha = (w: number, h: number, L: [string, string][]) => drawn(w, h, (g) => {
+  g.fillStyle = SERGI; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,252,245,.7)'; g.lineWidth = 3; g.strokeRect(12, 12, w - 24, h - 24); const n = L.length, W = (w - 60) / n;
+  L.forEach(([ad, alt], i) => { const x = 40 + i * W; g.fillStyle = '#fbf8f1'; g.font = '700 48px Inter, system-ui, sans-serif'; g.fillText(ad, x, 68, W - 24); g.font = '500 34px Inter, system-ui, sans-serif'; g.fillStyle = '#eee7db'; wrap(g, alt, x, 118, W - 30, 41); });
 });
 /** Kulenin çizgi simgesi (resmî logo değildir) */
 function icon(g: CanvasRenderingContext2D, x: number, y: number, s: number, color: string) {
@@ -113,7 +115,7 @@ export function goldTexture() {
 
 /** Hazır görüntüler: scripts/galata_gorsel.py (kulenin ve şehrin oyundaki görüntüsünden gravür / eski fotoğraf görünümü) ve
  *  scripts/blender/galata_hezarfen.py. Çalışırken piksel piksel işlenmez (kat açılırken takılma yapıyordu). `flandin` kamu malı eserdir (README). */
-const HAZIR = new Set(['gravur', 'liman', 'sepya', 'comidas', 'lemaitre', 'spry', 'isaac', 'amicis', 'dunn', 'foto1', 'foto2', 'foto3', 'foto4', 'hezarfen']);
+const HAZIR = new Set(['gravur', 'liman', 'sepya', 'comidas', 'lemaitre', 'spry', 'isaac', 'amicis', 'dunn', 'foto1', 'foto2', 'foto3', 'foto4', 'hezarfen', 'rasathane', 'usturlap', 'rubu']);
 const text = (id: string) => { for (const n of [-1, 0, 1, 2, 3, 4, 5, 6, 7]) { const it = floorDef(n).items.find((x) => x.id === id); if (it) return it; } return null; };
 
 /** Malzeme adından (img:… / txt:…) doku */
@@ -121,8 +123,8 @@ export function imageTexture(name: string, floor: number): THREE.Texture {
   const key = name === 'img:kattotemi' ? `${name}:${floor}` : name; const hit = cache.get(key); if (hit) return hit;
   const k = name.slice(4); let t: THREE.Texture;
   if (name.startsWith('txt:')) {
-    if (k === 'k2-rasat') t = panel('Galata Kulesi rasathane dönemi', '16. yüzyılda gökbilimci Takiyüddin, III. Murad döneminde İstanbul’da bir rasathane kurdu. Rasathane 1580’de yıkıldı. Galata Kulesi’nin de bu yıllarda gözlem için kullanıldığı anlatılır; bu bilgi kesin değildir.', 1024, 1113);
-    else if (k === 'k2-rasat2') t = panel('Gözlem aletleri', 'Usturlap: gök cisimlerinin yüksekliğini ölçer. Rubu tahtası: açı ve vakit hesabında kullanılır. Pusula: yönü gösterir.', 1024, 1230);
+    if (k === 'k2-rasat') t = sergiPano('sol', 'Galata Kulesi Rasathane Dönemi', ['Takiyüddin bin Maruf, 16. yüzyılda yaşamış Osmanlı gökbilimcisidir. Matematik, optik ve mekanik saatler üzerine de çalıştı.', 'Sultan III. Murad döneminde Tophane sırtlarında İstanbul Rasathanesi’ni kurdu. Burada güneşin, ayın ve yıldızların konumunu büyük aletlerle ölçtü. Rasathane 1580’de yıkıldı.', 'Rasathane kurulmadan önce Galata Kulesi’nden gözlem yaptığı anlatılır; bu bilgi kesin değildir.'], 1280, 1406, 43);
+    else if (k === 'k2-rasat2') t = sergiPano('sag', 'Galata Tower Observatory Period', ['Taqi al-Din was a 16th-century Ottoman astronomer who also wrote on mathematics, optics and mechanical clocks.', 'Under Sultan Murad III he founded the Istanbul Observatory on the slopes of Tophane. It was demolished in 1580.', 'He is said to have observed the sky from Galata Tower before the observatory was built; this is not certain.'], 1120, 1406, 41);
     else if (k === 'k4-amfora') t = drawn(830, 220, (g) => { g.fillStyle = '#5a4c50'; g.fillRect(0, 0, 830, 220); g.fillStyle = '#f1e9dc'; g.font = '700 38px Georgia, serif'; g.fillText('Amforalar', 30, 56); g.font = '25px Georgia, serif'; wrap(g, 'Zeytinyağı ve şarap taşımak için kullanılan iki kulplu toprak kaplar. Sivri dipleri gemi ambarında kuma saplanıp dik durmalarını sağlardı.', 30, 98, 770, 34); });
     else { const it = text(k); t = panel(it?.name ?? '', it?.text ?? ''); }
   } else if (HAZIR.has(k)) t = fileTexture(`eser/${k}.webp`);
@@ -130,7 +132,9 @@ export function imageTexture(name: string, floor: number): THREE.Texture {
   else if (ETIKET[k]) t = etiket(k);
   else switch (k) {
     case 'kattotemi': t = totem(floor); break;
-    case 'rasathane': t = miniature(); break;
+    case 'rasatlevha': t = levha(1720, 200, [['Rubu tahtası', 'Kutulu çeyrek daire: açı ve vakit hesabı'], ['Sekstant', 'İki nokta arasındaki açıyı ölçer (18. yüzyıl)'], ['El dürbünü', 'Uzağı yakınlaştırır (17. yüzyıl)']]); break;
+    case 'rasatlevha1': t = levha(520, 300, [['Usturlap', 'Yıldızların yüksekliğini ölçer; vakti ve yönü bulmaya yarar.']]); break;
+    case 'rasatlevha2': t = levha(480, 260, [['Küçük usturlap', 'Yolcuların taşıdığı boy ve ahşap kutusu.']]); break;
     case 'flandin': t = fileTexture('eser/flandin.jpg'); break;
     case 'kilim0': case 'kilim1': case 'kilim2': t = flip(kilimTexture(Number(k[5]))); break;
     case 'kilimyesil': t = drawn(512, 336, (g, w, h) => { g.fillStyle = '#5d7440'; g.fillRect(0, 0, w, h); let s = 5; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 260; i++) { g.fillStyle = ['#8fa25a', '#c98a4e', '#3f5a34', '#d9c98a', '#a8503a'][Math.floor(r() * 5)]; g.beginPath(); g.ellipse(r() * w, r() * h, 6 + r() * 14, 3 + r() * 7, r() * 3, 0, 7); g.fill(); } g.strokeStyle = '#d9c98a'; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28); }); break;

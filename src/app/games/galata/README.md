@@ -170,6 +170,7 @@ Zindan, merdiven ve sergi katı `interiorTextures.ts`teki ortak prosedürel doku
 
 **Temsilî / tahmin olanlar**
 - Zindanın biçimi (tonozlu dikdörtgen oda, kuşak kemerler, nişler, duvar halkaları ve zincirler) kurgusaldır.
+- 2. kattaki rasathane sergisi kullanıcının fotoğrafına göre modellendi (pano, kavisli masa, cam vitrin, aletlerin yeri). Minyatür ve aletler temsilî çizimdir, müzedeki eserlerin kopyası değildir; pano metinleri bu oyun için yazıldı.
 - Sergi katının tuğla basık kubbesi, açık renk taş döşemesi, tavandaki spot rayı, LED'li silme, vitrin ve pano tasarımı tahmindir; mermer kitabelerin yazısı okunmaz temsilî çizgilerdir. Gerçek müzedeki asansör çekirdeği, oda ortası yürünebilir kaldığı için çizilmedi.
 - Pencere sayısı/yeri, niş yerleri ve tüm ölçüler oyun düzenine göre seçildi, ölçülmedi.
 - Telefonda performans **ölçülmedi** (statik parçalar malzeme başına tek mesh; merdivende oyuncuyu izleyen tek LED ışığı + 3 pencere + kapı ışığı; sergide 4 spot + 2 nokta ışığı). Yalnızca ekran kartsız tarayıcıda (swiftshader) görsel olarak denendi, 390×844 dikey ekran dahil.
@@ -187,6 +188,7 @@ python scripts/blender/galata_katlar.py plan.json HAM    # pip install bpy; iste
 python scripts/galata_kat_isik.py HAM public/galata-kulesi/katlar    # ışık haritası ve yansıma → WebP; .glb'ler elle kopyalanır
 python scripts/galata_kat_doku.py                                    # taş, tuğla, parke dokuları
 python scripts/galata_gorsel.py                                      # temsilî gravürler ve eski fotoğraflar (eser/*.webp)
+node scripts/galata_minyatur.cjs KLASOR                              # 2. kat: rasathane minyatürü, usturlap yüzü, rubu tahtası (PNG → eser/*.webp, Pillow kalite 80)
 python scripts/blender/galata_hezarfen.py MAKEHUMAN/data figur.png   # 2. kattaki Hezârfen görüntüsü: figür…
 python scripts/galata_hezarfen_paket.py figur.png scripts/kaynak/hezarfen-fon-kuleli.webp scripts/kaynak/hezarfen-fon-kulesiz.webp public/galata-kulesi/katlar/eser/hezarfen.webp   # …ve fon
 ```

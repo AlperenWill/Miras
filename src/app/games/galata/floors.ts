@@ -83,7 +83,7 @@ export const FLOORS: FloorDef[] = [
   ] },
   { n: 2, name: 'Simülasyon alanı', plaster: false, h: 3.5, zemin: 'parke', niches: [n(-30), n(24), n(136)], slabs: [], items: [
     { id: 'k2-ekran', kind: 'videoduvar', angle: 80 * D, r: 4.55, name: 'Hezârfen Ahmed Çelebi', text: 'Evliya Çelebi’ye göre Hezârfen Ahmed Çelebi 17. yüzyılda kartal kanadına benzer kanatlarla Galata Kulesi’nden atlayıp Üsküdar’a süzüldü. Olayı başka bir kaynak doğrulamaz; bir efsane olarak anlatılır. Video duvarında canlandırması oynar.' },
-    { id: 'k2-rasat', kind: 'rasat', angle: 181 * D, name: 'Rasathane dönemi', text: '16. yüzyılda Takiyüddin, III. Murad döneminde İstanbul’da bir rasathane kurdu. Kavisli masada usturlap ve pusula gibi aletler, arkasında rasathaneyi gösteren minyatür yer alır. Kulenin bu dönemde gözlem için kullanıldığı iddia edilir; kesin değildir.' },
+    { id: 'k2-rasat', kind: 'rasat', angle: 172.5 * D, name: 'Rasathane dönemi', text: '16. yüzyılda Takiyüddin, III. Murad döneminde İstanbul’da bir rasathane kurdu. Kavisli masada usturlap, rubu tahtası ve sekstant, arkasında rasathaneyi gösteren temsilî bir minyatür yer alır. Kulenin bu dönemde gözlem için kullanıldığı iddia edilir; kesin değildir.' },
   ] },
   { n: 3, name: 'Süreli sergi alanı', plaster: false, h: 3.5, zemin: 'parke', niches: [n(-32, 'kor', { depth: 1.4 }), n(68), n(118)], slabs: [], items: [
     { id: 'k3-totem', kind: 'totem', at: [0, 0.75], rot: Math.PI, solid: 1.0, name: 'Geçmişten Günümüze Galata Kulesi', text: 'İstanbul Kitaplığı arşivinden seçilen gravür ve fotoğraflarla kulenin değişimi: Ceneviz dönemindeki külah, Osmanlı döneminde yangın gözetleme kulesi ve 1960’lardaki onarım.' },
