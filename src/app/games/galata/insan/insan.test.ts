@@ -32,6 +32,14 @@ describe('hareket', () => {
       for (let f = 0; f < 1; f += 0.05) { const y = Math.min(...[17, 18].map((b) => iskelet(m.kemik, k, f).p[b].y)); expect(y).toBeGreaterThan(0.02); expect(y).toBeLessThan(0.22); }
     }
   });
+  it('telefon yüzün önünde, ekranı göze bakar; kol uzamaz, dirsek aşağıda ve bilek kırılmaz', () => {
+    for (const m of I) for (const k of ['foto', 'telefon', 'yuruTelefon'] as const) for (const t of [0, 0.3, 0.7]) {
+      const s = iskelet(m.kemik, k, t, m.tel), [c, u, n] = m.tel.map((v) => new Vector3(v[0], v[1], v[2]).applyQuaternion(s.q[12])), tel = c.clone().add(s.p[12]), goz = new Vector3(0, 0.085, 0.1).applyQuaternion(s.q[4]).add(s.p[4]);
+      const d = goz.clone().sub(tel); expect(d.length()).toBeGreaterThan(0.2); expect(d.length()).toBeLessThan(0.36); expect(d.normalize().dot(n)).toBeGreaterThan(0.98); expect(Math.abs(u.x)).toBeLessThan(0.15); expect(Math.abs(tel.x - goz.x)).toBeLessThan(0.06);
+      expect(s.p[10].y).toBeLessThan(s.p[8].y + (k === 'foto' ? 0.1 : -0.05)); expect(s.p[10].distanceTo(s.p[12])).toBeCloseTo(new Vector3(...(m.kemik[10] as [number, number, number])).distanceTo(new Vector3(...(m.kemik[12] as [number, number, number]))), 3);
+      const dirsek = s.p[10].clone().sub(s.p[8]).angleTo(s.p[12].clone().sub(s.p[10])); expect(dirsek).toBeGreaterThan(0.3); const r = new Vector3(...(m.kemik[12] as [number, number, number])).sub(new Vector3(...(m.kemik[10] as [number, number, number]))); expect(r.clone().applyQuaternion(s.q[12]).angleTo(r.clone().applyQuaternion(s.q[10])), `${k} bilek`).toBeLessThan(1.1);
+    }
+  });
   it('klipler başa sararken sıçramaz', () => { for (const k of KLIPLER) { const a = iskelet(I[0].kemik, k, 0), b = iskelet(I[0].kemik, k, 0.9999); a.p.forEach((v: Vector3, i) => expect(v.distanceTo(b.p[i])).toBeLessThan(0.01)); } });
 });
 

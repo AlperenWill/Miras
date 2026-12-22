@@ -3,7 +3,7 @@
  *
  * Tırmanışın ödülü manzaradır. Oyuncu balkonda kulenin çevresinde birinci şahıs yürür, serbestçe bakar ve
  * dört tarihi noktayı kendisi bulur; dürbünle (yakınlaştırma) bakıp tanır. Yönler gerçek koordinatlardan hesaplanır.
- * Yakın çevre oyunun başladığı meydan sahnesinin aynısıdır (aynı gündüz ışığı ve gökyüzü); ötesi uzak şehir katmanlarıdır.
+ * Yakın çevre oyunun başladığı meydan sahnesinin kendisidir (SquareScene); burada yalnızca ötesi, uzak şehir katmanları vardır.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -11,7 +11,7 @@ import { useFrame } from '@react-three/fiber';
 import { isWater, toLocal } from './panorama';
 import { cityMapTexture } from './cityMap';
 import { Skyline, Terrain, landHeight } from './Skyline';
-import SquareScene from './SquareScene';
+import { dunya } from './dunya';
 import OsmCity, { OSM_R, OsmTrees, cityCount, cityRadius } from './OsmCity';
 import Roads from './Roads';
 
@@ -108,14 +108,14 @@ function waterTextures() {
 function Water() {
   const mat = useMemo(() => { const { normal, env } = waterTextures(); return new THREE.MeshStandardMaterial({ color: '#2c5d78', roughness: 0.2, metalness: 0.05, normalMap: normal, normalScale: new THREE.Vector2(0.3, 0.3), envMap: env, envMapIntensity: 0.45 }); }, []);
   useEffect(() => () => { mat.normalMap?.dispose(); mat.envMap?.dispose(); mat.dispose(); }, [mat]);
-  useFrame((_, dt) => { const o = mat.normalMap!.offset; o.x = (o.x + dt * 0.004) % 1; o.y = (o.y + dt * 0.0025) % 1; });
+  useFrame((_, dt) => { if (!dunya.uzakAcik) return; const o = mat.normalMap!.offset; o.x = (o.x + dt * 0.004) % 1; o.y = (o.y + dt * 0.0025) % 1; });
   return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]} material={mat}><planeGeometry args={[60000, 60000]} /></mesh>;
 }
 
 function Ships() {
   const ref = useRef<THREE.Group>(null!);
   const ships = useMemo(() => [[2000, -700, 0.3], [2100, -300, 1.4], [1300, 200, 2.6], [2400, 900, 0.9], [-300, 520, 1.6]] as const, []);
-  useFrame(({ clock }) => ref.current.children.forEach((c, i) => { c.position.x = ships[i][0] + Math.sin(clock.elapsedTime * 0.02 + i) * 60; }));
+  useFrame(({ clock }) => { if (dunya.uzakAcik) ref.current.children.forEach((c, i) => { c.position.x = ships[i][0] + Math.sin(clock.elapsedTime * 0.02 + i) * 60; }); });
   return (
     <group ref={ref}>
       {ships.map(([x, z, r], i) => (
@@ -129,7 +129,7 @@ function Ships() {
 }
 
 /** `eye`: kameranın kuleden en çok uzaklığı (giriş ekranında uzaktan dönülür); şehrin görünmeyen yüzleri buna göre atılır */
-export default function TerracePanorama({ shadows, blocks, eye }: { shadows: boolean; blocks: number; eye?: number }) {
+export default function TerracePanorama({ blocks, eye }: { blocks: number; eye?: number }) {
   const fallback = useMemo(() => cityMapTexture(EXTENT, blocks >= 1100 ? 2048 : 1024, OSM_R), [blocks]);
   // gerçek kuşbakışı zemin (binalar, parklar, sokaklar; scripts/galata_zemin.py); yüklenene kadar prosedürel doku
   const [real, setReal] = useState<THREE.Texture | null>(null), [near, setNear] = useState<THREE.Texture | null>(null);
@@ -143,10 +143,7 @@ export default function TerracePanorama({ shadows, blocks, eye }: { shadows: boo
   }, []);
   const ground = real ?? fallback;
   return (
-    <group>
-      {/* Yakın çevre: oyunun başladığı meydan sahnesinin aynısı (gökyüzü, güneş, sokaklar, dükkânlar, kalabalık, kule modeli).
-          Sis terastan uzağı görecek kadar açılır. */}
-      <SquareScene shadows={shadows} fog={[350, 4300]} />
+    <group ref={(g) => { dunya.uzak = g; }}>
       {/* Meydanın ötesi: kıyıya göre şehir dokusu, binalar, tarihi yapılar, deniz, gemiler */}
       <Terrain texture={ground} extent={EXTENT} near={near} nearExtent={NEAR_EXTENT} />
       <Water />

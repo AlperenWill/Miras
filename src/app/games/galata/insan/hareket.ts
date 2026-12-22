@@ -28,7 +28,7 @@ const KALCA: [number, number][] = [[0, 27], [0.12, 22], [0.3, 6], [0.5, -12], [0
 const DIZ: [number, number][] = [[0, 4], [0.12, 16], [0.3, 7], [0.42, 6], [0.55, 24], [0.7, 60], [0.82, 42], [0.94, 6]];
 const AYAK: [number, number][] = [[0, 18], [0.07, 1], [0.15, 0], [0.38, 0], [0.5, -22], [0.62, -52], [0.74, -24], [0.88, 8]];
 
-interface Poz { kalcaYaw: number; kalcaRoll: number; kay: number; gogus: [number, number, number]; bas: [number, number, number]; kol: [number, number][]; onkol: ([number, number] | Vector3)[]; el: (Vector3 | null)[]; uyluk: [number, number][]; diz: number[]; ayak: number[]; parmak: number[] }
+interface Poz { kalcaYaw: number; kalcaRoll: number; kay: number; gogus: [number, number, number]; bas: [number, number, number]; kol: [number, number][]; onkol: ([number, number] | Vector3)[]; el: (Vector3 | null)[]; uyluk: [number, number][]; diz: number[]; ayak: number[]; parmak: number[]; /** telefon: göze göre bakış açısı aşağı (derece), uzaklık (kol boyu katı), yana kayma (m) */ tel?: [number, number, number] }
 const V = (x: number, y: number, z: number) => new Vector3(x, y, z).normalize();
 /** one: öne açı, yana: dışa açı (derece); s: +1 sol, -1 sağ */
 const yon = (one: number, yana: number, s: number) => new Vector3(s * Math.sin(yana * D), -Math.cos(one * D) * Math.cos(yana * D), Math.sin(one * D) * Math.cos(yana * D));
@@ -44,15 +44,15 @@ function poz(k: Klip, t: number): Poz {
       P.kol[i] = [-19 * c * kolS - 2, 8]; P.onkol[i] = [-19 * c * kolS + 16 + (1 - c) * 9 * kolS, 3];
     }
     P.kalcaYaw = -5 * Math.cos(a) * adim; P.kalcaRoll = 2.4 * Math.sin(a); P.kay = 0.014 * Math.sin(a); P.gogus = [egik, 5.5 * Math.cos(a) * adim, -1.2 * Math.sin(a)]; P.bas = [k === 'yuruYasli' ? 4 : 0, 0, 0];
-    if (k === 'yuruTelefon') { P.kol[1] = [24, 6]; P.onkol[1] = V(0.32, 0.42, 0.85); P.el[1] = V(0.1, 0.72, 0.68); P.bas = [24, -4, 0]; }
+    if (k === 'yuruTelefon') { P.tel = [38, 0.6, -0.03]; P.bas = [24, -4, 0]; }
     if (k === 'yuruYasli') for (const i of [0, 1]) { const s = i ? -1 : 1; P.kol[i] = [-30, 16]; P.onkol[i] = V(-s * 0.78, -0.5, -0.34); }   // eller arkada
     return P;
   }
   // ayakta: ağırlık bir bacakta, yavaş salınım
   const sal = Math.sin(a); P.kay = 0.018 + 0.006 * sal; P.kalcaRoll = -2.2; P.uyluk = [[1, 3], [9, 7]]; P.diz = [1, 14]; P.ayak = [0, 0]; P.gogus = [1.5 + nefes, 2 * sal, 1.6]; P.bas = [2, 7 * Math.sin(a) + 3 * Math.sin(2 * a), 0];
   if (k === 'arkada') for (const i of [0, 1]) { const s = i ? -1 : 1; P.kol[i] = [-27, 17]; P.onkol[i] = V(-s * 0.8, -0.5, -0.32); }
-  if (k === 'telefon') { P.kol[1] = [26, 7]; P.onkol[1] = V(0.34, 0.5, 0.8); P.el[1] = V(0.12, 0.76, 0.64); P.bas = [27, -5 + 2 * sal, 0]; P.kol[0] = [4, 9]; P.onkol[0] = [18, 2]; }
-  if (k === 'foto') { for (const i of [0, 1]) { const s = i ? -1 : 1; P.kol[i] = [60, 16]; P.onkol[i] = V(-s * 0.4, 0.56, 0.72); P.el[i] = V(-s * 0.18, 0.95, 0.26); } P.gogus = [-5, 0, 0]; P.bas = [-13 + sal, 0, 0]; }
+  if (k === 'telefon') { P.tel = [40, 0.56, -0.03]; P.bas = [27, -4 + 2 * sal, 0]; P.kol[0] = [4, 9]; P.onkol[0] = [18, 2]; }
+  if (k === 'foto') { P.tel = [12 - sal, 0.6, -0.04]; P.gogus = [-4, 0, 0]; P.bas = [-11 + sal, 0, 0]; P.kol[0] = [6, 10]; P.onkol[0] = [24, 2]; }   // tek elle, göz hizasında
   if (k === 'bak') { P.gogus = [-4 + nefes, 3 * sal, 0]; P.bas = [-27 + 3 * sal, 6 * Math.sin(a + 1), 0]; }
   if (k === 'konus') { const b = Math.sin(3 * a) * 0.5 + Math.sin(2 * a + 1) * 0.5; P.kol[1] = [20 + 8 * b, 12]; P.onkol[1] = V(0.12 - 0.2 * b, 0.1 + 0.28 * b, 0.9); P.kol[0] = [8 + 4 * Math.sin(2 * a), 10]; P.onkol[0] = V(-0.25, -0.35 + 0.2 * Math.sin(3 * a + 2), 0.85); P.bas = [3 + 5 * Math.sin(3 * a), 6 * sal, 2 * Math.sin(2 * a)]; P.gogus = [3, 3 * Math.sin(2 * a), 0]; }
   if (k === 'dinle') { P.bas = [4 + 5 * Math.max(0, Math.sin(3 * a)), 4 * sal, 4]; P.kol[0] = [10, 8]; P.onkol[0] = V(-0.6, 0.12, 0.72); P.kol[1] = [12, 8]; P.onkol[1] = V(0.62, 0.02, 0.76); }
@@ -64,12 +64,31 @@ function poz(k: Klip, t: number): Poz {
   return P;
 }
 
+/** Gözlerin arası, baş ekleminden (dinlenme pozu, yaklaşık) */
+const GOZ = new Vector3(0, 0.085, 0.1);
 const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 1);
 const eul = (one: number, yaw: number, roll: number) => new Quaternion().setFromAxisAngle(Y, yaw * D).multiply(new Quaternion().setFromAxisAngle(X, one * D)).multiply(new Quaternion().setFromAxisAngle(Z, roll * D));
 
+/** Telefonun dinlenme pozundaki çerçevesi (galata_insan.py): bileğe göre merkezi, yukarı yönü, ekran yönü */
+export type Tel = [number[], number[], number[]];
+const v3 = (a: number[]) => new Vector3(a[0], a[1], a[2]);
+const cerceve = (yukari: Vector3, ekran: Vector3) => new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(yukari.clone().cross(ekran), yukari, ekran));
+/** Sağ kol: telefonun merkezi `hedef`e, ekranı `ekran` yönüne gelecek şekilde el, dirsek ve omuz çözülür (iki kemikli ters kinematik; dirsek aşağı-dışa) */
+function telefonTut(R: Vector3[], omuz: Vector3, gogus: Quaternion, T: Tel, hedef: Vector3, ekran: Vector3, q: Quaternion[]) {
+  const yukari = Y.clone().addScaledVector(ekran, -ekran.y).normalize(), el = cerceve(yukari, ekran).multiply(cerceve(v3(T[1]), v3(T[2])).invert());
+  const bilek = hedef.clone().sub(v3(T[0]).applyQuaternion(el)), a = R[8].distanceTo(R[10]), b = R[10].distanceTo(R[12]), d = bilek.clone().sub(omuz), l = Math.min(d.length(), (a + b) * 0.995); d.normalize();
+  const cosA = Math.max(-1, Math.min(1, (a * a + l * l - b * b) / (2 * a * l))), dis = new Vector3(-0.42, -1, -0.15).applyQuaternion(gogus); dis.addScaledVector(d, -dis.dot(d)).normalize();
+  const ust = d.clone().multiplyScalar(cosA).addScaledVector(dis, Math.sqrt(1 - cosA * cosA)), on = d.clone().multiplyScalar(l).addScaledVector(ust, -a).normalize();
+  const cevir = (k: number, c: number, y: Vector3) => gogus.clone().multiply(new Quaternion().setFromUnitVectors(R[c].clone().sub(R[k]).normalize(), y.clone().applyQuaternion(gogus.clone().invert())));
+  q[8] = cevir(8, 10, ust); q[10] = cevir(10, 12, on); q[12] = el;
+  // elin önkol ekseni çevresindeki dönüşünün yarısını önkol alır: bilek burulmaz
+  const e = R[12].clone().sub(R[10]).normalize(), f = q[10].clone().invert().multiply(el), w = 2 * Math.atan2(new Vector3(f.x, f.y, f.z).dot(e), f.w), ac = Math.atan2(Math.sin(w), Math.cos(w));
+  q[10].multiply(new Quaternion().setFromAxisAngle(e, ac * 0.55));
+}
+
 export interface Iskelet { q: Quaternion[]; p: Vector3[]; taban: number }
 /** Bir karedeki kemik dönüşleri ve eklem konumları. kemik: dinlenme pozundaki eklemler (galata_insan.py) */
-export function iskelet(kemik: number[][], k: Klip, t: number): Iskelet {
+export function iskelet(kemik: number[][], k: Klip, t: number, tel?: Tel): Iskelet {
   const R = kemik.map((j) => new Vector3(j[0], j[1], j[2])), P = poz(k, t), q: Quaternion[] = [], p: Vector3[] = [];
   const dogrult = (b: number, c: number, d: Vector3) => new Quaternion().setFromUnitVectors(R[c].clone().sub(R[b]).normalize(), d.clone().normalize());
   const gogus = eul(P.gogus[0], P.gogus[1], P.gogus[2]), kalca = eul(k.startsWith('otur') ? -4 : P.gogus[0] * 0.25, P.kalcaYaw, P.kalcaRoll);
@@ -81,7 +100,12 @@ export function iskelet(kemik: number[][], k: Klip, t: number): Iskelet {
     q[17 + i] = new Quaternion().setFromAxisAngle(X, -P.ayak[i] * D); q[19 + i] = new Quaternion().setFromAxisAngle(X, -P.parmak[i] * D);
   }
   p[0] = new Vector3(P.kay, 0, R[0].z);
-  for (let b = 1; b < ANA.length; b++) { const a = ANA[b]; p[b] = R[b].clone().sub(R[a]).applyQuaternion(q[a]).add(p[a]); }
+  for (let b = 1; b < ANA.length; b++) {
+    const a = ANA[b];
+    if (b === 9 && tel && P.tel) {
+      const bas4 = p[4].clone().add(GOZ.clone().applyQuaternion(bas)), [aci, uz0, yana] = P.tel, uz = uz0 * (R[8].distanceTo(R[10]) + R[10].distanceTo(R[12])), bak = new Vector3(yana, -Math.sin(aci * D) * uz, Math.cos(aci * D) * uz); telefonTut(R, p[8], gogus, tel, bas4.clone().add(bak), bak.clone().normalize().negate(), q);
+    }
+    p[b] = R[b].clone().sub(R[a]).applyQuaternion(q[a]).add(p[a]); }
   // basan nokta: topuk, tarak ve parmak ucu
   let alt = Infinity; const v = new Vector3();
   for (const i of [0, 1]) {
@@ -94,11 +118,11 @@ export function iskelet(kemik: number[][], k: Klip, t: number): Iskelet {
 export function adimBoyu(kemik: number[][], k: Klip) { const z = (t: number) => iskelet(kemik, k, t).p[17].z; return (z(0.14) - z(0.36)) / 0.22; }
 
 /** Kemik matrisleri: her satır bir kare, kemik başına 3 texel (3×4 matris). yaz: hedef diziye sayı koyar */
-export function kemikDokusu(kemik: number[][], yaz: (i: number, v: number) => void) {
+export function kemikDokusu(kemik: number[][], yaz: (i: number, v: number) => void, tel?: Tel) {
   const m = new Matrix4(), bir = new Vector3(1, 1, 1), t = new Vector3(), W = KEMIK_SAYISI * 3 * 4;
   KLIPLER.forEach((k, ki) => {
     for (let f = 0; f < KARE; f++) {
-      const { q, p } = iskelet(kemik, k, f / KARE), row = (ki * KARE + f) * W;
+      const { q, p } = iskelet(kemik, k, f / KARE, tel), row = (ki * KARE + f) * W;
       for (let b = 0; b < KEMIK_SAYISI; b++) {
         t.set(-kemik[b][0], -kemik[b][1], -kemik[b][2]).applyQuaternion(q[b]).add(p[b]); m.compose(t, q[b], bir); const e = m.elements, o = row + b * 12;
         for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) yaz(o + r * 4 + c, e[c * 4 + r]);

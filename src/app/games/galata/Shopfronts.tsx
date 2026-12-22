@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
+import { dunya } from './dunya';
 import { useGLTF, useTexture } from '@react-three/drei';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -74,7 +75,7 @@ export default function Shopfronts({ shadows }: { shadows: boolean }) {
     return () => { s.dead = true; s.key = ''; s.yuk.forEach((v) => { if (v !== 'bekliyor') v.forEach((m) => { S.group.remove(m); m.geometry.dispose(); const mt = m.material as THREE.MeshBasicMaterial; if (mt.map) { mt.map.dispose(); mt.dispose(); } }); }); s.yuk.clear(); S.group.children.forEach((c) => (c as THREE.InstancedMesh).geometry?.dispose()); Object.values(S.mats).forEach((m) => m.dispose()); };
   }, [S]);
   useFrame(({ camera }, dt) => {
-    const s = st.current; if ((s.t -= dt) > 0) return; s.t = 0.25;
+    const s = st.current; if (!dunya.disariAcik || (s.t -= dt) > 0) return; s.t = 0.25;
     const near = S.Y.map((y, i) => ({ y, i, d: camera.position.distanceTo(y.pos) })).filter(({ y, d }) => d < YAKIN && y.n.dot(camera.position.clone().sub(y.pos)) > -0.5);
     for (const k of new Set(near.map((n) => n.y.icNo))) if (!s.yuk.has(k)) {
       s.yuk.set(k, 'bekliyor');

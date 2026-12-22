@@ -10,7 +10,7 @@
  */
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useThree } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import { TowerExterior } from './TowerExterior';
 import { CAFE_TABLES, PLAZA_R, BUILDING_DEPTH, SHOPS, cafeTablePos, STREETS, TOWER_BASE_R, dirOf, fromStreet, shopPose, toStreet, type Shop } from './meydan';
@@ -20,7 +20,7 @@ import Kalabalik from './insan/Kalabalik';
 import Shopfronts, { PlazaTrees } from './Shopfronts';
 import { hashOf, isStore } from './dukkanPlani';
 
-export interface SquareSceneProps { shadows?: boolean; lite?: boolean; near?: string | null; seen?: string[]; fog?: [number, number] }
+export interface SquareSceneProps { shadows?: boolean; lite?: boolean; fog?: [number, number] }
 
 /** Güneş: öğleden sonra, güneybatıdan (yaklaşık; fotoğraflardaki ışığa göre seçildi) */
 const SUN_BEARING = 235, SUN_ELEV = 38;
@@ -221,6 +221,7 @@ function makeDeck(n: number, r: () => number) {
   };
 }
 let DECK = { shut: () => 0 };
+const KENAR = 0.03;   // altı duvarı dükkân içinin yan duvarından bu kadar geride durur: aynı düzlemde titreyen koyu leke olmaz
 const ACIK = 3.22;   // dükkân açıklığının üst kotu: gövde bunun üstünden başlar, altı bay bay örülür
 let SIGN: Record<string, AtlasRect> = {};
 
@@ -316,7 +317,7 @@ function drawBuilding(b: Bld, B: Builders, A: MeydanAtlas, lite: boolean) {
   }
   // zemin kat duvarı: gerçek dükkânların yeri açık bırakılır (içini Shopfronts doldurur)
   const open3d = bays.filter((q) => q.shop && isStore(q.shop)).sort((p, q) => p.b0 - q.b0);
-  let px = a0; for (const q of [...open3d, { b0: a1, b1: a1 }]) { if (q.b0 - px > 0.02) { wall.box(px, q.b0, 0, ACIK, -0.35, 0, dark, 4, 'bd'); wall.box(px, q.b0, 0, 0.5, 0, 0.06, STONE, 4, 'bd'); } px = q.b1; }
+  let px = a0; for (const q of [...open3d, { b0: a1, b1: a1 }]) { if (q.b0 - px > 0.08) { wall.box(px + (px > a0 ? KENAR : 0), q.b0 - (q.b0 < a1 ? KENAR : 0), 0, ACIK, -0.35, 0, dark, 4, 'bd'); wall.box(px, q.b0, 0, 0.5, 0, 0.06, STONE, 4, 'bd'); } px = q.b1; }
   wall.box(a0, a0 + 0.06, 0, ACIK, -D, -0.35, col, 4, 'bd'); wall.box(a1 - 0.06, a1, 0, ACIK, -D, -0.35, col, 4, 'bd');
   wall.box(a0, a1, ACIK, GF - 0.38, 0, 0.008, dark, 4, 'bd');
   for (const bay of bays) {
@@ -486,36 +487,17 @@ function groundGrime(m: THREE.MeshStandardMaterial) {
   return m;
 }
 
-/* ======================= vurgu: yakın dükkân ve görülenler ======================= */
-function shopFrame(sh: Shop) {
-  const p = shopPose(sh), f: Frame = { x: p.pos[0], z: p.pos[1], nx: p.normal[0], nz: p.normal[1] };
-  return f;
-}
-function Highlights({ near, seen, atlas, A }: { near?: string | null; seen?: string[]; atlas: THREE.Material; A: MeydanAtlas }) {
-  const glowMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffcf6a', transparent: true, opacity: 0.9, toneMapped: false }), []);
-  const glow = useMemo(() => {
-    const sh = near ? SHOPS.find((s) => s.id === near) : undefined; if (!sh) return null;
-    const m = new MB(), f = shopFrame(sh); m.frame(f.x, 0, f.z, f.nx, f.nz); const W = WHITE;
-    if (sh.kind === 'simit') { const x0 = -1.0, x1 = 1.0, c = 2.45; m.frame(f.x + f.nx * 1.9, 0, f.z + f.nz * 1.9, f.nx, f.nz); for (const [a0, a1, y0, y1] of [[x0, x1, 2.55, 2.62], [x0, x1, 0.45, 0.52], [x0, x0 + 0.07, 0.45, 2.62], [x1 - 0.07, x1, 0.45, 2.62]]) m.box(a0, a1, y0, y1, c - 0.03, c, W, 4, 'b'); }
-    else { const h = sh.kind === 'mevlevihane' ? 6.1 : 4.1, x0 = -2.2, x1 = 2.2, c = 0.24; for (const [a0, a1, y0, y1] of [[x0, x1, h, h + 0.08], [x0, x1, 0.05, 0.12], [x0, x0 + 0.08, 0.05, h + 0.08], [x1 - 0.08, x1, 0.05, h + 0.08]]) m.box(a0, a1, y0, y1, 0, c, W, 4, 'b'); }
-    return m.geometry();
-  }, [near]);
-  const seenKey = (seen ?? []).join(',');
-  const marks = useMemo(() => {
-    const m = new MB();
-    for (const id of seenKey ? seenKey.split(',') : []) { const sh = SHOPS.find((s) => s.id === id); if (!sh) continue; const f = shopFrame(sh), y = sh.kind === 'mevlevihane' ? 6.5 : sh.kind === 'simit' ? 3.0 : 4.5, c = sh.kind === 'simit' ? 2.1 : 0.4;
-      m.frame(f.x, 0, f.z, f.nx, f.nz); m.rect(1.55, y, 2.15, y + 0.6, c, A.check, WHITE); }
-    return m.p.length ? m.geometry() : null;
-  }, [seenKey, A]);
-  useFrame(({ clock }) => { glowMat.opacity = 0.55 + Math.sin(clock.elapsedTime * 4) * 0.3; });
-  useEffect(() => () => { glow?.dispose(); }, [glow]);
-  useEffect(() => () => { marks?.dispose(); }, [marks]);
-  useEffect(() => () => glowMat.dispose(), [glowMat]);
-  return <>{glow && <mesh geometry={glow} material={glowMat} />}{marks && <mesh geometry={marks} material={atlas} />}</>;
+/** Zemini kulenin altında keser: -1. kata inen merdiven boşluğundan meydan zemini görünmesin */
+function kuleAlti(m: THREE.MeshStandardMaterial) {
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vYer;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYer = position.xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vYer;').replace('void main() {', 'void main() { if (dot(vYer, vYer) < 64.0) discard;');
+  };
+  m.customProgramCacheKey = () => 'meydan-kule-alti'; return m;
 }
 
 /* ======================= bileşen ======================= */
-export default function SquareScene({ shadows = false, lite = false, near = null, seen = [], fog = [70, 560] }: SquareSceneProps) {
+export default function SquareScene({ shadows = false, lite = false, fog = [70, 560] }: SquareSceneProps) {
   const [fogNear, fogFar] = fog;
   const { scene } = useThree();
   const city = useMemo(() => buildCity(lite), [lite]);
@@ -527,7 +509,7 @@ export default function SquareScene({ shadows = false, lite = false, near = null
       atlas, signs: new THREE.MeshStandardMaterial({ map: city.signTex, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
       roof: new THREE.MeshStandardMaterial({ map: tile, vertexColors: true, roughness: 0.85 }),
       props: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.05 }),
-      ground: new THREE.MeshStandardMaterial({ map: cob.map, normalMap: cob.normal, normalScale: new THREE.Vector2(0.8, 0.8), vertexColors: true, roughness: 0.9 }),
+      ground: kuleAlti(new THREE.MeshStandardMaterial({ map: cob.map, normalMap: cob.normal, normalScale: new THREE.Vector2(0.8, 0.8), vertexColors: true, roughness: 0.9 })),
       filler: new THREE.MeshStandardMaterial({ map: fill, vertexColors: true, roughness: 0.9 }),
       wire: new THREE.LineBasicMaterial({ color: '#1e1e1e' }),
     };
@@ -559,7 +541,6 @@ export default function SquareScene({ shadows = false, lite = false, near = null
       {!lite && <lineSegments geometry={city.wireGeo} material={mats.wire} />}
       {!lite && <Suspense fallback={null}><Shopfronts shadows={shadows} /><PlazaTrees list={city.trees} shadows={shadows} /></Suspense>}
       {!lite && <Kalabalik shadows={shadows} />}
-      {!lite && <Highlights near={near} seen={seen} atlas={mats.atlas} A={city.A} />}
       {!lite && <TowerExterior shadows={shadows} />}
     </group>
   );

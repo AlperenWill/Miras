@@ -51,14 +51,31 @@ export function clampMeydan(p: XZ, margin = 0.35): XZ {
   }
   let best = cands[0], bd = Infinity;
   for (const c of cands) { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); if (d < bd) { bd = d; best = c; } }
+  // kapı önündeki taş basamaklar: önden çıkılır, yanları korkuluk; koridor kapıdan içeri uzanır
+  const [bx, bz] = best, B = KAPI_BASAMAK, ax = Math.abs(bx), on = B.z0 + PAY - bz, yan = B.hw + PAY - ax;
+  if (bz > 6 && on > 0 && yan > 0) {
+    const yol = KAPI_YARI + 0.23 * Math.max(0, Math.min(1, (bz - 9) / 0.6)), ice = ax - yol;
+    if (ice <= 0) return best;
+    if (ice <= yan && ice <= on) return [Math.sign(bx) * yol, bz];
+    best = yan < on ? [Math.sign(bx) * (B.hw + PAY), bz] : [bx, B.z0 + PAY];
+  }
   const rr = Math.hypot(best[0], best[1]), minR = TOWER_BASE_R + 0.6;
   if (rr < minR) best = rr < 1e-6 ? [0, minR] : [(best[0] / rr) * minR, (best[1] / rr) * minR];
   return best;
 }
 
-/** Kule kapısı: güney yüzü (TowerExterior'da kapı açısı π/2 → +z). Buraya yürüyünce zindana girilir. */
-export const TOWER_DOOR: XZ = [0, TOWER_BASE_R + 0.7];
-export const TOWER_DOOR_REACH = 1.6;
+/** Kule kapısı: güney yüzü (+z). Eşiği meydandan 1 m yüksektedir (kule modelinden); önündeki taş basamaklardan kesintisiz girilir. */
+export const TOWER_DOOR: XZ = [0, TOWER_BASE_R];
+/** Kapıda yürünen yarı genişlik (floors.ts kapı nişiyle aynı) */
+export const KAPI_YARI = 0.72;
+const PAY = 0.32;
+/** Basamaklar: z1'e kadar sahanlık (y 1,0), z0'da yere iner; hw: korkuluklarla yarı genişlik */
+export const KAPI_BASAMAK = { z1: 9.3, z0: 10.8, n: 5, hw: 1.3, y: 1.0 };
+/** Meydan zemininin yüksekliği */
+export function meydanY(x: number, z: number): number {
+  const B = KAPI_BASAMAK; if (z <= 0 || Math.abs(x) > B.hw) return 0;
+  return B.y * Math.max(0, Math.min(1, (B.z0 + 0.15 - z) / (B.z0 - B.z1)));
+}
 /** Oyuncu meydana güneyden, Galata Kulesi Sokağı'nın içinden kuleye bakarak başlar */
 export const MEYDAN_SPAWN = (() => { const st = streetById('kule-sokak'); const [x, z] = fromStreet(st, 40, 0); return { x, z, yaw: Math.atan2(x, z) }; })();
 
@@ -94,7 +111,6 @@ export const SHOPS: Shop[] = [
     text: 'İstanbul’un ilk Mevlevîhanesi 1491’de kuruldu; bugün müzedir ve semâ törenleriyle bilinir. Gerçekte kuleden yaklaşık 400 m uzaktadır; oyunda caddenin ucuna kondu.', source: { title: 'Wikipedia — Galata Mevlevi House', url: 'https://en.wikipedia.org/wiki/Galata_Mevlevi_House' } },
   ...gercek,
 ];
-export const SHOPS_TO_SEE = 4;
 
 /**
  * Dükkânın cephe konumu: vitrin ortası (x, z), cepheye dik dışa bakan yön (normal, sokağa/meydana doğru) ve
@@ -110,8 +126,6 @@ export function shopPose(sh: Shop): { pos: XZ; normal: XZ; stand: XZ } {
   const normal: XZ = [a[0] - o[0], a[1] - o[1]];
   return { pos, normal, stand: fromStreet(st, sh.s, sh.side * (hw - 2)) };
 }
-export const SHOP_REACH = 5.5;          // vitrine bu kadar yakınken bakınca "Dükkâna bak"
-export const SHOP_LOOK = 0.6;           // bakış açısı toleransı (rad)
 
 /** Kahvehane önünde oyuncunun oturabileceği boş masalar (masa ortası; kalabalık bunlara oturmaz). SquareScene masaları buradan da çizer. */
 export const CAFE_TABLES: { db: number; r: number; umbrella: boolean; free: boolean }[] = [

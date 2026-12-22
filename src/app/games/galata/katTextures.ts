@@ -9,13 +9,15 @@ import { plaqueTexture } from './interiorTextures';
 import { floorDef } from './floors';
 
 export const KAT_URL = `${import.meta.env.BASE_URL}galata-kulesi/katlar/`;
-const loader = new THREE.TextureLoader();
 const cache = new Map<string, THREE.Texture>();
 const srgb = (t: THREE.Texture) => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; };
-/** Dosyadan doku (önbellekli); yüklenince onLoad ile haber verir */
+const kuyruk = new Set<Promise<void>>(); const bekle = (p: Promise<void>) => { const q = p.catch(() => {}).finally(() => kuyruk.delete(q)); kuyruk.add(q); };
+/** İstenen bütün görüntüler indirilip çözülünce biter: ilk çizimde çözme beklemesi (takılma) olmaz */
+export const dokularHazir = async () => { while (kuyruk.size) await Promise.all(kuyruk); };
+/** Dosyadan doku (önbellekli) */
 export function fileTexture(name: string, repeat = false) {
   let t = cache.get(name);
-  if (!t) { t = srgb(loader.load(KAT_URL + name)); if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; cache.set(name, t); }
+  if (!t) { const im = new Image(); im.src = KAT_URL + name; t = srgb(new THREE.Texture(im)); const k = t; bekle(im.decode().then(() => { k.needsUpdate = true; })); if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; cache.set(name, t); }
   return t;
 }
 const flip = (t: THREE.Texture) => { const k = t.clone(); k.repeat.set(1, 1); k.offset.set(0, 0); k.flipY = false; k.needsUpdate = true; return k; };
@@ -24,25 +26,12 @@ function drawn(w: number, h: number, f: Draw) { const c = document.createElement
 /** Dosya gelince tuvale işlenen görüntü (sepya, yazı bindirme…) */
 function composed(w: number, h: number, srcs: string[], f: (g: CanvasRenderingContext2D, im: HTMLImageElement[]) => void) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d')!; g.fillStyle = '#d9ccb4'; g.fillRect(0, 0, w, h);
-  const t = srgb(new THREE.CanvasTexture(c)); let left = srcs.length; if (!left) f(g, []);
-  const ims = srcs.map((s) => { const i = new Image(); i.onload = () => { if (--left === 0) { f(g, ims); t.needsUpdate = true; } }; i.src = KAT_URL + s; return i; });
-  return t;
+  const t = srgb(new THREE.CanvasTexture(c)); const ims = srcs.map((s) => { const i = new Image(); i.src = KAT_URL + s; return i; });
+  bekle(Promise.all(ims.map((i) => i.decode())).then(() => { f(g, ims); t.needsUpdate = true; })); return t;
 }
 function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, w: number, lh: number) {
   let line = ''; for (const word of text.split(' ')) { const t = line ? line + ' ' + word : word; if (g.measureText(t).width > w && line) { g.fillText(line, x, y); y += lh; line = word; } else line = t; } g.fillText(line, x, y); return y + lh;
 }
-/** Eski gravür görünümü: tek renk sepya, taranmış çizgi (açıklığa göre kalınlaşan), solan gökyüzü. [x, y, w, h]: kaynaktaki bölge */
-const etched = (w: number, h: number, src: string, [sx, sy, sw, sh]: Crop) => composed(w, h, [src], (g, [m]) => {
-  g.drawImage(m, sx, sy, sw, sh, 0, 0, w, h); const im = g.getImageData(0, 0, w, h), d = im.data, L = new Float32Array(w * h);
-  for (let i = 0; i < L.length; i++) L[i] = (d[i * 4] * 0.35 + d[i * 4 + 1] * 0.5 + d[i * 4 + 2] * 0.15) / 255;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = y * w + x, l = L[i], e = Math.min(1, (Math.abs(l - L[Math.min(L.length - 1, i + 2)]) + Math.abs(l - L[Math.min(L.length - 1, i + 2 * w)])) * 3.2);   // kenar çizgisi
-    const wave = 0.5 + 0.5 * Math.sin((y + Math.sin(x * 0.02) * 2.2) * 1.15), hatch = wave > Math.min(0.98, l * 1.25 + 0.18) ? 0.55 : 0, cross = l < 0.32 && Math.sin((x + y) * 0.9) > 0.35 ? 0.3 : 0;
-    const k = Math.min(0.88, e * 0.8 + hatch + cross + (1 - l) * 0.16);
-    d[i * 4] = 226 - k * 172; d[i * 4 + 1] = 212 - k * 172; d[i * 4 + 2] = 184 - k * 156;
-  }
-  g.putImageData(im, 0, 0); const f = g.createLinearGradient(0, 0, 0, h * 0.3); f.addColorStop(0, '#e6dfd0'); f.addColorStop(1, 'rgba(230,223,208,0)'); g.fillStyle = f; g.fillRect(0, 0, w, h * 0.3);
-});
 /** Rasathane minyatürü (temsilî çizim, belirli bir eserin kopyası değildir): kubbeli yapı, minareler, deniz, usturlap tutan gökbilimciler */
 const miniature = () => drawn(520, 720, (g, w, h) => {
   g.fillStyle = '#d9b45c'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f6fa5'; g.fillRect(22, 22, w - 44, 330); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3; for (let y = 40; y < 340; y += 18) { g.beginPath(); for (let x = 22; x <= w - 22; x += 12) g.lineTo(x, y + Math.sin(x * 0.09 + y) * 4); g.stroke(); }
@@ -68,27 +57,48 @@ function icon(g: CanvasRenderingContext2D, x: number, y: number, s: number, colo
   g.moveTo(x - s * 0.28, y + s); g.lineTo(x - s * 0.26, y); g.lineTo(x - s * 0.36, y); g.lineTo(x - s * 0.34, y - s * 0.18); g.lineTo(x, y - s); g.lineTo(x + s * 0.34, y - s * 0.18); g.lineTo(x + s * 0.36, y); g.lineTo(x + s * 0.26, y); g.lineTo(x + s * 0.28, y + s); g.closePath(); g.moveTo(x - s * 0.34, y - s * 0.18); g.lineTo(x + s * 0.34, y - s * 0.18); g.stroke();
 }
 const FLOOR_NAMES: [number, string][] = [[8, 'Seyir terası'], [7, 'İstanbul maketi'], [6, 'Geçiş alanı'], [5, 'İstanbul ve Galata'], [4, 'Galata ve surları'], [3, 'Süreli sergi'], [2, 'Simülasyon alanı'], [1, 'Müze mağazası'], [0, 'Giriş'], [-1, 'Müze mağazası']];
-/** Buzlu akrilik kat panosu: kule kesiti, kat listesi, bulunulan kat kırmızı */
-const totem = (n: number) => drawn(512, 1513, (g, w, h) => {
-  const bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, 'rgba(236,236,232,.80)'); bg.addColorStop(0.5, 'rgba(224,224,220,.66)'); bg.addColorStop(1, 'rgba(236,236,232,.82)'); g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, w, h, 30); g.fill();
-  icon(g, 400, 130, 60, '#7a736b'); g.fillStyle = '#4b453f'; g.textAlign = 'right'; g.font = '700 62px Georgia, serif'; g.fillText(`${n}. KAT`, 470, 340); g.font = '600 38px Georgia, serif'; const o = n === 1 ? 'ST' : n === 2 ? 'ND' : n === 3 ? 'RD' : 'TH'; g.fillText(`${n}${o} FLOOR`, 470, 390);
-  g.strokeStyle = 'rgba(90,82,74,.6)'; g.lineWidth = 3; const X0 = 40, X1 = 170, top = 640, bot = 1430, ch = (bot - top) / 10; g.beginPath(); g.moveTo(X0 - 8, top); g.lineTo((X0 + X1) / 2, 330); g.lineTo(X1 + 8, top); g.closePath(); g.moveTo(X0, top); g.lineTo(X0, bot); g.lineTo(X1, bot); g.lineTo(X1, top); g.stroke();
-  FLOOR_NAMES.forEach(([k, name], i) => { const y = top + i * ch, on = k === n; g.fillStyle = on ? 'rgba(196,72,58,.85)' : 'rgba(90,82,74,.10)'; g.fillRect(X0 + 3, y + 3, X1 - X0 - 6, ch - 6); g.strokeStyle = 'rgba(90,82,74,.4)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X1, y + ch); g.lineTo(470, y + ch); g.stroke();
-    g.fillStyle = on ? '#b23f33' : '#6a635b'; g.font = '700 25px Georgia, serif'; g.fillText(`${k}. KAT`, 470, y + ch - 40); g.font = '23px Georgia, serif'; g.fillText(name.toLocaleUpperCase('tr'), 470, y + ch - 13); });
+/** Işıklı kat panosu: solda kule kesiti (bulunulan kat kırmızı), sağda iri yazılı kat listesi */
+const totem = (n: number) => drawn(640, 1891, (g, w, h) => {
+  g.fillStyle = '#f6f3ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#b23f33'; g.fillRect(0, 0, w, 330);
+  const o = n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.font = '700 128px Georgia, serif'; g.fillText(`${n}. KAT`, 44, 180); g.font = '500 54px Georgia, serif'; g.fillText(`${n}${o} floor`, 48, 264); icon(g, 556, 190, 84, '#fff');
+  const X0 = 44, X1 = 150, top = 620, ch = 118, bot = top + ch * 10; g.fillStyle = '#d9d1c2'; g.fillRect(X0, top, X1 - X0, bot - top); g.fillStyle = '#7f8d8b'; g.beginPath(); g.moveTo(X0 - 12, top); g.lineTo((X0 + X1) / 2, 400); g.lineTo(X1 + 12, top); g.fill();
+  FLOOR_NAMES.forEach(([k, name], i) => { const y = top + i * ch, on = k === n;
+    if (on) { g.fillStyle = '#b23f33'; g.fillRect(X0, y, X1 - X0, ch); g.fillStyle = 'rgba(178,63,51,.12)'; g.fillRect(X1, y, w - X1 - 24, ch); }
+    g.strokeStyle = '#fffdf8'; g.lineWidth = 4; g.beginPath(); g.moveTo(X0, y); g.lineTo(X1, y); g.stroke(); g.strokeStyle = 'rgba(60,50,40,.22)'; g.lineWidth = 2; g.beginPath(); g.moveTo(X1 + 18, y + ch); g.lineTo(w - 24, y + ch); g.stroke();
+    g.fillStyle = on ? '#b23f33' : '#2f2923'; g.textAlign = 'center'; g.font = '700 52px Georgia, serif'; g.fillText(String(k), 212, y + 76); g.textAlign = 'left'; g.font = `${on ? 700 : 500} 42px Georgia, serif`; g.fillText(name, 268, y + 73, 344); });
 });
-/** 2. kat video duvarı: kule tepesinden kanatlarıyla atlamaya hazırlanan Hezârfen (temsilî canlandırma) */
-const hezarfen = () => composed(1480, 860, ['manzara.jpg'], (g, [m]) => {
-  g.drawImage(m, 1000, 0, 1000, 581, 0, 0, 1480, 860); const sky = g.createLinearGradient(0, 0, 0, 300); sky.addColorStop(0, 'rgba(120,178,226,.75)'); sky.addColorStop(1, 'rgba(200,224,240,0)'); g.fillStyle = sky; g.fillRect(0, 0, 1480, 320);
-  // sağda kule tepesi: kurşun külah, kemerli kat, korkuluk
-  g.fillStyle = '#cdbfa6'; g.fillRect(960, 420, 520, 440); g.fillStyle = '#7f9a92'; g.beginPath(); g.moveTo(980, 430); g.lineTo(1290, -160); g.lineTo(1600, 430); g.fill(); g.strokeStyle = 'rgba(40,60,58,.35)'; g.lineWidth = 3; for (let k = -6; k < 8; k++) { g.beginPath(); g.moveTo(1290, -160); g.lineTo(1290 + k * 52, 430); g.stroke(); }
-  g.fillStyle = '#e2d6c0'; g.fillRect(940, 420, 540, 26); for (let k = 0; k < 4; k++) { const x = 1010 + k * 135; g.fillStyle = '#3b4148'; g.beginPath(); g.moveTo(x, 700); g.lineTo(x, 540); g.arc(x + 40, 540, 40, Math.PI, 0); g.lineTo(x + 80, 700); g.fill(); g.strokeStyle = '#efe6d4'; g.lineWidth = 9; g.stroke(); }
-  g.fillStyle = '#d8ccb4'; g.fillRect(800, 720, 680, 30); g.fillStyle = '#b9ab92'; g.fillRect(830, 750, 650, 110); g.fillStyle = '#efe6d4'; for (let x = 860; x < 1480; x += 34) g.fillRect(x, 640, 12, 82); g.fillRect(850, 628, 630, 14);
-  g.fillStyle = '#6b4a2c'; g.save(); g.translate(560, 700); g.rotate(0.02); g.fillRect(0, 0, 330, 16); g.restore();
-  // kanatlar: gergili bez, kaburgalı
-  const wing = (s: number) => { g.save(); g.translate(640, 520); g.scale(s, 1); g.beginPath(); g.moveTo(8, -6); g.bezierCurveTo(90, -150, 230, -190, 350, -175); g.bezierCurveTo(330, -110, 300, -60, 262, -44); g.bezierCurveTo(230, -70, 205, -40, 185, -8); g.bezierCurveTo(150, -40, 120, -10, 104, 24); g.bezierCurveTo(70, 0, 40, 20, 8, 40); g.closePath(); const c = g.createLinearGradient(0, -180, 0, 40); c.addColorStop(0, '#f4ecd8'); c.addColorStop(1, '#cdbb98'); g.fillStyle = c; g.fill(); g.strokeStyle = '#6b4a2c'; g.lineWidth = 5; g.stroke(); g.lineWidth = 3; for (const [x, y] of [[262, -44], [185, -8], [104, 24]]) { g.beginPath(); g.moveTo(10, 0); g.quadraticCurveTo(x * 0.6, y - 90, x, y); g.stroke(); } g.restore(); };
-  wing(1); wing(-1);
-  g.fillStyle = '#3a2c22'; g.fillRect(622, 610, 16, 92); g.fillRect(644, 610, 16, 92); g.fillStyle = '#7b2b25'; g.fillRect(616, 500, 50, 118); g.fillStyle = '#caa24a'; g.fillRect(616, 566, 50, 9); g.fillStyle = '#d8b08c'; g.beginPath(); g.arc(641, 478, 20, 0, 7); g.fill(); g.fillStyle = '#f1ede2'; g.beginPath(); g.ellipse(641, 460, 26, 14, 0, 0, 7); g.fill();
-});
+/** Vitrin tabakları (tekrar yok): her biri başka desen; Osmanlı ve Bizans seramiğinden esinli, belirli bir eserin kopyası değildir */
+type Boya = (g: CanvasRenderingContext2D) => void;
+const tabak = (zemin: string, boya: Boya) => drawn(512, 512, (g) => { g.fillStyle = zemin; g.fillRect(0, 0, 512, 512); g.translate(256, 256); g.lineCap = g.lineJoin = 'round'; boya(g); });
+const halka = (g: CanvasRenderingContext2D, r: number, c: string, w: number) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); };
+const don = (g: CanvasRenderingContext2D, n: number, f: (k: number) => void) => { for (let k = 0; k < n; k++) { g.save(); g.rotate((k / n) * Math.PI * 2); f(k); g.restore(); } };
+const yaprak = (g: CanvasRenderingContext2D, x: number, y: number, a: number, l: number, w: number, c: string) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -l * 0.5, 0, -l); g.quadraticCurveTo(-w, -l * 0.5, 0, 0); g.fill(); g.restore(); };
+const TABAK: Record<string, () => THREE.Texture> = {
+  // lale ve karanfil: dipten çıkan demet (İznik esintisi)
+  cini: () => tabak('#f3efe6', (g) => { halka(g, 246, '#1f4f86', 12); don(g, 18, (k) => { g.strokeStyle = '#1f4f86'; g.lineWidth = 6; g.beginPath(); g.arc(0, -214, 17, 0.4, 4.6); g.stroke(); g.fillStyle = k % 2 ? '#2f8a93' : '#1f4f86'; g.beginPath(); g.arc(24, -204, 7, 0, 7); g.fill(); }); halka(g, 182, '#1f4f86', 5);
+    const sap = (x: number, y: number, cx: number) => { g.strokeStyle = '#2f6b4a'; g.lineWidth = 7; g.beginPath(); g.moveTo(0, 160); g.quadraticCurveTo(cx, 40, x, y); g.stroke(); }; sap(0, -70, 0); sap(-92, -40, -10); sap(92, -40, 10); sap(-120, 60, -40); sap(120, 60, 40);
+    for (const [x, y, a] of [[-92, -40, -0.45], [92, -40, 0.45], [0, -70, 0]]) for (const d of [-0.32, 0.32, 0]) yaprak(g, x, y + 12, a + d, 84, 26, d ? '#b3402e' : '#cf5a40'); for (const [x, y] of [[-120, 60], [120, 60]]) { g.fillStyle = '#1f4f86'; g.beginPath(); for (let k = 0; k <= 20; k++) { const r = k % 2 ? 24 : 38, t = (k / 20) * Math.PI * 2; g.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r); } g.fill(); g.fillStyle = '#f3efe6'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
+    for (const [x, y, a] of [[-6, 150, -1.1], [6, 150, 1.1], [-20, 60, -0.8], [20, 60, 0.8]]) yaprak(g, x, y, a, 92, 20, '#2f8a93'); }),
+  // yeşil-kahve kazıma: iç içe örgü ve ortada kuş (sgrafitto esintisi)
+  cini2: () => tabak('#dcc48e', (g) => { halka(g, 244, '#6d4a24', 16); halka(g, 176, '#6d4a24', 6); don(g, 12, (k) => { g.fillStyle = k % 2 ? 'rgba(86,122,62,.75)' : 'rgba(166,98,44,.7)'; g.beginPath(); g.ellipse(0, -210, 34, 22, 0, 0, 7); g.fill(); g.strokeStyle = '#6d4a24'; g.lineWidth = 5; g.beginPath(); g.moveTo(-50, -232); g.lineTo(50, -188); g.stroke(); });
+    g.strokeStyle = '#6d4a24'; g.lineWidth = 8; g.fillStyle = 'rgba(86,122,62,.6)'; g.beginPath(); g.moveTo(-120, 20); g.quadraticCurveTo(-40, 100, 60, 40); g.quadraticCurveTo(110, 0, 84, -70); g.lineTo(126, -86); g.lineTo(82, -104); g.quadraticCurveTo(40, -110, 34, -50); g.quadraticCurveTo(-20, -30, -120, 20); g.fill(); g.stroke(); for (const x of [-30, 10, 44]) { g.beginPath(); g.moveTo(x - 30, 10); g.quadraticCurveTo(x, 44, x + 20, 4); g.stroke(); } for (const x of [-6, 26]) { g.beginPath(); g.moveTo(x, 62); g.lineTo(x - 6, 116); g.stroke(); } g.fillStyle = '#6d4a24'; g.beginPath(); g.arc(70, -84, 6, 0, 7); g.fill(); }),
+  // turkuaz sır üstüne siyah: sekizgen yıldız
+  cini3: () => tabak('#3f9c9a', (g) => { g.strokeStyle = '#14282b'; halka(g, 240, '#14282b', 10); halka(g, 196, '#14282b', 4); don(g, 32, () => { g.lineWidth = 5; g.beginPath(); g.moveTo(0, -232); g.lineTo(0, -202); g.stroke(); }); g.lineWidth = 10; for (const a of [0, Math.PI / 4]) { g.save(); g.rotate(a); g.strokeRect(-112, -112, 224, 224); g.restore(); } don(g, 8, () => yaprak(g, 0, -20, 0, 84, 26, '#14282b')); g.fillStyle = '#14282b'; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); }),
+  // mavi-beyaz: kıvrık dal (rumî) bordür, ortada gemi
+  cini4: () => tabak('#eef0ee', (g) => { const c = '#2b5ea3'; halka(g, 246, c, 8); g.strokeStyle = c; don(g, 10, (k) => { g.lineWidth = 6; g.beginPath(); g.moveTo(-64, -206); g.quadraticCurveTo(-32, k % 2 ? -250 : -166, 0, -206); g.quadraticCurveTo(32, k % 2 ? -166 : -250, 64, -206); g.stroke(); yaprak(g, 0, -206, 0.9, 34, 14, c); }); halka(g, 164, c, 4);
+    g.fillStyle = c; g.beginPath(); g.moveTo(-104, 40); g.quadraticCurveTo(0, 104, 104, 40); g.lineTo(82, 76); g.quadraticCurveTo(0, 122, -82, 76); g.fill(); g.lineWidth = 7; g.beginPath(); g.moveTo(0, 60); g.lineTo(0, -120); g.stroke(); g.fillStyle = 'rgba(43,94,163,.45)'; g.beginPath(); g.moveTo(8, -110); g.quadraticCurveTo(96, -40, 74, 30); g.lineTo(8, 30); g.fill(); g.beginPath(); g.moveTo(-8, -90); g.quadraticCurveTo(-70, -30, -60, 30); g.lineTo(-8, 30); g.fill(); g.lineWidth = 4; for (const y of [112, 128]) { g.beginPath(); for (let x = -90; x <= 90; x += 6) g.lineTo(x, y + Math.sin(x * 0.14) * 5); g.stroke(); } }),
+  // krem zemin üstüne kahve çizgi ve akıtma yeşil sır
+  cini5: () => tabak('#e7dcc0', (g) => { let s = 5; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let k = 0; k < 26; k++) { const a = r() * 6.28; g.strokeStyle = ['rgba(96,138,70,.55)', 'rgba(178,112,44,.5)', 'rgba(74,110,66,.5)'][k % 3]; g.lineWidth = 12 + r() * 22; g.beginPath(); g.moveTo(Math.cos(a) * 246, Math.sin(a) * 246); g.quadraticCurveTo(Math.cos(a + 0.2) * 160, Math.sin(a + 0.2) * 160, Math.cos(a) * (60 + r() * 90), Math.sin(a) * (60 + r() * 90)); g.stroke(); } g.strokeStyle = '#5a3a1e'; g.lineWidth = 7; g.beginPath(); for (let t = 0; t < 26; t += 0.1) g.lineTo(Math.cos(t) * t * 4.6, Math.sin(t) * t * 4.6); g.stroke(); halka(g, 236, '#5a3a1e', 9); }),
+  // Çanakkale esintisi: patlıcan moru, fırça çiçek
+  cini6: () => tabak('#efe4c6', (g) => { const c = '#5b3150'; halka(g, 240, c, 14); halka(g, 206, '#b0702e', 6); don(g, 24, () => { g.fillStyle = c; g.beginPath(); g.arc(0, -184, 7, 0, 7); g.fill(); }); don(g, 7, (k) => { yaprak(g, 0, -30, 0, 104, 40, k % 2 ? '#b0702e' : c); yaprak(g, 0, -24, 0.45, 76, 12, '#5f7d3f'); }); g.fillStyle = '#b0702e'; g.beginPath(); g.arc(0, 0, 30, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); }),
+  // duvar çinileri
+  karo1: () => tabak('#f1eee5', (g) => { g.fillStyle = '#1f4f86'; for (const [x, y] of [[-256, -256], [256, -256], [-256, 256], [256, 256]]) { g.beginPath(); g.arc(x, y, 120, 0, 7); g.fill(); } don(g, 8, (k) => yaprak(g, 0, -30, 0, k % 2 ? 130 : 190, 46, k % 2 ? '#2f8a93' : '#1f4f86')); g.fillStyle = '#b3402e'; g.beginPath(); g.arc(0, 0, 46, 0, 7); g.fill(); g.strokeStyle = '#1f4f86'; g.lineWidth = 10; g.strokeRect(-250, -250, 500, 500); }),
+  karo2: () => tabak('#2f7f86', (g) => { g.strokeStyle = '#f1eee5'; g.lineWidth = 16; for (const a of [0, Math.PI / 4]) { g.save(); g.rotate(a); g.strokeRect(-120, -120, 240, 240); g.restore(); } for (const [x, y] of [[-256, 0], [256, 0], [0, -256], [0, 256]]) { g.beginPath(); g.arc(x, y, 86, 0, 7); g.stroke(); } g.fillStyle = '#1b3f66'; don(g, 8, () => { g.beginPath(); g.moveTo(0, 0); g.lineTo(26, -62); g.lineTo(0, -108); g.lineTo(-26, -62); g.fill(); }); }),
+  karo3: () => tabak('#f1eee5', (g) => { g.strokeStyle = '#2f6b4a'; g.lineWidth = 14; g.beginPath(); g.moveTo(-256, 200); g.bezierCurveTo(-60, 210, -120, -120, 60, -90); g.bezierCurveTo(200, -60, 150, 110, 256, 90); g.stroke(); for (const [x, y, a] of [[-120, 90, -0.6], [-40, -60, 0.3], [120, -70, 0.9], [170, 50, 2.2]]) yaprak(g, x, y, a, 130, 44, '#2f8a93'); for (const [x, y] of [[-150, -130], [60, 120], [180, -190]]) { g.save(); g.translate(x, y); don(g, 6, () => yaprak(g, 0, -8, 0, 62, 32, '#b3402e')); g.fillStyle = '#e2b73a'; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.restore(); } }),
+};
+/** Vitrin etiketi: vitrinin adı ve parça listesi */
+const ETIKET: Record<string, [string, string]> = { etiket1: ['Sırlı kâse ve tabaklar', 'Sgrafitto kâse · turkuaz sırlı tabak · akıtma sırlı tabak'], etiket2: ['Bizans ve Ceneviz kapları', 'Amfora · testi · yağ kandilleri · sikkeler'], etiket3: ['Osmanlı dönemi', 'Çiçekli tabak · ibrik · fincan · lüleler'], etiket4: ['Cam ve çini parçaları', 'Şişe ve bardaklar · duvar çinileri · şamdan'] };
+const etiket = (k: string) => drawn(1024, 297, (g, w, h) => { const [ad, alt] = ETIKET[k]; g.fillStyle = '#f7f3ea'; g.fillRect(0, 0, w, h); g.fillStyle = '#5a4c50'; g.fillRect(0, 0, 18, h); g.fillStyle = '#2f2923'; g.font = '700 74px Georgia, serif'; g.fillText(ad, 56, 104, w - 90); g.font = '500 44px Georgia, serif'; g.fillStyle = '#5a4c50'; wrap(g, alt, 56, 178, w - 90, 56); });
 
 /** Fırçalanmış altın kapı: dikey yansıma bantları (UV metre: 0,51 × 2,16 kanat) */
 export function goldTexture() {
@@ -101,21 +111,9 @@ export function goldTexture() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 0.512, 1 / 2.2); cache.set('altin', t); return t;
 }
 
-/** Kamu malı eserler (kaynaklar README'de). Burada olmayan çerçevelere, oyundaki kulenin gravür / eski fotoğraf görünümü konur. */
-const ART: Record<string, string> = { flandin: 'flandin.jpg' };
-const RESIM = 'kule-resim.jpg';
-type Crop = [number, number, number, number];
-const FRAMES: Record<string, [Crop, number, number]> = {   // kule-resim.jpg bölgesi, tuval boyutu
-  comidas: [[20, 0, 408, 718], 512, 900], lemaitre: [[512, 0, 468, 718], 512, 787], spry: [[80, 60, 300, 560], 384, 716], isaac: [[1560, 30, 330, 684], 384, 796], amicis: [[2060, 10, 1000, 694], 900, 624], dunn: [[2400, 160, 660, 424], 700, 450],
-  foto1: [[1024, 0, 463, 720], 720, 1120], foto2: [[2230, 0, 528, 720], 660, 900], foto3: [[1536, 40, 512, 623], 740, 900], foto4: [[532, 0, 446, 720], 620, 1000],
-};
-/** Eski siyah-beyaz fotoğraf görünümü */
-const photo = (w: number, h: number, src: string, [sx, sy, sw, sh]: Crop) => composed(w, h, [src], (g, [m]) => {
-  g.drawImage(m, sx, sy, sw, sh, 0, 0, w, h); const im = g.getImageData(0, 0, w, h), d = im.data; let s = 7;
-  for (let i = 0; i < d.length; i += 4) { s = (s * 16807) % 2147483647; const x = (i / 4) % w, y = Math.floor(i / 4 / w), v = 1 - 0.38 * Math.pow(Math.hypot(x / w - 0.5, y / h - 0.5) * 1.35, 2), l = Math.pow((d[i] * 0.3 + d[i + 1] * 0.55 + d[i + 2] * 0.15) / 255, 1.15) * v * 215 + 18 + (s % 19) - 9; d[i] = l * 1.02 + 6; d[i + 1] = l * 0.96 + 3; d[i + 2] = l * 0.86; }
-  g.putImageData(im, 0, 0);
-});
-const art = (k: string) => { if (ART[k]) return fileTexture('eser/' + ART[k]); const [c, w, h] = FRAMES[k]; return (k.startsWith('foto') ? photo : etched)(w, h, RESIM, c); };
+/** Hazır görüntüler: scripts/galata_gorsel.py (kulenin ve şehrin oyundaki görüntüsünden gravür / eski fotoğraf görünümü) ve
+ *  scripts/blender/galata_hezarfen.py. Çalışırken piksel piksel işlenmez (kat açılırken takılma yapıyordu). `flandin` kamu malı eserdir (README). */
+const HAZIR = new Set(['gravur', 'liman', 'sepya', 'comidas', 'lemaitre', 'spry', 'isaac', 'amicis', 'dunn', 'foto1', 'foto2', 'foto3', 'foto4', 'hezarfen']);
 const text = (id: string) => { for (const n of [-1, 0, 1, 2, 3, 4, 5, 6, 7]) { const it = floorDef(n).items.find((x) => x.id === id); if (it) return it; } return null; };
 
 /** Malzeme adından (img:… / txt:…) doku */
@@ -127,19 +125,15 @@ export function imageTexture(name: string, floor: number): THREE.Texture {
     else if (k === 'k2-rasat2') t = panel('Gözlem aletleri', 'Usturlap: gök cisimlerinin yüksekliğini ölçer. Rubu tahtası: açı ve vakit hesabında kullanılır. Pusula: yönü gösterir.', 1024, 1230);
     else if (k === 'k4-amfora') t = drawn(830, 220, (g) => { g.fillStyle = '#5a4c50'; g.fillRect(0, 0, 830, 220); g.fillStyle = '#f1e9dc'; g.font = '700 38px Georgia, serif'; g.fillText('Amforalar', 30, 56); g.font = '25px Georgia, serif'; wrap(g, 'Zeytinyağı ve şarap taşımak için kullanılan iki kulplu toprak kaplar. Sivri dipleri gemi ambarında kuma saplanıp dik durmalarını sağlardı.', 30, 98, 770, 34); });
     else { const it = text(k); t = panel(it?.name ?? '', it?.text ?? ''); }
-  } else switch (k) {
+  } else if (HAZIR.has(k)) t = fileTexture(`eser/${k}.webp`);
+  else if (TABAK[k]) t = TABAK[k]();
+  else if (ETIKET[k]) t = etiket(k);
+  else switch (k) {
     case 'kattotemi': t = totem(floor); break;
-    case 'gravur': t = etched(2048, 1230, 'manzara.jpg', [930, 70, 1190, 715]); break;
-    case 'meydan': t = fileTexture('meydan.jpg'); break;
-    case 'liman': t = etched(640, 1000, 'manzara.jpg', [1290, 90, 330, 516]); break;
-    case 'sepya': t = etched(1024, 764, 'manzara.jpg', [180, 130, 600, 448]); break;
-    case 'rasathane': t = ART.rasathane ? art('rasathane') : miniature(); break;
-    case 'foto1': case 'foto2': case 'foto3': case 'foto4': case 'comidas': case 'flandin': case 'lemaitre': case 'spry': case 'isaac': case 'amicis': case 'dunn': t = art(k); break;
+    case 'rasathane': t = miniature(); break;
+    case 'flandin': t = fileTexture('eser/flandin.jpg'); break;
     case 'kilim0': case 'kilim1': case 'kilim2': t = flip(kilimTexture(Number(k[5]))); break;
     case 'kilimyesil': t = drawn(512, 336, (g, w, h) => { g.fillStyle = '#5d7440'; g.fillRect(0, 0, w, h); let s = 5; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 260; i++) { g.fillStyle = ['#8fa25a', '#c98a4e', '#3f5a34', '#d9c98a', '#a8503a'][Math.floor(r() * 5)]; g.beginPath(); g.ellipse(r() * w, r() * h, 6 + r() * 14, 3 + r() * 7, r() * 3, 0, 7); g.fill(); } g.strokeStyle = '#d9c98a'; g.lineWidth = 8; g.strokeRect(14, 14, w - 28, h - 28); }); break;
-    case 'cini': t = drawn(512, 512, (g) => { g.fillStyle = '#f3efe6'; g.fillRect(0, 0, 512, 512); g.translate(256, 256); const ring = (r: number, c: string, w: number) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }; ring(244, '#1f4f86', 16); ring(186, '#1f4f86', 5);
-      for (let k = 0; k < 14; k++) { g.save(); g.rotate((k / 14) * Math.PI * 2); g.fillStyle = k % 2 ? '#2f8a93' : '#1f4f86'; g.beginPath(); g.ellipse(0, -215, 15, 22, 0, 0, 7); g.fill(); g.restore(); }
-      for (let k = 0; k < 6; k++) { g.save(); g.rotate((k / 6) * Math.PI * 2); g.fillStyle = '#b3402e'; g.beginPath(); g.ellipse(0, -118, 26, 44, 0, 0, 7); g.fill(); g.fillStyle = '#1f4f86'; g.beginPath(); g.ellipse(52, -70, 12, 46, 0.6, 0, 7); g.fill(); g.restore(); } g.fillStyle = '#2f8a93'; g.beginPath(); g.arc(0, 0, 40, 0, 7); g.fill(); }); break;
     case 'tisort': t = drawn(512, 490, (g, w, h) => { g.fillStyle = '#b3241f'; g.fillRect(0, 0, w, h); g.fillStyle = '#f4ece0'; g.textAlign = 'center'; g.font = '800 54px system-ui, sans-serif'; g.fillText('İSTANBUL', w / 2, 190); icon(g, w / 2, 300, 74, '#f4ece0'); }); break;
     case 'etiket': t = drawn(384, 110, (g, w, h) => { g.fillStyle = '#5a4c50'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(241,233,220,.85)'; g.fillRect(22, 20, 180, 12); for (let y = 46; y < 96; y += 14) g.fillRect(22, y, 330 - ((y * 7) % 60), 5); }); break;
     case 'logo': t = drawn(256, 256, (g) => { g.fillStyle = '#c2935a'; g.fillRect(0, 0, 256, 256); icon(g, 128, 120, 80, '#f7efe0'); g.fillStyle = '#f7efe0'; g.textAlign = 'center'; g.font = '700 24px Georgia, serif'; g.fillText('GALATA KULESİ', 128, 236); }); break;
@@ -151,7 +145,6 @@ export function imageTexture(name: string, floor: number): THREE.Texture {
     case 'gunes': t = drawn(1024, 1024, (g) => { g.translate(512, 512); const disc = (r: number, c: string) => { g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); }; disc(512, '#8a6a47'); disc(496, '#e2d6c0'); disc(478, '#5d4632'); disc(468, '#e6dbc6');
       for (let k = 0; k < 24; k++) for (const s of [-1, 1]) { g.save(); g.rotate((k / 24) * Math.PI * 2); g.fillStyle = s < 0 ? '#8d3f2c' : k % 2 ? '#c98f5c' : '#4b3a30'; g.beginPath(); g.moveTo(0, -150); g.lineTo(s * 44, -260); g.lineTo(0, -455); g.fill(); g.restore(); } disc(165, '#f3ece0'); disc(120, '#ddd0bb'); }); break;
     case 'harita': t = flip(halicMapTexture()); break;
-    case 'hezarfen': t = hezarfen(); break;
     case 'maketzemin': t = flip(cityMapTexture(3000, 1024)); break;
     case 'tanitim': t = composed(1100, 640, ['manzara.jpg'], (g, [m]) => { g.drawImage(m, 1240, 60, 520, 302, 0, 0, 1100, 640); g.fillStyle = '#fff'; g.font = '800 64px system-ui, sans-serif'; g.fillText('Galata Kulesi', 50, 580); }); break;
     case 'pano3': t = composed(1100, 1980, ['eser/flandin.jpg'], (g, [m]) => {   // Flandin, "Rue de Galata" (1853)

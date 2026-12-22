@@ -115,7 +115,7 @@ describe('Galata: meydan (kuledibi sokakları)', () => {
     for (const st of M.STREETS) expect(M.toStreet(st, M.clampMeydan(M.fromStreet(st, st.length + 20, 0))).s).toBeLessThanOrEqual(st.length);   // sokak sonu kapalı
   });
   it('kule gövdesinden dışarı iter', () => {
-    for (const p of [[0, 0], [3, -2], [-5, 4], [0, M.TOWER_BASE_R]] as F.XZ[]) expect(Math.hypot(...M.clampMeydan(p))).toBeGreaterThan(M.TOWER_BASE_R);
+    for (const p of [[0, 0], [3, -2], [-5, 4], [2.5, M.TOWER_BASE_R], [0, -M.TOWER_BASE_R]] as F.XZ[]) expect(Math.hypot(...M.clampMeydan(p))).toBeGreaterThan(M.TOWER_BASE_R);
   });
   it('sokaktan meydana geçiş süreklidir (sıçrama yok)', () => {
     for (const st of M.STREETS) for (const t of [-st.width / 2 + 0.6, 0, st.width / 2 - 0.6]) {
@@ -130,13 +130,12 @@ describe('Galata: meydan (kuledibi sokakları)', () => {
     }
   });
   it('dükkân cepheleri sokağa / meydanın ortasına bakar; duruş noktaları yürünebilir', () => {
-    expect(M.SHOPS.length).toBeGreaterThanOrEqual(M.SHOPS_TO_SEE);
     expect(new Set(M.SHOPS.map((s) => s.id)).size).toBe(M.SHOPS.length);
     for (const sh of M.SHOPS) {
       const { pos, normal, stand } = M.shopPose(sh);
       expect(Math.hypot(...normal)).toBeCloseTo(1, 6);
       expect(walkable(stand)).toBe(true);
-      expect(Math.hypot(stand[0] - pos[0], stand[1] - pos[1])).toBeLessThan(M.SHOP_REACH);
+      expect(Math.hypot(stand[0] - pos[0], stand[1] - pos[1])).toBeLessThan(5.5);
       if (sh.street === 'meydan') { expect(normal[0] * -pos[0] + normal[1] * -pos[1]).toBeGreaterThan(0); continue; }   // merkeze doğru
       const st = M.streetById(sh.street), axis = M.fromStreet(st, sh.s, 0);
       expect(normal[0] * (axis[0] - pos[0]) + normal[1] * (axis[1] - pos[1])).toBeGreaterThan(0);   // sokak eksenine doğru
@@ -151,26 +150,21 @@ describe('Galata: meydan (kuledibi sokakları)', () => {
     expect(M.CAFE_SEATS.length).toBe(2);
     for (const i of [0, 1]) { const s = M.seatPose(i); expect(walkable([s.x, s.z])).toBe(true); }
   });
-  it('duruş noktasından vitrine bakınca dükkân seçilir', () => {
-    for (const sh of M.SHOPS) {
-      const { pos, stand } = M.shopPose(sh), yaw = Math.atan2(-(pos[0] - stand[0]), -(pos[1] - stand[1]));
-      expect(F.lookError([stand[0], 1.62, stand[1]], yaw, 0, [pos[0], 1.6, pos[1]])).toBeLessThan(M.SHOP_LOOK);
-    }
-  });
   it('başlangıç yürünebilir, kuleye bakar; kapıya yürünerek ulaşılır', () => {
     const p: F.XZ = [M.MEYDAN_SPAWN.x, M.MEYDAN_SPAWN.z];
     expect(walkable(p)).toBe(true);
     expect(F.yawError(p, M.MEYDAN_SPAWN.yaw, [0, 0])).toBeLessThan(0.01);
-    expect(Math.hypot(p[0] - M.TOWER_DOOR[0], p[1] - M.TOWER_DOOR[1])).toBeGreaterThan(M.TOWER_DOOR_REACH * 5);   // başlar başlamaz içeri girilmez
-    // kapıya doğru yürü (her adımda sıkıştırarak)
-    let q = p, reached = false;
-    for (let i = 0; i < 2000 && !reached; i++) {
-      const yaw = Math.atan2(-(M.TOWER_DOOR[0] - q[0]), -(M.TOWER_DOOR[1] - q[1]));
-      q = M.clampMeydan(F.walk(q, yaw, 1, 0, 1.4, 0.05));
-      reached = Math.hypot(q[0] - M.TOWER_DOOR[0], q[1] - M.TOWER_DOOR[1]) < M.TOWER_DOOR_REACH;
+    // kapının önündeki basamaklardan içeri doğru yürü: konum ve zemin hiç sıçramaz, eşikte zemin 1 m yüksektedir
+    let q = p;
+    for (let i = 0; i < 2000 && q[1] > 7.6; i++) {
+      const T: F.XZ = q[1] > 12 ? [0, 11.5] : [0, 7], n = M.clampMeydan(F.walk(q, Math.atan2(-(T[0] - q[0]), -(T[1] - q[1])), 1, 0, 1.4, 0.05));
+      expect(Math.hypot(n[0] - q[0], n[1] - q[1])).toBeLessThan(0.1); expect(Math.abs(M.meydanY(...n) - M.meydanY(...q))).toBeLessThan(0.08); q = n;
     }
-    expect(reached).toBe(true);
-    expect(walkable(M.TOWER_DOOR)).toBe(true);
+    expect(q[1]).toBeLessThanOrEqual(7.6); expect(M.meydanY(...q)).toBe(1);
+  });
+  it('kapı basamaklarına yandan çıkılmaz', () => {
+    let q: F.XZ = [4, 9.8]; for (let i = 0; i < 100; i++) q = M.clampMeydan([q[0] - 0.05, q[1]]);
+    expect(q[0]).toBeGreaterThan(M.KAPI_BASAMAK.hw); expect(M.meydanY(...q)).toBe(0);
   });
 });
 
@@ -179,13 +173,11 @@ describe('Galata: bölüm sırası', () => {
     expect(CHAPTERS).toEqual(['giris', 'meydan', 'kat', 'zindan', 'merdiven', 'sergi', 'teras', 'son']);
     for (const c of CHAPTERS) expect(CHAPTER_LABEL[c]).toBeTruthy();
   });
-  it('dükkânlar sayılır, tekrar sayılmaz; baştan başlayınca sıfırlanır', () => {
+  it('ulaşılan bölüm geri gitmez; baştan başlayınca girişe döner', () => {
     const s = useGalata.getState();
-    s.restart(); s.seeShop('simit'); s.seeShop('simit'); s.seeShop('kahve');
-    expect(useGalata.getState().shops).toEqual(['simit', 'kahve']);
-    s.setChapter('meydan'); expect(useGalata.getState().chapter).toBe('meydan');
-    s.setChapter('zindan'); s.setChapter('meydan'); expect(useGalata.getState().reached).not.toBe('meydan');   // ulaşılan bölüm geri gitmez
-    s.restart(); expect(useGalata.getState().shops).toEqual([]); expect(useGalata.getState().chapter).toBe('giris');
+    s.restart(); s.setChapter('meydan'); expect(useGalata.getState().chapter).toBe('meydan');
+    s.setChapter('teras'); s.setChapter('meydan'); expect(useGalata.getState().reached).not.toBe('meydan');
+    s.restart(); expect(useGalata.getState().chapter).toBe('giris');
   });
 });
 
@@ -194,7 +186,7 @@ describe('Galata: bölüm başlangıcı (spawn)', () => {
     const { fp, spawn } = await import('../src/app/games/galata/Player');
     for (const from of ['teras', 'zindan', 'sergi'] as const) {
       spawn(from); spawn('meydan');
-      expect(Math.hypot(fp.x - M.TOWER_DOOR[0], fp.z - M.TOWER_DOOR[1])).toBeGreaterThan(M.TOWER_DOOR_REACH * 5);
+      expect(Math.hypot(fp.x - M.TOWER_DOOR[0], fp.z - M.TOWER_DOOR[1])).toBeGreaterThan(8);
       expect(fp.x).toBeCloseTo(M.MEYDAN_SPAWN.x); expect(fp.z).toBeCloseTo(M.MEYDAN_SPAWN.z);
     }
   });
@@ -235,11 +227,58 @@ describe('Galata: kule katları', () => {
       for (const [x, z] of pts) for (const c of K.obstacles(f).circles) expect(Math.hypot(x - c.x, z - c.z)).toBeGreaterThan(c.r - 1e-6);
     }
   });
+  it('5. katın vitrinleri birbirinden farklıdır (ad, metin, etiket, tabak deseni)', async () => {
+    const K = await import('../src/app/games/galata/floors'), { readFileSync } = await import('fs'), V = K.floorDef(5).items.filter((i) => i.kind === 'vitrin');
+    expect(V.length).toBe(4); expect(new Set(V.map((v) => v.name)).size).toBe(4); expect(new Set(V.map((v) => v.text)).size).toBe(4);
+    const b = readFileSync('public/galata-kulesi/katlar/kat-5.glb'), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()) as { materials: { name: string }[] }, M5 = j.materials.map((m) => m.name);
+    for (const k of ['etiket1', 'etiket2', 'etiket3', 'etiket4', 'cini', 'cini2', 'cini3', 'cini4', 'cini5', 'cini6', 'karo1', 'karo2', 'karo3']) expect(M5, k).toContain('img:' + k);
+  });
   it('kat ve görülen eşyalar tutulur, baştan başlayınca sıfırlanır', () => {
     const s = useGalata.getState();
     s.restart(); s.setFloor(4); s.seeFloorItem('x'); s.seeFloorItem('x');
     expect(useGalata.getState().floor).toBe(4); expect(useGalata.getState().floorSeen).toEqual(['x']);
     s.restart(); expect(useGalata.getState().floor).toBe(0); expect(useGalata.getState().floorSeen).toEqual([]);
+  });
+});
+
+describe('Galata: merdivenler (kararma ve ışınlanma yok)', async () => {
+  const K = await import('../src/app/games/galata/floors'), B = await import('../src/app/games/galata/basamak'), H = await import('../src/app/games/galata/hall');
+  /** Oyuncu kuralları (Player.tsx ile aynı): kattayken sıkıştır, basamağa basınca merdivene geç */
+  const adim = (o: { kat: number; p: F.XZ; m: ReturnType<typeof B.basla>; y: number }, hedef: F.XZ) => {
+    const d = Math.hypot(hedef[0] - o.p[0], hedef[1] - o.p[1]), k = Math.min(1, 0.03 / (d || 1)); let p: F.XZ = [o.p[0] + (hedef[0] - o.p[0]) * k, o.p[1] + (hedef[1] - o.p[1]) * k];
+    if (!o.m) { p = o.kat === 8 ? H.clampHall(p) : K.clampFloor(K.floorDef(o.kat), p); o.m = B.basla(o.kat, p); if (!o.m) { o.p = p; o.y = B.katY(o.kat); return; } }
+    const a = B.ilerle(o.m, p); Object.assign(o, { p: [a.x, a.z], m: a.m, y: a.y, kat: a.kat === 8 && a.m ? 7 : a.kat });
+  };
+  const yuru = (o: Parameters<typeof adim>[0], yol: F.XZ[], bitti: () => boolean) => {
+    for (const h of yol) for (let i = 0; i < 700 && Math.hypot(h[0] - o.p[0], h[1] - o.p[1]) > 0.04 && !bitti(); i++) {
+      const once = { p: o.p, y: o.y, kat: o.kat }; adim(o, h);
+      expect(Math.hypot(o.p[0] - once.p[0], o.p[1] - once.p[1]), `kat ${o.kat} konum`).toBeLessThan(0.35);
+      const kayma = Math.abs(o.y - once.y); if (Math.abs(kayma - B.KAYMA) > 0.6) expect(kayma, `kat ${once.kat} → ${o.kat} yükseklik`).toBeLessThan(0.62);   // 3 ↔ 4: hiza değişir, görüntü birlikte kayar
+    }
+  };
+  it('kapı eşiği 1 m, salon 45,5 m; katlar arasında döşeme payı var', () => {
+    expect(B.katY(0)).toBeCloseTo(1); expect(B.katY(8)).toBeCloseTo(H.HALL_Y); for (let n = -1; n < 8; n++) expect(B.katY(n + 1, true) - B.katY(n, true)).toBeCloseTo(K.floorDef(n).h + K.SLAB);
+  });
+  it('-1. kattan 7. kata her merdiven yürünerek çıkılır ve inilir', () => {
+    for (let n = -1; n <= 6; n++) {
+      const o = { kat: n, p: K.fromStair(-0.5, 0.1), m: null as ReturnType<typeof B.basla>, y: B.katY(n) };
+      yuru(o, [K.fromStair(4.2, 0)], () => o.kat === n + 1 && !o.m); expect(o.kat, `${n} → ${n + 1}`).toBe(n + 1); expect(o.y).toBeCloseTo(B.katY(n + 1));
+      yuru(o, [K.fromStair(K.STAIR_LEN + 0.5, 0), K.fromStair(-1, 0)], () => o.kat === n && !o.m); expect(o.kat, `${n + 1} → ${n}`).toBe(n);
+    }
+  });
+  it('merdivenin iki ucuna odanın içinden yürünür (asansörün önünden)', () => {
+    for (const f of K.FLOORS.filter((k) => k.n !== 8)) {
+      const step = 0.1, key = (x: number, z: number) => `${Math.round(x / step)},${Math.round(z / step)}`, seen = new Set<string>(), q: F.XZ[] = [[0.9, K.ELEVATOR_POS[1] + 1]]; let ust = false, alt = false;
+      while (q.length) { const [x, z] = q.pop()!, k = key(x, z); if (seen.has(k)) continue; seen.add(k); const m = B.basla(f.n, [x, z]); if (m) { if (m.alt === f.n) ust = true; else alt = true; continue; }
+        for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) { const c = K.clampFloor(f, [x + dx, z + dz]); if (Math.hypot(c[0] - x - dx, c[1] - z - dz) < 0.02) q.push([x + dx, z + dz]); } }
+      expect(ust, `${f.n}. kattan yukarı`).toBe(true); expect(alt, `${f.n}. kattan aşağı`).toBe(f.n > -1);
+    }
+  });
+  it('sarmal merdivenle 7. kattan salona çıkılır ve inilir', () => {
+    const at = (q: number, d: number): F.XZ => [K.spiralPos[0] + Math.cos(K.SPIRAL.a0 + q) * d, K.spiralPos[1] + Math.sin(K.SPIRAL.a0 + q) * d], tur = Array.from({ length: 40 }, (_, i) => at(0.4 + (i / 39) * (Math.PI * 2 - 0.8), 0.7));
+    const o = { kat: 7, p: at(0.4, 1.6), m: null as ReturnType<typeof B.basla>, y: B.katY(7) };
+    yuru(o, [...tur, at(-0.4, 1.7)], () => o.kat === 8 && !o.m); expect(o.kat).toBe(8); expect(o.y).toBeCloseTo(H.HALL_Y);
+    yuru(o, [at(-0.4, 1.7), ...tur.reverse(), at(0.4, 1.7)], () => o.kat === 7 && !o.m); expect(o.kat).toBe(7);
   });
 });
 
