@@ -2,8 +2,8 @@
 
 Bu belge sitedeki oyunların, bilgi kartlarının ve haritanın dayandığı kaynakları bir araya getirir. Bağlantılar projenin kodundan, oyun notlarından (`docs/`) ve zip ile gelen oyunların derlenmiş dosyalarından otomatik olarak toplandı, sonra elle ayıklandı.
 
-- Oyun ve yer kaynakları: **526** bağlantı, **90** oyun/yer
-- Bilgi kartı fotoğrafları: 169 fotoğraf, hepsi Wikimedia Commons (yazar ve lisanslar: [`public/foto/KAYNAKLAR.md`](../public/foto/KAYNAKLAR.md))
+- Oyun ve yer kaynakları: **531** bağlantı, **90** oyun/yer
+- Bilgi kartı fotoğrafları: 197 fotoğraf, hepsi Wikimedia Commons (yazar ve lisanslar: [`public/foto/KAYNAKLAR.md`](../public/foto/KAYNAKLAR.md))
 - Bağlantıların hâlâ açıldığı bu derlemede tek tek denetlenmedi.
 
 ## Genel kaynaklar
@@ -752,6 +752,11 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 ### Balıklıgöl (Şanlıurfa)
 
 - [Vikipedi (TR) — Balıklıgöl](https://tr.wikipedia.org/wiki/Bal%C4%B1kl%C4%B1g%C3%B6l)
+- [Şanlıurfa Kültür Atlası — Rızvaniye Camii ve Medresesi](https://www.urfakulturatlasi.com.tr/envanter/detay/rizvaniye-camii-ve-medresesi)
+- [Şanlıurfa Kültür Atlası — Halilürrahman Camii](https://www.urfakulturatlasi.com.tr/envanter/detay/halil-ur-rahman-camii)
+- [EBA İl İl Türkiye Ansiklopedisi — kaledeki sütunlar](https://f.eba.gov.tr/flippingbook/04-ansiklopediler/04-ansiklopediler-ansiklopediler-il-il-tu-rkiye2/files/assets/basic-html/page162.html)
+- [Wikipedia (EN) — Urfa Man](https://en.wikipedia.org/wiki/Urfa_Man)
+- [Wikipedia (EN) — Şanlıurfa Castle](https://en.wikipedia.org/wiki/%C5%9Eanl%C4%B1urfa_Castle)
 
 ### Cizre Kırmızı Medrese (Şırnak)
 

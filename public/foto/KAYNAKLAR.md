@@ -169,6 +169,21 @@ Fotoğraflar Wikimedia Commons'tan alındı, 800 px genişliğe küçültülüp 
 | `safranbolu/kaymakamlar.jpg` | [Kaymakamlar Museum - 2014.10 - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Kaymakamlar_Museum_-_2014.10_-_panoramio.jpg) | rheins | CC BY 3.0 |
 | `safranbolu/tavan.jpg` | [Yörük Evi Tavanı, Safranbolu 2014.jpg](https://commons.wikimedia.org/wiki/File:Y%C3%B6r%C3%BCk_Evi_Tavan%C4%B1,_Safranbolu_2014.jpg) | Hamdigumus | CC0 |
 
+## Balıklıgöl
+
+| Dosya | Commons dosyası | Yazar | Lisans |
+|---|---|---|---|
+| `balikligol/gol.jpg` | [Balıklıgöl view 9082.jpg](https://commons.wikimedia.org/wiki/File:Bal%C4%B1kl%C4%B1g%C3%B6l_view_9082.jpg) | Dosseman | CC BY-SA 4.0 |
+| `balikligol/rizvaniye.jpg` | [Şanlıurfa Rızvaniye Camii seen from east of pond 9391.jpg](https://commons.wikimedia.org/wiki/File:%C5%9Eanl%C4%B1urfa_R%C4%B1zvaniye_Camii_seen_from_east_of_pond_9391.jpg) | Dosseman | CC BY-SA 4.0 |
+| `balikligol/kapi.jpg` | [Şanlıurfa Rızvaniye Camii gate to courtyard 3723.jpg](https://commons.wikimedia.org/wiki/File:%C5%9Eanl%C4%B1urfa_R%C4%B1zvaniye_Camii_gate_to_courtyard_3723.jpg) | Dosseman | CC BY-SA 4.0 |
+| `balikligol/medrese.jpg` | [Şanlıurfa Rızvaniye Camii courtyard in 2025 9229.jpg](https://commons.wikimedia.org/wiki/File:%C5%9Eanl%C4%B1urfa_R%C4%B1zvaniye_Camii_courtyard_in_2025_9229.jpg) | Dosseman | CC BY-SA 4.0 |
+| `balikligol/mihrap.jpg` | [Şanlıurfa Rızvaniye Camii interior 2024 0373.jpg](https://commons.wikimedia.org/wiki/File:%C5%9Eanl%C4%B1urfa_R%C4%B1zvaniye_Camii_interior_2024_0373.jpg) | Dosseman | CC BY-SA 4.0 |
+| `balikligol/halil.jpg` | [Halil Ür-Rahman Camii 9080.jpg](https://commons.wikimedia.org/wiki/File:Halil_%C3%9Cr-Rahman_Camii_9080.jpg) | Dosseman | CC BY-SA 4.0 |
+| `balikligol/minare.jpg` | [Halil’ür-Rahman Mosque aka Döşeme Mosque (Şanliurfa) minaret 9400.jpg](https://commons.wikimedia.org/wiki/File:Halil%E2%80%99%C3%BCr-Rahman_Mosque_aka_D%C3%B6%C5%9Feme_Mosque_(%C5%9Eanliurfa)_minaret_9400.jpg) | Dosseman | CC BY-SA 4.0 |
+| `balikligol/adam.jpg` | [Urfa museum Urfa man sept 2019 4717 cropped.jpg](https://commons.wikimedia.org/wiki/File:Urfa_museum_Urfa_man_sept_2019_4717_cropped.jpg) | Dosseman | CC BY-SA 4.0 |
+| `balikligol/aynzeliha.jpg` | [Aynzeliha Gölü 9093.jpg](https://commons.wikimedia.org/wiki/File:Aynzeliha_G%C3%B6l%C3%BC_9093.jpg) | Dosseman | CC BY-SA 4.0 |
+| `balikligol/kale.jpg` | [Şanlıurfa castle Corinthian columns 3880.jpg](https://commons.wikimedia.org/wiki/File:%C5%9Eanl%C4%B1urfa_castle_Corinthian_columns_3880.jpg) | Dosseman | CC BY-SA 4.0 |
+
 ## Diyarbakır Surları ve Hevsel Bahçeleri
 
 | Dosya | Commons dosyası | Yazar | Lisans |

@@ -116,7 +116,7 @@ function minaret(k: Kit) {
   prism(k.stone, x, z, n, 0.86, 0.82, 20.86, 25.2, r0); k.plain.lathe(x, z, [[0.82, 25.05], [1.0, 25.25], [1.0, 25.42], [0.86, 25.5], [0.42, 27.0], [0.09, 28.1], [0.0001, 28.15]], 20, SC); alem(k, x, z, 28, 1.05);
   for (const [y, a] of [[10.6, 0], [14.6, 0], [17.2, PI / 2], [12.5, -PI / 2], [24.2, 0]]) { const r = y > 20 ? 0.86 : 1.17, q = rot + a; k.dark.box(x + sin(q) * r, z + cos(q) * r, y, 0.62, 0.09, 0.04, cos(q), -sin(q), SC); }
 }
-/** İç mekân: üç kubbeli dikdörtgen harim, iki renkli mihrap, mavi halı */
+/** İç mekân: üç kubbeli dikdörtgen harim, iki renkli mihrap, bordo halı */
 function hall(k: Kit) {
   const H = HALL, y0 = COURT + 0.02, yc = 7.9, S0 = H.s0, S1 = H.s1, D = H.t1 - H.t0, mid = (H.t0 + H.t1) / 2; k.inner.tint = [0.9, 0.85, 0.76];
   const q: V2[] = [at(S0, H.t0), at(S1, H.t0), at(S1, H.t1), at(S0, H.t1)]; k.carpet.quad([q[0][0], y0, q[0][1]], [q[1][0], y0, q[1][1]], [q[2][0], y0, q[2][1]], [q[3][0], y0, q[3][1]], [0, 1, 0], [0, 0, (S1 - S0) / 2.4, 0, (S1 - S0) / 2.4, D / 2.4, 0, D / 2.4]);
@@ -132,9 +132,10 @@ function hall(k: Kit) {
     k.inner.tint = [0.9, 0.85, 0.76]; }
   // mihrap: sütunçeler, mukarnas ve zikzak iki renkli taş
   const c = H.doorS, mw = 1.25, B: P3 = [0.13, 0.12, 0.12], Wt: P3 = [0.92, 0.89, 0.82];
-  for (let i = 0; i < 17; i++) { const y = y0 + i * 0.22; for (const e of [-1, 1]) for (let j = 0; j < 4; j++) { k.plain.tint = (i + j) % 2 ? B : Wt; const a = c + e * (mw / 2 + 0.2 + j * 0.2); bar(k.plain, south, min(a, a + e * 0.2), max(a, a + e * 0.2), y, y + 0.22, 0, 0.09 + (j === 3 ? 0.04 : 0)); } }
+  k.plain.tint = PALE; panel(k.plain, south, c - mw / 2, c + mw / 2, y0, y0 + 3.5, -0.42);   // nişin arkası kapalı
+  for (let i = 0; i < 12; i++) { const y = y0 + i * (3.74 / 12); for (const e of [-1, 1]) { k.plain.tint = i % 2 ? B : Wt; const a = c + e * (mw / 2 + 0.2), b = c + e * (mw / 2 + 1.0); bar(k.plain, south, min(a, b), max(a, b), y + 0.006, y + 3.74 / 12 - 0.006, 0, 0.09); } }
   for (let j = 0; j < 8; j++) { k.plain.tint = j % 2 ? B : Wt; bar(k.plain, south, c - 1.5 + j * 0.375, c - 1.5 + (j + 1) * 0.375, y0 + 3.74, y0 + 3.98, 0, 0.13); }
-  k.plain.tint = Wt; for (let i = 0; i < 10; i++) { const a = -PI / 2 + (i / 10) * PI, b = -PI / 2 + ((i + 1) / 10) * PI, r = mw / 2, F = (t: number, y: number): P3 => pt(south, c + sin(t) * r, y, 0.1 - cos(t) * 0.5); for (let j = 0; j < 9; j++) { k.plain.tint = j % 2 ? B : Wt; const y = y0 + j * 0.27; k.plain.quad(F(a, y), F(b, y), F(b, y + 0.27), F(a, y + 0.27), [-sin((a + b) / 2) * SHORE.u[0] + south.n[0], 0, -sin((a + b) / 2) * SHORE.u[1] + south.n[1]], [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); } }
+  k.plain.tint = Wt; for (let i = 0; i < 10; i++) { const a = -PI / 2 + (i / 10) * PI, b = -PI / 2 + ((i + 1) / 10) * PI, r = mw / 2, F = (t: number, y: number): P3 => pt(south, c + sin(t) * r, y, 0.1 - cos(t) * 0.5); for (let j = -1; j < 14; j++) { k.plain.tint = j % 2 ? B : Wt; const Y = (v: number) => min(y0 + 2.43, max(y0, v)), y = y0 + j * 0.18, ya = y + (i % 2) * 0.17, yb = y + ((i + 1) % 2) * 0.17; if (min(ya, yb) >= y0 + 2.43 || max(ya, yb) + 0.18 <= y0) continue; k.plain.quad(F(a, Y(ya)), F(b, Y(yb)), F(b, Y(yb + 0.18)), F(a, Y(ya + 0.18)), [-sin((a + b) / 2) * SHORE.u[0] + south.n[0], 0, -sin((a + b) / 2) * SHORE.u[1] + south.n[1]], [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); } }
   for (let j = 0; j < 5; j++) { k.plain.tint = j % 2 ? Wt : PALE; const y = y0 + 2.43 + j * 0.2, w = mw / 2 - j * 0.115; for (let i = -3; i <= 3; i++) { const a = c + (i / 3.5) * w; bar(k.plain, south, a - 0.075, a + 0.075, y, y + 0.17, -0.3 + j * 0.05, 0.02 + j * 0.02); } bar(k.plain, south, c - mw / 2 - 0.02, c - w, y, y + 0.2, -0.3, 0.1); bar(k.plain, south, c + w, c + mw / 2 + 0.02, y, y + 0.2, -0.3, 0.1); } bar(k.plain, south, c - mw / 2, c + mw / 2, y0 + 3.43, y0 + 3.76, -0.3, 0.1);
   for (const e of [-1, 1]) { const p = pt(south, c + e * (mw / 2 + 0.1), 0, 0.16); k.plain.tint = [0.8, 0.76, 0.68]; column(k.plain, p[0], p[2], y0, 2.5, 0.085); }
   // müezzin mahfili (mihrabın batısı) ve ahşap minber

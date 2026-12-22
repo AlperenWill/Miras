@@ -35,8 +35,9 @@ export function Hud({ theme, children }: { theme: HudTheme; children: ReactNode 
 /** Yalnız tema sağlayıcı (kutu çizmez): oyunun bütün arayüzünü sarar, bileşenler vurgu rengini buradan alır */
 export function HudTheme({ theme, children }: { theme: HudTheme; children: ReactNode }) { return <ThemeCtx.Provider value={theme}>{children}</ThemeCtx.Provider>; }
 /** Ekranın üstüne yapışık üst sıra (güvenli alan payıyla); HudTheme içinde kullanılır */
+/* menü açıkken satır öne çıkar: yoksa alttaki "İncele" düğmesi menünün üstüne biniyor */
 export function TopRow(props: { onExit: () => void; objective?: ReactNode; right?: ReactNode }) {
-  return <div className="pointer-events-none absolute inset-x-0 top-0 z-30 px-[max(12px,env(safe-area-inset-left))] pt-[max(12px,env(safe-area-inset-top))]"><TopBar {...props} /></div>;
+  return <div className="pointer-events-none absolute inset-x-0 top-0 z-30 has-[[data-vr-modal]]:z-50 px-[max(12px,env(safe-area-inset-left))] pt-[max(12px,env(safe-area-inset-top))]"><TopBar {...props} /></div>;
 }
 
 /* ---------- temel düğmeler ---------- */
@@ -172,10 +173,10 @@ function MenuRow({ icon, label, value, onClick }: { icon: ReactNode; label: stri
 export function Modal({ title, onClose, children, wide }: { title?: string; onClose?: () => void; children: ReactNode; wide?: boolean }) {
   return (
     <div className="pointer-events-auto fixed inset-0 z-50 grid place-items-center bg-[#1f1b17]/30 p-4 backdrop-blur-[2px]" onPointerDown={stop} onClick={onClose}>
-      <div data-vr-modal className={`w-full ${wide ? 'max-w-lg' : 'max-w-sm'} max-h-[86vh] overflow-y-auto rounded-3xl p-5 ${SOLID}`} onClick={(e) => e.stopPropagation()}>
+      <div className={`w-full ${wide ? 'max-w-lg' : 'max-w-sm'} overflow-hidden rounded-3xl ${SOLID}`} onClick={(e) => e.stopPropagation()}><div data-vr-modal className="max-h-[86vh] overflow-y-auto p-5">
         {(title || onClose) && <div className="mb-3 flex items-center gap-2">{title && <h2 className="text-lg font-bold">{title}</h2>}{onClose && <button onClick={onClose} className="ml-auto grid h-10 w-10 place-items-center rounded-full bg-black/5" aria-label="Kapat"><X size={18} /></button>}</div>}
         {children}
-      </div>
+      </div></div>
     </div>
   );
 }
@@ -252,7 +253,8 @@ export function InfoSheet({ kicker, title, text, source, photo, onClose, onListe
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.code === 'Escape' && close.current) { e.preventDefault(); close.current(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   return (
     <div className="pointer-events-auto absolute inset-x-0 bottom-0 z-40 flex justify-center sm:inset-x-auto sm:bottom-[max(16px,env(safe-area-inset-bottom))] sm:right-[max(96px,env(safe-area-inset-right))]" onPointerDown={stop}>
-      <div className={`max-h-[56vh] w-full overflow-y-auto rounded-t-3xl px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-2.5 sm:w-[400px] sm:rounded-3xl sm:pb-5 ${SOLID}`}>
+      {/* yuvarlak köşe ve kaydırma ayrı kutularda: aynı kutuda olunca Chromium kartın arkasındaki sahneyi boyamıyor */}
+      <div className={`w-full overflow-hidden rounded-t-3xl sm:w-[400px] sm:rounded-3xl ${SOLID}`}><div className="max-h-[56vh] overflow-y-auto px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-2.5 sm:pb-5">
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-black/15 sm:hidden" />
         <div className="flex items-start gap-3">
           <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: t.accent }}>{kicker}</p><h2 className="mt-0.5 text-xl font-bold leading-snug">{title}</h2></div>
@@ -264,7 +266,7 @@ export function InfoSheet({ kicker, title, text, source, photo, onClose, onListe
           {onListen && <button onClick={onListen} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold ring-1 ring-black/10"><Play size={13} /> Dinle</button>}
           {source && <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[#857b70] underline underline-offset-2">{source.title} <ExternalLink size={12} /></a>}
         </div>
-      </div>
+      </div></div>
     </div>
   );
 }
@@ -282,7 +284,7 @@ export function StartSheet({ kicker, title, intro, controls, note, cta, ctaIcon,
   const t = useTheme();
   return (
     <div className="pointer-events-auto absolute inset-0 z-40 flex items-end justify-center bg-gradient-to-t from-[#1f1b17]/45 via-transparent to-transparent sm:items-center sm:bg-[#1f1b17]/20" onPointerDown={stop}>
-      <div className={`max-h-[calc(100dvh-72px)] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-5 sm:rounded-3xl sm:pb-6 ${SOLID}`}>
+      <div className={`w-full max-w-lg overflow-hidden rounded-t-3xl sm:rounded-3xl ${SOLID}`}><div className="max-h-[calc(100dvh-72px)] overflow-y-auto px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-5 sm:pb-6">
         <p className="text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: t.accent }}>{kicker}</p>
         <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight">{title}</h1>
         <div className="mt-2 text-[15px] leading-relaxed text-[#4a433c]">{intro}</div>
@@ -292,7 +294,7 @@ export function StartSheet({ kicker, title, intro, controls, note, cta, ctaIcon,
         {extra && <div className="mt-3">{extra}</div>}
         <div className="mt-4 flex gap-2"><button onClick={onStart} disabled={busy} className="inline-flex h-12 flex-[2] items-center justify-center gap-2 rounded-2xl text-[15px] font-bold shadow-[0_8px_20px_rgba(31,27,23,0.18)] transition active:scale-[0.99] disabled:opacity-50" style={{ background: t.accent, color: t.accentInk ?? '#fff' }}>{ctaIcon}{busy ? 'Yükleniyor…' : cta}</button>{secondary}</div>
         {onExit && <button onClick={onExit} className="mt-2 inline-flex h-10 w-full items-center justify-center gap-1.5 text-sm font-semibold text-[#857b70]"><ArrowLeft size={15} /> Haritaya dön</button>}
-      </div>
+      </div></div>
     </div>
   );
 }
