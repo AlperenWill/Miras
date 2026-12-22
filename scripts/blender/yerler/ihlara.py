@@ -9,11 +9,13 @@ BY = lambda z: 1.3 * math.exp(-((z - 6) / 5) ** 2)
 KY = dict(agacalti=(-1, 34, 2.2), tarama=(-1, -38, 2.8), yilanli=(1, 12, 2.4), sumbullu=(1, -52, 1.8))
 def yer_(ad): s, z, y = KY[ad]; f = sol if s < 0 else sag; d = (f(z + 1) - f(z - 1)) / 2; n = np.array([1, -d]) * -s; n /= np.hypot(*n); return yercer(f(z), z, math.atan2(n[0], n[1]), y)
 YM = {ad: yer_(ad) for ad in KY}; G_, ON = 2.6, .7; YI = {ad: M @ tr(0, 0, ON) for ad, M in YM.items()}
+gy.TILE['img:ihlara-yilan'] = 1.0; gy.MATS['img:ihlara-yilan'] = ('#a08a66', .9, 0)
 BOYUT = dict(agacalti=(3.6, 3.9), tarama=(3.6, 3.9), yilanli=(3.6, 3.9), sumbullu=(11, 8.6))
 BAS = (cay(72) - 9, .6, 72, .25); SINIR = [(sol(z) - 17, z) for z in range(82, -83, -12)] + [(sag(z) + 17, z) for z in range(-82, 83, 12)]
 ISIK = {'yar': (2560, 32), 'kilise': (2048, 40), 'dis': (1024, 40)}; GUNES = ((.35, .86, .36), 3.0, (1, .94, .83)); YASAK = {'koyu'}; ADIM = .22; TAVAN = 300; W_ = (1, .9, .76); LAMBA = []
 def _l(ad, x, y, z, e, r=.2): p = YI[ad] @ V(x, y, z, 1); LAMBA.append((p[0], p[1], p[2], e, W_, r))
-for _a in ('agacalti', 'yilanli'): _l(_a, 0, 2.7, -G_ - 4.5, 75); _l(_a, 0, 2.2, -G_ - 1.2, 28); _l(_a, 0, 2.1, -G_ - 7.6, 28); [_l(_a, s * 3, 2.0, -G_ - 4.5, 22) for s in (-1, 1)]
+for _a in ('agacalti',): _l(_a, 0, 2.7, -G_ - 4.5, 75); _l(_a, 0, 2.2, -G_ - 1.2, 28); _l(_a, 0, 2.1, -G_ - 7.6, 28); [_l(_a, s * 3, 2.0, -G_ - 4.5, 22) for s in (-1, 1)]
+_l('yilanli', 0, 3.0, -G_ - 2.4, 55); _l('yilanli', 0, 3.0, -G_ - 6, 60)
 [_l('sumbullu', 0, 2.5, -G_ - z, 50) for z in (1.6, 5.2)]
 TARAMA = ['kilise1']; TARAMA_DETAY = []; TARAMA_KUR = dict(kilise1=dict(M=(YI['tarama'] @ tr(0, 2.02, -G_ - 2.35) @ ry(pi / 2)).tolist(), ucgen=90000, doku=4096, mesafe=.012, kirinti=400, sil=lambda x, y, z, r, g, b: (lambda u, v, w: (w > -G_ + .1) | ((np.abs(u) < .6) & (v < 1.95) & (v > .1) & (w > -G_ - .8)))(*(np.linalg.inv(YI['tarama']) @ np.stack([x, y, z, np.ones_like(x)]))[:3])))
 _v = lambda f: np.vectorize(f, otypes=[float])
@@ -42,6 +44,8 @@ def model():
         else: kayagiris(C, G_, W=3.6, H=3.9)
         C.push(tr(0, 0, -G_))
         if ad == 'sumbullu': kilise1(C, 3.6, 7, 2.3)
+        elif ad == 'yilanli':   # tek nefli; batı (kapı) duvarında yılanlı sahne
+            kilise1(C, 4.6, 8, 2.5, ton=boya('#d9c8a6', 'siva')); C.face('img:ihlara-yilan', [(-1.75, 2.12, -.03), (1.75, 2.12, -.03), (1.75, 3.385, -.03), (-1.75, 3.385, -.03)], [(1, 0), (0, 0), (0, 1), (1, 1)], toward=V(0, 2.5, -9)); [C.box(boya('#7d2f22', 'siva'), (0, 4.78, -4), (.5, .02, 7.8)), [C.box(boya('#7d2f22', 'siva'), (s * 2.27, 2.5, -4), (.03, .16, 7.9)) for s in (-1, 1)]]
         elif ad == 'tarama': oda(C, -2.4, 2.4, -7.2, 0, 0, 5, 'tuf-oda', 'tuf-oda', 'tuf-oda', {'s': [dict(x0=2.4 - .55, x1=2.4 + .55, y0=0, y1=1.4, b='kemer')]})
         else: C.push(tr(0, 0, -4.5)); kilisehac(C); C.pop()
         C.pop(); C.pop()
