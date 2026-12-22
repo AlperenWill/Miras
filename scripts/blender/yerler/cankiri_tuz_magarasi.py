@@ -1,12 +1,13 @@
 """Çankırı Yer Altı Tuz Şehri (Balıbağı): oda-topuk biçiminde kazılmış kaya tuzu galerileri, sergi heykelleri, at arabası, tuzda korunmuş eşek, Tuz Kafe.
 Kaynak: https://tr.wikipedia.org/wiki/Tuz_Ma%C4%9Faras%C4%B1 · Milliyet/AA 6.11.2024 (150 m derin, 18.000 m², 13–15 °C, kafe, at arabaları). Galeri planı, ölçüler ve heykellerin biçimi temsilîdir; gezilen alan gerçeğin küçük bir bölümüdür."""
 from yer_kit import *
-gy.TILE['img:d-bant'] = 8.0; gy.MATS['img:d-bant'] = ('#cdc8bd', .85, 0); TZ, KB, ZM = 'img:d-bant', 'tuz', boya('#b3ada1', 'tuz')
+gy.TILE['img:d-bant'] = 8.0; gy.MATS['img:d-bant'] = ('#cdc8bd', .85, 0); TZ, KB, ZM = 'img:d-bant', boya('#f4f0e6', 'tuz'), boya('#b3ada1', 'tuz')
 GR = [(-4, 4, -46, 0), (-34, 34, -56, -46), (-34, -24, -100, -56), (24, 34, -100, -56), (-5, 5, -100, -56), (-24, 24, -82, -72), (-34, 34, -112, -100)]
 BAS = (4, 0, 24, .16); SINIR = [(-22, 34), (22, 34), (22, -1), (5, -1), (5, -45), (35, -45), (35, -113), (-35, -113), (-35, -45), (-5, -45), (-5, -1), (-22, -1)]
 ISIK = {'giris': (1792, 32), 'tunel': (2560, 32), 'sehir': (2560, 32), 'esya': (2304, 40)}; GUNES = ((.4, .75, .5), 3.0, (1, .94, .84)); YASAK = {'koyu', 'su'}; ADIM = .24; TAVAN = 60
 AK, SR, MV, MR, TR = (1, .9, .76), (1, .62, .28), (.3, .55, 1), (.95, .35, .75), (.3, .9, .85)
 LAMBA = [(0, 5.3, z, 130, AK, .4) for z in (-9, -19, -29, -39)] + [(x, 6.2, -51, 300, c, .6) for x, c in ((-29, SR), (-14, AK), (0, AK), (14, AK), (29, MV))] + [(x, 6.2, z, 290, c, .6) for x, z, c in ((-29, -66, SR), (-29, -88, AK), (0, -64, MV), (0, -90, TR), (29, -66, AK), (29, -88, MR))] + [(x, 6.4, -77, 320, c, .6) for x, c in ((-16, AK), (0, SR), (16, AK), (-29, MV), (29, AK))] + [(x, 6.2, -106, 320, c, .6) for x, c in ((-29, AK), (-14, SR), (0, AK), (14, SR), (29, MV))]
+LAMBA = [(x, y, z, e * (1.75 if z < -45 else 1.2), c, r) for x, y, z, e, c, r in LAMBA]
 def acikmi(x, z): return any(a < x < b and c < z < d for a, b, c, d in GR)
 tav = lambda x, z: 6.0 + .5 * yumusak((-z - 4) / 40) + 1.1 * float(gur(x * .09, z * .09, 0, 5)) * float(yumusak((-z - 6) / 20))
 def P_(x, t, z):

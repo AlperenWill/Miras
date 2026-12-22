@@ -8,7 +8,7 @@ LAMBA = [(x, 3.3, z, 60, W_, .35) for x in (-4, 0, 4) for z in (-5.8, -10.6)] + 
 def zemin(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float); r = np.hypot(x, z + 5); d = np.maximum(np.maximum(np.abs(x) - 8.5, z - 5.5), -z - 16.5); k = yumusak((d - .5) / 8); return k * (.5 * fgur(x * .05, z * .05, 0, 3) - .035 * (z - 6) * (z > 6) + .05 * np.maximum(0, -z - 16)) + yumusak((r - 70) / 260) * (26 + 22 * fgur(x * .009, z * .009, 0, 4)) + yumusak((r - 380) / 1100) * (170 + 110 * fgur(x * .002, z * .002, 0, 6))
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
-YOL = [(egri([(8, 44), (3.5, 27), (.6, 14), (0, 4.2)]), 2.6), (egri([(-40, 24), (-18, 22), (2.4, 22)]), 3.0), (egri([(2.4, 22), (20, 25), (44, 20)]), 3.0)]; EG, yolu = yolag(YOL)
+YOL = [([(8, 44), (3.5, 27), (.6, 14), (0, 4.2)], 2.6), ([(-40, 24), (-18, 22), (2.4, 22)], 3.0), ([(2.4, 22), (20, 25), (44, 20)], 3.0)]; EG, yolu = yolag(YOL)
 def renk(x, z, y, ny): n = .5 + .5 * fgur(x * .04, z * .04, 0, 1); g = karis(linr('#5e7a37'), linr('#8d9a4d'), n); g = karis(g, linr('#8a7a5c'), yumusak((.86 - ny) / .2) * .7); g = karis(g, linr('#46602f'), yumusak((np.hypot(x, z) - 160) / 200) * .7); return karis(g, linr('#a2937a'), yumusak((1 + .5 * n - yolu(x, z)) / .8) * .85)
 ARAZI = dict(cx=0, cz=0, yari=70, R=2200, n=220, mal='cim', isik=70)
 def kalem(B, a, b, w, h, s, ust_=False):
@@ -31,7 +31,7 @@ def model():
         for o in dO:
             if o['y0'] < .01: kapi(D, o, d=.4, w=.34, kanat='koyuahsap', acik=1, sove='kesme')
             else: pencere(D, o, d=.42, sove='kesme')
-        D.pop(); M, _ = cerceve(ia, ib); I.push(M); duvar(I, 'siva', n, 0, (lambda x: H1 + .35 + (H2 - H1) * (abs(x - n / 2) < GX + .01)) if False else H2 + .4, O, adim=1.6)
+        D.pop(); M, _ = cerceve(ia, ib); I.push(M); duvar(I, 'siva', n, 0, (lambda x: min(H2 + .4, HD + 2.6 * (1 - abs(x - n / 2) / X) - .04)) if k in 'ns' else H1 + .74, O, adim=1.6)
         for o in O:
             if o['y0'] < .01: soge(I, 'siva', o, .56, esik=False); soveler(I, 'ahsap', o, .12, .05, alt=False)
             else: icpen(I, o, .42, 'ahsap', o['y0'] < 1.5)
@@ -75,7 +75,7 @@ def model():
     minare(D, 'kesme', -X - 1.6, .6, 0, 19, .95, 2.4, 3.6)
     # köy
     for i, (x, z, yaw, w, d) in enumerate(((-17, 15, .5, 8, 7), (17, 12, -.5, 8.4, 7), (20, 32, -2.4, 7.6, 7), (-21, 33, 2.5, 8, 7.2), (-20, -6, 1.45, 7.6, 7), (21, -10, -1.5, 7, 6.6))): ev(D, x, z, yaw, w, d, 2, 2.7, z1(x, z), 'moloz', ('eski-ahsap', 'siva')[i % 2], 0, i + 3)
-    for i, (p, w) in enumerate(YOL): yolser(D, z1, p, w, 'arnavut' if i == 0 else boya('#a99a80', 'kum'), .06 - .015 * i, 4)
+    for i, (p, w) in enumerate(EG): yolser(D, z1, p, w, 'arnavut' if i == 0 else boya('#a99a80', 'kum'), .06 - .015 * i, 4)
     levha(D, 3.8, 11.5, .3, z1(3.8, 11.5), 'MAHMUT BEY CAMİİ|1366'); bank(D, -5, 9.4, 0, z1(-5, 9.4)); r = random.Random(5); [iritas(D, 'kesme', (8.6 + 1.7 * (i % 5) + r.uniform(-.3, .3), -4 - 2.2 * (i // 5)), (9.1 + 1.7 * (i % 5), -4 - 2.2 * (i // 5)), r.uniform(.5, 1.1), .16, i, 0, 1, .6) for i in range(20)]
     D.push(yercer(8.2, 16, -.6, z1(8.2, 16))); D.box('kesme', (0, .7, 0), (1.8, 1.9, .7)); D.box('kesme', (0, .2, .75), (1.6, .5, .8)); D.box('su', (0, .455, .75), (1.3, .01, .5)); D.box('kesme', (0, 1.72, 0), (2.1, .16, .9)); D.tube('demir', [(0, 1.0, .35), (0, .98, .55)], .03, 6); D.pop()
     f = lambda q: (lambda a, R: (R * cos(a), R * math.sin(a)))(q.uniform(0, 6.28), q.uniform(48, 170)); kent(U, 46, 6, f, zemin, (1, 2), .0, ('siva', 'eski-ahsap', 'moloz')); return {'dis': D, 'harim': I, 'uzak-koy': U}

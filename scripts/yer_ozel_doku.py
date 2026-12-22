@@ -178,4 +178,32 @@ def mahmutbey():
     y = serit(3, SIY, ALT, KIR)
     for i in range(9): x = i * 256; [d.polygon(yildizp((x, y), R, r, 8, f), fill=c) for R, r, f, c in ((84, 56, 0, AK), (76, 50, 0, LAC), (52, 34, .39, ALT), (40, 26, .39, KIR))]; d.ellipse([x - 13, y - 13, x + 13, y + 13], fill=AK); [d.polygon([(x + 128 + q * 30, y - 40), (x + 128 + q * 44, y), (x + 128 + q * 30, y + 40), (x + 128 + q * 4, y)], fill=YES) for q in (-1, 1)]
     bitir('d-kalem', im, W, H, .10, .10, 90)
+def konuralp():
+    # çam altında aslan mozaiği: 160 × 160 taş; örgü kuşak ve köşe düğümleri. Gerçek mozaiğin kopyası değil, temsilîdir
+    n = 176; im = Image.new('RGB', (n, n), '#d9cdb2'); d = ImageDraw.Draw(im); K, S, G, M, Y, B = '#8c3b2a', '#2b2723', '#c08a45', '#3f5a6a', '#5d6b45', '#efe6d2'
+    d.rectangle([4, 4, n - 5, n - 5], outline=S, width=2); d.rectangle([24, 24, n - 25, n - 25], outline=S, width=2)
+    for t in range(0, 4 * 148):                                                                     # dört kenarda iki şeritli örgü
+        s, u = divmod(t, 148); q = u / 148 * 2 * pi * 8; p = 14 + u
+        for f, c in ((0, K), (pi, M)):
+            o = 14.5 + 5.5 * sin(q + f); x, y = ((p, o), (n - 1 - o, p), (n - 1 - p, n - 1 - o), (o, n - 1 - p))[s]; d.rectangle([x - 1.6, y - 1.6, x + 1.6, y + 1.6], fill=c)
+    for i in range(13): a = 34 + i * 9; [d.polygon([(a, y), (a + 4, y - 3), (a + 8, y), (a + 4, y + 3)], fill=c) for y, c in ((31, K), (n - 32, M))]
+    d.rectangle([40, 134, 136, 138], fill=Y); d.line([(112, 134), (110, 96), (113, 62)], fill='#6b4a2f', width=6)
+    for i in range(5): y = 58 + i * 11; d.polygon([(111, y - 16), (111 - 9 - i * 4, y + 6), (111 + 9 + i * 4, y + 6)], fill=(Y, '#46563a')[i % 2])
+    d.ellipse([50, 88, 98, 114], fill=G); d.ellipse([40, 72, 70, 106], fill='#8a5a2a'); [d.line([(55, 89), (55 + 19 * cos(a), 89 + 20 * sin(a))], fill=(K, '#6d4524')[i % 2], width=3) for i, a in enumerate(np.arange(16) * pi / 8)]
+    d.ellipse([43, 80, 63, 99], fill='#d3a259'); d.ellipse([38, 89, 52, 100], fill='#e0b878'); d.rectangle([45, 86, 48, 88], fill=S); d.rectangle([38, 91, 41, 94], fill=S); d.line([(40, 97), (49, 97)], fill=S, width=1); d.ellipse([57, 76, 64, 83], fill='#d3a259')
+    [d.line(p, fill=c, width=6) for p, c in (([(56, 108), (52, 132)], G), ([(66, 110), (68, 132)], '#a87438'), ([(90, 108), (94, 120), (90, 132)], G), ([(82, 110), (80, 132)], '#a87438'))]; [d.ellipse([x - 6, 129, x + 3, 135], fill=G) for x in (52, 68, 90, 80)]
+    d.line([(96, 96), (104, 84), (100, 72), (106, 66)], fill=G, width=3); d.ellipse([102, 60, 109, 68], fill=K); [d.line([(60 + i * 7, 110), (64 + i * 7, 112)], fill='#8a5a2a', width=1) for i in range(4)]
+    a = np.asarray(im, np.float32); r = np.random.default_rng(3); a = a * (1 + r.normal(0, .07, (n, n, 1))) + r.normal(0, 4, (n, n, 3)); yama = np.asarray(Image.fromarray(fbm(256, 256, 5, 4, 3, .6).astype(np.float32)).resize((n, n))); a[yama > 1.35] = (150, 134, 108); k = 8; b = np.repeat(np.repeat(a, k, 0), k, 1); yy, xx = np.indices(b.shape[:2]); ara = ((yy % k == 0) | (xx % k == 0)); b[ara] = b[ara] * .35 + np.array((120, 108, 90)) * .5
+    bitir('mozaik', Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)), n * k, n * k, .12, .08, 88)
+def kerkenes():
+    # manyetik haritanın temsilî çizimi: toprağın altındaki sokaklar, avlular ve iki odalı evler
+    W, H = 1400, 1000; r = np.random.default_rng(7); im = Image.new('L', (W, H), 128); d = ImageDraw.Draw(im)
+    for i in range(6):
+        for j in range(4):
+            x, y = 60 + i * 225 + (j % 2) * 40, 50 + j * 235; w, h = 190, 195; d.rectangle([x, y, x + w, y + h], outline=52, width=9)
+            for _ in range(5): a, b = x + r.integers(14, 110), y + r.integers(14, 110); u, v = r.integers(46, 76), r.integers(40, 72); d.rectangle([a, b, a + u, b + v], outline=60, width=6, fill=None); d.line([(a + u * .5, b), (a + u * .5, b + v)], fill=64, width=5); (r.random() < .45) and d.rectangle([a + 8, b + 8, a + u - 8, b + v - 8], fill=205)
+    d.line([(0, 500), (500, 470), (900, 560), (1400, 520)], fill=170, width=34); im = im.rotate(-9, resample=Image.BICUBIC, fillcolor=128).filter(ImageFilter.GaussianBlur(2.2)); a = np.asarray(im, np.float32); n = np.asarray(Image.fromarray(fbm(512, 512, 24, 4, 5, .6).astype(np.float32)).resize((W, H))); a = a + 15 * n + r.normal(0, 7, (H, W)); im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGB'); d = ImageDraw.Draw(im)
+    for i in range(1, 7): d.line([(i * 200, 0), (i * 200, H)], fill=(200, 190, 90), width=2)
+    for i in range(1, 5): d.line([(0, i * 200), (W, i * 200)], fill=(200, 190, 90), width=2)
+    bitir('manyetik', im, W, H, .0, .0, 84)
 if __name__ == '__main__': globals()[YER.replace('-', '_')]()

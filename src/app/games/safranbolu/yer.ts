@@ -3,7 +3,7 @@ import type { Yer } from '../shared/yer/tur';
 
 const UNESCO = { title: 'UNESCO: City of Safranbolu', url: 'https://whc.unesco.org/en/list/614' };
 const CINCI = { title: 'TDV İslâm Ansiklopedisi: Cinci Hanı', url: 'https://islamansiklopedisi.org.tr/cinci-hani' };
-const AA = { title: 'Habertürk / AA: Safranbolu’nun temel yapıları', url: 'https://www.haberturk.com/safranbolu-nun-temel-yapilari-ihtisamini-koruyor-2381929' };
+
 const DP = { title: 'DergiPark: Safranbolu evleri üzerine makale', url: 'https://dergipark.org.tr/en/download/article-file/175466' };
 const KURE = { title: 'Küre Ansiklopedisi: Safranbolu Evleri', url: 'https://kureansiklopedi.com/tr/detay/safranbolu-evleri-a30ba' };
 const LP = { title: 'Lonely Planet: Kaymakamlar House Museum', url: 'https://www.lonelyplanet.com/points-of-interest/kaymakamlar-house-museum/1263253' };
