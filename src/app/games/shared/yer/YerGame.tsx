@@ -114,7 +114,7 @@ function Oyun({ yer, J, nav, onExit }: { yer: Yer; onExit: () => void } & Veri) 
           <Joystick stick={stick} onTouch={() => audio.unlock()} color="bg-[#4a5a68]" />
           <LookCrosshair locked={fpl.locked} />
           {!S.card && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
-          {!S.card && <Hint>Joystick ya da WASD ile yürü · parıltılı ayrıntıya yaklaş, E ile incele<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
+          {!S.card && <Hint><span className="[@media(pointer:fine)]:hidden">Joystick ile yürü, sürükleyerek bak · parıltılı ayrıntıya yaklaş</span><span className="hidden [@media(pointer:fine)]:inline">WASD ile yürü · parıltılı ayrıntıya yaklaş, E ile incele · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
         {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.etkinlik ? <><p>{S.card.text}</p><S.card.etkinlik /></> : S.card.text} source={S.card.source} photo={yer.foto[S.card.id]} uzun={!!S.card.etkinlik} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
         {!S.started && <StartSheet kicker={yer.giris.kicker} title={yer.giris.title} intro={yer.giris.intro} controls={CONTROLS} note={yer.giris.note} cta={yer.giris.cta} ctaIcon={<Footprints size={18} />}
@@ -125,9 +125,9 @@ function Oyun({ yer, J, nav, onExit }: { yer: Yer; onExit: () => void } & Veri) 
   );
 }
 const CONTROLS = [
-  { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
-  { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },
-  { icon: <Search size={16} />, text: <>Parıltılı ayrıntıya yaklaş: <b>E</b> ya da düğme ile incele · <b>M</b>: kroki</> },
+  { icon: <Footprints size={16} />, text: <>Joystick<span className="hidden [@media(pointer:fine)]:inline"> ya da <b>WASD</b></span> ile yürü<span className="hidden [@media(pointer:fine)]:inline"> (A/D yana adım, Shift: hızlı)</span></> },
+  { icon: <MousePointer2 size={16} />, text: <>Ekranı<span className="hidden [@media(pointer:fine)]:inline"> ya da fareyle</span> basılı tutup sürükle: bak</> },
+  { icon: <Search size={16} />, text: <>Parıltılı ayrıntıya yaklaş, çıkan düğmeyle incele<span className="hidden [@media(pointer:fine)]:inline"> (<b>E</b>) · <b>M</b>: kroki</span></> },
 ];
 
 /** Bulunmamış ayrıntıların üstünde hafif parıltı (yakınken belirginleşir) */

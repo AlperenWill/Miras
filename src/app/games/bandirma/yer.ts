@@ -9,7 +9,7 @@ const K5 = { title: 'KÜRE Ansiklopedi: Bandırma Gemi Müzesi', url: 'https://k
 
 const yer: Yer = {
   id: 'bandirma-vapuru', ad: 'Bandırma Vapuru', accent: '#8a3026', arka: '#e3e8ea',
-  bas: { yaw: 0.12, pitch: 0.06 }, foto: {},
+  bas: { yaw: 0.42, pitch: 0.1 }, foto: {},
   duraklar: [
     { id: 'muze', name: 'Gemi müzesi', kicker: 'Replika', at: [-9.6, 14.8], y: 1, reach: 6, mark: [-8.6, 2.9, 12.9], source: K1, text: "Parktaki gemi, Bandırma Vapuru'nun aslına göre yapılmış bir kopyasıdır. Kopya 2001'de tamamlandı ve 2000'li yılların başında müze olarak açıldı (açılış tarihi kaynaklarda farklı verilir)." },
     { id: 'gemi', name: 'Glasgow yapımı', kicker: 'Gemi', at: [20, 13.6], y: 1, reach: 8, mark: [16.3, 3.4, 2.4], source: K2, text: "Gemi 1878'de İskoçya'da, Glasgow yakınında yapıldı. Kaynaklara göre boyu 47,7 m, eni 6,9 m'dir. İlk adı Trocadero idi; sonra başka adlar aldı. 1919'da yaklaşık 41 yaşındaydı." },

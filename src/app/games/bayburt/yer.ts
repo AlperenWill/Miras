@@ -11,7 +11,7 @@ const K6 = { title: 'Türkiye Turizm Ansiklopedisi: Bayburt Kalesi', url: 'http:
 
 const yer: Yer = {
   id: 'bayburt', ad: 'Bayburt Kalesi', accent: '#8a6a3c', arka: '#ebe1cc',
-  bas: { yaw: 0.3, pitch: 0.16 }, foto: PHOTOS,
+  bas: { yaw: 0.92, pitch: 0.12 }, foto: PHOTOS,
   duraklar: [
     { id: 'kapi', name: 'Kale kapısı', kicker: 'Giriş', at: [34, 13.6], reach: 6, mark: [36, 44.5, 6], source: K1, text: "Yol, Çoruh vadisinden kıvrılarak kale kapısına çıkar. Kapı üzerindeki bir yazıttan kalenin 1550'de onarıldığı anlaşılır. Kalenin ilk kez ne zaman ve kim tarafından yapıldığı bilinmez; Bizans tarihçisi Prokopios, İmparator Iustinianus döneminde tahkim edildiğini yazar." },
     { id: 'burc', name: 'Burçlar', kicker: 'Sur', at: [26, -14], reach: 6, mark: [41, 44, -1], source: K2, text: "Surlar yarım yuvarlak, dörtgen ve üçgen burçlarla güçlendirilmiştir; kayalığın eğimine göre destek duvarlarıyla desteklenir. Basında surların yaklaşık 3 km uzunluğa ve yer yer 30 m yüksekliğe ulaştığı, kalenin 150 bin metrekarelik alanıyla Türkiye'nin en büyük kalelerinden biri olduğu aktarılır." },

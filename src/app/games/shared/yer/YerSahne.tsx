@@ -25,7 +25,8 @@ const DOKU = new Set('ahsap almasik andezit arnavut bazalt cakil cim cini cini-m
 const TEKRARSIZ: Record<string, number> = { cim: 0.075, kaya: 0.178, toprak: 0.145, kum: 0.47, tuf: 0.5, 'tuf-oda': 0.45, tuz: 0.64, cakil: 0.33 };
 const PARLAK: Record<string, number> = { cini: 0.34, 'cini-mozaik': 0.3, mermer: 0.2, 'mermer-doseme': 0.24, altin: 0.7, bakir: 0.45, pirinc: 0.5, bronz: 0.3, cam: 0.7, parke: 0.1, demir: 0.12, kursun: 0.12, sac: 0.12, kufi: 0.25 };
 /** 'siva@e7d7a8': sıva dokusu bu renkle çarpılır */
-const taban = (ad: string) => ad.split('@')[0];
+/** 'kayalik': tek kayalar. Kaya dokusunu kullanır; UV'si metre cinsindendir, dokunun bir karesi KAYA_BOY metre olur */
+const taban = (ad: string) => { const a = ad.split('@')[0]; return a === 'kayalik' ? 'kaya' : a; }, KAYA_BOY = 3.4;
 export const zaman = { value: 0 };
 const BOS: string[] = [];
 
@@ -33,13 +34,13 @@ function yaziDoku(s: string) { const c = document.createElement('canvas'); c.wid
 interface Secenek { map: THREE.Texture | null; isik?: THREE.Texture; kose?: boolean; renk: THREE.Color; gunes: V3; seffaf?: boolean }
 /** Ada göre ışıksız malzeme: doku, ışık haritası, tekrarsız karışım, parlama, su */
 function malzeme(ad: string, o: Secenek) {
-  const su = ad === 'su' || ad === 'deniz', lamba = ad.startsWith('isik-'), m = new THREE.MeshBasicMaterial({ name: ad, map: o.map, color: ad.includes('@') ? new THREE.Color('#' + ad.split('@')[1]).multiplyScalar(1.3) : o.map ? '#ffffff' : o.renk, vertexColors: !!o.kose && !su && !lamba, side: ad.startsWith('ic-') ? THREE.FrontSide : THREE.DoubleSide });
+  const su = ad === 'su' || ad === 'deniz', kayalik = ad.startsWith('kayalik'), lamba = ad.startsWith('isik-'), m = new THREE.MeshBasicMaterial({ name: ad, map: o.map, color: kayalik ? o.renk : ad.includes('@') ? new THREE.Color('#' + ad.split('@')[1]).multiplyScalar(1.3) : o.map ? '#ffffff' : o.renk, vertexColors: !!o.kose && !su && !lamba, side: ad.startsWith('ic-') ? THREE.FrontSide : THREE.DoubleSide });
   if (o.isik && !su && !lamba) { m.lightMap = o.isik; m.lightMapIntensity = Math.PI * LIGHT_SCALE; }
   if (lamba) { m.color.multiplyScalar(2.2); m.toneMapped = false; return m; }
-  const te = o.map ? TEKRARSIZ[ad] : undefined, pa = PARLAK[ad], G = `vec3(${o.gunes.map((v) => v.toFixed(3)).join(',')})`;
+  const te = o.map ? TEKRARSIZ[kayalik ? 'kaya' : ad] : undefined, pa = PARLAK[ad], G = `vec3(${o.gunes.map((v) => v.toFixed(3)).join(',')})`;
   if (te === undefined && !pa && !su) return m;
   m.onBeforeCompile = (s) => {
-    if (te !== undefined) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `{ vec2 u = vMapUv; vec3 O = vec3(${te}); vec3 a = texture2D(map, u).rgb / O, b = texture2D(map, mat2(0.8, 0.6, -0.6, 0.8) * u * 0.31 + 0.37).rgb / O, c = texture2D(map, mat2(0.6, -0.8, 0.8, 0.6) * u * 0.083 + 0.71).rgb / O; float y = clamp(length(fwidth(u)) * 7.0, 0.0, 1.0); a = mix(a, vec3(dot(a, vec3(0.333))) , 0.3); vec3 t = mix(a, vec3(1.0), y * 0.8) * mix(vec3(1.0), b, 0.6) * mix(vec3(1.0), c, 0.6); diffuseColor.rgb *= t${o.kose ? '' : ' * O'}; }`);
+    if (te !== undefined) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `{ vec2 u = vMapUv${kayalik ? ` / ${KAYA_BOY}` : ''}; vec3 O = vec3(${te}); vec3 a = texture2D(map, u).rgb / O, b = texture2D(map, mat2(0.8, 0.6, -0.6, 0.8) * u * 0.31 + 0.37).rgb / O, c = texture2D(map, mat2(0.6, -0.8, 0.8, 0.6) * u * 0.083 + 0.71).rgb / O; float y = clamp(length(fwidth(u)) * 7.0, 0.0, 1.0); a = mix(a, vec3(dot(a, vec3(0.333))) , 0.3); vec3 t = mix(a, vec3(1.0), y * 0.8) * mix(vec3(1.0), b, 0.6) * mix(vec3(1.0), c, 0.6); diffuseColor.rgb *= t${o.kose || kayalik ? '' : ' * O'}; }`);
     if (pa || su) {
       s.uniforms.uT = zaman;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn;').replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * normal);');
@@ -55,7 +56,7 @@ function malzeme(ad: string, o: Secenek) {
             outgoingLight += (gokYansi(R) * ${['altin', 'bakir', 'pirinc', 'bronz'].includes(ad) ? 'diffuseColor.rgb * 2.0' : '1.0'}) * L * ${pa?.toFixed(3) ?? '0.0'} * (0.12 + 0.88 * F); }\n#include <opaque_fragment>`);
     }
   };
-  m.customProgramCacheKey = () => `yer-${su ? ad : ''}-${te ?? ''}-${pa ?? ''}-${o.kose ? 1 : 0}-${su ? G : ''}-${['altin', 'bakir', 'pirinc', 'bronz'].includes(ad)}`; return m;
+  m.customProgramCacheKey = () => `yer-${su ? ad : ''}-${te ?? ''}-${pa ?? ''}-${o.kose ? 1 : 0}-${kayalik}-${su ? G : ''}-${['altin', 'bakir', 'pirinc', 'bronz'].includes(ad)}`; return m;
 }
 const meshler = (o: THREE.Object3D) => { const L: THREE.Mesh[] = []; o.traverse((q) => { if ((q as THREE.Mesh).isMesh) L.push(q as THREE.Mesh); }); return L; };
 const hazir = (t: THREE.Texture, tekrar: boolean) => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; t.wrapS = t.wrapT = tekrar ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; };

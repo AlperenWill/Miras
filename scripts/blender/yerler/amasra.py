@@ -53,10 +53,12 @@ def evler():
     # Fatih Camii (kiliseden çevrilme): dış
     y = CY; B.push(tr(CX, y, CZ)); a, d, H = 5.4, 7.8, 5.6; AL = 'almasik'
     for k, (p, q) in enumerate((((-a, d), (a, d)), ((a, d), (a, -d)), ((a, -d), (-a, -d)), ((-a, -d), (-a, d)))):
-        M, L = cerceve(p, q); B.push(M); O = PEN(k, L); duvar(B, AL, L, -2.5, (lambda x: H + 2.0 * (1 - abs(x - a) / a)) if k in (0, 2) else H, O, adim=1.35); [pencere(B, o, d=.7, sove='kesme') for o in O if o['y0'] > .1]; [soveler(B, 'kesme', o, .3, .08, alt=False) for o in O if o['y0'] < .1]; B.box('kesme', (L / 2, H - .1, .06), (L + .1, .2, .2)) if k in (1, 3) else None; B.pop()
+        M, L = cerceve(p, q); B.push(M); O = PEN(k, L); duvar(B, AL, L, -2.5, (lambda x: H + 2.0 * (1 - abs(x - a) / a)) if k in (0, 2) else H, O, adim=1.35); [pencere(B, o, d=.3, sove='kesme') for o in O if o['y0'] > .1]; [soveler(B, 'kesme', o, .3, .08, alt=False) for o in O if o['y0'] < .1]; B.box('kesme', (L / 2, H - .1, .06), (L + .1, .2, .2)) if k in (1, 3) else None; B.pop()
     B.push(ry(pi / 2)); besik(B, -d - .3, d + .3, -a - .3, a + .3, H, 2.05) if False else None; B.pop()
     for s in (-1, 1): B.face('kiremit', [(s * (a + .45), H - .12, d + .35), (s * (a + .45), H - .12, -d - .35), (0, H + 2.12, -d - .35), (0, H + 2.12, d + .35)], [(0, 0), (2 * d + .7, 0), (2 * d + .7, a * 1.1), (0, a * 1.1)], toward=V(s * 9, 99, 0)); B.face('ahsap', [(s * (a + .45), H - .16, d + .35), (s * (a + .45), H - .16, -d - .35), (s * a * .9, H + .06, -d - .35), (s * a * .9, H + .06, d + .35)], toward=V(s * 9, -99, 0))
-    B.lathe(AL, [(1.9, -2.5), (1.9, 4.2)], (0, 0, -d), 20); B.lathe('kiremit', [(2.2, 4.15), (0, 5.5)], (0, 0, -d), 20); minare(B, 'kesme', a + 1.3, d - 1.2, -1.5, 19, .95, 2.3, 4.6); basamak(B, (0, d + .1, .03), (0, d + 1.6, z1(CX, CZ + d + 1.7) - y), 3, 'tas', .17, 1, False) if z1(CX, CZ + d + 1.7) < y - .15 else None; B.pop()
+    W_a = np.linspace(pi, 2 * pi, 13); P = lambda q, r, y: (r * cos(q), y, -d + r * math.sin(q))   # apsis: yarım silindir, içeri taşmaz
+    for q, u in zip(W_a, W_a[1:]): m = V(9 * cos((q + u) / 2), 1, -d + 9 * math.sin((q + u) / 2)); B.face(AL, [P(q, 1.9, -2.5), P(u, 1.9, -2.5), P(u, 1.9, 4.2), P(q, 1.9, 4.2)], [(q * 1.9, 0), (u * 1.9, 0), (u * 1.9, 6.7), (q * 1.9, 6.7)], toward=m); B.face('kiremit', [P(q, 2.2, 4.15), P(u, 2.2, 4.15), (0, 5.5, -d)], [(q * 2.2, 0), (u * 2.2, 0), ((q + u) * 1.1, 2.5)], toward=V(m[0], 99, m[2]))
+    minare(B, 'kesme', a + 1.3, d - 1.2, -1.5, 19, .95, 2.3, 4.6); basamak(B, (0, d + .1, .03), (0, d + 1.6, z1(CX, CZ + d + 1.7) - y), 3, 'tas', .17, 1, False) if z1(CX, CZ + d + 1.7) < y - .15 else None; B.pop()
     return B
 CY = 8.75; PEN = lambda k, L: [dict(x0=L / 2 - .75, x1=L / 2 + .75, y0=0, y1=2.2, b='kemer')] if k == 0 else [dict(x0=L * q - .35, x1=L * q + .35, y0=1.7, y1=3.1, b='kemer') for q in (.18, .5, .82)] if k in (1, 3) else [dict(x0=L / 2 + q - .35, x1=L / 2 + q + .35, y0=1.7, y1=3.1, b='kemer') for q in (-3.3, 3.3)]
 def ic():

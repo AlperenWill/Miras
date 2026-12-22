@@ -37,11 +37,11 @@ def kalkan(B, a, b, y, h, g, t, O, m, ustm):
     B.pop()
 def kilise(B, x, z, a, w, l, h, ton, tohum):
     """Tek nefli taş kilise: kesme taş köşeli moloz duvar, yarım yuvarlak apsis (yerel -z), beşik tonozun ayakta kalan kısmı"""
-    y = z1(x, z); f = lambda *_: y; W = dok(x, z, a); t = .85; r = random.Random(tohum); R = w * .56; sy = h - 1.5; P = lambda L, qs: [dict(x0=L * q - .32, x1=L * q + .32, y0=y + 1.9, y1=y + 3.1, b='kemer', k=8) for q in qs]
+    y = z1(x, z); f = lambda *_: y; W = dok(x, z, a); t = .85; r = random.Random(tohum); R = w * .56; sy = h - 1.5; rk = max(1.36, w - t - 1.15); P = lambda L, qs: [dict(x0=L * q - .32, x1=L * q + .32, y0=y + 1.9, y1=y + 3.1, b='kemer', k=8) for q in qs]
     kp = dict(x0=w - .75, x1=w + .75, y0=y - .1, y1=y + 2.25, b='kemer', k=14); on = [kp, dict(x0=w - .3, x1=w + .3, y0=y + 3.55, y1=y + 4.3, b='kemer', k=8)]
-    if ton > 0: kalkan(B, W((-w, l)), W((w, l)), y, h, 1.25, t, on, T2, T)
+    if ton > 0: kalkan(B, W((-w, l)), W((w, l)), y, h, rk - .11, t, on, T2, T)
     else: surd(B, f, W((-w, l)), W((w, l)), t, h - .8, on[:1], False, tohum, T2, T, 1.5, .55); M, L = cerceve(W((-w, l)), W((w, l))); B.push(M); soveler(B, KS, kp, .24, .07, alt=False); B.pop()
-    for p, q, hh in (((w, l - .03), (w, -l + .03), (h, h) if ton == 1 else (h - 1.9, h) if ton else (h - 1.2, h - 2.4)), ((-w, -l + .03), (-w, l - .03), (h, h) if ton == 1 else (h, h - 1.3) if ton else (h - .4, h - 1.8))):
+    for p, q, hh in (((w - .03, l - .03), (w - .03, -l + .03), (h, h) if ton == 1 else (h - 1.9, h) if ton else (h - 1.2, h - 2.4)), ((-w + .03, -l + .03), (-w + .03, l - .03), (h, h) if ton == 1 else (h, h - 1.3) if ton else (h - .4, h - 1.8))):
         O = P(2 * l, (.22, .5, .78)); surd(B, f, W(p), W(q), t, hh, O, False, tohum + 3 + int(p[0] > 0), T2, T, 1.5, .06 if ton == 1 else .4, (y, y)); M, L = cerceve(W(p), W(q)); B.push(M); [soveler(B, KS, o, .16, .05) for o in O]; B.pop()
     for s in (-1, 1): p, q = ((w, -l), (R, -l)) if s > 0 else ((-R, -l), (-w, -l)); surd(B, f, W(p), W(q), t, h + .1 if ton else h - 1.6, [], False, tohum + 8, T2, T, 1.5, .1, (y, y))
     Q = np.linspace(0, pi, 11); ha = sy + .2 if ton else 2.6; [surd(B, f, W(((R + .62) * cos(p), -l - (R + .62) * math.sin(p))), W(((R + .62) * cos(q), -l - (R + .62) * math.sin(q))), .62, ha, [dict(x0=.08, x1=.42, y0=y + 1.3, y1=y + 2.1)] if i == 4 and False else [], False, 0, T2, T, 1.5, 0 if ton else .3, (y, y)) for i, (p, q) in enumerate(zip(Q, Q[1:]))]
@@ -55,15 +55,15 @@ def kilise(B, x, z, a, w, l, h, ton, tohum):
                 for e0, e1 in zip(th, th[1:]): B.face(m, [p(q0, e0), p(q1, e0), p(q1, e1), p(q0, e1)], [(q0 * rr, e0 * rr), (q1 * rr, e0 * rr), (q1 * rr, e1 * rr), (q0 * rr, e1 * rr)], smooth=True, **({'toward': V(0, ha, -l)} if ic else {'out': V(0, ha, -l)}))
         iw = w - t; ze = -l + 2 * l * ton - (t if ton == 1 else 0); o = dict(x0=-iw, x1=iw, y0=sy, y1=sy, b='kemer'); og = dict(x0=-w - .1, x1=w + .1, y0=h - .05, y1=h - .05)
         kk = dict(x0=w - R, x1=w + R, y0=0, y1=ha, b='kemer', k=16)
-        for z_, s in ((-l + .02, 0), (-l - .8, 1)): B.push(tr(-w, 0, z_)) if s == 0 else B.push(tr(w, 0, z_) @ ry(pi)); duvar(B, 'siva' if s == 0 else T2, 2 * w, h - .3, lambda q: h + 1.25 * (1 - abs(q - w) / w), [kk], adim=w / 6); B.pop()
+        for z_, s in ((-l + .02, 0), (-l - .8, 1)): B.push(tr(-w, 0, z_)) if s == 0 else B.push(tr(w, 0, z_) @ ry(pi)); duvar(B, 'siva' if s == 0 else T2, 2 * w, h - .3, lambda q: h + (rk - .11) * (1 - abs(q - w) / w), [kk], adim=w / 6); B.pop()
         B.push(tr(-w, 0, -l + .02)); soge(B, KS, dict(kk, y0=ha - .02), .84, esik=False); B.pop()
         n = 6; ZB = np.linspace(-l + .02, ze, n + 1)
         for i, (za, zb) in enumerate(zip(ZB, ZB[1:])): tonoz(B, 'siva' if ton == 1 else ('siva', T)[i > 3], -iw, iw, za, zb, sy, 'kemer', 16)
         [B.face(T2, [(s * iw, sy - .02, -l), (s * iw, sy - .02, ze), (s * (iw + .02), sy - .02, ze), (s * (iw + .02), sy - .02, -l)], toward=V(0, -99, 0)) for s in (-1, 1)]
-        for s in (-1, 1): B.face('levha' if False else HR if ton == 1 else boya('#6f7f4a', 'cim'), [(s * (w + .3), h - .02, -l - .3), (s * (w + .3), h - .02, ze), (0, h + 1.36, ze), (0, h + 1.36, -l - .3)], [(0, 0), (l * 2, 0), (l * 2, w), (0, w)], toward=V(s * 9, 999, 0)); B.box(KS, (s * (w + .12), h - .1, (ze - l) / 2), (.3, .16, ze + l)) if ton == 1 else None
+        for s in (-1, 1): B.face('levha' if False else HR if ton == 1 else boya('#6f7f4a', 'cim'), [(s * (w + .3), h - .02, -l - .3), (s * (w + .3), h - .02, ze), (0, h + rk, ze), (0, h + rk, -l - .3)], [(0, 0), (l * 2, 0), (l * 2, w), (0, w)], toward=V(s * 9, 999, 0)); B.box(KS, (s * (w + .12), h - .1, (ze - l) / 2), (.3, .16, ze + l)) if ton == 1 else None
         if ton < 1:   # kırık tonozun kesiti
             K = np.linspace(-1, 1, 15)
-            for u, v in zip(K, K[1:]): B.face(T, [(iw * u, sy + iw * math.sqrt(max(0, 1 - u * u)), ze), (iw * v, sy + iw * math.sqrt(max(0, 1 - v * v)), ze), (w * v, h + 1.3 * (1 - abs(v)), ze), (w * u, h + 1.3 * (1 - abs(u)), ze)], toward=V(0, 3, 99))
+            for u, v in zip(K, K[1:]): B.face(T, [(iw * u, sy + iw * math.sqrt(max(0, 1 - u * u)), ze), (iw * v, sy + iw * math.sqrt(max(0, 1 - v * v)), ze), (w * v, h + (rk - .06) * (1 - abs(v)), ze), (w * u, h + (rk - .06) * (1 - abs(u)), ze)], toward=V(0, 3, 99))
     ka = [(r.uniform(-w + 1.1, w - 1.1), r.uniform(-l + 2, l - 2.4)) for _ in range(26 if ton < 1 else 5)]; [abs(p) > 1.25 and B.box(KS if i % 3 == 0 else T, (p, .16 + (i % 2) * .1, q), (r.uniform(.3, .75), r.uniform(.22, .42), r.uniform(.28, .5)), (r.uniform(-.3, .3), r.uniform(0, 3), r.uniform(-.3, .3))) for i, (p, q) in enumerate(ka)]
     K = [(0, .5, 0, .06, .05, .05, .05), (-.16, .36, .16, .36, .045, .045, .05)] + [(.23 * cos(q), .3 + .23 * math.sin(q), .23 * cos(q + .4), .3 + .23 * math.sin(q + .4), .028, .028, .04) for q in np.linspace(0, 5.9, 16)]
     B.box(KS, (0, 3.0, l + .02), (.78, .7, .16)); B.push(tr(0, 2.7, l + .105)); kabart(B, KS, .7, .6, 30, 26, K); B.pop(); B.pop()
@@ -71,7 +71,7 @@ def ev1(B, i, x, z, a, w, d, cati):
     """Tek katlı taş ev: cati 0 yıkık, 1 ahşap hartama, 2 paslı sac"""
     y = z1(x, z); f = lambda *_: y; W = dok(x, z, a); r = random.Random(40 + i); t = .62; h = 2.5 if cati else r.uniform(1.7, 2.7); kp = lambda L: dict(x0=L * .5 - .5, x1=L * .5 + .5, y0=y - .1, y1=y + 2.0); pn = lambda L, q: dict(x0=L * q - .34, x1=L * q + .34, y0=y + .95, y1=y + 1.75)
     hs = [(2.6, 2.6)] * 4 if cati else [(2.75, r.uniform(2.2, 2.8)), (r.uniform(1.4, 2.6), r.uniform(1.6, 2.7)), (r.uniform(1.9, 2.8), r.uniform(1.2, 2.6)), (r.uniform(.7, 2.2), 2.5)]
-    for k, (p, q) in enumerate((((-w, d), (w, d)), ((w, d - .03), (w, -d + .03)), ((w, -d), (-w, -d)), ((-w, -d + .03), (-w, d - .03)))):
+    for k, (p, q) in enumerate((((-w, d), (w, d)), ((w - .03, d - .03), (w - .03, -d + .03)), ((w, -d), (-w, -d)), ((-w + .03, -d + .03), (-w + .03, d - .03)))):
         L = 2 * w if k % 2 == 0 else 2 * d; O = [kp(L), pn(L, .2), pn(L, .8)] if k == 0 else [pn(L, .5)] if k == 1 and min(hs[1]) > 2.1 else []; surd(B, f, W(p), W(q), t, hs[k], O, False, i * 7 + k, T if i % 2 else T2, T, 1.5, .04 if cati else .22, (y, y)); M, _ = cerceve(W(p), W(q)); B.push(M)
         for o in O: B.box(KS if i % 2 else 'eski-ahsap', ((o['x0'] + o['x1']) / 2, o['y1'] + .13, -.24), (o['x1'] - o['x0'] + .6, .24, .62))
         B.pop()
@@ -120,7 +120,7 @@ def uzak():
             U.pop()
     return U
 def model(): return {'kilise': kiliseler(), 'koy': koy(), 'yol': yol(), 'uzak-koy': uzak()}
-LAMBA = [(-19, z1(-19, 36.5) + 1.9, 36.5, 26, W_, .15), (33.5, z1(33.5, 16) + 3.2, 16, 60, (1, .93, .84), .3), (14.5, z1(14.5, -33) + 2.8, -33, 75, (1, .9, .78), .3)]
+LAMBA = [(-19, z1(-19, 36.5) + 1.9, 36.5, 95, W_, .2), (33.5, z1(33.5, 16) + 3.2, 16, 110, (1, .93, .84), .3), (14.5, z1(14.5, -33) + 2.8, -33, 125, (1, .9, .78), .3)]
 def serp(r):
     L = []; ac = lambda x, z: float(icy(np.array(x), np.array(z))); bos = lambda x, z, m: all(math.hypot(x - p[0], z - p[1]) > max(p[3], p[4]) + m for p in PAD); UZ = ((118, 40), (126, -46), (-104, 26), (-60, -168))
     for _ in range(3400):

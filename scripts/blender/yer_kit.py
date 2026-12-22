@@ -771,13 +771,14 @@ def mahzen(B, sx, sz, sy, z1, w=2.2, l=4.2, ic=None, zem='tas', ustm='moloz', su
     x0, x1, a, b = sx - w, sx + w, sz - l, sz + l; ic = ic or boya('#b98f76', 'siva'); o = dict(x0=w - .6, x1=w + .6, y0=sy + 1.0, y1=sy + 2.0)
     for p, q, O in (((x0, a), (x1, a), []), ((x1, b), (x0, b), [o]), ((x0, b), (x0, a), []), ((x1, a), (x1, b), [])): M, L = cerceve(p, q); B.push(M); duvar(B, ic, L, sy, sy + 2.0, O); B.pop()
     tonoz(B, ton, x0, x1, a, b, sy + 2.0, 'kemer', 14); w_ = dict(x0=-w, x1=w, y0=0, y1=sy + 2.0, b='kemer')
-    for z_, s in ((a, 0), (b, pi)): B.push(tr(sx, 0, z_) @ ry(s)); duvar(B, ustm, 2 * w, sy + 2.0, lambda x: max(sy + 2.0, ust(w_, x)), [dict(x0=-.6, x1=.6, y0=sy + 2.0, y1=sy + 3.0)] if s else [], x0=-w, adim=w / 6); B.pop()
+    for z_, s in ((a, 0), (b, pi)): B.push(tr(sx, 0, z_) @ ry(s)); duvar(B, ustm, 2 * w, sy + 2.0, lambda x: sy + 2.0 + min(w, ust(w_, x) - sy - 2.0 + .25), [dict(x0=-.6, x1=.6, y0=sy + 2.0, y1=sy + 3.7)] if s else [], x0=-w, adim=w / 6); B.pop()
     yatay(B, zem, [(x0, a), (x1, a), (x1, b), (x0, b)], sy); [B.box(zem, (sx, sy + .165 * k, b - .3 - .5 * (3 - k)), (1.3, .33 * k, .62)) for k in (1, 2, 3)]
     if su: yatay(B, 'su', [(x0, a), (x1, a), (x1, b - 2.6), (x0, b - 2.6)], sy + .16); B.box(zem, (sx, sy + .1, b - 2.6), (2 * w, .3, .3))
     yt = z1(sx, b + 8.2); basamak(B, (sx, b + .05, sy + 1.0), (sx, b + 7.4, yt), 1.2, zem, .22, .3, False)
-    for s in (-1, 1): p, q_ = ((sx + s * .6, b), (sx + s * .6, b + 7.6)); B.face(ustm, [(p[0], sy + .9, p[1]), (q_[0], sy + .9, q_[1]), (q_[0], yt + .1, q_[1]), (p[0], yt + .5, p[1])], toward=V(sx, sy + 3, b + 4)); B.box(ustm, (sx + s * .85, yt + .22, b + 3.8), (.5, .5, 7.8))
-    B.face(ustm, [(sx - .6, sy + 3.0, b), (sx + .6, sy + 3.0, b), (sx + .6, yt + .5, b), (sx - .6, yt + .5, b)], toward=V(sx, sy + 3, b + 9)); B.box(ustm, (sx, yt + .22, b - .2), (2.2, .5, .5))
-mahzenkes = lambda x, z, sx, sz, w=2.2, l=4.2: ((np.abs(x - sx) < w + .5) & (z > sz - l - .4) & (z < sz + l + .4)) | ((np.abs(x - sx) < .9) & (z > sz + l - .2) & (z < sz + l + 7.4))
+    for s in (-1, 1): p, q_ = ((sx + s * .6, b), (sx + s * .6, b + 7.6)); B.face(ustm, [(p[0], sy + .9, p[1]), (q_[0], sy + .9, q_[1]), (q_[0], yt, q_[1]), (p[0], yt, p[1])], toward=V(sx, sy + 3, b + 4)); B.box(ustm, (sx + s * 1.0, yt + .22, b + 3.8), (.84, .5, 7.8))
+    yk = max(yt + .04, sy + 2.0 + w + .14); B.box(zem, (sx, yk - .06, (a + b) / 2 - .3), (2 * w + 1.6, .12, b - a + 1.4)); [B.face(ustm, [(u[0], yk - .02, u[1]), (v[0], yk - .02, v[1]), (v[0], yk - 1.2, v[1]), (u[0], yk - 1.2, u[1])], toward=V(*m)) for u, v, m in (((x0 - .75, a - .95), (x1 + .75, a - .95), (sx, yk, -999)), ((x0 - .75, a - .95), (x0 - .75, b), (-999, yk, sz)), ((x1 + .75, a - .95), (x1 + .75, b), (999, yk, sz)), ((x0 - .75, b - .02), (sx - 1.1, b - .02), (sx, yk, 999)), ((sx + 1.1, b - .02), (x1 + .75, b - .02), (sx, yk, 999)))]   # tonozun üstünü örten taş döşeme
+    B.face(ustm, [(sx - .6, sy + 3.7, b), (sx + .6, sy + 3.7, b), (sx + .6, yt + .5, b), (sx - .6, yt + .5, b)], toward=V(sx, sy + 3, b + 9)); B.box(ustm, (sx, yt + .22, b - .2), (2.84, .5, .5))
+mahzenkes = lambda x, z, sx, sz, w=2.2, l=4.2: ((np.abs(x - sx) < w + .5) & (z > sz - l - .4) & (z < sz + l + .4)) | ((np.abs(x - sx) < 1.15) & (z > sz + l - .2) & (z < sz + l + 7.4))
 def caveah(x, z, cx, cz, yaw, R0, N, RS=.74, HS=.41, PO=.9):
     """Küçük tiyatronun arazi yüksekliği: (yükseklik, R, içeride mi). Seyir yeri yerel -z yanında yarım daire"""
     c, s = math.cos(yaw), math.sin(yaw); X, Z = x - cx, z - cz; u, v = X * c - Z * s, X * s + Z * c; R = np.hypot(u, v); return np.where(R < R0 + 1.0, 0, PO + np.clip((R - R0 - 1.0) / RS, 0, N) * HS), R, v

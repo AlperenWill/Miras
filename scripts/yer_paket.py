@@ -10,6 +10,8 @@ Image.MAX_IMAGE_PIXELS = None; AD, CAL = sys.argv[1:3]; MOD = sys.argv[3] if len
 def isik(ad):
     a = np.load(f'{SRC}/{ad}-ham.npy').astype(np.float32); bos = a.sum(-1) <= 0; lum = np.log(a.mean(-1) + .02); med = median_filter(lum, 3); hot = np.abs(lum - med) > .45
     for c in range(3): m = median_filter(a[..., c], 3); a[..., c][hot] = m[hot]
+    lum = np.log(a.mean(-1) + .02); hot = lum - median_filter(lum, 7) > .45   # 2-3 piksellik parlak benekler
+    for c in range(3): m = median_filter(a[..., c], 7); a[..., c][hot] = m[hot]
     dolu = (~bos).astype(np.float32); K5 = [(dy, dx) for dy in range(-2, 3) for dx in range(-2, 3)]
     for r, sg in ((1, .55), (2, .32), (4, .22), (8, .16)):   # kılavuz: hafif yumuşatılmış parlaklık. Gürültüyü siler, gölge kenarını korur
         gv = gaussian_filter(a.mean(-1) * dolu, 1.1 if r < 4 else 1.6) / np.maximum(gaussian_filter(dolu, 1.1 if r < 4 else 1.6), 1e-3); lum = np.log(gv + .02); num = np.zeros_like(a); den = np.zeros_like(lum)
