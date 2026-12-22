@@ -125,19 +125,24 @@ Doğrulanamayan ya da yaklaşık olanlar: gövde çapı (~16,4 m) ve duvar kalı
 yaygın olarak verilen değerler, birincil kaynakla doğrulanmadı. Yükseklik kaynağa göre 62,59 m (külahsız) ya da 66,9 m (külahla).
 Zindan geçidinin biçimi, armaların yeri ve merdivenin basamak sayısı **kurgusaldır**. Hezarfen'in uçuşu kanıtlanmamış bir efsanedir ve oyunda öyle anlatılır.
 
-**Teras manzarası — gerçek şehir verisi:** Kulenin 262–2300 m çevresindeki ~19 900 bina gerçek taban çizgisinden yükseltilir
-(`OsmCity.tsx`, `galata-binalar.bin`). Dışbükey ve 1500 m²'den küçük tabanların çoğu kırma kiremit çatı alır (mahya uzun eksende),
-kalanı düz damdır; cepheler dört üsluptan biridir (Beyoğlu apartmanı, panjurlu ev, balkonlu beton, sade).
-Zemin iki gerçek kuşbakışı dokudur: yakın 4,8 km kare ~1,2 m/px (`galata-zemin-yakin.jpg`: yol sınıfına göre genişlikte sokaklar,
-park/çimen/mezarlık, ağaç tepeleri; 3B binaların altında çatı değil koyu temas gölgesi) ve uzak 9 km kare ~4,4 m/px (`galata-zemin.jpg`).
-~9 600 ağaç gerçek ağaç noktaları, ağaç sıraları ve park/mezarlık alanlarından yerleştirilir (`galata-agaclar.bin`; mezarlıklarda servi;
-park içindeki konumlar rastgele, tohumlu). Su maskesi gerçek kıyı çizgisidir (`waterMask.ts`, ±4,8 km, 15 m hücre).
-Üretim betikleri: `scripts/galata_binalar.py`, `scripts/galata_zemin.py`, `scripts/galata_agac.py`, `scripts/galata_su.py`
-(Overture Maps 2026-12-16 sürümü, anonim S3; zemin için transportation/segment de kullanılır).
-Bina yükseklikleri çoğunlukla **temsilîdir**: verilerin ~%2'sinde kat sayısı ya da yükseklik var, kalanına kimliğinden türetilen 3–7 kat verilir.
-Çatı biçimi de veriden değil, tabandan türetilir. 2300 m'nin ötesini silüet şeritleri doldurur. Telefonda kare hızı ölçülmedi
-(tümü yüklendiğinde binalar ~690 bin köşe / ~295 bin üçgen, 5 çizim çağrısı; düşük kademe yakından uzağa ilk 10 000 binayı ve 3 000 ağacı alır;
-zemin dokuları ~3,8 MB indirme).
+**Teras manzarası — gerçek şehir verisi:** Kulenin 262–4300 m çevresindeki ~53 300 bina gerçek taban çizgisinden yükseltilir
+(`OsmCity.tsx`, `galata-binalar.bin`; 1,5 km'den sonra taban sadeleştirilir, 35 m²'den küçükler atılır). Dışbükey ve 1500 m²'den küçük tabanların çoğu
+kırma kiremit çatı alır, kalanı düz damdır; cepheler dört üsluptan biridir.
+- **İçi boş kabuk:** seyirci hep kulede olduğu için kuleden görünmeyen duvar ve çatı yüzleri hiç üretilmez, köşe verisi sıkıştırılır (44 → 24 bayt) ve şehir altı
+  dilime bölünür (yalnız bakılan yön çizilir). Ölçülen: 53 268 bina 932 bin köşe / 389 bin üçgen / 21 MB; aynı şehir dolu olsa 1 736 bin köşe / 735 bin üçgen / 38 MB.
+  Kademeye göre ilk 18 000 (2,3 km), 39 600 (3,4 km) ya da hepsi yüklenir; kalan uzaklığı silüet şeritleri doldurur.
+- **Ağaçlar:** ~64 600 ağaç; konumlar gerçek ağaç noktaları, ağaç sıraları ve park/orman/mezarlık alanlarından (alan içindekiler rastgele, tohumlu).
+  Her biri Blender'da modellenmiş ağacın saydam görüntüsüdür ve kameraya döner (ağaç başına 2 üçgen). Tür dağılımı temsilîdir; mezarlıklarda servi.
+- **Yollar:** ~500 km gerçek yol çizgisi araziye oturan şeritlere çevrilir (`Roads.tsx`, `galata-yollar.bin`): kaldırım, bordür, şerit çizgisi. Genişlikler yol sınıfından
+  tahmindir. Araçlar temsilîdir. Altındaki zemin dokuları: yakın 4,8 km ~1,2 m/px, uzak 9 km ~4,4 m/px. Su maskesi gerçek kıyı çizgisidir (`waterMask.ts`).
+
+Bina yükseklikleri çoğunlukla **temsilîdir**: verilerin ~%2'sinde kat sayısı ya da yükseklik var, kalanına kimliğinden türetilen 3–7 kat verilir; çatı biçimi tabandan türetilir.
+Üretim: `scripts/galata_binalar.py`, `galata_agac.py`, `galata_yol.py`, `galata_zemin.py`, `galata_su.py` (Overture Maps 2026-12-16, anonim S3); ağaç modeli
+`scripts/blender/galata_agac_model.py`. Telefonda kare hızı ölçülmedi.
+
+**Dükkânlar (3B):** `scripts/blender/galata_dukkan.py` 20 tür mağaza içini (ışığı hesaplanmış, tek dokulu) ve ortak cephe parçalarını (dört cephe biçimi, tente, masa, saksı, pano, stand) modeller;
+`scripts/galata_dukkan_paket.py` oyuna hazırlar. `Shopfronts.tsx` her işletmeye türüne uygun içi, kimliğinden türetilen cephe ve rengi verir: 24 m'den yakındakiler gerçek 3B'dir ve
+türün modeli ilk gerektiğinde indirilir (0,1–0,6 MB), uzaktakilerin içi önden çekilmiş görüntüdür. **Tasarımlar temsilîdir**; tür gerçektir, hiçbir mağazanın iç ya da dış kopyası değildir.
 
 ## Kaynaklar
 - [Overture Maps — buildings / base (OpenStreetMap + Microsoft ML Buildings, ODbL)](https://docs.overturemaps.org/) · [© OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright)

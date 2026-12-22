@@ -300,7 +300,7 @@ function Intro({ blocks }: { blocks: number }) {
     if (tall) camera.rotateX(-0.22);
   });
   // arka plan: oyunun geçtiği meydan ve şehir (terastan görülenle aynı sahne), kule modeli ortada
-  return <TerracePanorama shadows={false} blocks={blocks} />;
+  return <TerracePanorama shadows={false} blocks={blocks} eye={255} />;
 }
 
 /* ================= Arayüz parçaları ================= */

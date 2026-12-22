@@ -270,3 +270,35 @@ describe('Galata: 8. kat salonu ve teras tek mekân', () => {
     }
   });
 });
+
+describe('Galata: içi boş şehir ve yollar', () => {
+  const yukle = async (f: string) => { const { readFileSync } = await import('fs'), b = readFileSync('public/galata-kulesi/' + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
+  it('binalar yakından uzağa sıralı, bildirilen yarıçaplar veriye uyar', async () => {
+    const O = await import('../src/app/games/galata/OsmCity'), list = O.parseFootprints(await yukle('galata-binalar.bin'));
+    expect(list.length).toBeGreaterThan(50000);
+    const orta = (f: { pts: [number, number][] }) => Math.hypot(f.pts.reduce((a, q) => a + q[0], 0) / f.pts.length, f.pts.reduce((a, q) => a + q[1], 0) / f.pts.length);
+    for (const blocks of [500, 1100]) expect(Math.abs(orta(list[O.cityCount(blocks) - 1]) - O.cityRadius(blocks))).toBeLessThan(60);
+    expect(orta(list[list.length - 1])).toBeLessThan(O.OSM_R + 60);
+  });
+  it('kuleden görünen duvarlar kalır, arkası dönük olanlar üretilmez', async () => {
+    const { buildCity } = await import('../src/app/games/galata/OsmCity');
+    const kutu = { pts: [[400, -10], [420, -10], [420, 10], [400, 10]] as [number, number][], h: 15 };
+    const n = (eye: number) => { const out: number[][] = []; for (const s of buildCity([kutu], () => false, eye)) for (const g of s.walls) if (g) for (let i = 0; i < g.attributes.position.count; i += 4) out.push([Math.round(g.attributes.normal.getX(i)), Math.round(g.attributes.normal.getZ(i))]); return out; };
+    expect(n(9)).toEqual([[-1, 0]]);   // yalnız kuleye bakan yüz
+    expect(n(1e6)).toHaveLength(4);
+  });
+  it('yollar çözülür, şeritler sudan geçmez ve araziye oturur', async () => {
+    const R = await import('../src/app/games/galata/Roads'), { terrainY } = await import('../src/app/games/galata/Skyline'), roads = R.parseRoads(await yukle('galata-yollar.bin'));
+    expect(roads.length).toBeGreaterThan(5000); for (const y of roads) { expect(y.k).toBeLessThan(4); expect(y.p.length).toBeGreaterThan(1); }
+    const P = R.buildRoads(roads.slice(0, 400), 3000).attributes.position; for (let i = 0; i < P.count; i += 7) expect(P.getY(i) - terrainY(P.getX(i), P.getZ(i))).toBeGreaterThan(0.3);
+  });
+});
+
+describe('Galata: 3B dükkânlar', () => {
+  it('her türün cephesi ve içi dosyada vardır', async () => {
+    const { existsSync } = await import('fs'), M2 = await import('../src/app/games/galata/meydan'), S = await import('../src/app/games/galata/Shopfronts');
+    for (const k of Object.keys(M2.TURLER)) expect(S.DUZEN[k as keyof typeof S.DUZEN], k).toBeTruthy();
+    for (const [ics] of Object.values(S.DUZEN)) for (const t of ics) for (const e of ['glb', 'webp']) expect(existsSync(`public/galata-kulesi/dukkan/ic-${t}.${e}`), t).toBe(true);
+    for (const f of ['dukkan/cephe.glb', 'dukkan/onden.webp', 'agac/agac.glb', 'agac/agac-atlas.webp', 'agac/yaprak.webp']) expect(existsSync('public/galata-kulesi/' + f), f).toBe(true);
+  });
+});

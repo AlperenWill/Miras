@@ -12,7 +12,8 @@ import { isWater, toLocal } from './panorama';
 import { cityMapTexture } from './cityMap';
 import { Skyline, Terrain, landHeight } from './Skyline';
 import SquareScene from './SquareScene';
-import OsmCity, { OSM_R, OsmTrees } from './OsmCity';
+import OsmCity, { OSM_R, OsmTrees, cityCount, cityRadius } from './OsmCity';
+import Roads from './Roads';
 
 const SUN_BEARING = 250, SUN_ELEV = 4;   // ekim–kasım gün batımına yakın (yaklaşık)
 const deg = Math.PI / 180;
@@ -20,8 +21,8 @@ export const SUN_DIR = new THREE.Vector3(Math.sin(SUN_BEARING * deg) * Math.cos(
 const EXTENT = 9000;
 const GROUND_URL = `${import.meta.env.BASE_URL}galata-kulesi/galata-zemin.jpg`;   // EXTENT m'lik kare, üst kenar kuzey
 const NEAR_URL = `${import.meta.env.BASE_URL}galata-kulesi/galata-zemin-yakin.jpg`, NEAR_EXTENT = 4800;   // ≈1,2 m/px; sokaklar, ağaçlar
-/** Gerçek binalar (OsmCity) 2300 m'ye kadar; ötesini silüet halkaları (CityBands) doldurur */
-const BAND_R0 = 2360, BAND_R1 = 4300, BAND_STEP = 120, BAND_H = 34;
+/** Gerçek binaların bittiği yerden (cihaza göre 2,3–4,3 km) sonrasını silüet halkaları doldurur */
+const BAND_R1 = 4300, BAND_STEP = 120, BAND_H = 34;
 
 /**
  * Silüet dokusu: bitişik nizam cepheler (krem/bej tonlar, pencere sıraları), kiremit çatı ve yer yer servi/ağaç; üstü saydam.
@@ -47,11 +48,12 @@ function bandTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
 }
 /** Uzak şehir: kuleyi çevreleyen iç içe silüet şeritleri (her 120 m'de bir); tepeleri izler, su ve anıt çevrelerinde boşluk bırakır */
-function CityBands() {
+function CityBands({ from }: { from: number }) {
   const { geo, mat } = useMemo(() => {
     const pos: number[] = [], uv: number[] = [], nrm: number[] = [];
     const tex = bandTexture();
     let ring = 0;
+    const BAND_R0 = from + 60;
     for (let R = BAND_R0; R <= BAND_R1; R += BAND_STEP, ring++) {
       const seg = Math.ceil((2 * Math.PI * R) / 40), da = (2 * Math.PI) / seg, uOff = ring * 0.37;
       for (let i = 0; i < seg; i++) {
@@ -73,7 +75,7 @@ function CityBands() {
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
     geo.computeBoundingSphere();
     return { geo, mat: new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, roughness: 0.9, side: THREE.DoubleSide }) };
-  }, []);
+  }, [from]);
   useEffect(() => () => { geo.dispose(); mat.map?.dispose(); mat.dispose(); }, [geo, mat]);
   return <mesh geometry={geo} material={mat} />;
 }
@@ -126,7 +128,8 @@ function Ships() {
   );
 }
 
-export default function TerracePanorama({ shadows, blocks }: { shadows: boolean; blocks: number }) {
+/** `eye`: kameranın kuleden en çok uzaklığı (giriş ekranında uzaktan dönülür); şehrin görünmeyen yüzleri buna göre atılır */
+export default function TerracePanorama({ shadows, blocks, eye }: { shadows: boolean; blocks: number; eye?: number }) {
   const fallback = useMemo(() => cityMapTexture(EXTENT, blocks >= 1100 ? 2048 : 1024, OSM_R), [blocks]);
   // gerçek kuşbakışı zemin (binalar, parklar, sokaklar; scripts/galata_zemin.py); yüklenene kadar prosedürel doku
   const [real, setReal] = useState<THREE.Texture | null>(null), [near, setNear] = useState<THREE.Texture | null>(null);
@@ -147,9 +150,10 @@ export default function TerracePanorama({ shadows, blocks }: { shadows: boolean;
       {/* Meydanın ötesi: kıyıya göre şehir dokusu, binalar, tarihi yapılar, deniz, gemiler */}
       <Terrain texture={ground} extent={EXTENT} near={near} nearExtent={NEAR_EXTENT} />
       <Water />
-      <OsmCity max={Math.round(blocks * 20)} skip={nearMonument} />
-      <OsmTrees max={Math.round(blocks * 6)} />
-      <CityBands />
+      <OsmCity max={cityCount(blocks)} skip={nearMonument} eye={eye} />
+      <Roads blocks={blocks} />
+      <OsmTrees max={blocks * 36} />
+      {cityRadius(blocks) < BAND_R1 - 100 && <CityBands from={cityRadius(blocks)} />}
       <Skyline />
       <Ships />
     </group>
