@@ -2,7 +2,7 @@
 Ölçüler: dış 64 × 32 m, cephe ~12 m, duvar 1,40 m, 16 sütun, 25 göz, tonoz ~9,5 m, mihrap kubbesi içten 18 m, külah tepesi 25 m (kaynaklar docs/yerler/divrigi.md).
 Göz aralıkları, darüşşifa odaları ve batı kapılarının oymaları temsilîdir. Kuzey kapı gerçek taramadır (rmark, CC BY 4.0)."""
 from yer_kit import *
-KT = 'kumtasi'; Z1 = -1.4; ZM = -38.6; XI = 14.6
+KT = 'kumtasi'; gy.TILE.update({'img:d-dokuma': 1.0, 'img:d-kundekari': 1.2}); gy.MATS.update({'img:d-dokuma': ('#bfa97f', .95, 0), 'img:d-kundekari': ('#6d4527', .7, 0)}); Z1 = -1.4; ZM = -38.6; XI = 14.6
 SX = [-14.6, -9.3, -3.9, 3.9, 9.3, 14.6]; SZ = [-1.4, -8.6, -15.8, -23.0, -30.2, -38.6]
 TARAMA = ['kapi']
 TARAMA_KUR = dict(kapi=dict(M=[[1, 0, 0, .35], [0, 1, 0, 6.98], [0, 0, 1, .73], [0, 0, 0, 1]], ucgen=110000, doku=4096, sil=lambda x, y, z, r, g, b: ((np.abs(x) < .95) & (y > .04) & (y < 2.95) & (z < -1.08)) | (z < -2.0) | ((np.abs(x + .3) > 7.15) & (y > .1)) | (y < -1.0) | ((y < -.3) & (z > 4.2))))
@@ -21,8 +21,7 @@ def dis():
     cep((16, 0), (16, -64), [dict(x0=18.55, x1=20.25, y0=0, y1=2.9), dict(x0=51.1, x1=52.9, y0=0, y1=2.9)] + P); [pencere(B, o, d=.5, sove=KT, kasa=None) for o in P]
     B.push(tr(19.4, 0, 1.5)); B.push(tr(0, 0, 0)); tackapi(B, KT, 9.6, 12.6, 1.6, 4.3, 2.9, kd=1.45, bordur=3, sira=8); B.pop()
     for s in (-1, 1):                                                                  # dokuma gibi örülü yan yüzler
-        for i in range(9):
-            for j in range(3): B.push(tr(s * (2.62 + j * .5), 2.2 + i * .82, .03) @ rz(pi / 4 + (i + j) % 2 * pi / 2)); B.box(KT, (0, 0, 0), (.5, .13, .1)); B.box(KT, (0, .2, 0), (.5, .1, .08)); B.pop()
+        for a, w, h, u in ((2.97, .5, 10.9, 0), (3.75, .5, 11.6, .5)): B.face('img:d-dokuma', [(s * a - w / 2, .3, .035), (s * a + w / 2, .3, .035), (s * a + w / 2, h, .035), (s * a - w / 2, h, .035)], [(u, .3 / 4.16), (u + .5, .3 / 4.16), (u + .5, h / 4.16), (u, h / 4.16)], toward=V(0, 5, 99))
         rozet(B, KT, s * 3.3, 9.9, .02, .62, 8, .16); B.lathe(KT, [(.2, 0), (.2, .4), (.13, .5), (.13, 5.2), (.2, 5.4), (.26, 5.9), (.2, 6)], (s * 2.02, 0, .12), 10)
     B.pop()
     B.push(tr(52, 0, 1.9)); o, z = kademe(B, KT, 13.6, 14.6, 1.95, 9.2, 5.2, 5.6, 5, 1.55, boru=.13)
@@ -46,7 +45,7 @@ def dis():
     M, L = cerceve((-21, 33), (-21, -70)); [B.box('moloz', (-21.4, y, z), (.8, h, l)) for y, h, z, l in ((.4, 3.6, -18, 103),)]; B.box('moloz', (39.6, -.5, -19), (.6, 1.6, 104)); B.box('moloz', (9.5, -.5, 33.4), (61, 1.6, .6)); [bank(B, x, z, a, -.88) for x, z, a in ((30, -10, pi / 2), (30, -32, pi / 2), (30, -50, pi / 2), (-12, 14, 0), (12, 14, 0))]; levha(B, 6.5, 20, .3, -.88, 'Divriği Ulu Camii|ve Darüşşifası · 1228'); levha(B, 25, -44, pi / 2 - .3, -.88, 'Darüşşifa')
     return B
 def cami():
-    B = Builder(); oda(B, -XI, XI, ZM, Z1, 0, 9.85, KT, 'doseme', None, {'s': [dict(x0=XI - .95, x1=XI + .95, y0=0, y1=2.95)], 'e': [dict(x0=18.05 - 0, x1=19.75, y0=0, y1=2.9)] , 'w': [dict(x0=6.6, x1=8, y0=3.4, y1=5.6, b='sivri')]})
+    B = Builder(); oda(B, -XI, XI, ZM, Z1, 0, 9.85, KT, 'doseme', None, {'n': [dict(x0=XI - .95, x1=XI + .95, y0=0, y1=3.0, b='kemer')], 's': [dict(x0=XI - .95, x1=XI + .95, y0=0, y1=2.95)], 'e': [dict(x0=18.05 - 0, x1=19.75, y0=0, y1=2.9)] , 'w': [dict(x0=6.6, x1=8, y0=3.4, y1=5.6, b='sivri')]})
     # duvar kalınlığı içindeki geçitler ve kanatlar
     for M, w, h, d in ((tr(0, 0, Z1), 1.9, 2.95, 1.9), (tr(XI, 0, -19.45) @ ry(-pi / 2), 1.7, 2.9, 1.5)):
         B.push(M @ ry(pi)); k = dict(x0=-w / 2, x1=w / 2, y0=0, y1=h); soge(B, KT, k, d, 0); soveler(B, KT, k, .28, .1, 0, alt=False); B.pop()
@@ -77,22 +76,18 @@ def cami():
     B.lathe(KT, [(3.6, 0), (3.6, 1.2), (1.3, 2.6), (1.3, 3.1)], (0, 11.6, cz), 8, (0, pi / 8, 0), inward=True); B.lathe('isik-beyaz', [(1.3, 0), (0, .02)], (0, 14.6, cz), 8, (0, pi / 8, 0), inward=True)
     B.lathe('doseme', [(1.9, 0), (1.9, .16), (1.6, .16), (1.6, .02), (0, .02)], (0, 0, cz), 8, (0, pi / 8, 0))
     # mihrap: dev palmetler, iç içe nişler
-    B.push(tr(0, 0, ZM + .7)); o, z = kademe(B, KT, 7.0, 9.4, .7, 4.6, 2.2, 3.3, 4, 1.2, boru=.12); B.push(tr(0, 0, z - .3)); B.lathe(KT, [(1.1, 0), (1.1, 3.4), (.95, 4), (.5, 4.5), (0, 4.7)], (0, 0, 0), 20, inward=True); B.pop()
+    B.push(tr(0, 0, ZM + .7)); o, z = kademe(B, KT, 7.0, 9.4, .7, 4.6, 2.2, 3.3, 4, 1.2, boru=.12); apsis(B, KT, 0, .95, 3.0, z=-.7, seg=18); yatay(B, 'doseme', [(-.95 * cos(q), -.7 - .95 * sin(q)) for q in np.linspace(0, pi, 14)], .004)
     for s in (-1, 1):
         for y in (1.4, 3.4, 5.6, 7.7):
             for q in range(5): a = -1.1 + q * .55; B.push(tr(s * 2.95 + sin(a) * .42, y + cos(a) * .5 - .15, .1) @ rz(-a)); B.lathe(KT, [(0, -.4), (.13, -.15), (.16, .1), (0, .42)], (0, 0, 0), 8); B.pop()
             B.lathe(KT, [(0, -.55), (.17, -.35), (.12, .1)], (s * 2.95, y - .1, .1), 8)
     rozet(B, KT, 0, 8.3, .02, .55, 12, .2); B.pop()
     # abanoz minber
-    B.push(tr(5.6, 0, ZM + .15)); W = 'eski-ahsap'; n = 11
+    B.push(tr(5.6, 0, ZM + .15)); W = 'ahsap'; n = 11
     for i in range(n): B.box(W, (0, .26 * (i + .5), 3.9 - .27 * i - .14), (1.0, .26 * (i + 1) * 0 + .26, .29))
     for s in (-1, 1):
-        B.face(W, [(s * .52, 0, .1), (s * .52, 0, 4.0), (s * .52, 2.86, .95), (s * .52, 2.86, .1)], toward=V(s * 99, 1, 2)); B.tube(W, [(s * .52, 1.0, 4.0), (s * .52, 3.85, .95), (s * .52, 3.85, .1)], .05, 6)
+        B.face('img:d-kundekari', [(s * .52, 0, .1), (s * .52, 0, 4.0), (s * .52, 2.86, .95), (s * .52, 2.86, .1)], [(.1 / 1.2, 0), (4.0 / 1.2, 0), (.95 / 1.2, 2.86 / 1.2), (.1 / 1.2, 2.86 / 1.2)], toward=V(s * 99, 1, 2)); B.tube(W, [(s * .53, .04, .1), (s * .53, .04, 4.0), (s * .53, 2.86, .95), (s * .53, 2.86, .1)], .05, 6); B.tube(W, [(s * .52, 1.0, 4.0), (s * .52, 3.85, .95), (s * .52, 3.85, .1)], .05, 6)
         for i in range(12): zz = 3.8 - i * .27; y0 = (4 - zz) * .94; B.box(W, (s * .52, y0 + .5, zz), (.04, .95, .04))
-        for i in range(7):
-            for j in range(4):
-                zz, yy = .5 + i * .5, .3 + j * .62
-                if yy < (3.9 - zz) * .9: B.push(tr(s * .55, yy, zz) @ ry(s * pi / 2)); B.box(W, (0, 0, 0), (.3, .3, .05), (0, 0, pi / 4)); B.box(W, (0, 0, .02), (.3, .3, .05)); B.pop()
         B.box(W, (s * .5, 4.6, .5), (.08, 3.4, .08)); B.box(W, (s * .5, 1.35, 4.05), (.12, 2.7, .12))
     B.box(W, (0, 2.75, 4.05), (1.2, .25, .16)); B.box(W, (0, 2.8, .5), (1.05, .1, .9)); kulah(B, W, 0, .5, 6.3, .55, 1.4, 8, .1); B.pop()
     # şah mahfili (güneydoğu köşesi)

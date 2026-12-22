@@ -1,5 +1,6 @@
 /** Tokat Yazmacılar Hanı: metin ve görünüm. Model: scripts/blender/yerler/tokat.py */
 import type { Yer } from '../shared/yer/tur';
+import YazmaBas from './YazmaBas';
 
 const K1 = { title: 'Tokat360: Yazmacılar Hanı', url: 'https://www.tokat360.com/mekan/turistik-tarihi-yer/han/merkez/yazmacilar-hani-p21' };
 const K2 = { title: 'DergiPark: Tokat yazmacılığı ve motifleri', url: 'https://dergipark.org.tr/en/download/article-file/4084582' };
@@ -15,7 +16,7 @@ const yer: Yer = {
     { id: 'avlu', name: 'Kuruyan yazmalar', kicker: 'Avlu', at: [-1, -9.4], y: 0.02, reach: 5, mark: [-1, 4.6, -12], source: K1, text: 'Basılan bez boyasını tutsun diye asılıp kurutulurdu. Hanın üstü açık avlusu bu iş için biçilmiş kaftan. (İplerin düzeni temsilîdir.)' },
     { id: 'dukkan', name: 'Yazmacı dükkânı', kicker: 'Dar kumaş, bol renk', at: [4.95, -1.6], y: 0.03, reach: 3, mark: [4.95, 1.4, -4.6], source: K2, text: 'Yazma, elde kalıpla basılmış ince pamuklu bezdir: başörtüsü, bohça, yorgan yüzü olur. Tokat yazmasında koyu kırmızı, lacivert ve siyah zeminler öne çıkar. (Dükkânın içi temsilîdir.)' },
     { id: 'boyalar', name: 'Boyacının çuvalları', kicker: 'Kökten renk', at: [-4.95, -2.2], y: 0.03, reach: 3, mark: [-4.95, 1.0, -4.4], source: K2, text: 'Kök boya kırmızı, cehri sarı, çivit lacivert verirdi. Renkler Tokat’ta bir sanayiydi: 15. yüzyıldan başlayarak kentte pamuklu dokuma ve boyama yaygınlaştı. (Çuvallar temsilîdir.)' },
-    { id: 'baski', name: 'Baskı tezgâhı', kicker: 'Karakalem', at: [-3.4, -20.9], y: 0.03, reach: 3.4, mark: [-3.4, 1.0, -22.3], source: K3, text: 'Önce desenin siyah çizgileri basılır, buna karakalem denir. Kalıp boyalı keçeye bastırılır, beze oturtulur, yumrukla vurulur. Tezgâhtaki yazma yarım: sıradaki kalıbın yeri belli.' },
+    { id: 'baski', name: 'Baskı tezgâhı', kicker: 'Karakalem', at: [-3.4, -20.9], y: 0.03, reach: 3.4, mark: [-3.4, 1.0, -22.3], source: K3, etkinlik: YazmaBas, text: 'Önce desenin siyah çizgileri basılır, buna karakalem denir. Kalıp boyalı keçeye bastırılır, beze oturtulur, yumrukla vurulur. Tezgâhtaki yazma yarım: sıradaki kalıbın yeri belli.' },
     { id: 'ihlamur', name: 'Ihlamur kalıplar', kicker: 'Kalıp', at: [5.2, -20.9], y: 0.03, reach: 3, mark: [5.2, 1.0, -22.3], source: K4, text: 'Kalıplar genellikle ıhlamur ağacından oyulur: yumuşaktır, kolay oyulur ve boyayı iyi tutar. Ağaç kesildikten sonra yaklaşık bir yıl kurutulur; bir kalıbın oyulması günler sürebilir.' },
     { id: 'boya', name: 'Taş boya havuzları', kicker: 'Üst kat', at: [-2.4, -22.6], y: 3.7, reach: 3, mark: [-2.7, 4.4, -23.9], source: K1, text: 'Üst kattaki odalarda taştan boya havuzları bulunur. Ağır taş tekneleri yukarıda tutmak kolay iş değil; ama boya burada, kurutma revağının hemen yanındaydı. (Havuzların biçimi temsilîdir.)' },
     { id: 'kalem', name: 'Elvan', kicker: 'Çok renkli', at: [2.3, -21.4], y: 3.7, reach: 3, mark: [2.3, 4.4, -22.9], source: K1, text: 'Karakalem yazma siyah beyazdır. Çizgilerin arası renklerle doldurulunca elvan olur. Sol masada karakalem, sağ masada aynı desenin elvan hâli duruyor.' },

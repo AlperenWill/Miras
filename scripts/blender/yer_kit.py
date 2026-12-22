@@ -308,7 +308,7 @@ def tackapi(B, mat, W, H, D, w, kapih, kd=1.8, z=0, bordur=3, kmat=None, kav=Non
     nh = kapih + 1.2; kh = kav or min(w * .95, H - nh - .8); o = dict(x0=-w / 2, x1=w / 2, y0=0, y1=nh, b='sivri'); o['y1'] = nh + kh - w / 2 * 1.12; B.push(tr(0, 0, z)); duvar(B, mat, W, 0, H, [o], x0=-W / 2, adim=1.4)
     for s in (-1, 1): B.face(mat, [(s * W / 2, 0, 0), (s * W / 2, 0, -D), (s * W / 2, H, -D), (s * W / 2, H, 0)], toward=V(s * 99, 1, 0)); B.face(mat, [(s * w / 2, 0, 0), (s * w / 2, 0, -kd), (s * w / 2, nh, -kd), (s * w / 2, nh, 0)], toward=V(0, 1, 0))
     B.face(mat, [(-W / 2, H, 0), (W / 2, H, 0), (W / 2, H, -D), (-W / 2, H, -D)], toward=V(0, 999, 0)); k = dict(x0=-kapiw / 2, x1=kapiw / 2, y0=0, y1=kapih); B.push(tr(0, 0, -kd)); duvar(B, mat, w, 0, nh + kh, [k], x0=-w / 2); B.pop()
-    B.push(tr(0, nh, 0)); mukarnas(B, kmat or mat, w, kd, kh, sira); B.pop(); g = (W - w) / 2
+    soge(B, mat, dict(o, x0=o['x0'] - .03, x1=o['x1'] + .03, y0=nh), kd + .02, esik=False); B.push(tr(0, nh, 0)); mukarnas(B, kmat or mat, w, kd, kh, sira); B.pop(); g = (W - w) / 2
     for i in range(bordur):
         a = w / 2 + g * (i + .55) / (bordur + .4); t = .1 + .05 * (i % 2); b_ = g / (bordur + .4) * .32; top = H - g * (bordur - i - .3) / (bordur + .4) * .9
         for s in (-1, 1): B.box(mat, (s * a, top / 2, t / 2), (b_, top, t)); n = int(top / (b_ * 1.6)); [B.box(mat, (s * a, (j + .5) * top / n, t + .012), (b_ * .62, b_ * .62, .05), (0, 0, pi / 4)) for j in range(n)]

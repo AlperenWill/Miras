@@ -116,7 +116,7 @@ function Oyun({ yer, J, nav, onExit }: { yer: Yer; onExit: () => void } & Veri) 
           {!S.card && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Joystick ya da WASD ile yürü · parıltılı ayrıntıya yaklaş, E ile incele<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} photo={yer.foto[S.card.id]} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
+        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.etkinlik ? <><p>{S.card.text}</p><S.card.etkinlik /></> : S.card.text} source={S.card.source} photo={yer.foto[S.card.id]} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
         {!S.started && <StartSheet kicker={yer.giris.kicker} title={yer.giris.title} intro={yer.giris.intro} controls={CONTROLS} note={yer.giris.note} cta={yer.giris.cta} ctaIcon={<Footprints size={18} />}
           onStart={() => { audio.unlock(); S.set({ started: true }); }} onExit={onExit} />}
         {S.started && done && !S.endShown && !S.card && <EndSheet kicker={yer.ad} title={yer.son.title} text={yer.son.text} stayLabel={yer.son.kal} onStay={() => S.set({ endShown: true })} onExit={onExit} onRestart={restart} />}

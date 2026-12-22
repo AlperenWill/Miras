@@ -1,10 +1,10 @@
 /** Bir yer oyununun metni ve ayarları. Üç boyutlu içerik scripts/blender/yerler/<id>.py dosyasından gelir. */
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { Photo } from '../photo';
 import type { Nav } from './nav';
 
 export type V3 = [number, number, number];
-export interface Durak { id: string; name: string; kicker: string; /** oyuncunun durduğu yer; y birden çok katlı yerlerde o katın kotu */ at: [number, number]; y?: number; reach: number; text: string; source: { title: string; url: string }; /** parıltının yeri */ mark: V3 }
+export interface Durak { id: string; name: string; kicker: string; /** oyuncunun durduğu yer; y birden çok katlı yerlerde o katın kotu */ at: [number, number]; y?: number; reach: number; text: string; source: { title: string; url: string }; /** parıltının yeri */ mark: V3; /** kartın içinde oynanan küçük etkinlik */ etkinlik?: ComponentType }
 export interface Yer {
   id: string; /** VR ve erişilebilirlik etiketi */ ad: string; accent: string; arka: string;
   bas: { yaw: number; pitch?: number };

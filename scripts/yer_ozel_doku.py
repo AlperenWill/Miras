@@ -162,6 +162,31 @@ def cankiri_tuz_magarasi():
     N = 1536; y, x = np.mgrid[0:N, 0:N] / N; f = lambda o, t, k: (lambda q: (q - q.mean()) / (q.std() + 1e-6))(np.asarray(Image.fromarray(fbm(512, 512, o, t, k, .55).astype(np.float32)).resize((N, N), Image.BICUBIC))); w = .006 * f(3, 11, 2) + .006 * np.sin(2 * pi * (2 * x + .3)) + .007 * np.abs(((x * 5) % 1) - .5) * 2; Y = (y + w) % 1; r = np.random.default_rng(6); b = np.zeros_like(Y)
     for _ in range(60): c, g, s = r.random(), r.uniform(.002, .009), r.choice([-1, 1, -.7, .8]); d = np.abs(((Y - c + .5) % 1) - .5); b += s * np.exp(-(d / g) ** 2)
     n, m = f(40, 5, 5), f(9, 8, 4); v = .82 + .075 * np.tanh(b) + .035 * n + .03 * m; kr = f(120, 21, 2); v = v + .10 * np.clip(kr - 1.7, 0, 1); k = np.clip(-b * .5, 0, 1)[..., None]; c = v[..., None] * (np.array([1.0, .985, .95]) * (1 - k) + np.array([.80, .79, .80]) * k); Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/d-bant.webp', quality=88)
+def hankin(P, tet):
+    """Çokgenin kenar ortalarından içe tet açısıyla giren şeritler: komşu şeritler buluşur (geçme yıldız). Döner: [(M, K, N)] kırık çizgileri"""
+    n = len(P); C = np.mean(P, 0); R = []
+    for i in range(n):
+        a, b, c = (np.array(P[(i + k) % n], float) for k in range(3)); m, q = (a + b) / 2, (b + c) / 2; e = (b - a) / np.hypot(*(b - a)); s = np.sign(e[0] * (C - a)[1] - e[1] * (C - a)[0]); d = e * cos(tet) + s * sin(tet) * np.array([-e[1], e[0]]); v = b - C; w = m - C; t = (w[1] * v[0] - w[0] * v[1]) / (d[0] * v[1] - d[1] * v[0]); R.append((m, m + t * d, q))
+    return R
+def sekizli(p, W, H, tet=1.18):
+    """Sekizgen + kare döşemesi üstünde geçme: (çokgenler, kırık çizgiler); p: yineleme, kenarlarda kesintisiz"""
+    L = p / (1 + 2 ** .5); K = [cokgen((i * p, j * p), L / 2 / math.sin(pi / 8), 8, pi / 8) for i in range(int(W / p) + 2) for j in range(int(H / p) + 2)]; Q = [cokgen(((i + .5) * p, (j + .5) * p), L / 2 ** .5, 4, 0) for i in range(-1, int(W / p) + 2) for j in range(-1, int(H / p) + 2)]
+    return K, Q, [k for P in K + Q for k in hankin(P, tet)]
+def divrigi():
+    # batı kapısının dokuma gibi oyması (1.04 × 4.16 m; sol yarı sık, sağ yarı seyrek) ve minberin geçme panosu; desenler temsilîdir
+    B_ = []
+    for x0, p, r in ((-.52, .26, .013), (0, .52, .022)):
+        for a, b, c in sekizli(p, .52, 4.16)[2]:
+            for u, v in ((a, b), (b, c)):
+                if -.03 < u[0] < .55 and -.03 < v[0] < .55: B_.append((x0 + min(.52, max(0, u[0])), u[1], x0 + min(.52, max(0, v[0])), v[1], r, r, .05))
+        B_ += [(x0 + q, y, x0 + q, y + .0001, r * 1.9, r * 1.9, .045) for q in (np.arange(int(.52 / p) + 1) * p) for y in np.arange(int(4.16 / p) + 1) * p]
+    kabartma('d-dokuma', 1.04, 4.16, B_, px=390, renk='#bfa97f', tohum=17, asin=.25, guc=4.2)
+    N = 1024; k = N / 1.2; im = Image.new('RGB', (N, N), '#4a2f1c'); d = ImageDraw.Draw(im); K, Q, C = sekizli(.4, 1.2, 1.2); f = lambda P: [(x * k, N - y * k) for x, y in P]
+    for P in K: d.polygon(f(P), fill='#5d3b22')
+    for P in K: c = np.mean(P, 0); H_ = [q for m, q, _ in hankin(P, 1.18)]; M_ = [m for m, _, _ in hankin(P, 1.18)]; d.polygon(f([z for a, b in zip(M_, H_) for z in (a, b)]), fill='#7d5230'); d.polygon(f(yildizp(c, .062, .036, 8)), fill='#a87a48')
+    for P in Q: d.polygon(f(P), fill='#6d4527'); c = np.mean(P, 0); d.polygon(f(cokgen(c, .03, 4)), fill='#b08a58')
+    for w, r in ((26, '#24150c'), (17, '#8a5c36'), (5, '#b0804f')): [d.line(f(q), fill=r, width=w, joint='curve') for q in C]
+    bitir('d-kundekari', im, N, N, .08, .12, 88)
 def mahmutbey():
     # kiriş ve konsollar için dört kalem işi kuşağı (2 m × 4·25 cm, yatayda kesintisiz); desenler temsilîdir
     W, H = 2048, 1024; im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im); h = H // 4; LAC, KIR, YES, ALT, AK, SIY = '#1d2f55', '#8e2a20', '#35603f', '#d19a3c', '#ece0c4', '#1c1713'
