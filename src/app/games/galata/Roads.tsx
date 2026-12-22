@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
+import { dunya } from './dunya';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { isWater } from './panorama';
 import { terrainY } from './Skyline';
@@ -65,7 +66,7 @@ function Cars({ roads, moving, parked }: { roads: Yol[]; moving: number; parked:
     return { mesh, run, put };
   }, [roads, moving, parked]);
   useEffect(() => () => { S.mesh.geometry.dispose(); (S.mesh.material as THREE.Material).dispose(); S.mesh.dispose(); }, [S]);
-  useFrame(({ clock }) => { const t = clock.elapsedTime; S.run.forEach((k, i) => { const d = (k.o + t * k.v) % k.L; S.put(i, k.p, k.dir > 0 ? d : k.L - d, k.dir, k.lane); }); S.mesh.instanceMatrix.needsUpdate = true; });
+  useFrame(({ clock }) => { if (!dunya.uzakAcik) return; const t = clock.elapsedTime; S.run.forEach((k, i) => { const d = (k.o + t * k.v) % k.L; S.put(i, k.p, k.dir > 0 ? d : k.L - d, k.dir, k.lane); }); S.mesh.instanceMatrix.needsUpdate = true; });
   return <primitive object={S.mesh} />;
 }
 let cache: Promise<ArrayBuffer> | null = null;

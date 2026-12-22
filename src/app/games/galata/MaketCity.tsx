@@ -27,9 +27,9 @@ export function MaketCity({ at: [x, z], max = 5000 }: { at: [number, number]; ma
   useEffect(() => { let dead = false, made: THREE.BufferGeometry | null = null; fetch(OSM_CITY_URL).then((r) => r.arrayBuffer()).then((b) => { if (dead) return; made = build(b, max); setGeo(made); }).catch(() => {}); return () => { dead = true; made?.dispose(); }; }, [max]);
   return (
     <group position={[x, TOP_Y, z]}>
-      {geo && <mesh geometry={geo}><meshBasicMaterial vertexColors side={THREE.DoubleSide} /></mesh>}
-      <mesh position={[0, 0.045, 0]}><cylinderGeometry args={[0.012, 0.013, 0.09, 16]} /><meshBasicMaterial color="#d9c49c" /></mesh>
-      <mesh position={[0, 0.112, 0]}><coneGeometry args={[0.0135, 0.045, 16]} /><meshBasicMaterial color="#8d979c" /></mesh>
+      {geo && <mesh geometry={geo}><meshBasicMaterial vertexColors side={THREE.DoubleSide} fog={false} /></mesh>}
+      <mesh position={[0, 0.045, 0]}><cylinderGeometry args={[0.012, 0.013, 0.09, 16]} /><meshBasicMaterial color="#d9c49c" fog={false} /></mesh>
+      <mesh position={[0, 0.112, 0]}><coneGeometry args={[0.0135, 0.045, 16]} /><meshBasicMaterial color="#8d979c" fog={false} /></mesh>
     </group>
   );
 }

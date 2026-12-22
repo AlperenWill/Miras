@@ -7,9 +7,13 @@ Bağımsız bir oyundur: kodu ayrı bir parça olarak yalnızca bu sayfada indir
 ```
 src/app/games/galata/
   GalataTowerGame.tsx   ana bileşen: bölüm akışı, dokunma/klavye girdileri, arayüz, giriş sahnesi
-  store.ts              Zustand durumu (bölüm, bakılan dükkânlar, bulunan armalar, dinlenen vitrinler, manzaralar; "tamamlandı" kalıcı)
+  store.ts              Zustand durumu (bölüm, kat, bulunan armalar, dinlenen vitrinler, manzaralar; "tamamlandı" kalıcı)
   SquareScene.tsx       0. meydan: kulenin dibindeki sokaklar, dükkân cepheleri, kalabalık
   meydan.ts             meydan ve sokak düzeni, yürünebilir alan, kule kapısı, dükkânlar (saf, test edilir)
+  dunya.ts              tek dünya: meydan, şehir ve katlar bir kez kurulur; her karede görünürlük ve yükseklik (kapı/merdiven geçişinde kararma yok)
+  basamak.ts            katların yüksekliği, düz ve sarmal merdivende konum → yükseklik ve kat (saf, test edilir)
+  katlar.ts             kat yükleyici: komşu katları önceden indirir, çözer, ekran kartına gönderir
+  katMalzeme.ts         katların malzemesi: hazır ışık haritası + odaya göre düzeltilmiş yansıma
   DungeonScene.tsx      1. zindan: fener spot ışığı + fener shader'ı (armalar yalnızca koninin içinde görünür)
   dungeon.ts            zindan ölçüleri, armalar, koni tespiti (saf, test edilir)
   StaircaseMechanic.ts  2. merdiven: sarmal yükseklik, nefes, pencereler (saf, test edilir)
@@ -31,14 +35,14 @@ src/app/pages/GalataPage.tsx   rota; tests/galata.test.ts
 
 ## Bölümler ve mekanik gerekçeleri
 Kontroller her bölümde aynı: masaüstünde WASD/oklar yürür, fareyle basılı tutup sürükleyerek bakılır (imleç kilitlenmez; isteyen Ayarlar'dan açar);
-Oyun **dışarıda, kulenin dibindeki meydanda** başlar; kule kapısından girilince zindana inilir.
-kapılar hep açıktır (görevler isteğe bağlı) ve ≡ menüden istenen bölüme (meydan, zindan, merdiven, sergi, teras) geçilir;
+Oyun **dışarıda, kulenin dibindeki meydanda** başlar; basamaklardan çıkılıp açık kapıdan **yürüyerek** 0. kata girilir (kararma ve yükleme ekranı yok).
+Görevler isteğe bağlıdır; ≡ menüden istenen bölüme geçilir;
 telefonda sol joystick yürür, ekranın geri kalanında sürükleme bakar. Kamera, yürüme ve bölüm kuralları `Player.tsx`'te,
 saf hareket mantığı `firstPerson.ts`'te.
 
 | Bölüm | Mekanik | Neden |
 |---|---|---|
-| Meydan (Kuledibi) | Kulenin dibindeki kalabalık meydanda ve ondan çıkan 5 sokakta (Galip Dede, Yüksek Kaldırım, Camekan, Galata Kulesi Sokağı, Büyük Hendek) yürü; bir dükkânın vitrinine yaklaşıp bakınca "Dükkâna bak" (E) kartı açar (125 duraktan 4'üne bakmak görevdir, zorunlu değil); kule kapısına yürüyünce içeri girilir | Kuleye gelen herkes önce Kuledibi'nin kalabalığından geçer; çevredeki esnaf (müzik aletçileri, simitçi, kahvehane) kulenin bugünkü hayatıdır |
+| Meydan (Kuledibi) | Kulenin dibindeki kalabalık meydanda ve ondan çıkan 5 sokakta (Galip Dede, Yüksek Kaldırım, Camekan, Galata Kulesi Sokağı, Büyük Hendek) yürü; dükkânlara yalnızca bakılır (inceleme kartı yok), kahve masalarına oturulur; kule kapısından yürüyerek içeri girilir | Kuleye gelen herkes önce Kuledibi'nin kalabalığından geçer; çevredeki esnaf (müzik aletçileri, simitçi, kahvehane) kulenin bugünkü hayatıdır |
 | Zindan (Ceneviz) | Odada serbest dolaş; fener baktığın yere düşer; 3 gizli armaya feneri 1,2 sn tut; sonra ışıklı kapıya yürü | 16. yy'da kule zindandı; karanlık + tek ışık yavaş ve dikkatli bakmayı öğretir |
 | Merdiven | Sarmal merdiveni yürüyerek çık (konumun açısından basamak yüksekliği). Çıkmak nefes harcar; nefes azalınca adımlar ağırlaşır, durunca (pencere önünde daha hızlı) dolar. 3 sahanlık penceresinden bakınca kulenin tarihinden bir an anlatılır | Dar sarmalı çıkmak yorucudur; nefes molası tempoyu yavaşlatır, pencereler molayı ödüllendirir |
 | Sergi (Osmanlı → Cumhuriyet) | Salonda dolaş; vitrine yaklaşıp bakınca "İncele" (E); 4 vitrin bitince terasa çıkan kapıya yürü | Müze katında beceri değil dinleme istenir |
@@ -52,14 +56,14 @@ Kısa tutulan nefes cezasız tekrarlanır. Kaydıramayanlar için ekranda "basam
 - Dükkânlar kulenin çevresindeki **gerçek işletmelerdir** (`dukkanlar.ts`, 122 işletme + Ceneviz Cafe): ad ve adres [Overture Maps Places](https://docs.overturemaps.org/guides/places/) 2026-12-16 sürümünden, tür verinin kategorisine bakılarak elle yazıldı, sıra ve kaldırım gerçek konumdan (`scripts/galata_dukkanlar.py`). Aralıklar açıldığı için metre metre aynı yerde değildir; aynı türdekiler aynı vitrin çizimlerini paylaşır. **Cephe, vitrin ve tabela tasarımı temsilîdir**, logo kullanılmaz. Bir işletme kapanmış ya da taşınmış olabilir (tek tek doğrulanmadı). Haritada adı olmayan cepheler tabelasızdır. Simit arabası temsilîdir; Galata Mevlevîhanesi gerçekte kuleden ~400 m uzaktadır, Galip Dede Caddesi'nin ucuna kondu.
 - Kalabalık uğultusu, martılar ve sokak müziği notaları Web Audio ile sentezlenir (ses dosyası yok).
 - **İnsanlar:** 12 gövde (`public/galata-kulesi/insan/k<i>.bin/.webp`), [MakeHuman](https://github.com/makehumancommunity/makehuman) CC0 beden verisinden Blender'da üretilir (`scripts/blender/galata_insan.py`, ardından `scripts/galata_insan_paket.py`): kıyafet, saç, başörtüsü, şapka, sırt çantası ve telefon ayrı parçalardır; renkler kişiye göre değişir. Kişiler kurgusaldır.
-- İnsan hareketleri kodla üretilir (`insan/hareket.ts`: 13 klip; basan ayak yerde durur), kim nerede ne yapıyor `insan/plan.ts`, çizim `insan/Kalabalik.tsx` (yakında ~7000, ortada ~1100, uzakta ~340 üçgen; iskelet ekran kartında).
+- İnsan hareketleri kodla üretilir (`insan/hareket.ts`: 13 klip; basan ayak yerde durur), kim nerede ne yapıyor `insan/plan.ts`, çizim `insan/Kalabalik.tsx` (yakında ~7000, ortada ~1100, uzakta ~340 üçgen; iskelet ekran kartında). Sağ el telefonu kavrayacak biçimde modellenmiştir; telefon tutan kol, ekran yüze bakacak şekilde ters kinematikle çözülür.
 - Meydanın telefondaki performansı (kalabalık, cepheler) **ölçülmedi**.
 
 ## Şanlıurfa ile tutarlılık
 | | Şanlıurfa (`public/sanliurfa-oyun`) | Galata |
 |---|---|---|
 | Bağımsız oyun, kendi döngüsü | ✓ | ✓ |
-| Şiddetsiz, sakin keşif; toplama | ✓ 3 hatıra taşı | ✓ 4 dükkân, 3 arma, 4 vitrin, 4 manzara |
+| Şiddetsiz, sakin keşif; toplama | ✓ 3 hatıra taşı | ✓ katlardaki eşyalar, 4 manzara |
 | Rehber anlatımı | NPC diyalogları (yazılı) | Bilgi kartı (yazılı; sesli okuma yok) |
 | Ortam sesi | Yüzeye göre ayak sesi, kalabalık, martı | Kat bazlı: kalabalık + sokak müziği (meydan), damla, ayak sesi + nefes, oda tonu, rüzgâr + martı |
 | Kamera | ✗ birinci şahıs **serbest fareyle bakış** | ✓ her bölümde kilitli/önayarlı |
@@ -106,7 +110,8 @@ Yeni geometrinin telefondaki performans etkisi **ölçülmedi**.
 Geliştirme ortamında yalnızca ekran kartsız tarayıcıda (swiftshader, ~9 FPS) işlevsel test yapıldı. **Gerçek telefonda FPS ölçülmedi.**
 - [ ] Orta segment Android (Adreno 6xx) ve iPhone 11/12'de her bölümde 45+ FPS (Chrome DevTools / Safari Web Inspector, 30 sn)
 - [ ] Teras en ağır bölüm: şehir 3–6 katlı binalardan oluşur, sayısı kademenin 4 katı (düşük 2000, orta 4400, yüksek 7200 bina; gövde ve çatı iki InstancedMesh). Gerçek telefonda FPS ölçülmedi; düşükse çarpan azaltılmalı
-- [ ] Meydan: başlangıçta kuleye bakılıyor; sokaklarda yürünüyor, kuleye çarpınca itiliyor; vitrine bakınca "Dükkâna bak" çıkıyor; kapıya yürüyünce zindana geçiliyor
+- [ ] Meydan: başlangıçta kuleye bakılıyor; sokaklarda yürünüyor, kuleye çarpınca itiliyor; dükkânda düğme çıkmıyor; kapıdan yürüyünce kararma olmadan 0. kata giriliyor
+- [ ] Merdivenler: -1. kattan 8. kata yürünerek çıkılıyor ve iniliyor; kat değişirken takılma yok (**telefonda ölçülmedi**)
 - [ ] Zindanda gölge kapalı (spot ışığı `castShadow={false}`), terasta açık; `?q=low` ve pil < %20 iken terasta da kapalı
 - [ ] Zindan: parmakla sürükleme feneri yönlendiriyor, ileri/geri düğmeleri basılı tutulunca yürüyor
 - [ ] Merdiven: W ya da joystick ile basamaklar çıkılıyor; nefes azalınca yavaşlıyor, durunca ve pencere önünde doluyor; pencereye bakınca kart açılıyor
@@ -170,20 +175,25 @@ Zindan, merdiven ve sergi katı `interiorTextures.ts`teki ortak prosedürel doku
 - Telefonda performans **ölçülmedi** (statik parçalar malzeme başına tek mesh; merdivende oyuncuyu izleyen tek LED ışığı + 3 pencere + kapı ışığı; sergide 4 spot + 2 nokta ışığı). Yalnızca ekran kartsız tarayıcıda (swiftshader) görsel olarak denendi, 390×844 dikey ekran dahil.
 
 ## Kule katları (-1 … 8)
-Kule kapısından girince 0. katta başlanır. Asansöre bakıp **E** ile kat seçilir; 0. kattaki kapı meydana çıkar. Görev yoktur; eşyalar E ile incelenir, nişlerin içine yürünür.
-8. kat salonu ile teras **tek sahnedir** (`TerraceHall.tsx`, plan `hall.ts`): salon, kule modelinin tepesindeki gerçek boşluğa oturur; modelde kemerlerin arkasını kapatan yüzey ve cam gölgelendiricide kesilir, beş açık kapıdan yürüyerek çıkılır (yükleme ya da kararma yok).
+Kapıdan yürüyerek 0. kata girilir ve çıkılır. Katlar arasında **merdivenle yürünür** (tavan ve döşemede gerçek boşluk; 7 → 8 sarmal) ya da asansöre bakıp **E** ile kat seçilir. VR'da merdivende yürüme yoktur, asansör kullanılır. Görev yoktur; eşyalar E ile incelenir, nişlerin içine yürünür.
+8. kat salonu ile teras **tek sahnedir** (plan `hall.ts`, kesikler `TowerExterior.tsx`): salon, kule modelinin tepesindeki gerçek boşluğa oturur; modelde kemerlerin arkasını kapatan yüzey ve cam gölgelendiricide kesilir, beş açık kapıdan yürüyerek çıkılır (yükleme ya da kararma yok).
+Kule modelinin gövdesi iç katların toplamından yüksektir: -1…3. katlar kapıyla, 4…8. katlar terasla hizalıdır; 3 ile 4 arasında dünya ve oyuncu aynı karede 14,3 m kaydırılır (merdiven boşluğundan görünmez).
+**Takılmaması için:** oyuncunun katı ve komşuları arka planda indirilir, görüntüleri çözülür, malzemeleri derlenir ve ekran kartına gönderilir; kat değişince yalnızca görünürlük değişir. Bellekte en çok 3 (düşük), 5 (orta) ya da 10 (yüksek) kat tutulur.
 
 **Nasıl üretilir:** Plan `floors.ts`tedir (niş, ayak, eşya yerleri; çarpışma da buradan). Katlar bu plandan Blender'da modellenir ve ışıkları Cycles ile önceden hesaplanır; oyunda hiç ışık kaynağı yoktur.
 ```bash
 npx vite-node scripts/blender/dump-galata-katlar.ts > plan.json
 python scripts/blender/galata_katlar.py plan.json HAM    # pip install bpy; isteğe bağlı: kat listesi, boyut, örnek sayısı
-python scripts/galata_kat_isik.py HAM public/galata-kulesi/katlar    # ışık haritası → WebP; .glb'ler elle kopyalanır
+python scripts/galata_kat_isik.py HAM public/galata-kulesi/katlar    # ışık haritası ve yansıma → WebP; .glb'ler elle kopyalanır
 python scripts/galata_kat_doku.py                                    # taş, tuğla, parke dokuları
+python scripts/galata_gorsel.py                                      # temsilî gravürler ve eski fotoğraflar (eser/*.webp)
+python scripts/blender/galata_hezarfen.py MAKEHUMAN/data figur.png   # 2. kattaki Hezârfen görüntüsü: figür…
+python scripts/galata_hezarfen_paket.py figur.png scripts/kaynak/hezarfen-fon-kuleli.webp scripts/kaynak/hezarfen-fon-kulesiz.webp public/galata-kulesi/katlar/eser/hezarfen.webp   # …ve fon
 ```
 `manzara.jpg` (pencere dışı) oyunun kendi şehrinin kule çevresinden, y 27 m'den çekilmiş 360° görüntüsüdür; bütün katlarda aynıdır, yani alt katlardan da aynı yükseklik görünür. 7. kat maketi terastaki gerçek binaların küçültülmüşüdür (`MaketCity.tsx`).
 
 **Fotoğrafa dayananlar** (Google Street View, Nisan 2023, kullanıcı gönderdi): 1–5, 7 ve 8. katların genel düzeni, taş duvar ve ışınsal tuğla kemerler, zemine inen nişler, gravürlü köşeli asansör duvarı, kat panosu, sergilerin türleri, 7. kattaki sarmal merdiven ve ışık halkası, 8. kattaki plaster ve kemerler, banklar, zemin kakması. Kat adları kat panolarından okundu.
-**Temsilî olanlar:** -1, 0 ve 6. katların tamamı (fotoğrafları yok); bütün ölçüler (yarıçap 5,6 m varsayım); eşyaların açıları; kitabe kabartmaları, pano metinleri, ekran görüntüleri; 7. ve 8. kattaki asansör (gerçekte 8. kata merdivenle çıkıldığı görülüyor).
+**Temsilî olanlar:** -1, 0 ve 6. katların tamamı (fotoğrafları yok); bütün ölçüler (yarıçap 5,6 m varsayım); eşyaların açıları; kitabe kabartmaları, pano metinleri, ekran görüntüleri; 7. ve 8. kattaki asansör (gerçekte 8. kata merdivenle çıkıldığı görülüyor); düz merdivenlerin yeri ve kapı önündeki taş basamakların biçimi; 5. kattaki vitrinlerin içi (dört vitrin birbirinden farklıdır; tabak ve çiniler İznik, Bizans ve Çanakkale seramiğinden esinlidir, belirli bir eserin kopyası değildir); Hezârfen görüntüsü (dönemden kalma resmi yoktur; kıyafeti ve kanatları yorumdur).
 Yük: kat başına yaklaşık 0,4–1,4 MB (model + ışık haritası), ortak dokular ~1,3 MB. Gerçek telefonda FPS **ölçülmedi**.
 
 **Kullanılan eser (kamu malı):** Eugène Flandin, *Rue de Galata (Constantinople)*, 1853 — `katlar/eser/flandin.jpg`, 3. katta ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rue_de_Galata_(Constantinople)_-_Flandin_Eug%C3%A8ne_-_1853.jpg)). Öteki gravür ve fotoğraf çerçeveleri, asansör duvarındaki resim ve rasathane minyatürü **temsilîdir**: oyundaki kule ve şehrin gravür görünümü verilmiş hâli ya da tuval çizimidir (`katTextures.ts`); müzedeki eserlerin kopyası değildir.

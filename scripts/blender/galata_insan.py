@@ -83,13 +83,15 @@ def bicim(k):
     P = (V0 + d) * .1; ayak = np.unique(np.concatenate([f for f in GOVDE])); P[:, 1] -= P[ayak, 1].min(); return P * (k['boy'] / P[ayak, 1].max())
 
 def eklem(P, ad, uc='head'): return P[RIG['joints'][RIG['bones'][ad][uc]]].mean(0)
+TELYER = (-.004, .012, .027)   # telefon merkezi: orta parmak kökünden parmak yönünde, işaret parmağına doğru, avuçtan dışa (m)
+KAVRA = ((1, .12), (2, 1.0), (3, .75))
 def parmak_kivir(P):
-    """Dik duran parmakları doğal gevşek haline getirir (dinlenme pozunu değiştirir)"""
+    """Dik duran parmakları doğal gevşek haline getirir (dinlenme pozunu değiştirir); sağ el telefon tutacak kadar kapalıdır"""
     for S in 'LR':
         bilek = eklem(P, f'wrist.{S}'); orta = eklem(P, f'finger3-1.{S}'); yan = eklem(P, f'finger2-1.{S}') - eklem(P, f'finger5-1.{S}')
         ax0 = np.cross(orta - bilek, yan); ax0 /= np.linalg.norm(ax0); avuc = ax0 if ax0[1] < 0 else -ax0      # avuç aşağı/içe bakar
         for f in range(1, 6):
-            for b, a in ((1, .28 if f > 1 else .1), (2, .42), (3, .3)) if f > 1 else ((2, .25), (3, .25)):
+            for b, a in (((1, .12), (2, .22), (3, .2)) if S == 'R' and f == 2 else KAVRA if S == 'R' else ((1, .28), (2, .42), (3, .3))) if f > 1 else ((2, .25), (3, .25)):
                 ad = f'finger{f}-{b}.{S}'; o = eklem(P, ad); yon = eklem(P, ad, 'tail') - o; ax = np.cross(yon, avuc); ax /= np.linalg.norm(ax); a *= 1 + .18 * (f - 2)
                 w = np.zeros(NV)
                 for n in range(b, 4):
@@ -418,10 +420,16 @@ def kisi(no, k):
         parcalar.append(Parca(f'ayk{i}', AYAK, bp, bf, w, 260, r_ayk, kat=1, uv=.9))
 
     # ==== isteğe bağlı eşyalar (örnekten açılır): telefon, sırt/omuz çantası
-    el = J[12]; oi = eklem(P, 'finger3-1.R'); yon = (oi - el) / np.linalg.norm(oi - el); yan = eklem(P, 'finger2-1.R') - eklem(P, 'finger5-1.R'); yan /= np.linalg.norm(yan); av = np.cross(yon, yan); av = av if av[1] < 0 else -av; c = oi + yon * .02 + av * .028
-    bp, bf = kutu((-.036, -.074, -.0045), (.036, .074, .0045)); eks = np.array([yan, yon, av]); bp = np.array([c + q @ eks for q in bp]); w = np.zeros((8, 21)); w[:, 12] = 1
-    if np.dot(np.cross(eks[0], eks[1]), eks[2]) < 0: bf = [f[::-1] for f in bf]
-    parcalar.append(Parca('telefon', TELEFON, bp, bf, w, 12, lambda q: (.10, .11, .13), uv=.3))
+    # telefon avuca çapraz oturur: arkası parmaklarda, parmak uçları sol kenarını, başparmak sağ kenarını sarar. Çerçevesi (merkez, yukarı, ekran yönü)
+    # modele yazılır; hareket.ts kolu bu çerçeve göz hizasına ve ekran yüze gelecek şekilde çözer
+    el = J[12]; oi = eklem(P, 'finger3-1.R'); yon = (oi - el) / np.linalg.norm(oi - el); yan = eklem(P, 'finger2-1.R') - eklem(P, 'finger5-1.R'); av = np.cross(yon, yan); av /= np.linalg.norm(av); av = av if av[1] < 0 else -av; yan -= yon * (yan @ yon); yan /= np.linalg.norm(yan)
+    ust_ = (yon * .8 + yan) / np.linalg.norm(yon * .8 + yan); sag = np.cross(ust_, av); c = oi + yon * TELYER[0] + yan * TELYER[1] + av * TELYER[2]; kisi.tel = [[round(float(x), 4) for x in v] for v in (c - el, ust_, av)]
+    bp, bf = [], []
+    for lo, hi in (((-.036, -.075, -.004), (.036, .075, .004)), ((-.0335, -.0715, .003), (.0335, .0715, .0045)), ((-.03, .038, -.0058), (-.004, .068, -.003))):
+        q_, f_ = kutu(lo, hi); n0 = len(bp); bp += [c + q @ np.array([sag, ust_, av]) for q in q_]; bf += [[n0 + v for v in f] for f in f_]
+    bp = np.array(bp); w = np.zeros((len(bp), 21)); w[:, 12] = 1
+    if np.dot(np.cross(sag, ust_), av) < 0: bf = [f[::-1] for f in bf]
+    parcalar.append(Parca('telefon', TELEFON, bp, bf, w, 36, lambda q: (.62, .74, .9) if (np.array(q) - c) @ av > .0042 else (.10, .11, .13), uv=.3))
     if not cocuk:
         gz_ = min(q[2] for q in ust.P if abs(q[0]) < .12 and Yk + .15 < q[1] < Yo); bp, bf = [], []; m, h_ = 16, 7
         for i in range(h_ + 1):
@@ -510,12 +518,12 @@ def uret(no):
             m = o.data; uvl = m.uv_layers.active.data; gor = {}
             for f in m.polygons:
                 for l in f.loop_indices:
-                    v = m.loops[l].vertex_index; u = tuple(round(x, 5) for x in uvl[l].uv); key = (v, u) if sev == 0 else (v, 0)
+                    v = m.loops[l].vertex_index; u = tuple(round(x, 5) for x in uvl[l].uv); key = (v, u)
                     if key not in gor:
                         gor[key] = len(P_); q = m.vertices[v]; ws = sorted(((g_.weight, int(o.vertex_groups[g_.group].name)) for g_ in q.groups if g_.weight > .01), reverse=True)[:4] or [(1, 0)]; t = sum(x for x, _ in ws); P_.append((q.co[0], q.co[2], -q.co[1])); nn = q.normal; N_.append((nn[0], nn[2], -nn[1])); U_.append(u); B_.append([b for _, b in ws] + [0] * (4 - len(ws))); W_.append([x / t for x, _ in ws] + [0] * (4 - len(ws))); C_.append(p.tur)
                     I_.append(gor[key])
         lod.append((np.array(P_), np.array(N_), np.array(U_), np.array(B_), np.array(W_), np.array(C_), np.array(I_)))
-    kafa = {'kemik': [[round(float(x), 4) for x in j] for j in J], 'boy': round(float(boy), 3), 'lod': [[len(l[0]), len(l[6])] for l in lod]}; h = json.dumps(kafa).encode(); h += b' ' * (-len(h) % 4); govde = b''
+    kafa = {'kemik': [[round(float(x), 4) for x in j] for j in J], 'boy': round(float(boy), 3), 'tel': kisi.tel, 'lod': [[len(l[0]), len(l[6])] for l in lod]}; h = json.dumps(kafa).encode(); h += b' ' * (-len(h) % 4); govde = b''
     for P_, N_, U_, B_, W_, C_, I_ in lod:
         w8 = np.round(W_ * 255).astype(int); w8[:, 0] += 255 - w8.sum(1)
         for d in (np.hstack([np.round(P_ * 15000).astype('<i2'), np.zeros((len(P_), 1), '<i2')]), np.hstack([np.round(N_ * 127).astype('i1'), C_[:, None].astype('i1')]), np.round(np.clip(U_, 0, 1) * 65535).astype('<u2'), B_.astype('u1'), w8.astype('u1'), I_.astype('<u2')): b = d.tobytes(); govde += b + b'\0' * (-len(b) % 4)

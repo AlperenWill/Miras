@@ -2,7 +2,8 @@
  * Galata Kulesi — "Zamanın Nefesi". Ana oyun bileşeni: bölüm akışı, girdiler ve arayüz.
  *
  * Bütün bölümler BİRİNCİ ŞAHIS, bakış SERBEST (360°; yukarı-aşağı yalnızca boyun sınırı). Oyun dışarıda başlar, kule aşağıdan yukarıya:
- *   Meydan (Kuledibi) → kulenin dibindeki kalabalık sokaklarda dolaş, dükkânlara bak; kule kapısından içeri gir
+ *   Meydan (Kuledibi) → kulenin dibindeki kalabalık sokaklarda dolaş, kahvede otur; kule kapısından yürüyerek içeri gir
+ *   Katlar (-1 … 8)   → merdivenle ya da asansörle gez; 8. kattan terasa yürüyerek çık (kapı, merdiven ve terasta kararma yok)
  *   Zindan (Ceneviz)  → odada dolaş; fener baktığın yere düşer, gizli armaları bakışınla bul, kapıya yürü
  *   Merdiven          → sarmal merdiveni kendin yürüyerek çık; çıkmak nefes harcar, pencere önünde dinlen;
  *                       pencerelerden bakınca kulenin tarihinden anlar (deprem, yangınlar, fırtına)
@@ -15,7 +16,7 @@ import { WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ArrowUpDown, Binoculars, Coffee, Eye, Flashlight, Footprints, Landmark, MousePointer2, Play, Search, Store, Wind } from 'lucide-react';
+import { ArrowUpDown, Binoculars, Coffee, Eye, Flashlight, Footprints, Landmark, MousePointer2, Play, Search, Wind } from 'lucide-react';
 import { ActionDock, Controls, EndSheet, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, Objective, RoundAction, StartSheet, TopRow } from '../shared/hud/Hud';
 import { useSettings } from '../shared/hud/settings';
 import { LOOK_PITCH, LOOK_YAW, LookCrosshair, useMouseLook } from '../shared/mouseLook';
@@ -28,9 +29,11 @@ import { EXHIBITS } from './exhibits';
 import { VIEWPOINTS, bearingOf } from './panorama';
 import { WINDOWS } from './StaircaseMechanic';
 import { clampPitch } from './firstPerson';
-import { Player, doorway, fp, move, type PlayerEvent } from './Player';
+import { Player, fp, move, type PlayerEvent } from './Player';
 import { clampHall, hallGround } from './hall';
-import TerraceHall from './TerraceHall';
+import { katY } from './basamak';
+import { katHazirla } from './katlar';
+import { dunya } from './dunya';
 import { GameVR, vrNow, type GameVROpts } from '../shared/xr/GameVR';
 import * as St from './StaircaseMechanic';
 import { DUNGEON_AREA, TOWER } from './dungeon';
@@ -42,17 +45,18 @@ import ExhibitScene from './ExhibitScene';
 import TerracePanorama from './TerracePanorama';
 import TerraceDetails from './TerraceDetails';
 import SquareScene from './SquareScene';
-import { CAFE_SEATS, SHOPS, SHOPS_TO_SEE, STREETS, clampMeydan, seatPose } from './meydan';
+import { CAFE_SEATS, clampMeydan, meydanY, seatPose } from './meydan';
 import CafeDrink, { SIPS, type Drink } from './CafeDrink';
 import Fallback from './Fallback';
-import { FloorScene } from './FloorScene';
+import { Katlar } from './FloorScene';
 import { FLOORS, FLOOR_SOURCE, clampFloor, floorDef } from './floors';
 
 const FLOOR: Record<Chapter, Floor> = { giris: 'giris', meydan: 'meydan', kat: 'sergi', zindan: 'zindan', merdiven: 'merdiven', sergi: 'sergi', teras: 'teras', son: 'teras' };
 const isTouch = typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const SRC = { title: 'Wikipedia — Galata Tower', url: 'https://en.wikipedia.org/wiki/Galata_Tower' };
-const INTRO_TEXT = 'Galata Kulesi 1348’de Cenevizliler tarafından yapıldı. Yüzyıllar boyunca gözetleme kulesi, zindan ve yangın kulesi oldu. Önce kulenin dibindeki kalabalık meydanda dolaşıp dükkânlara bakacak, sonra kapıdan girip kendi gözlerinle aşağıdan yukarıya tırmanacaksın.';
-const shopStreet = (id: string) => STREETS.find((x) => x.id === id)?.name ?? 'Kuledibi meydanı';
+const INTRO_TEXT = 'Galata Kulesi 1348’de Cenevizliler tarafından yapıldı. Yüzyıllar boyunca gözetleme kulesi, zindan ve yangın kulesi oldu. Önce kulenin dibindeki kalabalık meydanda dolaşacak, sonra kapıdan girip katları merdivenle ya da asansörle gezerek terasa çıkacaksın.';
+/** Bellekte tutulan en çok kat (oyuncunun katı ve komşuları her zaman) */
+const KAT_SAYISI = { low: 3, medium: 5, high: 10 };
 const DIRS = ['kuzey', 'kuzeydoğu', 'doğu', 'güneydoğu', 'güney', 'güneybatı', 'batı', 'kuzeybatı'];
 const dirName = (b: number) => DIRS[Math.round(b / 45) % 8];
 
@@ -66,17 +70,21 @@ function Game({ onExit }: { onExit: () => void }) {
   const g = useGalata();
   const [fade, setFade] = useState(false), [paused, setPaused] = useState(false);
   const [card, setCard] = useState<{ title: string; era?: string; text: string; source?: { title: string; url: string } } | null>(null);
-  const [windows, setWindows] = useState<string[]>([]), [near, setNear] = useState<string | null>(null), [breath, setBreath] = useState(1), [zoom, setZoom] = useState(false), [lift, setLift] = useState(false);
+  const [windows, setWindows] = useState<string[]>([]), [near, setNear] = useState<string | null>(null), [breath, setBreath] = useState(1), [zoom, setZoom] = useState(false), [lift, setLift] = useState(false), [bekle, setBekle] = useState<number | null>(null);
 
   // ---------- ses ----------
   const G = useSettings(); useEffect(() => { galataAudio.setMuted(G.muted); }, [G.muted]);
   useEffect(() => { galataAudio.setFloor(FLOOR[g.chapter]); }, [g.chapter]);
   useEffect(() => () => galataAudio.dispose(), []);
 
-  const go = useCallback((c: Chapter) => {
-    setFade(true); setCard(null); if (document.pointerLockElement) document.exitPointerLock?.();
-    setTimeout(() => { useGalata.getState().setChapter(c); setTimeout(() => setFade(false), 120); }, 550);
+  /** Uzak bir yere atlama (menü, asansör): hedef kat hazır olunca kısa kararmayla. Kapı, merdiven ve teras yürüyerek geçilir; buraya uğramaz. */
+  const atla = useCallback((kat: number | null, yap: () => void) => {
+    setCard(null); if (document.pointerLockElement) document.exitPointerLock?.();
+    const gec = () => { setBekle(null); setFade(true); setTimeout(() => { yap(); setTimeout(() => setFade(false), 60); }, 220); };
+    if (kat === null) { gec(); return; }
+    const t = setTimeout(() => setBekle(kat), 150); katHazirla(kat, true).then(() => { clearTimeout(t); gec(); }, () => { clearTimeout(t); setBekle(null); });
   }, []);
+  const go = useCallback((c: Chapter) => atla(c === 'kat' ? useGalata.getState().floor : c === 'teras' ? 8 : null, () => useGalata.getState().setChapter(c)), [atla]);
   const narrate = useCallback((title: string, text: string, extra?: { era?: string; source?: { title: string; url: string } }) => {
     setCard({ title, text, ...extra });
   }, []);
@@ -112,11 +120,10 @@ function Game({ onExit }: { onExit: () => void }) {
   const inspect = useCallback((id: string | null) => {
     if (!id) return; const c = useGalata.getState().chapter;
     if (c === 'meydan' && id.startsWith('masa-')) { sitDown(Number(id.slice(5))); return; }
-    if (c === 'meydan') { const sh = SHOPS.find((x) => x.id === id); if (!sh) return; useGalata.getState().seeShop(sh.id); galataAudio.chime(); narrate(sh.name, sh.text, { era: shopStreet(sh.street), source: sh.source }); return; }
+    if (c === 'meydan') return;
     if (c === 'kat') {
       if (id === 'asansor') { setLift(true); return; }
       const f = floorDef(useGalata.getState().floor), it = f.items.find((x) => x.id === id); if (!it) return;
-      if (it.kind === 'kapi') { go('meydan'); return; }
       useGalata.getState().seeFloorItem(it.id); galataAudio.chime(); narrate(it.name, it.text ?? '', { era: `${f.n}. kat · ${f.name}`, source: FLOOR_SOURCE }); return;
     }
     if (c === 'zindan') { onFindRef.current(id); setNear(null); return; }
@@ -125,18 +132,13 @@ function Game({ onExit }: { onExit: () => void }) {
     if (c === 'teras') { const i = VIEWPOINTS.findIndex((x) => x.id === id); if (i < 0) return; const v = VIEWPOINTS[i]; useGalata.getState().setViewpoint(i, v.id); setNear(null); galataAudio.chime(); narrate(v.name, v.text, { era: v.era, source: v.source }); return; }
     const e = EXHIBITS.find((x) => x.id === id); if (!e) return;
     useGalata.getState().seeExhibit(e.id); galataAudio.chime(); narrate(e.name, e.text, { era: e.era, source: e.source });
-  }, [go, narrate, sitDown]);
+  }, [narrate, sitDown]);
   const ride = useCallback((n: number) => {
-    const onTop = useGalata.getState().chapter === 'teras';   // 8. kat salonu terasla aynı bölümdedir
-    setLift(false); setNear(null); if (n === (onTop ? 8 : useGalata.getState().floor)) return;
-    if (n === 8) { go('teras'); return; }
-    if (onTop) { useGalata.getState().setFloor(n); go('kat'); return; }
-    setFade(true); setCard(null);
-    setTimeout(() => { useGalata.getState().setFloor(n); setTimeout(() => setFade(false), 120); }, 550);
-  }, [go]);
+    const G = useGalata.getState(), onTop = G.chapter === 'teras';   // 8. kat salonu terasla aynı bölümdedir
+    setLift(false); setNear(null); if (n === (onTop ? 8 : G.floor)) return;
+    atla(n, () => { if (n === 8) G.setChapter('teras'); else { G.setFloor(n); G.setChapter('kat'); } });
+  }, [atla]);
   const onEvent = useCallback((e: PlayerEvent) => {
-    if (e.type === 'tower-door') { useGalata.getState().setFloor(0); go('kat'); }
-    if (e.type === 'walk-door') { Object.assign(doorway, { to: e.to, angle: e.angle }); go(e.to); }
     if (e.type === 'dungeon-door') go('merdiven');
     if (e.type === 'stairs-top') { galataAudio.chime(); go('sergi'); }
     if (e.type === 'exhibit-exit') go('teras');
@@ -194,13 +196,13 @@ function Game({ onExit }: { onExit: () => void }) {
   const onPointerUp = (e: React.PointerEvent) => { if (drag.current?.id === e.pointerId) drag.current = null; };
 
   // test/inceleme: ?debug
-  useEffect(() => { if (location.search.includes('debug')) (window as unknown as { __galata: unknown }).__galata = { setChapter: go, setFloor: (n: number) => useGalata.getState().setFloor(n), fp, look: (yaw: number, pitch = 0) => { fp.yaw = yaw; fp.pitch = pitch; }, tp: (x: number, z: number, theta?: number) => { fp.x = x; fp.z = z; if (theta !== undefined) fp.theta = theta; }, state: () => ({ ...useGalata.getState(), windows, near, breath }) }; }, [go, windows, near, breath]);
+  useEffect(() => { if (location.search.includes('debug')) (window as unknown as { __galata: unknown }).__galata = { setChapter: go, setFloor: ride, dunya, katHazirla, fp, look: (yaw: number, pitch = 0) => { fp.yaw = yaw; fp.pitch = pitch; }, tp: (x: number, z: number, theta?: number) => { fp.x = x; fp.z = z; if (theta !== undefined) fp.theta = theta; }, state: () => ({ ...useGalata.getState(), windows, near, breath }) }; }, [go, ride, windows, near, breath]);
 
   const start = (c: Chapter) => { galataAudio.unlock(); go(c); };
   const allCrests = g.crests.length >= CRESTS.length, allExhibits = g.exhibits.length >= EXHIBITS.length, allViews = g.viewed.length >= VIEWPOINTS.length;
   const nextView = VIEWPOINTS.find((v) => !g.viewed.includes(v.id));
   const objective = (() => {
-    if (g.chapter === 'meydan') return { icon: <Store size={15} />, label: g.shops.length >= SHOPS_TO_SEE ? 'Dükkânlar tamam · kule kapısından gir' : 'Dükkânlara bak · kule kapısından gir', done: Math.min(g.shops.length, SHOPS_TO_SEE), total: SHOPS_TO_SEE };
+    if (g.chapter === 'meydan') return { icon: <Landmark size={15} />, label: 'Meydanı gez · kule kapısından yürüyerek gir' };
     if (g.chapter === 'kat') { const f = floorDef(g.floor), its = f.items.filter((x) => x.kind !== 'kapi' && !x.decor); return { icon: <Landmark size={15} />, label: `${f.n}. kat · ${f.name}`, done: its.filter((x) => g.floorSeen.includes(x.id)).length, total: its.length }; }
     if (g.chapter === 'zindan') return { icon: <Flashlight size={15} />, label: allCrests ? 'Armalar tamam · ışıklı kapıya yürü' : 'Fenerle gizli armaları bul · kapı hep açık', done: g.crests.length, total: CRESTS.length };
     if (g.chapter === 'merdiven') return { icon: <Footprints size={15} />, label: 'Kulenin tepesine çık · pencerelerden bak', done: windows.length, total: WINDOWS.length };
@@ -217,14 +219,18 @@ function Game({ onExit }: { onExit: () => void }) {
       <Canvas shadows={device.shadows} dpr={device.dpr} gl={{ antialias: device.antialias, powerPreference: 'high-performance' }}
         camera={{ fov: 50, near: 0.1, far: 40000, position: [60, 30, 60] }} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }}>
         <Suspense fallback={null}>
-          {g.chapter === 'giris' && <Intro blocks={device.cityBlocks} />}
-          {g.chapter === 'meydan' && <SquareScene shadows={device.shadows} near={near} seen={g.shops} />}
+          {/* tek dünya: bir kez kurulur, bölüm değişince yalnızca görünürlük değişir (dunya.ts) */}
+          <group ref={(o) => { dunya.disari = o; }}>
+            <SquareScene shadows={device.shadows} fog={FOG} />
+            <TerracePanorama blocks={device.cityBlocks} eye={255} />
+            <Suspense fallback={null}><group ref={(o) => { dunya.teras = o; }}><TerraceDetails /></group></Suspense>
+          </group>
+          <Katlar floor={g.chapter === 'teras' || g.chapter === 'son' ? 8 : g.chapter === 'kat' ? g.floor : 0} near={g.chapter === 'kat' ? near : null} enCok={KAT_SAYISI[device.tier]} />
+          {g.chapter === 'giris' && <Intro />}
           {g.chapter === 'meydan' && sit !== null && drink && <CafeDrink at={CAFE_SEATS[sit]} toward={[seatPose(sit).x, seatPose(sit).z]} kind={drink} sip={sip} />}
-          {g.chapter === 'kat' && <FloorScene floor={g.floor} near={near} />}
           {g.chapter === 'zindan' && <DungeonScene found={g.crests} open onAim={setNear} />}
           {g.chapter === 'merdiven' && <StaircaseScene />}
           {g.chapter === 'sergi' && <ExhibitScene seen={g.exhibits} near={near} open />}
-          {(g.chapter === 'teras' || g.chapter === 'son') && <><TerracePanorama shadows={device.shadows} blocks={device.cityBlocks} /><Suspense fallback={null}><TerraceHall /><TerraceDetails /></Suspense></>}
           <GameVR opts={vrOpts({ go, inspect, closeCard, nearRef, cardRef, start: () => start('meydan'), liftRef, ride })} />
           <Player chapter={g.chapter} floor={g.floor} done={{ crests: allCrests, windows, exhibits: g.exhibits, viewed: g.viewed, open: true }} onEvent={onEvent} />
         </Suspense>
@@ -241,7 +247,7 @@ function Game({ onExit }: { onExit: () => void }) {
       </div>}
       {/* zindan: armanın üzerinde tutma ilerlemesi */}
       {near && !card && !lift && (g.chapter === 'meydan' || g.chapter === 'kat' || g.chapter === 'zindan' || g.chapter === 'merdiven' || g.chapter === 'teras' || (g.chapter === 'sergi' && !g.exhibits.includes(near))) && (
-        <InteractPrompt icon={<Eye size={18} />} label={g.chapter === 'kat' ? katLabel(g.floor, near) : g.chapter === 'meydan' ? (near.startsWith('masa-') ? 'Masaya otur' : `Dükkâna bak: ${SHOPS.find((x) => x.id === near)?.name ?? ''}`) : g.chapter === 'zindan' ? 'Armayı incele' : g.chapter === 'merdiven' ? 'Pencereden bak' : g.chapter === 'teras' ? (near === 'asansor' ? 'Asansör: kat seç' : 'Bu yapıyı tanı') : `İncele: ${EXHIBITS.find((x) => x.id === near)?.name ?? ''}`} onClick={() => inspect(near)} />
+        <InteractPrompt icon={<Eye size={18} />} label={g.chapter === 'kat' ? katLabel(g.floor, near) : g.chapter === 'meydan' ? 'Masaya otur' : g.chapter === 'zindan' ? 'Armayı incele' : g.chapter === 'merdiven' ? 'Pencereden bak' : g.chapter === 'teras' ? (near === 'asansor' ? 'Asansör: kat seç' : 'Bu yapıyı tanı') : `İncele: ${EXHIBITS.find((x) => x.id === near)?.name ?? ''}`} onClick={() => inspect(near)} />
       )}
 
       {g.chapter !== 'giris' && g.chapter !== 'son' && isTouch && <Joystick stick={stick} color="bg-[#b5582f]" />}
@@ -249,7 +255,7 @@ function Game({ onExit }: { onExit: () => void }) {
         {g.chapter === 'teras' && allViews && <RoundAction label="Turu bitir" primary size={68} onClick={() => { g.complete(); setCard(null); go('son'); }}><Play size={26} /></RoundAction>}
         {(g.chapter === 'teras' || g.chapter === 'son') && <RoundAction label={zoom ? 'Dürbünü indir (Z)' : 'Dürbün (Z)'} primary={!allViews && g.chapter === 'teras'} size={58} onClick={toggleZoom}><Binoculars size={24} /></RoundAction>}
       </ActionDock>}
-      {g.chapter !== 'giris' && g.chapter !== 'son' && !card && !lift && sit === null && <Hint>{hint}{g.chapter === 'teras' ? ' · E: tanı · Z: dürbün' : g.chapter === 'meydan' ? ' · E: dükkâna bak' : ' · E: incele'}</Hint>}
+      {g.chapter !== 'giris' && g.chapter !== 'son' && !card && !lift && sit === null && <Hint>{hint}{g.chapter === 'teras' ? ' · E: tanı · Z: dürbün' : g.chapter === 'meydan' ? ' · kapıdan yürüyerek gir' : ' · E: incele'}</Hint>}
 
       {g.chapter === 'meydan' && sit !== null && <div className="absolute inset-x-0 bottom-0 z-40 p-3 sm:bottom-6 sm:left-1/2 sm:w-[380px] sm:-translate-x-1/2" data-ui>
         <div className="rounded-3xl bg-[#f7f5f1]/95 p-4 shadow-xl ring-1 ring-black/10 backdrop-blur-md">
@@ -269,16 +275,17 @@ function Game({ onExit }: { onExit: () => void }) {
         </div>
       </div>}
       {g.chapter === 'giris' && <IntroCard reached={g.reached} completed={!!g.completedAt} onStart={start} />}
-      {g.chapter === 'son' && <EndCard shops={g.shops.length} crests={g.crests.length} exhibits={g.exhibits.length} views={g.viewed.length} onReplay={() => { g.restart(); go('meydan'); }} onExit={onExit} />}
+      {g.chapter === 'son' && <EndCard items={g.floorSeen.length} views={g.viewed.length} onReplay={() => { g.restart(); go('meydan'); }} onExit={onExit} />}
       {card && g.chapter !== 'giris' && g.chapter !== 'son' && <StoryCard {...card} onClose={closeCard} />}
-      <div className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-500 ${fade ? 'opacity-100' : 'opacity-0'}`} aria-hidden />
+      {bekle !== null && <div className="pointer-events-none absolute inset-x-0 bottom-24 z-30 flex justify-center"><span className="rounded-full bg-[#f7f5f1]/95 px-4 py-2 text-sm font-semibold text-[#1f1b17] shadow ring-1 ring-black/5">Asansör geliyor · {bekle}. kat</span></div>}
+      <div className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-200 ${fade ? 'opacity-100' : 'opacity-0'}`} aria-hidden />
       </HudTheme>
     </div>
   );
 }
 
 /* ================= Giriş sahnesi: kule dışarıdan, otomatik sinematik dönüş ================= */
-function Intro({ blocks }: { blocks: number }) {
+function Intro() {
   const { camera } = useThree();
   useEffect(() => { (camera as THREE.PerspectiveCamera).fov = 45; (camera as THREE.PerspectiveCamera).updateProjectionMatrix(); }, [camera]);
   useFrame(({ clock }) => {
@@ -292,8 +299,7 @@ function Intro({ blocks }: { blocks: number }) {
     if (asp > 1.2) camera.rotateY(Math.min(0.42, (asp - 1) * 0.45));
     if (tall) camera.rotateX(-0.22);
   });
-  // arka plan: oyunun geçtiği meydan ve şehir (terastan görülenle aynı sahne), kule modeli ortada
-  return <TerracePanorama shadows={false} blocks={blocks} eye={255} />;
+  return null;   // arka plan: oyunun geçtiği meydan ve şehir (tek dünya), kule modeli ortada
 }
 
 /* ================= Arayüz parçaları ================= */
@@ -307,24 +313,25 @@ function IntroCard({ reached, completed, onStart }: { reached: Chapter; complete
 function StoryCard({ title, era, text, source, onClose }: { title: string; era?: string; text: string; source?: { title: string; url: string }; onClose?: () => void }) {
   return <InfoSheet kicker={era ?? 'Galata Kulesi'} title={title} text={text} source={source} onClose={onClose} />;
 }
-function EndCard({ shops, crests, exhibits, views, onReplay, onExit }: { shops: number; crests: number; exhibits: number; views: number; onReplay: () => void; onExit: () => void }) {
+function EndCard({ items, views, onReplay, onExit }: { items: number; views: number; onReplay: () => void; onExit: () => void }) {
   const text = useMemo(() => 'Ceneviz gözetleme kulesi, Osmanlı zindanı ve yangın kulesi, bugün bir müze. Galata Kulesi’nin altı yüzyıllık hafızasını aşağıdan yukarıya yaşadın.', []);
-  return <EndSheet kicker="Gün batımı · 51 metre" title="Kulenin hafızası" text={<>{text}<span className="mt-3 grid grid-cols-4 gap-2 text-sm">{[[shops, 'dükkân'], [crests, 'arma'], [exhibits, 'vitrin'], [views, 'manzara']].map(([n, l]) => <span key={l} className="rounded-xl bg-black/[0.04] p-2"><b className="block text-lg">{n}</b>{l}</span>)}</span></>} stayLabel="Yeniden oyna" onStay={onReplay} onExit={onExit} />;
+  return <EndSheet kicker="Gün batımı · 51 metre" title="Kulenin hafızası" text={<>{text}<span className="mt-3 grid grid-cols-2 gap-2 text-sm">{[[items, 'incelenen eşya'], [views, 'manzara']].map(([n, l]) => <span key={l} className="rounded-xl bg-black/[0.04] p-2"><b className="block text-lg">{n}</b>{l}</span>)}</span></>} stayLabel="Yeniden oyna" onStay={onReplay} onExit={onExit} />;
 }
 
+const FOG: [number, number] = [350, 4300];
 const THEME = { accent: '#b5582f' };
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <><b>WASD</b> ya da oklar: yürü · telefonda sol joystick</> },
   { icon: <MousePointer2 size={16} />, text: <>Fareyle basılı tutup sürükle: 360° bak · telefonda ekranı sürükle</> },
-  { icon: <Store size={16} />, text: <>Meydan: dükkâna yaklaşıp vitrine bak, <b>E</b> ile incele; kule kapısından içeri gir</> },
-  { icon: <ArrowUpDown size={16} />, text: <>Katlar: eşyaya yaklaşıp bak, <b>E</b> ile incele; asansöre bakıp kat seç</> },
+  { icon: <Landmark size={16} />, text: <>Meydan: gez, kahvede otur; kule kapısından yürüyerek gir</> },
+  { icon: <ArrowUpDown size={16} />, text: <>Katlar: eşyaya yaklaşıp bak, <b>E</b> ile incele; merdivenden yürü ya da asansöre bakıp kat seç</> },
   { icon: <Binoculars size={16} />, text: <>Teras: noktayı bul, <b>Z</b> ile dürbün</> },
 ];
 
 // ---------- VR (WebXR) ----------
 const inArea = (a: Area, x: number, z: number) => { const [cx, cz] = clampTo(a, [x, z]); return Math.abs(cx - x) < 1e-6 && Math.abs(cz - z) < 1e-6; };
 type Card = { title: string; era?: string; text: string; source?: { title: string; url: string } } | null;
-const katLabel = (n: number, id: string) => { if (id === 'asansor') return 'Asansör: kat seç'; const it = floorDef(n).items.find((x) => x.id === id); return it?.kind === 'kapi' ? 'Meydana çık' : `İncele: ${it?.name ?? ''}`; };
+const katLabel = (n: number, id: string) => { if (id === 'asansor') return 'Asansör: kat seç'; if (id === 'yukleniyor') return 'Kat yükleniyor…'; const it = floorDef(n).items.find((x) => x.id === id); return `İncele: ${it?.name ?? ''}`; };
 function vrOpts(o: { liftRef: { current: boolean }; ride: (n: number) => void; go: (c: Chapter) => void; inspect: (id: string | null) => void; closeCard: () => void; nearRef: { current: string | null }; cardRef: { current: Card }; start: () => void }): GameVROpts {
   const C = () => useGalata.getState().chapter;
   return {
@@ -335,7 +342,8 @@ function vrOpts(o: { liftRef: { current: boolean }; ride: (n: number) => void; g
       const c = C();
       if (c === 'merdiven') return St.floorAt(St.clampTheta(St.unwrap(fp.theta, x, z)));
       if (c === 'teras' || c === 'son') return TOWER.terraceY + hallGround(x, z);
-      return 0;
+      if (c === 'kat') return katY(useGalata.getState().floor);
+      return meydanY(x, z);
     },
     walkable: (x, z) => {
       const c = C();
@@ -357,7 +365,7 @@ function vrOpts(o: { liftRef: { current: boolean }; ride: (n: number) => void; g
     },
     hud: () => {
       const g = useGalata.getState(), c = g.chapter; if (c === 'giris') return null;
-      return { tag: 'Galata Kulesi', title: CHAPTER_LABEL[c], lines: [o.nearRef.current ? 'A / X: incele' : c === 'meydan' ? 'Dükkânlara bak; kule kapısından içeri gir' : c === 'merdiven' ? 'Sarmal merdivenden yukarı yürü; pencereye bakıp A / X' : 'Yürü ve etrafa bak'] };
+      return { tag: 'Galata Kulesi', title: CHAPTER_LABEL[c], lines: [o.nearRef.current ? 'A / X: incele' : c === 'meydan' ? 'Kule kapısından yürüyerek içeri gir' : c === 'merdiven' ? 'Sarmal merdivenden yukarı yürü; pencereye bakıp A / X' : 'Yürü ve etrafa bak'] };
     },
     actions: () => (o.nearRef.current && !o.cardRef.current ? [{ label: 'İncele', primary: true, run: () => o.inspect(o.nearRef.current) }] : []),
     menu: () => (['meydan', 'kat', 'teras'] as Chapter[]).map((c) => ({ label: 'Bölüm: ' + CHAPTER_LABEL[c], run: () => o.go(c) })),

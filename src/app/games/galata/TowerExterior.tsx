@@ -17,6 +17,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { facadeTextures, stoneTextures } from './textures';
 import { TOWER } from './dungeon';
+import { ARCH_END, ARCH_MOUTH, CLOSED, HALL_Y } from './hall';
+import { KAPI_BASAMAK } from './meydan';
+import { uGovde, uKapi, uSalon } from './dunya';
 
 /** Modelde balkon korkuluğunun yarıçapı ve teras arkasındaki kemerli duvarın en dış yüzü (GLB'den okundu) */
 export const BALCONY_R = 8.8;
@@ -154,10 +157,51 @@ function heightTint(m: THREE.MeshStandardMaterial) {
 
 export { scaledUV };
 
+const f1 = (n: number) => n.toFixed(4);
+/** 8. katın 16 kemeri (asansörün arkasındakiler hariç) */
+const kemerGlsl = (hw: number, spring: number, when: string) => `
+  { float th = atan(vKes.z, abs(vKes.x) < 1e-3 ? 1e-3 : vKes.x), rr = length(vKes.xz), yy = vKes.y - ${f1(HALL_Y)};
+    if (${when} && (th < ${f1(CLOSED[0])} || th > ${f1(CLOSED[1])})) {
+      float d = (mod(th, PI / 8.0) - PI / 16.0) * rr;
+      if (abs(d) < ${f1(hw)} && yy > 0.0 && (yy < ${f1(spring)} || length(vec2(d, yy - ${f1(spring)})) < ${f1(hw)})) discard; } }`;
+/**
+ * Kapalı bir kabuk olan kule modelinde gerçek açıklıklar: giriş kapısı (|x| < 1,07; y 1,0–4,37) ve içindeki dolu taban (uKapi);
+ * 8. katta kemerlerin arkasındaki yüzey ile cam ve sarmal merdivenin geçtiği döşeme (uSalon).
+ */
+function acikliklar(m: THREE.Material) {
+  if (m.userData.kesik) return; m.userData.kesik = true; const kemer = m.name === 'frame' || m.name === 'glass';
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uSalon = uSalon; sh.uniforms.uKapi = uKapi; sh.uniforms.uGovde = uGovde;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKes;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 kesP = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nkesP = instanceMatrix * kesP;\n#endif\nvKes = (modelMatrix * kesP).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKes;\nuniform float uSalon, uKapi, uGovde;').replace('void main() {', `void main() {
+      if (uKapi > 0.5 && vKes.y < 5.0) { if (dot(vKes.xz, vKes.xz) < 64.0) discard;
+        if (vKes.z > 5.0 && abs(vKes.x) < 1.07 && vKes.y > 1.005 && (vKes.y < 3.3 || length(vec2(vKes.x, vKes.y - 3.3)) < 1.07)) discard; }
+      if (uGovde > 0.5 && vKes.y > 40.0 && vKes.y < 44.9) discard;
+      if (uSalon > 0.5 && vKes.y > 38.0 && vKes.y < ${f1(HALL_Y - 0.005)} && dot(vKes.xz, vKes.xz) < 43.0) discard;
+      ${kemer ? kemerGlsl(ARCH_END.w / 2, ARCH_END.spring, 'uSalon > 0.5 && rr < 7.1') + kemerGlsl(0.64, ARCH_MOUTH.spring, 'uSalon > 0.5 && rr < 6.835') : ''}`);
+  };
+  m.customProgramCacheKey = () => (kemer ? 'kule-kemer' : 'kule-kapi'); m.needsUpdate = true;
+}
+
+/** Kapı önündeki taş basamaklar (ölçü: meydan.ts KAPI_BASAMAK); taş dokusu kule modelinin taşı. Modelde basamak yoktur; biçimi temsilîdir. */
+function KapiBasamak({ tas, shadows }: { tas: THREE.Material; shadows: boolean }) {
+  const { g, demir } = useMemo(() => {
+    const B = KAPI_BASAMAK, P: THREE.BufferGeometry[] = [], ek = (w: number, h: number, d: number, x: number, y: number, z: number) => P.push(at(box(w, h, d), x, y, z)), ic = 7.9, w = (B.hw - 0.2) * 2, run = (B.z0 - B.z1) / B.n;
+    for (let k = 0; k < B.n; k++) { const y = B.y * (1 - k / B.n), z1 = B.z1 + k * run; ek(w, B.y / B.n, z1 - ic, 0, y - B.y / B.n / 2, (z1 + ic) / 2); }
+    for (const s of [-1, 1]) { const x = s * (B.hw - 0.1); ek(0.2, 1.12, B.z1 - ic, x, 0.56, (B.z1 + ic) / 2); for (let k = 0; k < B.n; k++) { const h = 1.12 - ((k + 1) * B.y) / B.n; ek(0.2, h + 0.1, run, x, (h + 0.1) / 2, B.z1 + (k + 0.5) * run); } }
+    const g = merge(P), uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.333, uv.getY(i) * 0.333);
+    const D: THREE.BufferGeometry[] = [], boru = (a: THREE.Vector3, b: THREE.Vector3, r: number) => { const c = new THREE.CylinderGeometry(r, r, a.distanceTo(b), 8); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize())); const o = a.clone().add(b).multiplyScalar(0.5); D.push(at(c, o.x, o.y, o.z)); };
+    for (const s of [-1, 1]) { const x = s * (B.hw - 0.1), p = (z: number, y: number) => new THREE.Vector3(x, y, z), zy = (z: number) => B.y * Math.max(0, Math.min(1, (B.z0 - z) / (B.z0 - B.z1))); boru(p(8.75, 1.95), p(B.z1, 1.95), 0.022); boru(p(B.z1, 1.95), p(B.z0 - 0.15, 1.05), 0.022); for (const z of [8.75, B.z1, (B.z1 + B.z0) / 2, B.z0 - 0.15]) boru(p(z, zy(z)), p(z, zy(z) + 0.95), 0.016); }
+    return { g, demir: merge(D) };
+  }, []);
+  return <><mesh geometry={g} material={tas} castShadow={shadows} receiveShadow={shadows} /><mesh geometry={demir} castShadow={shadows}><meshStandardMaterial color="#1b1a19" roughness={0.5} metalness={0.5} /></mesh></>;
+}
+
 function GltfTower({ shadows }: { shadows: boolean }) {
   const { scene } = useGLTF(TOWER_MODEL_URL, false);
+  const tas = useMemo(() => { let t: THREE.Material | null = null; scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) { acikliklar(m); if (m.name === 'frame') t = m; } }); return t as THREE.Material | null; }, [scene]);
   useMemo(() => scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = shadows; o.receiveShadow = shadows; } }), [scene, shadows]);
-  return <primitive object={scene} />;
+  return <><primitive object={scene} />{tas && <KapiBasamak tas={tas} shadows={shadows} />}</>;
 }
 
 class ModelFallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {

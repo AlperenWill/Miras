@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
+import { dunya } from '../dunya';
 import { KARE, KEMIK_SAYISI, KLIPLER, adimBoyu, kemikDokusu, yuruyus, type Klip } from './hareket';
 import { OLCEK, parseInsan } from './model';
 import { TIPLER, kalabalik, konum } from './plan';
@@ -52,7 +53,7 @@ function koseRengi(img: CanvasImageSource & { width: number; height: number }, u
 async function yukle(tip: number, adet: number, shadows: boolean): Promise<Govde> {
   const [buf, map] = await Promise.all([fetch(`${URL_I}k${tip}.bin`).then((r) => { if (!r.ok) throw new Error('insan'); return r.arrayBuffer(); }), new THREE.TextureLoader().loadAsync(`${URL_I}k${tip}.webp`)]);
   const I = parseInsan(buf); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-  const W = KEMIK_SAYISI * 3, H = KLIPLER.length * KARE, veri = new Uint16Array(W * H * 4); kemikDokusu(I.kemik, (i, v) => { veri[i] = THREE.DataUtils.toHalfFloat(v); });
+  const W = KEMIK_SAYISI * 3, H = KLIPLER.length * KARE, veri = new Uint16Array(W * H * 4); kemikDokusu(I.kemik, (i, v) => { veri[i] = THREE.DataUtils.toHalfFloat(v); }, I.tel);
   const kem = new THREE.DataTexture(veri, W, H, THREE.RGBAFormat, THREE.HalfFloatType); kem.needsUpdate = true;
   const adim: Govde['adim'] = {}; for (const k of KLIPLER) if (yuruyus(k)) adim[k] = adimBoyu(I.kemik, k);
   const duzey = I.duzey.map((L, d) => {
@@ -79,6 +80,7 @@ export default function Kalabalik({ shadows }: { shadows: boolean }) {
   useEffect(() => () => { golge.geometry.dispose(); (golge.material as THREE.Material).dispose(); }, [golge]);
   const T = useMemo(() => ({ fr: new THREE.Frustum(), pm: new THREE.Matrix4(), s: new THREE.Sphere(new THREE.Vector3(), 1.3), m: new THREE.Matrix4(), q: new THREE.Quaternion(), v: new THREE.Vector3(), o: new THREE.Vector3(), k: { x: 0, z: 0, yaw: 0, yol: 0 } }), []);
   useFrame(({ clock, camera }) => {
+    if (!dunya.disariAcik) return;
     if (gl.xr.isPresenting) camera.updateMatrixWorld();
     const t = clock.elapsedTime, G = gov.current, c = camera.position, y1 = shadows ? 11 : 7, y2 = shadows ? 38 : 24; let gn = 0;
     T.fr.setFromProjectionMatrix(T.pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const g of G) if (g) for (const d of g.duzey) d.mesh.count = 0;
