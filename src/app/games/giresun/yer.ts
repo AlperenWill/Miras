@@ -1,4 +1,4 @@
-/** Giresun Adası: metin ve görünüm. Model: scripts/blender/yerler/giresun_adasi.py */
+/** Giresun Adası: metin ve görünüm. Model: scripts/blender/yerler/giresun.py */
 import type { Yer } from '../shared/yer/tur';
 
 const K1 = { title: 'Wikipedia: Giresun Island', url: 'https://en.wikipedia.org/wiki/Giresun_Island' };
@@ -9,7 +9,7 @@ const K5 = { title: 'Wikipedia: Hamza Stone', url: 'https://en.wikipedia.org/wik
 const K6 = { title: 'Küre Ansiklopedisi: Giresun Adası', url: 'https://kureansiklopedi.com/tr/detay/giresun-adasi-aa417' };
 
 const yer: Yer = {
-  id: 'giresun-adasi', ad: 'Giresun Adası', accent: '#2f7a5a', arka: '#d9e8df',
+  id: 'giresun', ad: 'Giresun Adası', accent: '#2f7a5a', arka: '#d9e8df',
   bas: { yaw: 0.05, pitch: 0.05 }, foto: {},
   duraklar: [
     { id: 'ada', name: "Ares'in adası", kicker: 'Ad', at: [1, 44], reach: 6, mark: [-2, 6.5, 36], source: K1, text: "Ada antik kaynaklarda Aretias olarak geçer; \"Ares'in adası\" anlamına gelen Areos Nesos adı da kullanılmıştır. Roma döneminde Khalkeritis adıyla da anıldığı aktarılır." },

@@ -46,7 +46,7 @@ def kilise(B, x, z, a, w, l, h, ton, tohum):
     for s in (-1, 1): p, q = ((w, -l), (R, -l)) if s > 0 else ((-R, -l), (-w, -l)); surd(B, f, W(p), W(q), t, h + .1 if ton else h - 1.6, [], False, tohum + 8, T2, T, 1.5, .1, (y, y))
     Q = np.linspace(0, pi, 11); ha = sy + .2 if ton else 2.6; [surd(B, f, W(((R + .62) * cos(p), -l - (R + .62) * math.sin(p))), W(((R + .62) * cos(q), -l - (R + .62) * math.sin(q))), .62, ha, [dict(x0=.08, x1=.42, y0=y + 1.3, y1=y + 2.1)] if i == 4 and False else [], False, 0, T2, T, 1.5, 0 if ton else .3, (y, y)) for i, (p, q) in enumerate(zip(Q, Q[1:]))]
     B.push(yercer(x, z, a, y)); yatay(B, 'tas', [(-w + .4, -l), (w - .4, -l), (w - .4, l), (-w + .4, l)], .05); B.face('tas', [(R * 1.06 * cos(q), .05, -l - R * 1.06 * math.sin(q)) for q in Q], toward=V(0, 99, -l)); B.box('tas', (0, .1, -l + .5), (2 * R, .22, 1.2)); B.box(KS, (0, .62, -l - R * .35), (1.1, .85, .7)); B.box(KS, (0, 1.08, -l - R * .35), (1.35, .12, .9))
-    B.box('tas', (0, -.12, l + .35), (2.2, .3, 1.1)); [B.box(KS, (s * (w + .02), k * .52 + .22, z_), (.5 if k % 2 else .8, .48, .8 if k % 2 else .5)) for s in (-1, 1) for z_ in (-l + .12, l - .12) for k in range(int((h - (1.4 if z_ > 0 and ton < 1 and s > 0 else .3 if ton else 2.8)) / .52))]
+    B.box('tas', (0, -.12, l + .35), (2.2, .3, 1.1)); [(lambda bx, bz: B.box(KS, (s * (w + .05 - bx / 2), k * .52 + .22, z_ + math.copysign(.17 - bz / 2, z_)), (bx, .48, bz)))(.5 if k % 2 else .8, .8 if k % 2 else .5) for s in (-1, 1) for z_ in (-l + .12, l - .12) for k in range(int((h - (1.4 if z_ > 0 and ton < 1 and s > 0 else .3 if ton else 2.8)) / .52))]
     if ton:   # yarım kubbe, apsis kemeri, tonoz
         th = [pi / 2 * i / 7 for i in range(8)]
         for rr, m, ic in ((R, 'fresk-kucuk' if False else 'siva', 1), (R + .62, T, 0)):
@@ -104,7 +104,7 @@ def koy():
         if float(icy(np.array(x), np.array(z))) > 1.2 and all(math.hypot(x - p[0], z - p[1]) > max(p[3], p[4]) + 2.4 for p in PAD): q = r.uniform(.25, .9); kayac(B, 'kayalik', x, z1(x, z), z, q, q * .7, i, 7)
     levha(B, 22, 84, .3, z1(22, 84), 'SANTA HARABELERİ'); [bank(B, *q, z1(*q[:2])) for q in ((-38.6, -88, 1.2), (9.6, 61, -2.6))]; return B
 def yol():
-    B = Builder(); [yolser(B, z1, p, w, YOLM, .055 - .006 * i, 4) for i, (p, w) in enumerate(EG)]; r = random.Random(4)
+    B = Builder(); [yolser(B, z1, p, w, YOLM, .1 - .008 * i, 5) for i, (p, w) in enumerate(EG)]; r = random.Random(4)
     for i in range(170): t = r.uniform(-150, 120); s = r.choice((-1, 1)); x, z = DER(t)[0] + s * r.uniform(1.6, 5.5), t; q = r.uniform(.3, 1.1); kayac(B, 'kayalik', x, z1(x, z), z, q, q * .75, i, 7)
     return B
 def uzak():
@@ -120,7 +120,7 @@ def uzak():
             U.pop()
     return U
 def model(): return {'kilise': kiliseler(), 'koy': koy(), 'yol': yol(), 'uzak-koy': uzak()}
-LAMBA = [(-19, z1(-19, 36.5) + 1.9, 36.5, 26, W_, .15)]
+LAMBA = [(-19, z1(-19, 36.5) + 1.9, 36.5, 26, W_, .15), (33.5, z1(33.5, 16) + 3.2, 16, 60, (1, .93, .84), .3), (14.5, z1(14.5, -33) + 2.8, -33, 75, (1, .9, .78), .3)]
 def serp(r):
     L = []; ac = lambda x, z: float(icy(np.array(x), np.array(z))); bos = lambda x, z, m: all(math.hypot(x - p[0], z - p[1]) > max(p[3], p[4]) + m for p in PAD); UZ = ((118, 40), (126, -46), (-104, 26), (-60, -168))
     for _ in range(3400):

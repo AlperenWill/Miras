@@ -149,7 +149,7 @@ def kubbe(B, mat, x, z, y, r, ic=None, yuk=None, seg=40, kasnak=0, kmat=None, al
     """Dış kubbe + iç yüz. y: kubbenin oturduğu kot; kasnak: alttaki silindir yüksekliği; acik: tepe açıklığının yarıçapı"""
     h = yuk or r; T = [i / 12 * pi / 2 for i in range(13)]; p = [((r + kal) * cos(t), kasnak + (h + kal) * sin(t)) for t in T if (r + kal) * cos(t) >= acik or t == 0]; p.append((max(acik, 0), kasnak + (h + kal) * math.sqrt(max(0, 1 - (acik / (r + kal)) ** 2))))
     if mat: B.lathe(mat, p, (x, y, z), seg)
-    if ic and ic.startswith('fresk-kubbe'): kubbeic(B, ic, x, z, y + kasnak, r, h, seg); ic = None
+    if ic and ic.startswith('fresk-kubbe'): kubbeic(B, ic, x, z, y + kasnak, r, h, seg); kasnak and B.lathe('fresk-aziz', [(r, 0), (r, kasnak)], (x, y, z), seg, inward=True); ic = None
     if kasnak and mat: B.lathe(kmat or mat, [(r + kal + .12, 0), (r + kal + .12, kasnak), (r + kal, kasnak + .001)], (x, y, z), min(seg, 16) if seg < 40 else seg)
     if ic: B.lathe(ic, [(r, 0), (r, kasnak)] * bool(kasnak) + [(r * cos(t), kasnak + h * sin(t)) for t in T if r * cos(t) >= acik], (x, y, z), seg, inward=True)
     if acik: B.lathe(kmat or mat or ic or "siva", [(acik, kasnak + h * .9), (acik, kasnak + h + kal + .2), (acik + .25, kasnak + h + kal + .2), (acik + .25, kasnak + h * .9)], (x, y, z), 24)

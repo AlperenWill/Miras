@@ -206,4 +206,73 @@ def kerkenes():
     for i in range(1, 7): d.line([(i * 200, 0), (i * 200, H)], fill=(200, 190, 90), width=2)
     for i in range(1, 5): d.line([(0, i * 200), (W, i * 200)], fill=(200, 190, 90), width=2)
     bitir('manyetik', im, W, H, .0, .0, 84)
+def dokuk(im, esik=.62, tohum=5, siva=(.79, .73, .61)):
+    """Eskimiş resim: sıva dökükleri, çatlak ve solma"""
+    a = np.asarray(im.convert('RGB'), np.float32) / 255; h, w = a.shape[:2]; f = lambda k, o, t: np.asarray(Image.fromarray(fbm(512, 512, t, k, o, .65).astype(np.float32)).resize((w, h), Image.BICUBIC)); G, I = f(5, 6, tohum), f(24, 5, tohum + 1); g = a.mean(-1, keepdims=True); a = (g + (a - g) * .74) * (1 + .12 * G + .14 * I)[..., None]; k = np.clip((G * .85 + I * .5 - esik) * 8, 0, 1)[..., None]; a = a * (1 - k) + np.array(siva) * (1 + .1 * I)[..., None] * k; return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+def ishan():
+    # kubbe: göğe yükselen taşlı haç ve dört uçan melek; kasnak: sekiz ayakta figür (yeniden çizim, temsilî)
+    N = 2048; r = np.random.default_rng(4); LJ, KR, AS, YE, KO, TN = '#2c4a72', '#dccda6', '#9a3b2a', '#5c7350', '#3a2a20', '#c79a72'
+    def melek(d, c, a, s):   # a: ayaktan başa yön
+        q = lambda u, v: (c[0] + s * (u * cos(a) - v * sin(a)), c[1] + s * (u * sin(a) + v * cos(a)))
+        for k in (-1, 1):
+            for i in range(9): t = i / 8; d.polygon([q(38, 10 * k), q(20 - 95 * t, k * (150 - 62 * t)), q(4 - 90 * t, k * (136 - 66 * t))], fill=(AS, '#c98a4a', KR)[i % 3], outline=KO)
+        d.polygon([q(48, -26), q(48, 26), q(-10, 34), q(-120, 58), q(-150, 10), q(-120, -30), q(-10, -30)], fill=KR, outline=KO); [d.line([q(40, v), q(-20, v * 1.1), q(-118, v * 1.7 + 8)], fill='#a8946a', width=int(5 * s)) for v in (-18, -6, 6, 18)]
+        d.polygon([q(46, -26), q(46, 4), q(-60, 40), q(-70, 6)], fill=AS); [d.line([q(40, 24 * k), q(74, 52 * k), q(104, 40 * k)], fill=TN, width=int(16 * s)) for k in (-1, 1)]
+        h = q(78, 0); R = 44 * s; d.ellipse([h[0] - R, h[1] - R, h[0] + R, h[1] + R], fill='#d8ab4a', outline=KO, width=int(5 * s)); R = 27 * s; d.ellipse([h[0] - R, h[1] - R, h[0] + R, h[1] + R], fill=TN, outline=KO, width=int(4 * s)); g = q(92, 0); d.pieslice([h[0] - R, h[1] - R, h[0] + R, h[1] + R], math.degrees(a) - 80, math.degrees(a) + 80, fill='#5a3524')
+        for k in (-1, 1): e = q(76, 9 * k); d.ellipse([e[0] - 4 * s, e[1] - 4 * s, e[0] + 4 * s, e[1] + 4 * s], fill=KO)
+    im = Image.new('RGB', (N, N), KR); d = ImageDraw.Draw(im); m = N / 2
+    for R, c in ((1000, AS), (975, KR), (940, AS), (925, LJ)): d.ellipse([m - R, m - R, m + R, m + R], fill=c)
+    for _ in range(210): a, R = r.uniform(0, 6.28), 900 * r.random() ** .5; x, y = m + R * cos(a), m + R * sin(a); d.polygon(yildizp((x, y), 12, 4, 6, a), fill='#d9c98e')
+    d.ellipse([m - 470, m - 470, m + 470, m + 470], fill='#4a6f96', outline=KR, width=16); d.ellipse([m - 330, m - 330, m + 330, m + 330], fill='#7f9db4')
+    for a, L in ((-pi / 2, 300), (pi / 2, 430), (0, 290), (pi, 290)):   # taşlı haç
+        u, v = (cos(a), sin(a)), (-sin(a), cos(a)); P = lambda s, t: (m + u[0] * s + v[0] * t, m + u[1] * s + v[1] * t); d.polygon([P(0, -34), P(0, 34), P(L, 58), P(L, -58)], fill='#d2a13c', outline=KO); [d.ellipse([P(s, 0)[0] - 17, P(s, 0)[1] - 17, P(s, 0)[0] + 17, P(s, 0)[1] + 17], fill=c, outline=KO, width=4) for s, c in zip(range(70, L, 62), (AS, '#e8e2cf', YE, AS, '#e8e2cf', YE))]; [d.ellipse([P(L, t)[0] - 20, P(L, t)[1] - 20, P(L, t)[0] + 20, P(L, t)[1] + 20], fill='#e8e2cf', outline=KO, width=4) for t in (-58, 58)]
+    d.ellipse([m - 66, m - 66, m + 66, m + 66], fill=AS, outline='#d2a13c', width=16)
+    for i in range(4): a = pi / 4 + i * pi / 2; melek(d, (m + 640 * cos(a), m + 640 * sin(a)), a + pi, 1.75)
+    bitir('ishan-kubbe', dokuk(im, .7, 5), 1024, 1024, .05, .05, 86)
+    W, H = 4096, 1100; im = Image.new('RGB', (W, H), '#d8c9a4'); d = ImageDraw.Draw(im); g = W / 8; EL = (AS, YE, '#5b6f8c', '#8a5a34')
+    d.rectangle([0, 0, W, 46], fill=AS); d.rectangle([0, H - 60, W, H], fill=AS); [d.line([(x, 8), (x + 32, 40), (x + 64, 8)], fill=KR, width=8) for x in range(0, W, 64)]
+    for i in range(8):   # pencereler i*g ortasında, figürler (i + .5)*g
+        x = (i + .5) * g; k = EL[i % 4]; k2 = EL[(i + 2) % 4]; d.pieslice([x - 150, 70, x + 150, 370], 180, 360, fill=LJ, outline=AS, width=12); d.rectangle([x - 150, 220, x + 150, H - 66], fill=LJ, outline=AS, width=12); d.rectangle([x - 144, H - 250, x + 144, H - 70], fill=YE)
+        d.ellipse([x - 62, 96, x + 62, 220], fill='#8a7a58', outline=KR, width=8)   # baş yerine açılmış yuvarlak pencere: üstte melek madalyonu
+        d.ellipse([x - 70, 250, x + 70, 390], fill='#d8ab4a', outline=KO, width=6); d.ellipse([x - 40, 282, x + 40, 376], fill=TN, outline=KO, width=5); d.pieslice([x - 44, 268, x + 44, 356], 180, 360, fill=('#e2ddd0', '#5a3524')[i % 2]); d.polygon([(x - 34, 350), (x + 34, 350), (x, 412)], fill=('#e2ddd0', '#5a3524')[i % 2]); [d.ellipse([x + s * 15 - 5, 322, x + s * 15 + 5, 332], fill=KO) for s in (-1, 1)]
+        d.polygon([(x - 80, 400), (x + 80, 400), (x + 104, 560), (x + 86, H - 110), (x - 86, H - 110), (x - 104, 560)], fill=KR, outline=KO); [d.line([(x + v, 420), (x + v * 1.1, H - 116)], fill='#a8946a', width=6) for v in range(-66, 67, 22)]; d.polygon([(x - 84, 400), (x + 30, 400), (x + 96, 700), (x + 30, 900), (x - 100, 640)], fill=k, outline=KO); [d.line([(x - 60 + v, 420 + v), (x + 10 + v, 860 - v)], fill=KO, width=3) for v in range(0, 70, 18)]
+        d.rectangle([x + 34, 560, x + 92, 730], fill='#efe6cc', outline=KO, width=4); [d.line([(x + 44, 580 + j * 18), (x + 82, 580 + j * 18)], fill=KO, width=3) for j in range(8)]; d.ellipse([x - 40, 590, x + 4, 634], fill=TN, outline=KO, width=4); [d.ellipse([x + s * 40 - 30, H - 120, x + s * 40 + 30, H - 92], fill='#5a3524') for s in (-1, 1)]
+    bitir('ishan-kasnak', dokuk(im, .45, 8), 2048, 550, .05, .05, 84)
+    im = Image.new('L', (1200, 260), 150); d = ImageDraw.Draw(im); q = np.random.default_rng(9)   # yazıt: okunmayan, temsilî çizikler
+    for j in range(4):
+        x = 40
+        while x < 1150:
+            w = int(q.integers(14, 30)); y = 24 + j * 58; t = q.integers(0, 5); (d.line([(x, y), (x, y + 38)], fill=60, width=6), d.arc([x, y, x + w, y + 24], 200, 80, fill=60, width=6)) if t < 2 else (d.arc([x, y, x + w, y + 38], 30, 330, fill=60, width=6) if t < 4 else d.line([(x, y + 4), (x + w, y + 4), (x + w, y + 38)], fill=60, width=6)); x += w + int(q.integers(8, 16)) + (22 if q.random() < .16 else 0)
+    a = np.asarray(im.filter(ImageFilter.GaussianBlur(1.4)), np.float32) / 150; b = np.stack([a * 196, a * 178, a * 146], -1); bitir('ishan-yazit', Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)), 1024, 222, .0, .08, 88)
+def tokat():
+    # yazmalar: kara kalıpla basılan çizgi + elvan boya (gül, nar, elma, yaprak dalı). Desenler yeniden çizim, temsilî
+    KA = '#1d1a1c'; r = np.random.default_rng(3)
+    def egri_(c, a, P, s): return [(c[0] + s * (u * cos(a) - v * sin(a)), c[1] + s * (u * sin(a) + v * cos(a))) for u, v in P]
+    def yaprak(d, c, a, s, ren, w): P = [(0, 0)] + [(100 * t, 34 * sin(pi * t ** .8)) for t in np.linspace(.08, .95, 9)] + [(108, 0)] + [(100 * t, -34 * sin(pi * t ** .8)) for t in np.linspace(.95, .08, 9)]; d.polygon(egri_(c, a, P, s), fill=ren, outline=KA, width=w); d.line(egri_(c, a, [(0, 0), (92, 0)], s), fill=KA, width=max(2, w - 1)); [d.line(egri_(c, a, [(q, 0), (q + 16, k * 17)], s), fill=KA, width=max(1, w - 2)) for q in (26, 46, 66) for k in (-1, 1)]
+    def gul(d, c, s, R, w):
+        for n, rr, ic, f in ((10, 100, 0, 0), (8, 74, 1, .3), (6, 46, 0, .1)): [d.ellipse([x - rr * s * .36, y - rr * s * .36, x + rr * s * .36, y + rr * s * .36], fill=R[ic], outline=KA, width=w) for x, y in cokgen(c, rr * s * .72, n, f)]
+        d.ellipse([c[0] - 26 * s, c[1] - 26 * s, c[0] + 26 * s, c[1] + 26 * s], fill=R[2], outline=KA, width=w); [d.ellipse([x - 5 * s, y - 5 * s, x + 5 * s, y + 5 * s], fill=KA) for x, y in cokgen(c, 13 * s, 6)]
+    def nar(d, c, a, s, R, w): d.polygon(egri_(c, a, [(70 * cos(q) * (1 + .06 * cos(3 * q)), 66 * sin(q)) for q in np.linspace(0, 2 * pi, 40)], s), fill=R[0], outline=KA, width=w); d.polygon(egri_(c, a, [(62, -22), (104, -34), (90, -12), (112, 0), (90, 12), (104, 34), (62, 22)], s), fill=R[2], outline=KA, width=w); d.polygon(egri_(c, a, [(34 * cos(q), 40 * sin(q)) for q in np.linspace(0, 2 * pi, 30)], s), fill=R[1], outline=KA, width=w); [d.ellipse([x - 7 * s, y - 7 * s, x + 7 * s, y + 7 * s], fill=R[0], outline=KA) for u, v in ((0, 0), (14, 14), (14, -14), (-14, 14), (-14, -14), (0, 26), (0, -26)) for x, y in egri_(c, a, [(u, v)], s)]
+    def elma(d, c, a, s, R, w): d.polygon(egri_(c, a, [((62 + 10 * abs(cos(q))) * cos(q) - (12 if abs(sin(q)) < .2 else 0), 70 * sin(q)) for q in np.linspace(0, 2 * pi, 44)], s), fill=R[0], outline=KA, width=w); d.polygon(egri_(c, a, [(40 * cos(q), 20 * sin(q)) for q in np.linspace(0, 2 * pi, 26)], s), fill=R[2], outline=KA, width=w); d.line(egri_(c, a, [(56, 0), (98, 10)], s), fill=KA, width=w + 2); yaprak(d, egri_(c, a, [(84, 6)], s)[0], a + .9, s * .55, R[3], w)
+    def yazma(ad, zemin, R, tur, kenar_, bos=False, yarim=False):
+        N = 1400; im = Image.new('RGB', (N, N), zemin); d = ImageDraw.Draw(im); w = 6; B_ = [zemin] * 4 if bos else R; k = 150
+        d.rectangle([24, 24, N - 24, N - 24], outline=KA, width=w); d.rectangle([k, k, N - k, N - k], fill=kenar_ if not bos else zemin, outline=KA, width=w); d.rectangle([k + 34, k + 34, N - k - 34, N - k - 34], fill=zemin, outline=KA, width=w)
+        n = 9
+        for i in range(n):   # kenar suyu
+            q = 24 + (N - 48) * (i + .5) / n
+            for c, a in (((q, 87), pi / 2), ((q, N - 87), -pi / 2), ((87, q), 0), ((N - 87, q), pi)):
+                if yarim and c[0] > N * .56: continue
+                (yaprak(d, egri_(c, a, [(-46, 0)], 1)[0], a, .82, B_[3], 5) if i % 2 else gul(d, c, .47, B_, 4))
+        m = 3
+        for i in range(m):
+            for j in range(m):
+                c = (N * (.255 + .245 * j), N * (.255 + .245 * i)); t = tur[(i * m + j) % len(tur)]; a = pi / 4 * ((i * 3 + j) % 8)
+                if yarim and j * 1.0 + i * .34 > 1.5: continue
+                [yaprak(d, egri_(c, b, [(66, 0)], 1)[0], b, .62, B_[3], 5) for b in np.arange(4) * pi / 2 + (pi / 4 if (i + j) % 2 else 0)]; {'g': lambda: gul(d, c, 1.02, B_, 6), 'n': lambda: nar(d, c, -pi / 2, 1.05, B_, 6), 'e': lambda: elma(d, c, -pi / 2, 1.05, B_, 6)}[t]()
+                if i < 2 and j < 2: q = (c[0] + N * .1225, c[1] + N * .1225); d.polygon(yildizp(q, 34, 14, 8), fill=B_[2], outline=KA)
+        bitir('tokat-' + ad, im, 1024, 1024, .05, .03, 88)
+    KR, AS, YE, SA, LA = '#efe6d2', '#b2322b', '#3f7a43', '#dba63c', '#2b3f70'
+    yazma('elvan', KR, (AS, '#e58a7a', SA, YE), 'gngngngng', AS); yazma('bordo', '#7a1f2b', (SA, KR, AS, '#6fa061'), 'eeee', '#2a2024'); yazma('lacivert', LA, (KR, AS, SA, '#7fae72'), 'ngn', AS); yazma('siyah', '#241f22', (AS, SA, KR, YE), 'gen', SA); yazma('kara', KR, (KR,) * 4, 'gngngngng', KR, bos=True); yazma('yarim', KR, (KR,) * 4, 'gngngngng', KR, bos=True, yarim=True)
+    for ad, f in (('gul', lambda d, w: gul(d, (256, 256), 2.1, ('#7c5532', '#a87a4c', '#7c5532'), w)), ('nar', lambda d, w: nar(d, (256, 290), -pi / 2, 2.2, ('#7c5532', '#a87a4c', '#a87a4c'), w)), ('elma', lambda d, w: elma(d, (256, 280), -pi / 2, 2.1, ('#a87a4c', '#a87a4c', '#7c5532', '#a87a4c'), w)), ('dal', lambda d, w: [yaprak(d, (256 + 150 * cos(a) * .2, 256 + 150 * sin(a) * .2), a, 2.0, '#a87a4c', w) for a in np.arange(5) * 2 * pi / 5 - pi / 2])):
+        im = Image.new('RGB', (512, 512), '#5b3d24'); d = ImageDraw.Draw(im); f(d, 12); bitir('tokat-k' + ad, im, 256, 256, .1, .1, 86)
 if __name__ == '__main__': globals()[YER.replace('-', '_')]()
