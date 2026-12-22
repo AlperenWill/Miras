@@ -159,13 +159,13 @@ def kubbeic(B, mat, x, z, y, r, h=None, seg=36, n=8):
     h = h or r; P = lambda i, j: (lambda a, f: ((x + r * cos(f) * cos(a), y + h * sin(f), z + r * cos(f) * sin(a)), (.5 + .485 * (1 - f / (pi / 2)) * cos(a), .5 + .485 * (1 - f / (pi / 2)) * sin(a))))(i / seg * 2 * pi, j / n * pi / 2)
     for i in range(seg):
         for j in range(n): q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)][:4 if j < n - 1 else 3]; B.face(mat, [p for p, _ in q], [u for _, u in q], toward=V(x, y, z), smooth=True)
-def pandantif(B, mat, x, z, y, a, r=None, k=8):
+def pandantif(B, mat, x, z, y, a, r=None, k=12):
     """Kare altyapıdan (yarı kenar a) kubbe çemberine geçiş; y: kemer üzengisi, y + a: çember kotu"""
     R = a * math.sqrt(2)
     for sx, sz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
         P = {}
         for j in range(k + 1):
-            h = a * j / k; rr = math.sqrt(R * R - h * h); t0 = max(0, math.acos(min(1, a / rr)) - .05)   # duvarın azıcık içine girer: arada yarık kalmaz; duvar düzleminde kalan bölüm atlanır
+            h = a * sin(pi / 2 * j / k); rr = math.sqrt(R * R - h * h); t0 = max(0, math.acos(min(1, a / rr)) - .012)   # sıralar kemeri eşit açıyla izler; kenar kemerin 1-2 cm içine girer: ne yarık kalır ne de kemerin altına sarkar
             for i in range(k + 1): t = t0 + (pi / 2 - 2 * t0) * i / k; P[i, j] = (x + sx * rr * cos(t), y + h, z + sz * rr * sin(t))
         for i in range(k):
             for j in range(k): B.face(mat, [P[i, j], P[i + 1, j], P[i + 1, j + 1], P[i, j + 1]], toward=V(x, y - a * .3, z), smooth=True)
@@ -398,7 +398,7 @@ def goz(B, cx, cz, a, y, ic='siva', kub='siva', yan={}, d=.35, dis='kursun', kas
             else: duvar(B, ic, L, y0, f, O, adim=a / 7)
             [aydinlik(B, o) for o in O if o['y0'] > y0 + .1]
         B.pop()
-    pandantif(B, pan or ic, cx, cz, y, a, k=10); kubbe(B, dis, cx, cz, y + a, a, ic=kub, kasnak=kasnak, kmat=kmat, seg=seg, alem=alem)
+    pandantif(B, pan or ic, cx, cz, y, a); kubbe(B, dis, cx, cz, y + a, a, ic=kub, kasnak=kasnak, kmat=kmat, seg=seg, alem=alem)
     if yari: damgoz(B, dis, cx, cz, yari[0], yari[1], a + .3, y + a + .02)
 def dilimli(B, mat, x, z, y0, y1, R, h, n=16, k=6, kusak=None):
     """Dilimli yüksek kasnak ve dilimli külah"""
@@ -567,7 +567,7 @@ def taskopru(B, mat, L, w, yol, gozler, dip, dos='arnavut', kork=.7, selyaran=1.
 def haclikilise(B, a=2.6, t=.6, b=1.3, yk=3.9, y1=5.3, kas=2.6, duv='fresk-aziz', ton='fresk-tonoz', kub='fresk-kubbe', etek='siva', sut='mermer', zem='mermer-doseme', kapilar='wns', pen=1, apsis_=True, ka=1.5, kh=2.3, seg=36, r=.27):
     """Dört sütunlu kapalı haç planlı kilisenin içi. Merkez (0,0), apsisler z=-E'de, batı kapısı z=+E'de. İç yarı kenar E = a+t+2b döner.
     yk: köşe gözlerin üzengisi (sütun başlığı üstü), y1: haç kollarının üzengisi, kas: kubbe kasnağı yüksekliği"""
-    c, E = a + t + b, a + t + 2 * b; yatay(B, zem, [(-E, -E), (E, -E), (E, E), (-E, E)], 0); pandantif(B, duv, 0, 0, y1, a, k=10); yb = y1 + a
+    c, E = a + t + b, a + t + 2 * b; yatay(B, zem, [(-E, -E), (E, -E), (E, E), (-E, E)], 0); pandantif(B, duv, 0, 0, y1, a); yb = y1 + a
     B.lathe(duv, [(a, yb), (a, yb + kas)], (0, 0, 0), seg, inward=True); kubbe(B, None, 0, 0, yb + kas, a, ic=kub, seg=seg)
     for i in range(12):   # kasnak pencereleri
         q = (i + .5) / 12 * 2 * pi; B.push(ry(q) @ tr(0, 0, -a)); o = dict(x0=-.27, x1=.27, y0=yb + kas * .2, y1=yb + kas * .68, b='kemer'); B.face('isik-beyaz', [(x, y, .05) for x, y in [(o['x0'], o['y0'])] + [(x, ust(o, x)) for x in kenar(o)] + [(o['x1'], o['y0'])]], toward=V(0, yb, 99)); B.box('eski-ahsap', (0, yb + kas * .45, .06), (.03, kas * .6, .03)); [B.box('eski-ahsap', (0, yb + kas * h, .06), (.54, .03, .03)) for h in (.3, .45, .6)]; B.pop()
