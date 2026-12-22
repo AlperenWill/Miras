@@ -5,9 +5,8 @@
  *   merdiven: her basamakta ayak sesi (yankılı), sahanlıkta nefes, pencerelerden hafif rüzgâr
  *   sergi   : sakin oda tonu
  *   teras   : rüzgâr + uzaktan martılar
- * Katlar arasında 1,5 sn'lik çapraz geçiş yapılır. Anlatım tarayıcının tr-TR konuşma sentezidir (varsa).
+ * Katlar arasında 1,5 sn'lik çapraz geçiş yapılır. Sesli anlatım yoktur; metinler ekranda okunur.
  */
-import { speakTr } from '../shared/voice';
 export type Floor = 'giris' | 'meydan' | 'zindan' | 'merdiven' | 'sergi' | 'teras';
 type Layer = 'drone' | 'drips' | 'wind' | 'room' | 'gulls' | 'crowd' | 'music';
 
@@ -139,16 +138,12 @@ class GalataAudio {
     });
   }
 
-  /** Sesli anlatım (tarayıcının tr-TR sesi). Ses yoksa arayüzdeki altyazı yeterlidir. */
-  speak(text: string) { if (this.muted) return; speakTr(text, { gender: 'any', rate: 0.95 }); }
-  hush() { if ('speechSynthesis' in window) speechSynthesis.cancel(); }
-
   setMuted(m: boolean) {
-    this.muted = m; if (m) this.hush();
+    this.muted = m;
     if (this.ctx && this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.7, this.ctx.currentTime, 0.2);
   }
   dispose() {
-    this.timers.forEach(clearInterval); this.timers = []; this.hush();
+    this.timers.forEach(clearInterval); this.timers = [];
     void this.ctx?.close(); this.ctx = null; this.master = null; this.reverb = null; this.layers = {} as Record<Layer, GainNode>;
   }
 }

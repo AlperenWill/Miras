@@ -52,10 +52,7 @@ const FLOOR: Record<Chapter, Floor> = { giris: 'giris', meydan: 'meydan', kat: '
 const isTouch = typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const SRC = { title: 'Wikipedia — Galata Tower', url: 'https://en.wikipedia.org/wiki/Galata_Tower' };
 const INTRO_TEXT = 'Galata Kulesi 1348’de Cenevizliler tarafından yapıldı. Yüzyıllar boyunca gözetleme kulesi, zindan ve yangın kulesi oldu. Önce kulenin dibindeki kalabalık meydanda dolaşıp dükkânlara bakacak, sonra kapıdan girip kendi gözlerinle aşağıdan yukarıya tırmanacaksın.';
-const SQUARE_TEXT = 'Kuledibi’ndesin. Sokaklar kalabalık; müzik aletçileri, simitçi, kahvehane. Bir dükkâna yaklaşıp vitrinine bakınca E ile incele. Hazır olunca kulenin kapısından içeri gir.';
 const shopStreet = (id: string) => STREETS.find((x) => x.id === id)?.name ?? 'Kuledibi meydanı';
-const STAIR_TEXT = 'Dar sarmal merdiveni yürüyerek çık. Yükseldikçe nefesin azalır; durunca, en çok da bir pencerenin önünde dinlenince yeniden dolar. Bir pencereye bakıp E’ye basarak dışarı bak.';
-const TERRACE_TEXT = 'Seyir katındasın. Kapılar açık, terasa yürü. Aşağıda başladığın meydan. Balkonda kulenin çevresinde yürü ve dört tarihi noktayı bul; birine bakınca E ile tanı. Dürbünle daha kolay seçersin.';
 const DIRS = ['kuzey', 'kuzeydoğu', 'doğu', 'güneydoğu', 'güney', 'güneybatı', 'batı', 'kuzeybatı'];
 const dirName = (b: number) => DIRS[Math.round(b / 45) % 8];
 
@@ -77,26 +74,22 @@ function Game({ onExit }: { onExit: () => void }) {
   useEffect(() => () => galataAudio.dispose(), []);
 
   const go = useCallback((c: Chapter) => {
-    setFade(true); setCard(null); galataAudio.hush(); if (document.pointerLockElement) document.exitPointerLock?.();
+    setFade(true); setCard(null); if (document.pointerLockElement) document.exitPointerLock?.();
     setTimeout(() => { useGalata.getState().setChapter(c); setTimeout(() => setFade(false), 120); }, 550);
   }, []);
   const narrate = useCallback((title: string, text: string, extra?: { era?: string; source?: { title: string; url: string } }) => {
-    setCard({ title, text, ...extra }); galataAudio.speak(text);
+    setCard({ title, text, ...extra });
   }, []);
-  const closeCard = useCallback(() => { setCard(null); galataAudio.hush(); }, []);
+  const closeCard = useCallback(() => { setCard(null); }, []);
   // keşif kartları okunduktan sonra kendiliğinden kapanır (telefonda joystick'i uzun süre kapatmasın)
   useEffect(() => { if (!card) return; const t = setTimeout(() => setCard(null), Math.max(9000, card.text.length * 75)); return () => clearTimeout(t); }, [card]);
 
   // ---------- bölüm girişleri ----------
   useEffect(() => {
     setNear(null); setZoom(false); fp.zoom = false;
-    if (g.chapter === 'meydan') galataAudio.speak(SQUARE_TEXT);
     setLift(false);
-    if (g.chapter === 'kat') galataAudio.speak('Kulenin içindesin. Katta dolaş, bir şeye yaklaşıp bakınca E ile incele. Kat değiştirmek için asansöre bak.');
-    if (g.chapter === 'zindan') galataAudio.speak('Karanlıkta yalnızca fenerin var; baktığın yere düşer. Duvarları tara; fener bir armayı aydınlatınca E ile incele.');
-    if (g.chapter === 'merdiven') { setWindows([]); setBreath(1); galataAudio.speak(STAIR_TEXT); }
-    if (g.chapter === 'sergi') galataAudio.speak('Salonda dolaş. Bir vitrine yaklaşıp ona bakınca İncele belirir.');
-    if (g.chapter === 'teras') { setCard(null); galataAudio.speak(TERRACE_TEXT); }
+    if (g.chapter === 'merdiven') { setWindows([]); setBreath(1); }
+    if (g.chapter === 'teras') { setCard(null); }
   }, [g.chapter]);
 
   useEffect(() => { setNear(null); }, [g.floor]);   // önceki katın eşyası yeni katta seçili kalmasın
@@ -107,7 +100,7 @@ function Game({ onExit }: { onExit: () => void }) {
   // ---------- kahvehane: masaya otur, çay / kahve iç ----------
   const [sit, setSit] = useState<number | null>(null), [drink, setDrink] = useState<Drink | null>(null), [sip, setSip] = useState(0);
   const sitDown = useCallback((i: number) => { const p = seatPose(i); Object.assign(fp, { x: p.x, z: p.z, yaw: p.yaw, pitch: -0.5, sit: true }); setSit(i); setDrink(null); setNear(null); }, []);
-  const standUp = useCallback(() => { fp.sit = false; setSit(null); setDrink(null); setCard(null); galataAudio.hush(); }, []);
+  const standUp = useCallback(() => { fp.sit = false; setSit(null); setDrink(null); setCard(null); }, []);
   const order = useCallback((k: Drink) => { setDrink(k); setSip(0); galataAudio.chime(); }, []);   // bilgi kartı yok: yalnız etkinlik
   useEffect(() => { fp.sit = false; setSit(null); setDrink(null); }, [g.chapter]);
   // alttaki panel (masa / asansör) açılınca imleç kendiliğinden serbest kalır, düğmelere tıklanabilir
@@ -138,7 +131,7 @@ function Game({ onExit }: { onExit: () => void }) {
     setLift(false); setNear(null); if (n === (onTop ? 8 : useGalata.getState().floor)) return;
     if (n === 8) { go('teras'); return; }
     if (onTop) { useGalata.getState().setFloor(n); go('kat'); return; }
-    setFade(true); setCard(null); galataAudio.hush();
+    setFade(true); setCard(null);
     setTimeout(() => { useGalata.getState().setFloor(n); setTimeout(() => setFade(false), 120); }, 550);
   }, [go]);
   const onEvent = useCallback((e: PlayerEvent) => {
@@ -316,7 +309,6 @@ function StoryCard({ title, era, text, source, onClose }: { title: string; era?:
 }
 function EndCard({ shops, crests, exhibits, views, onReplay, onExit }: { shops: number; crests: number; exhibits: number; views: number; onReplay: () => void; onExit: () => void }) {
   const text = useMemo(() => 'Ceneviz gözetleme kulesi, Osmanlı zindanı ve yangın kulesi, bugün bir müze. Galata Kulesi’nin altı yüzyıllık hafızasını aşağıdan yukarıya yaşadın.', []);
-  useEffect(() => { galataAudio.speak(text); }, [text]);
   return <EndSheet kicker="Gün batımı · 51 metre" title="Kulenin hafızası" text={<>{text}<span className="mt-3 grid grid-cols-4 gap-2 text-sm">{[[shops, 'dükkân'], [crests, 'arma'], [exhibits, 'vitrin'], [views, 'manzara']].map(([n, l]) => <span key={l} className="rounded-xl bg-black/[0.04] p-2"><b className="block text-lg">{n}</b>{l}</span>)}</span></>} stayLabel="Yeniden oyna" onStay={onReplay} onExit={onExit} />;
 }
 
