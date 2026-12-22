@@ -1,57 +1,48 @@
 import { describe, expect, it } from 'vitest';
-import { BOUNDS, GATE, HOUSES, LENS, RAMP, SPOTS, START, TARGETS, TOWERS, WALK_Y, WALL, aimedTarget, groundY, walkable } from '../src/app/games/diyarbakirsur/site';
+import { BIGS, BOUNDS, BRIDGE, EYE, HALL, KECI, LENS, MARDIN_S, SPOTS, START, TARGETS, TOWERS, WALLS, YK, aimedTarget, floorAt, move, section, terrain, toWorld, wallOf, type V3 } from '../src/app/games/diyarbakirsur/site';
 
-function reach() {
-  const cell = 0.5, nx = Math.round((BOUNDS.x1 - BOUNDS.x0) / cell) + 1, nz = Math.round((BOUNDS.z1 - BOUNDS.z0) / cell) + 1, seen = new Uint8Array(nx * nz);
-  const idx = (x: number, z: number) => Math.round((z - BOUNDS.z0) / cell) * nx + Math.round((x - BOUNDS.x0) / cell);
-  const at = (i: number, j: number) => [BOUNDS.x0 + i * cell, BOUNDS.z0 + j * cell];
-  const q = [idx(START.at[0], START.at[1])]; seen[q[0]] = 1;
-  while (q.length) { const c = q.pop()!, i = c % nx, j = (c - i) / nx, [x0, z0] = at(i, j);
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= nx || b >= nz) continue; const k = b * nx + a; const [x, z] = at(a, b);
-      if (seen[k] || !walkable(x, z) || Math.abs(groundY(x, z) - groundY(x0, z0)) > 0.6) continue; seen[k] = 1; q.push(k); } }
-  return (x: number, z: number) => seen[idx(x, z)] === 1;
-}
+const step = (x: number, y: number, z: number, dx: number, dz: number) => { let v: number | null = y; for (let k = 1; k <= 4 && v !== null; k++) v = floorAt(x + (dx * k) / 4, z + (dz * k) / 4, v); return v; };
+const key = (x: number, y: number, z: number) => `${Math.round(x)},${Math.round(z)},${Math.round(y / 2.5)}`;
+const S0: V3 = [START.at[0], terrain(...START.at), START.at[1]];
+/** Kentin güney kenarında 1 m'lik ızgarada, her katı ayrı sayarak yayılım */
+const near = (() => { const seen = new Map<string, V3>(), q: V3[] = [S0]; seen.set(key(...S0), S0);
+  while (q.length) { const [x, y, z] = q.pop()!; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + dx, b = z + dz; if (a < -450 || a > 560 || b < 470 || b > 770) continue; const v = step(x, y, z, dx, dz); if (v === null) continue; const k = key(a, v, b); if (seen.has(k)) continue; const p: V3 = [a, v, b]; seen.set(k, p); q.push(p); } }
+  return (x: number, y: number, z: number, r = 1.5) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (let k = -1; k <= 1; k++) { const p = seen.get(`${Math.round(x) + i},${Math.round(z) + j},${Math.round(y / 2.5) + k}`); if (p && Math.hypot(p[0] - x, p[2] - z) <= r && Math.abs(p[1] - y) < 0.8) return true; } return false; }; })();
+/** Uzak duraklar için hedefe yönelen arama */
+function far(to: V3) { const B: V3[][] = [], seen = new Set<string>([key(...S0)]); const put = (p: V3) => { const h = Math.floor(Math.hypot(p[0] - to[0], p[2] - to[2]) / 4); (B[h] ??= []).push(p); }; put(S0);
+  for (let n = 0; n < 900000; n++) { const i = B.findIndex((b) => b?.length); if (i < 0) return false; const [x, y, z] = B[i].pop()!; if (Math.hypot(x - to[0], z - to[2]) < 2 && Math.abs(y - to[1]) < 1) return true;
+    for (const [dx, dz] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) { let v: number | null = y; for (let k = 1; k <= 8 && v !== null; k++) v = floorAt(x + (dx * k) / 8, z + (dz * k) / 8, v); if (v === null) continue; const k = key(x + dx, v, z + dz); if (seen.has(k)) continue; seen.add(k); put([x + dx, v, z + dz]); } }
+  return false; }
+
 describe('Diyarbakır Surları', () => {
-  const r = reach();
-  it('başlangıçtan bütün duraklara yürünür (sur üstü dahil)', () => {
-    expect(walkable(START.at[0], START.at[1])).toBe(true);
-    for (const s of SPOTS) expect(r(s.at[0], s.at[1]), s.id).toBe(true);
-    expect(SPOTS.filter((s) => groundY(s.at[0], s.at[1]) === WALK_Y).length).toBeGreaterThanOrEqual(2);
+  it('başlangıçtan bütün duraklara yürünür: sur üstü, Keçi Burcu terası, Yedi Kardeş\'in içi, Hevsel ve köprü dahil', () => {
+    for (const s of SPOTS) { expect(floorAt(s.at[0], s.at[1], s.y), s.id).not.toBeNull(); expect(['hevsel', 'kopru'].includes(s.id) ? far([s.at[0], s.y, s.at[1]]) : near(s.at[0], s.y, s.at[1]), s.id).toBe(true); }
   });
-  it('sur yalnızca Mardin Kapı\'dan geçilir; burçların içine girilmez', () => {
-    expect(walkable(GATE.x, 0)).toBe(true); expect(groundY(GATE.x, 0)).toBe(0);   // kapı geçidi yerde
-    expect(groundY(GATE.x - 10, 0)).toBe(WALK_Y);
-    expect(walkable(GATE.x, WALL.zOut + 0.5)).toBe(true);
-    expect(walkable(GATE.x + 12, WALL.zOut + 0.4)).toBe(false);
-    for (const t of TOWERS) expect(walkable(t.x, t.z + t.r * 0.95) && groundY(t.x, t.z + t.r * 0.95) < 1, t.id).toBe(false);
+  it('büyük burçların terasına çıkılır; salon ile teras aynı noktada ayrı katlardır', () => {
+    for (const b of BIGS) { const [x, z] = toWorld(b, b.slot, b.fp - 1.5); expect(near(x, b.walk, z, 2), b.id).toBe(true); let p: V3 = [x, b.walk, z]; for (let i = 0; i < 60; i++) p = move(p, b.nx * 0.25, b.nz * 0.25); expect(p[1], b.id).toBeCloseTo(b.top, 3); }
+    const [x, z] = toWorld(YK, 0, 0); expect(floorAt(x, z, HALL.y)).toBeCloseTo(HALL.y); expect(floorAt(x + 0, z, YK.top)).toBeCloseTo(YK.top, 5);
+    expect(near(523, KECI.top, 604)).toBe(true);
   });
-  it('rampa sur üstüne bağlanır ve evler yolu kapamaz', () => {
-    const x = (RAMP.x0 + RAMP.x1) / 2;
-    expect(r(x, RAMP.zBot - 2)).toBe(true);
-    expect(r(x, -0.5)).toBe(true);
-    expect(groundY(x, (RAMP.zBot + RAMP.zTop) / 2)).toBeGreaterThan(3);
-    for (const h of HOUSES) expect(walkable((h.x0 + h.x1) / 2, (h.z0 + h.z1) / 2)).toBe(false);
+  it('sur ve burçlar yerden geçilmez; Mardin Kapı geçidi açıktır', () => {
+    const w = wallOf('bati'), g = section(w, MARDIN_S), mx = (g.ox + g.ix) / 2, mz = (g.oz + g.iz) / 2; expect(floorAt(mx, mz, terrain(mx, mz))).not.toBeNull();
+    for (const W of WALLS) for (let s = 40; s < W.len - 5; s += 23) { const q = section(W, s), x = (q.ox + q.ix) / 2, z = (q.oz + q.iz) / 2; if (z < 300 || Math.abs(s - MARDIN_S) < 6 && W === w) continue; expect(floorAt(x, z, terrain(x, z)), `${W.id} ${s}`).toBeNull(); }
+    for (const t of TOWERS) if (t.z > 300) { const x = t.x + (t.nx * t.d) / 2, z = t.z + (t.nz * t.d) / 2; expect(floorAt(x, z, terrain(x, z)), t.id).toBeNull(); }
   });
-  it('yürünen yolda 0,5 m adımda ani sıçrama yok', () => {
-    for (let x = BOUNDS.x0; x < BOUNDS.x1; x += 0.5) for (let z = BOUNDS.z0; z < BOUNDS.z1; z += 0.5) {
-      if (r(x, z) && r(x + 0.5, z) && walkable(x + 0.25, z)) expect(Math.abs(groundY(x + 0.5, z) - groundY(x, z)), `${x},${z}`).toBeLessThan(0.6);
-      if (r(x, z) && r(x, z + 0.5) && walkable(x, z + 0.25)) expect(Math.abs(groundY(x, z + 0.5) - groundY(x, z)), `${x},${z}`).toBeLessThan(0.6);
-    }
+  it('yürüyüşte ani yükselme yok; alan dışına ve suya girilmez', () => {
+    let p = S0, a = 0.3; for (let i = 0; i < 40000; i++) { if (i % 60 === 0) a += Math.sin(i * 12.9898) * 2; const q = move(p, Math.cos(a) * 0.3, Math.sin(a) * 0.3); expect(Math.abs(q[1] - p[1])).toBeLessThan(1.15); p = q; }
+    expect(p[0]).toBeGreaterThan(BOUNDS.x0); expect(floorAt(-190, 2600, BRIDGE.water, 5, 5)).toBeNull();
+  });
+  it('gerçek ölçüler korunur: köprü 178 m, Yedi Kardeş ≈28 m çap, iki burç arası yaklaşık 420 m', () => {
+    expect(Math.abs(BRIDGE.a[0] - BRIDGE.b[0])).toBe(178); expect(YK.r * 2).toBeGreaterThan(27); expect(YK.r * 2).toBeLessThan(29);
+    const d = Math.hypot(BIGS[0].x - BIGS[1].x, BIGS[0].z - BIGS[1].z); expect(d).toBeGreaterThan(400); expect(d).toBeLessThan(440);
   });
   it('duraklar kaynaklı ve ayrık', () => {
     for (const s of SPOTS) expect(s.source.url).toMatch(/^https:\/\//);
     for (const a of SPOTS) for (const b of SPOTS) if (a !== b) expect(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]), `${a.id}-${b.id}`).toBeGreaterThan(8);
   });
   it('her kitabe yürünebilir bir yerden dürbünle görülür; arkadan okunmaz', () => {
-    for (const t of TARGETS) {
-      let ok = false;
-      for (let d = 12; d <= t.max - 2 && !ok; d += 4) { const x = t.at[0] + t.n[0] * d, z = t.at[2] + t.n[1] * d; if (!r(x, z)) continue;
-        const eye: [number, number, number] = [x, groundY(x, z) + 1.62, z], v = [t.at[0] - x, t.at[1] - eye[1], t.at[2] - z], l = Math.hypot(...v);
-        ok = aimedTarget(eye, [v[0] / l, v[1] / l, v[2] / l])?.id === t.id; }
-      expect(ok, t.id).toBe(true);
-    }
-    const t = TARGETS[0], eye: [number, number, number] = [t.at[0] - t.n[0] * 20, 2, t.at[2] - t.n[1] * 20], v = [t.at[0] - eye[0], t.at[1] - eye[1], t.at[2] - eye[2]], l = Math.hypot(...v);
-    expect(aimedTarget(eye, [v[0] / l, v[1] / l, v[2] / l])).toBe(null);
-    expect(LENS.aim).toBeLessThan(0.1);
+    const look = (t: (typeof TARGETS)[number], d: number) => { const x = t.at[0] + t.n[0] * d, z = t.at[2] + t.n[1] * d, y = terrain(x, z), eye: V3 = [x, y + EYE, z], v = [t.at[0] - x, t.at[1] - eye[1], t.at[2] - z], l = Math.hypot(...v); return { x, y, z, id: aimedTarget(eye, [v[0] / l, v[1] / l, v[2] / l])?.id ?? null }; };
+    for (const t of TARGETS) { let ok = false; for (let d = 9; d <= t.max - 2 && !ok; d += 2) { const q = look(t, d); ok = near(q.x, q.y, q.z) && q.id === t.id; } expect(ok, t.id).toBe(true); }
+    expect(look(TARGETS[0], -20).id).toBe(null); expect(LENS.aim).toBeLessThan(0.1);
   });
 });
