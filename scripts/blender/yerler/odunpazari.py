@@ -9,7 +9,7 @@ KY = 4.6; KZ = -66   # külliye avlusu kotu ve ortası
 def duz(x, z): return -.0063 * x - .0875 * z + .617
 def zemin(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float); d = np.hypot(x, z + 20); h = np.where(z > 24, duz(x, 24.) - .03 * (z - 24), duz(x, z)); h = np.where(z < -34, duz(x, -34.) + .06 * (-34 - z), h)
-    k = yumusak((6 - np.maximum(np.abs(x) - 30, np.abs(z - KZ) - 24)) / 6); h = h * (1 - k) + KY * k; u = yumusak((d - 70) / 160); h = h + u * (3 * fgur(x * .012, z * .012, 0, 4) + np.where(z < 0, 26, -6) * yumusak((np.abs(z) - 40) / 160) * (.7 + .5 * fgur(x * .006, z * .006, 0, 8))); h = h + 60 * yumusak((d - 600) / 1200) * (.6 + .7 * fgur(x * .0016, z * .0016, 0, 9))
+    k = yumusak((6 - np.maximum(np.abs(x) - 41, np.abs(z - KZ) - 24)) / 6); h = h * (1 - k) + KY * k; u = yumusak((d - 70) / 160); h = h + u * (3 * fgur(x * .012, z * .012, 0, 4) + np.where(z < 0, 26, -6) * yumusak((np.abs(z) - 40) / 160) * (.7 + .5 * fgur(x * .006, z * .006, 0, 8))); h = h + 60 * yumusak((d - 600) / 1200) * (.6 + .7 * fgur(x * .0016, z * .0016, 0, 9))
     ic = (np.abs(x + .5) < 20) & (z > -34) & (z < 24); return np.where(ic, h - .22, h)
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 BAS = (-4.6, z1(-4.6, 26), 26, .02)
@@ -38,7 +38,9 @@ def cami(B, x, z):   # Kurşunlu Camii: kare harim, tek kubbe, beş gözlü son 
     for i in range(16): B.push(ry(i * pi / 8 + pi / 16 * 0) @ tr(0, 0, 7.0)); pencere(B, dict(x0=-.36, x1=.36, y0=H + .5, y1=H + 1.5, b='sivri'), d=.12, sove=None) if i % 2 == 0 else None; B.pop()
     n, g = 5, 2 * a / 5; [B.push(tr(-a + (i + .5) * g, 0, a + 2.0)) or B.lathe('kursun', [(1.52 * cos(t), 5.5 + 1.35 * math.sin(t)) for t in np.linspace(0, pi / 2, 9)], (0, 0, 0), 22) or B.pop() for i in range(n)]
     B.push(tr(0, 0, a + 3.9)); [kemer(B, T, -a + i * g + .2, -a + (i + 1) * g - .2, 0, 3.4, .5, et=.35, ayak=False) for i in range(n)]; [sutun(B, 'mermer', -a + i * g, 0, 0, 3.5, .21, 'mukarnas') for i in range(n + 1)]; B.pop(); yatay(B, 'kursun', [(-a - .2, a), (a + .2, a), (a + .2, a + 4.2), (-a - .2, a + 4.2)], 5.5); B.face('siva', [(-a, 5.3, a), (a, 5.3, a), (a, 5.3, a + 3.7), (-a, 5.3, a + 3.7)], toward=V(0, -99, a + 2))
-    for i in range(n): c = -a + (i + .5) * g; B.face('kalem-isi', [(c + 1.25 * cos(q), 5.27, a + 1.9 + 1.25 * math.sin(q)) for q in np.linspace(0, 2 * pi, 25)[:-1]], toward=V(c, -99, a + 2))
+    for i in range(n):   # göz tavanlarında kalem işi halka: dokunun tek kuşağı çembere sarılır
+        c = -a + (i + .5) * g; P = lambda q, r: (c + r * cos(q), 5.27, a + 1.9 + r * math.sin(q)); w = 2 * pi / 24
+        for q in range(24): B.face('kalem-isi', [P(q * w, 1.25), P((q + 1) * w, 1.25), P((q + 1) * w, .68), P(q * w, .68)], [(q / 24, .5), ((q + 1) / 24, .5), ((q + 1) / 24, .26), (q / 24, .26)], toward=V(c, -99, a + 2))
     for i in range(1, n): B.box(T, (-a + i * g, 5.05, a + 1.85), (.4, .5, 3.7))
     [B.face(T, [(s * a, 0, a), (s * a, 0, a + .8), (s * a, 5.5, a + .8), (s * a, 5.5, a)], toward=V(s * 99, 1, a)) for s in (-1, 1)]
     B.box('doseme', (0, .08, a + 2.05), (2 * a + .4, .36, 4.5)); [B.box('hali', (s * 4.4, .28, a + 1.5), (5.4, .02, 2.4)) for s in (-1, 1)]; minare(B, T, a + 1.1, a - 1.6, 0, 25, 1.0, 2.8, 7); B.pop()
