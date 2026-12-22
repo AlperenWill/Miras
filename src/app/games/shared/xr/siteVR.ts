@@ -38,7 +38,7 @@ export function siteVR<Sp extends SiteSpot>(c: SiteVRCfg<Sp>): GameVROpts {
     setPose: (x, z, yaw) => { c.live.x = x; c.live.z = z; c.live.view.yaw = yaw; },
     ground: c.ground,
     walkable: c.walkable,
-    walkSpeed: WALK_SPEED,
+    walkSpeed: c.speed ?? WALK_SPEED,
     canMove: () => { const s = c.state(); return s.started && !s.card && !domModal() && (c.canMove ? c.canMove() : true); },
     modal: () => {
       const k = c.state().card;

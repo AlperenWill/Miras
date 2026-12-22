@@ -29,7 +29,8 @@ import { Fortress } from './WallModels';
 import { useMats } from './mats';
 
 const THEME = { accent: '#4a5560' };
-const WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
+/** Alan çok büyük: yalnızca burada ortak hızın 1,5 katı (yürüyüş 5,4, Shift 10,8 m/s) */
+const FAST = 1.5, WALK = WALK_SPEED * FAST, RUN = RUN_SPEED * FAST, FOV = 66;
 const audio = new WalkAudio({ freq: 520, gain: 0.07 }, 'any');
 
 /* ---------- durum ---------- */
@@ -204,8 +205,9 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     const len = Math.hypot(wx, wy); if (len > 1) { wx /= len; wy /= len; }
     const sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? RUN : WALK) * Math.min(1, len) * (S.lens ? 0.4 : 1), y = live.view.yaw, f = -wy, s = wx;
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
-    const [nx, ny, nz] = move([live.x, live.y, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.y = floorAt(nx, nz, ny) ?? floorAt(nx, nz, ny, 14, 14) ?? ny; live.speed = dt > 0 ? moved / dt : 0;
-    live.bob += moved * 2.4;
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.25)); let q: [number, number, number] = [live.x, live.y, live.z]; for (let i = 0; i < n; i++) q = move(q, dx / n, dz / n);   // küçük adımlar: hızlıyken duvar ve basamak atlanmaz
+    const [nx, ny, nz] = q, moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.y = floorAt(nx, nz, ny) ?? floorAt(nx, nz, ny, 14, 14) ?? ny; live.speed = dt > 0 ? moved / dt : 0;
+    live.bob += (moved * 2.4) / FAST;
     const near = S.started ? nearestSpot(live.x, live.z, live.y) : null; if ((near?.id ?? '') !== nearId.current) { nearId.current = near?.id ?? ''; S.set({ near }); }
     const gy = (gyR.current += (live.y - gyR.current) * (Math.abs(live.y - gyR.current) > 1.2 || useXr.getState().on ? 1 : Math.min(1, dt * 14))), sway = live.speed > 0.2 && !S.lens ? Math.sin(live.bob) * 0.035 : 0;
     if (live.fly) applyFp(camera, live.fly[0], live.fly[1], live.fly[2], live.view, 0); else applyFp(camera, live.x, gy + EYE, live.z, live.view, sway);
@@ -265,7 +267,7 @@ const MAP_OFF: Record<string, V2> = { sur: [-60, -30], mardinkapi: [30, 40], yed
 function vrOpts(inspect: (s: Spot) => void, close: () => void) {
   const st = () => useDiy.getState();
   return siteVR({
-    accent: THEME.accent, tag: 'Diyarbakır Surları', live, spots: SPOTS,
+    accent: THEME.accent, tag: 'Diyarbakır Surları', live, speed: WALK, spots: SPOTS,
     walkable: (x, z) => { const k = 0.55 + Math.min(3, Math.hypot(x - live.x, z - live.z) * 0.25); return floorAt(x, z, live.y, k, k) !== null; }, ground: (x, z) => { const k = 0.55 + Math.min(3, Math.hypot(x - live.x, z - live.z) * 0.25); return floorAt(x, z, live.y, k, k) ?? live.y; },
     state: () => st(), inspect, close, start: () => st().set({ started: true }),
     objective: () => st().lens ? (st().aim ? 'Okunuyor: ' + TARGETS.find((t) => t.id === st().aim)?.name : 'Kitabeye bak ve başını sabit tut') : 'Ayrıntıları ve kitabeleri bul',

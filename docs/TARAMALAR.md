@@ -4,7 +4,7 @@
 
 | Dosya | Nesne | Yapan | Kaynak |
 |---|---|---|---|
-| `herakles.glb` | Nemrut Dağı, Herakles başı | nahsangungoren | https://sketchfab.com/3d-models/nemrut-statue-cvre-144d6b76dd464e8898307b3d45244b3b |
+| `../nemrut/heykel.bin` (`herakles` parçası) | Nemrut Dağı, Herakles başı | nahsangungoren | https://sketchfab.com/3d-models/nemrut-statue-cvre-144d6b76dd464e8898307b3d45244b3b |
 | `mardin-kent.glb`, `mardin-kent-mobil.glb` | Eski Mardin, havadan tarama | Büyükşehir Mühendislik & Harita Emrullah GÜÇLÜ | https://sketchfab.com/3d-models/eski-mardin-a1be0c57d99543d095bd477f6f62ca76 |
 | `kapi.glb` | Mardin ahşap kapısı | bünyaminyakut | https://sketchfab.com/3d-models/mardin-ahsap-kap-0386115bee2f445290458369ed3274a0 |
 | `boga.glb` | Tunç Çağı boğa heykelciği | emresahindd | https://sketchfab.com/3d-models/bronze-age-bull-figure-5759e8178ac241c097ae9cf3f2de4e2c |
