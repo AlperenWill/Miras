@@ -32,44 +32,6 @@ export function kilimTexture(seed: number) {
   });
 }
 
-/** Kırmızı tişört, göğsünde "İSTANBUL" (saydam zemin) */
-export function tshirtTexture() {
-  return memo('tshirt', () => {
-    const [c, g] = cv(256, 288);
-    const p = new Path2D('M78 14 L104 6 Q128 26 152 6 L178 14 L246 54 L222 108 L194 92 L194 280 L62 280 L62 92 L34 108 L10 54 Z');
-    g.fillStyle = '#b8201e'; g.fill(p);
-    g.save(); g.clip(p); const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, 'rgba(0,0,0,.25)'); gr.addColorStop(0.5, 'rgba(255,255,255,.06)'); gr.addColorStop(1, 'rgba(0,0,0,.25)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 288); g.restore();
-    g.fillStyle = '#f4efe6'; g.font = '700 30px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('İSTANBUL', 128, 150);
-    g.strokeStyle = '#f4efe6'; g.lineWidth = 3; g.beginPath(); g.moveTo(98, 182); g.lineTo(158, 182); g.stroke();
-    g.fillRect(122, 188, 12, 34); g.beginPath(); g.moveTo(118, 190); g.lineTo(128, 170); g.lineTo(138, 190); g.fill();   // küçük kule
-    return done(c);
-  });
-}
-
-/** İznik tarzı çini (sarar): beyaz zemin, kobalt ve turkuaz şeritler, lale ve rozet, mercan kırmızısı noktalar */
-export function iznikTexture(seed: number) {
-  return memo(`iznik${seed}`, () => {
-    const [c, g] = cv(512, 256), r = rng(seed * 13 + 5);
-    g.fillStyle = '#f3efe6'; g.fillRect(0, 0, 512, 256);
-    const blue = '#1f3f8f', turq = '#2a9a9a', red = '#b8322a', green = '#3d7a4a';
-    g.fillStyle = blue; g.fillRect(0, 0, 512, 18); g.fillRect(0, 238, 512, 18); g.fillStyle = turq; g.fillRect(0, 22, 512, 6); g.fillRect(0, 228, 512, 6);
-    for (let k = 0; k < 6; k++) {
-      const x = 42 + k * 85;
-      if ((k + seed) % 2) {   // lale
-        g.strokeStyle = green; g.lineWidth = 4; g.beginPath(); g.moveTo(x, 210); g.quadraticCurveTo(x - 6, 160, x, 120); g.stroke();
-        g.fillStyle = red; g.beginPath(); g.moveTo(x, 70); g.quadraticCurveTo(x + 26, 96, x + 12, 126); g.lineTo(x, 112); g.lineTo(x - 12, 126); g.quadraticCurveTo(x - 26, 96, x, 70); g.fill();
-        g.fillStyle = green; g.beginPath(); g.ellipse(x + 16, 176, 20, 6, -0.7, 0, 6.3); g.fill();
-      } else {               // rozet
-        for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; g.fillStyle = i % 2 ? turq : blue; g.beginPath(); g.ellipse(x + Math.cos(a) * 26, 128 + Math.sin(a) * 26, 16, 8, a, 0, 6.3); g.fill(); }
-        g.fillStyle = red; g.beginPath(); g.arc(x, 128, 11, 0, 6.3); g.fill();
-      }
-    }
-    for (let i = 0; i < 40; i++) { g.fillStyle = r() < 0.5 ? red : blue; g.beginPath(); g.arc(r() * 512, 40 + r() * 180, 2 + r() * 2, 0, 6.3); g.fill(); }
-    for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(80,60,40,${r() * 0.05})`; g.fillRect(r() * 512, r() * 256, 2, 2); }   // sır çatlağı / leke
-    return done(c, true);
-  });
-}
-
 /**
  * Sepya gravür (bakır baskı görünümü): taranmış gök, kıyı tepeleri, kubbe ve minareler, Galata Kulesi, yelkenliler.
  * kind: 'panorama' (asansör duvarı), 'kule' (kule öne çıkar), 'liman' (gemiler), 'hezarfen' (kanatlı adam, kule tepesinde).
@@ -142,17 +104,3 @@ export function halicMapTexture() {
   });
 }
 
-/** Koyu mor müze panosu (4. kat fotoğraflarındaki gibi): beyaz başlık, açık metin */
-export function darkPanelTexture(title: string, body: string) {
-  return memo(`dark${title}`, () => {
-    const [c, g] = cv(512, 704);
-    g.fillStyle = '#3a2340'; g.fillRect(0, 0, 512, 704);
-    g.fillStyle = '#c9a24a'; g.fillRect(40, 48, 70, 6);
-    g.fillStyle = '#ffffff'; g.font = '700 38px Georgia, serif';
-    const wrap = (text: string, x: number, y: number, maxW: number, lh: number) => { let line = ''; for (const w of text.split(' ')) { const t = line ? `${line} ${w}` : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t; } if (line) g.fillText(line, x, y); return y + lh; };
-    let y = wrap(title, 40, 112, 432, 44);
-    g.fillStyle = 'rgba(255,255,255,.82)'; g.font = '22px system-ui, sans-serif'; y = wrap(body, 40, y + 16, 432, 31);
-    g.fillStyle = 'rgba(255,255,255,.35)'; g.font = '18px system-ui, sans-serif'; g.fillText('Galata Kulesi · temsilî pano', 40, 668);
-    return done(c);
-  });
-}

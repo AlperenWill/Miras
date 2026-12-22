@@ -163,8 +163,22 @@ Zindan, merdiven ve sergi katı `interiorTextures.ts`teki ortak prosedürel doku
 - Telefonda performans **ölçülmedi** (statik parçalar malzeme başına tek mesh; merdivende oyuncuyu izleyen tek LED ışığı + 3 pencere + kapı ışığı; sergide 4 spot + 2 nokta ışığı). Yalnızca ekran kartsız tarayıcıda (swiftshader) görsel olarak denendi, 390×844 dikey ekran dahil.
 
 ## Kule katları (-1 … 8)
-Kule kapısından girince 0. katta başlanır. Asansöre bakıp **E** ile kat seçilir; 0. kattaki kapı meydana çıkar.
-8. kat salonu ile teras **tek sahnedir** (`TerraceHall.tsx`, plan `hall.ts`): salon, kule modelinin tepesindeki gerçek boşluğa oturur; modelde kemerlerin arkasını kapatan yüzey ve cam gölgelendiricide kesilir, beş açık kapıdan yürüyerek çıkılır (yükleme ya da kararma yok). Kapı kanatları, ahşap tavan ve pusula temsilîdir.
-Katlarda görev yoktur; eşyalar E ile incelenir. Kat adları Google Street View'daki (Nisan 2023) kat panolarından okundu.
-Odanın yuvarlak olduğu ve yarıçapının 5,6 m olduğu varsayıldı; ölçülmedi. Eşya yerleşimi temsilîdir. -1, 0 ve 6. katların fotoğrafı yoktu, tahmindir.
-Telefonda denenmedi; FPS ölçülmedi. Kaynak: [Wikipedia — Galata Tower](https://en.wikipedia.org/wiki/Galata_Tower).
+Kule kapısından girince 0. katta başlanır. Asansöre bakıp **E** ile kat seçilir; 0. kattaki kapı meydana çıkar. Görev yoktur; eşyalar E ile incelenir, nişlerin içine yürünür.
+8. kat salonu ile teras **tek sahnedir** (`TerraceHall.tsx`, plan `hall.ts`): salon, kule modelinin tepesindeki gerçek boşluğa oturur; modelde kemerlerin arkasını kapatan yüzey ve cam gölgelendiricide kesilir, beş açık kapıdan yürüyerek çıkılır (yükleme ya da kararma yok).
+
+**Nasıl üretilir:** Plan `floors.ts`tedir (niş, ayak, eşya yerleri; çarpışma da buradan). Katlar bu plandan Blender'da modellenir ve ışıkları Cycles ile önceden hesaplanır; oyunda hiç ışık kaynağı yoktur.
+```bash
+npx vite-node scripts/blender/dump-galata-katlar.ts > plan.json
+python scripts/blender/galata_katlar.py plan.json HAM    # pip install bpy; isteğe bağlı: kat listesi, boyut, örnek sayısı
+python scripts/galata_kat_isik.py HAM public/galata-kulesi/katlar    # ışık haritası → WebP; .glb'ler elle kopyalanır
+python scripts/galata_kat_doku.py                                    # taş, tuğla, parke dokuları
+```
+`manzara.jpg` (pencere dışı) oyunun kendi şehrinin kule çevresinden, y 27 m'den çekilmiş 360° görüntüsüdür; bütün katlarda aynıdır, yani alt katlardan da aynı yükseklik görünür. 7. kat maketi terastaki gerçek binaların küçültülmüşüdür (`MaketCity.tsx`).
+
+**Fotoğrafa dayananlar** (Google Street View, Nisan 2023, kullanıcı gönderdi): 1–5, 7 ve 8. katların genel düzeni, taş duvar ve ışınsal tuğla kemerler, zemine inen nişler, gravürlü köşeli asansör duvarı, kat panosu, sergilerin türleri, 7. kattaki sarmal merdiven ve ışık halkası, 8. kattaki plaster ve kemerler, banklar, zemin kakması. Kat adları kat panolarından okundu.
+**Temsilî olanlar:** -1, 0 ve 6. katların tamamı (fotoğrafları yok); bütün ölçüler (yarıçap 5,6 m varsayım); eşyaların açıları; kitabe kabartmaları, pano metinleri, ekran görüntüleri; 7. ve 8. kattaki asansör (gerçekte 8. kata merdivenle çıkıldığı görülüyor).
+Yük: kat başına yaklaşık 0,4–1,4 MB (model + ışık haritası), ortak dokular ~1,3 MB. Gerçek telefonda FPS **ölçülmedi**.
+
+**Kullanılan eser (kamu malı):** Eugène Flandin, *Rue de Galata (Constantinople)*, 1853 — `katlar/eser/flandin.jpg`, 3. katta ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rue_de_Galata_(Constantinople)_-_Flandin_Eug%C3%A8ne_-_1853.jpg)). Öteki gravür ve fotoğraf çerçeveleri, asansör duvarındaki resim ve rasathane minyatürü **temsilîdir**: oyundaki kule ve şehrin gravür görünümü verilmiş hâli ya da tuval çizimidir (`katTextures.ts`); müzedeki eserlerin kopyası değildir.
+
+Kaynak: [Wikipedia — Galata Tower](https://en.wikipedia.org/wiki/Galata_Tower).

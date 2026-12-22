@@ -202,8 +202,8 @@ describe('Galata: kule katları', () => {
     expect(F.floorDef(0).items.some((i) => i.kind === 'kapi' && i.to === 'meydan')).toBe(true);
     for (const f of F.FLOORS) for (const it of f.items) {
       expect(it.angle !== undefined || it.at !== undefined).toBe(true);
-      const [x, z] = F.itemPos(it); expect(Math.hypot(x, z)).toBeLessThan(F.ROOM_R);
-      if (it.kind !== 'kapi') expect(it.text).toBeTruthy();
+      const [x, z] = F.itemPos(it); expect(Math.hypot(x, z)).toBeLessThan(it.kind === 'amfora' ? F.ROOM_R + 1 : F.ROOM_R);   // amforalar nişin içinde
+      if (it.kind !== 'kapi' && !it.decor) expect(it.text).toBeTruthy();
     }
   });
   it('asansör önündeki başlangıç noktası yürünebilir ve eşyaların içinde değil', async () => {
@@ -211,7 +211,22 @@ describe('Galata: kule katları', () => {
     const { fp, spawn } = await import('../src/app/games/galata/Player');
     spawn('kat');
     expect(Math.hypot(fp.x, fp.z)).toBeLessThan(F.ROOM_R - 0.5);
-    for (const f of F.FLOORS) for (const c of F.itemCircles(f)) expect(Math.hypot(fp.x - c.x, fp.z - c.z)).toBeGreaterThan(c.r);
+    for (const f of F.FLOORS.filter((k) => k.n !== 8)) { const [x, z] = F.clampFloor(f, [fp.x, fp.z]); expect(Math.hypot(x - fp.x, z - fp.z), `${f.n}. kat`).toBeLessThan(1e-9); }
+  });
+  it('her eşyaya yürünerek inceleme mesafesine varılır, engellerin içinden geçilmez', async () => {
+    const K = await import('../src/app/games/galata/floors');
+    for (const f of K.FLOORS.filter((k) => k.n !== 8)) {
+      // asansörün önünden başlayıp yürünebilen her yeri dolaş (0,15 m ızgara)
+      const step = 0.15, key = (x: number, z: number) => `${Math.round(x / step)},${Math.round(z / step)}`, seen = new Map<string, F.XZ>(), queue: F.XZ[] = [[0.9, K.ELEVATOR_POS[1] + 1]];
+      while (queue.length) { const [x, z] = queue.pop()!; const k = key(x, z); if (seen.has(k)) continue; seen.set(k, [x, z]);
+        for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) { const q: F.XZ = [Math.round((x + dx) / step) * step, Math.round((z + dz) / step) * step], c = K.clampFloor(f, q); if (Math.hypot(c[0] - q[0], c[1] - q[1]) < 1e-6) queue.push(q); } }
+      const pts = [...seen.values()];
+      for (const it of f.items.filter((i) => !i.decor)) { const [ix, iz] = K.itemPos(it); expect(pts.some(([x, z]) => Math.hypot(ix - x, iz - z) < K.ITEM_REACH), `${f.n}: ${it.id}`).toBe(true); }
+      expect(pts.some(([x, z]) => Math.hypot(K.ELEVATOR_POS[0] - x, K.ELEVATOR_POS[1] - z) < K.ELEVATOR_REACH)).toBe(true);
+      // içine yürünen nişler gerçekten yürünebilir
+      for (const n of f.niches.filter((k) => k.y0 === 0 && !(f.n === 4 && k.uc === 'kemer' && k.depth > 2.4))) expect(pts.some(([x, z]) => x * Math.cos(n.a) + z * Math.sin(n.a) > K.ROOM_R + 0.25 && Math.abs(-x * Math.sin(n.a) + z * Math.cos(n.a)) < n.w / 2), `${f.n}: niş ${Math.round(n.a * 57.3)}`).toBe(true);
+      for (const [x, z] of pts) for (const c of K.obstacles(f).circles) expect(Math.hypot(x - c.x, z - c.z)).toBeGreaterThan(c.r - 1e-6);
+    }
   });
   it('kat ve görülen eşyalar tutulur, baştan başlayınca sıfırlanır', () => {
     const s = useGalata.getState();

@@ -21,11 +21,11 @@ import { DOOR, DOOR_REACH, DUNGEON, DUNGEON_AREA, TOWER } from './dungeon';
 import { EXHIBITS, EXHIBIT_AREA, EXIT, EXIT_REACH, INSPECT_REACH, VITRINE_CIRCLES, vitrinePos } from './exhibits';
 import { VIEWPOINTS, toLocal } from './panorama';
 import * as St from './StaircaseMechanic';
-import { clampTo, lookError, pushOut, walk, yawError, type Area } from './firstPerson';
+import { clampTo, lookError, pushOut, walk, yawError } from './firstPerson';
 import { TERRACE_INNER_R } from './TowerExterior';
 import { HALL_ELEVATOR, clampHall, hallGround, inHall } from './hall';
 import { galataAudio } from './AudioManager';
-import { ELEVATOR_POS, ELEVATOR_REACH, ITEM_LOOK, ITEM_REACH, ROOM_R, TERRACE_DOORS, floorDef, itemCircles, itemPos } from './floors';
+import { ELEVATOR_POS, ELEVATOR_REACH, ITEM_LOOK, ITEM_REACH, ROOM_R, TERRACE_DOORS, clampFloor, floorDef, itemPos } from './floors';
 import { CAFE_SEATS, MEYDAN_SPAWN, SEAT_REACH, SHOPS, SHOP_LOOK, SHOP_REACH, TOWER_DOOR, TOWER_DOOR_REACH, clampMeydan, shopPose } from './meydan';
 
 export const EYE = 1.62;
@@ -33,13 +33,6 @@ const TERRACE_R0 = TERRACE_INNER_R + 0.4;
 const TERRACE_EYE = TOWER.terraceY + 1.65;
 /** Kapıdan yürüyerek geçiş: bir sonraki bölüm, geçilen kapının açısında başlar (spawn bunu bir kez kullanır) */
 export const doorway = { to: null as Chapter | null, angle: 0 };
-/** Kapı koridoru: oyuncu (x, z) a açısındaki kapının önündeyse içeri yürüyebilir. Dönüş: [x, z, eksen boyu uzaklık] ya da null. */
-function doorCorridor(x: number, z: number, a: number, rMin: number, rMax: number, half = 0.42): [number, number, number] | null {
-  const c = Math.cos(a), s = Math.sin(a); let al = x * c + z * s, lt = -x * s + z * c;
-  if (al < rMin || al > rMax || Math.abs(lt) > half + 0.08) return null;
-  lt = THREE.MathUtils.clamp(lt, -half, half);
-  return [al * c - lt * s, al * s + lt * c, al];
-}
 /** Oyuncunun anlık durumu (React durumu değildir) */
 export const fp = { x: 0, y: EYE, z: 0, yaw: 0, pitch: 0, theta: 0, breath: 1, bob: 0, zoom: false, frozen: false, sit: false };
 /** Girdi: -1..1 (ileri, sağa) */
@@ -55,7 +48,7 @@ export function spawn(c: Chapter) {
   if (c === 'meydan') Object.assign(fp, { x: MEYDAN_SPAWN.x, z: MEYDAN_SPAWN.z, yaw: MEYDAN_SPAWN.yaw, y: EYE });
   const via = doorway.to === c ? doorway.angle : null; doorway.to = null;
   if (c === 'kat' && via !== null) { const r = ROOM_R - 1.2; Object.assign(fp, { x: Math.cos(via) * r, z: Math.sin(via) * r, yaw: Math.atan2(Math.cos(via), Math.sin(via)), y: EYE }); }   // kapıdan içeri bakarak
-  else if (c === 'kat') Object.assign(fp, { x: ELEVATOR_POS[0] * 0.75, z: ELEVATOR_POS[1] * 0.75, yaw: Math.PI, y: EYE });
+  else if (c === 'kat') Object.assign(fp, { x: 0.9, z: ELEVATOR_POS[1] + 1.0, yaw: Math.PI + 0.12, y: EYE });
   if (c === 'zindan') Object.assign(fp, { x: 0.6, z: DUNGEON.len / 2 - 1.4, yaw: 0 });
   if (c === 'merdiven') { const r = (St.WALK_MIN + St.WALK_MAX) / 2, th = 0.25; Object.assign(fp, { theta: th, x: Math.cos(th) * r, z: Math.sin(th) * r, yaw: Math.PI - th }); }
   if (c === 'sergi') Object.assign(fp, { x: 0, z: 0.6, yaw: Math.PI });
@@ -102,19 +95,14 @@ export function Player({ chapter, floor = 0, done, onEvent }: { chapter: Chapter
       if (Math.hypot(x - TOWER_DOOR[0], z - TOWER_DOOR[1]) < TOWER_DOOR_REACH && !S.sent.has('door')) { S.sent.add('door'); ev.current({ type: 'tower-door' }); }
     }
     if (chapter === 'kat') {
-      const f = floorDef(floor), room: Area = { kind: 'ring', rMin: 0, rMax: ROOM_R - 0.5 };
-      // kapılar: nişe yürünür; yeterince içeri girince öbür bölüme geçilir (giriş katı → meydan)
-      const doors = f.items.filter((it) => it.kind === 'kapi').map((it) => ({ a: it.angle!, to: 'meydan' as Chapter }));
-      let inDoor = false;
-      for (const dr of doors) {
-        const hit = doorCorridor(x, z, dr.a, ROOM_R - 0.9, ROOM_R + 0.75);
-        if (!hit) continue;
-        inDoor = true; [x, z] = hit;
-        if (hit[2] > ROOM_R + 0.35 && !S.sent.has('door')) { S.sent.add('door'); ev.current({ type: 'walk-door', to: dr.to, angle: dr.a }); }
-      }
-      if (!inDoor) [x, z] = clampTo(room, pushOut([x, z], itemCircles(f)));
+      const f = floorDef(floor);
+      [x, z] = clampFloor(f, [x, z]);
+      // meydana açılan kapı: nişin içine yeterince girince çıkılır
+      const ex = f.items.find((it) => it.kind === 'kapi');
+      if (ex && x * Math.cos(ex.angle!) + z * Math.sin(ex.angle!) > ROOM_R + 0.7 && !S.sent.has('door')) { S.sent.add('door'); ev.current({ type: 'walk-door', to: 'meydan', angle: ex.angle! }); }
       let nk: string | null = null, best = Infinity;
       for (const it of f.items) {
+        if (it.decor) continue;
         const [ix, iz] = itemPos(it), dist = Math.hypot(ix - x, iz - z), reach = it.kind === 'maket' ? ITEM_REACH + 1.4 : ITEM_REACH;
         if (dist < reach && dist < best && lookError([x, y, z], fp.yaw, fp.pitch, [ix, 1.3, iz]) < ITEM_LOOK) { best = dist; nk = it.id; }
       }

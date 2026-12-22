@@ -5,7 +5,7 @@
  * Salonun duvar kalınlığı, tavan yüksekliği ve kapı kanatları temsilîdir.
  */
 import { TOWER } from './dungeon';
-import { ELEVATOR_ANGLE, TERRACE_DOORS } from './floors';
+import { CORE, ELEVATOR_ANGLE, PAD, TERRACE_DOORS, floorDef, itemPos, pushCircles, pushCore } from './floors';
 import type { XZ } from './firstPerson';
 
 export const HALL_R = 6.55, HALL_H = 3.45;
@@ -21,10 +21,12 @@ const angDist = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), M
 export const isDoor = (a: number) => TERRACE_DOORS.some((d) => angDist(a, d) < 0.01);
 
 export const HALL_WALK = HALL_R - 0.4, TERRACE_WALK: [number, number] = [7.6, 8.4];
-export const HALL_ELEVATOR: XZ = [Math.cos(ELEVATOR_ANGLE) * (HALL_R - 0.8), Math.sin(ELEVATOR_ANGLE) * (HALL_R - 0.8)];
+export const HALL_ELEVATOR: XZ = [Math.cos(ELEVATOR_ANGLE) * (HALL_R - CORE.mid), Math.sin(ELEVATOR_ANGLE) * (HALL_R - CORE.mid)];
 
 /** Konumu yürünebilir alana sıkıştırır: salon dairesi, teras halkası ve ikisini bağlayan kapı geçitleri */
-export function clampHall([x, z]: XZ): XZ {
+const FURNITURE = floorDef(8).items.map((it) => { const [x, z] = itemPos(it); return { x, z, r: it.solid! + PAD }; });
+export function clampHall(p: XZ): XZ {
+  const [x, z] = Math.hypot(p[0], p[1]) < HALL_WALK ? pushCore(pushCircles(p, FURNITURE), HALL_R) : p;
   const r = Math.hypot(x, z);
   if (r <= HALL_WALK || (r >= TERRACE_WALK[0] && r <= TERRACE_WALK[1])) return [x, z];
   if (r < TERRACE_WALK[0]) for (const a of TERRACE_DOORS) {

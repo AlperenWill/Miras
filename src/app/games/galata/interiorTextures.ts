@@ -389,13 +389,6 @@ export function wallWithHoles(w: number, h: number, holes: THREE.Path[]) {
   const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath();
   s.holes.push(...holes); return new THREE.ShapeGeometry(s, 12);
 }
-/** Kemer alnı: açıklığın çevresinde tuğla halkası (düz duvar yüzüne, t kalınlık, d çıkıntı) */
-export function archRing(o: Opening, t: number, d: number, seg = 14) {
-  const s = new THREE.Shape(), R0 = o.w / 2, R1 = R0 + t;
-  s.absarc(0, o.spring, R1, 0, Math.PI, false); s.lineTo(-R0, o.spring); s.absarc(0, o.spring, R0, Math.PI, 0, true); s.closePath();
-  return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: seg });   // UV: x, y metre
-}
-
 /** Dikey solma (alfa): ışık huzmesi ve LED yıkaması için; v=1 (üst) dolu, v=0 boş */
 let fadeCache: THREE.CanvasTexture | null = null;
 export function fadeAlphaTexture() {
