@@ -6,6 +6,15 @@ import './index.css';
 
 try { if (localStorage.getItem('tk-reduce-motion') === '1') document.documentElement.classList.add('reduce-motion'); } catch { /* yok */ }
 
+// Yeni sürüm yayınlanınca açık kalmış sekme artık olmayan bir parçayı ister: sayfa bir kez yenilenir, güncel sürüm gelir
+window.addEventListener('vite:preloadError', () => {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem('miras-yenile')) < 30000) return;   // yenileme çözmediyse döngüye girme
+    sessionStorage.setItem('miras-yenile', String(Date.now()));
+  } catch { return; }
+  location.reload();
+});
+
 // Çevrimdışı destek: yalnızca üretim derlemesinde (geliştirmede önbellek kafa karıştırır)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}));
