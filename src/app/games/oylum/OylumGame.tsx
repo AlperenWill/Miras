@@ -1,8 +1,8 @@
 /**
  * Kilis — Oylum Höyük: "Katman Katman" (kısa oyun). Ana yönetici (ortak arayüz ve yürüyüş düzeni).
  *
- * Oyuncu ovadan höyüğe yürür, güney yamacındaki basamaklı açmaya iner. Üç kesitte E ile kazar: kazı yukarıdan aşağı ilerler (üstteki
- * kazılmadan alttakine geçilmez). Üç buluntudan sonra kesit panosunda katmanlara dönemleri yerleştir. 3 ayrıntı + 3 buluntu + kesit.
+ * Oyuncu kuzeybatıdaki kapıdan höyüğe çıkar, Kuzeybatı Alan'a iner. Dört katmanda E ile kazar: kazı yukarıdan aşağı ilerler (üstteki
+ * kazılmadan alttakine geçilmez). Sonra kesit panosunda katmanlara dönemleri yerleştirir. 4 ayrıntı + 4 katman + kesit.
  */
 import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -23,12 +23,11 @@ import { GameVR } from '../shared/xr/GameVR';
 import { siteVR } from '../shared/xr/siteVR';
 import { walkable } from './site';
 import { CARD_ORDER, CUTS, PERIODS, SPOTS, START, canDig, groundY, nearestCut, nearestSpot, orderOk, slide, type Cut, type Period, type Spot } from './site';
-import { Camp, DigSite, Finds, Grass, Ground, Hills, Olives, Trench } from './OylumModels';
+import { Arazi, Bitki, Katmanlar, SUN_DIR, Yapilar, useMats } from './OylumModels';
 
 const THEME = { accent: '#8a6a3c' };
-const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
+const EYE = 1.62, WALK = WALK_SPEED * 1.4, RUN = RUN_SPEED * 1.4, FOV = 66;
 const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
-const SUN_DIR = new THREE.Vector3(-0.4, 0.7, 0.55).normalize();
 
 type Card = Pick<Spot, 'id' | 'name' | 'kicker' | 'text' | 'source'>;
 interface S { started: boolean; card: Card | null; seen: string[]; near: Spot | null; nearCut: Cut | null; digging: number; dug: number[]; board: boolean; ordered: boolean; endShown: boolean; toast: string | null; set: (p: Partial<S>) => void }
@@ -40,11 +39,11 @@ const keys = new Set<string>();
 let toastT: ReturnType<typeof setTimeout> | undefined;
 const say = (t: string, ms = 3600) => { clearTimeout(toastT); useOy.getState().set({ toast: t }); toastT = setTimeout(() => useOy.getState().set({ toast: null }), ms); };
 const DIG_S = 1.6;
-const live2 = { dig: 0 };
+const live2 = { dig: 0, k: -1 };
 function startDig(c: Cut) { const s = useOy.getState(); if (s.digging >= 0 || s.dug.includes(c.k)) return;
-  if (!canDig(c.k, s.dug)) { audio.tone(false); say('Önce üstteki kesit kazılmalı: kazı yukarıdan aşağı, katman katman ilerler.'); return; }
-  live2.dig = 0; s.set({ digging: c.k }); audio.step(700); }
-function finishDig() { const s = useOy.getState(), c = CUTS[s.digging], dug = [...s.dug, c.k]; s.set({ digging: -1, dug, card: { id: `kesit${c.k}`, name: c.find, kicker: `${c.k + 1}. kesit · buluntu`, text: c.text, source: c.source } }); audio.tone(true); audio.speak(`${c.find}. ${c.text}`); }
+  if (!canDig(c.k, s.dug)) { audio.tone(false); say('Önce üstteki katman kazılmalı: kazı yukarıdan aşağı, katman katman ilerler.'); return; }
+  live2.dig = 0; live2.k = c.k; s.set({ digging: c.k }); audio.step(700); }
+function finishDig() { const s = useOy.getState(), c = CUTS[s.digging], dug = [...s.dug, c.k]; live2.k = -1; s.set({ digging: -1, dug, card: { id: `kesit${c.k}`, name: c.find, kicker: `${c.k + 1}. katman · Oylum ${c.kat}`, text: c.text, source: c.source } }); audio.tone(true); audio.speak(`${c.find}. ${c.text}`); }
 export default function OylumGame({ onExit }: { onExit: () => void }) {
   const [tier, setTier] = useState<Tier>(() => initialTier());
   const S = useOy(), G = useSettings();
@@ -73,9 +72,9 @@ export default function OylumGame({ onExit }: { onExit: () => void }) {
     if (!location.search.includes('debug')) return;
     (window as unknown as { __oylum: unknown }).__oylum = {
       go: (x: number, z: number) => { live.x = x; live.z = z; useOy.getState().set({ started: true, card: null }); },
-      look: (yaw: number, pitch = 0) => { live.view.yaw = yaw; live.view.pitch = pitch; },
+      ground: groundY, live, state: useOy.getState, set: (o: object) => useOy.getState().set(o), look: (yaw: number, pitch = 0) => { live.view.yaw = yaw; live.view.pitch = pitch; },
       dig: (k: number) => { useOy.getState().set({ card: null }); startDig(CUTS[k]); },
-      digAll: () => useOy.getState().set({ dug: [0, 1, 2], card: null }),
+      digAll: () => useOy.getState().set({ dug: CUTS.map((c) => c.k), card: null }),
       board: (v: boolean) => useOy.getState().set({ board: v }),
       fly: (x: number, y: number, z: number) => { live.fly = [x, y, z]; }, land: () => { live.fly = null; },
     };
@@ -88,7 +87,7 @@ export default function OylumGame({ onExit }: { onExit: () => void }) {
     <div className="fixed inset-0 select-none overflow-hidden bg-[#ece4d2] text-white" style={{ touchAction: 'none' }} {...fpl.handlers}>
       <HudTheme theme={THEME}>
         <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }}
-          camera={{ fov: FOV, near: 0.05, far: 4000, position: [START.at[0], groundY(START.at[0], START.at[1]) + EYE, START.at[1]] }}
+          camera={{ fov: FOV, near: 0.1, far: 30000, position: [START.at[0], groundY(START.at[0], START.at[1]) + EYE, START.at[1]] }}
           onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.85; }}>
           {adaptive(G) && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
           <Suspense fallback={null}>
@@ -108,15 +107,15 @@ export default function OylumGame({ onExit }: { onExit: () => void }) {
           <Joystick stick={stick} onTouch={() => audio.unlock()} color="bg-[#8a6a3c]" />
           <LookCrosshair locked={fpl.locked} />
           {!S.card && !S.board && S.digging >= 0 && <InteractPrompt icon={<Pickaxe size={18} />} label="Kazılıyor…" onClick={() => undefined} />}
-          {!S.card && !S.board && S.digging < 0 && S.nearCut && !S.dug.includes(S.nearCut.k) && <InteractPrompt icon={<Pickaxe size={18} />} label={`Kaz: ${S.nearCut.k + 1}. kesit`} onClick={() => startDig(S.nearCut!)} />}
+          {!S.card && !S.board && S.digging < 0 && S.nearCut && !S.dug.includes(S.nearCut.k) && <InteractPrompt icon={<Pickaxe size={18} />} label={`Kaz: ${S.nearCut.k + 1}. katman`} onClick={() => startDig(S.nearCut!)} />}
           {!S.card && !S.board && S.digging < 0 && canBoard && !(S.nearCut && !S.dug.includes(S.nearCut.k)) && <InteractPrompt icon={<Layers size={18} />} label="Kesit panosu: dönemleri yerleştir" onClick={() => S.set({ board: true })} />}
           {!S.card && !S.board && S.digging < 0 && !canBoard && !(S.nearCut && !S.dug.includes(S.nearCut.k)) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
-          {!S.card && !S.board && <Hint>Joystick ya da WASD ile yürü · höyüğün güney yamacındaki açmaya in · toprak yığınında E ile kaz</Hint>}
+          {!S.card && !S.board && <Hint>Joystick ya da WASD ile yürü · patikadan çık, sağdaki kazı alanına in · toprak yığınında E ile kaz</Hint>}
         </>)}
         {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
         {!S.started && <StartSheet kicker="Kilis · Oylum Höyük · 1980'lerden beri kazılıyor" title="Katman Katman"
-          intro={<>Höyük, aynı yerde binlerce yıl üst üste kurulan yerleşimlerin birikmesiyle yükselen bir tepedir. Güney yamaçtaki açmada <b>3 kesiti yukarıdan aşağı kaz</b>, buluntuları çıkar, sonra kesitte <b>dönemleri sıraya koy</b>.</>}
-          controls={CONTROLS} note="Açmanın yeri ve ölçüleri, tablet ile kabın biçimi temsilîdir; kadın ve boğa heykelcikleri gerçek buluntuların 3B taramasıdır (emresahindd, Sketchfab, CC BY 4.0). Höyüğün boyutları kaynaklardandır." cta="Höyüğe yürü" ctaIcon={<Footprints size={18} />}
+          intro={<>Höyük, aynı yerde binlerce yıl üst üste kurulan yerleşimlerin birikmesiyle yükselen bir tepedir. Kuzeybatıdaki kazı alanında <b>4 katmanı yukarıdan aşağı kaz</b>, en alttaki saraya ulaş, sonra <b>dönemleri sıraya koy</b>.</>}
+          controls={CONTROLS} note="Arazi, köy ve yollar gerçek veriden; höyüğün biçimi havadan fotoğrafa bakılarak yapıldı. Kazı alanının iç planı temsilîdir. Kadın ve boğa heykelcikleri 3B taramadır (emresahindd, Sketchfab, CC BY 4.0). Uydu görüntüsü: Sentinel-2 cloudless, EOX (2016, CC BY 4.0). Harita verisi: © OpenStreetMap katkıcıları." cta="Höyüğe yürü" ctaIcon={<Footprints size={18} />}
           onStart={() => { audio.unlock(); S.set({ started: true }); }} onExit={onExit} />}
         {S.started && done && !S.endShown && !S.card && !S.board && <EndSheet kicker="Oylum Höyük" title="Toprağın altındaki zaman"
           text="En altta en eski yerleşim, en üstte en yenisi: bir höyüğü kazmak, binlerce yılı tersinden okumaktır."
@@ -128,19 +127,19 @@ export default function OylumGame({ onExit }: { onExit: () => void }) {
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },
-  { icon: <Pickaxe size={16} />, text: <>Kesit önündeki toprak yığınında <b>E</b>: kaz (yukarıdan aşağı)</> },
+  { icon: <Pickaxe size={16} />, text: <>Toprak yığınında <b>E</b>: kaz (yukarıdan aşağı)</> },
   { icon: <Search size={16} />, text: <>Parıltılı ayrıntıya yaklaş: <b>E</b> ile incele</> },
 ];
-/** Kesit panosu: her kesite bir dönem seç */
+/** Kesit panosu: her katmana bir dönem seç */
 function Board({ onClose }: { onClose: () => void }) {
   const [assign, setAssign] = useState<Record<number, Period>>({});
-  const check = () => { const st = useOy.getState(); if (CUTS.some((c) => !assign[c.k])) { say('Sıra eksik: her kesite bir dönem seç.'); return; }
+  const check = () => { const st = useOy.getState(); if (CUTS.some((c) => !assign[c.k])) { say('Sıra eksik: her katmana bir dönem seç.'); return; }
     if (orderOk(assign)) { st.set({ ordered: true, board: false, card: CARD_ORDER }); audio.tone(true); audio.speak(`${CARD_ORDER.name}. ${CARD_ORDER.text}`); } else { audio.tone(false); say('Sıra tutmuyor: höyükte alttaki katman daha eskidir.'); } };
   return <Modal title="Kesit panosu" onClose={onClose} wide>
-    <p className="mb-3 text-sm text-[#4a433c]">Açmanın kesitinde üç katman var. Her katmana bir dönem yerleştir. İpucu: yerleşimler üst üste biriktiği için en alttaki en eskidir.</p>
-    <div className="space-y-2">{CUTS.map((c) => <div key={c.k} className="rounded-2xl p-2.5" style={{ background: ['#c4a57a', '#a7845c', '#8f6c49'][c.k] }}>
-      <div className="mb-1.5 text-xs font-bold text-white">{c.k + 1}. kesit · {c.k === 0 ? 'en üst' : c.k === 2 ? 'en alt' : 'orta'} · {c.find}</div>
-      <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">{PERIODS.map((p) => <button key={p.id} onClick={() => setAssign({ ...assign, [c.k]: p.id })} className={`rounded-lg px-2 py-1.5 text-left text-[11px] font-semibold ${assign[c.k] === p.id ? 'bg-white text-[#1f1b17]' : 'bg-black/15 text-white'}`}>{p.label}</button>)}</div>
+    <p className="mb-3 text-sm text-[#4a433c]">Kazı alanında dört katman açtın. Her katmana bir dönem yerleştir. İpucu: yerleşimler üst üste biriktiği için en alttaki en eskidir.</p>
+    <div className="space-y-2">{CUTS.map((c) => <div key={c.k} className="rounded-2xl p-2.5" style={{ background: ['#a8674a', '#a7845c', '#7d6a58', '#8f6c49'][c.k] }}>
+      <div className="mb-1.5 text-xs font-bold text-white">{c.k + 1}. katman{c.k === 0 ? ' · en üst' : c.k === CUTS.length - 1 ? ' · en alt' : ''} · {c.find}</div>
+      <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">{PERIODS.map((p) => <button key={p.id} onClick={() => setAssign({ ...assign, [c.k]: p.id })} className={`rounded-lg px-2 py-1.5 text-left text-[11px] font-semibold ${assign[c.k] === p.id ? 'bg-white text-[#1f1b17]' : 'bg-black/15 text-white'}`}>{p.label}</button>)}</div>
     </div>)}</div>
     <button onClick={check} className="mt-3 w-full rounded-xl py-2.5 text-sm font-bold text-white" style={{ background: THEME.accent }}>Kesiti kontrol et</button>
   </Modal>;
@@ -148,24 +147,22 @@ function Board({ onClose }: { onClose: () => void }) {
 
 /* ---------- 3B dünya ---------- */
 function World({ tier }: { tier: Tier }) {
-  const g = useRef<THREE.Group>(null), low = tier === 'low', dug = useOy((s) => s.dug);
+  const g = useRef<THREE.Group>(null), m = useMats(), low = tier === 'low', dug = useOy((s) => s.dug);
   const { scene } = useThree(); useEffect(() => { scene.environmentIntensity = 0.35; }, [scene]);
-  useEffect(() => { g.current?.traverse((o) => { const mesh = o as THREE.Mesh; if (!mesh.isMesh) return; let cast = true; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.noCast) { cast = false; break; } mesh.castShadow = cast; mesh.receiveShadow = true; }); }, [tier]);
-  const sky = SUN_DIR.clone().multiplyScalar(1000);
+  useEffect(() => { g.current?.traverse((o) => { const mesh = o as THREE.Mesh; if (!mesh.isMesh) return; let cast = true; for (let q: THREE.Object3D | null = o; q; q = q.parent) if (q.userData.kendiGolge) break; else if (q.userData.noCast) { cast = false; break; } mesh.castShadow = cast; mesh.receiveShadow = true; }); }, [tier]);
+  const sky = SUN_DIR.clone().multiplyScalar(1000), gok = useRef<THREE.Group>(null);
+  useFrame(({ camera }) => { gok.current?.position.set(camera.position.x, 0, camera.position.z); });
   return (
     <group ref={g}>
-      <group userData={{ noCast: true }}><Sky sunPosition={[sky.x, sky.y, sky.z]} turbidity={4.5} rayleigh={1.2} mieCoefficient={0.005} mieDirectionalG={0.85} /></group>
-      <fog attach="fog" args={['#e6e2d6', 400, 3200]} />
+      <group ref={gok} userData={{ noCast: true }}><Sky sunPosition={[sky.x, sky.y, sky.z]} turbidity={4.5} rayleigh={1.2} mieCoefficient={0.005} mieDirectionalG={0.85} /></group>
+      <fog attach="fog" args={['#dfdfd6', 500, 17000]} />
       <hemisphereLight args={['#e7eef2', '#8a7a58', 0.5]} />
       <Sun tier={tier} dir={SUN_DIR} intensity={5.5} color="#fff0d6" />
       {!low && <Clouds />}
-      <Hills />
-      <Ground tier={tier} />
-      <Trench />
-      <Finds dug={dug} />
-      <Camp /><DigSite />
-      <Olives n={low ? 500 : 1400} />
-      <Grass n={low ? 2500 : 6000} />
+      <Arazi m={m} low={low} />
+      <Yapilar m={m} low={low} />
+      <Katmanlar m={m} dug={dug} ilerleme={live2} />
+      <Bitki low={low} />
       <Markers />
     </group>
   );
@@ -182,7 +179,7 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
   const { camera } = useThree(), nearId = useRef(''), cutId = useRef(-1);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), S = useOy.getState(), active = S.started && !S.card && !S.board && S.digging < 0 && !pause.on;
-    if (S.digging >= 0) { live2.dig += Math.min(raw, 0.25); if (live2.dig >= DIG_S) finishDig(); }
+    if (S.digging >= 0) { live2.dig += Math.min(raw, 0.25) / DIG_S; if (live2.dig >= 1) finishDig(); }
     const kx = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
     const ky = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0);
     let wx = active ? Math.max(-1, Math.min(1, stick.current.x + kx)) : 0, wy = active ? Math.max(-1, Math.min(1, stick.current.y + ky)) : 0;
@@ -206,18 +203,18 @@ function vrOpts(inspect: (s: Spot) => void, close: () => void) {
   const st = () => useOy.getState();
   return siteVR({ accent: THEME.accent, tag: 'Oylum Höyük', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
     canMove: () => !st().board && st().digging < 0,
-    objective: () => st().digging >= 0 ? 'Kazılıyor…' : st().dug.length < CUTS.length ? `Kesitleri kaz · ${st().dug.length}/${CUTS.length}` : st().ordered ? 'Höyüğü gez' : 'Kesit panosunda dönemleri sırala',
+    objective: () => st().digging >= 0 ? 'Kazılıyor…' : st().dug.length < CUTS.length ? `Katmanları kaz · ${st().dug.length}/${CUTS.length}` : st().ordered ? 'Höyüğü gez' : 'Kesit panosunda dönemleri sırala',
     progress: () => [st().seen.length + st().dug.length + (st().ordered ? 1 : 0), SPOTS.length + CUTS.length + 1],
     modal: () => { if (!st().board) return null;
       const c = CUTS.find((q) => !vrBoard[q.k]);
       if (!c) { const ok = orderOk(vrBoard); for (const k in vrBoard) delete vrBoard[k];
         if (ok) { st().set({ ordered: true, board: false, card: CARD_ORDER }); audio.tone(true); audio.speak(`${CARD_ORDER.name}. ${CARD_ORDER.text}`); } else { audio.tone(false); say('Sıra tutmuyor: höyükte alttaki katman daha eskidir.'); }
         return null; }
-      return { tag: 'Kesit panosu', title: `${c.k + 1}. kesit · ${c.k === 0 ? 'en üst' : c.k === 2 ? 'en alt' : 'orta'}`, blocks: [{ k: 'p', t: `Buluntu: ${c.find}. Bu katman hangi döneme ait? Alttaki katman daha eskidir.` }],
+      return { tag: 'Kesit panosu', title: `${c.k + 1}. katman${c.k === 0 ? ' · en üst' : c.k === CUTS.length - 1 ? ' · en alt' : ''}`, blocks: [{ k: 'p', t: `Buluntu: ${c.find}. Bu katman hangi döneme ait? Alttaki katman daha eskidir.` }],
         buttons: [...PERIODS.map((p) => ({ label: p.label, run: () => { vrBoard[c.k] = p.id; } })), { label: 'Kapat', run: () => { for (const k in vrBoard) delete vrBoard[k]; st().set({ board: false }); } }] }; },
     actions: () => { const s = st(), out: { label: string; primary?: boolean; run: () => void }[] = [];
       if (s.digging >= 0) return out;
-      if (s.nearCut && !s.dug.includes(s.nearCut.k)) { const c = s.nearCut; out.push({ label: `Kaz: ${c.k + 1}. kesit`, primary: true, run: () => startDig(c) }); }
+      if (s.nearCut && !s.dug.includes(s.nearCut.k)) { const c = s.nearCut; out.push({ label: `Kaz: ${c.k + 1}. katman`, primary: true, run: () => startDig(c) }); }
       else if (s.dug.length === CUTS.length && !s.ordered) out.push({ label: 'Kesit panosu', primary: true, run: () => s.set({ board: true }) });
       else if (s.near) { const n = s.near; out.push({ label: 'İncele: ' + n.name, primary: true, run: () => inspect(n) }); }
       return out; },

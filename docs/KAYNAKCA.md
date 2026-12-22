@@ -845,6 +845,11 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kureansiklopedi.com — oylum hoyuk 48662](https://kureansiklopedi.com/en/detay/oylum-hoyuk-48662)
 - [dailysabah.com — news](https://www.dailysabah.com/arts/excavation-resumes-in-oylum-hoyuk-on-syrian-border/news)
 - [Vikipedi (TR) — Oylum Höyük](https://tr.wikipedia.org/wiki/Oylum_H%C3%B6y%C3%BCk)
+- [Atilla Engin 2024 — Oylum Höyük Orta Tunç Çağı sarayı (Academia)](https://www.academia.edu/120372519/)
+- [Oylum Höyük 2019–2020 kazı raporu (Academia)](https://www.academia.edu/79404536/)
+- [Özgen, Engin, Acara Eser, Eser — Oylum 2006: Mozaikli Bazilika kazısı (Academia)](https://www.academia.edu/39724857/OYLUM_2006_MOZAIKLI_BAZILIKA_KAZISI)
+- [OpenStreetMap — Oylum Höyük](https://www.openstreetmap.org/way/174871851) (ODbL)
+- [EOX — Sentinel-2 cloudless 2016](https://s2maps.eu) (CC BY 4.0)
 
 ### Tillo ve Fakirullah Türbesi (Siirt)
 
