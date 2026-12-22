@@ -93,14 +93,14 @@ def tapinak():
     return B
 YZ = (-62, 34, -.75)
 def yazili():
-    B = Builder(); M = yercer(YZ[0], YZ[1], YZ[2], z1(YZ[0], YZ[1])); B.push(M); K = lambda p, h, t, **k: kayalik(B, 'kaya', p, 0, h, t, dip=2.5, duz=3.0, **k)
+    B = Builder(); M = yercer(YZ[0], YZ[1], YZ[2], z1(YZ[0], YZ[1])); B.push(M); K = lambda p, h, t, **k: kayalik(B, KR, p, 0, h, t, dip=2.5, duz=3.0, **k)
     K([(-5, 9), (-5, -10.5), (-13, -14), (-16, -2), (-13, 11), (-8, 12)], lambda x, z: 8 - .02 * (z + 2) ** 2, 1); K([(-5, -10.5), (5.4, -11), (6, -19), (-4, -21), (-13, -14)], 9, 2); K([(5, 7), (8.6, 6), (8.6, -9), (5.2, -11), (5, -4)][::1], 7.6, 3, amp=.4); K([(11.2, 5), (11.2, -11), (5.2, -11.2), (6, -19), (15, -20), (22, -8), (20, 6), (14, 8)], lambda x, z: 8.4 - .03 * abs(z + 4) ** 1.6, 4)
     yatay(B, 'toprak', [(-5.4, 12), (5.4, 12), (5.4, -11.5), (-5.4, -11.5)], .04); yatay(B, 'toprak', [(8, 9), (11.6, 9), (11.6, -11.6), (8, -11.6)], .04)
     def pano(ad, x, z, yaw, w, h, y=.35, set_=True):
-        B.push(tr(x, 0, z) @ ry(yaw)); B.face('img:' + ad, [(-w / 2, y, .12), (w / 2, y, .12), (w / 2, y + h, .12), (-w / 2, y + h, .12)], [(.001, .001), (.999, .001), (.999, .999), (.001, .999)], toward=V(0, y, 99)); B.box('kaya', (0, y + h / 2, -.3), (w + .1, h + .1, .8)); set_ and B.box('kaya', (0, y / 2, .25), (w, y, .8)); B.pop()
+        B.push(tr(x, 0, z) @ ry(yaw)); B.face('img:' + ad, [(-w / 2, y, .12), (w / 2, y, .12), (w / 2, y + h, .12), (-w / 2, y + h, .12)], [(.001, .001), (.999, .001), (.999, .999), (.001, .999)], toward=V(0, y, 99)); B.box(KR, (0, y + h / 2, -.3), (w + .1, h + .1, .8)); set_ and B.box(KR, (0, y / 2, .25), (w, y, .8)); B.pop()
     [pano('tanrilar', -4.9, -1.2 + s * 4.1, pi / 2, 8.2, 1.9) for s in (-1, 1)]; [pano('tanricalar', 4.92, -3.6 + s * 3.1, -pi / 2, 6.2, 1.9) for s in (-1, 1)]; pano('ana', 0, -10.6, 0, 9.6, 3.0); pano('tuthaliya', 4.9, 4.6, -pi / 2, 2.6, 3.2, .2)
     pano('oniki', 11.0, -3.4, -pi / 2, 6.2, 1.55, .6); pano('sarruma', 8.8, -2.2, pi / 2, 1.8, 2.7, .3, False); pano('kilic', 8.8, -6.4, pi / 2, 1.8, 3.2, .1, False)
-    for i, (x, z) in enumerate(((-7, 13), (3, 12.5), (7, 10.5), (13.5, 9.6), (-11, 13.5), (-2, 15))): kayac(B, 'kaya', x, .2, z, .6 + (i % 3) * .35, None, i)
+    for i, (x, z) in enumerate(((-7, 13), (3, 12.5), (7, 10.5), (13.5, 9.6), (-11, 13.5), (-2, 15))): kayac(B, KR, x, .2, z, .6 + (i % 3) * .35, None, i)
     B.pop(); return B
 def yol(x, z):
     d = np.minimum(np.abs(x - 3 * np.sin(z * .05)) + (z < -52) * 99, np.abs(np.hypot(x, z) - 63) + (z > 12) * 99 + (np.abs(x) < 3) * 0); d = np.minimum(d, np.abs((x + 0) * .55 + (z - 40) * -.9 + 0) / 1.05 + (x > 0) * 99 + (x < -56) * 99); return yumusak((1.7 - d) / .8) * (np.hypot(x, z) < 100)

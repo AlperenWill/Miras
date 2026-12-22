@@ -11,7 +11,7 @@ def zemin(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float); g = fgur(x * .06, z * .06, 0, 2)
     h = np.where(z > 0, -3.4 + 3.4 * yumusak((z - 11.7) / .8), -3.4 + 4.4 * yumusak((-z - 12.3) / .8)); h = h + 14 * yumusak((z - 120) / 260) + 130 * yumusak((z - 500) / 1300) * (.6 + .4 * fgur(x * .002, z * .002, 0, 5))
     e = np.clip(-z - 33, 0, 999); yam = 1 + np.minimum(e, YT - 1) + .9 * g * yumusak(e / 3) * yumusak((YT - 1 - e) / 3); h = np.where(z < -30, yam, h); d, py = _patika(x, z); k = yumusak((d - 1.7) / 1.5); h = np.where((z < -26) & (z > -56), h * k + (py - .03) * (1 - k), h)
-    b = (-z + ZK - 5.5) / 4.0; ust_ = YT + 30 + 6 * fgur(x * .03, z * .03, 0, 4) + .62 * np.clip(-z - 70, 0, 150) * (.8 + .25 * fgur(x * .008, 0, 0, 3)) + 40 * yumusak((-z - 220) / 500) - 90 * yumusak((np.abs(x) - 190) / 360) * yumusak((-z - 66) / 40); kk = yumusak(b); h = h * (1 - kk) + ust_ * kk
+    gal = np.min([np.abs(x - m) - w / 2 - GAL for m, w, *_ in MZ], 0); b = (-z + ZK - 5.5 - 4.2 * (gal < .7)) / 4.0; ust_ = YT + 30 + 6 * fgur(x * .03, z * .03, 0, 4) + .62 * np.clip(-z - 70, 0, 150) * (.8 + .25 * fgur(x * .008, 0, 0, 3)) + 40 * yumusak((-z - 220) / 500) - 90 * yumusak((np.abs(x) - 190) / 360) * yumusak((-z - 66) / 40); kk = yumusak(b); h = h * (1 - kk) + ust_ * kk
     return h - (h - 1) * yumusak((np.abs(x) - 110) / 120) * (z < -28) * (z > -90) * 0
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 def renk(x, z, y, ny):
@@ -36,10 +36,6 @@ def mezar(B, w, h, tip, kapiy=None, oda_=False, yol=False):
     if ky < .1: yatay(B, KT, [(-.6, kapi_d + .1), (.6, kapi_d + .1), (.6, kapi_d - 1.1), (-.6, kapi_d - 1.1)], .03)
     n = 5
     if ky > .1 and tip != 'kemer': [B.box(KT, (0, .2 * (i + .5) * 1, z0 + 1.55 - i * .28), (w + 1.4 - i * .3, .2 * (i + 1) * 0 + .2, 3.1 - i * .56 - .0)) for i in range(0)]; [B.box(KT, (0, ky * (i + .5) / 8, z0 + .3 + (7 - i) * .2), (1.6, ky / 8, .6 + (7 - i) * .4 * 0 + .24)) for i in range(8)]
-def konakic(B):   # Hazeranlar Konağı: sokaktan girilen alt salon, nehre bakan oda. Yerel ön (kapı) +z
-    hw, hd = 6.65, 5.15; K = 3.15; W = 'siva'; ok = lambda c, w, y=0., h=2.1: dict(x0=c - w / 2, x1=c + w / 2, y0=y, y1=y + h); P = [ok(q, .85, .85, 1.5) for q in (1.5, 3.4, 5.3)]
-    oda(B, -hw, hw, -.6, hd, 0, K, W, 'parke', 'ahsap', {'s': [ok(hw, 1.36, 0, 2.25)], 'n': [ok(hw, 1.7)]}, 'ahsap'); oda(B, -hw, -.2, -hd, -1.0, 0, K, W, 'parke', 'ahsap', {'n': P, 's': [dict(x0=0, x1=.65 + .2, y0=0, y1=2.1)]}, 'ahsap'); oda(B, -.2 + .0, hw, -hd, -1.0, 0, K, W, 'parke', 'ahsap', {'n': P, 's': [dict(x0=hw - .85 + .2 - .0, x1=hw + .2 + .0, y0=0, y1=2.1)]}, 'ahsap')
-    return
 def hazeran(B, I):
     M = yercer(HX, -17.2, pi, SOK); konak(B, HX, -17.2, pi, 14, 11, 2, 3.0, SOK, 'moloz', 'siva', [(-2.6, 2.6, 1.0)], [(-6.4, -2.4, 1.0), (-1.9, 1.9, 1.35), (2.4, 6.4, 1.0)], 'ahsap', 4, 5, 2.0, .9, 2, kh0=3.45)
     I.push(M); hw, hd, K = 6.65, 5.12, 3.2; ok = lambda c, w, y=0., h=2.1: dict(x0=c - w / 2, x1=c + w / 2, y0=y, y1=y + h)
@@ -83,8 +79,10 @@ def model():
     for i in range(10, len(PE) - 8): p = (PE[i] + PE[i + 1]) / 2; d = PE[i + 1] - PE[i]; [T.push(yercer(*(PE[i] + d * u), math.atan2(d[0], d[1]), float(PY[i] + (PY[i + 1] - PY[i]) * u))) or (T.box('kesme', (0, .04, 0), (2.4, .16, .3)), T.pop()) for u in (.25, .75)]
     # teras ve kaya cephesi
     yatay(T, KT, [(-31, -64), (38, -64), (38, -54.2), (-31, -54.2)], YT + .03) if False else None; parapet(T, (-22.5, -53.0), (7, -52.6), YT - .15, YT - .15, .45, 1.6); parapet(T, (20, -52.6), (38, -53.0), YT - .15, YT - .15, .45, 1.6); [parapet(T, a, b, YT - .15, YT - .15, .45, 2.5) for a, b in (((38, -53), (39.5, -62.5)), ((-31.5, -62), (-29, -54.5)))]
-    Q = [(x, ZK - 1.2 * math.sin(x * .05) * (abs(x) > 42)) for x in np.arange(-150, 8.1, 2.)] + [(8.02, -54.6), (18, -54.6), (18.02, ZK)] + [(x, ZK) for x in np.arange(20, 151, 2.)]; dl = [(yercer(x, ZK, 0, YT), w + 2 * GAL, h + 1.5) for x, w, h, _ in MZ] + [(yercer(8.0, -58.3, -pi / 2, YT), 2.0, 2.4), (yercer(18.0, -58.3, pi / 2, YT), 2.0, 2.4)]
-    yar(T, 'kayalik', Q, YT, lambda s: 33 + 6 * float(fgur(s * .03, 0, 0, 4)) - 9 * float(yumusak((abs(s - 158) - 70) / 60)), 7, 1.5, .1, dl, 1.35, 16, .4, .7)
+    Q = [(x, ZK - 1.2 * math.sin(x * .05) * (abs(x) > 42)) for x in np.arange(-150, 151, 2.)]; dl = [(yercer(x, ZK, 0, YT), w + 2 * GAL, h + 1.5) for x, w, h, _ in MZ]
+    yar(T, 'kayalik', Q, YT, lambda s: 33 + 6 * float(fgur(s * .03, 0, 0, 4)) - 9 * float(yumusak((abs(s - 150) - 70) / 60)), 7, 1.5, .1, dl, 1.35, 16, .4, .7)
+    yar(T, 'kayalik', [(8.0, ZK - 1), (8.0, -54.6), (18, -54.6), (18.0, ZK - 1)], YT, lambda s: 8.5 + 2.2 * math.sin(s * .5), 9, .7, .06, [(yercer(8.0, -58.3, -pi / 2, YT), 2.0, 2.4), (yercer(18.0, -58.3, pi / 2, YT), 2.0, 2.4)], 1.0, 5.2, .4, .7, 1.6)
+    for x, w, *_ in MZ: a = w / 2 + GAL + 1.2; T.face('kayalik', [(x - a, YT + 27, ZK - .5), (x + a, YT + 27, ZK - .5), (x + a, z1(x + a, ZK - 13.7) - .3, ZK - 13.7), (x - a, z1(x - a, ZK - 13.7) - .3, ZK - 13.7)], toward=V(x, 999, ZK))
     for x, w, h, t in MZ: T.push(yercer(x, ZK, 0, YT)); mezar(T, w, h, t, 0. if t == 'ucgen' else 1.3 if t == 'kemer' else None); T.pop()
     for x, yw in ((8.0, -pi / 2), (18.0, pi / 2)): T.push(yercer(x, -58.3, yw, YT + .04)); o = dict(x0=-.8, x1=.8, y0=0, y1=1.4, b='kemer'); duvar(T, 'kayalik', 2.0, -.6, 2.4, [o], x0=-1.0, z=.02); soge(T, 'kayalik', o, 5.06); T.face(KT, [(-.8, 0, .2), (.8, 0, .2), (.8, 0, -5.06), (-.8, 0, -5.06)], toward=V(0, 99, 0)); T.pop()
     levha(T, -18, -56.4, .3, YT, 'PONTUS KRAL|KAYA MEZARLARI'); levha(T, 23.4, -56.2, -.2, YT, 'BÜYÜK MEZAR'); bank(T, 3.5, -54.4, 0, YT); bank(T, 34, -55, 0, YT)

@@ -37,7 +37,7 @@ for ad in al('TARAMA', []):
 AR = al('ARAZI'); zemin = al('zemin'); arazi = None
 if AR:
     n = AR.get('n', 220); u = np.linspace(-1, 1, n + 1); w = lambda t, a, R: a * t + (R - a) * np.abs(t) ** 4 * t; X, Z = np.meshgrid(AR['cx'] + w(u, AR['yari'], AR['R']), AR['cz'] + w(u, AR['yari'], AR['R'])); H = zemin(X, Z).astype(float); e = 1.0; gx = (zemin(X + e, Z) - zemin(X - e, Z)) / 2; gz = (zemin(X, Z + e) - zemin(X, Z - e)) / 2; NY = 1 / np.sqrt(gx ** 2 + gz ** 2 + 1); NN = np.stack([-gx * NY, NY, -gz * NY], -1)
-    P = np.stack([X, H, Z], -1).reshape(-1, 3); I = np.arange((n + 1) * (n + 1)).reshape(n + 1, n + 1); F = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); kes = al('araziKes')
+    P = np.stack([X, H - .025, Z], -1).reshape(-1, 3); I = np.arange((n + 1) * (n + 1)).reshape(n + 1, n + 1); F = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); kes = al('araziKes')
     if kes: c = P[F].mean(1); F = F[~kes(c[:, 0], c[:, 2])]
     me = bpy.data.meshes.new('arazi'); me.from_pydata([(p[0], -p[2], p[1]) for p in P], [], F.tolist()); me.polygons.foreach_set('use_smooth', [True] * len(F)); arazi = bpy.data.objects.new('arazi', me); sc.collection.objects.link(arazi); me.materials.append(gy.material(AR.get('mal', 'cim')))
     RK = np.stack([np.broadcast_to(q, X.shape) for q in Y.renk(X, Z, H, NY)], -1).reshape(-1, 3)

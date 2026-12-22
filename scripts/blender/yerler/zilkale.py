@@ -36,8 +36,9 @@ def serender(B, x, z, yaw, y):
     for s in (-1, 1): B.box(A_, (0, 3.75, s * (d / 2 + .78)), (w + 1.7, .08, .07)); [B.box(A_, (-w / 2 - .7 + (w + 1.4) * i / 16, 3.4, s * (d / 2 + .78)), (.05, .75, .04)) for i in range(17)]; [B.box(A_, (i * (w / 2 + .78), 4.1, s * (d / 2 + .78)), (.12, 2.2, .12)) for i in (-1, 0, 1)]
     besik(B, -w / 2 - .8, w / 2 + .8, -d / 2 - .8, d / 2 + .8, 5.15, 1.5, .5, alin='ahsap'); B.box(A_, (0, 4.0, d / 2 - .26), (.9, 1.8, .08)); B.push(tr(1.6, 0, d / 2 + .9)); [B.box(A_, (0, .3 + i * .36, .55 - i * .075 + .2), (.7, .06, .12)) for i in range(8)]; [B.tube(A_, [(s * .36, 0, .8), (s * .36, 3.05, .12)], .05, 6) for s in (-1, 1)]; B.pop()
     [B.lathe(boya('#d9a92f', 'bez'), [(0, 0), (.035, .05), (.04, .16), (0, .24)], (-1.9 + i * .22, 4.5, d / 2 + .72), 6) for i in range(12)]; B.pop()
+SAPY = max(z1(7.2 + a, -.6 + b) for a in (-2.2, 0, 2.2) for b in (-4.2, -2, 0, 2.8)) + .04
 def sapel(B, x, z, yaw):   # tonozlu küçük şapel; kapı +z, apsis -z
-    y = z1(x, z) + .05; B.push(yercer(x, z, yaw, y)); w, d, h = 4.0, 5.6, 2.6; hw = w / 2; t = .8; k = dict(x0=hw - .55, x1=hw + .55, y0=0, y1=1.7, b='kemer'); H = 5.2
+    y = SAPY; B.push(yercer(x, z, yaw, y)); w, d, h = 4.0, 5.6, 2.6; hw = w / 2; t = .8; k = dict(x0=hw - .55, x1=hw + .55, y0=0, y1=1.7, b='kemer'); H = 5.2
     B.push(tr(-hw, 0, d / 2)); k2 = dict(k); duvar(B, T, w, 0, lambda q: h + math.sqrt(max(0, hw ** 2 - (q - hw) ** 2)), [k], z=-t, adim=.25) if False else None; B.pop()
     f = lambda q: h + math.sqrt(max(0, hw ** 2 - q * q)); B.push(tr(0, 0, d / 2)); o = dict(x0=-.55, x1=.55, y0=0, y1=1.7, b='kemer'); duvar(B, T, w + 2 * t, -2, lambda q: H - .55 * abs(q), [o], x0=-hw - t, adim=.4); soge(B, T, o, t, esik=False); B.push(tr(0, 0, -t) @ ry(pi)); duvar(B, 'siva', w, 0, f, [o], x0=-hw, adim=.2); B.pop(); B.pop()
     for s in (-1, 1):
@@ -47,8 +48,8 @@ def sapel(B, x, z, yaw):   # tonozlu küçük şapel; kapı +z, apsis -z
     [B.face('fresk-aziz', [(p[0], 0, p[1]), (q[0], 0, q[1]), (q[0], 1.9, q[1]), (p[0], 1.9, p[1])], [(i * .34, 0), (i * .34 + .34, 0), (i * .34 + .34, 1.9), (i * .34, 1.9)], toward=V(0, 1, -d / 2)) for i, (p, q) in enumerate(zip(P, P[1:]))]; R_ = [(1.3 * cos(e), 1.9 + 1.3 * math.sin(e)) for e in np.linspace(0, pi / 2, 6)]
     for i, (a, b) in enumerate(zip(np.linspace(0, pi, 13), np.linspace(0, pi, 13)[1:])):
         for (u, v), (u2, v2) in zip(R_, R_[1:]): B.face('fresk-asi', [(u * cos(a), v, -d / 2 - u * math.sin(a)), (u * cos(b), v, -d / 2 - u * math.sin(b)), (u2 * cos(b), v2, -d / 2 - u2 * math.sin(b)), (u2 * cos(a), v2, -d / 2 - u2 * math.sin(a))][:4], [(a, v), (b, v), (b, v2), (a, v2)], toward=V(0, 1.9, -d / 2))
-    E_ = [(2.15 * cos(a), -d / 2 - 2.0 * math.sin(a)) for a in np.linspace(0, pi, 13)]; [B.face(T, [(p[0], -2, p[1]), (q[0], -2, q[1]), (q[0], 3.2, q[1]), (p[0], 3.2, p[1])], toward=V(p[0] * 9, 0, -99)) for p, q in zip(E_, E_[1:])]; [B.face(TY, [(p[0], 3.2, p[1]), (q[0], 3.2, q[1]), (0, 4.2, -d / 2)], toward=V(0, 99, -9)) for p, q in zip(E_, E_[1:])]; B.push(tr(0, 0, -d / 2) @ ry(pi)); duvar(B, T, w + 2 * t, 2.9, lambda q: H - .55 * abs(q), [], x0=-hw - t, adim=.4); B.pop()
-    [B.face(TY, [(0, H, -d / 2 - .1), (0, H, d / 2 + .1), (s * (hw + t + .15), H - .55 * (hw + t + .15), d / 2 + .1), (s * (hw + t + .15), H - .55 * (hw + t + .15), -d / 2 - .1)], toward=V(s * 9, 999, 0)) for s in (-1, 1)]; yatay(B, 'doseme', [(-hw, -d / 2 - 1.3), (hw, -d / 2 - 1.3), (hw, d / 2 + .3), (-hw, d / 2 + .3)], .02); B.box('kesme', (0, .5, -d / 2 - .1), (.9, 1.0, .5)); B.pop()
+    E_ = [(2.15 * cos(a), -d / 2 - 2.0 * math.sin(a)) for a in np.linspace(0, pi, 13)]; [B.face(T, [(p[0], -2, p[1]), (q[0], -2, q[1]), (q[0], 3.2, q[1]), (p[0], 3.2, p[1])], toward=V(p[0] * 9, 0, -99)) for p, q in zip(E_, E_[1:])]; [B.face(TY, [(p[0], 3.2, p[1]), (q[0], 3.2, q[1]), (0, 4.2, -d / 2)], toward=V(0, 99, -9)) for p, q in zip(E_, E_[1:])]; B.push(tr(0, 0, -d / 2 - .3) @ ry(pi)); duvar(B, T, w + 2 * t, 2.6, lambda q: H - .55 * abs(q), [], x0=-hw - t, adim=.4); B.pop()
+    [B.face(TY, [(0, H, -d / 2 - .45), (0, H, d / 2 + .1), (s * (hw + t + .15), H - .55 * (hw + t + .15), d / 2 + .1), (s * (hw + t + .15), H - .55 * (hw + t + .15), -d / 2 - .45)], toward=V(s * 9, 999, 0)) for s in (-1, 1)]; yatay(B, 'doseme', [(-hw, -d / 2 - 1.3), (hw, -d / 2 - 1.3), (hw, d / 2 + .3), (-hw, d / 2 + .3)], .02); B.box('kesme', (0, .5, -d / 2 - .1), (.9, 1.0, .5)); B.pop()
 KH, NK = 4.2, 4; hx, hz = KW / 2 - KT_, KD / 2 - KT_
 def kule(B):
     B.push(tr(KX, KY, KZ)); H = NK * KH + 1.0; kem = lambda q, y, w=.9, h=1.5: dict(x0=q - w / 2, x1=q + w / 2, y0=y, y1=y + h, b='kemer', k=6)
@@ -56,7 +57,7 @@ def kule(B):
     K = {'s': ((-KW / 2, KD / 2), (KW / 2, KD / 2)), 'e': ((KW / 2, KD / 2), (KW / 2, -KD / 2)), 'n': ((KW / 2, -KD / 2), (-KW / 2, -KD / 2)), 'w': ((-KW / 2, -KD / 2), (-KW / 2, KD / 2))}
     for yon, (a, b) in K.items():
         L, O = Y[yon]; M, _ = cerceve(a, b); B.push(M); duvar(B, T, L, -9 if yon in 'nw' else -3.5, H + .2, O, adim=2.4); [soge(B, T, o, KT_) for o in O]
-        [B.box('kesme', (q, y, -.12), (.5, .34, .3)) for q in (.22, L - .22) for y in np.arange(.4, H - .2, .72)]; B.push(tr(L, 0, -KT_) @ ry(pi)); duvar(B, T, L - 2 * KT_, 0, H + .2, [dict(o, x0=L - o['x1'], x1=L - o['x0']) for o in O], x0=KT_, adim=2.4); B.pop()
+        [B.box('kesme', (q, y, -.12 + .025 * (yon in 'we')), (.5, .34 - .02 * (yon in 'we'), .3)) for q in (.22 + .02 * (yon in 'we'), L - .22 - .02 * (yon in 'we')) for y in np.arange(.4, H - .2, .72)]; B.push(tr(L, 0, -KT_) @ ry(pi)); duvar(B, T, L - 2 * KT_, 0, H + .2, [dict(o, x0=L - o['x1'], x1=L - o['x0']) for o in O], x0=KT_, adim=2.4); B.pop()
         [B.box(T, ((i + .5) * L / 6, H + .75, -.35), (L / 6 - .62, 1.1, .7)) for i in range(6)]; B.face(TY, [(0, H + .2, 0), (L, H + .2, 0), (L - KT_, H + .2, -KT_), (KT_, H + .2, -KT_)], toward=V(L / 2, 999, 0))
         for o in O:
             if o['y0'] < .1: soveler(B, 'kesme', o, .3, .1, alt=False)
@@ -101,4 +102,4 @@ def serp(r):
         if d < 1.6 or abs(z - 40) < 4.5: continue
         L.append((r.choice(('ot', 'egrelti', 'ot', 'cicek')) if z > 15 else r.choice(('ot', 'ot', 'cicek')), x, z, r.uniform(.25, .7) if z > 15 else r.uniform(.15, .35), r.uniform(.85, 1.08)))
     return L
-DURAK = [('serender', 5.4, z1(5.4, 51.6), 51.6), ('kopru', 0, 1.9, 40), ('sur', 3.2, z1(3.2, 18), 18), ('sapel', 7.2, z1(7.2, -.6) + .05, -.4), ('orta', 3.4, z1(3.4, -7.6), -7.6), ('burc', KX, z1(KX, -18.6), -18.6), ('oda', KX + .4, KY + KH, KZ), ('tepe', KX, KY + NK * KH, KZ - 2)]
+DURAK = [('serender', 5.4, z1(5.4, 51.6), 51.6), ('kopru', 0, 1.9, 40), ('sur', 3.2, z1(3.2, 18), 18), ('sapel', 7.2, SAPY, -.4), ('orta', 3.4, z1(3.4, -7.6), -7.6), ('burc', KX, z1(KX, -18.6), -18.6), ('oda', KX + .4, KY + KH, KZ), ('tepe', KX, KY + NK * KH, KZ - 2)]

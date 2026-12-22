@@ -147,4 +147,14 @@ def trabzon_ayasofya():
     KA = [(0, .28, 0, .62, .15, .17, .10), (.02, .74, .05, .80, .085, .07, .09), (.11, .79, .18, .76, .03, .012, .08), (0, .1, 0, .24, .13, .07, .06), (-.05, .1, -.09, .06, .03, .02, .06), (.05, .1, .09, .06, .03, .02, .06)]
     for s in (-1, 1): KA += [(s * .12, .62, s * .38, .74, .07, .06, .08), (s * .38, .74, s * .46, .58, .06, .03, .08)] + [(s * (.18 + .07 * i), .60 + .02 * i, s * (.22 + .075 * i), .30 + .055 * i, .036, .02, .07) for i in range(4)]
     kabartma('kartal', 1.2, 1.2, [(x, y + .08, u, v + .08, a, b_, h) for x, y, u, v, a, b_, h in KA], px=420, renk='#b9ad96', tohum=15, asin=.3)
+def kultepe():
+    # kil tablet: satır satır çivi izleri (okunur metin değildir)
+    W, H = 1024, 1280; r = np.random.default_rng(3); h = Image.new('L', (W, H), 128); d = ImageDraw.Draw(h)
+    for j in range(17):
+        y = 60 + j * 70; d.line([(30, y + 58), (W - 30, y + 58)], fill=104, width=3); x = 44
+        while x < W - 90:
+            for _ in range(r.integers(2, 6)):
+                a = r.choice([0, 0, pi / 2, pi / 2, .7]); u, v = x + r.uniform(0, 34), y + r.uniform(4, 30); L = r.uniform(18, 34); c, s = cos(a), sin(a); d.polygon([(u - s * 7, v + c * 7), (u + s * 7, v - c * 7), (u + c * L, v + s * L)], fill=40); d.line([(u, v), (u + c * L, v + s * L)], fill=20, width=2)
+            x += r.uniform(48, 74)
+    g = np.asarray(h.filter(ImageFilter.GaussianBlur(1.4)), np.float32) / 255; gy_, gx = np.gradient(g); n = np.asarray(Image.fromarray(fbm(512, 512, 5, 4, 6, .6).astype(np.float32)).resize((W, H))); n = (n - n.mean()) / (n.std() + 1e-6); L_ = np.clip(1 + (gx + gy_) * 5.5, .35, 1.6) * (1 - .5 * np.clip(.5 - g, 0, 1)); c = np.array([.70, .53, .38]) * (1 + .07 * n)[..., None] * L_[..., None]; Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/tablet.webp', quality=90)
 if __name__ == '__main__': globals()[YER.replace('-', '_')]()

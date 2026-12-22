@@ -74,7 +74,7 @@ def model():
     # taramadaki cephelerin gövdeleri
     y = lambda x, z: float(duz(x, z)) - .8
     arka(A, -3.7, 10.8, -27.9, -18.2, y(0, -22), 11.2, 2.4, REN[0]); arka(A, -3.5, 1.9, -8.3, 5.4, y(0, 0), 6.1, 1.7); arka(A, -18.9, -7.8, -3.4, 5.7, y(-12, 2), 6.2, 1.9); A.box('siva', (-13.0, 2.2, 17.0), (10.6, 7.0, 10.6), skip='tb'); kirma(A, -18.4, -7.9, 11.9, 22.4, 5.65, 1.8, .1)
-    for p, w in YOL: yolser(A, p, w)
+    for i, (p, w) in enumerate(YOL): yolser(A, p, w, dy=.05 + .008 * i)
     # külliyeye çıkış: basamaklı yol
     for a, b in (((-17.5, -31), (-9.6, -31)),): pass
     # yeni evler: taramanın uçlarını kapatır

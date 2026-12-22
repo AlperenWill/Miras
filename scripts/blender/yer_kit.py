@@ -345,7 +345,7 @@ def catiduz(B, mat, x0, x1, z0, z1, y): B.face(mat, [(x0, y, z0), (x1, y, z0), (
 def merdiven(B, mat, x0, x1, z0, z1, y0, y1, yan=True):
     """z0'dan z1'e yükselen basamaklar (x0..x1 genişlik)"""
     n = max(1, round(abs(y1 - y0) / .17)); s = 1 if z1 > z0 else -1; d = abs(z1 - z0) / n; b = min(y0, y1) - .3
-    for i in range(n): t = y0 + (y1 - y0) * (i + 1) / n; a = z0 + s * d * i; B.box(mat, ((x0 + x1) / 2, (t + b) / 2, (a + z1) / 2), (x1 - x0, t - b, abs(z1 - a)))
+    for i in range(n): t = y0 + (y1 - y0) * (i + 1) / n; a = z0 + s * d * i; B.box(mat, ((x0 + x1) / 2, (t + b) / 2, a + s * d / 2), (x1 - x0, t - b, d))
 def burma(B, mat, x, y0, y1, z, r=.14, tur=5):
     """Burmalı sütunçe"""
     h = y1 - y0; B.lathe(mat, [(r * 1.5, 0), (r * 1.5, .12), (r, .22), (r, h - .3), (r * 1.6, h - .1), (r * 1.6, h)], (x, y0, z), 12); n = 40
