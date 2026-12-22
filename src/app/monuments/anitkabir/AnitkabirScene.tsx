@@ -577,15 +577,27 @@ const SKY: Record<Exclude<TimeOfDay, 'gece'>, { turbidity: number; rayleigh: num
   aksam: { turbidity: 8, rayleigh: 2.4, mie: 0.008 },
 };
 const HDRI: Record<TimeOfDay, string> = { sabah: 'aarfontein_sunrise_1k.hdr', ogle: 'countrytrax_midday_1k.hdr', aksam: 'farm_sunset_1k.hdr', gece: 'dikhololo_night_1k.hdr' };
+/** Gece göğü: ufukta kentin hafif aydınlığı, tepede lacivert ve yıldızlar */
+const GECE_GOK = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `varying vec3 d; float h(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+    void main(){ vec3 n = normalize(d); float y = max(n.y, 0.0); vec3 c = mix(vec3(.052, .050, .066), vec3(.006, .010, .030), pow(min(1.0, y * 1.7), .55));
+      vec3 q = n * 190.0, i = floor(q), f = fract(q) - .5; float k = h(i); c += step(.9935, k) * smoothstep(.34, .02, length(f)) * (.25 + 1.1 * h(i + 7.0)) * smoothstep(.03, .3, y) * mix(vec3(.75, .84, 1.0), vec3(1.0, .9, .75), h(i + 3.0));
+      gl_FragColor = vec4(c, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
 function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time: TimeOfDay; effects: boolean; shadows: boolean; indoor: boolean; hdri: boolean; shadowRes: number }) {
   const t = TIMES[time], { scene } = useThree();
   const sun = useRef<THREE.DirectionalLight>(null!), hemi = useRef<THREE.HemisphereLight>(null!);
   useEffect(() => {
-    scene.background = indoor ? new THREE.Color('#141210') : hdri && time === 'gece' ? scene.background : new THREE.Color(t.bg);
+    scene.background = indoor ? new THREE.Color('#141210') : new THREE.Color(t.bg);
     // Üstel sis: uzaktaki ağaçları ve park sınırını yumuşatır, düşük poligonlu arka planı gizler.
     // Sis nesnesi hep durur (müzede yoğunluk 0): sisin eklenip kaldırılması bütün shader'ları yeniden derletir (geçişte donma)
     scene.fog = new THREE.FogExp2(t.bg, effects ? t.fog : 0);
-  }, [scene, t, effects, indoor, hdri, time]);
+  }, [scene, t, effects, indoor]);
   // holün içinde gökyüzü ortam ışığı kısılır: iç mekân fotoğraflardaki gibi loş ve ılık kalır
   useFrame((_, dt) => {
     const w = walker.cur, inside = !!w && w.x > HALL.front && w.x < HALL.x1 + 1 && Math.abs(w.z) < HALL.halfW && w.level === 'out';
@@ -605,9 +617,10 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
       {/* ortam haritası müzede de takılı kalır (yoğunluk 0): kaldırılsa tüm malzemeler yeniden derlenir */}
       {hdri && (
         <Suspense fallback={null}>
-          <Environment files={`${import.meta.env.BASE_URL}anitkabir/${HDRI[time]}`} background={time === 'gece'} backgroundIntensity={0.8} environmentIntensity={time === 'gece' ? 0.3 : 0.6} />
+          <Environment files={`${import.meta.env.BASE_URL}anitkabir/${HDRI[time]}`} environmentIntensity={time === 'gece' ? 0.3 : 0.6} />
         </Suspense>
       )}
+      {time === 'gece' && <mesh visible={!indoor} material={GECE_GOK} renderOrder={-1} frustumCulled={false}><sphereGeometry args={[3600, 32, 20]} /></mesh>}
       {time !== 'gece' && <group visible={!indoor}><Sky distance={1500} sunPosition={t.sun} turbidity={SKY[time].turbidity} rayleigh={SKY[time].rayleigh} mieCoefficient={SKY[time].mie} mieDirectionalG={0.8} /></group>}
       <hemisphereLight ref={hemi} args={indoor ? ['#f2e4cc', '#3a3026', 0.55] : [t.sky, t.ground, hdri ? t.hemiI * 0.3 : t.hemiI]} />
       <directionalLight

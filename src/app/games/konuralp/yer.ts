@@ -1,5 +1,6 @@
 /** Prusias ad Hypium: metin ve görünüm. Model: scripts/blender/yerler/konuralp.py */
 import type { Yer } from '../shared/yer/tur';
+import { yapboz } from '../shared/yer/yapboz';
 
 const K1 = { title: "Ekonomim: Batı Karadeniz'in Efes'i: Konuralp", url: 'https://www.ekonomim.com/sektorler/turizm/bati-karadenizin-efesi-konuralp-haberi-882597' };
 const K2 = { title: 'DergiPark: Prusias ad Hypium Tiyatrosu, tonoz örtülü galeriler', url: 'https://dergipark.org.tr/tr/download/article-file/2137036' };
@@ -22,7 +23,7 @@ const yer: Yer = {
     { id: 'maske', name: 'Maskeli blok', kicker: 'Sahne binası', at: [-9.6, 2], y: 0.02, reach: 4, mark: [-12.6, 0.8, 2.4], source: K5, text: 'Sahne binasının üst yapısına ait bloklarda tragedya, komedya ve drama maskeleri bulunduğu aktarılır. (Bloğun yeri temsilîdir.)' },
     { id: 'tiyatro', name: 'Roma tiyatrosu', kicker: '10 bin kişilik', at: [0, -3], y: 0.02, reach: 5, mark: [0, 6, -20], source: K6, text: 'Kazı ekibine göre yaklaşık 10 bin kişilik tiyatro; orkestra, sahne binası ve üç bölümlü oturma alanından (cavea) oluşur. (Sıra sayısı ve ölçüler temsilîdir.)' },
     { id: 'galeri', name: 'Tonozlu galeriler', kicker: 'Dış duvar', at: [28.6, -4], y: 0.03, reach: 4, mark: [28.6, 1.8, -9], source: K7, text: 'Oturma alanının yamaca yaslanmayan bölümleri, altlarındaki tonoz örtülü galerilerle taşınır. Bu galeriler tiyatronun yapım evrelerini anlamaya yardım eder. (Galerilerin sayısı ve düzeni temsilîdir.)' },
-    { id: 'mozaik', name: 'Aslanlı mozaik', kicker: 'Üst portiko', at: [0, -40.6], y: 15.77, reach: 5, mark: [0, 16.169999999999998, -44], source: K5, text: "Tiyatronun üst kısmındaki, portikoya bağlı bir yapıda aslan figürlü bir mozaik bulundu. Yetkililer benzerinin Türkiye'de olmadığını söylüyor. (Mozaiğin deseni temsilîdir.)" },
+    { id: 'mozaik', name: 'Aslanlı mozaik', kicker: 'Üst portiko', at: [0, -40.6], y: 15.77, reach: 5, mark: [0, 16.169999999999998, -44], source: K5, etkinlik: yapboz({ resim: 'konuralp/mozaik.webp', kol: 4, sat: 4, oran: 1, soru: 'Mozaiği onar: iki parçaya sırayla dokun, yer değiştirsinler', son: 'Aslan yerine oturdu' }), text: "Tiyatronun üst kısmındaki, portikoya bağlı bir yapıda aslan figürlü bir mozaik bulundu. Yetkililer benzerinin Türkiye'de olmadığını söylüyor. (Mozaiğin deseni temsilîdir.)" },
     { id: 'sapel', name: 'Şapel', kicker: 'Kuzey yamaç', at: [-26, -36.6], y: 15.84, reach: 4, mark: [-22.4, 16.64, -37], source: K8, text: 'Tiyatronun kuzey yamacında Hristiyanların ibadet için kullandığı küçük bir yapı bulundu; kazı ekibi doğuya bakan bir apsisi olan bir şapel olduğunu düşünüyor. (Yapının biçimi temsilîdir.)' },
   ],
   giris: { kicker: 'Düzce · Konuralp', title: 'Prusias ad Hypium', intro: 'Sahne yıkıntısını geç, orkestraya in, sıraları tırman, tepedeki mozaiğe çık.', note: 'Bilgiler haber ve makalelerden alındı. Ölçüler, buluntuların yeri ve biçimi, mozaiğin deseni temsilîdir.', cta: 'Tiyatroya yürü' },

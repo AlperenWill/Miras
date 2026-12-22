@@ -81,7 +81,7 @@ export function Ankara({ quality, night }: { quality: Quality; night: boolean })
       <instancedMesh key={`d${N}`} ref={duvar} args={[govde, undefined, N]} material={mat} />
       <instancedMesh key={`c${N}`} ref={ust} args={[cati, undefined, N]}><meshStandardMaterial roughness={0.95} /></instancedMesh>
       <instancedMesh key={`a${A}`} ref={agac} args={[tac, undefined, A]}><meshStandardMaterial roughness={1} /></instancedMesh>
-      <mesh geometry={kale}><meshStandardMaterial color="#a89a84" roughness={1} emissive={night ? '#ff9a3c' : '#000000'} emissiveIntensity={night ? 0.25 : 0} /></mesh>
+      <mesh geometry={kale}><meshStandardMaterial color="#a89a84" roughness={1} emissive={night ? '#ff9a3c' : '#000000'} emissiveIntensity={night ? 0.07 : 0} /></mesh>
     </group>
   );
 }

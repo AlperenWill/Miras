@@ -28,6 +28,8 @@ Sık yapılan hatalar:
 
 `src/app/games/shared/yer/tur.ts` türü tanımlar. En az 6 durak bulunur ve her durağın bir kaynağı vardır. `giris.note` neyin temsilî olduğunu açıkça yazar. Taramadan ya da taramanın dokusundan yararlanan yer, yapanın adını bu notta verir.
 
+Bir durağa `etkinlik` bileşeni verilirse bilgi kartının içinde küçük bir oyun açılır. Hazır bileşen: `src/app/games/shared/yer/yapboz.tsx` (Konuralp mozaiği, Çatalhöyük duvar resmi). Yere özel örnek: `src/app/games/tokat/YazmaBas.tsx`.
+
 ## Yeni yer eklemek
 
 1. Model dosyasını yaz, pişir, paketle.
