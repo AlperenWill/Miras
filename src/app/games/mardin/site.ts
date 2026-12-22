@@ -6,6 +6,7 @@
  * evlerin altından geçen tonozlu bir geçitten (abbara) geçer. Zinciriye 3. ve 4. kademeleri kaplar: avlusu 3. kademede, damı 5. kademe
  * hizasındadır ve en üst sokağa bağlanır. Ölçüler ve düzen TEMSİLÎDİR (docs/MARDIN.md).
  */
+import { TOWN, TOWN_H } from './town.data';
 export type V2 = [number, number];
 export const STEP = 3.6, LEVELS = 6;
 export const X0 = -60, X1 = 60, Z_TOP = -20, Z_BOT = 40;
@@ -77,7 +78,15 @@ export function slide(p: V2, dx: number, dz: number): V2 {
   return [x, z];
 }
 /** Ova: kentin altında geniş düzlük (yalnızca görünür) */
-export const PLAIN_Y = -70;
+export const PLAIN_Y = -152;
+/** Drone taramasının altındaki yamaç: ölçülen zemin; dışarıda kenar değeri sürer, kentin altında ovaya iner (yalnızca görünür) */
+export function valleyY(x: number, z: number): number {
+  const c = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v)), u = c((x - TOWN.x[0]) / (TOWN.x[1] - TOWN.x[0]), 0, 0.9999) * (TOWN.nx - 1), v = c((z - TOWN.z[0]) / (TOWN.z[1] - TOWN.z[0]), 0, 0.9999) * (TOWN.nz - 1);
+  const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, y = (TOWN_H[j][i] * (1 - a) + TOWN_H[j][i + 1] * a) * (1 - b) + (TOWN_H[j + 1][i] * (1 - a) + TOWN_H[j + 1][i + 1] * a) * b;
+  const t = c((z - TOWN.z[1]) / 160, 0, 1); return y * (1 - t) + (PLAIN_Y - 1) * t;
+}
+/** Cephelere yerleştirilen gerçek ahşap kapı taraması: j. sınırın güney yüzü */
+export const DOORS: { j: number; x: number }[] = [{ j: 0, x: 19.5 }, { j: 0, x: -22 }, { j: 1, x: -6 }, { j: 1, x: 37 }, { j: 2, x: -30.5 }, { j: 3, x: -47 }];
 
 /* ===================== duraklar ===================== */
 export interface Source { title: string; url: string }

@@ -116,7 +116,7 @@ export default function OylumGame({ onExit }: { onExit: () => void }) {
         {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
         {!S.started && <StartSheet kicker="Kilis · Oylum Höyük · 1980'lerden beri kazılıyor" title="Katman Katman"
           intro={<>Höyük, aynı yerde binlerce yıl üst üste kurulan yerleşimlerin birikmesiyle yükselen bir tepedir. Güney yamaçtaki açmada <b>3 kesiti yukarıdan aşağı kaz</b>, buluntuları çıkar, sonra kesitte <b>dönemleri sıraya koy</b>.</>}
-          controls={CONTROLS} note="Açmanın yeri ve ölçüleri, buluntuların biçimi temsilîdir; höyüğün boyutları kaynaklardandır." cta="Höyüğe yürü" ctaIcon={<Footprints size={18} />}
+          controls={CONTROLS} note="Açmanın yeri ve ölçüleri, tablet ile kabın biçimi temsilîdir; kadın ve boğa heykelcikleri gerçek buluntuların 3B taramasıdır (emresahindd, Sketchfab, CC BY 4.0). Höyüğün boyutları kaynaklardandır." cta="Höyüğe yürü" ctaIcon={<Footprints size={18} />}
           onStart={() => { audio.unlock(); S.set({ started: true }); }} onExit={onExit} />}
         {S.started && done && !S.endShown && !S.card && !S.board && <EndSheet kicker="Oylum Höyük" title="Toprağın altındaki zaman"
           text="En altta en eski yerleşim, en üstte en yenisi: bir höyüğü kazmak, binlerce yılı tersinden okumaktır."

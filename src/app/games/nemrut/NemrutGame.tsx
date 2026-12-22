@@ -370,7 +370,7 @@ const CONTROLS = [
 ];
 function TitleCard({ onStart, onExit }: { onStart: () => void; onExit?: () => void }) {
   return <StartSheet kicker="Adıyaman · UNESCO Dünya Mirası · ~2.134 m" title="Nemrut Dağı: Tanrıların Tahtı" intro={<>Şafaktan önce zirvedesin. Kral I. Antiochos’un tanrılarla yan yana oturduğu teraslarda kendi başına dolaş: gün doğumunu izle, kırık yazıtların parçalarını bul, tanrıların Pers adlarını yerine koy, Aslan Horoskobu’nun gezegenlerini ara.</>}
-    controls={CONTROLS} note="Arazi, heykeller ve yerleşim stilizedir; ölçüler yaklaşıktır. Tümülüse çıkılmaz (gerçekte de yasaktır)." cta="Zirveye çık" ctaIcon={<Sunrise size={18} />} onStart={onStart} onExit={onExit} />;
+    controls={CONTROLS} note="Arazi, heykeller ve yerleşim stilizedir; ölçüler yaklaşıktır. Herakles’in başı gerçek heykelin 3B taramasıdır (nahsangungoren, Sketchfab, CC BY 4.0). Tümülüse çıkılmaz (gerçekte de yasaktır)." cta="Zirveye çık" ctaIcon={<Sunrise size={18} />} onStart={onStart} onExit={onExit} />;
 }
 function EndCard({ onStay, onExit, onRestart }: { onStay: () => void; onExit: () => void; onRestart?: () => void }) {
   return <EndSheet kicker="Defter tamamlandı" title="Tanrıların tahtı yeniden okundu" text="Gün doğumundan gün batımına kadar zirveyi gezdin, yazıtları tamamladın ve Aslan Horoskobu’nun gezegenlerini buldun. Gece çökünce yıldızlar da çıkar." stayLabel="Zirvede kal" onStay={onStay} onExit={onExit} onRestart={onRestart} />;

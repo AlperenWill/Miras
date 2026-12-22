@@ -13,6 +13,7 @@ import { useFrame } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { ashlar, normalFrom, sbox, uvScale, withRepeat } from '../topkapi/kit';
+import { ScanModel } from '../shared/ScanModel';
 import { FIGURES, STATUE, fallenSpot, statueSpots, type Figure } from './terrain';
 import { ALTAR, ANCESTORS, FRAGMENTS, HOROSCOPE, PODIUM, ROCK_INFO, WEST_STELAE, type Stele } from './site';
 
@@ -191,8 +192,9 @@ export function Monuments({ restoreEast, collected, placed, shadows, hi }: { res
                 <group key={s.id}>
                   <mesh geometry={G.body} material={M.stone} position={[s.x, PODIUM_TOP, s.z]} rotation-y={rotY} scale={k} castShadow={shadows} receiveShadow />
                   {/* yerdeki baş (doğuda restorasyonda kalkar) */}
-                  <mesh ref={side > 0 ? (m) => { headRefs.current[i] = m; } : undefined} geometry={G.heads[s.id]} material={M.headStone} scale={hh}
-                    position={[f.x, hh * 0.86, f.z]} rotation={[0, rotY + f.tilt * 6, f.tilt * 4]} castShadow={shadows} receiveShadow />
+                  {(() => { const head = (geo: THREE.BufferGeometry, mat: THREE.Material) => <mesh ref={side > 0 ? (m) => { headRefs.current[i] = m; } : undefined} geometry={geo} material={mat} scale={hh}
+                    position={[f.x, hh * 0.86, f.z]} rotation={[0, rotY + f.tilt * 6, f.tilt * 4]} castShadow={shadows} receiveShadow />, own = head(G.heads[s.id], M.headStone);
+                    return s.id === 'herakles' ? <ScanModel name="herakles" fallback={own}>{(q) => head(q.geo, q.mat)}</ScanModel> : own; })()}
                   {/* yerleştirilen Pers adı: tahtın önünde parlayan levha */}
                   {side > 0 && placed.some((p) => FRAGMENTS.find((x) => x.id === p)?.god === s.id) && <mesh position={[PODIUM.x1 + 0.06, 0.42, s.z]} rotation-y={rotY} material={glow}><boxGeometry args={[3, 0.5, 0.08]} /></mesh>}
                 </group>); })}

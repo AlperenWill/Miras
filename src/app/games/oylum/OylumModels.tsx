@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bx, groundTex, mountainGeo, useGrassCards } from '../shared/scenery';
+import { ScanModel } from '../shared/ScanModel';
 import { CUTS, RAMP_X, STEPS, TRENCH, natural, HEAP } from './site';
 
 export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
@@ -78,7 +79,10 @@ export function Finds({ dug }: { dug: number[] }) {
       {done && <group position={[x, y, z]}>
         <mesh position={[0, 0.06, 0]} receiveShadow><boxGeometry args={[0.7, 0.12, 0.5]} /><meshStandardMaterial color="#d8cdb8" roughness={0.9} /></mesh>
         {c.k === 0 && <mesh position={[0, 0.16, 0]} rotation-x={-Math.PI / 2.4} castShadow><boxGeometry args={[0.24, 0.18, 0.04]} /><meshStandardMaterial map={tablet} roughness={0.9} /></mesh>}
-        {c.k === 1 && <mesh geometry={pot} position={[0, 0.12, 0]} castShadow><meshStandardMaterial color="#b9714a" roughness={0.85} side={THREE.DoubleSide} /></mesh>}
+        {c.k === 1 && <>
+          <ScanModel name="kadin" tint="#b98a62" fallback={<mesh geometry={pot} position={[0, 0.12, 0]} castShadow><meshStandardMaterial color="#b9714a" roughness={0.85} side={THREE.DoubleSide} /></mesh>}>{(q) => <mesh geometry={q.geo} material={q.mat} position={[-0.17, 0.12, 0]} scale={1.25} castShadow receiveShadow />}</ScanModel>
+          <ScanModel name="boga" tint="#a87b57">{(q) => <mesh geometry={q.geo} material={q.mat} position={[0.17, 0.12, 0.02]} rotation-y={0.9} scale={1.1} castShadow receiveShadow />}</ScanModel>
+        </>}
         {c.k === 2 && <mesh geometry={jar} position={[0, 0.12, 0]} castShadow><meshStandardMaterial color="#8c6a4c" roughness={0.9} side={THREE.DoubleSide} /></mesh>}
       </group>}
     </group>; })}</group>;

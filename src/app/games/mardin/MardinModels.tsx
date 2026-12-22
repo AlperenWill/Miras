@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { useFrame } from '@react-three/fiber';
 import { bx, mountainGeo, stoneTex, weather } from '../shared/scenery';
-import { BOUNDS_Z, BUMP, BUMPS, COURT, DOMES, PLAIN_Y, PORTAL, STAIRS, STAIR_LEN, STAIR_W, STEP, ZIN, Z_BOT, Z_TOP, boundaryZ, levelY } from './site';
+import { ScanModel } from '../shared/ScanModel';
+import { BOUNDS_Z, BUMP, BUMPS, COURT, DOMES, DOORS, PLAIN_Y, PORTAL, STAIRS, STAIR_LEN, STAIR_W, STEP, ZIN, Z_BOT, Z_TOP, boundaryZ, levelY, valleyY } from './site';
 
 export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
 export const SUN_DIR = new THREE.Vector3(0.35, 0.6, 0.72).normalize();
@@ -64,6 +65,18 @@ export function useMats(): Mats {
 function segs(j: number, x0: number, x1: number) { const pts = [x0, x1]; if (j >= 0 && j < BUMPS.length) for (const [a, b] of BUMPS[j]) pts.push(a, b); const s = [...new Set(pts)].filter((v) => v >= x0 && v <= x1).sort((a, b) => a - b); const out: [number, number][] = []; for (let i = 0; i < s.length - 1; i++) out.push([s[i], s[i + 1]]); return out; }
 /** Görsel sınır: oyun alanının dışında da kademeler sürer (hafif düzensiz) */
 function visBoundary(j: number, x: number) { if (Math.abs(x) <= 60) return boundaryZ(j, x); return BOUNDS_Z[j] + ((Math.floor(x / 11) * 7 + j * 3) % 3 === 0 ? BUMP : 0); }
+/** Alt kentin k. ev sırası (kodla çizilen yedek) */
+function lowerRow(out: Parts, r: () => number, k: number) { const zN = Z_BOT + 2 + (k - 1) * 11, zS = zN + 11; for (let x = -VIS_X; x < VIS_X; x += 9 + r() * 6) { const w = 8 + r() * 8; slab(out, x, Math.min(VIS_X, x + w), zN + r() * 2, zS, -110, -k * STEP * 1.3 + (r() < 0.3 ? STEP : 0), 3); } }
+/** Alt kent: eski Mardin'in gerçek drone taraması; yüklenene kadar kodla çizilen ev sıraları */
+export function LowerTown({ m, low }: { m: Mats; low: boolean }) {
+  const rows = useMemo(() => { const out: Parts = [], r = rng(29); for (let k = 4; k <= 9; k++) lowerRow(out, r, k); return merge(out); }, []);
+  return <group userData={{ noCast: true }}><ScanModel name={low ? 'mardin-kent-mobil' : 'mardin-kent'} fallback={<group><mesh geometry={rows} material={m.stone} receiveShadow /><Skyline m={m} /></group>}>{(q) => <mesh geometry={q.geo} material={q.mat} />}</ScanModel></group>;
+}
+/** Evlerin cephelerinde gerçek Mardin ahşap kapısının taraması */
+export function Doors({ m }: { m: Mats }) {
+  const frame = useMemo(() => { const p: Parts = []; for (const s of [-1, 1]) slab(p, s * 1.32 - 0.18, s * 1.32 + 0.18, 0, 0.46, 0, 3.15, 1.2); slab(p, -1.5, 1.5, 0, 0.46, 2.88, 3.24, 1.2); slab(p, -1.62, 1.62, 0, 0.56, 3.24, 3.38, 1.2); return merge(p); }, []);
+  return <ScanModel name="kapi">{(q) => <>{DOORS.map((d) => <group key={`${d.j}${d.x}`} position={[d.x, levelY(d.j) - 0.02, boundaryZ(d.j, d.x) + 0.02]}><mesh geometry={q.geo} material={q.mat} castShadow receiveShadow /><mesh geometry={frame} material={m.dressed} castShadow receiveShadow /></group>)}</>}</ScanModel>;
+}
 export function Terraces({ m }: { m: Mats }) {
   const { blocks, dark, wood, para } = useMemo(() => { const blocks: Parts = [], dark: Parts = [], wood: Parts = [], para: Parts = [], r = rng(17);
     // x kesimleri: bütün sınırların kırılma noktaları + görsel kesimler
@@ -75,13 +88,13 @@ export function Terraces({ m }: { m: Mats }) {
       const parts: [number, number][] = (k === 3 || k === 4) ? [[x0, Math.min(x1, ZIN.x0)], [Math.max(x0, ZIN.x1), x1]] : [[x0, x1]];
       for (const [a, b] of parts) { if (b - a < 0.01) continue; slab(blocks, a, b, zN, zS, -40, levelY(k), 3); }
     }
-    // alt kent: güneye doğru inen kademeler (yalnızca görünür)
-    for (let k = 1; k <= 9; k++) { const zN = Z_BOT + 2 + (k - 1) * 11, zS = zN + 11; for (let x = -VIS_X; x < VIS_X; x += 9 + r() * 6) { const w = 8 + r() * 8; slab(blocks, x, Math.min(VIS_X, x + w), zN + r() * 2, zS, -60, -k * STEP * 1.3 + (r() < 0.3 ? STEP : 0), 3); } }
+    // oyun alanının hemen altındaki ilk üç ev sırası (gerisi: LowerTown)
+    for (const k of [1, 2, 3]) lowerRow(blocks, r, k);
     // cepheler: j. sınırın güney yüzünde pencere, kapı, eyvan nişi
     const face = (x: number, y: number, z: number, w: number, h: number, mat: Parts) => { const g = new THREE.ShapeGeometry(pointed(w, h), 6); g.translate(x, y, z + 0.02); mat.push(g); };
     for (let j = 0; j < BOUNDS_Z.length; j++) { const y0 = levelY(j);
       for (const [a, b] of segs(j, -VIS_X, VIS_X)) { const zb = visBoundary(j, (a + b) / 2), L = b - a; if (j >= 2 && j <= 4 && b > ZIN.x0 && a < ZIN.x1) continue;
-        for (let x = a + 2; x < b - 1.5; x += 3.2 + r() * 2.5) { if (STAIRS.some((s) => s.j === j && Math.abs(s.x - x) < 3)) continue; const t = r();
+        for (let x = a + 2; x < b - 1.5; x += 3.2 + r() * 2.5) { if (STAIRS.some((s) => s.j === j && Math.abs(s.x - x) < 3) || DOORS.some((d) => d.j === j && Math.abs(d.x - x) < 3.2)) continue; const t = r();
           if (t < 0.18 && L > 6) { face(x, y0 + 0.02, zb, 2.4, 3.1, dark); x += 2; }   // eyvan nişi
           else if (t < 0.38) { const d = new THREE.PlaneGeometry(1.1, 2.1); d.translate(x, y0 + 1.05, zb + 0.03); wood.push(d); const h = new THREE.ShapeGeometry(pointed(1.5, 2.7), 6); h.translate(x, y0, zb + 0.015); dark.push(h); }   // kapı
           else { face(x, y0 + 1.1, zb, 0.8, 1.6, dark); } } }
@@ -195,8 +208,8 @@ export function Citadel({ m }: { m: Mats }) {
     const g = new THREE.PlaneGeometry(2 * VIS_X + 120, 160, 80, 40); g.rotateX(-Math.PI / 2); const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) - 80 + Z_TOP - 2, t = Math.min(1, Math.max(0, (Z_TOP - 2 - z) / 26)); p.setZ(i, z); p.setY(i, levelY(5) + t * 26 + (t > 0.05 ? (r() - 0.5) * 2.2 * t : 0) + Math.sin(x * 0.05) * 3 * t); }
     g.computeVertexNormals(); const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 26, uv.getY(i) * 10); rock.push(g);
-    { const h = new THREE.PlaneGeometry(3400, 200, 60, 20); h.rotateX(-Math.PI / 2); const q = h.attributes.position as THREE.BufferAttribute; for (let i = 0; i < q.count; i++) { const z = q.getZ(i) + 70, x = q.getX(i), t = Math.min(1, Math.max(0, (z - Z_TOP) / (Z_BOT + 80 - Z_TOP))); q.setZ(i, z); q.setY(i, levelY(5) * (1 - t) - 55 * t - (Math.abs(x) < VIS_X ? 6 : 0) + Math.sin(x * 0.02) * 4); }
-      h.computeVertexNormals(); const u2 = h.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < u2.count; i++) u2.setXY(i, u2.getX(i) * 190, u2.getY(i) * 11); rock.push(h); }
+    { const h = new THREE.PlaneGeometry(3400, 540, 120, 54); h.rotateX(-Math.PI / 2); const q = h.attributes.position as THREE.BufferAttribute; for (let i = 0; i < q.count; i++) { const z = q.getZ(i) + 240, x = q.getX(i), t = Math.min(1, Math.max(0, (z - Z_TOP) / (52 - Z_TOP))); q.setZ(i, z); q.setY(i, (z < 52 ? levelY(5) * (1 - t) + valleyY(x, 52) * t - (Math.abs(x) < VIS_X ? 6 : 0) : valleyY(x, z)) - 4 + (Math.abs(x) > 350 ? Math.sin(x * 0.02) * 4 : 0)); }
+      h.computeVertexNormals(); const u2 = h.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < u2.count; i++) u2.setXY(i, u2.getX(i) * 190, u2.getY(i) * 30); rock.push(h); }
     const wy = levelY(5) + 26; for (let x = -90; x < 90; x += 8) { slab(wall, x, x + 8.2, Z_TOP - 32, Z_TOP - 29, wy - 9, wy + 7 + (x % 24 === 0 ? 3 : 0), 3); for (let k = 0; k < 4; k++) slab(wall, x + k * 2, x + k * 2 + 1.1, Z_TOP - 29.6, Z_TOP - 29, wy + 7, wy + 8.2, 1.5); }
     for (const x of [-70, -30, 10, 50]) { const t = new THREE.CylinderGeometry(4, 4.6, 24, 20); { const uv = t.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 9, uv.getY(i) * 8); } t.translate(x, wy - 1, Z_TOP - 29); wall.push(t); }
     // surların altındaki dik, parçalı kayalık
@@ -209,8 +222,8 @@ export function Citadel({ m }: { m: Mats }) {
   </group>;
 }
 export function Plain() {
-  const { geo, tex } = useMemo(() => { const g = new THREE.PlaneGeometry(9000, 6000, 120, 80); g.rotateX(-Math.PI / 2); g.translate(0, 0, 3000 + Z_BOT + 60);
-    const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), t = Math.min(1, Math.max(0, (z - (Z_BOT + 100)) / 260)); p.setY(i, -STEP * 12 * (1 - t) + PLAIN_Y * t - (1 - t) * 10); }
+  const { geo, tex } = useMemo(() => { const g = new THREE.PlaneGeometry(9000, 6000, 120, 80); g.rotateX(-Math.PI / 2); g.translate(0, 0, 3000 + 380);
+    const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { p.setY(i, PLAIN_Y); }
     g.computeVertexNormals();
     const tex = canvasTex(512, 512, (c, r) => { c.fillStyle = '#9b8c5c'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 160; i++) { const v = r(); c.fillStyle = v < 0.35 ? '#7f8d4a' : v < 0.6 ? '#a88f5a' : v < 0.8 ? '#6f6a44' : '#937a4c'; c.save(); c.translate(r() * 512, r() * 512); c.rotate((r() - 0.5) * 0.3); c.fillRect(0, 0, 20 + r() * 70, 14 + r() * 50); c.restore(); } });
     tex.repeat.set(36, 24); return { geo: g, tex }; }, []);
