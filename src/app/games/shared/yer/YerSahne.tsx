@@ -67,7 +67,7 @@ function Yapilar({ id, J, tier }: { id: string; J: YerJson; tier: Tier }) {
   const gerek = useMemo(() => { const s = new Set<string>(); G.forEach((g) => meshler(g.scene).forEach((m) => { m.userData.ad ??= (m.material as THREE.Material).name; m.userData.renk ??= (m.material as THREE.MeshStandardMaterial).color.clone(); s.add(m.userData.ad as string); })); return [...new Set([...s].map(taban))].filter((a) => DOKU.has(a) || a.startsWith('img:')); }, [G]);
   const D = useLoader(THREE.TextureLoader, gerek.map((a) => (a.startsWith('img:') ? `${KOK}${id}/${a.slice(4)}.webp` : `${KOK}doku/${a}.webp`))), I = useLoader(THREE.TextureLoader, J.isikli.map((a) => `${KOK}${id}/${a}-isik.webp`)), F = useLoader(THREE.TextureLoader, J.tarama.map((a) => `${KOK}${id}/${a}${k}.webp`)), DT = useLoader(THREE.TextureLoader, `${KOK}doku/tuf.webp`);
   const mats = useMemo(() => {
-    const out: THREE.Material[] = [], doku = new Map(gerek.map((a, i) => [a, hazir(D[i], !a.startsWith('img:') || a === 'img:nakis')]));
+    const out: THREE.Material[] = [], doku = new Map(gerek.map((a, i) => [a, hazir(D[i], !a.startsWith('img:') || a === 'img:nakis' || a.startsWith('img:d-'))]));
     G.forEach((g, i) => {
       const ad = adlar[i], isik = i < J.isikli.length ? hazir(I[i], false) : undefined, M = new Map<string, THREE.Material>(); if (isik) isik.channel = 1;
       meshler(g.scene).forEach((m) => { const n = m.userData.ad as string; let q = M.get(n); if (!q) { q = malzeme(n, { map: n.startsWith('yazi:') ? yaziDoku(n.slice(5)) : doku.get(taban(n)) ?? null, isik, kose: !isik, renk: m.userData.renk as THREE.Color, gunes: J.gunes }); M.set(n, q); out.push(q); } m.material = q; if (ad === 'arazi' || ad.startsWith('uzak')) m.renderOrder = 1; });

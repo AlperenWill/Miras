@@ -157,4 +157,25 @@ def kultepe():
                 a = r.choice([0, 0, pi / 2, pi / 2, .7]); u, v = x + r.uniform(0, 34), y + r.uniform(4, 30); L = r.uniform(18, 34); c, s = cos(a), sin(a); d.polygon([(u - s * 7, v + c * 7), (u + s * 7, v - c * 7), (u + c * L, v + s * L)], fill=40); d.line([(u, v), (u + c * L, v + s * L)], fill=20, width=2)
             x += r.uniform(48, 74)
     g = np.asarray(h.filter(ImageFilter.GaussianBlur(1.4)), np.float32) / 255; gy_, gx = np.gradient(g); n = np.asarray(Image.fromarray(fbm(512, 512, 5, 4, 6, .6).astype(np.float32)).resize((W, H))); n = (n - n.mean()) / (n.std() + 1e-6); L_ = np.clip(1 + (gx + gy_) * 5.5, .35, 1.6) * (1 - .5 * np.clip(.5 - g, 0, 1)); c = np.array([.70, .53, .38]) * (1 + .07 * n)[..., None] * L_[..., None]; Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/tablet.webp', quality=90)
+def cankiri_tuz_magarasi():
+    # kaya tuzu: kıvrımlı koyu-açık bantlar (iki yönde kesintisiz döşenir), 8 m = 1 tekrar
+    N = 1536; y, x = np.mgrid[0:N, 0:N] / N; f = lambda o, t, k: (lambda q: (q - q.mean()) / (q.std() + 1e-6))(np.asarray(Image.fromarray(fbm(512, 512, o, t, k, .55).astype(np.float32)).resize((N, N), Image.BICUBIC))); w = .013 * f(3, 11, 2) + .012 * np.sin(2 * pi * (2 * x + .3)) + .016 * np.abs(((x * 5) % 1) - .5) * 2; Y = (y + w) % 1; r = np.random.default_rng(6); b = np.zeros_like(Y)
+    for _ in range(60): c, g, s = r.random(), r.uniform(.002, .009), r.choice([-1, 1, -.7, .8]); d = np.abs(((Y - c + .5) % 1) - .5); b += s * np.exp(-(d / g) ** 2)
+    n, m = f(40, 5, 5), f(9, 8, 4); v = .76 + .11 * np.tanh(b) + .035 * n + .03 * m; kr = f(120, 21, 2); v = v + .10 * np.clip(kr - 1.7, 0, 1); k = np.clip(-b * .5, 0, 1)[..., None]; c = v[..., None] * (np.array([1.0, .985, .95]) * (1 - k) + np.array([.80, .79, .80]) * k); Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/d-bant.webp', quality=88)
+def mahmutbey():
+    # kiriş ve konsollar için dört kalem işi kuşağı (2 m × 4·25 cm, yatayda kesintisiz); desenler temsilîdir
+    W, H = 2048, 1024; im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im); h = H // 4; LAC, KIR, YES, ALT, AK, SIY = '#1d2f55', '#8e2a20', '#35603f', '#d19a3c', '#ece0c4', '#1c1713'
+    def serit(j, zemin, k1, k2): y = j * h; d.rectangle([0, y, W, y + h], fill=zemin); [d.rectangle([0, y + a, W, y + b], fill=c) for a, b, c in ((0, 12, k1), (12, 18, AK), (18, 34, k2), (34, 38, AK), (h - 12, h, k1), (h - 18, h - 12, AK), (h - 34, h - 18, k2), (h - 38, h - 34, AK))]; return y + h / 2
+    y = serit(0, LAC, KIR, YES); P = [(x, y + 42 * sin(2 * pi * x / 512)) for x in range(-8, W + 9, 8)]; d.line(P, fill=ALT, width=9)
+    for i in range(-1, 9):
+        x = 128 + i * 256; s = 1 if i % 2 == 0 else -1; c = (x, y - s * 6); d.polygon(yildizp(c, 44, 27, 8, .2), fill=AK); d.polygon(yildizp(c, 36, 20, 8, .2), fill=KIR); d.ellipse([c[0] - 11, c[1] - 11, c[0] + 11, c[1] + 11], fill=ALT)
+        for q in (-1, 1): u, v = x + q * 86, y + s * q * 4; d.polygon([(u, v - 34), (u + 17, v), (u, v + 34), (u - 17, v)], fill=YES); d.line([(u, v - 30), (u, v + 30)], fill=AK, width=4)
+    y = serit(1, KIR, LAC, ALT)
+    for i in range(17):
+        x = i * 128; d.arc([x - 64, y - 84, x + 64, y + 84], 0, 360, fill=ALT, width=8); d.polygon([(x, y - 60), (x + 26, y - 6), (x, y + 60), (x - 26, y - 6)], fill=AK); d.polygon([(x, y - 46), (x + 17, y - 6), (x, y + 44), (x - 17, y - 6)], fill=LAC); d.ellipse([x + 64 - 15, y - 15, x + 64 + 15, y + 15], fill=YES); d.ellipse([x + 64 - 7, y - 7, x + 64 + 7, y + 7], fill=AK)
+    y = serit(2, YES, SIY, KIR)
+    for i in range(-1, 33): x = i * 64; d.polygon([(x, y - 88), (x + 32, y - 88), (x + 64, y), (x + 32, y + 88), (x, y + 88), (x + 32, y)], fill=(AK, LAC, ALT, KIR)[i % 4]); d.line([(x, y - 88), (x + 32, y), (x, y + 88)], fill=SIY, width=4)
+    y = serit(3, SIY, ALT, KIR)
+    for i in range(9): x = i * 256; [d.polygon(yildizp((x, y), R, r, 8, f), fill=c) for R, r, f, c in ((84, 56, 0, AK), (76, 50, 0, LAC), (52, 34, .39, ALT), (40, 26, .39, KIR))]; d.ellipse([x - 13, y - 13, x + 13, y + 13], fill=AK); [d.polygon([(x + 128 + q * 30, y - 40), (x + 128 + q * 44, y), (x + 128 + q * 30, y + 40), (x + 128 + q * 4, y)], fill=YES) for q in (-1, 1)]
+    bitir('d-kalem', im, W, H, .10, .10, 90)
 if __name__ == '__main__': globals()[YER.replace('-', '_')]()

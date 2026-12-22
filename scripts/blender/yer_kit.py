@@ -31,7 +31,7 @@ def duvar(B, mat, L, y0, y1, acik=(), x0=0, uv=None, z=0, arka=None, adim=2.5):
 def soge(B, mat, o, d, z=0, esik=True):
     """Açıklığın iç yüzleri: z'den içeri d kadar"""
     K = kenar(o); m = V((o['x0'] + o['x1']) / 2, (o['y0'] + o['y1']) / 2, z - d / 2); R = [(o['x0'], o['y0'])] + [(x, ust(o, x)) for x in K] + [(o['x1'], o['y0'])]
-    if esik: R.append(R[0])
+    if esik: e = o['y0'] - .005; R += [(o['x1'], e), (o['x0'], e)]   # eşik hafif aşağıda: üstüne serilen döşemeyle çakışmasın
     s = 0
     for (a, ya), (b, yb) in zip(R, R[1:]):
         l = math.hypot(b - a, yb - ya)
@@ -171,6 +171,7 @@ def pandantif(B, mat, x, z, y, a, r=None, k=8):
             for j in range(k): B.face(mat, [P[i, j], P[i + 1, j], P[i + 1, j + 1], P[i, j + 1]], toward=V(x, y - a * .3, z), smooth=True)
 def kemer(B, mat, x0, x1, y0, y1, d, z=0, b='sivri', et=.5, ic=None, ayak=True):
     """Serbest kemer (ayaklar + kemer + alın), kalınlık d; açıklık x0..x1, üzengi y1; üst düz: tepe + et"""
+    y0 = y0 if ayak else y1   # ayaksız kemer üzengiden başlar; altına ince duvar inmez
     w = (x1 - x0) / 2; o = dict(x0=x0, x1=x1, y0=y0, y1=y1, b=b); tepe = y1 + w * (1 if b == 'kemer' else 1.12) + et; p = et if ayak else 0
     for s in (1, -1): B.push(tr(0, 0, z + s * d / 2) @ (np.eye(4) if s > 0 else tr(x0 + x1, 0, 0) @ ry(pi))); duvar(B, mat, x1 - x0 + 2 * p, y0, tepe, [o], x0=x0 - p); B.pop()
     B.push(tr(0, 0, z + d / 2)); soge(B, ic or mat, o, d, esik=False); B.pop(); B.face(mat, [(x0 - p, tepe, z - d / 2), (x1 + p, tepe, z - d / 2), (x1 + p, tepe, z + d / 2), (x0 - p, tepe, z + d / 2)], toward=V(0, 999, z))
@@ -549,12 +550,12 @@ def koridorlu(B, x0, x1, z0, z1, y, h, kuzey=(), guney=(), duv='siva', zem='sera
             M, L = cerceve((x0, z0), (x1, z0)) if yon == 'n' else cerceve((x1, z1), (x0, z1)); B.push(M); m = (kn if yon == 'n' else kg)[L_.index(o)]; soveler(B, o.get('ksove', 'ahsap'), m, .1, .04, alt=False); soge(B, dv, m, t, esik=False); B.face(o.get('zem', zem), [(m['x0'], y + .004, 0), (m['x1'], y + .004, 0), (m['x1'], y + .004, -t), (m['x0'], y + .004, -t)], toward=V(0, 999, 0))
             if o.get('acik'): B.push(tr(m['x0'], y, -t) @ ry(o['acik'])); B.box(kanat, (w / 2, kh / 2, 0), (w - .02, kh - .02, .06)); kanat == 'demir' and ([B.box('demir', (w / 2, kh * q, .04), (w * .92, .07, .03)) for q in (.2, .5, .8)], B.box('koyu', (w / 2, kh * .72, .035), (.26, .2, .01)), B.box('demir', (w * .88, kh * .48, .07), (.16, .05, .05))); B.pop()
             B.pop()
-def taskopru(B, mat, L, w, yol, gozler, dip, dos='arnavut', kork=.7, selyaran=1.6, sy=1.5):
+def taskopru(B, mat, L, w, yol, gozler, dip, dos='arnavut', kork=.7, selyaran=1.6, sy=1.5, ustgoz=(), halka='kesme'):
     """Taş kemer köprü: yerel x 0..L, eksen z=0. yol(x): yol kotu; gozler: [(x0, x1, üzengi, b)] b: kemer|sivri; dip: ayakların indiği kot"""
-    O = [dict(x0=a, x1=b, y0=dip, y1=y, b=k, k=max(12, int((b - a) * 1.6))) for a, b, y, k in gozler]; f = lambda x: yol(min(L, max(0, x))) + kork; n = max(8, int(L / 1.2)); X = np.linspace(0, L, n + 1)
+    O = [dict(x0=a, x1=b, y0=dip, y1=y, b=k, k=max(12, int((b - a) * 1.6))) for a, b, y, k in gozler] + [dict(x0=a, x1=b, y0=y, y1=y1_, b=k, k=12) for a, b, y, y1_, k in ustgoz]; f = lambda x: yol(min(L, max(0, x))) + kork; n = max(8, int(L / 1.2)); X = np.linspace(0, L, n + 1)
     duvar(B, mat, L, dip, f, O, z=w / 2, adim=1.2); B.push(tr(L, 0, 0) @ ry(pi)); duvar(B, mat, L, dip, lambda x: f(L - x), [dict(o, x0=L - o['x1'], x1=L - o['x0']) for o in O], z=w / 2, adim=1.2); B.pop()
     for o in O: soge(B, mat, o, w, w / 2, esik=False)
-    for s in (-1, 1): [kemer(B, 'kesme', o['x0'], o['x1'], dip, o['y1'], .45, s * w / 2 + (.06 if s > 0 else .06), b=o['b'], et=.12, ayak=False) for o in O]
+    for s in (-1, 1): B.push(np.eye(4) if s > 0 else tr(L, 0, 0) @ ry(pi)); [soveler(B, halka, dict(q, y0=q['y1']), min(.6, .25 + .03 * (q['x1'] - q['x0'])), .07, w / 2, alt=False) for q in (O if s > 0 else [dict(o, x0=L - o['x1'], x1=L - o['x0']) for o in O])]; B.pop()
     s = 0
     for a, b in zip(X, X[1:]):
         ya, yb = yol(a), yol(b); h = w / 2 - .32; l = math.hypot(b - a, yb - ya); B.face(dos, [(a, ya, -h), (b, yb, -h), (b, yb, h), (a, ya, h)], [(s, -h), (s + l, -h), (s + l, h), (s, h)], toward=V(a, 9999, 0)); s += l
@@ -672,3 +673,31 @@ def cardak(B, x, z, yaw=0, y=0, w=3.4, d=3.0, dip=1.0):
     for s in (-1, 1): B.box('ahsap', (s * (w / 2 - .45), .3, 0), (.66, .35, d - .3)); B.box('kilim', (s * (w / 2 - .45), .52, 0), (.64, .12, d - .34)); B.box('kilim', (s * (w / 2 - .17), .78, 0), (.12, .42, d - .4))
     B.box('ahsap', (0, .3, -.1), (.7, .05, .7)); B.lathe('bakir', [(0, .34), (.3, .34), (.32, .37)], (0, 0, -.1), 18); [B.lathe('cam', [(.02, .35), (.03, .36), (.022, .4), (.03, .44)], (q, 0, -.1 + p), 8) for q, p in ((.12, .1), (-.14, .05), (.02, -.15))]; kup(B, .02, -.05, .36, .2, .09, 'bakir'); tk = 2.25; [B.box('eski-ahsap', (sx * (w * .27), tk + .28, 0), (w * .62, .07, d + .5), (0, 0, -sx * .24)) for sx in (-1, 1)]; B.pop()
 def tane(n, tohum=0): r = random.Random(tohum); return [r.random() for _ in range(n)]
+# ---- yuvarlak hatlı heykel: konik kapsüllerin yumuşak birleşimi, yüzey ağıyla örülür
+def heykel(B, mat, K, res=.05, yum=.06, puruz=0, tohum=0):
+    """K: [(p, q, r1, r2)] konik kapsüller (yerel). res: ağ aralığı; yum: birleşme yumuşaklığı; puruz: yüzey gürültüsü (m)"""
+    P0, P1 = np.array([k[0] for k in K], float), np.array([k[1] for k in K], float); R0, R1 = np.array([k[2] for k in K], float), np.array([k[3] for k in K], float); m = max(R0.max(), R1.max()) + yum + 2 * res; lo, hi = np.minimum(P0, P1).min(0) - m, np.maximum(P0, P1).max(0) + m; n = np.ceil((hi - lo) / res).astype(int) + 1
+    X = np.stack(np.meshgrid(*[lo[i] + res * np.arange(n[i]) for i in range(3)], indexing='ij'), -1); D = np.zeros(X.shape[:3])
+    for a, b, r, s in zip(P0, P1, R0, R1): d = b - a; t = np.clip(((X - a) @ d) / max(1e-9, d @ d), 0, 1); D += np.exp(-(np.linalg.norm(X - a - t[..., None] * d, axis=-1) - (r + (s - r) * t)) / (yum * .5))
+    F = -yum * .5 * np.log(np.maximum(D, 1e-300))
+    if puruz: F = F + puruz * fgur(X[..., 0] * 3, X[..., 1] * 3, X[..., 2] * 3, tohum)
+    C = np.stack([F[i:n[0] - 1 + i, j:n[1] - 1 + j, k:n[2] - 1 + k] for i in (0, 1) for j in (0, 1) for k in (0, 1)], -1); ic = C < 0; ak = ic.any(-1) & ~ic.all(-1); kose = [(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)]; top, say = np.zeros(ak.shape + (3,)), np.zeros(ak.shape)
+    for u in range(8):
+        for v in range(u + 1, 8):
+            if sum(abs(p - q) for p, q in zip(kose[u], kose[v])) != 1: continue
+            g = ic[..., u] != ic[..., v]; t = np.where(g, C[..., u] / np.where(g, C[..., u] - C[..., v], 1), 0); top += (np.array(kose[u]) + t[..., None] * (np.array(kose[v]) - np.array(kose[u]))) * g[..., None]; say += g
+    V_ = lo + res * (np.stack(np.indices(ak.shape), -1) + top / np.maximum(say, 1)[..., None])
+    for e in range(3):
+        a, b = [q for q in range(3) if q != e]; f0 = F[tuple(slice(0, -1) if q == e else slice(1, -1) for q in range(3))]; f1 = F[tuple(slice(1, None) if q == e else slice(1, -1) for q in range(3))]
+        for idx in np.argwhere((f0 < 0) != (f1 < 0)):
+            c = np.zeros(3, int); c[e] = idx[0 if e == 0 else e]; c[a], c[b] = idx[a] + 1, idx[b] + 1; Q = []
+            for da, db in ((-1, -1), (0, -1), (0, 0), (-1, 0)): q = c.copy(); q[a] += da; q[b] += db; Q.append(tuple(V_[tuple(q)]))
+            yon = np.zeros(3); yon[e] = 1 if F[tuple(c)] < 0 else -1; B.face(mat, Q, toward=V(*(np.mean(Q, 0) + yon * 9)), smooth=True)
+def dortayak(boy=1.0, bas=(.95, .55), kulak=.16, yele=False, kuyruk=.7, ayak=((.06, 0), (-.08, .1), (.1, -.05), (-.05, .05)), kalin=1.0):
+    """At/eşek iskeleti (kapsüller): baş +x yönünde, sırt yüksekliği ~1.4·boy. bas: başın (ileri, yukarı) uzanımı"""
+    k = kalin; g = [((-.62, 1.08, 0), (.45, 1.06, 0), .27 * k, .26 * k), ((-.66, 1.12, 0), (-.5, .98, 0), .25 * k, .24 * k), ((.42, 1.0, 0), (.6, 1.06, 0), .24 * k, .2 * k), ((.55, 1.12, 0), (.62 + bas[0] * .42, 1.25 + bas[1] * .8, 0), .19 * k, .115 * k)]; hx, hy = .62 + bas[0] * .42, 1.27 + bas[1] * .8
+    g += [((hx, hy, 0), (hx + .2, hy - .08, 0), .12 * k, .1 * k), ((hx + .2, hy - .08, 0), (hx + .42, hy - .24, 0), .095 * k, .07 * k)] + [((hx - .02, hy + .08, s * .06), (hx - .05, hy + .1 + kulak, s * .09), .035, .015) for s in (-1, 1)]; g += [((-.84, 1.18, 0), (-.95, 1.0, 0), .06, .05), ((-.95, 1.0, 0), (-1.0, 1.0 - kuyruk * .75, 0), .06, .035)]
+    if yele: g += [((.55 + (hx - .55) * t, 1.32 + (hy - 1.27) * t + .05, 0), (.5 + (hx - .55) * t, 1.27 + (hy - 1.27) * t, 0), .05, .05) for t in np.linspace(0, 1, 7)]
+    for (x, s, on), (d1, d2) in zip(((.48, 1, 1), (.48, -1, 1), (-.66, 1, 0), (-.66, -1, 0)), ayak):
+        z = s * .15 * k; dz = x + d1 + (.0 if on else -.06); ay = x + d2; g += [((x, .95, z), (x + d1 + (0 if on else .06), .58, z), .15 * k if not on else .12 * k, .07 * k), ((x + d1 + (0 if on else .06), .58, z), (dz, .5, z), .068 * k, .06 * k), ((dz, .5, z), (ay, .1, z), .055 * k, .042 * k), ((ay, .1, z), (ay + .04, .045, z), .055, .062)]
+    return [(tuple(boy * np.array(p)), tuple(boy * np.array(q)), boy * a, boy * b) for p, q, a, b in g]

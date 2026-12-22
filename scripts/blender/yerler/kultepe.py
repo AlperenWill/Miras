@@ -1,7 +1,7 @@
 """Kültepe – Kaniş/Karum: tüccar mahallesinin taş temelleri, canlandırılmış bir tüccar evi, kazı çukuru ve höyükteki Warşama Sarayı.
 Saray gerçekte yaklaşık 100 × 110 m; burada 62 × 56 m'ye küçültüldü. Ev ve oda planları temsilîdir, höyük ile aşağı kentin arası kısaltıldı."""
 from yer_kit import *
-gy.TILE['img:tablet'] = 1.0; gy.MATS['img:tablet'] = ('#a5805c', .95, 0); gy.MATS['saz'] = ('#b79a5c', 1, 0); W_ = (1, .8, .56)
+gy.TILE['img:tablet'] = 1.0; gy.MATS['img:tablet'] = ('#a5805c', .95, 0); gy.MATS['saz'] = ('#94804f', 1, 0); W_ = (1, .8, .56)
 SINIR = [(-46, 52), (46, 52), (46, -30), (42, -132), (-42, -132), (-46, -30)]; ISIK = {'karum': (2560, 40), 'ev': (2048, 40), 'saray': (2304, 40)}; GUNES = ((.55, .62, .5), 3.2, (1, .92, .8)); YASAK = {'koyu'}; TAVAN = 260
 HY = (0, -92); PY_ = 11.0; CUK = (-34, 6, -21, 20, 1.7)   # höyük merkezi, üst düzlük kotu; kazı çukuru x0 z0 x1 z1 derinlik
 _yk = lambda x, z: np.hypot((x - HY[0]) / 1.12, z - HY[1])
@@ -76,7 +76,7 @@ def evyap(B, I):
     I.box('eski-ahsap', (ax1 - 2.0, .45, 1.6), (1.0, .06, .55)); [I.box('eski-ahsap', (ax1 - 2.0 + s * .42, .22, 1.6), (.07, .44, .45)) for s in (-1, 1)]; I.box(boya('#a37d5a', 'seramik'), (ax1 - 2.1, .5, 1.6), (.13, .035, .17), (0, .3, 0)); I.tube('saz', [(ax1 - 1.9, .49, 1.5), (ax1 - 1.72, .5, 1.66)], .008, 4); [I.lathe('seramik', [(.05, 0), (.07, .03), (.03, .05), (0, .03)], (q, .02, z), 8) for q, z in ()]
     # dam: hasır, testi, kurutulan tahıl
     yd = y9 + .01; yatay(I, 'kilim', [(5.6, 5.0), (8.0, 5.0), (8.0, 7.2), (5.6, 7.2)], yd); [kup(I, 5.3 + .6 * i, -1.9, y9, .6, .24) for i in range(3)]; I.lathe('sari', [(.7, 0), (.5, .12), (0, .2)], (9.2, y9, .4), 14); [I.tube('eski-ahsap', [(a, y9, b), (a, y9 + 2.0, b)], .05, 6) for a in (5.4, 8.6) for b in (4.8, 7.8)]; [I.box('saz', (5.3 + i * .17, y9 + 2.05 + .02 * (i % 2), 6.3), (.17, .05, 3.5)) for i in range(20)]
-LAMBA = [(8.4, 2.1, 6.4, 34, W_, .15), (7.0, 2.0, .6, 22, W_, .15), (12.4, 2.0, .6, 30, W_, .15)]
+LAMBA = [(8.4, 2.1, 6.4, 95, W_, .15), (7.0, 2.0, .6, 70, W_, .15), (12.4, 2.0, .6, 85, W_, .15)]
 def cukur(B):
     x0, z0, x1, z1_, dr = CUK; R = [('#7a5b3e', 0, .45), ('#57402e', .45, .62), ('#9a7a55', .62, 1.05), ('#3d322a', 1.05, 1.14), ('#8a6a48', 1.14, 1.75)]
     for a, b in (((x1, z0), (x0, z0)), ((x0, z0), (x0, z1_)), ((x0, z1_), (x1, z1_)), ((x1, z1_), (x1, 13.6)), ((x1, 11), (x1, z0))):

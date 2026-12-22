@@ -50,7 +50,7 @@ def hazeran(B, I):
         pass
     I.box('ahsap', (4.4, 1.0, 4.4), (2.0, .1, .12)); I.box('ahsap', (4.4, 2.0, 4.4), (2.0, .1, .12)); [I.box('ahsap', (4.4 + s * 1.0, 1.05, 4.4), (.1, 2.1, .5)) for s in (-1, 1)]; I.box(boya('#a3392f', 'kilim'), (4.4, 1.25, 4.36), (1.8, .5, .02)); [I.tube('krem', [(3.55 + i * .085, 1.0, 4.36), (3.55 + i * .085, 2.0, 4.36)], .008, 3) for i in range(21)]; I.box('ahsap', (4.4, .45, 3.6), (1.5, .07, .35))
     I.pop()
-LAMBA = [(HX + s * 4, SOK + 2.6, -17.2 + z, 70, W_, .25) for s in (-1, 1) for z in (-2.5, 2.5)] + [(HX, SOK + 2.7, -17.2, 60, W_, .25)] + [(x, YT + 2.2, ZK - 6.5 + 0, 12, W_, .2) for x in (-.5,)] + [(13, YT + 1.9, -58.3, 35, W_, .2)]
+LAMBA = [(HX + s * 4, SOK + 2.6, -17.2 + z, 70, W_, .25) for s in (-1, 1) for z in (-2.5, 2.5)] + [(HX, SOK + 2.7, -17.2, 60, W_, .25)] + [(x, YT + 2.2, ZK - 6.5 + 0, 12, W_, .2) for x in (-.5,)] + [(13, YT + 1.9, -58.3, 60, W_, .2)] + [(x + s * w / 2, YT + 3.2, ZK - DER - .8 - .65, 55, W_, .25) for x, w, *_ in MZ for s in (-1, 1)]
 def kopru(B):
     M, L = cerceve((-26, 15.5), (-26, -17.5)); B.push(M); yk = lambda x: .12 + (SOK - .1) * x / L + 1.5 * math.sin(pi * x / L); taskopru(B, 'kesme', L, 5.0, yk, [(x, x + 5.2, -1.2 + .5 * math.sin(pi * (x + 2.6) / L), 'kemer') for x in (4.6, 11.3, 18.0, 24.7 - .4)], -4.2, 'arnavut', .75, 1.5); B.pop()
 def model():
@@ -84,7 +84,7 @@ def model():
     yar(T, 'kayalik', [(8.0, ZK - 1), (8.0, -54.6), (18, -54.6), (18.0, ZK - 1)], YT, lambda s: 8.5 + 2.2 * math.sin(s * .5), 9, .7, .06, [(yercer(8.0, -58.3, -pi / 2, YT), 2.0, 2.4), (yercer(18.0, -58.3, pi / 2, YT), 2.0, 2.4)], 1.0, 5.2, .4, .7, 1.6)
     for x, w, *_ in MZ: a = w / 2 + GAL + 1.2; T.face('kayalik', [(x - a, YT + 27, ZK - .5), (x + a, YT + 27, ZK - .5), (x + a, z1(x + a, ZK - 13.7) - .3, ZK - 13.7), (x - a, z1(x - a, ZK - 13.7) - .3, ZK - 13.7)], toward=V(x, 999, ZK))
     for x, w, h, t in MZ: T.push(yercer(x, ZK, 0, YT)); mezar(T, w, h, t, 0. if t == 'ucgen' else 1.3 if t == 'kemer' else None); T.pop()
-    for x, yw in ((8.0, -pi / 2), (18.0, pi / 2)): T.push(yercer(x, -58.3, yw, YT + .04)); o = dict(x0=-.8, x1=.8, y0=0, y1=1.4, b='kemer'); duvar(T, 'kayalik', 2.0, -.6, 2.4, [o], x0=-1.0, z=.02); soge(T, 'kayalik', o, 5.06); T.face(KT, [(-.8, 0, .2), (.8, 0, .2), (.8, 0, -5.06), (-.8, 0, -5.06)], toward=V(0, 99, 0)); T.pop()
+    for x, yw in ((8.0, -pi / 2), (18.0, pi / 2)): T.push(yercer(x, -58.3, yw, YT + .04)); o = dict(x0=-.8, x1=.8, y0=0, y1=1.4, b='kemer'); duvar(T, 'kayalik', 2.0, -.6, 2.4, [o], x0=-1.0, z=.02); soge(T, 'kayalik', o, 5.06, esik=False); T.face(KT, [(-.8, 0, .2), (.8, 0, .2), (.8, 0, -5.06), (-.8, 0, -5.06)], toward=V(0, 99, 0)); T.pop()
     levha(T, -18, -56.4, .3, YT, 'PONTUS KRAL|KAYA MEZARLARI'); levha(T, 23.4, -56.2, -.2, YT, 'BÜYÜK MEZAR'); bank(T, 3.5, -54.4, 0, YT); bank(T, 34, -55, 0, YT)
     for i in range(60): x = r.uniform(-60, 60); z = r.uniform(-61, -33); q = r.choice((.4, .6, .9, 1.3)); (float(_patika(np.array(x), np.array(z))[0]) > 3 and not (z < -51.5 and -33 < x < 41)) and kayac(T, 'kayalik', x, z1(x, z) + q * .2, z, q, None, i, 9)
     # Harşena Kalesi: sırt boyunca surlar ve burçlar

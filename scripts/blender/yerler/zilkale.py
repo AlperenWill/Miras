@@ -38,7 +38,7 @@ def serender(B, x, z, yaw, y):
     [B.lathe(boya('#d9a92f', 'bez'), [(0, 0), (.035, .05), (.04, .16), (0, .24)], (-1.9 + i * .22, 4.5, d / 2 + .72), 6) for i in range(12)]; B.pop()
 SAPY = max(z1(7.2 + a, -.6 + b) for a in (-2.2, 0, 2.2) for b in (-4.2, -2, 0, 2.8)) + .04
 def sapel(B, x, z, yaw):   # tonozlu küçük şapel; kapı +z, apsis -z
-    y = SAPY; B.push(yercer(x, z, yaw, y)); w, d, h = 4.0, 5.6, 2.6; hw = w / 2; t = .8; k = dict(x0=hw - .55, x1=hw + .55, y0=0, y1=1.7, b='kemer'); H = 5.2
+    y = SAPY; B.push(yercer(x, z, yaw, y)); [B.box('kesme', (0, -.24 * k - .3 + .02, 2.8 + .3 * k), (1.7 + .3 * k, .6, .62)) for k in (1, 2)]; w, d, h = 4.0, 5.6, 2.6; hw = w / 2; t = .8; k = dict(x0=hw - .55, x1=hw + .55, y0=0, y1=1.7, b='kemer'); H = 5.2
     B.push(tr(-hw, 0, d / 2)); k2 = dict(k); duvar(B, T, w, 0, lambda q: h + math.sqrt(max(0, hw ** 2 - (q - hw) ** 2)), [k], z=-t, adim=.25) if False else None; B.pop()
     f = lambda q: h + math.sqrt(max(0, hw ** 2 - q * q)); B.push(tr(0, 0, d / 2)); o = dict(x0=-.55, x1=.55, y0=0, y1=1.7, b='kemer'); duvar(B, T, w + 2 * t, -2, lambda q: H - .55 * abs(q), [o], x0=-hw - t, adim=.4); soge(B, T, o, t, esik=False); B.push(tr(0, 0, -t) @ ry(pi)); duvar(B, 'siva', w, 0, f, [o], x0=-hw, adim=.2); B.pop(); B.pop()
     for s in (-1, 1):

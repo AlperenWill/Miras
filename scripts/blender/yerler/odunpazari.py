@@ -13,7 +13,7 @@ def zemin(x, z):
     ic = (np.abs(x + .5) < 20) & (z > -34) & (z < 24); return np.where(ic, h - .22, h)
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 BAS = (-4.6, z1(-4.6, 26), 26, .02)
-YOL = [(egri([(-5.6, 23.6), (-5.0, 34), (-2, 44), (4, 56)]), 6.0), (egri([(-18.6, 9.2), (-28, 7), (-38, 6)]), 4.6), (egri([(16.4, -8.6), (24, -14), (32, -20), (42, -24)]), 4.6), (egri([(-6.6, -31), (-4, -38), (0, -44)]), 5.6), (egri([(12, -31.5), (22, -33), (30, -34)]), 4.4)]
+YOL = [(egri([(-5.6, 23.6), (-5.0, 34), (-2, 44), (4, 56)]), 10.0), (egri([(-18.6, 9.2), (-28, 7), (-38, 6)]), 4.6), (egri([(16.4, -8.6), (24, -14), (32, -20), (42, -24)]), 4.6), (egri([(-6.6, -31), (-4, -38), (0, -44)]), 5.6), (egri([(12, -31.5), (22, -33), (30, -34)]), 4.4)]
 def yolu(x, z):
     m = np.full(np.shape(x), 1e9)
     for P, w in YOL:
@@ -52,8 +52,8 @@ def medrese(B, I):
         M, L = cerceve(a, b); B.push(M); n = 5 if k % 2 == 0 else 6; O = [dict(x0=L * (q + .5) / n - .45, x1=L * (q + .5) / n + .45, y0=.02, y1=1.8, b='kemer') for q in range(n)] if k != 1 else [dict(x0=L / 2 - .8, x1=L / 2 + .8, y0=0, y1=2.1, b='sivri')]
         if k == 3: O = [o for o in O if abs((o['x0'] + o['x1']) / 2 - L / 2) > 2.0] + [dict(x0=L / 2 - 1.1, x1=L / 2 + 1.1, y0=0, y1=2.4, b='sivri')]
         duvar(B, 'siva', L, 0, H - .3, O, adim=2.2); [kapi(B, o, d=.3) for o in O if o['y0'] > .001]; k == 1 and soge(B, 'kesme', O[0], .5); B.pop()
-    for p in ((-xo, xo, az, zo), (-xo, xo, -zo, -az), (-xo, -ax, -az, az), (ax, xo, -az, az)): yatay(B, 'doseme', [(p[0], p[2]), (p[1], p[2]), (p[1], p[3]), (p[0], p[3])], .02); B.face('siva', [(p[0], H - .3, p[2]), (p[1], H - .3, p[2]), (p[1], H - .3, p[3]), (p[0], H - .3, p[3])], toward=V(0, -99, 0))
-    yatay(B, 'doseme', [(-ax, -az), (ax, -az), (ax, az), (-ax, az)], .015); sadirvan(B, 'mermer', 0, 0, 0, 1.6, 8, 2.4, .8) if False else B.lathe('mermer', [(1.5, 0), (1.5, .6), (1.65, .66), (1.65, .76), (1.3, .76), (1.25, .3), (0, .3)], (0, 0, 0), 8); B.lathe('su', [(1.28, .6), (0, .6)], (0, 0, 0), 8)
+    for p in ((-xo, xo, az, zo), (-xo, xo, -zo, -az), (-xo, -ax, -az, az), (ax, xo, -az, az)): yatay(B, 'doseme', [(p[0], p[2]), (p[1], p[2]), (p[1], p[3]), (p[0], p[3])], .05); B.face('siva', [(p[0], H - .3, p[2]), (p[1], H - .3, p[2]), (p[1], H - .3, p[3]), (p[0], H - .3, p[3])], toward=V(0, -99, 0))
+    yatay(B, 'doseme', [(-ax, -az), (ax, -az), (ax, az), (-ax, az)], .045); sadirvan(B, 'mermer', 0, 0, 0, 1.6, 8, 2.4, .8) if False else B.lathe('mermer', [(1.5, 0), (1.5, .6), (1.65, .66), (1.65, .76), (1.3, .76), (1.25, .3), (0, .3)], (0, 0, 0), 8); B.lathe('su', [(1.28, .6), (0, .6)], (0, 0, 0), 8)
     for z in np.linspace(-Z + 2, Z - 2, 6): [B.lathe('kursun', [(1.75, H), (1.75, H + .5)] + [(1.8 * cos(t), H + .5 + 1.5 * math.sin(t)) for t in np.linspace(0, pi / 2, 8)], (s * (X - 1.9), 0, z), 20) for s in (-1, 1)]
     for x in (-5, 0, 5): [B.lathe('kursun', [(1.75, H), (1.75, H + .5)] + [(1.8 * cos(t), H + .5 + 1.5 * math.sin(t)) for t in np.linspace(0, pi / 2, 8)], (x, 0, s * (Z - 1.9)), 20) for s in (-1, 1)]
     for p in ((-X, X, az, Z), (-X, X, -Z, -az), (-X, -ax, -az, az), (ax, X, -az, az)): yatay(B, 'kursun', [(p[0], p[2]), (p[1], p[2]), (p[1], p[3]), (p[0], p[3])], H + .01)
