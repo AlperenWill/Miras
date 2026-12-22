@@ -42,7 +42,7 @@ export function terrain(x: number, z: number): number {
   const h00 = HEIGHTS[k], h10 = HEIGHTS[k + 1], h01 = HEIGHTS[k + G.nx], h11 = HEIGHTS[k + G.nx + 1];
   return a + b <= 1 ? h00 + (h10 - h00) * a + (h01 - h00) * b : h11 + (h01 - h11) * (1 - a) + (h10 - h11) * (1 - b);
 }
-/** Yürünen alan: surların güney yarısı, Hevsel ve köprü. Kuzeydeki kent yalnız uzaktan görünür. */
+/** Yürünen alan: sur üstü, surların dışı, Hevsel, köprü ve içeride yalnız sur dibi (`ringDist`). Kent yalnız uzaktan görünür. */
 export const BOUNDS = { x0: -640, x1: 1960, z0: 250, z1: 2780 };
 
 /* ===================== ızgara (hızlı arama) ===================== */
@@ -206,11 +206,32 @@ export function shrink(p: V2[], k: number): V2[] { let A = 0; for (let i = 0, j 
 /** Katı cisme uzaklık: içindeyse ya da `m`'den yakınsa doğru */
 export function solid(x: number, z: number, m = 0.42): boolean { for (const p of solids.at(x, z)) if (inPoly(p, x, z) || edgeDist(p, x, z) < m) return true; return false; }
 const STEP = 0.55;
+
+/* ===================== gezinti sınırı ===================== */
+/** Sur içinde yürünen şerit: Mardin Kapı'dan Ulu Beden'in ardına, sur dibinden RING metre; burç arkalarında küçük alanlar */
+export const RING = 11;
+const ringS = [0, sUB + 34], ringPts: V2[] = []; for (let s = ringS[0]; s <= ringS[1]; s += 2) { const q = section(bati, s); ringPts.push([q.ix, q.iz]); }
+const ringDisc: [number, number, number][] = BIGS.map((b) => { const [x, z] = toWorld(b, 0, -b.a - 4); return [x, z, 10]; });
+const ringHash = new Hash<V2>(RING + 3); for (const [x, z] of ringPts) ringHash.add(x - RING - 1, z - RING - 1, x + RING + 1, z + RING + 1, [x, z]);
+/** Şeridin kenarına uzaklık: eksi içeride, artı kentte */
+export function ringDist(x: number, z: number): number { let d = 99; for (const p of ringHash.at(x, z)) d = min(d, hypot(p[0] - x, p[1] - z) - RING); for (const [a, b, r] of ringDisc) d = min(d, hypot(a - x, b - z) - r); return d; }
+/** Kent: görünür ama girilmez */
+export const inCity = (x: number, z: number) => inSur(x, z) && ringDist(x, z) > 0;
+/** Sınırı gösteren alçak babalar ve zincirler: şeridin kente bakan kenarı ile surun yıkık olduğu açık aralıklar */
+export const CHAINS: V2[][] = (() => {
+  const runs: V2[][] = [], free = ([x, z]: V2) => z > BOUNDS.z0 && !solid(x, z, 0.3), split = (p: V2[], ok: (q: V2) => boolean) => { let r: V2[] = []; const end = () => { if (r.length > 1) runs.push(r); r = []; }; for (const q of p) { if (!ok(q)) { end(); continue; } const l = r[r.length - 1]; if (l && hypot(l[0] - q[0], l[1] - q[1]) > 4) end(); if (!r.length || hypot(r[r.length - 1][0] - q[0], r[r.length - 1][1] - q[1]) > 1.7) r.push(q); } end(); };
+  const edge = (q: V2) => inSur(...q) && ringDist(...q) > -0.12 && free(q), line: V2[] = [];
+  for (let s = ringS[0]; s <= ringS[1]; s += 1) { const q = section(bati, s), n = outward(bati, s); line.push([q.ix - n[0] * RING, q.iz - n[1] * RING]); }
+  split(line, edge); const arc = (x: number, z: number, r: number) => split(Array.from({ length: 73 }, (_, i): V2 => [x + Math.cos(i * 0.08727) * r, z + Math.sin(i * 0.08727) * r]), edge);
+  for (const s of ringS) { const q = section(bati, s); arc(q.ix, q.iz, RING); } for (const [x, z, r] of ringDisc) arc(x, z, r);
+  const gap: V2[] = []; SUR_POLY.forEach((a, i) => { const b = SUR_POLY[(i + 1) % SUR_POLY.length], L = hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L); for (let k = 0; k < n; k++) gap.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); });
+  split(gap, (q) => ringDist(...q) > -0.12 && free(q)); return runs;
+})();
 /** y yüksekliğindeki oyuncunun (x,z)'de basabileceği döşeme; yoksa null */
 export function floorAt(x: number, z: number, y: number, up = STEP, down = STEP): number | null {
   if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < BOUNDS.z0 || z > BOUNDS.z1) return null;
   let best: number | null = null; for (const d of decks.at(x, z)) if (d.inside(x, z)) { const v = d.y(x, z); if (v <= y + up && v >= y - down && (best === null || v > best)) best = v; }
-  { const t = terrain(x, z); if (t <= y + up && t >= y - down && (best === null || t > best) && !solid(x, z) && (z < 1900 && x < 1300 || t > riverAt(x, z).y + 0.15)) best = t; }
+  { const t = terrain(x, z); if (t <= y + up && t >= y - down && (best === null || t > best) && !solid(x, z) && !inCity(x, z) && (z < 1900 && x < 1300 || t > riverAt(x, z).y + 0.15)) best = t; }
   return best;
 }
 /** Bulunulan kattan yürüyüş; engelde duvar boyunca kayar */

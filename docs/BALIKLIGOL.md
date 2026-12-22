@@ -10,6 +10,7 @@ Rota: `oyun/balikligol` · Kod: `src/app/games/balikligol/` · Test: `tests/bali
 - **Plan:** göller, cami ve medrese izleri, yollar, kale çevresi, 2.283 kent yapısı: © OpenStreetMap katkıcıları, [ODbL](https://www.openstreetmap.org/copyright). Araç: `scripts/balikligol/plan.py`.
 - **Arazi:** [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
 - **Modeller:** Sazan ve Urfa Adamı (Sketchfab, CC BY 4.0): `docs/TARAMALAR.md`. Taş dokuları üretilmiştir (`scripts/balikligol/doku.py`).
+- **Kart fotoğrafları:** Dosseman, CC BY-SA 4.0 (`public/foto/KAYNAKLAR.md`). Kapı köşkü, tepelikler, mihrap ve halı bu fotoğraflara bakılarak modellendi.
 
 ## Kaynaklarda bulunanlar
 - Göl yaklaşık 150 × 30 m, balıklar kutsal sayılır: [Vikipedi](https://tr.wikipedia.org/wiki/Bal%C4%B1kl%C4%B1g%C3%B6l)
@@ -22,4 +23,4 @@ Rota: `oyun/balikligol` · Kod: `src/app/games/balikligol/` · Test: `tests/bali
 - Yapıların yükseklikleri, kemer aralıkları ve süslemeleri fotoğraflardan okundu; ölçülmedi. Cami içi, envanterdeki tarife göre kuruldu.
 - İki sütunun ve Mevlid-i Halil Camii'nin yeri yaklaşıktır. Kent yapılarının kat sayısı, 560 m'nin ötesindeki yapılar, ağaçların yeri, çay bahçesi ve yem tezgâhı temsilîdir.
 - Urfa Adamı'nın meydana konması temsilîdir; aslı Şanlıurfa Müzesi'ndedir.
-- Durak kartlarında henüz fotoğraf yok. Gerçek telefonda ve gözlükte kare hızı ölçülmedi.
+- Gerçek telefonda ve gözlükte kare hızı ölçülmedi.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BIGS, BOUNDS, BRIDGE, EYE, HALL, KECI, LENS, MARDIN_S, SPOTS, START, TARGETS, TOWERS, WALLS, YK, aimedTarget, floorAt, move, section, terrain, toWorld, wallOf, type V3 } from '../src/app/games/diyarbakirsur/site';
+import { BIGS, BOUNDS, BRIDGE, CHAINS, EYE, HALL, KECI, LENS, MARDIN_S, SPOTS, START, TARGETS, TOWERS, WALLS, YK, aimedTarget, floorAt, inCity, inSur, move, section, terrain, toWorld, wallOf, type V3 } from '../src/app/games/diyarbakirsur/site';
 
 const step = (x: number, y: number, z: number, dx: number, dz: number) => { let v: number | null = y; for (let k = 1; k <= 4 && v !== null; k++) v = floorAt(x + (dx * k) / 4, z + (dz * k) / 4, v); return v; };
 const key = (x: number, y: number, z: number) => `${Math.round(x)},${Math.round(z)},${Math.round(y / 2.5)}`;
@@ -31,6 +31,11 @@ describe('Diyarbakır Surları', () => {
   it('yürüyüşte ani yükselme yok; alan dışına ve suya girilmez', () => {
     let p = S0, a = 0.3; for (let i = 0; i < 40000; i++) { if (i % 60 === 0) a += Math.sin(i * 12.9898) * 2; const q = move(p, Math.cos(a) * 0.3, Math.sin(a) * 0.3); expect(Math.abs(q[1] - p[1])).toBeLessThan(1.15); p = q; }
     expect(p[0]).toBeGreaterThan(BOUNDS.x0); expect(floorAt(-190, 2600, BRIDGE.water, 5, 5)).toBeNull();
+  });
+  it('kent gezilemez: içeride yalnız sur dibi yürünür, sınırı zincir gösterir', () => {
+    let n = 0; for (let x = -320; x < 1240; x += 7) for (let z = 255; z < 740; z += 7) if (inCity(x, z)) { n++; expect(floorAt(x, z, terrain(x, z)), `${x},${z}`).toBeNull(); } expect(n).toBeGreaterThan(5000);
+    let p: V3 = [390, terrain(390, 520), 520]; expect(floorAt(p[0], p[2], p[1])).not.toBeNull(); for (let i = 0; i < 600; i++) p = move(p, 0, -0.3); expect(inCity(p[0], p[2])).toBe(false);
+    for (const c of CHAINS) for (const [x, z] of c) expect(inSur(x, z) || z > 250).toBe(true); expect(CHAINS.flat().length).toBeGreaterThan(80);
   });
   it('gerçek ölçüler korunur: köprü 178 m, Yedi Kardeş ≈28 m çap, iki burç arası yaklaşık 420 m', () => {
     expect(Math.abs(BRIDGE.a[0] - BRIDGE.b[0])).toBe(178); expect(YK.r * 2).toBeGreaterThan(27); expect(YK.r * 2).toBeLessThan(29);

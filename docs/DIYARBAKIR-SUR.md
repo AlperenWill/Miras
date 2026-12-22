@@ -4,7 +4,8 @@ Rota: `oyun/diyarbakir-sur` · Kod: `src/app/games/diyarbakirsur/` · Test: `tes
 
 ## Oyun
 - **Yol:** Oyuncu Mardin Kapı'nın önünden başlar. 10 durak vardır: Mardin Kapı, bazalt surlar, Keçi Burcu, Nur Burcu, Yedi Kardeş, Yedi Kardeş'in içi, sur yolu, Ulu Beden, Hevsel ve On Gözlü Köprü.
-- **Ölçek:** Alan gerçek plandadır ve 1 birim 1 metredir. Uzaklar için kroki (M) durağa dokununca oraya götürür. Sur üstüne 4 merdiven çıkar; Yedi Kardeş'in içine kentten girilir.
+- **Ölçek:** Alan gerçek plandadır ve 1 birim 1 metredir. Uzaklar için kroki (M) durağa dokununca oraya götürür. Sur üstüne 4 merdiven çıkar; Yedi Kardeş'in içine sur dibinden girilir.
+- **Gezilen yer:** Sur üstü, surların dışı, Hevsel, köprü ve içeride yalnız Mardin Kapı–Ulu Beden arasındaki 11 m'lik sur dibi. Kent uzak manzaradır; sınırı alçak babalar ve zincir gösterir (`inCity`, `CHAINS`; yeri oyun için seçildi).
 - **Dürbün:** B tuşu ya da düğme. Görüş 14°'ye daralır. 12 kitabe ve kabartma artı işaretinin ortasında 0,7 sn tutulunca "okunur"; yalnızca yüzünün önünden ve menzil içinden okunur.
 
 ## Gerçek veriden gelenler

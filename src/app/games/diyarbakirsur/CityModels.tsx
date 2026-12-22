@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { leafMat } from '../shared/trees';
 import { useFrame } from '@react-three/fiber';
 import { mountainGeo, useGrassCards } from '../shared/scenery';
-import { BRIDGE, BUILDINGS, FIELDS, GRID, HEIGHTS, NUR, RIVER_PTS, RIVER_W, ROADS, SUR_POLY, UB, WALLS, YK, bridgeY, inPoly, inSur, riverAt, riverYs, solid, terrain, type V2 } from './site';
+import { BRIDGE, BUILDINGS, CHAINS, FIELDS, GRID, HEIGHTS, NUR, RIVER_PTS, RIVER_W, ROADS, SUR_POLY, UB, WALLS, YK, bridgeY, inPoly, inSur, riverAt, riverYs, solid, terrain, type V2 } from './site';
 import { Buf, Chunks, archFrame, face, type Frame, type Hole, type P3 } from '../shared/archgeo';
 import { canvasTex, rng, type Mats } from './mats';
 import { Parts } from './WallModels';
@@ -71,14 +71,20 @@ function buildCity() {
   for (let i = 0; i < 900; i++) { const n = i < 520, x = n ? -1500 + r() * 2700 : -900 - r() * 900, z = n ? -900 - r() * 900 : -900 + r() * 1700, w = 7 + r() * 9, d = 6 + r() * 6, a = floor(r() * 3) * 0.6, P = (u: number, v: number): V2 => [x + cos(a) * u - sin(a) * v, z + sin(a) * u + cos(a) * v]; far.push({ h: 13 + floor(r() * 6) * 3.3, p: [P(-w, -d), P(w, -d), P(w, d), P(-w, d)], y: terrain(x, z), kind: 3 }); }
   for (const b of [...BUILDINGS, ...far]) { const p = b.p, cx = p.reduce((a, q) => a + q[0], 0) / p.length, cz = p.reduce((a, q) => a + q[1], 0) / p.length, R = r(), sur = b.kind !== 3 && inSur(cx, cz), basalt = b.kind !== 2 && sur && R < 0.42, top = b.y + b.h, y0 = b.y - 1.2; let A = 0; p.forEach((q, i) => { const n = p[(i + 1) % p.length]; A += q[0] * n[1] - n[0] * q[1]; }); const sg = A > 0 ? 1 : -1;
     if (b.kind === 2) { // cami: siyah-beyaz ya da bazalt gövde, kubbe, minare
-      const g = stone.at(cx, cz), L = lead.at(cx, cz), xs = p.map((q) => q[0]), zs = p.map((q) => q[1]), rad = min(max(...xs) - min(...xs), max(...zs) - min(...zs)) * 0.36, H = b.y + max(6.5, b.h), sq = hypot(cx - 981, cz + 433) < 45, k = p.reduce((m, q) => (q[1] - q[0] * 0.4 > m[1] - m[0] * 0.4 ? q : m), p[0]); p.forEach((q, i) => { const n = p[(i + 1) % p.length], l = hypot(n[0] - q[0], n[1] - q[1]); if (l < 0.05) return; const o: V2 = [((n[1] - q[1]) / l) * sg, (-(n[0] - q[0]) / l) * sg], c = max(1, floor(l / 4)); face(g, { o: q, u: [(n[0] - q[0]) / l, (n[1] - q[1]) / l], n: o }, 0, l, y0, H, l > 3.5 ? Array.from({ length: c }, (_, j): Hole => ({ c: ((j + 0.5) * l) / c, w: 1.1, y0: b.y + 1.7, h: 2.3, kind: 'yuvarlak' })) : [], 0.35, stripeDark(old, cx, cz), S2); }); g.flat(p, H, S2);
-      if (rad > 2) { g.lathe(cx, cz, [[rad + 0.5, H - 0.1], [rad + 0.5, H + 1.7], [rad + 0.2, H + 1.8]], 16, S2); L.lathe(cx, cz, Array.from({ length: 9 }, (_, i): [number, number] => [cos((i / 8) * PI / 2) * (rad + 0.2) + 0.001, H + 1.8 + sin((i / 8) * PI / 2) * rad * 0.85]), 24, S2); L.lathe(cx, cz, [[0.12, H + 1.7 + rad * 0.85], [0.05, H + 3 + rad * 0.85], [0, H + 3.4 + rad * 0.85]], 6, S2); }
+      const g = stone.at(cx, cz), L = lead.at(cx, cz), xs = p.map((q) => q[0]), zs = p.map((q) => q[1]), [ox, oz, fit] = innerCircle(p), rad = min(min(max(...xs) - min(...xs), max(...zs) - min(...zs)) * 0.36, fit - 0.75), H = b.y + max(6.5, b.h), sq = hypot(cx - 981, cz + 433) < 45, k = p.reduce((m, q) => (q[1] - q[0] * 0.4 > m[1] - m[0] * 0.4 ? q : m), p[0]); p.forEach((q, i) => { const n = p[(i + 1) % p.length], l = hypot(n[0] - q[0], n[1] - q[1]); if (l < 0.05) return; const o: V2 = [((n[1] - q[1]) / l) * sg, (-(n[0] - q[0]) / l) * sg], c = max(1, floor(l / 4)); face(g, { o: q, u: [(n[0] - q[0]) / l, (n[1] - q[1]) / l], n: o }, 0, l, y0, H, l > 3.5 ? Array.from({ length: c }, (_, j): Hole => ({ c: ((j + 0.5) * l) / c, w: 1.1, y0: b.y + 1.7, h: 2.3, kind: 'yuvarlak' })) : [], 0.35, stripeDark(old, cx, cz), S2); }); g.flat(p, H, S2);
+      if (rad > 1.6) { g.lathe(ox, oz, [[rad + 0.5, H - 0.1], [rad + 0.5, H + 1.7], [rad + 0.2, H + 1.8], [rad * 0.9, H + 1.85]], 24, S2); L.lathe(ox, oz, Array.from({ length: 9 }, (_, i): [number, number] => [cos((i / 8) * PI / 2) * (rad + 0.2) + 0.001, H + 1.8 + sin((i / 8) * PI / 2) * rad * 0.85]), 24, S2); L.lathe(ox, oz, [[0.12, H + 1.7 + rad * 0.85], [0.05, H + 3 + rad * 0.85], [0, H + 3.4 + rad * 0.85]], 6, S2); }
       const mx = k[0], mz = k[1], yb = terrain(mx, mz) - 1; if (sq) { g.box(mx, mz, yb, 21, 2.2, 2.2, 1, 0, S2); for (const h of [8, 14, 20]) g.box(mx, mz, yb + h, 0.4, 2.4, 2.4, 1, 0, S2, true); stripe.at(mx, mz).box(mx, mz, yb + 15, 4.5, 2.23, 2.23, 1, 0, S2); L.lathe(mx, mz, [[1.2, yb + 21], [1.2, yb + 25], [0.01, yb + 30]], 12, S2); }
       else { g.box(mx, mz, yb, 6.5, 1.35, 1.35, 1, 0, S2); g.lathe(mx, mz, [[1.35, yb + 6.4], [1.05, yb + 7.6], [1.0, yb + 18.6], [1.7, yb + 19.5], [1.7, yb + 20.4], [0.85, yb + 20.4], [0.82, yb + 23.6]], 14, S2); L.lathe(mx, mz, [[1.0, yb + 23.5], [0.01, yb + 28.5]], 12, S2); } continue; }
     const W = (basalt ? old : neu).at(cx, cz), T = roof.at(cx, cz); W.tint = basalt ? [0.95 + R * 0.4, 0.95 + R * 0.38, 0.93 + R * 0.34] : (TINT[floor(r() * TINT.length)].map((v) => v * (sur ? 0.86 : 0.95)) as P3); T.tint = ROOF[floor(r() * ROOF.length)];
     p.forEach((q, i) => { const n = p[(i + 1) % p.length], l = hypot(n[0] - q[0], n[1] - q[1]); if (l < 0.05) return; const o: P3 = [((n[1] - q[1]) / l) * sg, 0, (-(n[0] - q[0]) / l) * sg], c = l < 2.2 ? 0 : max(1, Math.round(l / 3.2)), u0 = c ? 0 : 0.02, u1 = c || 0.02 + l / 12, v0 = -1.2 / 3.3, v1 = Math.round(b.h / 3.3) + 0.16; W.quad([q[0], y0, q[1]], [n[0], y0, n[1]], [n[0], top, n[1]], [q[0], top, q[1]], o, [u0, v0, u1, v0, u1, v1, u0, v1]); });
     T.flat(p, top - 0.55, 6); if (R > 0.55 && b.kind !== 3) { T.box(cx, cz, top - 0.6, 2.2, 1.3, 1.1, cos(R * 20), sin(R * 20), 6); if (R > 0.75) { T.tint = [0.85, 0.86, 0.88]; T.lathe(cx + 1.6, cz + 0.4, [[0.45, top - 0.6], [0.45, top + 1.1], [0, top + 1.2]], 8, 4); } } }
   return { old: old.geos(), neu: neu.geos(), roof: roof.geos(), stone: stone.geos(), lead: lead.geos(), stripe: stripe.geos() };
+}
+/** Planın içine sığan en büyük daire: kubbe duvardan taşmasın */
+function innerCircle(p: V2[]): [number, number, number] {
+  const xs = p.map((q) => q[0]), zs = p.map((q) => q[1]), x0 = min(...xs), z0 = min(...zs), w = max(...xs) - x0, d = max(...zs) - z0; let best: [number, number, number] = [x0 + w / 2, z0 + d / 2, 0];
+  for (let i = 1; i < 24; i++) for (let j = 1; j < 24; j++) { const x = x0 + (w * i) / 24, z = z0 + (d * j) / 24; if (!inPoly(p, x, z)) continue; let m = 1e9; p.forEach((a, k) => { const b = p[(k + 1) % p.length], ex = b[0] - a[0], ez = b[1] - a[1], t = max(0, min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez || 1))); m = min(m, hypot(a[0] + ex * t - x, a[1] + ez * t - z)); }); if (m > best[2]) best = [x, z, m]; }
+  return best;
 }
 const stripeDark = (c: Chunks, x: number, z: number) => { const b = c.at(x, z); b.tint = [0.16, 0.17, 0.19]; return b; };
 export function City({ m }: { m: Mats }) {
@@ -87,6 +93,15 @@ export function City({ m }: { m: Mats }) {
 }
 
 /* ===================== Dicle ve On Gözlü Köprü ===================== */
+/** Gezinti sınırı: bazalt babalar ve sarkan zincir; ardındaki kent yalnız manzara */
+export function Chain({ m }: { m: Mats }) {
+  const { posts, link } = useMemo(() => {
+    const stone = new Buf(), iron = new Buf(); for (const r of CHAINS) r.forEach((p, i) => { const y = terrain(...p); stone.lathe(p[0], p[1], [[0.15, y - 0.3], [0.13, y + 0.52], [0.17, y + 0.56], [0.17, y + 0.66], [0.1, y + 0.76], [0.0001, y + 0.79]], 8, S2);
+      const q = r[i + 1]; if (!q) return; const yq = terrain(...q), L = hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uz = (q[1] - p[1]) / L, at = (t: number): P3 => [p[0] + ux * L * t, y + (yq - y) * t + 0.5 - 0.62 * t * (1 - t), p[1] + uz * L * t];
+      for (let k = 0; k < 4; k++) { const a = at(k / 4), b = at((k + 1) / 4), h = 0.02; for (const e of [-1, 1]) iron.quad([a[0] - uz * h * e, a[1] - h, a[2] + ux * h * e], [b[0] - uz * h * e, b[1] - h, b[2] + ux * h * e], [b[0] - uz * h * e, b[1] + h, b[2] + ux * h * e], [a[0] - uz * h * e, a[1] + h, a[2] + ux * h * e], [-uz * e, 0, ux * e], [0, 0, 1, 0, 1, 1, 0, 1]); } });
+    return { posts: stone.geo(), link: iron.geo() }; }, []);
+  return <><mesh geometry={posts} material={m.cut} castShadow /><mesh geometry={link} material={m.dark} /></>;
+}
 export function River() {
   const o = useMemo(() => { const b = new Buf(), W = RIVER_W / 2 + 26, N = RIVER_PTS.map((_, i) => { const a = RIVER_PTS[max(0, i - 1)], c = RIVER_PTS[min(RIVER_PTS.length - 1, i + 1)], l = hypot(c[0] - a[0], c[1] - a[1]) || 1; return [-(c[1] - a[1]) / l, (c[0] - a[0]) / l]; }), P = (i: number, s: number): P3 => [RIVER_PTS[i][0] + N[i][0] * W * s, riverYs[i], RIVER_PTS[i][1] + N[i][1] * W * s]; let s = 0;
     for (let i = 1; i < RIVER_PTS.length; i++) { const l = hypot(RIVER_PTS[i][0] - RIVER_PTS[i - 1][0], RIVER_PTS[i][1] - RIVER_PTS[i - 1][1]) / 40; b.quad(P(i - 1, -1), P(i - 1, 1), P(i, 1), P(i, -1), [0, 1, 0], [-1.8, s, 1.8, s, 1.8, s + l, -1.8, s + l], [[0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0]]); s += l; }

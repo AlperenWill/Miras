@@ -24,7 +24,7 @@ import { Polish, SkyEnvironment } from '../shared/Polish';
 import { GameVR, useXr } from '../shared/xr/GameVR';
 import { siteVR } from '../shared/xr/siteVR';
 import { BUILDINGS, EYE, FIELDS, KECI_POLY, LENS, RIVER_PTS, RIVER_W, ROADS, SPOTS, START, TARGETS, TOWERS, BIGS, DAG, WALLS, aimedTarget, bigPoly, floorAt, move, nearestSpot, spotYaw, terrain, towerPoly, type Spot, type V2 } from './site';
-import { Bridge, City, Grass, Ground, Hills, River, SUN_DIR, Trees } from './CityModels';
+import { Chain, Bridge, City, Grass, Ground, Hills, River, SUN_DIR, Trees } from './CityModels';
 import { Fortress } from './WallModels';
 import { useMats } from './mats';
 
@@ -170,7 +170,7 @@ function World({ tier }: { tier: Tier }) {
       <hemisphereLight args={['#e7eef2', '#8a7c62', 0.95]} />
       <Sun tier={tier} dir={SUN_DIR} intensity={6} color="#fff0d6" />
       {!low && <Clouds />}
-      <Hills /><Ground tier={tier} /><River /><Bridge m={m} />
+      <Hills /><Ground tier={tier} /><River /><Bridge m={m} /><Chain m={m} />
       <Fortress m={m} fine={!low} /><City m={m} />
       <Trees tier={tier} /><Grass tier={tier} live={live} />
       <Markers />
