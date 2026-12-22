@@ -1,6 +1,6 @@
 /**
  * Ortak yürüyüş hızı: bütün oyunlarda (ve VR'da) aynı. Kaynak: Anıtkabir iç mekân yürüyüşü 3,2 m/s (monuments/anitkabir) → biraz artırıldı.
- * Shift basılıyken koşu (sprint) iki katı. Oyunlar kendi sabitlerini değil bunları kullanır.
+ * Shift basılıyken koşu (sprint) iki katı. Oyunlar kendi sabitlerini değil bunları kullanır; tek istisna alanı çok büyük olan Diyarbakır (1,5 katı).
  */
 export const WALK_SPEED = 3.6;
 export const RUN_SPEED = 7.2;
