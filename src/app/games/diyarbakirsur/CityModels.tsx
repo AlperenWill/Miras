@@ -5,10 +5,11 @@
  */
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { leafMat } from '../shared/trees';
 import { useFrame } from '@react-three/fiber';
 import { mountainGeo, useGrassCards } from '../shared/scenery';
 import { BRIDGE, BUILDINGS, FIELDS, GRID, HEIGHTS, NUR, RIVER_PTS, RIVER_W, ROADS, SUR_POLY, UB, WALLS, YK, bridgeY, inPoly, inSur, riverAt, riverYs, solid, terrain, type V2 } from './site';
-import { Buf, Chunks, archFrame, face, type Frame, type Hole, type P3 } from './geo';
+import { Buf, Chunks, archFrame, face, type Frame, type Hole, type P3 } from '../shared/archgeo';
 import { canvasTex, rng, type Mats } from './mats';
 import { Parts } from './WallModels';
 
@@ -108,11 +109,6 @@ export function Bridge({ m }: { m: Mats }) {
 /* ===================== ağaçlar, ot, uzak dağlar ===================== */
 /** Ağaçsız bırakılan yerler: kapı önü, burç cephelerinin görüşü, duraklar */
 const OPEN: [number, number, number][] = [[390, 552, 34], [388, 512, 16], [YK.x + YK.nx * 34, YK.z + YK.nz * 34, 36], [UB.x + UB.nx * 32, UB.z + UB.nz * 32, 34], [NUR.x + NUR.nx * 20, NUR.z + NUR.nz * 20, 18], [352, 542, 18], [1000, 780, 24], [530, 610, 34], [-186, 2645, 14]];
-/** Yaprak kümesi dokusu; sol alt köşe gövde için düz renk */
-function leafMat() {
-  const t = canvasTex(256, 256, (g, r) => { g.clearRect(0, 0, 256, 256); for (let i = 0; i < 330; i++) { const a = r() * 6.3, d = Math.sqrt(r()) * 104, x = 134 + cos(a) * d, y = 122 + sin(a) * d, v = 0.55 + r() * 0.6; g.fillStyle = `rgb(${min(255, 205 * v) | 0},${min(255, 215 * v) | 0},${min(255, 190 * v) | 0})`; g.beginPath(); g.ellipse(x, y, 10 + r() * 7, 4.5 + r() * 3, r() * 6.3, 0, 7); g.fill(); } g.fillStyle = '#ddd'; g.fillRect(0, 232, 24, 24); }, true, 21); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-  const m = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.95, alphaTest: 0.42, side: THREE.DoubleSide }); m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);'); }; return m;
-}
 /** Ağaç: gövde ve taç yüzeyine dağılmış yaprak kartları; normaller taçtan dışarı bakar */
 function tree(poplar: boolean, n: number, r: () => number) {
   const p: number[] = [], nn: number[] = [], uv: number[] = [], col: number[] = [], c = new THREE.Color(), V = (x: number, y: number, z: number, N: P3, u: number, v: number, h: string, l: number) => { p.push(x, y, z); nn.push(...N); uv.push(u, v); c.set(h).multiplyScalar(l); col.push(c.r, c.g, c.b); };

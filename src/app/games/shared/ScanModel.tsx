@@ -7,7 +7,7 @@ import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 
-export type ScanName = 'herakles' | 'boga' | 'kadin' | 'kapi' | 'mardin-kent' | 'mardin-kent-mobil';
+export type ScanName = 'herakles' | 'boga' | 'kadin' | 'kapi' | 'mardin-kent' | 'mardin-kent-mobil' | 'sazan' | 'urfa-adami';
 const url = (n: ScanName) => `${import.meta.env.BASE_URL}taramalar/${n}.glb`;
 
 class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {

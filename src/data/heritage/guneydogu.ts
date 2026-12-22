@@ -42,7 +42,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'balikligol', name: 'Balıklıgöl ve Rızvaniye Külliyesi', province: 'Şanlıurfa', category: 'mimari', period: 'osmanli',
-    coord: [38.7860, 37.1460], wiki: 'Balıklıgöl',
+    coord: [38.7842, 37.1478], wiki: 'Balıklıgöl',
     summary: 'Hz. İbrahim anlatısıyla bağlantılı kutsal göl ve kıyısındaki 18. yüzyıl Osmanlı külliyesi.',
     didYouKnow: 'Göldeki sazan balıkları kutsal sayılır; avlanmaları geleneksel olarak yasaktır.',
   },

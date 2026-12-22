@@ -1,4 +1,4 @@
-/** Diyarbakır — birleştirilmiş geometri araçları: dörtgen toplayıcı, kemer delikli duvar yüzü, sütun, kutu; 200 m'lik parçalara bölünmüş ağlar */
+/** birleştirilmiş geometri araçları: dörtgen toplayıcı, kemer delikli duvar yüzü, sütun, kutu; 200 m'lik parçalara bölünmüş ağlar */
 import * as THREE from 'three';
 export type P3 = [number, number, number];
 export class Buf {
