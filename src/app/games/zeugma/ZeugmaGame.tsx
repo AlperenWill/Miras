@@ -121,7 +121,7 @@ export default function ZeugmaGame({ onExit }: { onExit: () => void }) {
         {S.card && <InfoSheet kicker={S.card.id === 'onarim' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
         {!S.started && <StartSheet kicker="Gaziantep · Zeugma · MÖ–MS · 2011" title="Mozaiklerin Evi"
           intro={<>Meydandan müzenin girişine yürü; holden mozaik salonuna geç, karanlık salonda <b>Çingene Kız</b> mozaiğine bak: <b>5 ayrıntıyı</b> bul ve incele. Salonun batısındaki <b>restorasyon masasında</b> dokuz parçayı döndürüp mozaik panoyu onar.</>}
-          controls={CONTROLS} note="Bina biçimi, salon düzeni, mozaik desenleri ve karanlık salondaki portre temsilîdir; gerçek eserlerin kopyası değildir." cta="Müzeye yürü" ctaIcon={<Footprints size={18} />}
+          controls={CONTROLS} note={'"Çingene Kız" ve Akhilleus mozaikleri gerçek fotoğraftır (Dosseman, CC BY-SA 4.0). Bina biçimi, salon düzeni ve öteki mozaik desenleri temsilîdir.'} cta="Müzeye yürü" ctaIcon={<Footprints size={18} />}
           onStart={() => { audio.unlock(); S.set({ started: true }); }} onExit={onExit} />}
         {S.started && done && !S.endShown && !S.card && <EndSheet kicker="Zeugma Mozaik Müzesi" title="Taşa işlenmiş hayat"
           text="Zeugma'nın mozaikleri, kentin sular altında kalma tehlikesi üzerine bu müzede yeniden bir araya getirildi."

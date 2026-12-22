@@ -20,6 +20,6 @@ describe('Tillo — Işık Hadisesi', () => {
   it('tarih etiketi', () => { expect(dateLabel(dayOf(3, 21))).toBe('21 Mart'); expect(dateLabel(dayOf(9, 23))).toBe('23 Eylül'); expect(dateLabel(1)).toBe('1 Ocak'); });
   it('başlangıç, duraklar, pencere ve izleme yeri yürünebilir; içeri kapıdan girilir', () => {
     for (const p of [START.at, WATCH.at, WIN_AT, ...SPOTS.map((s) => s.at)]) expect(walkable(p[0], p[1]), `${p}`).toBe(true);
-    expect(walkable(-3.8, 0)).toBe(true); expect(walkable(-3.8, 2)).toBe(false); expect(walkable(3.8, 0)).toBe(false);
+    expect(walkable(-5.7, 0)).toBe(true); expect(walkable(-5.7, 2)).toBe(false); expect(walkable(5.7, 0)).toBe(false);
   });
 });

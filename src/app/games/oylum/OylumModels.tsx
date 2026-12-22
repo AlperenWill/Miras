@@ -28,7 +28,7 @@ export function Ground({ tier }: { tier: 'low' | 'medium' | 'high' }) {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let y = natural(x, z); if (inT(x, z)) y = Math.min(y, STEPS[2].y - 1.5);
       p.setY(i, y); c.copy(a).lerp(b, 0.35 + 0.3 * Math.sin(x * 0.03 + z * 0.04)); if (y > 2) c.lerp(bare, Math.min(0.5, y / 40)); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }, [tier]);
-  const far = useMemo(() => { const g = new THREE.PlaneGeometry(6000, 6000); g.rotateX(-Math.PI / 2); g.translate(0, -0.05, 0); return g; }, []);
+  const far = useMemo(() => { /* höyük zemininin altı boş: iki yüzey üst üste binince etekte düz renkli bir şerit görünüyordu */ const sh = new THREE.Shape([[-3000, -3000], [3000, -3000], [3000, 3000], [-3000, 3000]].map(([x, y]) => new THREE.Vector2(x, y))); sh.holes.push(new THREE.Path([[-278, -228], [-278, 188], [278, 188], [278, -228]].map(([x, y]) => new THREE.Vector2(x, y)))); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); g.translate(0, -0.1, 0); return g; }, []);
   const tex = useMemo(() => groundTex(), []);
   return <group userData={{ noCast: true }}>
     <mesh geometry={geo} receiveShadow><meshStandardMaterial vertexColors map={tex.map} bumpMap={tex.bump} bumpScale={0.25} roughness={1} /></mesh>
@@ -54,7 +54,8 @@ export function Trench() {
     // kazıklar ve ip
     const corners: [number, number][] = [[T.x0 - 0.6, T.z0 - 0.6], [T.x1 + 0.6, T.z0 - 0.6], [T.x1 + 0.6, T.z1 + 0.4], [T.x0 - 0.6, T.z1 + 0.4]];
     for (const [x, z] of corners) { const g = new THREE.CylinderGeometry(0.04, 0.05, 1.1, 6); g.translate(x, natural(x, z) + 0.45, z); posts.push(g); }
-    for (let i = 0; i < 3; i++) { const [ax, az] = corners[i], [bx2, bz] = corners[i + 1], L = Math.hypot(bx2 - ax, bz - az), g = new THREE.CylinderGeometry(0.012, 0.012, L, 4); g.rotateZ(Math.PI / 2); g.rotateY(-Math.atan2(bz - az, bx2 - ax)); g.translate((ax + bx2) / 2, (natural(ax, az) + natural(bx2, bz)) / 2 + 0.85, (az + bz) / 2); rope.push(g); }
+    // ip iki kazığın tepesi arasında; yamacın eğimini izler
+    for (let i = 0; i < 3; i++) { const [a, b] = [corners[i], corners[i + 1]].map(([x, z]) => new THREE.Vector3(x, natural(x, z) + 0.85, z)), d = b.clone().sub(a), g = new THREE.CylinderGeometry(0.012, 0.012, d.length(), 4); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); rope.push(g); }
     return { faces: merge(faces), floors: merge(floors), ramps: merge(ramps), posts: merge(posts), rope: merge(rope) }; }, []);
   const strata = useMemo(() => strataTex(), []);
   const floorTex = useMemo(() => canvasTex(128, 128, (g, r) => { g.fillStyle = '#9d7f5a'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '70,55,40' : '200,180,150'},${0.2 + r() * 0.3})`; g.fillRect(r() * 128, r() * 128, 1.5, 1.5); } }), []);

@@ -24,7 +24,8 @@ Salonun batısında bir restorasyon masası var. Üstündeki mozaik pano 3×3 pa
 - Bütün salon zemini rastgele renkli çizgilerden oluşan bir dokuyla kaplıydı. Zemin cilalı taş karo oldu. Mozaikler artık korkuluklu ve taş bordürlü üç zemin panosunda duruyor (meander kuşaklı rozet, baklava ızgarası, yıldız ve halkalar). Duvarlarda iki mozaik pano var. Dokular gerçek taşçık (tessera) ızgarasıyla çizildi; desenler temsilî.
 - İç duvarlar tuğla dokusundaydı. Müze sıvası ve tavan ışık şeritleri yapıldı.
 - Vitrinler beyaz kutulardı. Yerlerinde artık zemin mozaikleri var.
-- "Çingene Kız" yerinde yüz yerine iki mavi daire vardı. Koyu zeminli, dağınık koyu saçlı, iri gözlü temsilî bir mozaik portre çizildi. Gerçek eserin kopyası değildir.
+- "Çingene Kız" yerinde temsilî bir çizim vardı ve gerçeğine benzemiyordu. Yerine gerçek mozaiğin fotoğrafı kondu ([Dosseman, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_Museum_Gypsy_mosaic_7066.jpg)). Kuzey duvarına da Akhilleus mozaiğinin fotoğrafı asıldı ([Dosseman, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Gaziantep_Zeugma_Museum_Achilles_mosaic_7012.jpg)).
+- Dış cephede taşların derzleri simsiyah görünüyordu; derz rengi eklendi.
 - Karanlık salon karanlık değildi. Duvarlar, zemin ve tavan koyu kaplandı; portreyi tek bir spot ışığı aydınlatıyor.
 
 ## Kaynaklarda bulunanlar

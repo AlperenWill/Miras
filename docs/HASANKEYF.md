@@ -23,7 +23,7 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 
 ## Belirsiz olanlar
 - **Dolma tarihi:** Kaynaklar 2019 ya da 2020 diyor; kartta "2019–2020" yazıyor.
-- **Türbenin süslemesi:** Sırlı tuğla ya da çini bezeme doğrulanamadı. Oyundaki firuze bantlar temsilî.
+- **Türbenin süslemesi:** Fotoğraflarda gövdede firuze ve lacivert geometrik tuğla örgüsü görülüyor; oyundaki desen temsilî.
 - **Köprü:** En büyük kemer açıklığı ve yapım yılı doğrulanamadı; kartta geçmiyor.
 
 ## Temsilî olanlar
@@ -37,3 +37,5 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 - **Görüş:** Kıyıdaki kavaklar başlangıçta ve duraklarda görüşü kapatıyordu; duraklardan uzağa alındı.
 - **Minare:** Kayalığın dibinde kayboluyordu. Kayalık geri çekildi, minare ve aşağı kent kıyıya alındı.
 - **Taşıyıcı:** Türbe yerine konunca taşıyıcı görüşü kapatmayacak bir yere çekiliyor.
+- **Zeynel Bey Türbesi (Aralık 2026):** Basamaklı taş kaide, sivri kemerli kapı, sırlı kuşaklı kasnak ve dilimli şişkin kubbe eklendi. Gövdedeki firuze ve lacivert geometrik örgü fotoğraflardaki genel görünüşü izler; desenin kendisi temsilî.
+- **Kale surları:** Kayalığın üstünde havada duran sur parçalarının dibi kayaya indirildi.

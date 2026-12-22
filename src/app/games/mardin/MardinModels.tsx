@@ -32,7 +32,12 @@ export function useMats(): Mats {
   return useMemo(() => {
     const st = stoneTex('mardin-kalker', ['#d6bf94', '#cbb286', '#dcc8a0', '#c4a97c', '#d0b88c', '#bfa477'], [24, 18], [46, 50]);
     const dr = stoneTex('mardin-kesme', ['#dcc7a0', '#d4bd94', '#e0cda8', '#cfb68c'], [22, 6], [64, 36]);
-    const rk = stoneTex('mardin-kaya', ['#b29a76', '#a68d6a', '#bba381', '#9c8462'], [60, 50], [90, 120]);
+    const rk = canvasTex(512, 512, (g, r) => { g.fillStyle = '#b8a27c'; g.fillRect(0, 0, 512, 512);
+      const blob = (x: number, y: number, a: number, b: number, c: string) => { g.fillStyle = c; for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) { g.beginPath(); g.ellipse(x + ox, y + oy, a, b, 0, 0, 7); g.fill(); } };
+      for (let i = 0; i < 260; i++) blob(r() * 512, r() * 512, 14 + r() * 60, 4 + r() * 14, `rgba(${r() < 0.5 ? '120,98,66' : '214,194,152'},${0.08 + r() * 0.16})`);
+      for (let i = 0; i < 90; i++) blob(r() * 512, r() * 512, 10 + r() * 46, 1 + r() * 2, `rgba(70,54,34,${0.2 + r() * 0.25})`);
+      for (let i = 0; i < 240; i++) blob(r() * 512, r() * 512, 2 + r() * 6, 2 + r() * 4, `rgba(${r() < 0.4 ? '112,116,66' : '90,72,48'},${0.25 + r() * 0.3})`);
+      for (let i = 0; i < 8000; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,248,228'},${r() * 0.12})`; g.fillRect(r() * 512, r() * 512, 1.6, 1.6); } });
     // oyma kuşak: geçmeli geometrik motif (temsilî)
     const carve = canvasTex(256, 256, (g) => { g.fillStyle = '#d8c29a'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#8f7650'; g.lineWidth = 5;
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const x = i * 64 + 32, y = j * 64 + 32; g.beginPath(); for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2, rr = k % 2 ? 14 : 28; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.stroke(); g.strokeRect(x - 32, y - 32, 64, 64); } });
@@ -48,7 +53,7 @@ export function useMats(): Mats {
       wood: new THREE.MeshStandardMaterial({ color: '#6b4a2e', roughness: 0.8 }),
       carve: new THREE.MeshStandardMaterial({ map: carve, bumpMap: carve, bumpScale: -1.5, roughness: 0.85 }),
       vault: new THREE.MeshStandardMaterial({ map: vault, bumpMap: vault, bumpScale: -1, roughness: 0.9 }),
-      rock: weather(new THREE.MeshStandardMaterial({ map: rk.map, bumpMap: rk.bump, bumpScale: 0.8, roughness: 0.97 }), -200),
+      rock: weather(new THREE.MeshStandardMaterial({ map: rk, bumpMap: rk, bumpScale: 2, roughness: 0.97 }), -200),
       iron: new THREE.MeshStandardMaterial({ color: '#2c2a28', roughness: 0.5, metalness: 0.6 }),
     };
   }, []);
@@ -182,11 +187,11 @@ export function Citadel({ m }: { m: Mats }) {
   const { rock, wall } = useMemo(() => { const r = rng(5), rock: Parts = [], wall: Parts = [];
     const g = new THREE.PlaneGeometry(2 * VIS_X + 120, 160, 80, 40); g.rotateX(-Math.PI / 2); const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) - 80 + Z_TOP - 2, t = Math.min(1, Math.max(0, (Z_TOP - 2 - z) / 26)); p.setZ(i, z); p.setY(i, levelY(5) + t * 26 + (t > 0.05 ? (r() - 0.5) * 2.2 * t : 0) + Math.sin(x * 0.05) * 3 * t); }
-    g.computeVertexNormals(); const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 60, uv.getY(i) * 25); rock.push(g);
+    g.computeVertexNormals(); const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 26, uv.getY(i) * 10); rock.push(g);
     { const h = new THREE.PlaneGeometry(3400, 200, 60, 20); h.rotateX(-Math.PI / 2); const q = h.attributes.position as THREE.BufferAttribute; for (let i = 0; i < q.count; i++) { const z = q.getZ(i) + 70, x = q.getX(i), t = Math.min(1, Math.max(0, (z - Z_TOP) / (Z_BOT + 80 - Z_TOP))); q.setZ(i, z); q.setY(i, levelY(5) * (1 - t) - 55 * t - (Math.abs(x) < VIS_X ? 6 : 0) + Math.sin(x * 0.02) * 4); }
-      h.computeVertexNormals(); const u2 = h.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < u2.count; i++) u2.setXY(i, u2.getX(i) * 400, u2.getY(i) * 25); rock.push(h); }
-    const wy = levelY(5) + 26; for (let x = -90; x < 90; x += 8) { slab(wall, x, x + 8.2, Z_TOP - 32, Z_TOP - 29, wy - 2, wy + 7 + (x % 24 === 0 ? 3 : 0), 3); for (let k = 0; k < 4; k++) slab(wall, x + k * 2, x + k * 2 + 1.1, Z_TOP - 29.6, Z_TOP - 29, wy + 7, wy + 8.2, 1.5); }
-    for (const x of [-70, -30, 10, 50]) { const t = new THREE.CylinderGeometry(4, 4.4, 14, 20); t.translate(x, wy + 4, Z_TOP - 29); wall.push(t); }
+      h.computeVertexNormals(); const u2 = h.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < u2.count; i++) u2.setXY(i, u2.getX(i) * 190, u2.getY(i) * 11); rock.push(h); }
+    const wy = levelY(5) + 26; for (let x = -90; x < 90; x += 8) { slab(wall, x, x + 8.2, Z_TOP - 32, Z_TOP - 29, wy - 9, wy + 7 + (x % 24 === 0 ? 3 : 0), 3); for (let k = 0; k < 4; k++) slab(wall, x + k * 2, x + k * 2 + 1.1, Z_TOP - 29.6, Z_TOP - 29, wy + 7, wy + 8.2, 1.5); }
+    for (const x of [-70, -30, 10, 50]) { const t = new THREE.CylinderGeometry(4, 4.6, 24, 20); { const uv = t.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 9, uv.getY(i) * 8); } t.translate(x, wy - 1, Z_TOP - 29); wall.push(t); }
     return { rock: merge(rock), wall: merge(wall) }; }, []);
   return <group>
     <mesh geometry={rock} material={m.rock} receiveShadow castShadow />

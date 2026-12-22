@@ -84,7 +84,7 @@ export const SPOTS: Spot[] = [
   mk('kent', 'Zeugma kenti', 'Tarih', [-14, 2.8], [-12, 2.2, 2.6],
     'Zeugma, Fırat üzerinde kurulmuş antik bir kenttir. Kaynaklarda kurucusu olarak Seleukos I Nikator anılır ve Fırat üzerine ilk köprünün onun döneminde kurulduğu aktarılır. Kuruluş tarihi kaynaklarda farklı verilir.', SRC.wiki),
   mk('mozaik', 'Mozaik zemin', 'Yapım', [-2, -0.6], [0, 1.6, -0.6],
-    'Mozaikler, küçük renkli taş parçalarının (tesserae) yan yana dizilmesiyle yapılır. Roma dönemi kent evlerinde zeminler sıkça mozaikle döşenirdi. Oyundaki desenler temsilîdir.', SRC.ktb),
+    'Mozaikler, küçük renkli taş parçalarının (tesserae) yan yana dizilmesiyle yapılır. Roma dönemi kent evlerinde zeminler sıkça mozaikle döşenirdi. Kuzey duvarındaki Akhilleus mozaiği gerçek eserin fotoğrafıdır; zemindeki ve doğu duvarındaki desenler temsilîdir.', SRC.ktb),
   mk('cingene', '"Çingene Kız" mozaiği', 'Başyapıt', [13.5, -7.6], [13.5, 2.0, -9.6],
     'Yaklaşık MS 2. yüzyıla tarihlenen bu mozaik, Menad Evi\'nde bulundu. Adını, dağınık saçları ve iri gözleriyle dikkat çeken yüzünden alır. Kimin tasvir edildiği hâlâ tartışmalıdır.', SRC.ktb, 4.2),
   mk('iade', 'Kaçırılan parçalar', 'Geri dönüş', [16.5, -2.4], [17, 2.2, -3.4],

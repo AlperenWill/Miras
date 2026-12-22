@@ -44,3 +44,7 @@ Not: Bilgiler arama sonuçlarının özetlerinden alındı; sayfalar açılıp o
 - Hamam ve cami kalıntılarının planı, ölçüsü ve yeri.
 - Panorama Müzesi binasının biçimi (içine girilmez).
 - Çevredeki kent evleri ve höyüğün eğimi.
+
+## Model notları
+- **Höyük (Aralık 2026):** Neredeyse düz olan tepe dik yamaçlı bir höyük oldu; kapıya korkuluklu bir rampa çıkıyor. Yuvarlak ve yamacın üstünde asılı duran burçların yerine, dibi yamaca inen köşeli burçlar yapıldı.
+- **Çevre:** Evlere pencere eklendi, kentin ötesine ova zemini kondu. Höyüğün yüksekliği, eğimi ve rampanın yeri temsilî.

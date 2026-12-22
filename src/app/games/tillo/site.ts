@@ -9,7 +9,7 @@
  */
 export type V2 = [number, number];
 export const LAT = 37.95;   // Tillo'nun enlemi (yaklaşık)
-export const ROOM = { h: 0.6, half: 3.5, t: 0.6, H: 6 };
+export const ROOM = { h: 0.6, half: 5.4, t: 0.6, H: 8 };
 export const DOOR = { z: 0, w: 1.4 };
 /** Sandukalar: uzun kenarları kuzey-güney; ayak uçları güneyde (z = SAND.z1) */
 export const SAND = { z0: -1.0, z1: 1.0, w: 0.9, xs: [1.3, -1.3] };
@@ -39,19 +39,26 @@ export const dayOf = (month: number, date: number) => ML.slice(0, month - 1).red
 /* ===================== yürüyüş ===================== */
 export const BOUNDS = { x0: -40, x1: 30, z0: -30, z1: 30 };
 const H = ROOM.half;
-const inRoom = (x: number, z: number, m: number) => Math.abs(x) < H - m && Math.abs(z) < H - m;
-const inShell = (x: number, z: number, m: number) => Math.abs(x) < H + ROOM.t + m && Math.abs(z) < H + ROOM.t + m;
+/** Sekizgen plan: merkezden yüzlere en büyük dik uzaklık */
+const oct = (x: number, z: number) => Math.max(Math.abs(x), Math.abs(z), (Math.abs(x) + Math.abs(z)) * Math.SQRT1_2);
+const inRoom = (x: number, z: number, m: number) => oct(x, z) < H - m;
+const inShell = (x: number, z: number, m: number) => oct(x, z) < H + ROOM.t + m;
+/** Türbeye kuzeyden bitişen alçak bölüm ve ucundaki ışık kulesi (yerleri fotoğrafa göre, ölçüleri yaklaşık) */
+export const WING = { x0: -4.2, x1: 2.4, z0: -17, z1: -5.2, h: 4.6 };
+export const TOWER = { x: -0.9, z: -19, r: 1.9, h: 17 };
 export function walkable(x: number, z: number): boolean {
   if (x < BOUNDS.x0 + 1 || x > BOUNDS.x1 - 1 || z < BOUNDS.z0 + 1 || z > BOUNDS.z1 - 1) return false;
   if (x < -(H - 0.3) && x > -(H + ROOM.t + 0.6) && Math.abs(z - DOOR.z) < DOOR.w / 2 - 0.3) return true;   // kapı
   if (inShell(x, z, 0.35)) { if (!inRoom(x, z, 0.35)) return false; return !SAND.xs.some((sx) => Math.abs(x - sx) < SAND.w / 2 + 0.35 && z > SAND.z0 - 0.35 && z < SAND.z1 + 0.35); }
+  if (x > WING.x0 - 0.4 && x < WING.x1 + 0.4 && z > WING.z0 - 0.4 && z < WING.z1) return false;
+  if (Math.hypot(x - TOWER.x, z - TOWER.z) < TOWER.r + 0.7) return false;
   return !HOUSES.some((h) => Math.abs(x - h.x) < h.w / 2 + 0.5 && Math.abs(z - h.z) < h.d / 2 + 0.5);
 }
 export const groundY = (x: number, z: number) => (inShell(x, z, 0) ? 0.15 : Math.max(0, (x - 8) * 0.06) * (x > 8 ? 1 : 0));
 export function slide(p: V2, dx: number, dz: number): V2 { let [x, z] = p; if (walkable(x + dx, z)) x += dx; if (walkable(x, z + dz)) z += dz; return [x, z]; }
 /** Köy evleri (yürünmez) */
 export const HOUSES: { x: number; z: number; w: number; d: number; h: number }[] = [
-  { x: -20, z: -14, w: 7, d: 6, h: 4.5 }, { x: -28, z: 6, w: 6, d: 7, h: 5 }, { x: -16, z: 16, w: 8, d: 6, h: 4 }, { x: 4, z: -20, w: 6, d: 6, h: 4.2 }, { x: 10, z: 18, w: 7, d: 6, h: 4.6 },
+  { x: -20, z: -14, w: 7, d: 6, h: 4.5 }, { x: -28, z: 6, w: 6, d: 7, h: 5 }, { x: -16, z: 16, w: 8, d: 6, h: 4 }, { x: 14, z: -22, w: 6, d: 6, h: 4.2 }, { x: 10, z: 18, w: 7, d: 6, h: 4.6 },
 ];
 /** Tepe: doğuda sırt; gediğin yönü tam doğu */
 export const RIDGE = { x: 160, top: 34 };

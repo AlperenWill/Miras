@@ -78,17 +78,8 @@ const designD: Col = (x, y) => { const N = 48, cx = N / 2, cy = N / 2, dx = x - 
   const tail = dx < 0 && Math.abs(dy - 2) < -dx * 0.9 && d < 15; if (tail) return Math.floor(Math.hypot(dx, dy - 2) / 2.5) % 2 ? P.green : P.blue;
   const body = Math.hypot((dx - 2) / 6, (dy - 1) / 4) < 1; if (body) return P.dblue; const head = Math.hypot(dx - 8, dy + 4) < 2.6; if (head) return x === Math.round(cx + 9) && y === Math.round(cy - 5) ? P.white : P.dblue;
   if (dx > 9.5 && dx < 13 && Math.abs(dy + 4) < 0.8) return P.ochre; if (y > cy + 5 && y < cy + 8 && Math.abs(dx - 2) < 1 && x % 3 === 0) return P.brown; if (y > cy + 9 && y < cy + 11) return P.green; return P.cream; };
-/** Temsilî mozaik portre (gerçek eserin kopyası değildir): koyu zemin, dağınık koyu saç, iri gözler */
-const portrait: Col = (x, y) => { const W = 48, H = 60, cx = W / 2, cy = H * 0.44, dx = x - cx, dy = y - cy;
-  const face = Math.hypot(dx / 12, (dy - 1) / 15.5) < 1; const hair = Math.hypot(dx / 19, (dy + 3) / 20) < 1 && !face && y < H * 0.8;
-  if (face) { const lx = Math.abs(dx);
-    if (lx > 2 && lx < 9 && Math.abs(dy + 3) < 2.6) { const ex = lx - 5.5; if (Math.hypot(ex, dy + 3) < 1.6) return '#1a1410'; return Math.hypot(ex / 3.5, (dy + 3) / 2.2) < 1 ? '#f3ede2' : '#c98d66'; }
-    if (lx > 2 && lx < 9.5 && Math.abs(dy + 7.2) < 0.8) return '#3b2418'; if (lx < 1.2 && dy > -2 && dy < 5) return '#a86e4e'; if (lx < 1.8 && Math.abs(dy - 5) < 0.8) return '#8a5a40';
-    if (lx < 4 && Math.abs(dy - 9) < 1.1) return dy < 9 ? '#b0453a' : '#8e3328';
-    return dx > 6 ? '#b97f5c' : dx < -7 ? '#c48a66' : '#d9a37c'; }
-  if (hair) return (Math.sin(x * 1.1 + y * 0.4) + Math.cos(y * 0.9 - x * 0.3)) > 0.2 ? '#2a170f' : '#4a2a1a';
-  if (y > H * 0.76 && Math.abs(dx) < 5 + (y - H * 0.76) * 1.6) return y > H * 0.84 ? '#b2702e' : '#c98d66';
-  return (x + y) % 3 === 0 ? '#1d3836' : '#163130'; };
+/** Gerçek eser fotoğrafları (Dosseman, CC BY-SA 4.0; kaynak photos.ts, bilgi kartında yazar ve lisans görünür). r: fotoğrafın kullanılan bölümü [x, y, genişlik, yükseklik], 0–1 */
+function photoTex(file: string, r: [number, number, number, number]) { const t = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}foto/${file}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(r[2], r[3]); t.offset.set(r[0], 1 - r[1] - r[3]); return t; }
 
 let puzzleURL = '';
 /** Bulmaca panelinde kullanılan aynı mozaiğin resmi (önbellekli) */
@@ -97,13 +88,13 @@ export function puzzleImage(): string { if (!puzzleURL) puzzleURL = (tess(48, 48
 /* ===================== müze binası ===================== */
 /** Restorasyon bulmacasının durumu (oyun yöneticisi yazar) */
 export const puzzleState = { rot: PUZZLE_START.slice() };
-export function useMosaicTextures() { return useMemo(() => ({ a: tess(72, 52, designA, 3), b: tess(72, 52, designB, 4), c: tess(72, 52, designC, 5), d: tess(48, 48, designD, 6, 10), face: tess(48, 60, portrait, 7, 10) }), []); }
+export function useMosaicTextures() { return useMemo(() => ({ a: tess(72, 52, designA, 3), b: tess(72, 52, designB, 4), c: tess(72, 52, designC, 5), d: tess(48, 48, designD, 6, 10), face: photoTex('zeugma/cingene.jpg', [0.062, 0.02, 0.93, 0.95]), akhilleus: photoTex('zeugma/mozaik.jpg', [0.006, 0.01, 0.988, 0.98]) }), []); }
 export function Museum({ m, tier }: { m: Mats; tier: Tier }) {
   const tx = useMosaicTextures();
   const mats = useMemo(() => { const plaster = canvasTex(256, 256, (g, r) => { g.fillStyle = '#efe9dc'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '160,150,130' : '255,255,250'},${r() * 0.05})`; g.fillRect(r() * 256, r() * 256, 6, 6); } });
     const floor = canvasTex(256, 256, (g, r) => { for (let y = 0; y < 256; y += 128) for (let x = 0; x < 256; x += 128) { const v = 0.92 + r() * 0.08; g.fillStyle = `rgb(${(214 * v) | 0},${(204 * v) | 0},${(186 * v) | 0})`; g.fillRect(x, y, 128, 128); g.strokeStyle = 'rgba(90,80,64,0.35)'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, 126, 126); } for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(120,110,90,${r() * 0.08})`; g.fillRect(r() * 256, r() * 256, 4, 1); } });
     floor.repeat.set(20, 14);
-    const clad = canvasTex(256, 256, (g, r) => { for (let y = 0; y < 256; y += 64) for (let x = 0; x < 256; x += 128) { const v = 0.9 + r() * 0.12, o = (y / 64) % 2 ? 64 : 0; g.fillStyle = `rgb(${(222 * v) | 0},${(206 * v) | 0},${(172 * v) | 0})`; g.fillRect(x + o - 128, y, 126, 62); g.fillRect(x + o, y, 126, 62); } for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(150,128,90,${r() * 0.12})`; g.fillRect(r() * 256, r() * 256, 1 + r() * 3, 1); } });
+    const clad = canvasTex(256, 256, (g, r) => { g.fillStyle = '#b5a485'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 64) for (let x = 0; x < 256; x += 128) { const v = 0.9 + r() * 0.12, o = (y / 64) % 2 ? 64 : 0; g.fillStyle = `rgb(${(222 * v) | 0},${(206 * v) | 0},${(172 * v) | 0})`; g.fillRect(x + o - 128, y, 126, 62); g.fillRect(x + o, y, 126, 62); } for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(150,128,90,${r() * 0.12})`; g.fillRect(r() * 256, r() * 256, 1 + r() * 3, 1); } });
     clad.repeat.set(0.45, 0.45);
     return { plaster: new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.92 }), floor: new THREE.MeshStandardMaterial({ map: floor, roughness: 0.35, metalness: 0.05 }), clad: new THREE.MeshStandardMaterial({ map: clad, roughness: 0.85 }),
       darkWall: new THREE.MeshStandardMaterial({ color: '#1e1c1b', roughness: 1 }), rail: new THREE.MeshStandardMaterial({ color: '#4a4540', roughness: 0.4, metalness: 0.6 }), wood: new THREE.MeshStandardMaterial({ color: '#7a5636', roughness: 0.7 }),
@@ -159,7 +150,7 @@ export function Museum({ m, tier }: { m: Mats; tier: Tier }) {
     <mesh geometry={pits.rl} material={mats.rail} />
     {CASES.map((c, i) => <mesh key={i} rotation-x={-Math.PI / 2} position={[(c.x0 + c.x1) / 2, 0.06, (c.z0 + c.z1) / 2]} receiveShadow><planeGeometry args={[c.x1 - c.x0 + 0.1, c.z1 - c.z0 + 0.1]} /><meshStandardMaterial map={designs[i % 3]} roughness={0.55} /></mesh>)}
     {/* duvar mozaikleri */}
-    <mesh position={[-8, 2.4, ROOMS.salon.z0 + 0.02]}><planeGeometry args={[5, 3.6]} /><meshStandardMaterial map={tx.c} roughness={0.55} /></mesh>
+    <mesh position={[-8, 2.4, ROOMS.salon.z0 + 0.02]}><planeGeometry args={[5, 3.6]} /><meshStandardMaterial map={tx.akhilleus} roughness={0.55} /></mesh>
     <mesh position={[ROOMS.salon.x1 - 0.02, 2.4, 2]} rotation-y={-Math.PI / 2}><planeGeometry args={[5, 3.6]} /><meshStandardMaterial map={tx.b} roughness={0.55} /></mesh>
     {/* restorasyon masası ve döndürülebilir 3×3 pano */}
     <RestoreTable tex={tx.d} wood={mats.wood} />
@@ -167,8 +158,8 @@ export function Museum({ m, tier }: { m: Mats; tier: Tier }) {
     <mesh geometry={dark} material={mats.darkWall} receiveShadow />
     <mesh position={[SPOTLIGHT.x, 0.55, SPOTLIGHT.z]} castShadow receiveShadow><boxGeometry args={[1.6, 1.1, 1.2]} /><primitive object={mats.darkWall} attach="material" /></mesh>
     <group position={[SPOTLIGHT.x, 1.95, SPOTLIGHT.z - 0.3]} rotation-x={-0.12}>
-      <mesh position={[0, 0, -0.06]}><boxGeometry args={[1.5, 1.85, 0.1]} /><primitive object={mats.rail} attach="material" /></mesh>
-      <mesh><planeGeometry args={[1.3, 1.62]} /><meshStandardMaterial map={tx.face} roughness={0.5} /></mesh>
+      <mesh position={[0, 0, -0.06]}><boxGeometry args={[2.02, 1.4, 0.1]} /><primitive object={mats.rail} attach="material" /></mesh>
+      <mesh><planeGeometry args={[1.86, 1.266]} /><meshStandardMaterial map={tx.face} roughness={0.5} /></mesh>
     </group>
     <spotLight ref={spotRef} position={[SPOTLIGHT.x, H - 0.3, SPOTLIGHT.z + 2.4]} angle={0.32} penumbra={0.5} intensity={tier === 'low' ? 26 : 34} distance={9} decay={1.6} color="#fff0d6" />
     <primitive object={tgt} />

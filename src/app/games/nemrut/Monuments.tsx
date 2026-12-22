@@ -19,9 +19,11 @@ import { ALTAR, ANCESTORS, FRAGMENTS, HOROSCOPE, PODIUM, ROCK_INFO, WEST_STELAE,
 const T = Math.PI * 2;
 export const PODIUM_TOP = 2.4;
 function stone(tint = '#d3c6ad', rx = 1, ry = 1) { const a = withRepeat(ashlar(1024), rx, ry); return new THREE.MeshStandardMaterial({ map: a.map, normalMap: a.normal, normalScale: new THREE.Vector2(0.9, 0.9), color: tint, roughness: 0.95 }); }
-/** Yuvarlatılmış blok; UV dünya ölçeğinde (taş sıraları her ~4 m'de tekrar) */
-const rb = (w: number, h: number, d: number, r = 0.18) => uvScale(new RoundedBoxGeometry(w, h, d, 2, r), Math.max(w, d) / 4, h / 4);
+/** Yuvarlatılmış blok; UV dünya ölçeğinde (taş sıraları ~1 m; gerçekte de gövdeler büyük bloklardan) */
+const rb = (w: number, h: number, d: number, r = 0.18) => uvScale(new RoundedBoxGeometry(w, h, d, 2, r), Math.max(w, d) / 8, h / 8);
 const ni = (g: THREE.BufferGeometry) => (g.index ? g.toNonIndexed() : g);
+/** Biçimi bozulan parçada normali, köşeler hâlâ paylaşılıyorken yeniden hesaplar (yüzey pürüzsüz kalır) */
+const nis = (g: THREE.BufferGeometry) => { g.computeVertexNormals(); return ni(g); };
 const hash = (x: number, y: number, z: number) => { const s = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; return s - Math.floor(s); };
 
 /** Derzsiz, benekli kireçtaşı (başlar için): aşınma lekeleri + liken benekleri */
@@ -40,15 +42,15 @@ export function headGeometry(fig: Figure, seg = 30) {
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i); let z = p.getZ(i);
     if (z > 0.2) {
-      const nose = Math.exp(-(x * x) / 0.012 - ((y + 0.05) ** 2) / 0.09) * (broken ? 0.07 : 0.2), brow = Math.exp(-((y - 0.27) ** 2) / 0.006) * Math.exp(-(x * x) / 0.25) * 0.08;
-      const eye = -Math.exp(-((Math.abs(x) - 0.3) ** 2) / 0.012 - ((y - 0.16) ** 2) / 0.006) * 0.08, lid = Math.exp(-((Math.abs(x) - 0.3) ** 2) / 0.02 - ((y - 0.21) ** 2) / 0.002) * 0.03;
-      const lips = Math.exp(-(x * x) / 0.05 - ((y + 0.42) ** 2) / 0.004) * 0.05, chin = Math.exp(-(x * x) / 0.08 - ((y + 0.75) ** 2) / 0.03) * 0.08, cheek = Math.exp(-((Math.abs(x) - 0.42) ** 2) / 0.04 - ((y + 0.1) ** 2) / 0.05) * 0.04;
+      const nose = Math.exp(-(x * x) / 0.012 - ((y + 0.05) ** 2) / 0.09) * (broken ? 0.12 : 0.24), brow = Math.exp(-((y - 0.27) ** 2) / 0.006) * Math.exp(-(x * x) / 0.25) * 0.08;
+      const eye = -Math.exp(-((Math.abs(x) - 0.3) ** 2) / 0.012 - ((y - 0.14) ** 2) / 0.012) * 0.13 + Math.exp(-((Math.abs(x) - 0.3) ** 2) / 0.008 - ((y - 0.13) ** 2) / 0.003) * 0.08, lid = Math.exp(-((Math.abs(x) - 0.3) ** 2) / 0.02 - ((y - 0.21) ** 2) / 0.002) * 0.03;
+      const lips = Math.exp(-(x * x) / 0.05 - ((y + 0.37) ** 2) / 0.0022) * 0.06 + Math.exp(-(x * x) / 0.04 - ((y + 0.49) ** 2) / 0.003) * 0.06 - Math.exp(-(x * x) / 0.05 - ((y + 0.43) ** 2) / 0.0006) * 0.04, chin = Math.exp(-(x * x) / 0.08 - ((y + 0.75) ** 2) / 0.03) * 0.08, cheek = Math.exp(-((Math.abs(x) - 0.42) ** 2) / 0.04 - ((y + 0.1) ** 2) / 0.05) * 0.04;
       z += nose + brow + eye + lid + lips + chin + cheek;
     }
-    const pit = (hash(Math.round(x * 14), Math.round(y * 14), Math.round(z * 14)) - 0.5) * 0.025;   // aşınma çukurları
+    const pit = (hash(Math.round(x * 14), Math.round(y * 14), Math.round(z * 14)) - 0.5) * 0.008;   // aşınma çukurları
     p.setXYZ(i, x * (1 + pit), y, z * (1 + pit));
   }
-  const parts: THREE.BufferGeometry[] = [ni(s)];
+  const parts: THREE.BufferGeometry[] = [nis(s)];
   if (fig === 'zeus' || fig === 'herakles') {   // sakal: lüleler
     parts.push(ni(new THREE.SphereGeometry(0.6, 18, 12).scale(1.05, 0.95, 0.72).translate(0, -0.72, 0.42)));
     for (let i = 0; i < 9; i++) { const a = (i / 8) * Math.PI - Math.PI / 2; parts.push(ni(new THREE.SphereGeometry(0.16, 8, 6).translate(Math.sin(a) * 0.52, -0.95 - Math.cos(a) * 0.18, 0.55 + Math.cos(a) * 0.12))); }
@@ -60,14 +62,14 @@ export function headGeometry(fig: Figure, seg = 30) {
     for (const sx of [-1, 1]) parts.push(ni(new THREE.SphereGeometry(0.3, 10, 8).scale(1, 1.8, 0.6).translate(sx * 0.82, -0.2, -0.25)));   // saç bukleleri
   } else {   // Pers tiarası: alın bandı + yüksek, öne kıvrık külah + yanak/ense kapakları
     parts.push(ni(new THREE.CylinderGeometry(0.92, 0.88, 0.36, 26).translate(0, 0.86, 0)));
-    const cone = new THREE.ConeGeometry(0.86, 1.7, 26, 6).translate(0, 1.85, -0.05), cp = cone.attributes.position as THREE.BufferAttribute;
+    /* ConeGeometry çok bölmeli kullanılınca üçgenlerin yarısını atlıyor; bu yüzden ucu çok ince silindir */ const cone = new THREE.CylinderGeometry(0.1, 0.88, 1.7, 40, 8).translate(0, 1.85, -0.05), cp = cone.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < cp.count; i++) { const y = cp.getY(i), k = Math.max(0, (y - 1.3) / 1.4); cp.setZ(i, cp.getZ(i) + k * k * 0.55); }   // tepe öne eğik
-    parts.push(ni(cone));
-    for (const sx of [-1, 1]) parts.push(ni(new THREE.BoxGeometry(0.2, 1.25, 0.55).translate(sx * 0.86, 0.12, -0.12)));
-    parts.push(ni(new THREE.BoxGeometry(1.5, 1.05, 0.22).translate(0, 0.2, -0.9)));
-    for (let i = 0; i < 5; i++) parts.push(ni(new THREE.TorusGeometry(0.1, 0.03, 4, 10).translate((i - 2) * 0.32, 1.3, 0.62 - Math.abs(i - 2) * 0.05)));   // kabartma süs
+    parts.push(nis(cone));
+    { const sh = new THREE.Shape(); sh.absarc(0, 0, 1.0, -0.42, Math.PI + 0.42, false); sh.absarc(0, 0, 0.84, Math.PI + 0.42, -0.42, true); sh.closePath();   // yanakları ve enseyi saran başlık etekleri
+      parts.push(ni(new THREE.ExtrudeGeometry(sh, { depth: 1.55, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 1, curveSegments: 28 }).rotateX(-Math.PI / 2).scale(0.95, 1, 1).translate(0, -0.72, 0))); }
+    for (let i = 0; i < 5; i++) parts.push(ni(new THREE.TorusGeometry(0.085, 0.035, 6, 14).rotateY((i - 2) * 0.4).translate(Math.sin((i - 2) * 0.4) * 0.9, 0.86, Math.cos((i - 2) * 0.4) * 0.9)));   // kabartma süs
   }
-  const g = mergeGeometries(parts)!; g.computeVertexNormals(); return g;
+  return mergeGeometries(parts)!;
 }
 
 /* ---------- oturan gövde (başsız) ---------- */
@@ -106,9 +108,15 @@ function reliefTex(kind: 'dexiosis' | 'aslan', worn = 0) {
   g.fillStyle = '#404040'; g.fillRect(0, 0, W, H); g.fillStyle = '#5a5a5a'; g.fillRect(10, 10, W - 20, H - 20); g.fillStyle = '#404040'; g.fillRect(18, 18, W - 36, H - 36);
   g.fillStyle = '#d8d8d8';
   if (kind === 'dexiosis') {
-    const fig = (x: number, tall: number, tiara: boolean) => { g.beginPath(); g.ellipse(x, 120, 22, 26, 0, 0, T); g.fill(); if (tiara) { g.beginPath(); g.moveTo(x - 22, 104); g.lineTo(x + 2, 46 - tall); g.lineTo(x + 22, 104); g.fill(); } g.fillRect(x - 30, 146, 60, 150); g.beginPath(); g.moveTo(x - 34, 296); g.lineTo(x + 34, 296); g.lineTo(x + 40, 380); g.lineTo(x - 40, 380); g.fill(); };
-    fig(78, 10, true); fig(178, 0, true);
-    g.lineWidth = 14; g.strokeStyle = '#e8e8e8'; g.beginPath(); g.moveTo(104, 190); g.quadraticCurveTo(128, 214, 152, 190); g.stroke();   // el sıkışma
+    const man = (x: number, d: 1 | -1, crown: 'tiara' | 'isin') => { const q = (pts: [number, number][], c = '#d8d8d8') => { g.fillStyle = c; g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(x + d * a, b) : g.moveTo(x + d * a, b))); g.closePath(); g.fill(); };
+      q([[-30, 140], [-22, 128], [20, 128], [30, 142], [26, 214], [-26, 214]]); q([[-28, 210], [27, 210], [32, 300], [-36, 300]], '#cccccc');   // gövde ve etek
+      q([[-26, 298], [-4, 298], [-8, 384], [-30, 384]]); q([[4, 298], [26, 298], [34, 384], [14, 384]]); q([[-32, 382], [-2, 382], [-2, 392], [-32, 392]]); q([[12, 382], [48, 382], [48, 392], [12, 392]]);   // bacaklar, ayaklar
+      q([[-34, 144], [-22, 140], [-24, 230], [-38, 230]], '#e6e6e6'); q([[-8, 112], [10, 112], [10, 132], [-8, 132]]);
+      g.fillStyle = '#e0e0e0'; g.beginPath(); g.ellipse(x, 98, 16, 21, 0, 0, T); g.fill(); q([[13, 92], [22, 104], [13, 108]], '#e0e0e0');   // baş, burun
+      if (crown === 'tiara') { q([[-18, 88], [18, 84], [22, 40], [10, 50], [2, 34], [-8, 50], [-20, 42]]); } else { q([[-17, 90], [16, 84], [10, 52], [2, 40], [-10, 56]]); g.strokeStyle = '#a8a8a8'; g.lineWidth = 3; for (let i = 0; i < 11; i++) { const a = Math.PI * (0.98 + i * 0.104); g.beginPath(); g.moveTo(x + Math.cos(a) * 26, 92 + Math.sin(a) * 28); g.lineTo(x + Math.cos(a) * 42, 92 + Math.sin(a) * 48); g.stroke(); } }
+      g.strokeStyle = '#8f8f8f'; g.lineWidth = 2.5; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(x + i * 10, 216); g.lineTo(x + i * 13, 298); g.stroke(); } g.lineWidth = 6; g.strokeStyle = '#efefef'; g.beginPath(); g.moveTo(x - 27, 212); g.lineTo(x + 27, 212); g.stroke(); };
+    man(74, 1, 'tiara'); man(184, -1, 'isin');
+    g.lineWidth = 14; g.strokeStyle = '#e8e8e8'; g.beginPath(); g.moveTo(98, 150); g.lineTo(108, 186); g.lineTo(129, 196); g.lineTo(150, 186); g.lineTo(160, 150); g.stroke();   // el sıkışma
   } else {
     g.save(); g.translate(0, 40);
     g.beginPath(); g.ellipse(128, 250, 92, 46, 0, 0, T); g.fill(); g.beginPath(); g.ellipse(214, 200, 34, 40, 0, 0, T); g.fill();   // gövde, baş
@@ -135,8 +143,8 @@ function Stele({ s, mat }: { s: Stele; mat: THREE.MeshStandardMaterial }) {
 }
 
 export function Monuments({ restoreEast, collected, placed, shadows, hi }: { restoreEast: React.MutableRefObject<number>; collected: string[]; placed: string[]; shadows: boolean; hi: boolean }) {
-  const M = useMemo(() => ({ stone: stone('#d6c9b0'), podium: stone('#c4b79e'), dark: stone('#b8aa90'), headStone: (() => { const t = mottled(); return new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.95 }); })() }), []);
-  const G = useMemo(() => ({ body: bodyGeometry(), lion: lionGeometry(), eagle: eagleGeometry(), heads: Object.fromEntries(FIGURES.map((f) => [f.id, headGeometry(f.id, hi ? 34 : 18)])) as Record<Figure, THREE.BufferGeometry> }), [hi]);
+  const M = useMemo(() => ({ stone: stone('#fff6e4'), podium: stone('#e4d8c0'), dark: stone('#efe4cd'), headStone: (() => { const t = mottled(); return new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.95 }); })() }), []);
+  const G = useMemo(() => ({ body: bodyGeometry(), lion: lionGeometry(), eagle: eagleGeometry(), heads: Object.fromEntries(FIGURES.map((f) => [f.id, headGeometry(f.id, hi ? 72 : 40)])) as Record<Figure, THREE.BufferGeometry> }), [hi]);
   const reliefs = useMemo(() => {
     const mk = (kind: 'dexiosis' | 'aslan', worn: number) => { const t = reliefTex(kind, worn); return new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(1.6, 1.6), roughness: 0.95 }); };
     return { dex: mk('dexiosis', 0), lion: mk('aslan', 0), anc: [mk('dexiosis', 2), mk('dexiosis', 4)] };
@@ -174,7 +182,7 @@ export function Monuments({ restoreEast, collected, placed, shadows, hi }: { res
                   {side > 0 && placed.some((p) => FRAGMENTS.find((x) => x.id === p)?.god === s.id) && <mesh position={[PODIUM.x1 + 0.06, 0.42, s.z]} rotation-y={rotY} material={glow}><boxGeometry args={[3, 0.5, 0.08]} /></mesh>}
                 </group>); })}
             {([['kartal', -3], ['aslan', -4], ['kartal', 3], ['aslan', 4]] as const).map(([kind, i]) => (
-              <mesh key={`${kind}${i}`} geometry={kind === 'aslan' ? G.lion : G.eagle} material={M.dark} position={[side * 92.5, PODIUM_TOP, i * STATUE.spacing - Math.sign(i) * 2.2]} rotation-y={rotY} scale={1.25} castShadow={shadows} receiveShadow />
+              <mesh key={`${kind}${i}`} geometry={kind === 'aslan' ? G.lion : G.eagle} material={M.headStone} position={[side * 92.5, PODIUM_TOP, i * STATUE.spacing - Math.sign(i) * 2.2]} rotation-y={rotY} scale={1.25} castShadow={shadows} receiveShadow />
             ))}
           </group>
         );

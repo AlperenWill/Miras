@@ -23,13 +23,15 @@ const slab = (p: Parts, x0: number, x1: number, z0: number, z1: number, y0: numb
 function scaleUV(g: THREE.BufferGeometry, su: number, sv: number) { const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); return g; }
 
 /* ===================== malzemeler ===================== */
-export interface Mats { lime: THREE.MeshStandardMaterial; cliff: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial; brick: THREE.MeshStandardMaterial; tile: THREE.MeshStandardMaterial; steel: THREE.MeshStandardMaterial; tyre: THREE.MeshStandardMaterial; yellow: THREE.MeshStandardMaterial; pave: THREE.MeshStandardMaterial }
+export interface Mats { lime: THREE.MeshStandardMaterial; cliff: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial; brick: THREE.MeshStandardMaterial; tile: THREE.MeshStandardMaterial; steel: THREE.MeshStandardMaterial; tyre: THREE.MeshStandardMaterial; yellow: THREE.MeshStandardMaterial; pave: THREE.MeshStandardMaterial; orgu: THREE.MeshStandardMaterial }
 export function useMats(): Mats {
   return useMemo(() => {
     const ls = stoneTex('hk-kesme', ['#d3c19e', '#c8b591', '#dacaa8', '#bfa982'], [26, 10], [60, 40]);
     // tuğla: yatay sıralar, araya yer yer sırlı (firuze) tuğla bantları (bezeme TEMSİLÎ)
-    const brick = canvasTex(256, 256, (g, r) => { g.fillStyle = '#9b6a4a'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 8) for (let x = -(y / 8 % 2) * 8; x < 256; x += 16) { const v = 0.8 + r() * 0.35; g.fillStyle = `rgb(${(176 * v) | 0},${(120 * v) | 0},${(84 * v) | 0})`; g.fillRect(x + 1, y + 1, 14, 6); } });
+    const brick = canvasTex(256, 256, (g, r) => { g.fillStyle = '#9b6a4a'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 8) for (let x = -(y / 8 % 2) * 8; x < 256; x += 16) { const v = 0.8 + r() * 0.35; g.fillStyle = `rgb(${(190 * v) | 0},${(140 * v) | 0},${(94 * v) | 0})`; g.fillRect(x + 1, y + 1, 14, 6); } });
     const tile = canvasTex(256, 128, (g) => { g.fillStyle = '#2f6f7a'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#d9c9a0'; g.lineWidth = 4; for (let x = 0; x < 256; x += 32) { g.beginPath(); g.moveTo(x, 64); g.lineTo(x + 16, 20); g.lineTo(x + 32, 64); g.lineTo(x + 16, 108); g.closePath(); g.stroke(); } g.fillStyle = '#1d4f58'; g.fillRect(0, 0, 256, 8); g.fillRect(0, 120, 256, 8); });
+    // gövde: 45° dönük, iç içe köşeli sırlı tuğla örgüsü (firuze ve lacivert; desen temsilî)
+    const orgu = canvasTex(512, 512, (g, r) => { const N = 64, c = 8; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = (x + y) & 31, v = (x - y + 64) & 31, a = Math.max(Math.abs(u - 15.5), Math.abs(v - 15.5)), t = a > 13 && a < 15 && !(u > 13 && u < 18) ? 1 : a > 8 && a < 10 && !(v > 13 && v < 18) ? 2 : a < 3 ? 1 : 0, k = 0.84 + r() * 0.28, q = t === 1 ? [58, 132, 140] : t === 2 ? [44, 62, 104] : [186, 134, 88]; g.fillStyle = `rgb(${(q[0] * k) | 0},${(q[1] * k) | 0},${(q[2] * k) | 0})`; g.fillRect(x * c, y * c, c, c); g.fillStyle = 'rgba(70,48,30,0.28)'; g.fillRect(x * c, y * c + c - 1, c, 1); g.fillRect(x * c + c - 1, y * c, 1, c); } });
     const pave = canvasTex(256, 256, (g, r) => { g.fillStyle = '#b9ab90'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 32) for (let x = 0; x < 256; x += 32) { const v = 0.85 + r() * 0.25; g.fillStyle = `rgb(${(205 * v) | 0},${(192 * v) | 0},${(166 * v) | 0})`; g.fillRect(x + 2, y + 2, 28, 28); } });
     return {
       lime: weather(new THREE.MeshStandardMaterial({ map: ls.map, bumpMap: ls.bump, bumpScale: 0.4, roughness: 0.9 }), -200),
@@ -41,6 +43,7 @@ export function useMats(): Mats {
         for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,250,235'},${r() * 0.12})`; g.fillRect(r() * 512, r() * 512, 1.5, 1.5); } }); return new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 1.5, roughness: 0.97 }); })(),
       dark: new THREE.MeshStandardMaterial({ color: '#3a3025', roughness: 1 }),
       brick: weather(new THREE.MeshStandardMaterial({ map: brick, roughness: 0.9 }), -200),
+      orgu: new THREE.MeshStandardMaterial({ map: orgu, roughness: 0.75 }),
       tile: new THREE.MeshStandardMaterial({ map: tile, roughness: 0.45 }),
       steel: new THREE.MeshStandardMaterial({ color: '#4c5257', roughness: 0.5, metalness: 0.6 }),
       tyre: new THREE.MeshStandardMaterial({ color: '#1c1c1c', roughness: 0.9 }),
@@ -67,8 +70,8 @@ export function Cliff({ m }: { m: Mats }) {
       const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(-w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, Math.PI, 0, true); s.lineTo(w / 2, 0); s.closePath();
       const cg = new THREE.ShapeGeometry(s, 5); cg.rotateY(Math.PI); const lean = Math.max(0, y - 4) * 0.12 + Math.sin(x * 0.11 + y * 0.2) * 0.8 + Math.sin(x * 0.03) * 3; cg.translate(x, y, CLIFF.z + lean - 0.25); caves.push(cg); }
     // kale surları ve burçlar kayalığın üstünde; saray kalıntısı
-    for (let x = -160; x < 160; x += 10) { const z = CLIFF.z + 6 + Math.sin(x * 0.05) * 2; slab(walls, x, x + 10.2, z, z + 2, CLIFF.top - 1, CLIFF.top + 5 + (x % 30 === 0 ? 2 : 0)); if (x % 40 === 0) { const t = new THREE.CylinderGeometry(3, 3.3, 10, 16); t.translate(x, CLIFF.top + 4, z + 1); walls.push(t); } }
-    slab(walls, -20, 18, CLIFF.z + 22, CLIFF.z + 40, CLIFF.top - 1, CLIFF.top + 9); slab(walls, -24, -16, CLIFF.z + 18, CLIFF.z + 24, CLIFF.top - 1, CLIFF.top + 13);
+    for (let x = -160; x < 160; x += 10) { const z = CLIFF.z + 6 + Math.sin(x * 0.05) * 2; slab(walls, x, x + 10.2, z, z + 2, CLIFF.top - 12, CLIFF.top + 5 + (x % 30 === 0 ? 2 : 0)); if (x % 40 === 0) { const t = new THREE.CylinderGeometry(3, 3.5, 21, 16); scaleUV(t, 6, 7); t.translate(x, CLIFF.top - 1.5, z + 1); walls.push(t); } }
+    slab(walls, -20, 18, CLIFF.z + 22, CLIFF.z + 40, CLIFF.top - 8, CLIFF.top + 9); slab(walls, -24, -16, CLIFF.z + 18, CLIFF.z + 24, CLIFF.top - 8, CLIFF.top + 13);
     return { rock: merge(rock), caves: merge(caves), walls: merge(walls) }; }, []);
   return <group>
     <mesh geometry={rock} material={m.cliff} receiveShadow castShadow />
@@ -147,19 +150,30 @@ export function Park({ m }: { m: Mats }) {
 }
 
 /* ===================== türbe ve taşıyıcı ===================== */
-/** Zeynel Bey Türbesi: silindirik tuğla gövde, sırlı bantlar, kubbe (içi sekizgen; bezeme TEMSİLÎ) */
+/** Zeynel Bey Türbesi: taş kaide, geometrik örgülü silindir gövde, sırlı kasnak ve dilimli şişkin kubbe (biçim gerçek fotoğraflardan; bezeme deseni ve ölçüler TEMSİLÎ) */
 export function Tomb({ m }: { m: Mats }) {
-  const g = useMemo(() => { const body = new THREE.CylinderGeometry(TOMB_R, TOMB_R, 9, 40); body.translate(0, 4.5, 0); scaleUV(body, 6, 3);
-    const drum = new THREE.CylinderGeometry(TOMB_R * 0.82, TOMB_R * 0.9, 1.6, 40); drum.translate(0, 9.8, 0); scaleUV(drum, 5, 0.6);
-    const dome = new THREE.SphereGeometry(TOMB_R * 0.82, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2); dome.scale(1, 0.85, 1); dome.translate(0, 10.6, 0); scaleUV(dome, 5, 2);
-    const band = new THREE.CylinderGeometry(TOMB_R + 0.03, TOMB_R + 0.03, 1.6, 40, 1, true); band.translate(0, 6.6, 0); scaleUV(band, 7, 1);
-    const band2 = band.clone(); band2.translate(0, -3.6, 0);
-    const door = new THREE.PlaneGeometry(1.5, 2.6); door.translate(0, 1.4, TOMB_R + 0.04);
-    return { brick: merge([body, drum, dome]), tile: merge([band, band2]), door }; }, []);
+  const g = useMemo(() => { const R = TOMB_R, brick: Parts = [], tile: Parts = [], lime: Parts = [], dark: Parts = [];
+    const cyl = (out: Parts, r0: number, r1: number, y0: number, y1: number, su = 0, sv = 0, open = false) => { const c = new THREE.CylinderGeometry(r1, r0, y1 - y0, 48, 1, open); c.translate(0, (y0 + y1) / 2, 0); scaleUV(c, su || r0 * 2, sv || (y1 - y0) / 3); out.push(c); };
+    cyl(lime, R + 0.28, R + 0.28, 0, 1.15); cyl(lime, R + 0.28, R + 0.02, 1.15, 1.35);
+    const body = new THREE.CylinderGeometry(R, R, 7.1, 48, 1, true); body.translate(0, 4.9, 0); scaleUV(body, 6, 1.6);
+    cyl(brick, R, R, 8.45, 9.2, 5, 0.3); cyl(brick, R + 0.14, R + 0.14, 9.2, 9.4, 5, 0.1); cyl(brick, R + 0.1, R * 0.86, 9.4, 9.75, 5, 0.2); cyl(brick, R * 0.84, R * 0.84, 9.75, 11.6, 5, 0.8); cyl(tile, R * 0.85, R * 0.85, 10.1, 11.2, 7, 1, true); cyl(brick, R * 0.9, R * 0.9, 11.6, 11.8, 5, 0.1);
+    // kubbe: kasnaktan taşan soğan profili ve 24 dilim
+    const prof: [number, number][] = [[0.86, 0], [0.93, 0.5], [0.955, 1.1], [0.94, 1.7], [0.87, 2.4], [0.74, 3.05], [0.55, 3.6], [0.32, 4], [0.12, 4.2], [0, 4.28]];
+    const dome = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r * R, 11.8 + y)), 96), p = dome.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + 0.035 * Math.pow(Math.abs(Math.cos(a * 12)), 6); p.setXYZ(i, x * k, p.getY(i), z * k); } dome.computeVertexNormals(); scaleUV(dome, 6, 2); brick.push(dome);
+    const al = new THREE.CylinderGeometry(0.03, 0.06, 0.9, 6); al.translate(0, 16.4, 0); dark.push(al);
+    // kapı: gövdeden taşan çerçeve, sırlı alınlık, sivri kemerli açıklık ve basamaklar
+    const arch = (w: number, h: number) => { const s = new THREE.Shape(), r = w / 2; s.moveTo(-r, 0); s.lineTo(-r, h - r * 1.2); s.quadraticCurveTo(-r, h - r * 0.3, 0, h); s.quadraticCurveTo(r, h - r * 0.3, r, h - r * 1.2); s.lineTo(r, 0); s.closePath(); return s; };
+    slab(lime, -1.35, 1.35, R - 0.7, R + 0.22, 1.1, 6.3, 2); const pn = new THREE.PlaneGeometry(2.3, 1.1); pn.translate(0, 5.6, R + 0.235); tile.push(pn);
+    const d1 = new THREE.ShapeGeometry(arch(1.7, 3.7), 8); d1.translate(0, 1.2, R + 0.235); const d2 = new THREE.ShapeGeometry(arch(1.1, 2.3), 8); d2.translate(0, 1.2, R + 0.25); dark.push(d2); scaleUV(d1, 0.5, 0.5); brick.push(d1);
+    for (let i = 0; i < 5; i++) slab(lime, -1.5, 1.5, R + 0.2, R + 0.2 + (5 - i) * 0.32, i * 0.23, (i + 1) * 0.23, 1.5);
+    return { body, brick: merge(brick), tile: merge(tile), lime: merge(lime), dark: merge(dark) }; }, []);
   return <group>
+    <mesh geometry={g.body} material={m.orgu} castShadow receiveShadow />
     <mesh geometry={g.brick} material={m.brick} castShadow receiveShadow />
     <mesh geometry={g.tile} material={m.tile} castShadow />
-    <mesh geometry={g.door} material={m.dark} />
+    <mesh geometry={g.lime} material={m.lime} castShadow receiveShadow />
+    <mesh geometry={g.dark} material={m.dark} />
   </group>;
 }
 /** Tekerlekli modüler taşıyıcı: çelik platform, sıra sıra tekerlek, sarı modüller */

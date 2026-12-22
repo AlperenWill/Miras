@@ -30,3 +30,4 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 ## Model notları
 - **Gedik:** Sırttaki gedik, güneşin gedikte görünebileceği kadar derin yapıldı; öteki günlerde güneş sırtın arkasında kalır.
 - **Işık:** Gün doğumu ışığı duvarların içinden geçip iç duvarı turuncuya boyuyordu; yönlü ışık kısıldı, içeriyi hüzme aydınlatıyor.
+- **Türbe (Aralık 2026):** Kare gövde ve kubbeyle kasnak arasındaki boşluk düzeltildi. Yapı fotoğraflardaki gibi sekizgen, iki kademeli ve kurşun kubbeli oldu; yanına iki küçük kubbeli kanat ve sekizgen ışık kulesi eklendi. Biçim [Kültür Portalı](https://www.kulturportali.gov.tr) fotoğraflarına bakılarak çizildi, ölçüler yaklaşık.

@@ -1,13 +1,13 @@
 /**
  * Cizre Kırmızı Medrese — 3B modeller: avlunun çevresinde altı taş, üstü kırmızı tuğla kanatlar; kuzeyde eyvanlı cami ve tuğla kubbe,
- * batıda küçük kubbeli türbe, doğu ve batıda öğrenci odalarının kemerli kapıları, güneyde taç kapı; avludaki üç tuğla pano.
+ * batıda küçük kubbeli türbe, avlu yüzlerinde sivri kemerli derin eyvanlar, güneyde taç kapı, ortada kuyu; avludaki üç tuğla pano.
  * Ölçüler, oda düzeni ve tuğla desenleri TEMSİLÎDİR (docs/CIZRE.md).
  */
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bx, groundTex, mountainGeo, stoneTex, weather } from '../shared/scenery';
-import { COURT, GATE, PATCHES, SHELL_RECT, STONE_H, WALL_H, type Dir, type Patch } from './site';
+import { COURT, GATE, PATCHES, SHELL_RECT, WALL_H, WELL, type Dir, type Patch } from './site';
 
 export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
 function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D, r: () => number) => void, seed = 5) {
@@ -17,48 +17,61 @@ function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D, r: 
 const merge = (parts: THREE.BufferGeometry[]) => mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)))!;
 type Parts = THREE.BufferGeometry[];
 const slab = (p: Parts, x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, s = 2) => { if (x1 - x0 < 0.01 || z1 - z0 < 0.01 || y1 - y0 < 0.01) return; const g = bx(x1 - x0, y1 - y0, z1 - z0, s); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); p.push(g); };
-function arch(w: number, h: number) { const s = new THREE.Shape(), r = w / 2, sp = h - r; s.moveTo(-r, 0); s.lineTo(-r, sp); s.absarc(0, sp, r, Math.PI, 0, true); s.lineTo(r, 0); s.closePath(); return s; }
 const S = SHELL_RECT, C = COURT;
 
-export interface Mats { brick: THREE.MeshStandardMaterial; stone: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial; pave: THREE.MeshStandardMaterial; wood: THREE.MeshStandardMaterial }
+export interface Mats { brick: THREE.MeshStandardMaterial; stone: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial; pave: THREE.MeshStandardMaterial; wood: THREE.MeshStandardMaterial; basalt: THREE.MeshStandardMaterial }
 export function useMats(): Mats {
   return useMemo(() => {
-    const brick = canvasTex(256, 256, (g, r) => { g.fillStyle = '#cdb9a0'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 16) for (let x = -((y / 16) % 2) * 16; x < 256; x += 32) { const v = 0.82 + r() * 0.3; g.fillStyle = `rgb(${(168 * v) | 0},${(72 * v) | 0},${(52 * v) | 0})`; g.fillRect(x + 1.5, y + 1.5, 29, 13); } for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(0,0,0,${r() * 0.12})`; g.fillRect(r() * 256, r() * 256, 1.5, 1.5); } });
+    const brick = canvasTex(256, 256, (g, r) => { g.fillStyle = '#a8917a'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 16) for (let x = -((y / 16) % 2) * 16; x < 256; x += 32) { const v = 0.82 + r() * 0.3; g.fillStyle = `rgb(${(150 * v) | 0},${(70 * v) | 0},${(52 * v) | 0})`; g.fillRect(x + 1.5, y + 1.5, 29, 13); } for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(0,0,0,${r() * 0.12})`; g.fillRect(r() * 256, r() * 256, 1.5, 1.5); } });
     const st = stoneTex('cizre-moloz', ['#a69a86', '#9a8e7a', '#b2a690', '#8f8470'], [22, 20], [30, 40]);
-    const pave = canvasTex(256, 256, (g, r) => { g.fillStyle = '#9c8f7c'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 32) for (let x = 0; x < 256; x += 32) { const v = 0.85 + r() * 0.25; g.fillStyle = `rgb(${(190 * v) | 0},${(176 * v) | 0},${(150 * v) | 0})`; g.fillRect(x + 2, y + 2, 28, 28); } });
+    const pave = canvasTex(256, 256, (g, r) => { g.fillStyle = '#9c8f7c'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 32) for (let x = 0; x < 256; x += 32) { const v = 0.85 + r() * 0.25; g.fillStyle = `rgb(${(158 * v) | 0},${(152 * v) | 0},${(146 * v) | 0})`; g.fillRect(x + 2, y + 2, 28, 28); } });
     pave.repeat.set(14, 14);
     return {
-      brick: weather(new THREE.MeshStandardMaterial({ map: brick, roughness: 0.9 })),
+      brick: weather(new THREE.MeshStandardMaterial({ map: brick, color: '#b3a49c', roughness: 0.92 })),
       stone: weather(new THREE.MeshStandardMaterial({ map: st.map, bumpMap: st.bump, bumpScale: 0.6, roughness: 0.94 })),
       dark: new THREE.MeshStandardMaterial({ color: '#2a1d16', roughness: 1 }),
       pave: new THREE.MeshStandardMaterial({ map: pave, roughness: 0.95 }),
-      wood: new THREE.MeshStandardMaterial({ color: '#5b3f28', roughness: 0.85 }),
+      wood: new THREE.MeshStandardMaterial({ color: '#7a2a20', roughness: 0.8 }),
+      basalt: new THREE.MeshStandardMaterial({ map: st.map, bumpMap: st.bump, bumpScale: 0.8, color: '#7d7874', roughness: 0.95 }),
     };
   }, []);
 }
 
-/** Kanatlar: dört yanda oda sıraları (avluya bakan yüzde kemerli kapılar), kuzeyde cami ve kubbe, batıda türbe, güneyde taç kapı */
+/** Sivri kemer eğrisi: (0,0) tabanlı açıklık yolu */
+function sivri<Tp extends THREE.Path>(s: Tp, u: number, w: number, h: number): Tp { const r = w / 2, sp = h - r * 1.15; s.moveTo(u - r, 0); s.lineTo(u - r, sp); s.quadraticCurveTo(u - r, sp + r * 0.75, u, h); s.quadraticCurveTo(u + r, sp + r * 0.75, u + r, sp); s.lineTo(u + r, 0); return s; }
+/** Avlu yüzleri: her yüzde sivri kemerli eyvanlar [u, genişlik, yükseklik]; u yüz boyunca (soldan sağa, bakana göre). Tuğla panoların yeri dolu kalır */
+const DEPTH = 1.9, EYV: { at: [number, number]; ry: number; half: number; list: [number, number, number][]; h: number }[] = [
+  { at: [0, C.z0], ry: 0, half: 10, h: WALL_H + 1.2, list: [[-6.4, 3.2, 4.6], [0, 5, 6.6]] },
+  { at: [0, C.z1], ry: Math.PI, half: 10, h: WALL_H, list: [[-6.4, 3.2, 4.6], [6.4, 3.2, 4.6]] },
+  { at: [C.x0, 0], ry: Math.PI / 2, half: 8, h: WALL_H, list: [[-5.4, 3.2, 4.6], [-1.2, 3.4, 5.8], [5.6, 3, 4.6]] },
+  { at: [C.x1, 0], ry: -Math.PI / 2, half: 8, h: WALL_H, list: [[-5.4, 3.2, 4.6], [5.4, 3, 4.6]] },
+];
+/** Kanatlar: altı taş, üstü kırmızı tuğla; avlu yüzünde derin eyvanlar (gerçek fotoğraflardaki düzene göre), güneyde açık taç kapı */
 export function Madrasa({ m }: { m: Mats }) {
-  const g = useMemo(() => { const stone: Parts = [], brick: Parts = [], dark: Parts = [], gx = GATE.w / 2;
-    const block = (x0: number, x1: number, z0: number, z1: number, h = WALL_H) => { slab(stone, x0, x1, z0, z1, -0.5, STONE_H, 2.5); slab(brick, x0, x1, z0, z1, STONE_H, h, 2); slab(stone, x0 - 0.1, x1 + 0.1, z0 - 0.1, z1 + 0.1, h, h + 0.3, 1.5); };
-    block(S.x0, C.x0, S.z0, S.z1); block(C.x1, S.x1, S.z0, S.z1);   // batı, doğu kanatları
-    block(C.x0, C.x1, S.z0, C.z0, WALL_H + 1.2);   // kuzey: cami
-    block(C.x0, -gx, C.z1, S.z1); block(gx, C.x1, C.z1, S.z1); slab(brick, -gx, gx, C.z1, S.z1, 4.2, WALL_H, 2); slab(stone, -gx - 0.1, gx + 0.1, C.z1 - 0.1, S.z1 + 0.1, WALL_H, WALL_H + 0.3, 1.5);   // güney ve kapı üstü
-    // taç kapı çerçevesi (dışa taşan)
-    slab(stone, -3.4, 3.4, S.z1, S.z1 + 0.8, -0.5, WALL_H + 1.6, 2);
-    { const a = new THREE.ShapeGeometry(arch(GATE.w, 4.2), 10); a.translate(0, 0, S.z1 + 0.82); dark.push(a); }
-    // avluya bakan kemerli kapılar
-    const door = (x: number, z: number, ry: number, w = 1.4, h = 2.6) => { const d = new THREE.ShapeGeometry(arch(w, h), 8); d.rotateY(ry); d.translate(x, 0, z); dark.push(d); };
-    for (const z of [-5, -2, 2, 5]) { if (z !== 2) door(C.x1 - 0.02, z, -Math.PI / 2); if (Math.abs(z - 5) > 0.1 && Math.abs(z + 2) > 0.1) door(C.x0 + 0.02, z, Math.PI / 2); }
-    door(C.x0 + 0.02, 5, Math.PI / 2, 1.8, 3.2);   // türbe kapısı
-    door(0, C.z0 + 0.02, 0, 5, 6.2);   // cami eyvanı
-    door(-7, C.z0 + 0.02, 0, 1.4, 2.6);
-    // üst kat pencereleri (avlu yüzleri)
-    for (const z of [-5, 5]) for (const [x, ry] of [[C.x1 - 0.02, -Math.PI / 2], [C.x0 + 0.02, Math.PI / 2]] as const) { const w = new THREE.ShapeGeometry(arch(0.8, 1.3), 6); w.rotateY(ry); w.translate(x, 4.6, z); dark.push(w); }
-    return { stone: merge(stone), brick: merge(brick), dark: merge(dark) }; }, []);
+  const g = useMemo(() => { const stone: Parts = [], brick: Parts = [], dark: Parts = [], wood: Parts = [], gx = GATE.w / 2, D = DEPTH, PL = 0.7;
+    const block = (x0: number, x1: number, z0: number, z1: number, h = WALL_H) => { slab(stone, x0, x1, z0, z1, -0.5, PL, 2.5); slab(brick, x0, x1, z0, z1, PL, h, 2); };
+    const cap = (x0: number, x1: number, z0: number, z1: number, h: number) => slab(brick, x0 - 0.12, x1 + 0.12, z0 - 0.12, z1 + 0.12, h, h + 0.28, 1.5);
+    block(S.x0, C.x0 - D, S.z0, S.z1); block(C.x1 + D, S.x1, S.z0, S.z1); block(C.x0 - D, C.x1 + D, S.z0, C.z0 - D, WALL_H + 1.2);
+    block(C.x0 - D, -gx - 0.6, C.z1 + D, S.z1); block(gx + 0.6, C.x1 + D, C.z1 + D, S.z1);
+    cap(S.x0, C.x0, S.z0, S.z1, WALL_H); cap(C.x1, S.x1, S.z0, S.z1, WALL_H); cap(C.x0, C.x1, S.z0, C.z0, WALL_H + 1.2); cap(C.x0, C.x1, C.z1, S.z1, WALL_H);
+    // köşe dolguları ve kapı geçidinin yan duvarları
+    for (const sx of [-1, 1]) for (const [z0, z1] of [[C.z0 - D, C.z0], [C.z1, C.z1 + D]] as const) slab(brick, sx < 0 ? C.x0 - D : C.x1, sx < 0 ? C.x0 : C.x1 + D, z0, z1, -0.3, WALL_H, 2);
+    // avlu yüzleri: kemer boşluklu kalın duvar, arkada tuğla niş, nişte ahşap kapı ve küçük pencere
+    for (const F of EYV) { const put = (q: THREE.BufferGeometry, out: Parts) => { q.rotateY(F.ry); q.translate(F.at[0], 0, F.at[1]); out.push(q); }, south = F.ry === Math.PI, L = [...F.list, ...(south ? [[0, GATE.w, 4.2] as [number, number, number]] : [])].sort((a, b) => a[0] - b[0]);
+      const sh = new THREE.Shape(); sh.moveTo(-F.half, 0); for (const [u, w, h] of L) { const r = w / 2, sp = h - r * 1.15; sh.lineTo(u - r, 0); sh.lineTo(u - r, sp); sh.quadraticCurveTo(u - r, sp + r * 0.75, u, h); sh.quadraticCurveTo(u + r, sp + r * 0.75, u + r, sp); sh.lineTo(u + r, 0); } sh.lineTo(F.half, 0); sh.lineTo(F.half, F.h); sh.lineTo(-F.half, F.h); sh.closePath();
+      const w = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false, curveSegments: 10 }); w.translate(0, 0, -D); const uv = w.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2, uv.getY(i) / 2); put(w, brick);
+      for (const [u, ww, h] of F.list) { const big = h > 6, dw = big ? 1.7 : 1.1, dh = big ? 2.6 : 2, fr = new THREE.ShapeGeometry(sivri(new THREE.Shape(), u, dw + 0.4, dh + 0.7), 8), dr = new THREE.PlaneGeometry(dw, dh), wi = new THREE.ShapeGeometry(sivri(new THREE.Shape(), 0, 0.6, 1), 6); fr.translate(0, 0, -D + 0.02); dr.translate(u, dh / 2, -D + 0.04); wi.translate(u, dh + 0.95, -D + 0.03); put(fr, dark); put(dr, wood); if (h > 5) put(wi, dark);
+        const fl = new THREE.PlaneGeometry(ww, D); fl.rotateX(-Math.PI / 2); fl.translate(u, 0.03, -D / 2); put(fl, stone); } }
+    // taç kapı: dışa taşan taş çerçeve, içinden geçilen sivri kemerli açıklık (önceden koyu levhayla kapalıydı)
+    { const sh = new THREE.Shape(), r = gx, h = 4.2, sp = h - r * 1.15; sh.moveTo(-3.4, -0.5); sh.lineTo(-r, -0.5); sh.lineTo(-r, sp); sh.quadraticCurveTo(-r, sp + r * 0.75, 0, h); sh.quadraticCurveTo(r, sp + r * 0.75, r, sp); sh.lineTo(r, -0.5); sh.lineTo(3.4, -0.5); sh.lineTo(3.4, WALL_H + 1.6); sh.lineTo(-3.4, WALL_H + 1.6); sh.closePath();
+      const z0 = C.z1 + D, p = new THREE.ExtrudeGeometry(sh, { depth: S.z1 + 0.8 - z0, bevelEnabled: false, curveSegments: 10 }); p.translate(0, 0, z0); const uv = p.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2, uv.getY(i) / 2); stone.push(p);
+      slab(stone, -3.6, 3.6, S.z1 - 0.2, S.z1 + 0.95, WALL_H + 1.6, WALL_H + 1.95, 2); }
+    // avluda bazalt kuyu bileziği
+    const well = new THREE.CylinderGeometry(WELL.r, WELL.r + 0.05, 0.95, 8), uw = well.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uw.count; i++) uw.setXY(i, uw.getX(i) * 3, uw.getY(i) * 0.4); well.translate(WELL.x, 0.47, WELL.z);
+    return { stone: merge(stone), brick: merge(brick), dark: merge(dark), wood: merge(wood), well }; }, []);
   // cami kubbesi ve türbe kubbesi (tuğla), kasnaklar
   const domes = useMemo(() => { const p: Parts = [];
-    const dome = (x: number, z: number, r: number, y: number) => { const drum = new THREE.CylinderGeometry(r, r, 1.2, 8); drum.rotateY(Math.PI / 8); drum.translate(x, y + 0.6, z); p.push(drum); const d = new THREE.SphereGeometry(r * 0.96, 28, 10, 0, Math.PI * 2, 0, Math.PI / 2); d.translate(x, y + 1.2, z);
+    const dome = (x: number, z: number, r: number, y: number) => { const drum = new THREE.CylinderGeometry(r * 1.07, r * 1.07, 1.2, 8); { const u = drum.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * r * 3, u.getY(i) * 0.6); } drum.rotateY(Math.PI / 8); drum.translate(x, y + 0.6, z); p.push(drum); const d = new THREE.SphereGeometry(r * 0.96, 28, 10, 0, Math.PI * 2, 0, Math.PI / 2); d.translate(x, y + 1.2, z);
       const uv = d.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * r * 3, uv.getY(i) * r * 0.8); p.push(d); };
     dome(0, (S.z0 + C.z0) / 2, 4.2, WALL_H + 1.5); dome((S.x0 + C.x0) / 2, 5, 2.2, WALL_H + 0.3);
     return merge(p); }, []);
@@ -66,6 +79,8 @@ export function Madrasa({ m }: { m: Mats }) {
     <mesh geometry={g.stone} material={m.stone} castShadow receiveShadow />
     <mesh geometry={g.brick} material={m.brick} castShadow receiveShadow />
     <mesh geometry={g.dark} material={m.dark} />
+    <mesh geometry={g.wood} material={m.wood} />
+    <mesh geometry={g.well} material={m.basalt} castShadow receiveShadow />
     <mesh geometry={domes} material={m.brick} castShadow receiveShadow />
     <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, (C.z0 + C.z1) / 2]} receiveShadow><planeGeometry args={[C.x1 - C.x0, C.z1 - C.z0]} /><primitive object={m.pave} attach="material" /></mesh>
   </group>;
@@ -102,8 +117,10 @@ export function Ground() {
 }
 /** Çevre: düz damlı evler (yürünmez, uzakta) */
 export function Town({ m }: { m: Mats }) {
-  const geo = useMemo(() => { const r = rng(9), p: Parts = []; for (let i = 0; i < 70; i++) { const a = r() * Math.PI * 2, d = 34 + r() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (z > 0 && Math.abs(x) < 26 && z < 40) continue; const w = 6 + r() * 6, dd = 6 + r() * 5, h = 3.5 + r() * 4; slab(p, x - w / 2, x + w / 2, z - dd / 2, z + dd / 2, -0.3, h, 2.5); } return merge(p); }, []);
-  return <mesh geometry={geo} material={m.stone} castShadow receiveShadow />;
+  const geo = useMemo(() => { const r = rng(9), p: Parts = [], d: Parts = []; for (let i = 0; i < 70; i++) { const a = r() * Math.PI * 2, dd0 = 34 + r() * 90, x = Math.cos(a) * dd0, z = Math.sin(a) * dd0; if (z > 0 && Math.abs(x) < 26 && z < 40) continue; const w = 6 + r() * 6, dd = 6 + r() * 5, n = r() < 0.55 ? 1 : 2, h = n * 3 + 0.4; slab(p, x - w / 2, x + w / 2, z - dd / 2, z + dd / 2, -0.3, h, 2.5);
+      slab(p, x - w / 2 - 0.12, x + w / 2 + 0.12, z - dd / 2 - 0.12, z + dd / 2 + 0.12, h, h + 0.35, 1.5);
+      for (let f = 0; f < n; f++) for (const s of [-1, 1]) { for (let u = -w / 2 + 1.3; u < w / 2 - 0.9; u += 2.1) { const q = new THREE.PlaneGeometry(0.8, 1.2); if (s < 0) q.rotateY(Math.PI); q.translate(x + u, f * 3 + 1.75, z + s * (dd / 2 + 0.02)); d.push(q); } for (let u = -dd / 2 + 1.3; u < dd / 2 - 0.9; u += 2.1) { const q = new THREE.PlaneGeometry(0.8, 1.2); q.rotateY((s * Math.PI) / 2); q.translate(x + s * (w / 2 + 0.02), f * 3 + 1.75, z + u); d.push(q); } } } return { p: merge(p), d: merge(d) }; }, []);
+  return <group><mesh geometry={geo.p} material={m.stone} castShadow receiveShadow /><mesh geometry={geo.d} material={m.dark} /></group>;
 }
 export function Hills() {
   const list = useMemo(() => { const r = rng(41), out: { p: [number, number, number]; g: THREE.BufferGeometry }[] = [];

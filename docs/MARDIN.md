@@ -34,3 +34,4 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 - **Başlangıç:** İlk hâlinde oyuncu bir cephenin 2 m önünde başlıyordu; merdivenleri gören bir yere alındı.
 - **Taç kapı:** Nişin üstü düz siyah bir boşluk gibi görünüyordu. Yıldız tonoz desenli bir yüzle değiştirildi; havada duran mukarnas blokları kaldırıldı.
 - **Ova:** Soluk rengi ve yakın pusu yüzünden seçilmiyordu. Tarla renkleri koyulaştırıldı, pus uzaklığı artırıldı.
+- **Kale kayalığı (Aralık 2026):** Yamaç taş duvar örgüsüyle kaplıydı; tabakalı doğal kaya dokusu yapıldı. Havada kalan sur ve burç dipleri kayaya indirildi.
