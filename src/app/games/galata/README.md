@@ -23,9 +23,9 @@ src/app/games/galata/
   panorama.ts           bakış noktaları, gerçek koordinattan pusula yönü, kaba su maskesi (saf, test edilir)
   TowerExterior.tsx     kulenin dış görünüşü (prosedürel)
   textures.ts           1K prosedürel taş dokusu + normal haritası, arma çizimleri
-  AudioManager.ts       kat bazlı sentezlenmiş ses ve çapraz geçiş, tr-TR anlatım
+  AudioManager.ts       kat bazlı sentezlenmiş ses ve çapraz geçiş (konuşma yok)
   device.ts             kademe, pil tasarrufu, WebGL algılama
-  Fallback.tsx          WebGL yoksa fotoğraf + sesli anlatım
+  Fallback.tsx          WebGL yoksa fotoğraf + yazılı anlatım
 src/app/pages/GalataPage.tsx   rota; tests/galata.test.ts
 ```
 
@@ -51,6 +51,8 @@ Kısa tutulan nefes cezasız tekrarlanır. Kaydıramayanlar için ekranda "basam
 - Sokakların adı ve kuleden çıkış **yönü gerçektir** (Overture/OSM yol çizgileri); oyunda her biri düz çizgidir. Galip Dede gerçekte kuleye doğrudan bağlanmaz, Şahkapısı Sokağı'ndan geçilir. Genişlik, uzunluk ve meydan dairesi (yarıçap 24 m) **tahmindir**.
 - Dükkânlar kulenin çevresindeki **gerçek işletmelerdir** (`dukkanlar.ts`, 122 işletme + Ceneviz Cafe): ad ve adres [Overture Maps Places](https://docs.overturemaps.org/guides/places/) 2026-12-16 sürümünden, tür verinin kategorisine bakılarak elle yazıldı, sıra ve kaldırım gerçek konumdan (`scripts/galata_dukkanlar.py`). Aralıklar açıldığı için metre metre aynı yerde değildir; aynı türdekiler aynı vitrin çizimlerini paylaşır. **Cephe, vitrin ve tabela tasarımı temsilîdir**, logo kullanılmaz. Bir işletme kapanmış ya da taşınmış olabilir (tek tek doğrulanmadı). Haritada adı olmayan cepheler tabelasızdır. Simit arabası temsilîdir; Galata Mevlevîhanesi gerçekte kuleden ~400 m uzaktadır, Galip Dede Caddesi'nin ucuna kondu.
 - Kalabalık uğultusu, martılar ve sokak müziği notaları Web Audio ile sentezlenir (ses dosyası yok).
+- **İnsanlar:** 12 gövde (`public/galata-kulesi/insan/k<i>.bin/.webp`), [MakeHuman](https://github.com/makehumancommunity/makehuman) CC0 beden verisinden Blender'da üretilir (`scripts/blender/galata_insan.py`, ardından `scripts/galata_insan_paket.py`): kıyafet, saç, başörtüsü, şapka, sırt çantası ve telefon ayrı parçalardır; renkler kişiye göre değişir. Kişiler kurgusaldır.
+- İnsan hareketleri kodla üretilir (`insan/hareket.ts`: 13 klip; basan ayak yerde durur), kim nerede ne yapıyor `insan/plan.ts`, çizim `insan/Kalabalik.tsx` (yakında ~7000, ortada ~1100, uzakta ~340 üçgen; iskelet ekran kartında).
 - Meydanın telefondaki performansı (kalabalık, cepheler) **ölçülmedi**.
 
 ## Şanlıurfa ile tutarlılık
@@ -58,7 +60,7 @@ Kısa tutulan nefes cezasız tekrarlanır. Kaydıramayanlar için ekranda "basam
 |---|---|---|
 | Bağımsız oyun, kendi döngüsü | ✓ | ✓ |
 | Şiddetsiz, sakin keşif; toplama | ✓ 3 hatıra taşı | ✓ 4 dükkân, 3 arma, 4 vitrin, 4 manzara |
-| Rehber anlatımı | NPC diyalogları (yazılı) | Bilgi kartı + tr-TR sesli anlatım |
+| Rehber anlatımı | NPC diyalogları (yazılı) | Bilgi kartı (yazılı; sesli okuma yok) |
 | Ortam sesi | Yüzeye göre ayak sesi, kalabalık, martı | Kat bazlı: kalabalık + sokak müziği (meydan), damla, ayak sesi + nefes, oda tonu, rüzgâr + martı |
 | Kamera | ✗ birinci şahıs **serbest fareyle bakış** | ✓ her bölümde kilitli/önayarlı |
 | Yükleme | Three.js CDN'den (internet gerekir) | Uygulama içinde, CDN yok |
@@ -73,7 +75,7 @@ Kısa tutulan nefes cezasız tekrarlanır. Kaydıramayanlar için ekranda "basam
 - **HDRI dosyası yok.** Gün batımı ortam haritası sahnede üretilir (drei `Environment` + `Lightformer`), gökyüzü drei `Sky` shader'ıdır.
 - **Hacimsel ışık taklittir.** Merdivende üstel sis + toplamalı ışık konileri kullanıldı; gerçek ışın yürütmeli (raymarch) hacimsel ışık mobilde pahalıdır.
 - **360° fotoğraf yok.** WebGL'siz yedek, Vikipedi/Wikimedia Commons fotoğraflarını sırayla gösterir ve metni tr-TR okur.
-- **Ses dosyası yok.** Tüm sesler Web Audio ile sentezlenir; anlatım tarayıcının konuşma sentezidir (cihazda Türkçe ses yoksa yalnızca altyazı).
+- **Ses dosyası yok.** Tüm sesler Web Audio ile sentezlenir. Sesli anlatım kapatıldı; metinler ekranda okunur.
 - Şehir dokusu ve kıyı çizgisi **kabadır** (blok kutular, elle yaklaşık su maskesi); yalnızca 4 bakış noktasının yönleri gerçek koordinatlardan hesaplanır.
 
 ## Dış cephe ayrıntıları (fotoğraflardan tahmin)
@@ -108,9 +110,9 @@ Geliştirme ortamında yalnızca ekran kartsız tarayıcıda (swiftshader, ~9 FP
 - [ ] Zindanda gölge kapalı (spot ışığı `castShadow={false}`), terasta açık; `?q=low` ve pil < %20 iken terasta da kapalı
 - [ ] Zindan: parmakla sürükleme feneri yönlendiriyor, ileri/geri düğmeleri basılı tutulunca yürüyor
 - [ ] Merdiven: W ya da joystick ile basamaklar çıkılıyor; nefes azalınca yavaşlıyor, durunca ve pencere önünde doluyor; pencereye bakınca kart açılıyor
-- [ ] Sergi: vitrine yaklaşınca kamera kilitleniyor ve anlatım başlıyor; "Devam" kilidi açıyor
+- [ ] Sergi: vitrine yaklaşınca kamera kilitleniyor; "Devam" kilidi açıyor
 - [ ] Teras: balkonda yürünüyor; noktaya bakınca (dürbünle daha kolay) kart açılıyor; dördü bulununca "Turu bitir"
-- [ ] Ses ilk dokunuştan sonra başlıyor; meydanda kalabalık uğultusu duyuluyor, kapıdan girince söner; sessize alma anlatımı da durduruyor; iOS'ta sessiz mod anahtarı
+- [ ] Ses ilk dokunuştan sonra başlıyor; meydanda kalabalık uğultusu duyuluyor, kapıdan girince söner; hiçbir yerde konuşma sesi yok; iOS'ta sessiz mod anahtarı
 - [ ] WebGL kapalı tarayıcıda fotoğraf + "Dinle" çalışıyor
 - [ ] Dikey tutulan telefonda yatay çevirme ipucu görünüyor
 - [ ] Bellek: bölümler arası geçişlerde (Safari) çökme yok

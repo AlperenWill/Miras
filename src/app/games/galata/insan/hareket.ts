@@ -1,0 +1,108 @@
+/**
+ * İnsan hareketleri (saf; React'a bağımlı değildir, test edilir). Her klip KARE karedir ve başa sarar.
+ * Pozlar kemiklerin dünya yönleriyle tanımlanır; bu yüzden aynı klip boyu ve kilosu farklı her gövdeye uyar.
+ * Kalça yüksekliği her karede basan ayağın tabanından çözülür (ayak yere gömülmez, havada kalmaz);
+ * bir adım çevriminde alınan yol (adim) basan ayağın geriye kayışından ölçülür, yürüyen kişi kaymaz.
+ */
+import { Matrix4, Quaternion, Vector3 } from 'three';
+
+export const KARE = 32;
+export const KLIPLER = ['yuru', 'yuruRahat', 'yuruYasli', 'yuruTelefon', 'dur', 'arkada', 'telefon', 'foto', 'bak', 'konus', 'dinle', 'otur', 'oturKonus'] as const;
+export type Klip = (typeof KLIPLER)[number];
+export const yuruyus = (k: Klip) => k.startsWith('yuru');
+/** scripts/blender/galata_insan.py KEMIK ile aynı sıra */
+const ANA = [-1, 0, 1, 2, 3, 2, 2, 5, 6, 7, 8, 9, 10, 0, 0, 13, 14, 15, 16, 17, 18];
+export const KEMIK_SAYISI = ANA.length;
+export const TABAN = 0.022;   // ayakkabı tabanı dinlenme pozunda y = 0'ın bu kadar altında
+const D = Math.PI / 180, TAU = Math.PI * 2;
+
+/** Çevrimsel yumuşak eğri: (faz, derece) noktalarından */
+function egri(pts: [number, number][], t: number) {
+  const n = pts.length; let i = 0; while (i < n && pts[i][0] <= t) i++;
+  const g = (k: number) => { const m = ((k % n) + n) % n; return [pts[m][0] + Math.floor(k / n), pts[m][1]]; }, p0 = g(i - 2), p1 = g(i - 1), p2 = g(i), p3 = g(i + 1);
+  const u = (t - p1[0]) / (p2[0] - p1[0]), h = p2[0] - p1[0], m1 = ((p2[1] - p0[1]) / (p2[0] - p0[0])) * h, m2 = ((p3[1] - p1[1]) / (p3[0] - p1[0])) * h, u2 = u * u, u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * p1[1] + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * p2[1] + (u3 - u2) * m2;
+}
+// 0 = topuk teması. Yürüyüş çözümlemesindeki tipik eğriler (derece): kalça, diz ve ayağın yere göre açısı
+const KALCA: [number, number][] = [[0, 27], [0.12, 22], [0.3, 6], [0.5, -12], [0.62, -4], [0.75, 18], [0.88, 30]];
+const DIZ: [number, number][] = [[0, 4], [0.12, 16], [0.3, 7], [0.42, 6], [0.55, 24], [0.7, 60], [0.82, 42], [0.94, 6]];
+const AYAK: [number, number][] = [[0, 18], [0.07, 1], [0.15, 0], [0.38, 0], [0.5, -22], [0.62, -52], [0.74, -24], [0.88, 8]];
+
+interface Poz { kalcaYaw: number; kalcaRoll: number; kay: number; gogus: [number, number, number]; bas: [number, number, number]; kol: [number, number][]; onkol: ([number, number] | Vector3)[]; el: (Vector3 | null)[]; uyluk: [number, number][]; diz: number[]; ayak: number[]; parmak: number[] }
+const V = (x: number, y: number, z: number) => new Vector3(x, y, z).normalize();
+/** one: öne açı, yana: dışa açı (derece); s: +1 sol, -1 sağ */
+const yon = (one: number, yana: number, s: number) => new Vector3(s * Math.sin(yana * D), -Math.cos(one * D) * Math.cos(yana * D), Math.sin(one * D) * Math.cos(yana * D));
+
+function poz(k: Klip, t: number): Poz {
+  const a = t * TAU, nefes = Math.sin(a) * 0.8;
+  const P: Poz = { kalcaYaw: 0, kalcaRoll: 0, kay: 0, gogus: [2 + nefes, 0, 0], bas: [0, 0, 0], kol: [[2, 9], [2, 9]], onkol: [[14, 4], [14, 4]], el: [null, null], uyluk: [[1, 4], [1, 4]], diz: [2, 2], ayak: [0, 0], parmak: [0, 0] };
+  if (yuruyus(k)) {
+    const [adim, kolS, egik] = k === 'yuru' ? [1.18, 1, 3] : k === 'yuruRahat' ? [1.06, 0.7, 2] : k === 'yuruYasli' ? [0.84, 0.55, 11] : [1, 0.6, 5];
+    for (const i of [0, 1]) {
+      const f = (t + i * 0.5) % 1, c = Math.cos(f * TAU);
+      P.uyluk[i] = [egri(KALCA, f) * adim, 1.5]; P.diz[i] = egri(DIZ, f) * (0.45 + 0.55 * adim); P.ayak[i] = egri(AYAK, f) * Math.min(1, adim); P.parmak[i] = f > 0.38 && f < 0.64 ? P.ayak[i] * 0.25 : P.ayak[i];
+      P.kol[i] = [-19 * c * kolS - 2, 8]; P.onkol[i] = [-19 * c * kolS + 16 + (1 - c) * 9 * kolS, 3];
+    }
+    P.kalcaYaw = -5 * Math.cos(a) * adim; P.kalcaRoll = 2.4 * Math.sin(a); P.kay = 0.014 * Math.sin(a); P.gogus = [egik, 5.5 * Math.cos(a) * adim, -1.2 * Math.sin(a)]; P.bas = [k === 'yuruYasli' ? 4 : 0, 0, 0];
+    if (k === 'yuruTelefon') { P.kol[1] = [24, 6]; P.onkol[1] = V(0.32, 0.42, 0.85); P.el[1] = V(0.1, 0.72, 0.68); P.bas = [24, -4, 0]; }
+    if (k === 'yuruYasli') for (const i of [0, 1]) { const s = i ? -1 : 1; P.kol[i] = [-30, 16]; P.onkol[i] = V(-s * 0.78, -0.5, -0.34); }   // eller arkada
+    return P;
+  }
+  // ayakta: ağırlık bir bacakta, yavaş salınım
+  const sal = Math.sin(a); P.kay = 0.018 + 0.006 * sal; P.kalcaRoll = -2.2; P.uyluk = [[1, 3], [9, 7]]; P.diz = [1, 14]; P.ayak = [0, 0]; P.gogus = [1.5 + nefes, 2 * sal, 1.6]; P.bas = [2, 7 * Math.sin(a) + 3 * Math.sin(2 * a), 0];
+  if (k === 'arkada') for (const i of [0, 1]) { const s = i ? -1 : 1; P.kol[i] = [-27, 17]; P.onkol[i] = V(-s * 0.8, -0.5, -0.32); }
+  if (k === 'telefon') { P.kol[1] = [26, 7]; P.onkol[1] = V(0.34, 0.5, 0.8); P.el[1] = V(0.12, 0.76, 0.64); P.bas = [27, -5 + 2 * sal, 0]; P.kol[0] = [4, 9]; P.onkol[0] = [18, 2]; }
+  if (k === 'foto') { for (const i of [0, 1]) { const s = i ? -1 : 1; P.kol[i] = [60, 16]; P.onkol[i] = V(-s * 0.4, 0.56, 0.72); P.el[i] = V(-s * 0.18, 0.95, 0.26); } P.gogus = [-5, 0, 0]; P.bas = [-13 + sal, 0, 0]; }
+  if (k === 'bak') { P.gogus = [-4 + nefes, 3 * sal, 0]; P.bas = [-27 + 3 * sal, 6 * Math.sin(a + 1), 0]; }
+  if (k === 'konus') { const b = Math.sin(3 * a) * 0.5 + Math.sin(2 * a + 1) * 0.5; P.kol[1] = [20 + 8 * b, 12]; P.onkol[1] = V(0.12 - 0.2 * b, 0.1 + 0.28 * b, 0.9); P.kol[0] = [8 + 4 * Math.sin(2 * a), 10]; P.onkol[0] = V(-0.25, -0.35 + 0.2 * Math.sin(3 * a + 2), 0.85); P.bas = [3 + 5 * Math.sin(3 * a), 6 * sal, 2 * Math.sin(2 * a)]; P.gogus = [3, 3 * Math.sin(2 * a), 0]; }
+  if (k === 'dinle') { P.bas = [4 + 5 * Math.max(0, Math.sin(3 * a)), 4 * sal, 4]; P.kol[0] = [10, 8]; P.onkol[0] = V(-0.6, 0.12, 0.72); P.kol[1] = [12, 8]; P.onkol[1] = V(0.62, 0.02, 0.76); }
+  if (k === 'otur' || k === 'oturKonus') {
+    P.kay = 0; P.kalcaRoll = 0; P.uyluk = [[82, 6], [83, 8]]; P.diz = [84, 74]; P.gogus = [4 + nefes, 2 * sal, 0]; P.bas = [5, 10 * sal, 0];
+    for (const i of [0, 1]) { const s = i ? -1 : 1; P.kol[i] = [24, 10]; P.onkol[i] = V(-s * 0.3, -0.12, 0.94); }
+    if (k === 'oturKonus') { const b = Math.sin(3 * a); P.kol[1] = [32 + 6 * b, 12]; P.onkol[1] = V(0.15, 0.35 + 0.25 * b, 0.86); P.bas = [3 + 5 * Math.sin(2 * a), 8 * sal, 0]; }
+  }
+  return P;
+}
+
+const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 1);
+const eul = (one: number, yaw: number, roll: number) => new Quaternion().setFromAxisAngle(Y, yaw * D).multiply(new Quaternion().setFromAxisAngle(X, one * D)).multiply(new Quaternion().setFromAxisAngle(Z, roll * D));
+
+export interface Iskelet { q: Quaternion[]; p: Vector3[]; taban: number }
+/** Bir karedeki kemik dönüşleri ve eklem konumları. kemik: dinlenme pozundaki eklemler (galata_insan.py) */
+export function iskelet(kemik: number[][], k: Klip, t: number): Iskelet {
+  const R = kemik.map((j) => new Vector3(j[0], j[1], j[2])), P = poz(k, t), q: Quaternion[] = [], p: Vector3[] = [];
+  const dogrult = (b: number, c: number, d: Vector3) => new Quaternion().setFromUnitVectors(R[c].clone().sub(R[b]).normalize(), d.clone().normalize());
+  const gogus = eul(P.gogus[0], P.gogus[1], P.gogus[2]), kalca = eul(k.startsWith('otur') ? -4 : P.gogus[0] * 0.25, P.kalcaYaw, P.kalcaRoll);
+  q[0] = kalca; q[1] = kalca.clone().slerp(gogus, 0.5); q[2] = gogus; const bas = eul(P.bas[0], P.bas[1], P.bas[2]); q[3] = gogus.clone().slerp(bas, 0.45); q[4] = bas;
+  for (const i of [0, 1]) {
+    const s = i ? -1 : 1, ust = yon(P.kol[i][0], P.kol[i][1], s), o = P.onkol[i], on = o instanceof Vector3 ? o : yon(o[0], o[1], s), el = P.el[i];
+    q[5 + i] = gogus; q[7 + i] = gogus.clone().multiply(dogrult(7 + i, 9 + i, ust)); q[9 + i] = gogus.clone().multiply(dogrult(9 + i, 11 + i, on)); q[11 + i] = el ? gogus.clone().multiply(dogrult(9 + i, 11 + i, el)) : q[9 + i];
+    const u = P.uyluk[i]; q[13 + i] = dogrult(13 + i, 15 + i, yon(u[0], u[1], s)); q[15 + i] = dogrult(15 + i, 17 + i, yon(u[0] - P.diz[i], u[1] * 0.6, s));
+    q[17 + i] = new Quaternion().setFromAxisAngle(X, -P.ayak[i] * D); q[19 + i] = new Quaternion().setFromAxisAngle(X, -P.parmak[i] * D);
+  }
+  p[0] = new Vector3(P.kay, 0, R[0].z);
+  for (let b = 1; b < ANA.length; b++) { const a = ANA[b]; p[b] = R[b].clone().sub(R[a]).applyQuaternion(q[a]).add(p[a]); }
+  // basan nokta: topuk, tarak ve parmak ucu
+  let alt = Infinity; const v = new Vector3();
+  for (const i of [0, 1]) {
+    const A = 17 + i, T = 19 + i; alt = Math.min(alt, v.set(0, -TABAN - R[A].y, -0.045).applyQuaternion(q[A]).add(p[A]).y, v.set(0, -TABAN - R[T].y, 0).applyQuaternion(q[A]).add(p[T]).y, v.set(0, -TABAN - R[T].y, 0.05).applyQuaternion(q[T]).add(p[T]).y);
+  }
+  for (const w of p) w.y -= alt;
+  return { q, p, taban: alt };
+}
+/** Çevrim başına alınan yol (m): basan ayağın kalçaya göre geriye kayışı */
+export function adimBoyu(kemik: number[][], k: Klip) { const z = (t: number) => iskelet(kemik, k, t).p[17].z; return (z(0.14) - z(0.36)) / 0.22; }
+
+/** Kemik matrisleri: her satır bir kare, kemik başına 3 texel (3×4 matris). yaz: hedef diziye sayı koyar */
+export function kemikDokusu(kemik: number[][], yaz: (i: number, v: number) => void) {
+  const m = new Matrix4(), bir = new Vector3(1, 1, 1), t = new Vector3(), W = KEMIK_SAYISI * 3 * 4;
+  KLIPLER.forEach((k, ki) => {
+    for (let f = 0; f < KARE; f++) {
+      const { q, p } = iskelet(kemik, k, f / KARE), row = (ki * KARE + f) * W;
+      for (let b = 0; b < KEMIK_SAYISI; b++) {
+        t.set(-kemik[b][0], -kemik[b][1], -kemik[b][2]).applyQuaternion(q[b]).add(p[b]); m.compose(t, q[b], bir); const e = m.elements, o = row + b * 12;
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) yaz(o + r * 4 + c, e[c * 4 + r]);
+      }
+    }
+  });
+}

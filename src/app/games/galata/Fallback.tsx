@@ -3,9 +3,8 @@
  * Not: Bunlar 360° fotoğraf değildir; depoda lisanslı 360° görüntü bulunmadığı için en yakın yedek budur.
  */
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Volume2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { VIEWPOINTS } from './panorama';
-import { galataAudio } from './AudioManager';
 
 const SLIDES = [
   { wiki: 'Galata_Kulesi', name: 'Galata Kulesi', text: 'Cenevizliler kuleyi 1348’de Galata surlarının parçası olarak yaptı. Osmanlı döneminde zindan ve yangın gözetleme kulesi oldu; bugün müzedir.' },
@@ -39,7 +38,6 @@ export default function Fallback({ onExit }: { onExit: () => void }) {
           <p className="mt-1 max-w-2xl text-sm text-white/85">{s.text}</p>
           <div className="mt-3 flex gap-2">
             <button onClick={() => setI((i + SLIDES.length - 1) % SLIDES.length)} className="grid h-11 w-11 place-items-center rounded-full bg-white/15" aria-label="Önceki"><ChevronLeft /></button>
-            <button onClick={() => galataAudio.speak(s.text)} className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-4 font-semibold"><Volume2 size={18} /> Dinle</button>
             <button onClick={() => setI((i + 1) % SLIDES.length)} className="grid h-11 w-11 place-items-center rounded-full bg-white/15" aria-label="Sonraki"><ChevronRight /></button>
           </div>
           <p className="mt-2 text-[11px] text-white/50">Fotoğraf: Vikipedi / Wikimedia Commons</p>

@@ -13,9 +13,10 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import { TowerExterior } from './TowerExterior';
-import { CAFE_TABLES, PLAZA_R, BUILDING_DEPTH, SHOPS, cafeTablePos, STREETS, TOWER_BASE_R, dirOf, fromStreet, shopPose, streetById, toStreet, type Shop, type Street } from './meydan';
+import { CAFE_TABLES, PLAZA_R, BUILDING_DEPTH, SHOPS, cafeTablePos, STREETS, TOWER_BASE_R, dirOf, fromStreet, shopPose, toStreet, type Shop } from './meydan';
 import { cobbleTextures, fillerFacadeTexture, meydanAtlas, plasterTexture, signAtlas, tileRoofTexture, type AtlasRect, type MeydanAtlas } from './textures';
 import { isWater } from './panorama';
+import Kalabalik from './insan/Kalabalik';
 import Shopfronts, { PlazaTrees } from './Shopfronts';
 import { hashOf, isStore } from './dukkanPlani';
 
@@ -485,104 +486,6 @@ function groundGrime(m: THREE.MeshStandardMaterial) {
   return m;
 }
 
-/* ======================= kalabalık ======================= */
-interface Person { kind: 'walk' | 'circle' | 'stand' | 'sit'; pts?: [number, number][]; cum?: number[]; L?: number; speed: number; off: number; x: number; z: number; yaw: number; rho?: number; scale: number }
-function buildPeople(): Person[] {
-  const r = mulberry(31), out: Person[] = [];
-  const route = (A: Street, B: Street | null, lane: number, rho: number) => {
-    const pts: [number, number][] = [];
-    const la = (A.width / 2 - 1.9) * lane;
-    pts.push(fromStreet(A, A.length - 3, la), fromStreet(A, PLAZA_R - 3, la * 0.6));
-    if (B) {
-      let b0 = A.bearing, b1 = B.bearing; if (b1 - b0 > 180) b1 -= 360; if (b0 - b1 > 180) b1 += 360;
-      const n = Math.max(2, Math.ceil(Math.abs(b1 - b0) / 15));
-      for (let i = 0; i <= n; i++) { const d = dirOf(b0 + ((b1 - b0) * i) / n); pts.push([d[0] * rho, d[1] * rho]); }
-      const lb = (B.width / 2 - 1.9) * -lane;
-      pts.push(fromStreet(B, PLAZA_R - 3, lb * 0.6), fromStreet(B, B.length - 3, lb));
-    } else { const d = dirOf(A.bearing + (r() - 0.5) * 40); pts.push([d[0] * rho, d[1] * rho]); }
-    const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    return { pts, cum, L: cum[cum.length - 1] };
-  };
-  const sc = () => (r() < 0.07 ? 0.68 : 0.93 + r() * 0.13);
-  // sokaklar arası yürüyenler (Galip Dede daha kalabalık)
-  const weights = ['galip-dede', 'galip-dede', 'galip-dede', 'hendek', 'hendek', 'camekan', 'kule-sokak', 'yuksek-kaldirim'];
-  for (let i = 0; i < 40; i++) {
-    const A = streetById(weights[i % weights.length]), others = STREETS.filter((s) => s !== A), B = r() < 0.75 ? others[(r() * others.length) | 0] : null;
-    const rt = route(A, B, r() < 0.5 ? -1 + r() * 0.8 : 0.2 + r() * 0.8, 12 + r() * 8);
-    out.push({ kind: 'walk', ...rt, speed: 0.9 + r() * 0.55, off: r() * rt.L * 2, x: 0, z: 0, yaw: 0, scale: sc() });
-  }
-  for (let i = 0; i < 18; i++) out.push({ kind: 'circle', rho: 11 + r() * 9, speed: (r() < 0.5 ? -1 : 1) * (0.8 + r() * 0.5), off: r() * 100, x: 0, z: 0, yaw: 0, scale: sc() });
-  // dükkân önünde bakanlar
-  for (const [i, sh] of SHOPS.entries()) { if (i > 2 && i % 6) continue; const p = shopPose(sh), n = sh.kind === 'simit' ? 1 : r() < 0.6 ? 2 : 1;
-    for (let k = 0; k < n; k++) { const t: [number, number] = [-p.normal[1], p.normal[0]], o = (k - (n - 1) / 2) * 0.8 + (r() - 0.5) * 0.4, dd = sh.kind === 'simit' ? 4.2 : 1.4 + r() * 0.8;
-      const x = p.pos[0] + p.normal[0] * dd + t[0] * o, z = p.pos[1] + p.normal[1] * dd + t[1] * o; out.push({ kind: 'stand', speed: 0, off: r() * 10, x, z, yaw: Math.atan2(-p.normal[0], -p.normal[1]) + (r() - 0.5) * 0.5, scale: sc() }); } }
-  // kuleye bakıp fotoğraf çekenler
-  for (let i = 0; i < 16; i++) { const b = r() * 360, d = dirOf(b), rr = 11 + r() * 8; out.push({ kind: 'stand', speed: 0, off: r() * 10, x: d[0] * rr, z: d[1] * rr, yaw: Math.atan2(-d[0], -d[1]) + (r() - 0.5) * 0.3, scale: sc() }); }
-  // kahvehanede oturanlar
-  const kahve = SHOPS.find((s) => s.id === 'kahve')!;
-  for (const [db, rr] of [[-7, 20.6], [2.5, 19.6], [7, 20.6], [-4.8, 16.9]] as const) { const d = dirOf(kahve.s + db), cx = d[0] * rr, cz = d[1] * rr; for (let k = 0; k < 2; k++) { const a = r() * 6.28; out.push({ kind: 'sit', speed: 0, off: r() * 10, x: cx + Math.cos(a) * 0.8, z: cz + Math.sin(a) * 0.8, yaw: Math.atan2(-Math.cos(a), -Math.sin(a)), scale: 1 }); } }
-  return out;
-}
-const SHIRT = ['#1f2a44', '#7a1f24', '#2f4f3a', '#d9c7a4', '#3a3a3a', '#a3161f', '#e8e2d6', '#5b6f8a', '#c97b52', '#1d1d1f', '#6b4a8a', '#e0b84c', '#2c6e8a', '#f2f0ea', '#8a3b5a', '#4a5a3a'];
-const PANTS = ['#22272f', '#3b4a63', '#1d1d1f', '#5a4a3a', '#6b6f75', '#2f3b4f', '#8a7d6a', '#4a4a50'];
-const SKIN = ['#f1c8a5', '#e0ac85', '#c68a64', '#8d5a3c', '#f5d6bd', '#d9a27a'];
-const HAIR = ['#2a1d14', '#3b2a1e', '#151313', '#7a5230', '#c9a368', '#8a8a86', '#2a1d14'];
-const SCARF = ['#7a1f24', '#1f3d6b', '#d9c7a4', '#2e5d3a', '#5b2a4a'];
-
-function Crowd() {
-  const people = useMemo(buildPeople, []);
-  const N = people.length;
-  const meshes = useMemo(() => {
-    const mk = (geo: THREE.BufferGeometry, n: number, mat: THREE.Material) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return m; };
-    const std = new THREE.MeshStandardMaterial({ roughness: 0.85 });
-    const torso = mk(new THREE.CylinderGeometry(0.2, 0.165, 0.64, 8).scale(1, 1, 0.62).translate(0, 0.32, 0), N, std);
-    const head = mk(new THREE.IcosahedronGeometry(0.115, 1), N, std);
-    const hair = mk(new THREE.SphereGeometry(0.125, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.55).translate(0, 0.012, -0.01), N, std);
-    const legs = mk(new THREE.CylinderGeometry(0.085, 0.065, 0.9, 6).translate(0, -0.45, 0), N * 2, std);
-    const arms = mk(new THREE.CylinderGeometry(0.055, 0.045, 0.62, 6).translate(0, -0.31, 0), N * 2, std);
-    const blob = mk(new THREE.CircleGeometry(0.42, 12).rotateX(-Math.PI / 2), N, new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.22, depthWrite: false }));
-    const r = mulberry(77), col = new THREE.Color();
-    people.forEach((_p, i) => {
-      const shirt = SHIRT[(r() * SHIRT.length) | 0], scarf = r() < 0.15;
-      torso.setColorAt(i, col.set(shirt)); head.setColorAt(i, col.set(SKIN[(r() * SKIN.length) | 0])); hair.setColorAt(i, col.set(scarf ? SCARF[(r() * SCARF.length) | 0] : HAIR[(r() * HAIR.length) | 0]));
-      const pants = r() < 0.2 ? shirt : PANTS[(r() * PANTS.length) | 0];
-      for (const k of [0, 1]) { legs.setColorAt(i * 2 + k, col.set(pants)); arms.setColorAt(i * 2 + k, col.set(shirt)); }
-    });
-    for (const m of [torso, head, hair, legs, arms]) if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    return { torso, head, hair, legs, arms, blob };
-  }, [people, N]);
-  useEffect(() => () => { for (const m of Object.values(meshes)) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }, [meshes]);
-  const tmp = useMemo(() => ({ base: new THREE.Matrix4(), part: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), v: new THREE.Vector3(), s: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) }), []);
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime, { base, part, q, v, s, up } = tmp, M = meshes;
-    people.forEach((p, i) => {
-      let x = p.x, z = p.z, yaw = p.yaw, swing = 0, bob = 0, hip = 0.92, sit = false;
-      if (p.kind === 'walk') {
-        const L = p.L!; let d = (t * p.speed + p.off) % (2 * L), back = false; if (d > L) { d = 2 * L - d; back = true; }
-        let k = 1; while (k < p.cum!.length - 1 && p.cum![k] < d) k++;
-        const a = p.pts![k - 1], b = p.pts![k], seg = p.cum![k] - p.cum![k - 1] || 1, f = (d - p.cum![k - 1]) / seg;
-        x = a[0] + (b[0] - a[0]) * f; z = a[1] + (b[1] - a[1]) * f; yaw = Math.atan2(b[0] - a[0], b[1] - a[1]) + (back ? Math.PI : 0);
-        const ph = (t * p.speed + p.off) * 5.2; swing = Math.sin(ph) * 0.5; bob = Math.abs(Math.cos(ph)) * 0.035;
-      } else if (p.kind === 'circle') {
-        const ang = p.off + (t * p.speed) / p.rho!; x = Math.cos(ang) * p.rho!; z = Math.sin(ang) * p.rho!; yaw = Math.atan2(-Math.sin(ang), Math.cos(ang)) + (p.speed < 0 ? Math.PI : 0);
-        const ph = (t * Math.abs(p.speed) + p.off) * 5.2; swing = Math.sin(ph) * 0.45; bob = Math.abs(Math.cos(ph)) * 0.03;
-      } else if (p.kind === 'stand') { yaw += Math.sin(t * 0.4 + p.off) * 0.15; bob = Math.sin(t * 1.3 + p.off) * 0.006; }
-      else { sit = true; hip = 0.48; }
-      const sc = p.scale;
-      q.setFromAxisAngle(up, yaw); base.compose(v.set(x, 0, z), q, s.set(sc, sc, sc));
-      const put = (m: THREE.InstancedMesh, idx: number, ox: number, oy: number, oz: number, rx: number) => { part.makeRotationX(rx).setPosition(ox, oy, oz); part.premultiply(base); m.setMatrixAt(idx, part); };
-      const hy = hip + bob;
-      put(M.torso, i, 0, hy - 0.02, 0, sit ? -0.08 : 0);
-      put(M.head, i, 0, hy + 0.73, sit ? -0.04 : 0, 0); put(M.hair, i, 0, hy + 0.74, sit ? -0.04 : 0, 0);
-      put(M.legs, i * 2, -0.1, hy, 0, sit ? -1.45 : swing); put(M.legs, i * 2 + 1, 0.1, hy, 0, sit ? -1.45 : -swing);
-      put(M.arms, i * 2, -0.26, hy + 0.58, 0, sit ? -0.6 : -swing * 0.8); put(M.arms, i * 2 + 1, 0.26, hy + 0.58, 0, sit ? -0.6 : swing * 0.8);
-      part.makeTranslation(x, 0.025, z); M.blob.setMatrixAt(i, part);
-    });
-    for (const m of Object.values(M)) m.instanceMatrix.needsUpdate = true;
-  });
-  return <>{Object.entries(meshes).map(([k, m]) => <primitive key={k} object={m} />)}</>;
-}
-
 /* ======================= vurgu: yakın dükkân ve görülenler ======================= */
 function shopFrame(sh: Shop) {
   const p = shopPose(sh), f: Frame = { x: p.pos[0], z: p.pos[1], nx: p.normal[0], nz: p.normal[1] };
@@ -655,7 +558,7 @@ export default function SquareScene({ shadows = false, lite = false, near = null
       {!lite && <mesh geometry={g.props} material={mats.props} castShadow={shadows} receiveShadow={shadows} />}
       {!lite && <lineSegments geometry={city.wireGeo} material={mats.wire} />}
       {!lite && <Suspense fallback={null}><Shopfronts shadows={shadows} /><PlazaTrees list={city.trees} shadows={shadows} /></Suspense>}
-      {!lite && <Crowd />}
+      {!lite && <Kalabalik shadows={shadows} />}
       {!lite && <Highlights near={near} seen={seen} atlas={mats.atlas} A={city.A} />}
       {!lite && <TowerExterior shadows={shadows} />}
     </group>
