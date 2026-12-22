@@ -135,7 +135,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'oylum', name: 'Oylum Höyük', province: 'Kilis', category: 'arkeoloji', period: 'tunc',
-    coord: [37.0270, 36.7286], wiki: 'Oylum Höyük',
+    coord: [37.1785, 36.6989], wiki: 'Oylum Höyük',
     summary: 'Güneydoğu’nun en büyük höyüklerinden; Tunç Çağı’nda kuzey Suriye ile Anadolu arasında bir köprü.',
     didYouKnow: 'Höyükte bulunan mühürler, bölgenin uzak ticaret ağlarına bağlı olduğunu gösterir.',
   },

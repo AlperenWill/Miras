@@ -1,141 +1,121 @@
-/**
- * Oylum Höyük — 3B modeller: elips höyük ve çevre ovası, güney yamacında basamaklı açma (katmanlı kesit yüzleri, düzlükler, rampalar,
- * kazık ve ip), kazı çadırı, zeytin ağaçları; kazılan kesitlerin önünde buluntular (tablet, çömlek, kap). Biçimler TEMSİLÎDİR.
- */
-import { useEffect, useMemo, useRef } from 'react';
+/** Oylum Höyük — malzemeler ve sahne: gerçek araziden ova, kodla kurulan höyük, Kuzeybatı Alan, köy ve zeytinlikler. Kütleler yapi.ts'te. */
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { bx, groundTex, mountainGeo, useGrassCards } from '../shared/scenery';
+import { useFrame, useLoader } from '@react-three/fiber';
+import { n2, rng, sample, sm } from '../shared/grid';
+import { Inst, axis, gridMesh, pebble, tri } from '../shared/stonekit';
+import { leafMat, makeTree, type TreeSpec } from '../shared/trees';
 import { ScanModel } from '../shared/ScanModel';
-import { CUTS, RAMP_X, STEPS, TRENCH, natural, HEAP } from './site';
+import type { P3 } from '../shared/archgeo';
+import { ALAN, CUTS, EVLER, ORTA, PATIKA, SONDAJ, TABAN, UZAK, YOLLAR, groundY, kazi, kenar, natural, nearestOn, type Tur, type V2 } from './site';
+import { BAZ, bazilika, gerecler, giris, kovalar, koy, ortuler, saray, taslar, type Kova, type Kovalar, type Yer } from './yapi';
+const { PI, abs, cos, hypot, max, min, sin } = Math;
+export const SUN_DIR = new THREE.Vector3(-0.62, 0.6, -0.42).normalize();
+const FILES = ['diyarbakir/toprak', 'mardin/dos', 'oylum/uydu-genis', 'oylum/uydu-yakin'] as const;
+const UT: P3 = [0.5, 0.58, 0.58];
 
-export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
-function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D, r: () => number) => void, seed = 5) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')!, rng(seed));
+/** Kerpiç örgü: 4 sıra uzunluk, 12 sıra yükseklik = 1,6 m (kerpiçler yaklaşık 40 × 40 × 12 cm) */
+function kerpicDoku() {
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d')!, r = rng(8); g.fillStyle = '#a58b70'; g.fillRect(0, 0, 1024, 1024); const h = 1024 / 12;
+  for (let j = 0; j < 12; j++) for (let i = -1; i < 5; i++) { const v = 0.88 + r() * 0.17, x = i * 256 + (j % 2) * 128 + r() * 8, y = j * h; g.fillStyle = `rgb(${(172 * v) | 0},${(136 * v) | 0},${(106 * v) | 0})`; g.beginPath(); g.roundRect(x + 5, y + 4, 244 - r() * 8, h - 8, 16); g.fill(); }
+  for (let i = 0; i < 260; i++) { const x = r() * 1024, y = r() * 1024, R = 30 + r() * 110, q = g.createRadialGradient(x, y, 0, x, y, R), k = r() < 0.6 ? '172,142,112' : '96,72,54'; q.addColorStop(0, `rgba(${k},${k[0] === '9' ? 0.04 + r() * 0.1 : 0.1 + r() * 0.3})`); q.addColorStop(1, `rgba(${k},0)`); g.fillStyle = q; g.fillRect(x - R, y - R, R * 2, R * 2); }
+  for (let i = 0; i < 16000; i++) { g.fillStyle = r() < 0.5 ? `rgba(60,40,25,${r() * 0.16})` : `rgba(235,215,185,${r() * 0.16})`; const s = 1 + r() * 5; g.fillRect(r() * 1024, r() * 1024, s * (1 + r() * 2), s); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
 }
-const merge = (parts: THREE.BufferGeometry[]) => mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)))!;
-type Parts = THREE.BufferGeometry[];
-const T = TRENCH;
-const inT = (x: number, z: number) => x > T.x0 - 0.3 && x < T.x1 + 0.3 && z > T.z0 - 0.3 && z < T.z1 + 0.3;
+/** Kazı kesiti: dik yüzlerde kat kat toprak bantları */
+function kesitli(m: THREE.MeshStandardMaterial) {
+  const o = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { o.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+{ vec3 gn = normalize(cross(dFdx(vW), dFdy(vW))); float dik = smoothstep(.75,.35,abs(gn.y)); float yy = vW.y + pn(vec3(vW.xz*.35,1.))*.5 + pn(vW*1.6)*.12;
+float k1 = pn(vec3(yy*2.6,3.,7.)), k2 = pn(vec3(yy*9.,11.,2.)), kul = smoothstep(.72,.8,pn(vec3(yy*1.7,vW.x*.12,vW.z*.12)));
+vec3 bant = mix(vec3(.78,.74,.7), vec3(1.2,1.12,1.02), k1)*(.86+.28*k2); bant = mix(bant, vec3(.5,.5,.52), kul*.6); diffuseColor.rgb *= mix(vec3(1.), bant, dik); }`); };
+  const k = m.customProgramCacheKey(); m.customProgramCacheKey = () => k + 'kesit'; return m;
+}
+export function useMats() {
+  const T = useLoader(THREE.TextureLoader, FILES.map((n) => `/${n}.webp`));
+  return useMemo(() => {
+    const [toprak, dos, genis, yakin] = T.map((x, i) => { x.wrapS = x.wrapT = i > 1 ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; x.anisotropy = 8; x.colorSpace = THREE.SRGBColorSpace; x.needsUpdate = true; return x; });
+    const C = (r: number, g: number, b: number) => new THREE.Color(r, g, b), S = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.92, ...o }), kp = kerpicDoku();
+    const kz = kesitli(tri({ vertexColors: true, roughness: 1, color: C(5, 9.6, 17) }, toprak, 1.7, 0.3)), c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(yakin.image as CanvasImageSource, 0, 0, 1024, 1024);
+    return { uydu: g.getImageData(0, 0, 1024, 1024).data,
+      k: { kerpic: S({ map: kp, bumpMap: kp, bumpScale: 3, vertexColors: true, roughness: 1 }), ust: kz, demir: S({ color: '#1d1e20', roughness: 0.5, metalness: 0.4 }), beyaz: S({ color: '#e4e3de', roughness: 0.6 }), ev: S({ vertexColors: true }), ortu: S({ vertexColors: true, color: '#e9e6dd', side: THREE.DoubleSide, roughness: 1 }), celik: S({ color: '#aeb3b6', roughness: 0.42, metalness: 0.45, side: THREE.DoubleSide }), cam: S({ color: '#26323b', roughness: 0.12, metalness: 0.3 }), panel: S({ color: '#1b2029', roughness: 0.3, metalness: 0.2 }), ahsap: S({ color: '#a58055' }), dosem: tri({ color: C(1.1, 1.05, 1) }, dos, 3, 0.35) } satisfies Record<Kova, THREE.Material>,
+      arazi: tri({ vertexColors: true, roughness: 1, color: C(5, 9.6, 17) }, toprak, 2.6, 0.4), kazi: kz, genis: S({ map: genis, roughness: 1, color: C(...UT) }), yakin: S({ map: yakin, roughness: 1, color: C(...UT) }), yol: tri({ color: C(1.7, 2.7, 3.9), roughness: 1 }, toprak, 2.4, 0.4), asfalt: S({ color: '#6d6a66', roughness: 0.95 }), tas: tri({ color: C(0.5, 0.52, 0.55) }, dos, 1.4, 0.5), torba: S({ color: '#d5d1c5', roughness: 1 }) };
+  }, [T]);
+}
+export type Mats = ReturnType<typeof useMats>;
+const ciz = (b: Kovalar) => (Object.keys(b) as Kova[]).filter((k) => !b[k].empty).map((k) => ({ k, g: b[k].geo() }));
 
-/** Katman dokusu: v = dünya yüksekliği / 4 m; yatay toprak bantları, çakıl, kül şeridi */
-function strataTex() { return canvasTex(256, 256, (g, r) => { const cols = ['#a7845c', '#8f6c49', '#b9976b', '#6f5a45', '#c4a57a', '#7d6248', '#9c7a52'];
-  let y = 0, i = 0; while (y < 256) { const h = 14 + r() * 30; g.fillStyle = cols[i++ % cols.length]; g.fillRect(0, y, 256, h); if (r() < 0.3) { g.fillStyle = 'rgba(40,36,32,0.55)'; g.fillRect(0, y + h - 3, 256, 3); } y += h; }
-  for (let k = 0; k < 500; k++) { g.fillStyle = `rgba(${r() < 0.5 ? '60,48,36' : '220,205,180'},${0.2 + r() * 0.4})`; g.beginPath(); g.ellipse(r() * 256, r() * 256, 1 + r() * 3, 1 + r() * 2, 0, 0, 7); g.fill(); } }); }
-export function Ground({ tier }: { tier: 'low' | 'medium' | 'high' }) {
-  const geo = useMemo(() => { const N = tier === 'high' ? 320 : 220, g = new THREE.PlaneGeometry(560, 420, N, Math.round(N * 0.75)); g.rotateX(-Math.PI / 2); g.translate(0, 0, 20);
-    const p = g.attributes.position as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), a = new THREE.Color('#a8925f'), b = new THREE.Color('#8f9653'), bare = new THREE.Color('#a88a62');
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let y = natural(x, z); if (inT(x, z)) y = Math.min(y, STEPS[2].y - 1.5);
-      p.setY(i, y); c.copy(a).lerp(b, 0.35 + 0.3 * Math.sin(x * 0.03 + z * 0.04)); if (y > 2) c.lerp(bare, Math.min(0.5, y / 40)); col.set([c.r, c.g, c.b], i * 3); }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }, [tier]);
-  const far = useMemo(() => { /* höyük zemininin altı boş: iki yüzey üst üste binince etekte düz renkli bir şerit görünüyordu */ const sh = new THREE.Shape([[-3000, -3000], [3000, -3000], [3000, 3000], [-3000, 3000]].map(([x, y]) => new THREE.Vector2(x, y))); sh.holes.push(new THREE.Path([[-278, -228], [-278, 188], [278, 188], [278, -228]].map(([x, y]) => new THREE.Vector2(x, y)))); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); g.translate(0, -0.1, 0); return g; }, []);
-  const tex = useMemo(() => groundTex(), []);
-  return <group userData={{ noCast: true }}>
-    <mesh geometry={geo} receiveShadow><meshStandardMaterial vertexColors map={tex.map} bumpMap={tex.bump} bumpScale={0.25} roughness={1} /></mesh>
-    <mesh geometry={far} receiveShadow><meshStandardMaterial color="#aca06a" roughness={1} /></mesh>
-  </group>;
+/* ===================== zemin ===================== */
+const SAMAN: P3 = [0.36, 0.275, 0.15], ACIK: P3 = [0.43, 0.32, 0.215];
+const RENK: Record<Tur, P3> = { dogal: SAMAN, taban: [0.43, 0.29, 0.195], duvar: [0.45, 0.33, 0.24], yanik: [0.42, 0.185, 0.105], kul: [0.23, 0.2, 0.18], siva: [0.6, 0.53, 0.44], cukur: [0.31, 0.21, 0.14] };
+const mix = (a: P3, b: P3, t: number): P3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+/** Höyük yüzeyinin rengi: kuru ot, açık toprak ve patika */
+function yuzey(x: number, z: number, ny: number): P3 { const t = sm(-0.15, 0.55, n2(x / 9, z / 9) + 0.5 * n2(x / 2.7, z / 2.7)), dik = sm(0.9, 0.72, ny), yol = nearestOn(PATIKA, x, z).d, v = 0.9 + 0.2 * n2(x / 5, z / 5); let c = mix(SAMAN, ACIK, max(t * 0.75, dik)); c = mix(c, [0.3, 0.255, 0.13], sm(0.1, 0.7, n2(x / 3.1 + 40, z / 3.1)) * 0.55 * sm(1.5, 3.5, yol)); c = mix(c, [0.56, 0.45, 0.33], sm(2.6, 1.7, yol) * (0.75 + 0.25 * sm(0.35, 0.1, abs(yol - 0.8)))); c = mix(c, [0.45, 0.33, 0.22], sm(9, 2, hypot(max(ALAN.x0 - x, 0, x - ALAN.x1), max(ALAN.z0 - z, 0, z - ALAN.z1))) * 0.7); return [c[0] * v, c[1] * v, c[2] * v]; }
+const YAMA = [{ x0: ALAN.x0 - 4, x1: ALAN.x1 + 4, z0: ALAN.z0 - 4, z1: ALAN.z1 + 4 }, { x0: SONDAJ.x0 - 3, x1: SONDAJ.x1 + 2, z0: SONDAJ.z0 - 2, z1: SONDAJ.z1 + 3 }];
+const aralik = (a: number, b: number, d: number) => Array.from({ length: Math.round((b - a) / d) + 1 }, (_, i) => a + i * d);
+export function Arazi({ m, low }: { m: Mats; low: boolean }) {
+  const G = useMemo(() => {
+    const V = (x: number, z: number): [number, number] => [x / 3600 + 0.5, 0.5 - z / 3600], A = { x0: -240, x1: 240, z0: -260, z1: 260 }, ic = (r: typeof A, x: number, z: number, p = 0) => x > r.x0 + p && x < r.x1 - p && z > r.z0 + p && z < r.z1 - p;
+    const far = gridMesh(axis(UZAK, UZAK.x0), axis(UZAK, UZAK.z0), (x, z) => sample(UZAK, x, z) - (abs(x) < 2100 && abs(z) < 2100 ? 14 : 0), (x, z) => abs(x) < 1440 && abs(z) < 1440, (x, z) => [x / 40000 + 0.5, 0.5 - z / 40000]), mid = gridMesh(axis(ORTA, ORTA.x0), axis(ORTA, ORTA.z0), natural, (x, z) => ic(A, x, z, 10), V);
+    const st = low ? 4 : 2, near = gridMesh(aralik(A.x0, A.x1, st), aralik(A.z0, A.z1, st), natural, (x, z) => YAMA.some((r) => ic(r, x, z)), () => [0, 0]), c = new THREE.Color();
+    { const p = near.attributes.position, n = near.attributes.normal, k = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), u = ((x / 3600 + 0.5) * 1024) | 0, v = ((z / 3600 + 0.5) * 1024) | 0, o = (v * 1024 + u) * 4, d = m.uydu; c.setRGB(d[o] / 255, d[o + 1] / 255, d[o + 2] / 255, THREE.SRGBColorSpace); const f = sm(-26, 4, kenar(x, z)), s = 0.9 + 0.2 * n2(x / 6, z / 6), q = mix([c.r * UT[0] * s, c.g * UT[1] * s, c.b * UT[2] * s], yuzey(x, z, n.getY(i)), f); k.set(q, i * 3); } near.setAttribute('color', new THREE.BufferAttribute(k, 3)); }
+    const yama = YAMA.map((r) => { const d = low ? 0.4 : 0.25, nx = Math.round((r.x1 - r.x0) / d), nz = Math.round((r.z1 - r.z0) / d), X = Array.from({ length: nx + 1 }, (_, i) => r.x0 + ((r.x1 - r.x0) * i) / nx), Z = Array.from({ length: nz + 1 }, (_, i) => r.z0 + ((r.z1 - r.z0) * i) / nz), tur: Tur[] = [];
+      // kenarda kaba ağla aynı yükseklik: çatlak kalmasın
+      const lerp = (v: number, f: (q: number) => number) => { const a = Math.floor(v / st) * st, t = (v - a) / st; return f(a) * (1 - t) + f(a + st) * t; };
+      const g = gridMesh(X, Z, (x, z) => { const ex = abs(x - r.x0) < 1e-6 || abs(x - r.x1) < 1e-6, ez = abs(z - r.z0) < 1e-6 || abs(z - r.z1) < 1e-6; if (ex || ez) { tur.push('dogal'); return ex ? lerp(z, (q) => natural(x, q)) : lerp(x, (q) => natural(q, z)); } const q = kazi(x, z, true); tur.push(q.t); return q.y; }, () => false, () => [0, 0]), p = g.attributes.position, n = g.attributes.normal, k = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), t = tur[i], v = 0.9 + 0.22 * n2(x / 1.9, z / 1.9); let q: P3 = t === 'dogal' ? yuzey(x, z, 1) : [RENK[t][0] * v, RENK[t][1] * v, RENK[t][2] * v]; if (t === 'dogal' && n.getY(i) < 0.8) q = RENK.taban; k.set(q, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(k, 3)); return g; });
+    const yol = YOLLAR.map(([w, L]) => { const p: number[] = [], ix: number[] = [], S: number[][] = []; for (let i = 1; i < L.length; i++) { const [a, b] = [L[i - 1], L[i]], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, n = Math.ceil(l / 5); for (let k = 0; k <= n; k++) S.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n, (b[0] - a[0]) / l, (b[1] - a[1]) / l]); }
+      S.forEach(([x, z, ux, uz], i) => { for (let j = 0; j <= 4; j++) { const q = ((j - 2) / 4) * w * (1 + 0.06 * n2(i * 0.4, j)), X = x - uz * q, Z = z + ux * q; p.push(X, natural(X, Z) + (j === 0 || j === 4 ? -0.1 : 0.22), Z); if (i && j) { const a = i * 5 + j; ix.push(a, a - 5, a - 1, a - 1, a - 5, a - 6); } } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); if (g.attributes.normal.getY(7) < 0) { for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; g.setIndex(ix); g.computeVertexNormals(); } return { g, w }; });
+    return { far, mid, near, yama, yol };
+  }, [low, m]);
+  return <group userData={{ noCast: true }}><mesh geometry={G.near} material={m.arazi} />{G.yol.map((y, i) => <mesh key={i} geometry={y.g} material={y.w > 5.5 ? m.asfalt : m.yol} />)}<mesh geometry={G.mid} material={m.yakin} /><mesh geometry={G.far} material={m.genis} /><group userData={{ kendiGolge: true }}>{G.yama.map((g, i) => <mesh key={i} geometry={g} material={m.kazi} />)}</group></group>;
 }
-/** Açma: düzlükler, kesit yüzleri ve yan duvarlar (katmanlı), rampalar, kazık ve ip */
-export function Trench() {
-  const { faces, floors, ramps, posts, rope } = useMemo(() => { const faces: Parts = [], floors: Parts = [], ramps: Parts = [], posts: Parts = [], rope: Parts = [];
-    // dikey yüz: (x0,z0)→(x1,z1) doğrultusunda, alt kenarı yb, üst kenarı ytop(t)
-    const wall = (x0: number, z0: number, x1: number, z1: number, yb: (t: number) => number, yt: (t: number) => number, n = 12) => { const pos: number[] = [], uv: number[] = [], L = Math.hypot(x1 - x0, z1 - z0);
-      for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, P = (t: number, top: boolean) => { const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = top ? yt(t) : yb(t); pos.push(x, y, z); uv.push((t * L) / 4, y / 4); };
-        P(t0, false); P(t1, false); P(t1, true); P(t0, false); P(t1, true); P(t0, true); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); faces.push(g); };
-    const S = STEPS;
-    wall(T.x0, T.z0, T.x1, T.z0, () => S[0].y, (t) => natural(T.x0 + (T.x1 - T.x0) * t, T.z0));   // arka duvar (güneye bakar)
-    wall(T.x0, S[1].z0, T.x1, S[1].z0, () => S[1].y, () => S[0].y); wall(T.x0, S[2].z0, T.x1, S[2].z0, () => S[2].y, () => S[1].y);
-    const floorAt = (z: number) => (z < S[1].z0 ? S[0].y : z < S[2].z0 ? S[1].y : S[2].y);
-    for (const [x, dir] of [[T.x0, 1], [T.x1, -1]] as const) for (let i = 0; i < 3; i++) { const z0 = S[i].z0, z1 = S[i].z1; if (dir > 0) wall(x, z1, x, z0, () => floorAt((z0 + z1) / 2), (t) => natural(x, z1 + (z0 - z1) * t)); else wall(x, z0, x, z1, () => floorAt((z0 + z1) / 2), (t) => natural(x, z0 + (z1 - z0) * t)); }
-    for (const s of S) { const g = new THREE.PlaneGeometry(T.x1 - T.x0, s.z1 - s.z0); g.rotateX(-Math.PI / 2); g.translate((T.x0 + T.x1) / 2, s.y, (s.z0 + s.z1) / 2); floors.push(g); }
-    // rampalar: eğimli toprak basamaklar
-    for (const [zr, lo, hi] of [[S[1].z0, S[1].y, S[0].y], [S[2].z0, S[2].y, S[1].y]]) for (let k = 0; k < 6; k++) { const zz = zr + 1.6 - (k + 0.5) * (3.2 / 6), yy = lo + ((k + 1) / 6) * (hi - lo), b = bx(RAMP_X[1] - RAMP_X[0], yy - lo + 0.02, 3.2 / 6 + 0.02, 1); b.translate((RAMP_X[0] + RAMP_X[1]) / 2, lo + (yy - lo) / 2, zz); ramps.push(b); }
-    // kazıklar ve ip
-    const corners: [number, number][] = [[T.x0 - 0.6, T.z0 - 0.6], [T.x1 + 0.6, T.z0 - 0.6], [T.x1 + 0.6, T.z1 + 0.4], [T.x0 - 0.6, T.z1 + 0.4]];
-    for (const [x, z] of corners) { const g = new THREE.CylinderGeometry(0.04, 0.05, 1.1, 6); g.translate(x, natural(x, z) + 0.45, z); posts.push(g); }
-    // ip iki kazığın tepesi arasında; yamacın eğimini izler
-    for (let i = 0; i < 3; i++) { const [a, b] = [corners[i], corners[i + 1]].map(([x, z]) => new THREE.Vector3(x, natural(x, z) + 0.85, z)), d = b.clone().sub(a), g = new THREE.CylinderGeometry(0.012, 0.012, d.length(), 4); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); rope.push(g); }
-    return { faces: merge(faces), floors: merge(floors), ramps: merge(ramps), posts: merge(posts), rope: merge(rope) }; }, []);
-  const strata = useMemo(() => strataTex(), []);
-  const floorTex = useMemo(() => canvasTex(128, 128, (g, r) => { g.fillStyle = '#9d7f5a'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '70,55,40' : '200,180,150'},${0.2 + r() * 0.3})`; g.fillRect(r() * 128, r() * 128, 1.5, 1.5); } }), []);
+
+/* ===================== yapılar ===================== */
+export function Yapilar({ m, low }: { m: Mats; low: boolean }) {
+  const G = useMemo(() => { const b = kovalar(), u = kovalar(); saray(b); ortuler(b); giris(b); gerecler(b); koy(u, low); bazilika(u); return { b: ciz(b), u: ciz(u), t: taslar(low), tas: [pebble(1), pebble(2), pebble(4)], torba: pebble(7) }; }, [low]);
+  const T = useMemo(() => [0, 1, 2].map((k) => G.t.tas.filter((_, i) => i % 3 === k)), [G]);
+  return <><group>{G.b.map(({ k, g }) => <mesh key={k} geometry={g} material={m.k[k]} />)}</group><group userData={{ noCast: true }}>{G.u.map(({ k, g }) => <mesh key={k} geometry={g} material={m.k[k]} />)}</group>{T.map((L, i) => <Inst key={i} geo={G.tas[i]} mat={m.tas} list={L} />)}<Inst geo={G.torba} mat={m.torba} list={G.t.torba} /></>;
+}
+
+/* ===================== kazılan katmanlar ===================== */
+const KAP: [number, number][] = [[0, 0], [0.1, 0], [0.13, 0.03], [0.26, 0.2], [0.33, 0.4], [0.31, 0.58], [0.2, 0.72], [0.15, 0.78], [0.19, 0.86], [0.16, 0.86], [0.12, 0.78]];
+/** Toprak yığınları kazdıkça alçalır; altından buluntu çıkar */
+export function Katmanlar({ m, dug, ilerleme }: { m: Mats; dug: number[]; ilerleme: { dig: number; k: number } }) {
+  const refs = useRef<(THREE.Mesh | null)[]>([]);
+  const G = useMemo(() => {
+    const yigin = CUTS.map((c, k) => { const y0 = TABAN[c.k], N = 40, R = c.r, p: number[] = [], ix: number[] = [], col: number[] = [], M = 14; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const a = (i / N) * 2 * PI, f = j / M, r = R * f * (1 + 0.12 * n2(cos(a) * 1.4 + k * 7, sin(a) * 1.4)), x = cos(a) * r, z = sin(a) * r, h = (c.k === 1 ? 0.35 : 0.62) * (1 - f * f) + (1 - f) * (0.12 * n2(x * 2.6 + k, z * 2.6) + 0.06 * n2(x * 7, z * 7)); p.push(x, h - 0.03, z); const v = 0.9 + 0.2 * n2(x * 3, z * 3), t = RENK[k === 0 ? 'yanik' : k === 2 ? 'kul' : 'taban']; col.push(t[0] * v * 1.1, t[1] * v * 1.15, t[2] * v * 1.15); if (i && j) { const q = j * (N + 1) + i; ix.push(q, q - 1, q - N - 1, q - 1, q - N - 2, q - N - 1); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.computeVertexNormals(); if (g.attributes.normal.getY(50) < 0) { for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; g.setIndex(ix); g.computeVertexNormals(); } return { g, at: [c.heap[0], y0, c.heap[1]] as P3 }; });
+    const kap = new THREE.LatheGeometry(KAP.map(([r, y]) => new THREE.Vector2(r, y)), 28), kase = new THREE.LatheGeometry([[0, 0.02], [0.05, 0], [0.12, 0.05], [0.15, 0.1], [0.14, 0.1], [0.1, 0.05], [0, 0.03]].map(([r, y]) => new THREE.Vector2(r, y)), 24), S = (color: string) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, side: THREE.DoubleSide });
+    return { yigin, kap, kase, p1: S('#a9754c'), p2: S('#8d5a3a'), ocak: S('#2c2520'), sehpa: S('#c9b38f') };
+  }, []);
+  useFrame(() => { refs.current.forEach((q, k) => { if (!q) return; const f = dug.includes(k) ? 1 : ilerleme.k === k ? min(1, ilerleme.dig) : 0; q.visible = f < 1; q.scale.set(1 - 0.25 * f, max(0.02, 1 - f), 1 - 0.25 * f); }); });
+  const [h0, , h2, h3] = CUTS.map((c) => [c.heap[0], TABAN[c.k], c.heap[1]] as P3);
   return <group>
-    <mesh geometry={faces} receiveShadow castShadow><meshStandardMaterial map={strata} bumpMap={strata} bumpScale={0.6} roughness={1} side={THREE.DoubleSide} /></mesh>
-    <mesh geometry={floors} receiveShadow><meshStandardMaterial map={floorTex} roughness={1} /></mesh>
-    <mesh geometry={ramps} receiveShadow castShadow><meshStandardMaterial color="#8f7150" roughness={1} /></mesh>
-    <mesh geometry={posts} castShadow><meshStandardMaterial color="#6b4a2e" roughness={0.9} /></mesh>
-    <mesh geometry={rope}><meshStandardMaterial color="#e0c440" roughness={0.7} /></mesh>
+    {G.yigin.map((y, k) => <mesh key={k} ref={(q) => { refs.current[k] = q; }} geometry={y.g} material={m.kazi} position={y.at} />)}
+    <group position={h0} visible={dug.includes(0)}><mesh geometry={G.kap} material={G.p2} position={[-0.7, 0.12, -0.5]} rotation-z={1.35} /><mesh geometry={G.kase} material={G.p1} position={[0.4, 0.04, 0.3]} /><mesh geometry={G.kase} material={G.p2} position={[0.75, 0.08, -0.1]} rotation-x={2.6} /></group>
+    <group position={h2} visible={dug.includes(2)}><mesh material={G.sehpa} position={[0.5, 0.2, 0.1]} castShadow><boxGeometry args={[0.9, 0.4, 0.6]} /></mesh>
+      <ScanModel name="kadin" tint="#b98a62">{(q) => <mesh geometry={q.geo} material={q.mat} position={[0.3, 0.4, 0.1]} rotation-y={1.2} scale={1.5} castShadow receiveShadow />}</ScanModel>
+      <ScanModel name="boga" tint="#a87b57">{(q) => <mesh geometry={q.geo} material={q.mat} position={[0.72, 0.4, 0.12]} rotation-y={1.9} scale={1.35} castShadow receiveShadow />}</ScanModel>
+      {[[-0.6, 0.5], [-0.9, -0.3], [-0.2, -0.9]].map(([x, z], i) => <mesh key={i} geometry={G.kase} material={i % 2 ? G.p1 : G.p2} position={[x, 0.02, z]} rotation-x={i * 1.3} />)}</group>
+    <group position={h3} visible={dug.includes(3)}>{([[-0.8, -0.5, 1.15], [-0.15, -0.85, 1.3], [0.5, -0.75, 1]] as const).map(([x, z, s], i) => <mesh key={i} geometry={G.kap} material={i % 2 ? G.p1 : G.p2} position={[x, -0.12, z]} scale={s} rotation-z={(i - 1) * 0.08} />)}
+      <mesh geometry={G.kap} material={G.p2} position={[0.85, 0.2, 0.1]} rotation-z={1.4} scale={0.8} /><mesh material={G.ocak} position={[-0.5, 0.02, 0.5]}><cylinderGeometry args={[0.42, 0.46, 0.1, 24]} /></mesh><mesh material={G.p2} position={[-0.5, 0.05, 0.5]} rotation-x={PI / 2}><torusGeometry args={[0.45, 0.08, 8, 28, 5]} /></mesh></group>
   </group>;
 }
-/** Kazı noktalarındaki kazılmamış toprak yığını (kazılınca kalkar) ve buluntular */
-export function Finds({ dug }: { dug: number[] }) {
-  const tablet = useMemo(() => canvasTex(128, 96, (g, r) => { g.fillStyle = '#b48a5e'; g.fillRect(0, 0, 128, 96); g.fillStyle = '#6b4a2e'; for (let y = 10; y < 90; y += 12) for (let x = 8; x < 120; x += 8 + r() * 6) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 4, y + 2); g.lineTo(x, y + 4); g.fill(); } }), []);
-  const pot = useMemo(() => { const pts = [[0, 0], [0.12, 0], [0.2, 0.08], [0.24, 0.22], [0.2, 0.36], [0.12, 0.42], [0.13, 0.48]].map(([a, b]) => new THREE.Vector2(a, b)); return new THREE.LatheGeometry(pts, 24); }, []);
-  const jar = useMemo(() => { const pts = [[0, 0], [0.1, 0], [0.18, 0.1], [0.2, 0.24], [0.15, 0.34], [0.09, 0.38], [0.1, 0.44]].map(([a, b]) => new THREE.Vector2(a, b)); const g = new THREE.LatheGeometry(pts, 24); const h = new THREE.TorusGeometry(0.07, 0.015, 6, 16, Math.PI); h.rotateZ(-Math.PI / 2); h.translate(0.18, 0.26, 0); return merge([g, h]); }, []);
-  return <group>{CUTS.map((c) => { const done = dug.includes(c.k), x = c.at[0], z = c.face[2] + 0.55, y = c.face[1] - (c.k === 0 ? 1.2 : 0.8);
-    return <group key={c.k}>
-      {!done && <mesh position={[x, y + 0.25, z - 0.05]} castShadow><sphereGeometry args={[0.7, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#9a7a55" roughness={1} /></mesh>}
-      {done && <group position={[x, y, z]}>
-        <mesh position={[0, 0.06, 0]} receiveShadow><boxGeometry args={[0.7, 0.12, 0.5]} /><meshStandardMaterial color="#d8cdb8" roughness={0.9} /></mesh>
-        {c.k === 0 && <mesh position={[0, 0.16, 0]} rotation-x={-Math.PI / 2.4} castShadow><boxGeometry args={[0.24, 0.18, 0.04]} /><meshStandardMaterial map={tablet} roughness={0.9} /></mesh>}
-        {c.k === 1 && <>
-          <ScanModel name="kadin" tint="#b98a62" fallback={<mesh geometry={pot} position={[0, 0.12, 0]} castShadow><meshStandardMaterial color="#b9714a" roughness={0.85} side={THREE.DoubleSide} /></mesh>}>{(q) => <mesh geometry={q.geo} material={q.mat} position={[-0.17, 0.12, 0]} scale={1.25} castShadow receiveShadow />}</ScanModel>
-          <ScanModel name="boga" tint="#a87b57">{(q) => <mesh geometry={q.geo} material={q.mat} position={[0.17, 0.12, 0.02]} rotation-y={0.9} scale={1.1} castShadow receiveShadow />}</ScanModel>
-        </>}
-        {c.k === 2 && <mesh geometry={jar} position={[0, 0.12, 0]} castShadow><meshStandardMaterial color="#8c6a4c" roughness={0.9} side={THREE.DoubleSide} /></mesh>}
-      </group>}
-    </group>; })}</group>;
-}
-/** Kazı alanının gerçek fotoğraflarda görülen öğeleri: kenarda kum torbaları, tabanda kerpiç duvar temelleri ve beyaz örtü, yanda toprak yığını (yerleri temsilî) */
-export function DigSite() {
-  const g = useMemo(() => { const r = rng(23), bags: Parts = [], brick: Parts = [], cloth: Parts = [], heap: Parts = [];
-    const bag = (x: number, y: number, z: number, ry: number) => { const b = new THREE.SphereGeometry(1, 12, 8), p = b.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), f = (v: number, e: number) => Math.sign(v) * Math.pow(Math.abs(v), e); p.setXYZ(i, f(X, 0.6) * 0.33, f(Y, 0.7) * 0.11 * (1 + 0.1 * Math.sin(X * 6 + z)), f(Z, 0.6) * 0.2); } b.computeVertexNormals(); b.rotateY(ry + (r() - 0.5) * 0.25); b.translate(x, y, z); bags.push(b); };
-    for (const s of [-1, 1]) for (let z = T.z0 + 0.4; z < T.z1 - 0.2; z += 0.62) { const x = s * (T.x1 + 0.28); bag(x, natural(x, z) + 0.1, z, Math.PI / 2); if (r() < 0.55) bag(x, natural(x, z) + 0.28, z + 0.3, Math.PI / 2); }
-    for (let x = T.x0 + 0.2; x < T.x1; x += 0.66) bag(x, natural(x, T.z0 - 0.25) + 0.1, T.z0 - 0.25, 0);
-    const row = (x0: number, z0: number, x1: number, z1: number, y: number) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 0.42), a = -Math.atan2(z1 - z0, x1 - x0); for (let i = 0; i < n; i++) for (const k of [-1, 1]) { const t = (i + 0.5) / n, b = bx(0.38, 0.07 + r() * 0.05, 0.2, 1); b.rotateY(a + (r() - 0.5) * 0.08); b.translate(x0 + (x1 - x0) * t + Math.sin(a) * k * 0.11, y + 0.04, z0 + (z1 - z0) * t + Math.cos(a) * k * 0.11); brick.push(b); } };
-    const [A, B, C] = STEPS; row(-4.3, A.z0 + 3.2, 0.6, A.z0 + 3.2, A.y); row(-2, A.z0 + 3.2, -2, A.z1 - 0.6, A.y); row(-4.3, B.z0 + 3.6, 1.4, B.z0 + 3.6, B.y); row(0.2, B.z0 + 3.6, 0.2, B.z1 - 0.5, B.y); row(-4.3, C.z0 + 3.4, 1, C.z0 + 3.4, C.y); row(-3, C.z0 + 3.4, -3, C.z1 - 0.8, C.y);
-    { const c = new THREE.PlaneGeometry(1.7, 1.5, 14, 12), p = c.attributes.position as THREE.BufferAttribute; c.rotateX(-Math.PI / 2); for (let i = 0; i < p.count; i++) p.setY(i, 0.09 + 0.05 * Math.sin(p.getX(i) * 7) * Math.cos(p.getZ(i) * 5) + r() * 0.02); c.computeVertexNormals(); c.translate(-3.6, B.y, B.z1 - 1.3); cloth.push(c); }
-    { const rr = new THREE.RingGeometry(0.01, HEAP.r, 40, 10); rr.rotateX(-Math.PI / 2); const p = rr.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z) / HEAP.r; p.setXYZ(i, x + HEAP.x, natural(x + HEAP.x, z + HEAP.z) - 0.04 + 1.5 * Math.pow(Math.max(0, 1 - d), 1.15) * (1 + 0.16 * Math.sin(x * 2.1) * Math.cos(z * 2.7)), z + HEAP.z); } const uv = rr.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 5, uv.getY(i) * 5); rr.computeVertexNormals(); heap.push(rr); }
-    return { bags: merge(bags), brick: merge(brick), cloth: merge(cloth), heap: merge(heap) }; }, []);
-  const soil = useMemo(() => groundTex(), []);
-  return <group>
-    <mesh geometry={g.bags} castShadow receiveShadow><meshStandardMaterial color="#d9d3c3" roughness={0.95} /></mesh>
-    <mesh geometry={g.brick} castShadow receiveShadow><meshStandardMaterial color="#b08a63" roughness={1} /></mesh>
-    <mesh geometry={g.cloth} receiveShadow><meshStandardMaterial color="#e6e4dc" roughness={0.9} side={THREE.DoubleSide} /></mesh>
-    <mesh geometry={g.heap} castShadow receiveShadow><meshStandardMaterial map={soil.map} color="#b98f68" roughness={1} side={THREE.DoubleSide} /></mesh>
-  </group>;
-}
-/** Kazı çadırı (gölgelik) ve elek */
-export function Camp() {
-  const g = useMemo(() => { const p: Parts = [], x = 14, z = 140, y = natural(x, z); for (const [dx, dz] of [[-3, -2.5], [3, -2.5], [3, 2.5], [-3, 2.5]]) { const c = new THREE.CylinderGeometry(0.05, 0.05, 2.6, 6); c.translate(x + dx, y + 1.3, z + dz); p.push(c); }
-    const sieve = bx(1, 0.1, 0.7, 1); sieve.translate(x - 1, y + 0.8, z); p.push(sieve); return { poles: merge(p), x, z, y }; }, []);
-  return <group>
-    <mesh geometry={g.poles} castShadow><meshStandardMaterial color="#6b5a48" roughness={0.8} /></mesh>
-    <mesh position={[g.x, g.y + 2.65, g.z]} castShadow><boxGeometry args={[6.4, 0.05, 5.4]} /><meshStandardMaterial color="#f2efe6" roughness={0.9} side={THREE.DoubleSide} /></mesh>
-  </group>;
-}
-export function Olives({ n }: { n: number }) {
-  const geo = useMemo(() => { const r = rng(4), parts: THREE.BufferGeometry[] = [], paint = (g: THREE.BufferGeometry, hex: string, j: number) => { const gg = g.index ? g.toNonIndexed() : g, col: number[] = [], cc = new THREE.Color(); for (let i = 0; i < gg.attributes.position.count; i++) { cc.set(hex).offsetHSL(0, 0, (r() - 0.5) * j); col.push(cc.r, cc.g, cc.b); } gg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return gg; };
-    parts.push(paint(new THREE.CylinderGeometry(0.16, 0.26, 1.4, 6).translate(0, 0.7, 0), '#5e5040', 0.05)); for (let i = 0; i < 4; i++) { const a = r() * 6.28; parts.push(paint(new THREE.IcosahedronGeometry(0.9 + r() * 0.3, 1).scale(1.2, 0.8, 1.2).translate(Math.cos(a) * 0.6, 1.9 + r() * 0.3, Math.sin(a) * 0.6), '#7c8a5a', 0.1)); }
-    const g = mergeGeometries(parts)!; g.computeVertexNormals(); return g; }, []);
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), []), ref = useRef<THREE.InstancedMesh>(null);
-  useEffect(() => { const r = rng(12), o = new THREE.Object3D(); let k = 0;
-    for (let x = -400; x < 400 && k < n; x += 8) for (let z = -300; z < 420 && k < n; z += 8) { if (natural(x, z) > 0 || r() < 0.35 || (x / 250) ** 2 + (z / 180) ** 2 < 1) continue; if (Math.abs(x) < 30 && z > 160) continue;
-      o.position.set(x + (r() - 0.5) * 2, 0, z + (r() - 0.5) * 2); o.rotation.set(0, r() * 6, 0); o.scale.setScalar(0.8 + r() * 0.5); o.updateMatrix(); ref.current?.setMatrixAt(k++, o.matrix); }
-    const m = ref.current; if (m) { m.count = k; m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); } }, [n]);
-  return <instancedMesh ref={ref} args={[geo, mat, n]} castShadow receiveShadow />;
-}
-export function Grass({ n }: { n: number }) {
-  const ref = useRef<THREE.InstancedMesh>(null); const { geo, mat } = useGrassCards();
-  useEffect(() => { const r = rng(9), o = new THREE.Object3D(), c = new THREE.Color(); let k = 0;
-    for (let i = 0; i < n * 3 && k < n; i++) { const x = -200 + r() * 400, z = -100 + r() * 300; if (inT(x, z) || Math.hypot(x - 14, z - 140) < 5) continue; o.position.set(x, natural(x, z) - 0.05, z); o.rotation.set(0, r() * 3, 0); const s = 0.35 + r() * 0.4; o.scale.set(s, s, s); o.updateMatrix(); ref.current?.setMatrixAt(k, o.matrix); c.setHSL(0.13 + r() * 0.06, 0.4, 0.45 + r() * 0.1); ref.current?.setColorAt(k, c); k++; }
-    const mm = ref.current; if (mm) { mm.count = k; mm.instanceMatrix.needsUpdate = true; if (mm.instanceColor) mm.instanceColor.needsUpdate = true; mm.computeBoundingSphere(); } }, [n]);
-  return <group userData={{ noCast: true }}><instancedMesh ref={ref} args={[geo, mat, n]} /></group>;
-}
-export function Hills() {
-  const list = useMemo(() => { const r = rng(41), out: { p: [number, number, number]; g: THREE.BufferGeometry }[] = [];
-    for (let i = 0; i < 8; i++) { const a = Math.PI * (i / 4) + r() * 0.3, dd = 1300 + r() * 500; out.push({ p: [Math.cos(a) * dd, -10, Math.sin(a) * dd], g: mountainGeo(500 + r() * 220, 90 + r() * 90, 60 + i, 2, '#9a8e68') }); }
-    return out; }, []);
-  return <group userData={{ noCast: true }}>{list.map((mm, i) => <mesh key={i} geometry={mm.g} position={mm.p}><meshStandardMaterial vertexColors roughness={1} /></mesh>)}</group>;
+
+/* ===================== bitki ===================== */
+const ZEYTIN: TreeSpec = { h: 1.1, r: 0.17, card: 0.95, bark: '#7a6a55', cols: ['#99a07c', '#a8ac8a', '#878e6a', '#b3b698'], blobs: [[0, 2.5, 0, 1.45, 1.1], [0.9, 2.2, 0.4, 0.95, 0.8], [-0.8, 2.3, -0.4, 1, 0.8]] };
+const CALI: TreeSpec = { h: 0.2, r: 0.04, card: 0.34, cols: ['#7f8c4a', '#97995a', '#6f7f42'], blobs: [[0, 0.4, 0, 0.5, 0.35]] };
+/** Zeytinlikler: havadan fotoğraftaki kuzey, batı ve doğu bahçeleri (dikdörtgenler, yaklaşık yer) */
+const BAHCE: [number, number, number, number, number][] = [[-20, -285, 95, 62, 0.35], [-260, 30, 75, 100, 0.1], [-215, 175, 45, 40, 0.2], [270, -190, 85, 90, 0.05], [330, 190, 80, 90, 0.4], [-330, -210, 80, 70, 0], [80, 420, 130, 90, 0.2], [-120, 430, 90, 100, 0.1], [480, 0, 90, 130, 0], [-480, 150, 110, 120, 0.3], [150, -470, 120, 80, 0.1], [-420, 420, 120, 110, 0.2]];
+export function Bitki({ low }: { low: boolean }) {
+  const G = useMemo(() => { const r = rng(61), Z: Yer[] = [], U: Yer[] = [], C: Yer[] = [], O: Yer[] = [], yakinEv = (x: number, z: number, p: number) => EVLER.some(([a, b, c]) => abs(a - x) < c + p && abs(b - z) < c + p), yakinYol = (x: number, z: number, p: number) => YOLLAR.some(([w, L]) => nearestOn(L as V2[], x, z).d < w / 2 + p), put = (L: Yer[], x: number, z: number, s: number, y = natural(x, z)) => L.push({ p: [x, y - 0.05, z], s: [s, s * (0.85 + r() * 0.3), s], r: [0, r() * 6.3, 0] });
+    for (const [cx, cz, a, b, t] of BAHCE) { const uzak = hypot(cx, cz) > 420, d = low ? 11 : uzak ? 9.5 : 7.5; for (let u = -a; u <= a; u += d) for (let v = -b; v <= b; v += d) { const x = cx + u * cos(t) - v * sin(t) + (r() - 0.5), z = cz + u * sin(t) + v * cos(t) + (r() - 0.5); if (r() < 0.07 || kenar(x, z) > -14 || hypot(x - BAZ.x, z - BAZ.z) < 48 || yakinEv(x, z, 4) || yakinYol(x, z, 2)) continue; put(uzak ? U : Z, x, z, 0.8 + r() * 0.45); } }
+    for (const [x, z, a] of EVLER) if (hypot(x, z) < 420 && r() < (low ? 0.25 : 0.5)) { const X = x + (r() - 0.5) * 6 + (a + 3) * (r() < 0.5 ? -1 : 1), Q = z + (r() - 0.5) * 10; if (kenar(X, Q) < 0 && !yakinEv(X, Q, 1.5) && !yakinYol(X, Q, 1)) put(U, X, Q, 0.9 + r() * 0.8); }
+    const bos = (x: number, z: number) => nearestOn(PATIKA, x, z).d > 1.8 && kenar(x, z) > -14 && kazi(x, z).t === 'dogal' && !(x > ALAN.x0 && x < ALAN.x1 && z > ALAN.z0 && z < ALAN.z1 && natural(x, z) > TABAN[3] + 0.3);
+    for (let i = 0; i < 700 && C.length < (low ? 130 : 330); i++) { const x = -125 + r() * 255, z = -195 + r() * 340; if (n2(x / 24, z / 24) > -0.1 && bos(x, z)) put(C, x, z, 0.4 + r() * 0.8, groundY(x, z)); }
+    for (let i = 0; i < 45000 && O.length < (low ? 2500 : 9000); i++) { const q = r(), w = PATIKA[(r() * PATIKA.length) | 0], [x, z] = q < 0.6 ? [w[0] + (r() - 0.5) * 40, w[1] + (r() - 0.5) * 40] : q < 0.8 ? [-64 + (r() - 0.5) * 80, -14 + (r() - 0.5) * 78] : [47 + (r() - 0.5) * 60, -10 + (r() - 0.5) * 60]; if (n2(x / 6, z / 6) + r() * 0.7 < 0.1 || !bos(x, z)) continue; put(O, x, z, 0.9 + r() * 0.9, groundY(x, z)); }
+    const p: number[] = [], n: number[] = [], c: number[] = []; for (let i = 0; i < 40; i++) { const a = r() * 6.3, d = Math.sqrt(r()) * 0.7, x = cos(a) * d, z = sin(a) * d, h = 0.06 + r() * 0.2, w = 0.009, e = cos(a) * h * 0.7, f = sin(a) * h * 0.7, t = r() * PI, wx = cos(t) * w, wz = sin(t) * w; { const s = i % 2 ? 1 : -1; p.push(x - wx * s, 0, z - wz * s, x + wx * s, 0, z + wz * s, x + e, h, z + f); for (let k = 0; k < 3; k++) { n.push(0, 1, 0); c.push(...(k < 2 ? [0.24, 0.18, 0.085] : [0.52, 0.42, 0.22])); } } }
+    const ot = new THREE.BufferGeometry(); ot.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); ot.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); ot.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+    return { Z, U, C, O, ot, mat: leafMat(), otM: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), g: [makeTree(ZEYTIN, low ? 26 : 48, 3), makeTree(ZEYTIN, low ? 14 : 20, 5), makeTree(CALI, 12, 5)] as const }; }, [low]);
+  return <><Inst geo={G.g[0]} mat={G.mat} list={G.Z} noCast /><Inst geo={G.g[1]} mat={G.mat} list={G.U} noCast /><Inst geo={G.g[2]} mat={G.mat} list={G.C} noCast /><Inst geo={G.ot} mat={G.otM} list={G.O} noCast /></>;
 }
