@@ -126,7 +126,7 @@ describe('Galata: meydan (kuledibi sokakları)', () => {
     let q: F.XZ = [0, -23];
     for (let i = 0; i < 4000; i++) {
       const r = Math.hypot(...q), step = 0.07, push: F.XZ = [q[0] + (-q[1] / r + q[0] / r * 0.5) * step, q[1] + (q[0] / r + q[1] / r * 0.5) * step], c = M.clampMeydan(push);
-      expect(Math.hypot(c[0] - q[0], c[1] - q[1])).toBeLessThan(step * 1.2); q = c;
+      expect(Math.hypot(c[0] - q[0], c[1] - q[1])).toBeLessThan(step * 1.5); q = c;   // köşede duvar boyunca kayma payı
     }
   });
   it('dükkân cepheleri sokağa / meydanın ortasına bakar; duruş noktaları yürünebilir', () => {
@@ -143,6 +143,13 @@ describe('Galata: meydan (kuledibi sokakları)', () => {
       expect(sh.s).toBeLessThan(st.length);
       expect(sh.source.url).toMatch(/^https:\/\//);
     }
+  });
+  it('gerçek işletmeler: cepheler üst üste binmez, adı ve türü olur; kahvehanenin boş masalarına yürünür', () => {
+    expect(M.SHOPS.length).toBeGreaterThan(100);
+    const P = M.SHOPS.map((sh) => ({ sh, p: M.shopPose(sh).pos }));
+    for (const [i, a] of P.entries()) { expect(a.sh.name.trim()).toBeTruthy(); expect(a.sh.text.length).toBeGreaterThan(20); for (const b of P.slice(i + 1)) expect(Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]), `${a.sh.id} ↔ ${b.sh.id}`).toBeGreaterThan(4.4); }
+    expect(M.CAFE_SEATS.length).toBe(2);
+    for (const i of [0, 1]) { const s = M.seatPose(i); expect(walkable([s.x, s.z])).toBe(true); }
   });
   it('duruş noktasından vitrine bakınca dükkân seçilir', () => {
     for (const sh of M.SHOPS) {

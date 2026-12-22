@@ -5,7 +5,8 @@
  * Çizim maliyeti (telefon için): bütün durağan sahne birkaç birleşik ağdır — malzeme başına bir ağ
  * (sıva duvar, atlas [pencere/kepenk/vitrin/tabela/tente/korkuluk], kiremit, eşya, zemin, uzak dolgu blokları).
  * Kalabalık 5 InstancedMesh + gölge lekesi. Dokular prosedürel (dosya indirilmez).
- * Bina renkleri, kat sayıları, sokak genişlikleri kullanıcının fotoğraflarından TAHMİNDİR (ölçülmedi); dükkânlar temsilîdir.
+ * Bina renkleri, kat sayıları, sokak genişlikleri kullanıcının fotoğraflarından TAHMİNDİR (ölçülmedi).
+ * Dükkânlar kulenin çevresindeki gerçek işletmelerdir (ad, tür, sıra); cephe ve vitrinleri temsilîdir.
  */
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -13,7 +14,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import { TowerExterior } from './TowerExterior';
 import { CAFE_TABLES, PLAZA_R, BUILDING_DEPTH, SHOPS, cafeTablePos, STREETS, TOWER_BASE_R, dirOf, fromStreet, shopPose, streetById, toStreet, type Shop, type Street } from './meydan';
-import { CLOSED_SIGNS, GENERIC_SHOPS, cobbleTextures, fillerFacadeTexture, meydanAtlas, plasterTexture, tileRoofTexture, type AtlasRect, type MeydanAtlas } from './textures';
+import { cobbleTextures, fillerFacadeTexture, meydanAtlas, plasterTexture, signAtlas, tileRoofTexture, type AtlasRect, type MeydanAtlas, type VitrinKind } from './textures';
 import { isWater } from './panorama';
 
 export interface SquareSceneProps { shadows?: boolean; lite?: boolean; near?: string | null; seen?: string[]; fog?: [number, number] }
@@ -154,7 +155,7 @@ function layout(): Bld[] {
       let s0 = Math.sqrt(PLAZA_R * PLAZA_R - hw * hw) + 0.1, first = true;
       while (s0 < st.length - 0.5) {
         let b = s0 + 6 + r() * 5;
-        for (const sh of shops) if (Math.abs(sh.s - b) < 2.8) b = sh.s + 2.9;
+        for (const sh of shops) if (Math.abs(sh.s - b) < 2.35) b = sh.s + 2.4;
         if (st.length - b < 5) b = st.length;
         const sc = (s0 + b) / 2, [x, z] = fromStreet(st, sc, side * hw), f: Frame = { x, z, nx, nz }, w = b - s0;
         const D = fitDepth(f, -w / 2, w / 2);
@@ -181,10 +182,10 @@ function layout(): Bld[] {
     const degOf = (w: number) => (2 * Math.asin(w / 2 / PLAZA_R) * 180) / Math.PI;
     const pieces: { b0: number; b1: number; shop?: Shop }[] = [];
     let cur = from;
-    for (const fx of fixed.sort((p, q) => p.b - q.b)) { const h = degOf(9) / 2; pieces.push({ b0: cur, b1: fx.b - h }); pieces.push({ b0: fx.b - h, b1: fx.b + h, shop: fx.s }); cur = fx.b + h; }
+    for (const fx of fixed.sort((p, q) => p.b - q.b)) { const w = fx.s.kind === 'kahve' ? 9 : 5.4, h = degOf(w) / 2; pieces.push({ b0: cur, b1: fx.b - h }); pieces.push({ b0: fx.b - h, b1: fx.b + h, shop: fx.s }); cur = fx.b + h; }
     pieces.push({ b0: cur, b1: to });
     for (const pc of pieces) {
-      if (pc.shop) { addRing((pc.b0 + pc.b1) / 2, 9, pc.shop); continue; }
+      if (pc.shop) { addRing((pc.b0 + pc.b1) / 2, pc.shop.kind === 'kahve' ? 9 : 5.4, pc.shop); continue; }
       const span = pc.b1 - pc.b0; if (span < degOf(2.5)) continue;
       const nb = Math.max(1, Math.round(span / degOf(8.5)));
       for (let k = 0; k < nb; k++) { const b0 = pc.b0 + (span * k) / nb, b1 = pc.b0 + (span * (k + 1)) / nb; addRing((b0 + b1) / 2, 2 * PLAZA_R * Math.sin(((b1 - b0) / 2) * (Math.PI / 180)), undefined, k === 0 ? -1 : k === nb - 1 ? 1 : 0); }
@@ -202,13 +203,13 @@ function layout(): Bld[] {
 }
 
 /* ======================= cephe çizimi ======================= */
-interface Builders { wall: MB; atlas: MB; roof: MB; props: MB }
+interface Builders { wall: MB; atlas: MB; roof: MB; props: MB; signs: MB }
 const WHITE = C('#ffffff'), LIT = new THREE.Color(1.25, 1.18, 1.05), DARK = C('#3b3632'), STONE = C('#8d867b');
 const FASCIA = ['#1f2a24', '#3b2418', '#5b1f22', '#1d1d1f', '#2c3e50', '#4a3a2a'];
 const IRON = C('#1c1b1a');
 
 /** Karışık deste: 0..n-1'i karıştırıp sırayla verir, bitince yeniden karıştırır; arka arkaya aynı değer gelmez.
- *  Genel dükkânlar (tabela + vitrin), kepenkler ve tenteler buradan çekilir: aynı dükkân yan yana ya da sık tekrarlanmaz. */
+ *  Adsız cephelerin vitrinleri, kepenkler ve tenteler buradan çekilir: aynısı yan yana ya da sık tekrarlanmaz. */
 function makeDeck(n: number, r: () => number) {
   let pool: number[] = [], last = -1;
   return () => {
@@ -216,11 +217,12 @@ function makeDeck(n: number, r: () => number) {
     return (last = pool.pop()!);
   };
 }
-let DECK = { open: () => 0, shut: () => 0, closed: () => 0, awn: () => 0 };
+let DECK = { open: () => 0, shut: () => 0, awn: () => 0 };
+let SIGN: Record<string, AtlasRect> = {};
 
 function drawBuilding(b: Bld, B: Builders, A: MeydanAtlas, lite: boolean) {
   const r = mulberry(b.seed), { wall, atlas, roof, props } = B;
-  for (const m of [wall, atlas, roof, props]) m.frame(b.f.x, 0, b.f.z, b.f.nx, b.f.nz);
+  for (const m of [wall, atlas, roof, props, B.signs]) m.frame(b.f.x, 0, b.f.z, b.f.nx, b.f.nz);
   const col = C(b.color), trim = col.clone().lerp(C('#f4efe4'), 0.55), dark = col.clone().multiplyScalar(0.8);
   const { a0, a1, D, floors } = b, w = a1 - a0, H = GF + (floors - 1) * FH;
   // gövde
@@ -299,7 +301,7 @@ function drawBuilding(b: Bld, B: Builders, A: MeydanAtlas, lite: boolean) {
   const bays: { b0: number; b1: number; shop?: Shop; door?: boolean }[] = [];
   const free: [number, number][] = [];
   let cur = a0 + 0.3;
-  for (const s of [...b.shops].sort((p, q) => p.a - q.a)) { const sw = s.shop.kind === 'mevlevihane' ? 4.2 : 4.0; free.push([cur, s.a - sw / 2 - 0.2]); bays.push({ b0: s.a - sw / 2, b1: s.a + sw / 2, shop: s.shop }); cur = s.a + sw / 2 + 0.2; }
+  for (const s of [...b.shops].sort((p, q) => p.a - q.a)) { const sw = s.shop.kind === 'mevlevihane' ? 4.2 : 3.9; free.push([cur, s.a - sw / 2 - 0.2]); bays.push({ b0: s.a - sw / 2, b1: s.a + sw / 2, shop: s.shop }); cur = s.a + sw / 2 + 0.2; }
   free.push([cur, a1 - 0.3]);
   let door = !b.mevlevi && w > 5.5;
   for (const [f0, f1] of free) {
@@ -311,7 +313,7 @@ function drawBuilding(b: Bld, B: Builders, A: MeydanAtlas, lite: boolean) {
   }
   wall.box(a0, a1, 0.5, GF - 0.38, 0, 0.008, dark, 4, 'bd');              // zemin kat cephe zemini (koyu)
   for (const bay of bays) {
-    const { b0, b1 } = bay, bw = b1 - b0;
+    const { b0, b1 } = bay;
     if (bay.door) {
       atlas.rect(b0 + 0.1, 0.12, b1 - 0.1, 3.0, 0.05, A.door[(r() * 4) | 0], WHITE);
       wall.box(b0 - 0.05, b0 + 0.12, 0, 3.15, 0, 0.12, trim, 4, 'b'); wall.box(b1 - 0.12, b1 + 0.05, 0, 3.15, 0, 0.12, trim, 4, 'b'); wall.box(b0 - 0.1, b1 + 0.1, 3.0, 3.3, 0, 0.16, trim, 4, 'b');
@@ -320,15 +322,13 @@ function drawBuilding(b: Bld, B: Builders, A: MeydanAtlas, lite: boolean) {
     }
     const sh = bay.shop;
     wall.box(b0 - 0.2, b0, 0, GF - 0.38, 0, 0.14, DARK, 4, 'b'); wall.box(b1, b1 + 0.2, 0, GF - 0.38, 0, 0.14, DARK, 4, 'b');
-    if (sh) { drawShop(sh, b0, b1, B, A, r, trim); continue; }
-    const open = r() < 0.62, fascia = C(FASCIA[(r() * FASCIA.length) | 0]);
-    const gs = open ? GENERIC_SHOPS[DECK.open()] : null, signIdx = gs ? gs[0] : CLOSED_SIGNS[DECK.closed()];
-    atlas.rect(b0, 0.12, b1, 3.25, 0.04, gs ? A.interior[gs[1]] : A.shutter[DECK.shut()], open ? LIT : WHITE);
+    if (sh) { drawShop(sh, b0, b1, B, A); continue; }
+    // haritada adı olmayan cephe: tabelasız kepenk ya da vitrin (uydurma ad yazılmaz)
+    const open = r() < 0.35;
+    atlas.rect(b0, 0.12, b1, 3.25, 0.04, open ? A.interior[DECK.open()] : A.shutter[DECK.shut()], open ? LIT : WHITE);
     wall.box(b0, b1, 0, 0.12, 0, 0.12, STONE, 4, 'b');
-    wall.box(b0 - 0.2, b1 + 0.2, 3.25, 3.85, 0, 0.13, fascia, 4, 'b');
-    if (open || r() < 0.6) atlas.rect(b0 + bw * 0.1, 3.3, b1 - bw * 0.1, 3.8, 0.14, A.sign[signIdx], WHITE);
+    wall.box(b0 - 0.2, b1 + 0.2, 3.25, 3.85, 0, 0.13, C(FASCIA[(r() * FASCIA.length) | 0]), 4, 'b');
     if (open && r() < 0.45) awning(atlas, A.awning[DECK.awn()], b0 + 0.05, b1 - 0.05, 3.2, 1.35);
-    if (open && r() < 0.18) { const sr = A.sign[signIdx], x = b0 + 0.15; props.box(x - 0.03, x + 0.03, 4.35, 4.42, 0, 1.15, IRON, 4, 'b'); atlas.quad([[x, 3.75, 1.05], [x, 3.75, 0.25], [x, 4.3, 0.25], [x, 4.3, 1.05]], [[sr[0], sr[1]], [sr[2], sr[1]], [sr[2], sr[3]], [sr[0], sr[3]]], WHITE); }   // dik çıkma tabela
   }
   // duvar feneri, afiş, bayrak
   if (r() < 0.6) lantern(props, a0 + w * (0.25 + r() * 0.5), GF + 0.7);
@@ -348,44 +348,49 @@ function lantern(props: MB, a: number, y: number) {
   props.cyl(a, 0.6, y + 0.42, y + 0.62, 0.2, 0.02, IRON, 4);
 }
 
-/** Özel dükkân cephesi: vitrin (türüne göre mal), tabela, tente, önünde eşya */
-function drawShop(sh: Shop, b0: number, b1: number, B: Builders, A: MeydanAtlas, r: () => number, trim: THREE.Color) {
-  const { wall, atlas, props } = B, am = (b0 + b1) / 2;
+/** Tür → vitrin içi seçenekleri (sayı: genel iç mekân sırası) ve cephe rengi */
+const VITRIN: Record<Shop['kind'], (VitrinKind | number)[]> = {
+  simit: [4], kahve: ['kahve'], mevlevihane: ['mevlevihane'], kafe: [8, 'kafe2', 'kafe3', 'kahve'], restoran: [4, 'restoran2'], bar: ['sarap', 'kafe3'], bufe: ['kebap', 0], firin: ['firin'], tatli: ['lokum'], sarap: ['sarap'], market: [0], otel: ['otel'],
+  butik: [1, 'butik2'], dokuma: [7], deri: [15, 1], taki: [5], hediyelik: ['kartpostal', 2, 'cini'], galeri: [6], cam: ['cini'], lamba: [3], muzik: ['muzik'], plak: ['plak'], kitap: ['sahaf'], antika: ['antika'], optik: [14], kuafor: [10], iletisim: ['telefon'], elektrik: [3, 0], atolye: [0],
+};
+const FRAME = ['#2a1d14', '#22402f', '#3b2418', '#5b1f22', '#26324a', '#2a2622', '#4a2018', '#6b4a2a', '#d8d0c0', '#14474f'];
+const hashOf = (t: string) => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+
+/** Dükkân cephesi: türüne göre vitrin, işletmenin tabelası, tente, önünde eşya */
+function drawShop(sh: Shop, b0: number, b1: number, B: Builders, A: MeydanAtlas) {
+  const { wall, atlas, props, signs } = B, am = (b0 + b1) / 2, h = hashOf(sh.id);
   if (sh.kind === 'mevlevihane') {
-    atlas.rect(b0, 0, b1, 4.3, 0.06, A.special[sh.id], WHITE);
+    atlas.rect(b0, 0, b1, 4.3, 0.06, A.special.mevlevihane, WHITE);
     wall.box(b0 - 0.4, b0, 0, 4.6, 0, 0.3, C('#cfc4ad'), 4, 'b'); wall.box(b1, b1 + 0.4, 0, 4.6, 0, 0.3, C('#cfc4ad'), 4, 'b'); wall.box(b0 - 0.5, b1 + 0.5, 4.6, 5.0, 0, 0.4, C('#cfc4ad'), 4, 'b');
-    atlas.rect(am - 2.0, 5.1, am + 2.0, 5.95, 0.08, A.specialSign[sh.id], WHITE);
-    for (const x of [b0 - 1.1, b1 + 1.1]) { props.box(x - 0.35, x + 0.35, 0, 0.6, 0.2, 0.9, C('#8a6a4a'), 4, 'b'); props.sph(x, 1.6, 0.55, 0.35, 1.2, 0.35, C('#2f5a33'), 6, 5); }
+    atlas.rect(am - 2.0, 5.1, am + 2.0, 5.95, 0.08, A.specialSign.mevlevihane, WHITE);
     return;
   }
-  const frameCol = C({ muzik: '#2a1d14', ney: '#22402f', kahve: '#3b2418', lokum: '#6a1838', cini: '#1d3f80', antika: '#2a2622', sahaf: '#4a2018', firin: '#6b4a2a', dondurma: '#8a1f1f', kartpostal: '#26324a', simit: '#7a1f24', mevlevihane: '#2f4a3a' }[sh.kind]);
-  if (sh.kind !== 'simit') atlas.rect(b0, 0.35, b1, 3.2, 0.04, A.special[sh.id], LIT);
-  else atlas.rect(b0, 0.12, b1, 3.25, 0.04, A.interior[4], LIT);
+  const frameCol = C(sh.kind === 'simit' ? '#7a1f24' : FRAME[h % FRAME.length]), opts = VITRIN[sh.kind], v = opts[(h >>> 4) % opts.length], R = typeof v === 'number' ? A.interior[v] : A.special[v];
+  const shown: AtlasRect = (h >>> 7) % 2 && sh.kind !== 'simit' ? [R[2], R[1], R[0], R[3]] : R;   // yarısı aynalı: aynı vitrin yan yana gelmesin
+  atlas.rect(b0, 0.35, b1, 3.2, 0.04, shown, LIT);
   wall.box(b0, b1, 0, 0.35, 0, 0.16, frameCol, 4, 'b');
-  wall.box(b0 - 0.25, b0, 0, 3.4, 0, 0.18, frameCol, 4, 'b'); wall.box(b1, b1 + 0.25, 0, 3.4, 0, 0.18, frameCol, 4, 'b');
-  wall.box(b0 - 0.3, b1 + 0.3, 3.2, 4.0, 0, 0.18, frameCol, 4, 'b');
-  if (sh.kind !== 'simit') atlas.rect(b0 - 0.1, 3.27, b1 + 0.1, 3.95, 0.19, A.specialSign[sh.id], WHITE);
-  const awn: Partial<Record<Shop['kind'], number>> = { kahve: 2, lokum: 0, firin: 0, dondurma: 0, sahaf: 3, muzik: 3, cini: 1 };
-  if (awn[sh.kind] !== undefined) awning(atlas, A.awning[awn[sh.kind]!], b0 - 0.1, b1 + 0.1, 3.15, 1.5);
-  void trim; void r;
+  wall.box(b0 - 0.22, b0, 0, 3.4, 0, 0.18, frameCol, 4, 'b'); wall.box(b1, b1 + 0.22, 0, 3.4, 0, 0.18, frameCol, 4, 'b');
+  wall.box(b0 - 0.25, b1 + 0.25, 3.2, 4.0, 0, 0.18, frameCol, 4, 'b');
+  if (sh.kind === 'simit') return;
+  signs.rect(b0 - 0.12, 3.26, b1 + 0.12, 3.94, 0.19, SIGN[sh.id], WHITE);
+  if (h % 5 < 2) awning(atlas, A.awning[(h >>> 3) % A.awning.length], b0, b1, 3.15, 1.3);
+  if ((h >>> 5) % 4 === 0) {   // sokağa dik çıkma tabela
+    const sr = SIGN[sh.id], x = b0 - 0.05; props.box(x - 0.03, x + 0.03, 4.72, 4.78, 0, 1.5, IRON, 4, 'b');
+    for (const d of [0.012, -0.012]) signs.quad(d > 0 ? [[x + d, 4.38, 1.45], [x + d, 4.38, 0.1], [x + d, 4.7, 0.1], [x + d, 4.7, 1.45]] : [[x + d, 4.38, 0.1], [x + d, 4.38, 1.45], [x + d, 4.7, 1.45], [x + d, 4.7, 0.1]], [[sr[0], sr[1]], [sr[2], sr[1]], [sr[2], sr[3]], [sr[0], sr[3]]], WHITE);
+  }
   const wood = C('#6b4a2a');
   switch (sh.kind) {
-    case 'muzik': {   // vitrin yanında asılı udlar ve bir gitar
-      for (const [x, cc] of [[b0 - 0.8, '#9a6534'], [b1 + 0.8, '#b07a3c']] as const) { props.sph(x, 1.9, 0.25, 0.34, 0.42, 0.18, C(cc), 8, 5); props.box(x - 0.04, x + 0.04, 2.2, 2.85, 0.22, 0.3, C('#3a2516'), 4, 'b'); }
-      props.box(am - 1.2, am + 1.2, 0, 0.75, 0.3, 0.9, wood, 4, 'b');
-      for (let k = 0; k < 3; k++) { const x = am - 0.8 + k * 0.8; props.cyl(x, 0.6, 0.75, 1.05, 0.17, 0.2, C(['#c4472d', '#d9a441', '#7a4a22'][k]), 8); }
+    case 'muzik': { props.box(am - 1.2, am + 1.2, 0, 0.5, 0.25, 0.8, wood, 4, 'b'); for (let k = 0; k < 3; k++) { const x = am - 0.8 + k * 0.8; props.cyl(x, 0.52, 0.5, 0.85, 0.17, 0.2, C(['#c4472d', '#d9a441', '#7a4a22'][k]), 8); } break; }
+    case 'kahve': case 'kafe': case 'restoran': case 'bar': {   // vitrin önünde iki masa
+      if (sh.kind !== 'kahve' && (h >>> 6) % 2) break;
+      for (const x of [am - 1.1, am + 1.1]) { props.cyl(x, 0.95, 0, 0.72, 0.04, 0.04, IRON, 6, false); props.cyl(x, 0.95, 0.72, 0.76, 0.34, 0.34, C('#f2ead8'), 10); for (const q of [-1, 1]) props.box(x + q * 0.5 - 0.18, x + q * 0.5 + 0.18, 0, 0.45, 0.77, 1.13, C(FRAME[(h >>> 2) % 8]), 4, 'b'); props.cyl(x - 0.1, 0.95, 0.76, 0.84, 0.04, 0.035, WHITE, 6); }
       break; }
-    case 'ney': { props.box(b1 + 0.3, b1 + 1.1, 0, 0.12, 0.2, 0.7, wood, 4, 'b'); for (let k = 0; k < 9; k++) props.box(b1 + 0.35 + k * 0.08, b1 + 0.38 + k * 0.08, 0.1, 1.7 + (k % 3) * 0.1, 0.3 + (k % 2) * 0.12, 0.33 + (k % 2) * 0.12, C('#d8c38f'), 4, 'b'); break; }
-    case 'kahve': {   // vitrin önünde iki masa
-      for (const x of [am - 1.2, am + 1.2]) { props.cyl(x, 1.1, 0, 0.72, 0.04, 0.04, IRON, 6, false); props.cyl(x, 1.1, 0.72, 0.76, 0.38, 0.38, C('#f2ead8'), 10); for (const s of [-1, 1]) props.box(x + s * 0.55 - 0.2, x + s * 0.55 + 0.2, 0, 0.45, 0.9, 1.3, C('#5a3a22'), 4, 'b'); props.cyl(x - 0.1, 1.1, 0.76, 0.84, 0.04, 0.035, WHITE, 6); }
-      break; }
-    case 'lokum': { props.box(am - 1.3, am + 1.3, 0, 0.85, 0.25, 0.95, C('#e8e0d0'), 4, 'b'); for (let k = 0; k < 6; k++) props.box(am - 1.2 + k * 0.4, am - 0.85 + k * 0.4, 0.85, 0.95, 0.35, 0.85, C(['#e88fae', '#9ccf6e', '#f6f1e6', '#f4c542', '#d9534f', '#e88fae'][k]), 4, 'b'); break; }
-    case 'cini': { props.box(b1 + 0.25, b1 + 1.35, 0, 1.9, 0.05, 0.3, wood, 4, 'b'); for (let j = 0; j < 3; j++) for (let k = 0; k < 2; k++) { const x = b1 + 0.52 + k * 0.56, y = 0.5 + j * 0.55; props.disc(x, y, 0.31, 0.24, C('#1d4fa0'), 12); props.disc(x, y, 0.315, 0.17, WHITE, 12); props.disc(x, y, 0.32, 0.06, C((j + k) % 2 ? '#c0392b' : '#2e8b57'), 8); } break; }
-    case 'antika': { props.box(b1 + 0.3, b1 + 0.9, 0, 0.45, 0.3, 0.9, C('#5b3a22'), 4, 'b'); props.box(b1 + 0.3, b1 + 0.9, 0.45, 1.1, 0.3, 0.4, C('#5b3a22'), 4, 'b'); props.cyl(b0 - 0.6, 0.6, 0, 0.5, 0.25, 0.25, C('#4a2f1d'), 8); props.cyl(b0 - 0.6, 0.6, 0.5, 0.95, 0.04, 0.3, C('#c9a55a'), 10, false); for (let k = 0; k < 3; k++) props.sph(am - 0.6 + k * 0.6, 0.18, 0.45, 0.18, 0.18, 0.18, C('#b87333'), 6, 4); break; }
-    case 'sahaf': { props.box(am - 1.3, am + 1.3, 0, 0.8, 0.25, 1.0, wood, 4, 'b'); for (let k = 0; k < 18; k++) { const x = am - 1.2 + k * 0.135; props.box(x, x + 0.11, 0.8, 0.95 + ((k * 7) % 5) * 0.03, 0.35, 0.9, C(['#7a1f24', '#1f3d6b', '#2e5d3a', '#c9a55a', '#d8cbb0', '#5b2a4a'][k % 6]), 4, 'b'); } break; }
+    case 'tatli': { props.box(am - 1.3, am + 1.3, 0, 0.85, 0.25, 0.95, C('#e8e0d0'), 4, 'b'); for (let k = 0; k < 6; k++) props.box(am - 1.2 + k * 0.4, am - 0.85 + k * 0.4, 0.85, 0.95, 0.35, 0.85, C(['#c98a3a', '#9ccf6e', '#d9a35a', '#b8752e', '#9ccf6e', '#c98a3a'][k]), 4, 'b'); break; }
+    case 'kitap': case 'plak': { props.box(am - 1.3, am + 1.3, 0, 0.8, 0.25, 1.0, wood, 4, 'b'); for (let k = 0; k < 18; k++) { const x = am - 1.2 + k * 0.135; props.box(x, x + 0.11, 0.8, 0.95 + ((k * 7) % 5) * 0.03, 0.35, 0.9, C(['#7a1f24', '#1f3d6b', '#2e5d3a', '#c9a55a', '#d8cbb0', '#5b2a4a'][k % 6]), 4, 'b'); } break; }
     case 'firin': { props.box(am - 0.9, am + 0.9, 0, 0.9, 0.3, 0.9, C('#c9a27a'), 4, 'b'); for (let k = 0; k < 5; k++) props.sph(am - 0.7 + k * 0.35, 0.98, 0.6, 0.16, 0.08, 0.1, C('#c4823a'), 6, 4); break; }
-    case 'dondurma': { props.box(am - 1.0, am + 1.0, 0, 0.95, 0.3, 1.0, C('#d0d4d8'), 4, 'b'); props.cyl(b1 + 0.7, 0.6, 0, 1.6, 0.03, 0.03, IRON, 4, false); props.cyl(b1 + 0.7, 0.6, 1.6, 2.4, 0.02, 0.3, C('#d9a05a'), 8, false); props.sph(b1 + 0.7, 2.5, 0.6, 0.32, 0.26, 0.32, C('#f2b8c6'), 8, 5); break; }
-    case 'kartpostal': { props.cyl(b1 + 0.8, 0.7, 0, 1.8, 0.03, 0.03, IRON, 4, false); const R = A.special[sh.id]; for (let k = 0; k < 2; k++) { atlas.quad([[b1 + 0.45, 0.6 + k * 0.6, 0.71], [b1 + 1.15, 0.6 + k * 0.6, 0.71], [b1 + 1.15, 1.15 + k * 0.6, 0.71], [b1 + 0.45, 1.15 + k * 0.6, 0.71]], [[R[0], R[1]], [R[2], R[1]], [R[2], R[3]], [R[0], R[3]]], WHITE); } break; }
+    case 'antika': { props.box(am - 1.1, am - 0.3, 0, 0.45, 0.25, 0.8, C('#5b3a22'), 4, 'b'); for (let k = 0; k < 3; k++) props.sph(am + 0.1 + k * 0.5, 0.18, 0.5, 0.18, 0.18, 0.18, C('#b87333'), 6, 4); break; }
+    case 'hediyelik': { const x = am + 1.2, K = A.special.kartpostal; props.cyl(x, 0.6, 0, 1.75, 0.03, 0.03, IRON, 4, false); for (let k = 0; k < 2; k++) atlas.rect(x - 0.32, 0.6 + k * 0.6, x + 0.32, 1.12 + k * 0.6, 0.62, K, WHITE); break; }
+    case 'otel': { for (const x of [b0 + 0.35, b1 - 0.35]) { props.box(x - 0.25, x + 0.25, 0, 0.5, 0.2, 0.7, C('#4a3a2a'), 4, 'b'); props.sph(x, 1.05, 0.45, 0.28, 0.6, 0.28, C('#2f5a33'), 6, 5); } break; }
     default: break;
   }
 }
@@ -435,11 +440,11 @@ function simitCart(p: MB, atlas: MB, A: MeydanAtlas, x: number, z: number, nx: n
 
 /* ======================= sahne geometrisi ======================= */
 function buildCity(lite: boolean) {
-  const A = meydanAtlas(SHOPS.map((s) => [s.id, s.kind, s.sign]));
-  const B: Builders = { wall: new MB(), atlas: new MB(), roof: new MB(), props: new MB() };
+  const A = meydanAtlas(), S = signAtlas(SHOPS.filter((s) => s.kind !== 'simit' && s.kind !== 'mevlevihane').map((s) => [s.id, s.sign])); SIGN = S.rect;
+  const B: Builders = { wall: new MB(), atlas: new MB(), roof: new MB(), props: new MB(), signs: new MB() };
   const ground = new MB(), filler = new MB();
   const blds = layout(), dr = mulberry(31);
-  DECK = { open: makeDeck(GENERIC_SHOPS.length, dr), shut: makeDeck(A.shutter.length, dr), closed: makeDeck(CLOSED_SIGNS.length, dr), awn: makeDeck(A.awning.length, dr) };
+  DECK = { open: makeDeck(A.interior.length, dr), shut: makeDeck(A.shutter.length, dr), awn: makeDeck(A.awning.length, dr) };
   for (const b of blds) drawBuilding(b, B, A, lite);
 
   // --- zemin: parke taşı, kaldırımlar, kule çevresinde düz taş halka
@@ -484,12 +489,12 @@ function buildCity(lite: boolean) {
   const rp = mulberry(5), P = B.props;
   if (!lite) {
     const streetAt = (b: number) => STREETS.some((st) => Math.abs(((b - st.bearing + 540) % 360) - 180) < 16);
-    const shopAt = (b: number) => SHOPS.some((s) => s.street === 'meydan' && Math.abs(((b - s.s + 540) % 360) - 180) < 12);
+    const shopAt = (b: number, d: number) => SHOPS.some((s) => s.street === 'meydan' && Math.abs(((b - s.s + 540) % 360) - 180) < d);
     let k = 0;
     for (let b = 10; b < 360; b += 22.5) {
       if (streetAt(b)) continue; const d = dirOf(b);
-      if (k % 2 === 0) lampPost(P, d[0] * 20.5, d[1] * 20.5);
-      else if (!shopAt(b)) { tree(P, d[0] * 20.8, d[1] * 20.8, rp, 0.9 + rp() * 0.25); bench(P, d[0] * 18.6, d[1] * 18.6, -d[0], -d[1]); }
+      if (k % 2 === 0) { const l = dirOf([b, b + 7, b - 7].find((q) => !shopAt(q, 4)) ?? b); lampPost(P, l[0] * 20.5, l[1] * 20.5); }
+      else if (!shopAt(b, 9)) { tree(P, d[0] * 20.8, d[1] * 20.8, rp, 0.9 + rp() * 0.25); bench(P, d[0] * 18.6, d[1] * 18.6, -d[0], -d[1]); }
       k++;
     }
     // sokak boyunca: duvar fenerleri, babalar (bollard), saksılar
@@ -512,7 +517,7 @@ function buildCity(lite: boolean) {
   const wires: number[] = [];
   if (!lite) for (const st of STREETS) { const hw = st.width / 2; for (let s = 30; s < st.length - 4; s += 9 + (s % 5)) { const y = 6 + ((s * 7) % 5); const [x0, z0] = fromStreet(st, s, -hw), [x1, z1] = fromStreet(st, s + 3 - ((s * 3) % 6), hw); const n = 6; for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, sag = (t: number) => -Math.sin(t * Math.PI) * 0.5; wires.push(x0 + (x1 - x0) * t0, y + sag(t0), z0 + (z1 - z0) * t0, x0 + (x1 - x0) * t1, y + sag(t1), z0 + (z1 - z0) * t1); } } }
   const wireGeo = new THREE.BufferGeometry(); wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3));
-  return { A, geo: { wall: B.wall.geometry(), atlas: B.atlas.geometry(), roof: B.roof.geometry(), props: B.props.geometry(), ground: ground.geometry(), filler: filler.geometry() }, wireGeo };
+  return { A, signTex: S.t, geo: { signs: B.signs.geometry(), wall: B.wall.geometry(), atlas: B.atlas.geometry(), roof: B.roof.geometry(), props: B.props.geometry(), ground: ground.geometry(), filler: filler.geometry() }, wireGeo };
 }
 
 /** Duvarlar zemine yakın yerde biraz kirlenir (dünya yüksekliğine göre karartma) */
@@ -545,7 +550,7 @@ function buildPeople(): Person[] {
   };
   const sc = () => (r() < 0.07 ? 0.68 : 0.93 + r() * 0.13);
   // sokaklar arası yürüyenler (Galip Dede daha kalabalık)
-  const weights = ['galip-dede', 'galip-dede', 'galip-dede', 'serdar', 'serdar', 'hendek', 'kule-sokak', 'kule-sokak'];
+  const weights = ['galip-dede', 'galip-dede', 'galip-dede', 'hendek', 'hendek', 'camekan', 'kule-sokak', 'yuksek-kaldirim'];
   for (let i = 0; i < 40; i++) {
     const A = streetById(weights[i % weights.length]), others = STREETS.filter((s) => s !== A), B = r() < 0.75 ? others[(r() * others.length) | 0] : null;
     const rt = route(A, B, r() < 0.5 ? -1 + r() * 0.8 : 0.2 + r() * 0.8, 12 + r() * 8);
@@ -553,7 +558,7 @@ function buildPeople(): Person[] {
   }
   for (let i = 0; i < 18; i++) out.push({ kind: 'circle', rho: 11 + r() * 9, speed: (r() < 0.5 ? -1 : 1) * (0.8 + r() * 0.5), off: r() * 100, x: 0, z: 0, yaw: 0, scale: sc() });
   // dükkân önünde bakanlar
-  for (const sh of SHOPS) { const p = shopPose(sh), n = sh.kind === 'simit' ? 1 : r() < 0.6 ? 2 : 1;
+  for (const [i, sh] of SHOPS.entries()) { if (i > 2 && i % 6) continue; const p = shopPose(sh), n = sh.kind === 'simit' ? 1 : r() < 0.6 ? 2 : 1;
     for (let k = 0; k < n; k++) { const t: [number, number] = [-p.normal[1], p.normal[0]], o = (k - (n - 1) / 2) * 0.8 + (r() - 0.5) * 0.4, dd = sh.kind === 'simit' ? 4.2 : 1.4 + r() * 0.8;
       const x = p.pos[0] + p.normal[0] * dd + t[0] * o, z = p.pos[1] + p.normal[1] * dd + t[1] * o; out.push({ kind: 'stand', speed: 0, off: r() * 10, x, z, yaw: Math.atan2(-p.normal[0], -p.normal[1]) + (r() - 0.5) * 0.5, scale: sc() }); } }
   // kuleye bakıp fotoğraf çekenler
@@ -634,7 +639,7 @@ function Highlights({ near, seen, atlas, A }: { near?: string | null; seen?: str
     const sh = near ? SHOPS.find((s) => s.id === near) : undefined; if (!sh) return null;
     const m = new MB(), f = shopFrame(sh); m.frame(f.x, 0, f.z, f.nx, f.nz); const W = WHITE;
     if (sh.kind === 'simit') { const x0 = -1.0, x1 = 1.0, c = 2.45; m.frame(f.x + f.nx * 1.9, 0, f.z + f.nz * 1.9, f.nx, f.nz); for (const [a0, a1, y0, y1] of [[x0, x1, 2.55, 2.62], [x0, x1, 0.45, 0.52], [x0, x0 + 0.07, 0.45, 2.62], [x1 - 0.07, x1, 0.45, 2.62]]) m.box(a0, a1, y0, y1, c - 0.03, c, W, 4, 'b'); }
-    else { const h = sh.kind === 'mevlevihane' ? 6.1 : 4.1, x0 = -2.35, x1 = 2.35, c = 0.24; for (const [a0, a1, y0, y1] of [[x0, x1, h, h + 0.08], [x0, x1, 0.05, 0.12], [x0, x0 + 0.08, 0.05, h + 0.08], [x1 - 0.08, x1, 0.05, h + 0.08]]) m.box(a0, a1, y0, y1, 0, c, W, 4, 'b'); }
+    else { const h = sh.kind === 'mevlevihane' ? 6.1 : 4.1, x0 = -2.2, x1 = 2.2, c = 0.24; for (const [a0, a1, y0, y1] of [[x0, x1, h, h + 0.08], [x0, x1, 0.05, 0.12], [x0, x0 + 0.08, 0.05, h + 0.08], [x1 - 0.08, x1, 0.05, h + 0.08]]) m.box(a0, a1, y0, y1, 0, c, W, 4, 'b'); }
     return m.geometry();
   }, [near]);
   const seenKey = (seen ?? []).join(',');
@@ -661,7 +666,7 @@ export default function SquareScene({ shadows = false, lite = false, near = null
     const atlas = new THREE.MeshStandardMaterial({ map: city.A.texture, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.55, metalness: 0.05, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     return {
       wall: groundGrime(new THREE.MeshStandardMaterial({ map: plaster, vertexColors: true, roughness: 0.92 })),
-      atlas,
+      atlas, signs: new THREE.MeshStandardMaterial({ map: city.signTex, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
       roof: new THREE.MeshStandardMaterial({ map: tile, vertexColors: true, roughness: 0.85 }),
       props: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.05 }),
       ground: new THREE.MeshStandardMaterial({ map: cob.map, normalMap: cob.normal, normalScale: new THREE.Vector2(0.8, 0.8), vertexColors: true, roughness: 0.9 }),
@@ -689,6 +694,7 @@ export default function SquareScene({ shadows = false, lite = false, near = null
       <mesh geometry={g.ground} material={mats.ground} receiveShadow={shadows} />
       <mesh geometry={g.wall} material={mats.wall} castShadow={shadows && !lite} receiveShadow={shadows} />
       <mesh geometry={g.atlas} material={mats.atlas} receiveShadow={shadows} />
+      {!lite && <mesh geometry={g.signs} material={mats.signs} />}
       <mesh geometry={g.roof} material={mats.roof} castShadow={shadows && !lite} receiveShadow={shadows} />
       <mesh geometry={g.filler} material={mats.filler} />
       {!lite && <mesh geometry={g.props} material={mats.props} castShadow={shadows} receiveShadow={shadows} />}

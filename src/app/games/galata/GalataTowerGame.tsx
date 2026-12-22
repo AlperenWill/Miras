@@ -119,7 +119,7 @@ function Game({ onExit }: { onExit: () => void }) {
   const inspect = useCallback((id: string | null) => {
     if (!id) return; const c = useGalata.getState().chapter;
     if (c === 'meydan' && id.startsWith('masa-')) { sitDown(Number(id.slice(5))); return; }
-    if (c === 'meydan') { const sh = SHOPS.find((x) => x.id === id); if (!sh) return; useGalata.getState().seeShop(sh.id); galataAudio.chime(); narrate(sh.name, sh.text, { era: `${sh.sign} · ${shopStreet(sh.street)}`, source: sh.source }); return; }
+    if (c === 'meydan') { const sh = SHOPS.find((x) => x.id === id); if (!sh) return; useGalata.getState().seeShop(sh.id); galataAudio.chime(); narrate(sh.name, sh.text, { era: shopStreet(sh.street), source: sh.source }); return; }
     if (c === 'kat') {
       if (id === 'asansor') { setLift(true); return; }
       const f = floorDef(useGalata.getState().floor), it = f.items.find((x) => x.id === id); if (!it) return;

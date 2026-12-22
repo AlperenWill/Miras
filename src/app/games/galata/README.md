@@ -38,7 +38,7 @@ saf hareket mantığı `firstPerson.ts`'te.
 
 | Bölüm | Mekanik | Neden |
 |---|---|---|
-| Meydan (Kuledibi) | Kulenin dibindeki kalabalık meydanda ve ondan çıkan 4 sokakta (Galip Dede, Serdar-ı Ekrem, Büyük Hendek, Galata Kulesi Sokağı) yürü; bir dükkânın vitrinine yaklaşıp bakınca "Dükkâna bak" (E) kartı açar (12 dükkândan 4'üne bakmak görevdir, zorunlu değil); kule kapısına yürüyünce içeri girilir | Kuleye gelen herkes önce Kuledibi'nin kalabalığından geçer; çevredeki esnaf (müzik aletçileri, simitçi, kahvehane) kulenin bugünkü hayatıdır |
+| Meydan (Kuledibi) | Kulenin dibindeki kalabalık meydanda ve ondan çıkan 5 sokakta (Galip Dede, Yüksek Kaldırım, Camekan, Galata Kulesi Sokağı, Büyük Hendek) yürü; bir dükkânın vitrinine yaklaşıp bakınca "Dükkâna bak" (E) kartı açar (125 duraktan 4'üne bakmak görevdir, zorunlu değil); kule kapısına yürüyünce içeri girilir | Kuleye gelen herkes önce Kuledibi'nin kalabalığından geçer; çevredeki esnaf (müzik aletçileri, simitçi, kahvehane) kulenin bugünkü hayatıdır |
 | Zindan (Ceneviz) | Odada serbest dolaş; fener baktığın yere düşer; 3 gizli armaya feneri 1,2 sn tut; sonra ışıklı kapıya yürü | 16. yy'da kule zindandı; karanlık + tek ışık yavaş ve dikkatli bakmayı öğretir |
 | Merdiven | Sarmal merdiveni yürüyerek çık (konumun açısından basamak yüksekliği). Çıkmak nefes harcar; nefes azalınca adımlar ağırlaşır, durunca (pencere önünde daha hızlı) dolar. 3 sahanlık penceresinden bakınca kulenin tarihinden bir an anlatılır | Dar sarmalı çıkmak yorucudur; nefes molası tempoyu yavaşlatır, pencereler molayı ödüllendirir |
 | Sergi (Osmanlı → Cumhuriyet) | Salonda dolaş; vitrine yaklaşıp bakınca "İncele" (E); 4 vitrin bitince terasa çıkan kapıya yürü | Müze katında beceri değil dinleme istenir |
@@ -48,8 +48,8 @@ Kaybetme ve süre baskısı yok. Nefes tükenince oyuncu durmaz, yalnızca yava�
 Kısa tutulan nefes cezasız tekrarlanır. Kaydıramayanlar için ekranda "basamak çık" düğmesi de vardır.
 
 ### Meydan: tahmin ve temsil (açıkça)
-- Sokak adları gerçektir; ama sokakların **yönleri, genişlikleri ve uzunlukları tahmindir** (fotoğraflardan ve genel bilgiden; ölçülmedi). Meydan dairesi (yarıçap 24 m) de tahmindir.
-- Dükkânlar **temsilîdir**: gerçek bir işletmeyi göstermez, adları türdür (müzik aletçisi, simitçi…). Galata Mevlevîhanesi gerçekte kuleden ~400 m uzaktadır; oyunda Galip Dede Caddesi'nin ucuna temsilî olarak kondu. Ayrıntı: `meydan.ts` başlığı.
+- Sokakların adı ve kuleden çıkış **yönü gerçektir** (Overture/OSM yol çizgileri); oyunda her biri düz çizgidir. Galip Dede gerçekte kuleye doğrudan bağlanmaz, Şahkapısı Sokağı'ndan geçilir. Genişlik, uzunluk ve meydan dairesi (yarıçap 24 m) **tahmindir**.
+- Dükkânlar kulenin çevresindeki **gerçek işletmelerdir** (`dukkanlar.ts`, 122 işletme + Ceneviz Cafe): ad ve adres [Overture Maps Places](https://docs.overturemaps.org/guides/places/) 2026-12-16 sürümünden, tür verinin kategorisine bakılarak elle yazıldı, sıra ve kaldırım gerçek konumdan (`scripts/galata_dukkanlar.py`). Aralıklar açıldığı için metre metre aynı yerde değildir; aynı türdekiler aynı vitrin çizimlerini paylaşır. **Cephe, vitrin ve tabela tasarımı temsilîdir**, logo kullanılmaz. Bir işletme kapanmış ya da taşınmış olabilir (tek tek doğrulanmadı). Haritada adı olmayan cepheler tabelasızdır. Simit arabası temsilîdir; Galata Mevlevîhanesi gerçekte kuleden ~400 m uzaktadır, Galip Dede Caddesi'nin ucuna kondu.
 - Kalabalık uğultusu, martılar ve sokak müziği notaları Web Audio ile sentezlenir (ses dosyası yok).
 - Meydanın telefondaki performansı (kalabalık, cepheler) **ölçülmedi**.
 
