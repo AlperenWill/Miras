@@ -20,7 +20,7 @@ export const KOK = `${import.meta.env.BASE_URL}yer/`;
 const LIGHT_SCALE = 2;
 export interface YerJson { bas: [number, number, number, number]; kroki: [number, number, number, number]; isikli: string[]; uzak: string[]; arazi: boolean; tarama: string[]; detay?: string[]; serp: boolean; gunes: V3 }
 /** public/yer/doku içindeki dokular */
-const DOKU = new Set('ahsap andezit arnavut bazalt cakil cim cini cini-mozaik doseme eski-ahsap fresk-asi fresk-aziz fresk-kubbe fresk-tonoz hali kalem-isi kaya kerpic kesme kilim kirectasi kiremit koyutas kufi kum kumtasi kursun mermer mermer-doseme moloz parke sac seramik siva tas toprak traverten tuf tuf-oda tugla tuz'.split(' '));
+const DOKU = new Set('ahsap almasik andezit arnavut bazalt cakil cim cini cini-mozaik doseme eski-ahsap fresk-asi fresk-aziz fresk-kubbe fresk-tonoz hali kalem-isi kaya kerpic kesme kilim kirectasi kiremit koyutas kufi kum kumtasi kursun mermer mermer-doseme moloz parke sac seramik siva tas toprak traverten tuf tuf-oda tugla tuz'.split(' '));
 /** Uzaktan tekrar eden deseni görünmesin diye iki ölçekte karıştırılanlar; sayı dokunun ortalama parlaklığı (doğrusal) */
 const TEKRARSIZ: Record<string, number> = { cim: 0.075, kaya: 0.178, toprak: 0.145, kum: 0.47, tuf: 0.5, 'tuf-oda': 0.45, tuz: 0.64, cakil: 0.33 };
 const PARLAK: Record<string, number> = { cini: 0.34, 'cini-mozaik': 0.3, mermer: 0.2, 'mermer-doseme': 0.24, altin: 0.7, bakir: 0.45, pirinc: 0.5, bronz: 0.3, cam: 0.7, parke: 0.1, demir: 0.12, kursun: 0.12, sac: 0.12, kufi: 0.25 };

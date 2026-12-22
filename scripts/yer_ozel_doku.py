@@ -83,10 +83,11 @@ def kabartma(ad, W, H, K, px=230, renk='#a8a08f', tohum=5, asin=.5, guc=7.):
         else: E = np.maximum(E, q)
     Z = gf(np.maximum(Z - E, 0), 1.6); Z = Z * (1 - asin * np.clip(n1 * .7 + .1, 0, 1)) + .010 * n1 + .004 * n2; gy_, gx = np.gradient(Z, 1 / px); I = 1 + guc * .16 * (gx * .75 - gy_ * -.0 + gy_ * .75); ao = np.clip((Z - gf(Z, px * .05)) * 9, -.45, .22); base = np.array([int(renk[i:i + 2], 16) / 255 for i in (1, 3, 5)])
     c = base * (1 + .16 * n1 + .10 * n2)[..., None] * np.clip(I + ao, .35, 1.7)[..., None]; li = np.clip((N(3, 9) - .75) * 4, 0, 1)[..., None]; c = c * (1 - .35 * li) + np.array([.47, .43, .30]) * .35 * li; Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/{ad}.webp', quality=88); print(ad, w, h)
+koy = lambda F, x, y, k, s=1: [(x + s * a * k, y + b * k, x + s * c * k, y + d * k, e * k, f * k, g * .5) for a, b, c, d, e, f, g in F]
 TANRI = [(0, .80, 0, .82, .058, .05, .05), (0, .87, .012, 1.06, .052, .012, .045), (0, .5, 0, .71, .075, .095, .05), (0, .37, 0, .5, .09, .07, .05), (.02, .36, .10, .07, .04, .028, .045), (-.02, .36, -.09, .07, .04, .028, .04), (.09, .045, .17, .04, .026, .018, .04), (-.1, .045, -.03, .04, .026, .018, .035), (.06, .68, .17, .60, .026, .022, .045), (.17, .60, .19, .76, .022, .02, .045), (-.06, .68, -.13, .58, .026, .02, .04), (-.13, .58, -.2, .84, .016, .014, .04), (.045, .79, .075, .785, .02, .01, .05)]
 TANRICA = [(0, .80, 0, .82, .055, .05, .05), (0, .87, 0, 1.0, .06, .064, .045), (0, .5, 0, .71, .07, .085, .05), (0, .07, 0, .5, .13, .075, .05), (.06, .045, .15, .04, .026, .018, .04), (.05, .68, .16, .62, .024, .02, .045), (.16, .62, .17, .78, .02, .018, .045), (.05, .64, .14, .54, .024, .02, .04), (-.05, .78, -.09, .5, .03, .02, .03), (.045, .79, .07, .785, .02, .01, .05)]
 def hattusa():
-    r = np.random.default_rng(4); koy = lambda F, x, y, k, s=1: [(x + s * a * k, y + b * k, x + s * c * k, y + d * k, e * k, f * k, g * .5) for a, b, c, d, e, f, g in F]; sira = lambda F, n, w, k, s, y=.12: [q for i in range(n) for q in koy(F, -w / 2 + (i + .5) * w / n, y, k * r.uniform(.96, 1.05), s)]
+    r = np.random.default_rng(4); sira = lambda F, n, w, k, s, y=.12: [q for i in range(n) for q in koy(F, -w / 2 + (i + .5) * w / n, y, k * r.uniform(.96, 1.05), s)]
     ORAK = [(.17, .62, .30, .98, .018, .022, .05), (.30, .98, .20, 1.10, .022, .012, .05)]; TOPUZ = [(-.2, .55, -.2, .95, .018, .018, .05), (-.2, .98, -.2, 1.0, .05, .05, .055)]
     kabartma('tanrilar', 8.2, 1.9, sira(TANRI, 8, 8.2, 1.5, 1), tohum=11); kabartma('tanricalar', 6.2, 1.9, sira(TANRICA, 6, 6.2, 1.5, -1), tohum=23)
     dag = lambda x: [(x, .05, x, .42, .30, .17, .05), (x, .5, x, .56, .12, .11, .055), (x, .62, x, .78, .09, .02, .05)]; pars = [(1.5, .55, 2.5, .6, .17, .15, .06), (2.6, .72, 2.68, .78, .13, .11, .065), (1.6, .5, 1.55, .12, .06, .045, .055), (2.4, .5, 2.5, .12, .06, .045, .055), (1.35, .6, 1.12, .95, .04, .025, .045)]
@@ -127,4 +128,23 @@ def catalhoyuk():
         while x < W - 60: w = r.uniform(80, 170); h = r.uniform(70, 100); d.rectangle([x, y, x + w, y + h], outline=AS, width=11); r.random() < .75 and d.rectangle([x + w * .35, y + h * .35, x + w * .65, y + h * .65], fill=AS); x += w + r.uniform(8, 22)
         y += 112
     boya('dag', im, 1024, 512)
+def trabzon_ayasofya():
+    # kubbe altı zemini: renkli taş geçmeler (opus sectile) — temsilî; güney sundurması frizi: Âdem ile Havva'nın sahneleri, sadeleştirilmiş kabartma
+    N = 2048; im = Image.new('RGB', (N, N), '#cfc8ba'); d = ImageDraw.Draw(im); C = ['#7d2f2b', '#2f5a4e', '#e6dfd0', '#3a3d44', '#b88a4a', '#8e8a83']; c = N / 2; da = lambda x, y, r, f: d.ellipse([x - r, y - r, x + r, y + r], fill=f)
+    for q in range(4): d.rectangle([q * 34 + 10, q * 34 + 10, N - q * 34 - 10, N - q * 34 - 10], outline=C[(1, 2, 0, 2)[q]], width=30)
+    da(c, c, 820, C[2]); da(c, c, 790, C[1])
+    for i in range(48): a = i * pi / 24; d.polygon([(c + 790 * cos(a), c + 790 * sin(a)), (c + 790 * cos(a + pi / 24), c + 790 * sin(a + pi / 24)), (c + 660 * cos(a + pi / 48), c + 660 * sin(a + pi / 48))], fill=C[2])
+    da(c, c, 640, C[2]); da(c, c, 615, C[0]); [da(c + 470 * cos(i * pi / 4), c + 470 * sin(i * pi / 4), 138, C[2]) for i in range(8)]; [da(c + 470 * cos(i * pi / 4), c + 470 * sin(i * pi / 4), 118, C[(3, 1, 4, 5)[i % 4]]) for i in range(8)]; [d.polygon(yildizp((c + 470 * cos(i * pi / 4), c + 470 * sin(i * pi / 4)), 96, 44, 8), fill=C[2]) for i in range(8)]
+    da(c, c, 300, C[2]); da(c, c, 276, C[5]); d.polygon(yildizp((c, c), 262, 150, 12), fill=C[3]); da(c, c, 120, C[4]); d.polygon(yildizp((c, c), 105, 50, 8), fill=C[2])
+    for sx in (250, N - 250):
+        for sy in (250, N - 250): da(sx, sy, 105, C[1]); d.polygon(yildizp((sx, sy), 96, 42, 8), fill=C[4])
+    bitir('zemin', im, 1024, 1024, .12, .08)
+    INS = [(0, .83, 0, .86, .055, .05, .06), (0, .52, 0, .73, .08, .095, .06), (0, .4, 0, .52, .085, .08, .055), (.025, .38, .05, .06, .042, .03, .05), (-.03, .38, -.04, .06, .042, .03, .05), (.07, .7, .16, .56, .028, .024, .05), (.16, .56, .12, .44, .024, .02, .05), (-.07, .7, -.17, .6, .028, .024, .05), (-.17, .6, -.2, .74, .022, .02, .05)]
+    AGA = lambda x: [(x, .02, x, .55, .03, .024, .05)] + [(x + .13 * cos(a), .72 + .15 * sin(a), x + .13 * cos(a), .74 + .15 * sin(a), .06, .05, .05) for a in np.arange(6) * pi / 3] + [(x, .72, x, .74, .08, .07, .06)] + [(x + .05 * math.sin(q * 9), .05 + q, x + .05 * math.sin((q + .08) * 9), .13 + q, .018, .018, .085) for q in np.arange(0, .5, .08)]
+    K = []; [K.extend(koy(INS, x, .04, 1.0, y)) for x, y in ((-3.5, 1), (-3.05, -1), (-2.1, 1), (-1.3, -1), (-.5, 1), (0, 1), (1.0, -1), (1.45, 1), (2.3, 1), (3.1, -1), (3.55, 1))]
+    for x in (-1.7, .55, 2.72): K += [(a + 0 * x, b + .04, e, f + .04, g, h, z) for a, b, e, f, g, h, z in AGA(x)]
+    kabartma('friz', 8.0, 1.2, K, px=190, renk='#b9ad96', tohum=9, asin=.35)
+    KA = [(0, .28, 0, .62, .15, .17, .10), (.02, .74, .05, .80, .085, .07, .09), (.11, .79, .18, .76, .03, .012, .08), (0, .1, 0, .24, .13, .07, .06), (-.05, .1, -.09, .06, .03, .02, .06), (.05, .1, .09, .06, .03, .02, .06)]
+    for s in (-1, 1): KA += [(s * .12, .62, s * .38, .74, .07, .06, .08), (s * .38, .74, s * .46, .58, .06, .03, .08)] + [(s * (.18 + .07 * i), .60 + .02 * i, s * (.22 + .075 * i), .30 + .055 * i, .036, .02, .07) for i in range(4)]
+    kabartma('kartal', 1.2, 1.2, [(x, y + .08, u, v + .08, a, b_, h) for x, y, u, v, a, b_, h in KA], px=420, renk='#b9ad96', tohum=15, asin=.3)
 if __name__ == '__main__': globals()[YER.replace('-', '_')]()

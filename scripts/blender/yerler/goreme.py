@@ -28,7 +28,7 @@ def zemin(x, z):
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 def araziKes(x, z):   # kaya kiliselerin içinden geçen arazi hücreleri
     s = np.zeros(np.shape(x), bool); h = zemin(x, z)
-    for ad, *_ in KY: M = YM[ad]; dx, dz = x - M[0, 3], z - M[2, 3]; u, w = dx * M[0, 0] + dz * M[2, 0], dx * M[0, 2] + dz * M[2, 2]; s |= (np.abs(u) < 5.6) & (w > -14) & (w < 2.2) & (h > M[1, 3] - .5)
+    for ad, *_ in KY: M = YM[ad]; dx, dz = x - M[0, 3], z - M[2, 3]; u, w = dx * M[0, 0] + dz * M[2, 0], dx * M[0, 2] + dz * M[2, 2]; s |= (np.abs(u) < 5.6) & (w > -14) & (w < 2.2) & (h > M[1, 3] - 2.2)
     return s
 def renk(x, z, y, ny):
     n = .5 + .5 * fgur(x * .02, z * .02, 0, 1); c = karis(linr('#c3ab84'), linr('#b9927a'), n); c = karis(c, linr('#8d8a5c'), yumusak((.5 * fgur(x * .05, z * .05, 0, 4) + .25) * 2) * yumusak((ny - .9) / .08) * .75); return karis(c, linr('#d6c5a6'), yumusak((.86 - ny) / .2) * .8)

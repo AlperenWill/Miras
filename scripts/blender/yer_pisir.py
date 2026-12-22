@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from yer_kit import *
 AD, CAL, DOKU = sys.argv[1:4]; MOD = sys.argv[4] if len(sys.argv) > 4 else 'taslak'; OUT = f'{CAL}/{AD}'; os.makedirs(OUT, exist_ok=True); T0 = time.time(); de = lambda *a: print(f'[{time.time() - T0:.0f}s]', *a, flush=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.use_denoising = False; sc.cycles.use_adaptive_sampling = False; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 3; sc.cycles.sample_clamp_indirect = 4
-Y = importlib.import_module('yerler.' + AD); al = lambda k, v=None: getattr(Y, k, v)
+Y = importlib.import_module('yerler.' + AD.replace('-', '_')); al = lambda k, v=None: getattr(Y, k, v)
 gd, gg, gr = al('GUNES', ((-.45, .75, .5), 3.0, (1, .93, .82))); gd = V(*gd) / np.linalg.norm(gd); gokr, gokg = al('GOK', ((.80, .89, 1), .95)); lin = lambda h: np.array([((int(h[i:i + 2], 16) / 255) ** 2.2) for i in (1, 3, 5)])
 
 # ---- modeller
@@ -137,19 +137,19 @@ for ad, x, y_, z in al('DURAK', []):
     i, j = hucre(x, z); ok = any(abs(k - y_) < 1.6 for a in range(-4, 5) for b in range(-4, 5) for k in kat.get((i + a, j + b), [])); ok or print('!! ulaşılamıyor', ad, (x, y_, z))
 
 # ---- kroki: üstten bakış, yürünen yerler açık renk
-X0, X1, Z0, Z1 = al('KROKI') or (x0 + i0 * ADIM - 6, x0 + i1 * ADIM + 6, z0 + j0 * ADIM - 6, z0 + j1 * ADIM + 6); KW = 380; KH = int(KW * (Z1 - Z0) / (X1 - X0)); IM = np.empty((KH, KW, 3)); MR = {}; tav = al('TAVAN', 400)
+X0, X1, Z0, Z1 = al('KROKI') or (x0 + i0 * ADIM - 6, x0 + i1 * ADIM + 6, z0 + j0 * ADIM - 6, z0 + j1 * ADIM + 6); KW = 380; KH = int(KW * (Z1 - Z0) / (X1 - X0)); IM = np.empty((KH, KW, 3)); MR = {}; tav = al('TAVAN', 400); GOL = np.ones((KH, KW)); YUR = np.zeros((KH, KW), bool); AZ = []   # AZ: arazi pikselleri, renkleri sonda topluca okunur
 for b in range(KH):
     for a in range(KW):
         x, z = X0 + (a + .5) / KW * (X1 - X0), Z0 + (b + .5) / KH * (Z1 - Z0); h = ray(Vector((x, tav, z)), ASAGI, 1500)
         if h[0] is None: IM[b, a] = (.62, .66, .56); continue
         m = M_[h[2]]; nn = h[1] if h[1].y > 0 else -h[1]
-        if m == 'arazi': c = np.array([float(np.asarray(v)) for v in Y.renk(np.array(x), np.array(z), np.array(h[0].y), np.array(nn.y))]) ** (1 / 2.2) * .75 + .22
+        if m == 'arazi': AZ.append((b, a, x, z, h[0].y, nn.y)); c = 0
         else:
             if m not in MR: bc = bpy.data.materials[m].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value; MR[m] = np.array(bc[:3]) ** (1 / 2.2) * .8 + .15
             c = MR[m]
-        IM[b, a] = c * (.55 + .55 * max(0, nn.x * gd[0] + nn.y * gd[1] + nn.z * gd[2]))
-        i, j = hucre(x, z)
-        if (i, j) in kat: IM[b, a] = IM[b, a] * .3 + np.array([.96, .92, .82]) * .7
+        IM[b, a] = c; GOL[b, a] = .55 + .55 * max(0, nn.x * gd[0] + nn.y * gd[1] + nn.z * gd[2]); YUR[b, a] = hucre(x, z) in kat
+if AZ: q = np.array(AZ); IM[q[:, 0].astype(int), q[:, 1].astype(int)] = np.stack([np.broadcast_to(np.asarray(v, float), len(q)) for v in Y.renk(q[:, 2], q[:, 3], q[:, 4], q[:, 5])], 1) ** (1 / 2.2) * .75 + .22
+IM *= GOL[..., None]; IM = np.where(YUR[..., None], IM * .3 + np.array([.96, .92, .82]) * .7, IM)
 np.save(f'{OUT}/kroki.npy', np.clip(IM, 0, 1)); isikli = [ad for ad in N if not ad.startswith(('uzak', 'yok', 'tarama:'))]
 json.dump(dict(bas=[round(float(v), 3) for v in (sx, kat[ci, cj][0], sz, syaw)], kroki=[X0, X1, Z0, Z1], isikli=isikli, uzak=[a for a in N if a.startswith('uzak')], arazi=bool(arazi), tarama=list(al('TARAMA', [])), detay=list(al('TARAMA_DETAY', [])), serp=hasattr(Y, 'serp'), tarama_renk=al('TARAMA_RENK', {}), gunes=[round(float(v), 4) for v in gd]), open(f'{OUT}/yer.json', 'w')); de('kroki')
 if MOD == 'nav': sys.exit()
@@ -160,6 +160,13 @@ l = bpy.data.lights.new('g', 'SUN'); l.energy = gg; l.color = gr; l.angle = .03;
 for x, y, z, e, c, rr in al('LAMBA', []): d = bpy.data.lights.new('i', 'POINT'); d.energy = e; d.color = c; d.shadow_soft_size = rr; o = bpy.data.objects.new('i', d); o.location = (x, -z, y); sc.collection.objects.link(o)
 for ad in N:
     if ad.startswith('yok'): N[ad].hide_render = True
+if MOD == 'bak':   # ışık pişmeden önizleme: sys.argv[5] = 'ad:x,z,yaw,pitch[,y]' boşlukla ayrılmış; OUT/bak-<ad>.png
+    sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = .1; sc.render.resolution_x, sc.render.resolution_y = 640, 420; sc.cycles.samples = 14; sc.cycles.max_bounces = 3; sc.render.image_settings.file_format = 'PNG'; cd = bpy.data.cameras.new('k'); cd.angle = math.radians(78); cd.clip_end = 5000; ko = bpy.data.objects.new('k', cd); sc.collection.objects.link(ko); sc.camera = ko
+    for m in bpy.data.materials:
+        if m.name.startswith('isik-') and m.use_nodes: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 2
+    for v in sys.argv[5].split():
+        ad, k = v.split(':'); k = [float(q) for q in k.split(',')]; x, z, yaw, pit = k[:4]; y = (k[4] if len(k) > 4 else float(Y.zemin(np.array(x), np.array(z)))) + 1.62; ko.location = (x, -z, y); ko.rotation_euler = (math.pi / 2 + pit, 0, yaw); sc.render.filepath = f'{OUT}/bak-{ad}.png'; bpy.ops.render.render(write_still=True); de(ad)
+    sys.exit()
 SEC = sys.argv[5].split(',') if len(sys.argv) > 5 else None
 for ad in isikli:
     if SEC and ad not in SEC: continue

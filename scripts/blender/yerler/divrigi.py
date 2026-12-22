@@ -64,6 +64,7 @@ def cami():
             capraz(B, KT, a, b, c, d, 6.6, 10, KT, desen=(i * 2 + j) % 4)
     for x in (-XI + .1, XI - .1):
         for z in SZ[1:-1]: B.box(KT, (x, 2.45, z), (.5, 4.9, .9)); B.box(KT, (x, 4.75, z), (.75, .35, 1.15))
+    for p in ((-XI, -3.9, ZM, Z1), (3.9, XI, ZM, Z1), (-3.9, 3.9, -30.2, -23.0), (-3.9, 3.9, -15.8, Z1)): B.face(KT, [(p[0], 9.58, p[2]), (p[1], 9.58, p[2]), (p[1], 9.58, p[3]), (p[0], 9.58, p[3])], [(p[0], p[2]), (p[1], p[2]), (p[1], p[3]), (p[0], p[3])], toward=V(0, -99, 0))   # tonoz sırtlarını kapatan örtü
     # mihrap önü kubbesi: on iki dilimli, içten 18 m
     cz = -34.4
     for a, b in (((-3.9, -30.2), (3.9, -30.2)), ((3.9, ZM), (-3.9, ZM)), ((-3.9, ZM), (-3.9, -30.2)), ((3.9, -30.2), (3.9, ZM))): M, L = cerceve(a, b); B.push(M); duvar(B, KT, L, 9.4 if a[1] == b[1] else 9.65, 12.8, arka=True); B.pop()
@@ -121,6 +122,7 @@ def sifa():
             if (i, j) == (1, 1): continue
             capraz(B, KT, a, b, c, d, 6.6, 8, KT, desen=(i + j) % 4)
     pandantif(B, KT, 1.3, -52, 7.4, 2.95); B.lathe(KT, [(2.95, 0), (2.95, 1.2), (1.1, 2.4), (1.1, 3)], (1.3, 10.35, -52), 8, (0, pi / 8, 0), inward=True); B.lathe('isik-beyaz', [(1.1, 0), (0, .02)], (1.3, 13.3, -52), 8, (0, pi / 8, 0), inward=True)
+    for p in ((-XI, -1.6, Z0, Z9), (4.2, XI, Z0, Z9), (-1.6, 4.2, Z0, -55.0), (-1.6, 4.2, -49.0, Z9)): B.face(KT, [(p[0], 9.38, p[2]), (p[1], 9.38, p[2]), (p[1], 9.38, p[3]), (p[0], 9.38, p[3])], [(p[0], p[2]), (p[1], p[2]), (p[1], p[3]), (p[0], p[3])], toward=V(0, -99, 0))
     # sekizgen havuz ve helezon gider
     B.lathe('kesme', [(2.0, 0), (2.0, .34), (1.62, .34), (1.62, .06), (0, .06)], (1.3, 0, -52), 8, (0, pi / 8, 0)); B.lathe('su', [(1.62, 0), (0, .001)], (1.3, .22, -52), 8, (0, pi / 8, 0)); n = 60; [B.box('kesme', (4.05 + .55 * (1 - i / n) * cos(i / n * 5 * pi), .02, -52 + .55 * (1 - i / n) * sin(i / n * 5 * pi)), (.07, .06, .07)) for i in range(n)]
     # baş eyvan, giriş holü, yan eyvanlar, köşe odaları

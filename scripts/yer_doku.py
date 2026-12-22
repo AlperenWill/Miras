@@ -103,6 +103,11 @@ def is_kufi():        # düğümlü geometrik yazı kuşağı (okunur bir metin 
             if i % 4 == 1: d.ellipse([x - 24, y + 160, x + 46, y + 230], outline='#e8e2d0', width=18)
         for i in range(32): d.ellipse([i * 32 + 6, y + 446, i * 32 + 24, y + 464], fill='#1f97a0')
     yipr('kufi', im, 350, leke=.05, eski=.05)
+def is_almasik():      # almaşık duvar: bir sıra taş, üç sıra tuğla (kirectasi ve tugla dokularından)
+    a = Image.open(f'{OUT}/kirectasi.webp').convert('RGB'); b = Image.open(f'{OUT}/tugla.webp').convert('RGB'); im = Image.new('RGB', (1024, 1024)); y = 0; H = [177, 164, 197, 167, 184, 156]; s = 0; ty = 146
+    for k in range(4):
+        h = H[k]; h = min(h, 256 - 73 + 0) if 0 else 164; im.paste(a.crop((0, s, 1024, s + h)), (0, y)); s += H[k]; t = b.crop((0, k * ty, 1024, k * ty + ty)).resize((512, 92), Image.LANCZOS); im.paste(t, (0, y + 164)); im.paste(t, (512, y + 164)); y += 256
+    im.save(f'{OUT}/almasik.webp', quality=86)
 if __name__ == '__main__':
     from multiprocessing import Process
     ist = sys.argv[3].split(',') if len(sys.argv) > 3 else None; ps = [Process(target=v) for k, v in list(globals().items()) if k.startswith('is_') and (not ist or k[3:] in ist)]

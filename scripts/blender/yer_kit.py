@@ -16,7 +16,7 @@ def ust(o, x):
     """Açıklığın üst kenarı. bicim: duz, kemer (yarım daire), sivri"""
     if o.get('b', 'duz') == 'duz': return o['y1']
     w = (o['x1'] - o['x0']) / 2; t = min(1, abs(x - (o['x0'] + o['x1']) / 2) / w); return o['y1'] + (w * math.sqrt(max(0, 1 - t * t)) if o['b'] == 'kemer' else w * 1.12 * (1 - t ** 1.75) ** .8)
-def kenar(o, k=9): return [o['x0'] + (o['x1'] - o['x0']) * (.5 - .5 * cos(pi * i / k)) for i in range(k + 1)] if o.get('b', 'duz') != 'duz' else [o['x0'], o['x1']]
+def kenar(o, k=9): k = o.get('k', k); return [o['x0'] + (o['x1'] - o['x0']) * (.5 - .5 * cos(pi * i / k)) for i in range(k + 1)] if o.get('b', 'duz') != 'duz' else [o['x0'], o['x1']]
 def duvar(B, mat, L, y0, y1, acik=(), x0=0, uv=None, z=0, arka=None, adim=2.5):
     """Açıklıklı düz duvar (z düzleminde, +z'ye bakar). y0, y1 sayı ya da x'in işlevi"""
     f0 = y0 if callable(y0) else (lambda x: y0); f1 = y1 if callable(y1) else (lambda x: y1); X = {round(x0, 4), round(x0 + L, 4)} | {round(x, 4) for o in acik for x in kenar(o)}; n = max(1, int(L / adim)); X |= {round(x0 + L * i / n, 4) for i in range(n + 1)}; X = sorted(x for x in X if x0 - 1e-3 <= x <= x0 + L + 1e-3)
@@ -112,7 +112,7 @@ gy.MATS.update({'kumtasi': ('#d2be97', .9, 0), 'kirectasi': ('#d0c9b9', .9, 0), 
     'kalem-isi': ('#7c4030', .8, 0), 'kufi': ('#3a4a66', .4, 0), 'kaya': ('#8d877c', 1, 0), 'beyaz': ('#ece8df', .9, 0), 'siyah': ('#141416', .8, 0), 'altin': ('#c79a3b', .35, .6), 'bakir': ('#a8623c', .4, .6), 'bronz': ('#6d5636', .5, .6), 'cam': ('#9fb6bf', .1, 0), 'kirmizi': ('#a3322b', .8, 0), 'yesil': ('#3f6b4f', .8, 0), 'mavi': ('#355f83', .8, 0), 'krem': ('#e6d9bd', .9, 0),
     'deniz': ('#2c5a66', .1, 0), 'isik-sari': ('#ffd58a', 1, 0), 'isik-beyaz': ('#fff4dc', 1, 0), 'bez': ('#d9cdb4', 1, 0), 'pas': ('#8a5638', .9, 0), 'gri': ('#8b8b88', .9, 0), 'toprak-koyu': ('#5b4a37', 1, 0)})
 
-gy.TILE.update({'tas': 2.6, 'seramik': 1.4, 'fresk-aziz': 5.4, 'fresk-tonoz': 6.0, 'fresk-asi': 2.0, 'fresk-kubbe': 1.0}); gy.MATS.update({'tas': ('#b9b1a0', .95, 0), 'seramik': ('#a5683f', .85, 0), 'fresk-aziz': ('#6d5a4a', .95, 0), 'fresk-tonoz': ('#6d5a4a', .95, 0), 'fresk-asi': ('#c9b08f', .95, 0), 'fresk-kubbe': ('#6d5a4a', .95, 0)})
+gy.TILE.update({'almasik': 2.0, 'tas': 2.6, 'seramik': 1.4, 'fresk-aziz': 5.4, 'fresk-tonoz': 6.0, 'fresk-asi': 2.0, 'fresk-kubbe': 1.0}); gy.MATS.update({'almasik': ('#b59a84', .9, 0), 'tas': ('#b9b1a0', .95, 0), 'seramik': ('#a5683f', .85, 0), 'fresk-aziz': ('#6d5a4a', .95, 0), 'fresk-tonoz': ('#6d5a4a', .95, 0), 'fresk-asi': ('#c9b08f', .95, 0), 'fresk-kubbe': ('#6d5a4a', .95, 0)})
 
 # ---- yapı parçaları
 def yercer(x, z, yaw=0, y=0): return tr(x, y, z) @ ry(yaw)
@@ -165,7 +165,7 @@ def pandantif(B, mat, x, z, y, a, r=None, k=8):
     for sx, sz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
         P = {}
         for j in range(k + 1):
-            h = a * j / k; rr = math.sqrt(R * R - h * h); t0 = math.acos(min(1, a / rr))   # duvar düzleminde kalan bölüm atlanır
+            h = a * j / k; rr = math.sqrt(R * R - h * h); t0 = max(0, math.acos(min(1, a / rr)) - .05)   # duvarın azıcık içine girer: arada yarık kalmaz; duvar düzleminde kalan bölüm atlanır
             for i in range(k + 1): t = t0 + (pi / 2 - 2 * t0) * i / k; P[i, j] = (x + sx * rr * cos(t), y + h, z + sz * rr * sin(t))
         for i in range(k):
             for j in range(k): B.face(mat, [P[i, j], P[i + 1, j], P[i + 1, j + 1], P[i, j + 1]], toward=V(x, y - a * .3, z), smooth=True)
@@ -237,7 +237,7 @@ def konak(B, x, z, yaw, w, d, kat=2, kh=2.9, y=0, alt='moloz', ust_='siva', cikm
             elif yuz not in sagir and L > .75: n = max(1, int(L / sik)); O = dizi(.12, L - .12, n, min(pw, (L - .24) / n - .18), y0 + .72, ph)
             duvar(B, alt if k == 0 else ust_, L, y0 - (dip if k == 0 else 0), y1, O, adim=9)
             for o in O:
-                if o['y0'] < .1: kapi(B, o, d=.28); [B.box('ahsap', ((o['x0'] + o['x1']) / 2 + s * .74, 1.15, .03), (.14, 2.3, .1)) for s in (-1, 1)]; B.box('ahsap', ((o['x0'] + o['x1']) / 2, 2.36, .04), (1.66, .18, .14))
+                if o['y0'] < .1: kapi(B, o, d=.28, acik=int(kapi_ == 2)); [B.box('ahsap', ((o['x0'] + o['x1']) / 2 + s * .74, 1.15, .03), (.14, 2.3, .1)) for s in (-1, 1)]; B.box('ahsap', ((o['x0'] + o['x1']) / 2, 2.36, .04), (1.66, .18, .14))
                 else:
                     pencere(B, o, d=.14, sove=cer if k else 'kesme', kasa=cer, w=.1)
                     if k and kepenk: W = o['x1'] - o['x0']; H = o['y1'] - o['y0']; [(B.box(cer, (q + s * W * .25, o['y0'] + H / 2, .06), (W * .47, H, .035), (0, s * -.12, 0)), [B.box(cer, (q + s * W * .25, o['y0'] + H * (j + .5) / 6, .082), (W * .38, .05, .02), (0, s * -.12, 0)) for j in range(6)]) for q, s in ((o['x0'] - W * .27, -1), (o['x1'] + W * .27, 1))]
@@ -503,6 +503,93 @@ def kayagiris(B, L, w=1.1, h=1.95, W=3.4, H=3.6, D=1.6, dis='tuf', ic='tuf-oda',
     B.face(ic, [(-w / 2, 0, .1), (w / 2, 0, .1), (w / 2, 0, -L), (-w / 2, 0, -L)], toward=V(0, 99, 0)); [B.face(dis, [(s * W / 2, -1.2, 0), (s * W / 2, -1.2, -D), (s * W / 2, H, -D), (s * W / 2, H, 0)], toward=V(s * 99, 0, 0)) for s in (-1, 1)]; B.face(dis, [(-W / 2, H, 0), (W / 2, H, 0), (W / 2, H, -D), (-W / 2, H, -D)], toward=V(0, 99, 0))
     if sus:   # kapı üstünde sağır kemerli yalancı cephe
         n = max(3, int(W / .7)); [kemer(B, dis, -W / 2 + W * i / n + .06, -W / 2 + W * (i + 1) / n - .06, h + .35, h + .95, .1, z=.0, b='kemer', et=.07) for i in range(n)]; B.box(dis, (0, h + .25, .04), (W, .09, .16)); B.box(dis, (0, H - .08, .06), (W + .1, .16, .22))
+def egri(P, n=14):
+    """Noktalardan geçen yumuşak çizgi (Catmull-Rom)"""
+    P = np.array([P[0]] + list(P) + [P[-1]], float); R = []
+    for i in range(1, len(P) - 2):
+        a, b, c, d = P[i - 1:i + 3]
+        for t in np.arange(n) / n: R.append(.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return np.array(R + [P[-1]])
+def yakinlik(P, x, z):
+    """(uzaklık, yol boyunca 0..1 konum): x, z dizilerinin P çizgisine en yakın noktası"""
+    x, z = np.asarray(x, float), np.asarray(z, float); D = np.full(x.shape, 1e9); T = np.zeros(x.shape); L = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+    for i, (a, b) in enumerate(zip(P, P[1:])):
+        d = b - a; l = float(d @ d) + 1e-12; t = np.clip(((x - a[0]) * d[0] + (z - a[1]) * d[1]) / l, 0, 1); q = np.hypot(x - a[0] - t * d[0], z - a[1] - t * d[1]); k = q < D; D = np.where(k, q, D); T = np.where(k, (L[i] + t * math.sqrt(l)) / L[-1], T)
+    return D, T
+def yolag(YOL):
+    """[(noktalar, genişlik)] → ([(eğri, genişlik)], f(x, z) = yol kenarına uzaklık)"""
+    E = [(egri(p), w) for p, w in YOL]
+    def f(x, z):
+        x = np.asarray(x, float); r = np.full(x.shape, 1e9)
+        for p, w in E: r = np.minimum(r, yakinlik(p, x, z)[0] - w / 2)
+        return r
+    return E, f
+def yolser(B, z1, P, w, mat='arnavut', dy=.05, J=4, yf=None):
+    """Araziye oturan yol; yf(i): i. noktanın kotu (verilirse araziden okunmaz)"""
+    s = 0; N = [np.array([-(b - a)[1], (b - a)[0]]) / np.hypot(*(b - a)) for a, b in zip(P, P[1:])]; N = [N[0]] + [(a + b) / 2 for a, b in zip(N, N[1:])] + [N[-1]]
+    for i in range(len(P) - 1):
+        l = float(np.hypot(*(P[i + 1] - P[i]))); y = lambda p, k: (yf(k) if yf else z1(*p)) + dy
+        for j in range(J): u0, u1 = -w / 2 + w * j / J, -w / 2 + w * (j + 1) / J; q = [(P[i] + N[i] * u0, i), (P[i + 1] + N[i + 1] * u0, i + 1), (P[i + 1] + N[i + 1] * u1, i + 1), (P[i] + N[i] * u1, i)]; B.face(mat, [(p[0], y(p, k), p[1]) for p, k in q], [(s, u0), (s + l, u0), (s + l, u1), (s, u1)], toward=V(q[0][0][0], 9999, q[0][0][1]), smooth=True)
+        s += l
+def icpen(B, o, d=.3, sove='ahsap', parmak=False, bol=True, isik='isik-gun'):
+    """İçeriden görünen pencere (duvar düzleminde z=0): söve, derinlik, ışıklı cam; parmak: demir parmaklık"""
+    x0, x1, y0, y1 = o['x0'], o['x1'], o['y0'], o['y1']; sove and soveler(B, sove, o, .1, .04); soge(B, sove or 'siva', o, d); K = kenar(o)
+    B.face(isik, [(x0, y0, -d + .04)] + [(x, ust(o, x), -d + .04) for x in K] + [(x1, y0, -d + .04)], toward=V((x0 + x1) / 2, y0, 99)); w, h = x1 - x0, y1 - y0
+    if parmak: [B.box('demir', (x0 + w * (i + 1) / (int(w / .13) + 1), y0 + h / 2, -d * .45), (.022, h, .022)) for i in range(int(w / .13))]; [B.box('demir', ((x0 + x1) / 2, y0 + h * q, -d * .45), (w, .03, .03)) for q in (.25, .75)]
+    elif bol: B.box(sove or 'ahsap', ((x0 + x1) / 2, y0 + h / 2, -d + .08), (.05, h, .04)); B.box(sove or 'ahsap', ((x0 + x1) / 2, y0 + h * .62, -d + .08), (w, .05, .04))
+def koridorlu(B, x0, x1, z0, z1, y, h, kuzey=(), guney=(), duv='siva', zem='seramik', tav='siva', sup=None, t=.35, uc={}, kor_zem=None, kanat='demir', pd=.35, ekg=(), ekk=(), dt=.8):
+    """x boyunca koridor (z0..z1) ve iki yanında odalar. Oda: dict(x0, x1, d derinlik, kapi=(X, w, h), pen=[(X, w, y0, h)], parmak, zem, duv, acik (kapı kanadı), dis: dışarı açılan kapılar [(X, w, h)] (dt kalınlığında)). ekg/ekk: koridorun güney/kuzey duvarında ek açıklıklar [(X, w, h)]"""
+    kn = [dict(x0=o['kapi'][0] - x0 - o['kapi'][1] / 2, x1=o['kapi'][0] - x0 + o['kapi'][1] / 2, y0=y, y1=y + o['kapi'][2], b=o.get('b', 'duz')) for o in kuzey]; kg = [dict(x0=x1 - o['kapi'][0] - o['kapi'][1] / 2, x1=x1 - o['kapi'][0] + o['kapi'][1] / 2, y0=y, y1=y + o['kapi'][2], b=o.get('b', 'duz')) for o in guney]
+    oda(B, x0, x1, z0, z1, y, y + h, duv, kor_zem or zem, tav, {'n': kn + [dict(x0=X - x0 - w / 2, x1=X - x0 + w / 2, y0=y, y1=y + q) for X, w, q in ekk], 's': kg + [dict(x0=x1 - X - w / 2, x1=x1 - X + w / 2, y0=y, y1=y + q) for X, w, q in ekg], **uc}, sup)
+    for yon, L_ in (('n', kuzey), ('s', guney)):
+        for o in L_:
+            c, w, kh = o['kapi']; a, b = o['x0'], o['x1']; q0, q1 = (z0 - t - o['d'], z0 - t) if yon == 'n' else (z1 + t, z1 + t + o['d']); f = (lambda X: X - a) if yon == 'n' else (lambda X: b - X); g = (lambda X: b - X) if yon == 'n' else (lambda X: X - a); bb = o.get('b', 'duz')
+            P = [dict(x0=f(X) - pw / 2, x1=f(X) + pw / 2, y0=y + py, y1=y + py + ph, b=o.get('pb', 'duz')) for X, pw, py, ph in o.get('pen', ())]; k = dict(x0=g(c) - w / 2, x1=g(c) + w / 2, y0=y, y1=y + kh, b=bb); dv = o.get('duv', duv); oda(B, a, b, q0, q1, y, y + h, dv, o.get('zem', zem), o.get('tav', tav), {yon: P + (DK := [dict(x0=f(X) - pw / 2, x1=f(X) + pw / 2, y0=y, y1=y + ph) for X, pw, ph in o.get('dis', ())]), 'sn'[yon == 's']: [k]}, o.get('sup', sup))
+            M, L = cerceve((a, q0), (b, q0)) if yon == 'n' else cerceve((b, q1), (a, q1)); B.push(M); [icpen(B, p, pd, o.get('sove', 'ahsap'), o.get('parmak', False)) for p in P]; [(soge(B, dv, p, dt, esik=False), B.face(o.get('zem', zem), [(p['x0'], y + .004, 0), (p['x1'], y + .004, 0), (p['x1'], y + .004, -dt), (p['x0'], y + .004, -dt)], toward=V(0, 999, 0))) for p in DK]; B.pop()
+            M, L = cerceve((x0, z0), (x1, z0)) if yon == 'n' else cerceve((x1, z1), (x0, z1)); B.push(M); m = (kn if yon == 'n' else kg)[L_.index(o)]; soveler(B, o.get('ksove', 'ahsap'), m, .1, .04, alt=False); soge(B, dv, m, t, esik=False); B.face(o.get('zem', zem), [(m['x0'], y + .004, 0), (m['x1'], y + .004, 0), (m['x1'], y + .004, -t), (m['x0'], y + .004, -t)], toward=V(0, 999, 0))
+            if o.get('acik'): B.push(tr(m['x0'], y, -t) @ ry(o['acik'])); B.box(kanat, (w / 2, kh / 2, 0), (w - .02, kh - .02, .06)); kanat == 'demir' and ([B.box('demir', (w / 2, kh * q, .04), (w * .92, .07, .03)) for q in (.2, .5, .8)], B.box('koyu', (w / 2, kh * .72, .035), (.26, .2, .01)), B.box('demir', (w * .88, kh * .48, .07), (.16, .05, .05))); B.pop()
+            B.pop()
+def taskopru(B, mat, L, w, yol, gozler, dip, dos='arnavut', kork=.7, selyaran=1.6, sy=1.5):
+    """Taş kemer köprü: yerel x 0..L, eksen z=0. yol(x): yol kotu; gozler: [(x0, x1, üzengi, b)] b: kemer|sivri; dip: ayakların indiği kot"""
+    O = [dict(x0=a, x1=b, y0=dip, y1=y, b=k, k=max(12, int((b - a) * 1.6))) for a, b, y, k in gozler]; f = lambda x: yol(min(L, max(0, x))) + kork; n = max(8, int(L / 1.2)); X = np.linspace(0, L, n + 1)
+    duvar(B, mat, L, dip, f, O, z=w / 2, adim=1.2); B.push(tr(L, 0, 0) @ ry(pi)); duvar(B, mat, L, dip, lambda x: f(L - x), [dict(o, x0=L - o['x1'], x1=L - o['x0']) for o in O], z=w / 2, adim=1.2); B.pop()
+    for o in O: soge(B, mat, o, w, w / 2, esik=False)
+    for s in (-1, 1): [kemer(B, 'kesme', o['x0'], o['x1'], dip, o['y1'], .45, s * w / 2 + (.06 if s > 0 else .06), b=o['b'], et=.12, ayak=False) for o in O]
+    s = 0
+    for a, b in zip(X, X[1:]):
+        ya, yb = yol(a), yol(b); h = w / 2 - .32; l = math.hypot(b - a, yb - ya); B.face(dos, [(a, ya, -h), (b, yb, -h), (b, yb, h), (a, ya, h)], [(s, -h), (s + l, -h), (s + l, h), (s, h)], toward=V(a, 9999, 0)); s += l
+        for q in (-1, 1): B.face(mat, [(a, ya, q * h), (b, yb, q * h), (b, yb + kork, q * h), (a, ya + kork, q * h)], [(a, ya), (b, yb), (b, yb + kork), (a, ya + kork)], toward=V(a, ya, 0)); B.face('kesme', [(a, ya + kork, q * h), (b, yb + kork, q * h), (b, yb + kork, q * w / 2), (a, ya + kork, q * w / 2)], toward=V(a, 9999, 0))
+    if selyaran:
+        for (a, b, y, _), (c, d, y2, _) in zip(gozler, gozler[1:]):
+            m, t = (b + c) / 2, max(.6, (c - b) / 2); h = min(y, y2) + sy
+            for q in (-1, 1): z = q * w / 2; P = (m, z + q * selyaran); [B.face(mat, [(m + e * t, dip, z), (P[0], dip, P[1]), (P[0], h, P[1]), (m + e * t, h, z)], toward=V(m + e * 99, 0, z + q * 60)) for e in (-1, 1)]; [B.face('kesme', [(m + e * t, h, z), (P[0], h, P[1]), (m, h + 1.3, z)], toward=V(m + e * 9, 99, z + q * 9)) for e in (-1, 1)]
+def haclikilise(B, a=2.6, t=.6, b=1.3, yk=3.9, y1=5.3, kas=2.6, duv='fresk-aziz', ton='fresk-tonoz', kub='fresk-kubbe', etek='siva', sut='mermer', zem='mermer-doseme', kapilar='wns', pen=1, apsis_=True, ka=1.5, kh=2.3, seg=36, r=.27):
+    """Dört sütunlu kapalı haç planlı kilisenin içi. Merkez (0,0), apsisler z=-E'de, batı kapısı z=+E'de. İç yarı kenar E = a+t+2b döner.
+    yk: köşe gözlerin üzengisi (sütun başlığı üstü), y1: haç kollarının üzengisi, kas: kubbe kasnağı yüksekliği"""
+    c, E = a + t + b, a + t + 2 * b; yatay(B, zem, [(-E, -E), (E, -E), (E, E), (-E, E)], 0); pandantif(B, duv, 0, 0, y1, a, k=10); yb = y1 + a
+    B.lathe(duv, [(a, yb), (a, yb + kas)], (0, 0, 0), seg, inward=True); kubbe(B, None, 0, 0, yb + kas, a, ic=kub, seg=seg)
+    for i in range(12):   # kasnak pencereleri
+        q = (i + .5) / 12 * 2 * pi; B.push(ry(q) @ tr(0, 0, -a)); o = dict(x0=-.27, x1=.27, y0=yb + kas * .2, y1=yb + kas * .68, b='kemer'); B.face('isik-beyaz', [(x, y, .05) for x, y in [(o['x0'], o['y0'])] + [(x, ust(o, x)) for x in kenar(o)] + [(o['x1'], o['y0'])]], toward=V(0, yb, 99)); B.box('eski-ahsap', (0, yb + kas * .45, .06), (.03, kas * .6, .03)); [B.box('eski-ahsap', (0, yb + kas * h, .06), (.54, .03, .03)) for h in (.3, .45, .6)]; B.pop()
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            m = a + t / 2; B.lathe(sut, [(r * 1.5, 0), (r * 1.5, .12), (r * 1.15, .2), (r * 1.05, .3), (r, .4), (r * .93, yk - .75), (r * 1.05, yk - .72), (r * 1.02, yk - .66), (t * .62, yk - .3), (t * .68, yk - .28), (t * .68, yk - .16)], (sx * m, 0, sz * m), 20); B.box(sut, (sx * m, yk - .08, sz * m), (t * 1.12, .17, t * 1.12)); B.box(duv, (sx * m, (yk + y1) / 2, sz * m), (t, y1 - yk, t), skip='tb')
+            goz(B, sx * c, sz * c, b, yk, ic=duv, kub=ton, yan={('w' if sx > 0 else 'e'): 'acik', ('n' if sz > 0 else 's'): 'acik'}, d=t, dis=None, kasnak=0, y0=yk, seg=20, pan=ton, kalip=duv, alem=False)
+    AC = {'s': 'w' in kapilar, 'w': 'n' in kapilar, 'e': 's' in kapilar, 'n': False}
+    for k, yon in enumerate('senw'):   # her kol: beşik tonoz, yan kemer aynaları, dış duvar
+        B.push(ry(k * pi / 2)); tonoz(B, ton, -a, a, a, E, y1)
+        for s in (-1, 1): p, q = ((-a, E), (-a, a + t)) if s < 0 else ((a, a + t), (a, E)); B.push(cerceve(p, q)[0]); duvar(B, duv, 2 * b, yk, y1, [dict(x0=0, x1=2 * b, y0=yk, y1=yk, b='kemer')], adim=9); B.pop()
+        B.push(cerceve((E, E), (-E, E))[0]); O = []; ap = yon == 'n' and apsis_
+        if AC[yon]: O.append(dict(x0=E - ka / 2, x1=E + ka / 2, y0=0, y1=kh))
+        if ap: O += [dict(x0=E - a * .74, x1=E + a * .74, y0=0, y1=yk + .7, b='kemer')] + [dict(x0=q - b * .72, x1=q + b * .72, y0=0, y1=yk - 1.3, b='kemer') for q in (b, 2 * E - b)]
+        P1 = [dict(x0=q - .33, x1=q + .33, y0=yk - 1.6, y1=yk - .5, b='kemer') for q in (b, 2 * E - b)] if pen and not ap else []; h = 1.9; ust_f = lambda x: yk if abs(x - E) > a + .01 else y1 + math.sqrt(max(0, a * a - (x - E) ** 2))
+        for x0, x1 in ((0, E - a), (E - a, E + a), (E + a, 2 * E)):
+            orta = x0 > 0 and x1 < 2 * E; Q = [o for o in O + P1 if x0 - .01 <= (o['x0'] + o['x1']) / 2 <= x1 + .01]; W3 = [dict(x0=E + q - .32, x1=E + q + .32, y0=y1 + .1, y1=y1 + 1.2, b='kemer') for q in (-.85, 0, .85)] if orta and not ap and pen else []; Q += W3
+            duvar(B, etek, x1 - x0, 0, h, [dict(o, y1=min(o['y1'], h), b=o.get('b', 'duz') if o['y1'] < h else 'duz') for o in Q if o['y0'] < h], x0=x0, adim=1.2); duvar(B, duv, x1 - x0, h, (lambda x: y1 + math.sqrt(max(0, a * a - (x - E) ** 2))) if orta else yk, [dict(o, y0=max(o['y0'], h)) for o in Q if o['y1'] > h or o.get('b') and ust(o, (o['x0'] + o['x1']) / 2) > h], x0=x0, adim=a / 7 if orta else 9)
+            [aydinlik(B, o, d=.3, kasa='eski-ahsap') for o in P1 + W3 if o in Q]
+        if AC[yon]: soge(B, 'kesme', O[0], .9); B.face('kesme', [(O[0]['x0'], .002, 0), (O[0]['x1'], .002, 0), (O[0]['x1'], .002, -.9), (O[0]['x0'], .002, -.9)], toward=V(E, 99, 0))
+        if ap: apsis(B, duv, E, a * .74, yk + .7, ton=ton, y0=0, seg=18); [apsis(B, duv, q, b * .72, yk - 1.3, ton=ton) for q in (b, 2 * E - b)]; yatay(B, zem, [(E - a * .74 * cos(q), -a * .74 * math.sin(q)) for q in np.linspace(0, pi, 14)], .004); [yatay(B, zem, [(m - b * .72 * cos(q), -b * .72 * math.sin(q)) for q in np.linspace(0, pi, 10)], .004) for m in (b, 2 * E - b)]
+        B.pop(); B.pop()
+    return E
 def kilise4(B, duv='fresk-aziz', ton='fresk-tonoz', kub='fresk-kubbe', zem='tuf-oda', kapi=1.1, ky=1.4, a=1.25, t=.5, b=1.0, isik=True):
     """Dört destekli kapalı haç planlı kaya kilisesi. İç kare yarı kenarı E = a + t + 2b (z=+E kapı duvarı); E döner"""
     c, E, y1, y2 = a + t + b, a + t + 2 * b, 3.1, 2.1; yatay(B, zem, [(-E, -E), (E, -E), (E, E), (-E, E)], 0); goz(B, 0, 0, a, y1, ic=duv, kub=kub, yan={k: 'acik' for k in 'nswe'}, d=t, dis=None, kasnak=0, seg=36, pan=ton, kalip=duv, alem=False)

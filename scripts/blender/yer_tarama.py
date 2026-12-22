@@ -6,7 +6,7 @@ import bpy, importlib.util, math, os, sys
 import numpy as np
 from mathutils import Matrix
 D = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [D]; from importlib import import_module
-YER, CAL, AD, SRC = sys.argv[1:5]; OUT = f'{CAL}/{YER}'; os.makedirs(OUT, exist_ok=True); K = import_module('yerler.' + YER).TARAMA_KUR[AD]
+YER, CAL, AD, SRC = sys.argv[1:5]; OUT = f'{CAL}/{YER}'; os.makedirs(OUT, exist_ok=True); K = import_module('yerler.' + YER.replace('-', '_')).TARAMA_KUR[AD]
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=SRC); sc = bpy.context.scene; obs = [o for o in sc.objects if o.type == 'MESH']; bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs]; bpy.context.view_layer.objects.active = obs[0]
 if len(obs) > 1: bpy.ops.object.join()
 bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM'); src = bpy.context.view_layer.objects.active; E = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1.]]); src.data.transform(Matrix((np.linalg.inv(E) @ np.array(K['M'], float) @ E).tolist()) @ src.matrix_world); src.matrix_world = Matrix.Identity(4); me = src.data; me.calc_loop_triangles()

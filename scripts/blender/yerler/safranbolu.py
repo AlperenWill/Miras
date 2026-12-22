@@ -13,6 +13,7 @@ def zemin(x, z):
     e = np.maximum(np.abs(x - EVY[0]) - 8, np.abs(z - EVY[1]) - 7); k = yumusak((4 - e) / 4); return h * (1 - k) + EVK * k
 EVK = 0.; EVK = float(zemin(np.array(EVY[0] - 9.), np.array(EVY[1] + 0.)))
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
+BAS = (2, z1(2, 47), 47, 0)
 YOLLAR = [([(2, 60), (1, 40), (0, 22), (-2, 8)], 5.4), ([(-2, 8), (14, 9), (26, 14), (30, 26), (24, 33), (16, 40), (6, 45)], 4.2), ([(-6, 4), (-22, 5), (-36, -4), (-44, -18), (-49, -30)], 4.6), ([(-30, 0), (-36, 14), (-34, 30), (-22, 42), (-6, 46)], 4.0), ([(14, 6), (30, 4), (46, 0), (54, -14)], 4.4), ([(-49, -30), (-47, -48), (-34, -58), (-14, -57)], 3.8)]
 def egri(P, n=14):
     P = np.array([P[0]] + list(P) + [P[-1]], float); R = []
@@ -104,7 +105,7 @@ LAMBA = [(*_ev(-2, 2.5, 1), 90, W_, .3), (*_ev(2.6, 2.4, 3.4), 35, W_, .2), (*_e
 KONAK = []   # (x, z, yaw, genişlik, derinlik)
 def model():
     A, S_, I, U = Builder(), Builder(), Builder(), Builder(); r = random.Random(11)
-    for P, w in EG: yolser(A, P, w)
+    for i, (P, w) in enumerate(EG): yolser(A, P, w, dy=.05 + .008 * i)
     yatay(A, 'arnavut', MEY, .035); yatay(A, 'arnavut', [(-34, -28), (12, -28), (12, -4), (-34, -4)], .02)
     # meydan çeşmesi, çınar altı oturma
     A.push(yercer(-7, 11.5, -.5, 0)); A.box('kesme', (0, 1.6, 0), (2.6, 3.2, .9)); o = dict(x0=-.8, x1=.8, y0=.5, y1=1.6, b='sivri'); kemer(A, 'mermer', -.8, .8, .5, 1.6, .2, .52, et=.35); A.box('koyu', (0, 1.2, .46), (1.5, 1.4, .02)); A.box('mermer', (0, .3, .95), (2.2, .6, 1.0)); A.box('su', (0, .62, .95), (1.8, .02, .7)); A.box('kesme', (0, 3.3, 0), (3.0, .25, 1.3)); A.tube('pirinc', [(0, 1.1, .5), (0, 1.12, .75), (0, 1.0, .8)], .035, 6); A.pop()
@@ -131,7 +132,7 @@ def model():
                 if t == 3 and kat > 2: c = [(-gw * .3, gw * .3, 1.0)]
                 konak(S_, X, Z, yaw, gw, der, kat, 2.75, y, 'moloz', REN[say % 6], c, (), ('ahsap', 'eski-ahsap', 'ahsap')[say % 3], say, 3.2, 1.6, .8, True, say % 4 == 1, kapix=(-1.2, 0, 1.5)[say % 3], sagir='n'); say += 1
     # Kaymakamlar Evi: gezilen konak
-    konak(S_, EVY[0], EVY[1], -pi / 2, 12.4, 11.0, 2, 3.05, EVK, 'moloz', 'siva', [(-5.4, -.3, .9), (.3, 5.4, .9)], (), 'ahsap', 3, 2.5, 2.0, .9, False, kh0=3.3, alt_pen=True)
+    konak(S_, EVY[0], EVY[1], -pi / 2, 12.4, 11.0, 2, 3.05, EVK, 'moloz', 'siva', [(-5.4, -.3, .9), (.3, 5.4, .9)], (), 'ahsap', 3, 2.5, 2.0, .9, 2, kh0=3.3, alt_pen=True)
     evici(I); levha(S_, *_ev(2.4, 0, 6.6)[::2], -pi / 2, EVK, 'KAYMAKAMLAR|EVİ')
     # uzak yamaç evleri
     f = lambda q: (lambda a, d: None if min(math.hypot(d * cos(a) - KX, d * sin(a) - KZ) - 30, float(yolu(np.array(d * cos(a)), np.array(d * sin(a)))) - 9) < 0 or abs(d * cos(a)) < 66 and abs(d * sin(a)) < 62 else (d * cos(a), d * sin(a)))(q.random() * 2 * pi, q.uniform(62, 230)); k = 0
