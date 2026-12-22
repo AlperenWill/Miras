@@ -8,6 +8,7 @@
  * bulunduğu yükseklikten çıkabileceği en yüksek döşemeyi verir; aynı noktada hem burcun içi hem üstü yürünebilir.
  */
 import plan from './plan.json';
+import park from './park.json';
 
 export type V2 = [number, number];
 export type V3 = [number, number, number];
@@ -53,7 +54,7 @@ class Hash<T> { private m = new Map<number, T[]>(); constructor(private c: numbe
 }
 const box = (p: V2[]) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const [x, z] of p) { a = min(a, x); b = min(b, z); c = max(c, x); d = max(d, z); } return [a, b, c, d] as const; };
 function inPoly(p: V2[], x: number, z: number): boolean { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; }
-function edgeDist(p: V2[], x: number, z: number): number { let m = Infinity; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [ax, az] = p[j], dx = p[i][0] - ax, dz = p[i][1] - az, L = dx * dx + dz * dz || 1e-9, t = clamp(((x - ax) * dx + (z - az) * dz) / L, 0, 1); m = min(m, hypot(x - ax - dx * t, z - az - dz * t)); } return m; }
+export function edgeDist(p: V2[], x: number, z: number): number { let m = Infinity; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [ax, az] = p[j], dx = p[i][0] - ax, dz = p[i][1] - az, L = dx * dx + dz * dz || 1e-9, t = clamp(((x - ax) * dx + (z - az) * dz) / L, 0, 1); m = min(m, hypot(x - ax - dx * t, z - az - dz * t)); } return m; }
 
 /* ===================== surlar ===================== */
 export interface Tower { id: string; wall: string; x: number; z: number; nx: number; nz: number; hw: number; d: number; round: boolean; y: number; fw?: number }
@@ -61,9 +62,9 @@ export interface Opening { wall: string; s: number; w: number; h: number; arch: 
 export interface Station { ox: number; oz: number; ix: number; iz: number; s: number; y: number }
 export interface Wall { id: string; st: Station[]; len: number }
 
-/** Mardin Kapı: OSM'de boş kalan kapı bölümü; batı surunun ucundan doğudaki burca uzanır (kapı ve burç ölçüleri fotoğraftan, yaklaşık) */
-const MK_A = [413, 538.4, 414.4, 533.6], MK_B = [356.9, 522.6, 354.9, 517.8];
-const RAW: { id: string; st: number[][] }[] = (plan.walls as { id: string; st: number[][] }[]).map((w) => w.id !== 'bati' ? w : { id: w.id, st: [...Array.from({ length: 8 }, (_, i) => MK_A.map((v, k) => lerp(v, MK_B[k], i / 8))), ...w.st] });
+/** Mardin Kapı duvarı: OSM'deki dış hat (iki yuvarlak burcun arkasından geçer); kalınlık yaklaşık 5,2 m */
+const MK_A = [420.1, 527.8, 421.6, 522.8], MK_B = [374.9, 514.3, 376.4, 509.3];
+const RAW: { id: string; st: number[][] }[] = (plan.walls as { id: string; st: number[][] }[]).map((w) => w.id !== 'bati' ? w : { id: w.id, st: [...Array.from({ length: 7 }, (_, i) => MK_A.map((v, k) => lerp(v, MK_B[k], i / 6))), ...w.st.slice(1)] });
 /** Büyük burçlar: yerel eksen f (dışa), s (sur boyunca). a: arka düzlem, fp: yüksek gövdenin arka yüzü */
 export interface Big { id: 'yedikardes' | 'ulubeden'; name: string; x: number; z: number; r: number; nx: number; nz: number; a: number; fp: number; walk: number; top: number; front: number; back: number; slot: number }
 const mkBig = (id: Big['id'], name: string, c: number[], n: V2, a: number, fp: number, up: number, rise: number, slot: number): Big => { const L = hypot(...n), nx = n[0] / L, nz = n[1] / L, [x, z, r] = c, back = terrain(x - nx * (a + 1.2), z - nz * (a + 1.2)), front = terrain(x + nx * (r + 1.5), z + nz * (r + 1.5)); return { id, name, x, z, r, nx, nz, a, fp, back, front, walk: back + up, top: back + up + rise, slot }; };
@@ -97,9 +98,9 @@ const surBox = box(SUR_POLY);
 export const inSur = (x: number, z: number) => x > surBox[0] && x < surBox[2] && z > surBox[1] && z < surBox[3] && inPoly(SUR_POLY, x, z);
 export { inPoly };
 const bati = wallOf('bati'), dogu = wallOf('dogu'), ickale = wallOf('ickale'), kuzey = wallOf('kuzey');
-export const MARDIN_S = wallS(bati, 385, 530.6);
+export const MARDIN_S = wallS(bati, 400.9, 519.6);
 export const OPENINGS: Opening[] = [
-  { wall: 'bati', s: MARDIN_S, w: 4.6, h: 7.4, arch: 'sivri', name: 'Mardin Kapı', frame: 1 },
+  { wall: 'bati', s: MARDIN_S, w: 3.6, h: 5.2, arch: 'düz', name: 'Mardin Kapı' },
   { wall: 'bati', s: wallS(bati, ...URFA), w: 5.63, h: 11.2, arch: 'yuvarlak', name: 'Urfa Kapı', frame: 1 },
   { wall: 'bati', s: wallS(bati, -319.4, 2.6), w: 3.4, h: 4.3, arch: 'düz' }, { wall: 'bati', s: wallS(bati, -320.5, 27.4), w: 2.8, h: 4.2, arch: 'düz', frame: 1 },
   { wall: 'bati', s: wallS(bati, -175, -321), w: 5, h: 6, arch: 'yuvarlak', name: 'Çift Kapı', frame: 1 }, { wall: 'bati', s: wallS(bati, -167, -330), w: 5, h: 6, arch: 'yuvarlak', frame: 1 },
@@ -108,10 +109,13 @@ export const OPENINGS: Opening[] = [
   { wall: 'ickale', s: wallS(ickale, 967, -303), w: 4.2, h: 5.6, arch: 'sivri', name: 'Saray Kapı', frame: 1 }, { wall: 'ickale', s: wallS(ickale, 807, -442), w: 5, h: 5.8, arch: 'yuvarlak' },
   { wall: 'dogu', s: wallS(dogu, 1231, 80), w: 4, h: 4.4, arch: 'yuvarlak', name: 'Yeni Kapı', frame: 1 },
 ];
-const along = (w: Wall, s: number) => { const q = section(w, s), n = outward(w, s); return { x: q.ox, z: q.oz, nx: n[0], nz: n[1], y: q.y }; };
+/** Mardin Kapı yerel ekseni: f dışa, s sur boyunca (batıya artı). Dikdörtgen kapı, ardında tonozlu geçit ve kente bakan kapı yapısı (derinlik ve tonoz yüksekliği fotoğraftan, yaklaşık) */
+const START_PT: V2 = [390, 565];
+export const MK = (() => { const q = section(bati, MARDIN_S), n = outward(bati, MARDIN_S); return { x: q.ox, z: q.oz, nx: n[0], nz: n[1], y: q.y, gy: terrain(q.ox, q.oz), w: 3.6, h: 5.2, iw: 5, sp: 4.1, len: 11, hw: 4.3, door: 1.2 }; })();
 export const TOWERS: Tower[] = [
   ...(plan.towers as { w: string; x: number; z: number; nx: number; nz: number; hw: number; d: number; k: string }[]).filter((t) => t.d > 3).map((t, i) => ({ id: 't' + i, wall: t.w, x: t.x, z: t.z, nx: t.nx, nz: t.nz, hw: t.hw, d: t.d, round: t.k === 'yuvarlak', y: section(wallOf(t.w), wallS(wallOf(t.w), t.x, t.z)).y })),
-  ...[-1, 1].map((k) => { const a = along(bati, MARDIN_S + k * 9.4); return { id: k < 0 ? 'mk-dogu' : 'mk-bati', wall: 'bati', ...a, hw: 5.2, d: 7.4, round: false }; }),
+  // Mardin Kapı'nın iki yanındaki yuvarlak burçlar (OSM izi)
+  ...([['mk-dogu', 411.8, 525.35, -0.284, 0.959, 8.6, 13.6], ['mk-bati', 364.8, 514.2, -0.07, 0.9975, 8.7, 12.3]] as [string, number, number, number, number, number, number][]).map(([id, x, z, nx, nz, hw, d]) => ({ id, wall: 'bati', x, z, nx, nz, hw, d, round: true, y: section(bati, wallS(bati, x, z)).y })),
 ];
 /** Yedi Kardeş'in hemen doğusundaki burç: fotoğraftaki komşuluğa göre Nur Burcu */
 export const NUR = TOWERS.filter((t) => t.wall === 'bati').reduce((a, b) => (hypot(a.x - 6.2, a.z - 709) < hypot(b.x - 6.2, b.z - 709) ? a : b));
@@ -130,10 +134,11 @@ export function towerPoly(t: Tower, inset = 0, back = 0): V2[] {
 /* ===================== yapılar ===================== */
 export interface Building { h: number; kind: number; p: V2[]; y: number }
 /** Yapı temizlenen çevreler: kapı geçitleri, duraklar ve anıtlar (yalnız OSM'de tek tek çizilmemiş dolgu evler silinir) */
-const CLEAR: [number, number, number][] = [[388, 522, 9], [391, 510, 7], [396, 500, 7], [525, 580, 14], [515, 592, 12], [YK.x - YK.nx * 14, YK.z - YK.nz * 14, 12], [UB.x - UB.nx * 20, UB.z - UB.nz * 20, 12]];
+const CLEAR: [number, number, number][] = [[402, 512, 12], [404, 500, 9], [525, 580, 14], [515, 592, 12], [534, 588, 12], [YK.x - YK.nx * 14, YK.z - YK.nz * 14, 12], [UB.x - UB.nx * 20, UB.z - UB.nz * 20, 12]];
 export const BUILDINGS: Building[] = (plan.buildings as number[][]).map((b) => { const p: V2[] = []; for (let i = 2; i < b.length; i += 2) p.push([b[i] / 2, b[i + 1] / 2]); return { h: b[0] / 10, kind: b[1], p, y: 0 }; }).filter((b) => {
   const [x0, z0, x1, z1] = box(b.p), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   if (b.kind === 1 && CLEAR.some(([x, z, r]) => hypot(clamp(x, x0, x1) - x, clamp(z, z0, z1) - z) < r)) return false;
+  if (b.kind === 1 && cz > 200 && bati.st.some((q) => hypot(clamp(q.ix, x0, x1) - q.ix, clamp(q.iz, z0, z1) - q.iz) < 17)) return false;   // sur dibi bugün boş park şeridi
   b.y = Infinity; for (const [x, z] of [...b.p, [cx, cz] as V2]) b.y = min(b.y, terrain(x, z)); let hi = -Infinity; for (const [x, z] of b.p) hi = max(hi, terrain(x, z)); b.h += (hi - b.y) * 0.5; return true; });
 export const ROADS = (plan.roads as number[][]).map((r) => { const p: V2[] = []; for (let i = 1; i < r.length; i += 2) p.push([r[i] / 2, r[i + 1] / 2]); return { w: r[0] / 10, p }; });
 export const FIELDS = (plan.fields as number[][]).map((r) => { const p: V2[] = []; for (let i = 1; i < r.length; i += 2) p.push([r[i] / 2, r[i + 1] / 2]); return { k: r[0], p }; });
@@ -143,7 +148,14 @@ export const DAG_Y = terrain(522, -588);
 export const DAG_GATE = (() => { const [a, b] = DAG, dx = b.x - a.x, dz = b.z - a.z, L = hypot(dx, dz), ux = dx / L, uz = dz / L, m = (a.r + L - b.r) / 2; return { x: a.x + ux * m, z: a.z + uz * m, nx: uz, nz: -ux, hw: (L - a.r - b.r) / 2 + 2, hd: 4, w: 2.5, h: 4.55, H: 11 }; })();
 
 /* ===================== Keçi Burcu ===================== */
-export const KECI_POLY = plan.keci as V2[];
+/** Plan OSM'den; güneydeki uç fotoğraflardaki gibi yuvarlak burç (OSM'nin beş köşesine oturan daire) */
+export const KECI_C = { x: 503.4, z: 627.4, r: 9.2 };
+export const KECI_POLY: V2[] = (() => { const p = plan.keci as V2[], N = 18, a0 = 3.838, a1 = 0.853; return [p[0], p[1], p[2], ...Array.from({ length: N + 1 }, (_, i): V2 => { const a = lerp(a0, a1, i / N); return [KECI_C.x + Math.cos(a) * KECI_C.r, KECI_C.z + Math.sin(a) * KECI_C.r]; }), p[8], p[9]]; })();
+/** Burcun içi: kente bakan kapı, ayaklı ve tuğla kemerli salon. Taşıyıcı düzeni fotoğraflara ve tarife göre yaklaşık */
+export const KECI_IN = (() => { const [a, b] = [KECI_POLY[0], KECI_POLY[1]], L = hypot(b[0] - a[0], b[1] - a[1]), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, y = terrain(x + nx * 0.8, z + nz * 0.8), ax = [-0.574, 0.819] as V2;
+  return { x, z, nx, nz, L, y, w: 2.1, h: 3.2, th: 2.1, ax, sp: 5.4, hw: 0.62, spring: 4.2 }; })();
+/** Salonun ayakları: eksen boyunca ızgara, duvardan uzak olanlar */
+export const KECI_PIERS: V2[] = [];
 export const KECI = { floor: terrain(521, 583) + 0.1, top: terrain(521, 583) + 9.6, stairA: [526.6, 582] as V2, stairB: [514.6, 596.5] as V2 };
 
 /* ===================== köprü ===================== */
@@ -182,6 +194,7 @@ for (const w of WALLS) for (let i = 1; i < w.st.length; i++) { const a = w.st[i 
   addDeck([q(a, 0.6, false), q(b, 0.6, false), q(b, 0.4, true), q(a, 0.4, true)], (x, z) => lerp(a.y, b.y, clamp(((x - cx) * ux + (z - cz) * uz) / L2, 0, 1))); }
 for (const o of OPENINGS) { const w = wallOf(o.wall), a = section(w, o.s - o.w / 2 + 0.4), b = section(w, o.s + o.w / 2 - 0.4), n = outward(w, o.s), e = 0.9; addDeck([[a.ox + n[0] * e, a.oz + n[1] * e], [b.ox + n[0] * e, b.oz + n[1] * e], [b.ix - n[0] * e, b.iz - n[1] * e], [a.ix - n[0] * e, a.iz - n[1] * e]], terrain); }
 { const g = DAG_GATE, w = g.w / 2 - 0.35, e = g.hd + 0.9; addDeck([toWorld(g, -w, -e), toWorld(g, w, -e), toWorld(g, w, e), toWorld(g, -w, e)], terrain); }
+{ const e = 0.42; addDeck([toWorld(MK, -MK.iw / 2 + e, -MK.door - 0.3), toWorld(MK, MK.iw / 2 - e, -MK.door - 0.3), toWorld(MK, MK.iw / 2 - e, -MK.len - 0.9), toWorld(MK, -MK.iw / 2 + e, -MK.len - 0.9)], terrain); addSolid([toWorld(MK, -MK.hw, -4), toWorld(MK, MK.hw, -4), toWorld(MK, MK.hw, -MK.len), toWorld(MK, -MK.hw, -MK.len)]); }
 for (const t of TOWERS) { addSolid(towerPoly(t)); if (t !== NUR) addDeck(towerPoly(t, 0.75, 1.0), t.y); }
 /** Büyük burçlar: geçit, yarık merdiven, teras; Yedi Kardeş'in içinde salon */
 export const SLOT = { w: 1.9, len: 9.6 };
@@ -198,6 +211,13 @@ for (const b of BIGS) {
 { const h = HALL, y = h.y, col = (x: number, z: number) => { const [s, f] = local(YK, x, z); return f > h.f1 - 0.1 && hypot(abs(s) - h.col, f - h.f1 - 0.45) < 0.62; };
   addDeck(rect(YK, -h.door / 2 + 0.35, h.door / 2 - 0.35, -YK.a - 1.3, h.f0 + 0.6), y); addDeck(rect(YK, -h.hw + 0.45, h.hw - 0.45, h.f0 + 0.45, h.f1 - 0.35), y); addDeck(rect(YK, -h.nicheW / 2 + 0.45, h.nicheW / 2 - 0.45, h.f1 - 0.5, h.f1 + h.nicheD - 0.45), y, col); }
 addSolid(KECI_POLY); addDeck(shrink(KECI_POLY, 0.9), KECI.top);
+export const KECI_HALL = shrink(KECI_POLY, KECI_IN.th);
+{ const k = KECI_IN, o: V2 = [521, 608], u = k.ax, v: V2 = [-u[1], u[0]]; for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) { const x = o[0] + u[0] * i * k.sp + v[0] * j * k.sp, z = o[1] + u[1] * i * k.sp + v[1] * j * k.sp; if (inPoly(KECI_HALL, x, z) && edgeDist(KECI_HALL, x, z) > 1.7 && hypot(x - KECI_C.x, z - KECI_C.z) > KECI_C.r - 1.5) KECI_PIERS.push([x, z]); }
+  addDeck(shrink(KECI_POLY, k.th + 0.45), k.y, (x, z) => KECI_PIERS.some((p) => max(abs((x - p[0]) * u[0] + (z - p[1]) * u[1]), abs((x - p[0]) * v[0] + (z - p[1]) * v[1])) < k.hw + 0.4));
+  addDeck([toWorld(k, -k.w / 2 + 0.4, 1.3), toWorld(k, k.w / 2 - 0.4, 1.3), toWorld(k, k.w / 2 - 0.4, -k.th - 0.7), toWorld(k, -k.w / 2 + 0.4, -k.th - 0.7)], k.y); }
+/** Burcun oturduğu bazalt kayalık: çevre boyunca üst kot ve dışa taşma */
+export const ROCK = (() => { const o: { x: number; z: number; nx: number; nz: number; s: number; top: number; lo: number; out: number }[] = []; let s = 0; KECI_POLY.forEach((a, i) => { const b = KECI_POLY[(i + 1) % KECI_POLY.length], L = hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 0.5), arc = i >= 3 && i < 21; for (let k = 0; k < n; k++) { const x = lerp(a[0], b[0], k / n), z = lerp(a[1], b[1], k / n); let nx = (b[1] - a[1]) / -L, nz = (b[0] - a[0]) / L; if (arc) { nx = (x - KECI_C.x) / KECI_C.r; nz = (z - KECI_C.z) / KECI_C.r; const l = hypot(nx, nz); nx /= l; nz /= l; } const t = terrain(x + nx * 4, z + nz * 4), top = KECI.floor - 2.6; o.push({ x, z, nx, nz, s: s + (L * k) / n, top, lo: t - 1.2, out: i === 0 || i === KECI_POLY.length - 1 ? 0 : 4.2 * clamp((top - t) / 6.5, 0, 1) }); } s += L; }); return o; })();
+addSolid(ROCK.filter((_, i) => i % 5 === 0).map((q): V2 => [q.x + q.nx * max(0, q.out - 0.7), q.z + q.nz * max(0, q.out - 0.7)]));
 { const [ax, az] = BRIDGE.a, [bx] = BRIDGE.b, h = BRIDGE.w / 2; addSolid([[ax - 6, az - h], [bx + 6, az - h], [bx + 6, az + h], [ax - 6, az + h]]); addDeck([[ax + 1.2, az - h + 0.8], [bx - 1.2, az - h + 0.8], [bx - 1.2, az + h - 0.8], [ax + 1.2, az + h - 0.8]], (x) => bridgeY(x)); }
 /** Çokgeni ağırlık merkezine doğru değil, kenarlarından içeri çeker (küçük değerler için yeterli) */
 export function shrink(p: V2[], k: number): V2[] { let A = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) A += p[j][0] * p[i][1] - p[i][0] * p[j][1]; const sg = A > 0 ? 1 : -1;
@@ -206,6 +226,18 @@ export function shrink(p: V2[], k: number): V2[] { let A = 0; for (let i = 0, j 
 /** Katı cisme uzaklık: içindeyse ya da `m`'den yakınsa doğru */
 export function solid(x: number, z: number, m = 0.42): boolean { for (const p of solids.at(x, z)) if (inPoly(p, x, z) || edgeDist(p, x, z) < m) return true; return false; }
 const STEP = 0.55;
+
+/* ===================== park: yaya yolları, çimen, lamba ve banklar ===================== */
+const half = (r: number[]) => { const p: V2[] = []; for (let i = 0; i < r.length; i += 2) p.push([r[i] / 2, r[i + 1] / 2]); return p; };
+/** Mardin Kapı'dan dışarı uzanan taş yol ile OSM'deki yaya yolları ve çimenler */
+export const PARK = { way: [[toWorld(MK, 0, -MK.len - 6), toWorld(MK, 0, 8), START_PT], ...(park.way as number[][]).map(half)] as V2[][], grass: (park.grass as number[][]).map(half) };
+/** Sokak lambaları (x, z, yolun yönü) ve banklar: yerleri temsilî */
+export const LAMPS: [number, number, number][] = [], BENCHES: [number, number, number][] = [];
+{ const put = (p: V2[], w: number, gap: number, bench: boolean) => { let left = gap * 0.4, k = 0; for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], L = hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.01) continue; const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; while (left <= L) { const sd = k++ % 2 ? 1 : -1, x = a[0] + ux * left - uz * w * sd, z = a[1] + uz * left + ux * w * sd, an = Math.atan2(uz * sd, -ux * sd) ; left += gap; if (inSur(x, z) || solid(x, z, 1.6) || SEEN.some(([q, r]) => hypot(q - x, r - z) < 7)) continue; LAMPS.push([x, z, Math.atan2(uz * sd, -ux * sd)]); if (bench) { const e = 4, bx = x + ux * e, bz = z + uz * e; if (!solid(bx, bz, 1.4)) BENCHES.push([bx, bz, an]); } } left -= L; } };
+  const SEEN: V2[] = [toWorld(MK, 0, 10), toWorld(MK, 0, 30), START_PT]; PARK.way.slice(1).forEach((p) => put(p, 2.1, 34, true));
+  for (const r of ROADS) if (r.w >= 3.2 && r.p.some(([x, z]) => z > 330 && z < 860 && x > -160 && x < 760)) put(r.p, r.w + 1.1, 38, false);
+  for (const [x, z] of LAMPS) addSolid([[x - 0.08, z - 0.08], [x + 0.08, z - 0.08], [x + 0.08, z + 0.08], [x - 0.08, z + 0.08]]);
+  for (const [x, z] of BENCHES) addSolid([[x - 0.4, z - 0.4], [x + 0.4, z - 0.4], [x + 0.4, z + 0.4], [x - 0.4, z + 0.4]]); }
 
 /* ===================== gezinti sınırı ===================== */
 /** Sur içinde yürünen şerit: Mardin Kapı'dan Ulu Beden'in ardına, sur dibinden RING metre; burç arkalarında küçük alanlar */

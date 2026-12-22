@@ -10,7 +10,7 @@ import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor, Sky } from '@react-three/drei';
+import { PerformanceMonitor } from '@react-three/drei';
 import { create } from 'zustand';
 import { Binoculars, Footprints, Map as MapIcon, MousePointer2, ScrollText, Search } from 'lucide-react';
 import { ActionDock, Controls, EndSheet, GameMenu, Hint, HudTheme, IconButton, InfoSheet, InteractPrompt, Objective, RoundAction, StartSheet, Toast, TopRow } from '../shared/hud/Hud';
@@ -19,12 +19,12 @@ import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
 import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
-import { Clouds, Sun } from '../shared/scenery';
+import { Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { GameVR, useXr } from '../shared/xr/GameVR';
 import { siteVR } from '../shared/xr/siteVR';
 import { BUILDINGS, EYE, FIELDS, KECI_POLY, LENS, RIVER_PTS, RIVER_W, ROADS, SPOTS, START, TARGETS, TOWERS, BIGS, DAG, WALLS, aimedTarget, bigPoly, floorAt, move, nearestSpot, spotYaw, terrain, towerPoly, type Spot, type V2 } from './site';
-import { Chain, Bridge, City, Grass, Ground, Hills, River, SUN_DIR, Trees } from './CityModels';
+import { Bridge, Chain, City, Furniture, Grass, Ground, Horizon, River, SUN_DIR, Trees } from './CityModels';
 import { Fortress } from './WallModels';
 import { useMats } from './mats';
 
@@ -104,7 +104,7 @@ export default function DiyarbakirSurGame({ onExit }: { onExit: () => void }) {
     <div className="fixed inset-0 select-none overflow-hidden bg-[#e6e2d8] text-white" style={{ touchAction: 'none' }} {...fpl.handlers}>
       <HudTheme theme={THEME}>
         <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }}
-          camera={{ fov: FOV, near: 0.12, far: 6500, position: [START.at[0], Y0 + EYE, START.at[1]] }}
+          camera={{ fov: FOV, near: 0.12, far: 90000, position: [START.at[0], Y0 + EYE, START.at[1]] }}
           onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.85; }}>
           {adaptive(G) && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
           <Suspense fallback={null}>
@@ -160,19 +160,24 @@ function Scope({ aiming }: { aiming: boolean }) {
 }
 
 /* ---------- 3B dünya ---------- */
+/** Güneydoğu yazının açık, koyu mavi göğü: ufukta pus, güneş çevresinde parıltı */
+function Gok() {
+  const mat = useMemo(() => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN_DIR } },
+    vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }',
+    fragmentShader: 'varying vec3 d; uniform vec3 sun; float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hs(i), hs(i+vec2(1,0)), f.x), mix(hs(i+vec2(0,1)), hs(i+vec2(1,1)), f.x), f.y); } float fb(vec2 p){ float a = .5, v = 0.; for (int i = 0; i < 5; i++) { v += a*ns(p); p = p*2.03+vec2(7.1,3.7); a *= .5; } return v; } void main(){ vec3 n = normalize(d); float h = max(n.y, 0.), s = max(dot(n, sun), 0.); vec3 c = mix(vec3(.60,.73,.86), vec3(.20,.42,.78), 1.-exp(-h*5.)); c = mix(c, vec3(.07,.20,.52), smoothstep(.2,1.,h)); c += vec3(1.,.9,.72)*(pow(s,8.)*.10 + pow(s,120.)*.35 + smoothstep(.9994,.9997,s)*12.); if (n.y > .015) { vec2 u = n.xz/(n.y+.16); float q = fb(u*1.5+4.), b = smoothstep(.53,.78,q)*smoothstep(.015,.14,n.y)*.75, sh = fb(u*1.5+4.+sun.xz*.12); c = mix(c, vec3(.98,.97,.95)*(1.-.35*clamp((sh-q+.05)*3.,0.,1.))+vec3(.12,.1,.07)*pow(s,6.), b); } gl_FragColor = vec4(c*1.15, 1.); #include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'.replace('#include <tonemapping', '\n#include <tonemapping') }), []);
+  return <mesh material={mat} frustumCulled={false} renderOrder={-10}><sphereGeometry args={[100, 32, 24]} /></mesh>;
+}
 function World({ tier }: { tier: Tier }) {
   const m = useMats(), low = tier === 'low', { scene } = useThree(); useEffect(() => { scene.environmentIntensity = 0.6; }, [scene]);
-  const sky = SUN_DIR.clone().multiplyScalar(1000);
   return (
     <group>
-      <Sky sunPosition={[sky.x, sky.y, sky.z]} turbidity={4.5} rayleigh={1.2} mieCoefficient={0.005} mieDirectionalG={0.85} distance={5500} />
-      <fog attach="fog" args={['#dde2e0', 420, 4300]} />
+      <Gok />
+      <fogExp2 attach="fog" args={['#b9cbdb', 0.00004]} />
       <hemisphereLight args={['#e7eef2', '#8a7c62', 0.95]} />
       <Sun tier={tier} dir={SUN_DIR} intensity={6} color="#fff0d6" />
-      {!low && <Clouds />}
-      <Hills /><Ground tier={tier} /><River /><Bridge m={m} /><Chain m={m} />
+      <Horizon m={m} /><Ground tier={tier} m={m} /><Furniture m={m} /><River /><Bridge m={m} /><Chain m={m} />
       <Fortress m={m} fine={!low} /><City m={m} />
-      <Trees tier={tier} /><Grass tier={tier} live={live} />
+      <Trees tier={tier} m={m} /><Grass tier={tier} live={live} m={m} />
       <Markers />
     </group>
   );
@@ -249,7 +254,7 @@ function Kroki({ seen, read }: { seen: string[]; read: string[] }) {
       </div>
       <p className="px-1 pt-1 text-[11px] font-semibold text-[#4a433c]">Bir durağa dokun, oraya git · {seen.length}/{SPOTS.length} durak · {read.length}/{TARGETS.length} kitabe</p>
       <ol className="grid max-h-[24vh] grid-cols-2 gap-x-1 overflow-y-auto px-0.5 pb-0.5 text-[12px] sm:grid-cols-3">{SPOTS.map((s, i) => <li key={s.id}><button type="button" onClick={() => travel(s)} className={`w-full truncate rounded px-1 py-1 text-left hover:bg-black/5 ${seen.includes(s.id) ? 'text-[#8a8278]' : 'font-semibold'}`}>{i + 1}. {s.name}{s.id === 'kopru' ? ' ↓' : ''}</button></li>)}</ol>
-      <p className="px-1 text-[9px] text-[#8a8278]">Plan: © OpenStreetMap katkıcıları</p>
+      <p className="px-1 text-[9px] text-[#8a8278]">Plan: © OpenStreetMap katkıcıları · Uydu zemini: EOxCloudless (cloudless.eox.at), EOX IT Services GmbH, Copernicus Sentinel verisi 2016, CC BY 4.0 (renkleri değiştirildi) · Taş dokuları ve cepheler: Dosseman, CC BY-SA 4.0</p>
     </div>
   );
 }

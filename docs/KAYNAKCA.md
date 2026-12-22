@@ -783,6 +783,9 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [OpenStreetMap — plan verisi (ODbL)](https://www.openstreetmap.org/copyright)
 - [AWS Terrain Tiles — arazi yüksekliği](https://registry.opendata.aws/terrain-tiles/)
 - [Wikimedia Commons — Dosseman fotoğrafları (CC BY-SA 4.0)](https://commons.wikimedia.org/wiki/User:Dosseman)
+- [EOxCloudless — uydu görüntüsü, EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016, CC BY 4.0)](https://cloudless.eox.at)
+- [Poly Haven — çim, toprak, kaya ve asfalt dokuları (CC0)](https://polyhaven.com/license)
+- [ambientCG — LeafSet014, LeafSet024 (CC0)](https://docs.ambientcg.com/license/)
 
 ### Gaziantep Kalesi (Gaziantep)
 
