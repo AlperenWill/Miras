@@ -187,14 +187,15 @@ function acikliklar(m: THREE.Material) {
 function KapiBasamak({ tas, shadows }: { tas: THREE.Material; shadows: boolean }) {
   const { g, demir } = useMemo(() => {
     const B = KAPI_BASAMAK, P: THREE.BufferGeometry[] = [], ek = (w: number, h: number, d: number, x: number, y: number, z: number) => P.push(at(box(w, h, d), x, y, z)), ic = 7.9, w = (B.hw - 0.2) * 2, run = (B.z0 - B.z1) / B.n;
-    for (let k = 0; k < B.n; k++) { const y = B.y * (1 - k / B.n), z1 = B.z1 + k * run; ek(w, B.y / B.n, z1 - ic, 0, y - B.y / B.n / 2, (z1 + ic) / 2); }
+    for (let k = 0; k < B.n; k++) { const y = B.y * (1 - k / B.n), z1 = B.z1 + k * run; const on = k ? ic : 7.98; ek(w, B.y / B.n, z1 - on, 0, y - B.y / B.n / 2 + (k ? 0 : 0.008), (z1 + on) / 2); }   // en üstteki eşik taşı: iç döşemenin ve kule modelinin kenarını örter
     for (const s of [-1, 1]) { const x = s * (B.hw - 0.1); ek(0.2, 1.12, B.z1 - ic, x, 0.56, (B.z1 + ic) / 2); for (let k = 0; k < B.n; k++) { const h = 1.12 - ((k + 1) * B.y) / B.n; ek(0.2, h + 0.1, run, x, (h + 0.1) / 2, B.z1 + (k + 0.5) * run); } }
     const g = merge(P), uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.333, uv.getY(i) * 0.333);
     const D: THREE.BufferGeometry[] = [], boru = (a: THREE.Vector3, b: THREE.Vector3, r: number) => { const c = new THREE.CylinderGeometry(r, r, a.distanceTo(b), 8); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize())); const o = a.clone().add(b).multiplyScalar(0.5); D.push(at(c, o.x, o.y, o.z)); };
     for (const s of [-1, 1]) { const x = s * (B.hw - 0.1), p = (z: number, y: number) => new THREE.Vector3(x, y, z), zy = (z: number) => B.y * Math.max(0, Math.min(1, (B.z0 - z) / (B.z0 - B.z1))); boru(p(8.75, 1.95), p(B.z1, 1.95), 0.022); boru(p(B.z1, 1.95), p(B.z0 - 0.15, 1.05), 0.022); for (const z of [8.75, B.z1, (B.z1 + B.z0) / 2, B.z0 - 0.15]) boru(p(z, zy(z)), p(z, zy(z) + 0.95), 0.016); }
     return { g, demir: merge(D) };
   }, []);
-  return <><mesh geometry={g} material={tas} castShadow={shadows} receiveShadow={shadows} /><mesh geometry={demir} castShadow={shadows}><meshStandardMaterial color="#1b1a19" roughness={0.5} metalness={0.5} /></mesh></>;
+  const duz = useMemo(() => tas.clone(), [tas]);   // kopyada kapı kesiği (acikliklar) yoktur: eşik taşı kapının içine uzanır
+  return <><mesh geometry={g} material={duz} castShadow={shadows} receiveShadow={shadows} /><mesh geometry={demir} castShadow={shadows}><meshStandardMaterial color="#1b1a19" roughness={0.5} metalness={0.5} /></mesh></>;
 }
 
 function GltfTower({ shadows }: { shadows: boolean }) {

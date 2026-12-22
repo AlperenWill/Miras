@@ -11,7 +11,7 @@ import { dunya } from './dunya';
 
 interface Kat { kok: THREE.Group; birak: () => void }
 const yuklu = new Map<number, Kat>(), bekleyen = new Map<number, Promise<void>>();
-let ortam: { gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera; enCok: number } | null = null, istenen = 0, sira: Promise<void> = Promise.resolve();
+let ortam: { gl: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera; enCok: number } | null = null, istenen = 0, /** asansörün gideceği kat: oyuncu varana kadar boşaltılmaz */ hedef: number | null = null, sira: Promise<void> = Promise.resolve();
 const gltf = new GLTFLoader(), bmp = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none' });
 const kare = () => new Promise<void>((r) => { let t: ReturnType<typeof setTimeout>; const id = requestAnimationFrame(() => { clearTimeout(t); r(); }); t = setTimeout(() => { cancelAnimationFrame(id); r(); }, 100); });   // gizli sekmede kare gelmez
 
@@ -33,15 +33,17 @@ async function kur(n: number): Promise<Kat> {
 const yakin = (n: number) => [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8].sort((a, b) => Math.abs(a - n) - Math.abs(b - n)).slice(0, ortam?.enCok ?? 0);
 /** Katı hazırlar; zaten hazırsa hemen döner. Yüklemeler sıraya girer (aynı anda tek kat), `once` olan öne geçer. */
 export function katHazirla(n: number, once = false): Promise<void> {
-  if (n < -1 || n > 8 || yuklu.has(n) || !ortam) return Promise.resolve();
-  const b = bekleyen.get(n); if (b) return b;
-  const is = async () => { const O = ortam; if (!O || yuklu.has(n) || (!once && !yakin(istenen).includes(n))) return; const k = await kur(n); if (ortam !== O) { k.birak(); return; } yuklu.set(n, k); dunya.katlar.set(n, k.kok); bosalt(); };
+  if (n < -1 || n > 8 || !ortam) return Promise.resolve();
+  if (once) hedef = n;
+  if (yuklu.has(n)) return Promise.resolve();
+  const b = bekleyen.get(n); if (b) return once ? b.then(() => (yuklu.has(n) ? undefined : katHazirla(n, true))) : b;   // sıradayken vazgeçilmiş olabilir
+  const is = async () => { const O = ortam; if (!O || yuklu.has(n) || (!once && n !== hedef && !yakin(istenen).includes(n))) return; const k = await kur(n); if (ortam !== O) { k.birak(); return; } yuklu.set(n, k); dunya.katlar.set(n, k.kok); bosalt(); };
   const p = (once ? is() : sira.then(is)).finally(() => bekleyen.delete(n)); if (!once) sira = p.catch(() => {});
   bekleyen.set(n, p); return p;
 }
 export const katVar = (n: number) => yuklu.has(n);
 function bosalt() {
-  while (ortam && yuklu.size > ortam.enCok) { const uzak = [...yuklu.keys()].sort((a, b) => Math.abs(b - istenen) - Math.abs(a - istenen))[0]; if (Math.abs(uzak - istenen) < 2) return; yuklu.get(uzak)!.birak(); yuklu.delete(uzak); dunya.katlar.delete(uzak); }
+  while (ortam && yuklu.size > ortam.enCok) { const uzak = [...yuklu.keys()].filter((k) => k !== hedef).sort((a, b) => Math.abs(b - istenen) - Math.abs(a - istenen))[0]; if (uzak === undefined || Math.abs(uzak - istenen) < 2) return; yuklu.get(uzak)!.birak(); yuklu.delete(uzak); dunya.katlar.delete(uzak); }
 }
 /** Oyuncunun katı değişti: önce o kat ve komşuları, bellek yetiyorsa sonra ötekiler */
 export function katOdakla(n: number) {

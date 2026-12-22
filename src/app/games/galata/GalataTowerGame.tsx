@@ -135,7 +135,7 @@ function Game({ onExit }: { onExit: () => void }) {
   }, [narrate, sitDown]);
   const ride = useCallback((n: number) => {
     const G = useGalata.getState(), onTop = G.chapter === 'teras';   // 8. kat salonu terasla aynı bölümdedir
-    setLift(false); setNear(null); if (n === (onTop ? 8 : G.floor)) return;
+    setLift(false); setNear(null); if (n === (onTop ? 8 : G.chapter === 'kat' ? G.floor : null)) return;
     atla(n, () => { if (n === 8) G.setChapter('teras'); else { G.setFloor(n); G.setChapter('kat'); } });
   }, [atla]);
   const onEvent = useCallback((e: PlayerEvent) => {
@@ -277,7 +277,7 @@ function Game({ onExit }: { onExit: () => void }) {
       {g.chapter === 'giris' && <IntroCard reached={g.reached} completed={!!g.completedAt} onStart={start} />}
       {g.chapter === 'son' && <EndCard items={g.floorSeen.length} views={g.viewed.length} onReplay={() => { g.restart(); go('meydan'); }} onExit={onExit} />}
       {card && g.chapter !== 'giris' && g.chapter !== 'son' && <StoryCard {...card} onClose={closeCard} />}
-      {bekle !== null && <div className="pointer-events-none absolute inset-x-0 bottom-24 z-30 flex justify-center"><span className="rounded-full bg-[#f7f5f1]/95 px-4 py-2 text-sm font-semibold text-[#1f1b17] shadow ring-1 ring-black/5">Asansör geliyor · {bekle}. kat</span></div>}
+      {bekle !== null && <div className="pointer-events-none absolute inset-x-0 top-24 z-30 flex justify-center"><span className="rounded-full bg-[#f7f5f1]/95 px-4 py-2 text-sm font-semibold text-[#1f1b17] shadow ring-1 ring-black/5">Asansör geliyor · {bekle}. kat</span></div>}
       <div className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-200 ${fade ? 'opacity-100' : 'opacity-0'}`} aria-hidden />
       </HudTheme>
     </div>
