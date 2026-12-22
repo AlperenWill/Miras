@@ -865,6 +865,8 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [cnnturk.com — antik kent mardinin gizemli yapilari abbaralar](https://www.cnnturk.com/seyahat/antik-kent-mardinin-gizemli-yapilari-abbaralar)
 - [hurriyet.com.tr — mimari harikasi mardin evleri 41689947](https://www.hurriyet.com.tr/seyahat/mimari-harikasi-mardin-evleri-41689947)
 - [Vikipedi (TR) — Zinciriye Medresesi](https://tr.wikipedia.org/wiki/Zinciriye_Medresesi)
+- [Çağlayan ve Tanyeli, mimar.ist 2016/1](https://www.researchgate.net/publication/322520279) (tarih ve planların okunması)
+- [EOxCloudless](https://cloudless.eox.at) (uydu zemini, Copernicus Sentinel 2016, CC BY 4.0)
 
 ## İnceleme notları
 
