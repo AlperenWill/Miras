@@ -1,6 +1,6 @@
 /**
  * Zeugma Mozaik Müzesi (Gaziantep) — "Mozaiklerin Evi": müze binası (giriş holü, büyük mozaik salonu, karanlık salon), dışarıda meydan
- * ve 5 durak (saf veri; three.js'siz, test edilir). Öteki yeni oyunlarla aynı düzen.
+ * ve 6 durak (saf veri; three.js'siz, test edilir). Öteki yeni oyunlarla aynı düzen.
  *
  * Eksenler: +z güney (meydan, giriş), −z kuzey (mozaik salonu, karanlık salon). Oyuncu meydandan girişe yürür, holden salona geçer,
  * vitrinlerin arasında dolaşır, karanlık salona kapıdan girer. Ölçüler, salon düzeni ve vitrinler TEMSİLÎDİR (docs/ZEUGMA.md).
@@ -33,6 +33,10 @@ export const SQUARE = { x0: -40, x1: 40, z0: -30, z1: 40 };
 /** Karanlık salondaki ışıklı sahne (yürünmez) */
 export const SPOTLIGHT = { x: 13.5, z: -9.6 };   // ortadaki sergi kaidesi (yürünmez)
 
+/** Burgulu sütun üstündeki bronz Mars heykeli ve duvar dibindeki Roma sütunları (yürünmez; yerleri temsilî) */
+export const MARS = { x: 10.5, z: 2.2, r: 0.75 };
+export const COLS: V2[] = [[-14.4, -6.1], [-11.6, -6.1], [-4.4, -6.1], [-1.6, -6.1], [7.2, -6.1], [10, -6.1]];
+
 /** Restorasyon masası (yürünmez) ve başındaki çalışma noktası */
 export const TABLE = { x0: -19.4, x1: -16.8, z0: -5.8, z1: -3.2 };
 export const RESTORE = { c: [-15.6, -4.5] as V2, reach: 1.8 };
@@ -51,7 +55,7 @@ export function inside(x: number, z: number): boolean {
   if (inR(ROOMS.hol, x, z, m)) return true;
   if (z > ROOMS.hol.z1 - 0.6 && z < BUILD.z1 + WALL_T + 0.3 && x > HOL_DOOR.x0 && x < HOL_DOOR.x1) return true;   // giriş kapısı
   if (z > ROOMS.hol.z0 - 0.8 && z < ROOMS.hol.z0 + 0.6 && x > HOL_DOOR.x0 && x < HOL_DOOR.x1) return true;   // hol-salon kapısı
-  if (inR(ROOMS.salon, x, z, m)) return !CASES.some((c) => inR(c, x, z, -0.35)) && !inR(TABLE, x, z, -0.3);
+  if (inR(ROOMS.salon, x, z, m)) return !CASES.some((c) => inR(c, x, z, -0.35)) && !inR(TABLE, x, z, -0.3) && Math.hypot(x - MARS.x, z - MARS.z) > MARS.r + 0.3 && !COLS.some((c) => Math.hypot(x - c[0], z - c[1]) < 0.62);
   if (z > ROOMS.salon.z0 - 0.6 && z < ROOMS.salon.z0 + 0.5 && x > DARK_DOOR.x0 && x < DARK_DOOR.x1) return true;   // karanlık salon kapısı
   if (inR(ROOMS.karanlik, x, z, m)) return Math.hypot(x - SPOTLIGHT.x, z - SPOTLIGHT.z) > 1.1;
   return false;
@@ -74,6 +78,7 @@ export interface Spot { id: string; name: string; kicker: string; at: V2; reach:
 const SRC = {
   wiki: { title: 'Wikipedia — Zeugma Mosaic Museum', url: 'https://en.wikipedia.org/wiki/Zeugma_Mosaic_Museum' },
   ktb: { title: 'Gaziantep Kültür ve Turizm Müdürlüğü — Zeugma Mozaik Müzesi', url: 'https://gaziantep.ktb.gov.tr/EN-200730/zeugma-mosaic-museum.html' },
+  aa: { title: 'Anadolu Ajansı — Zeugma\'da yaklaşık 2 bin yıllık Mars heykeline seyir platformu yapıldı', url: 'https://www.aa.com.tr/tr/kultur/zeugmada-yaklasik-2-bin-yillik-mars-heykeline-seyir-platformu-yapildi/3847880' },
   daily: { title: 'Daily Sabah — Iconic Gypsy Girl welcomes visitors with missing pieces retrieved decades later', url: 'https://www.dailysabah.com/turkey/2018/12/08/iconic-gypsy-girl-welcomes-visitors-with-missing-pieces-retrieved-decades-later' },
   hurriyet: { title: 'Hürriyet Daily News — Zeugma Mosaic Museum breaks visitor record', url: 'https://www.hurriyetdailynews.com/zeugma-mosaic-museum-breaks-visitor-record-213468' },
 };
@@ -89,6 +94,8 @@ export const SPOTS: Spot[] = [
     'Yaklaşık MS 2. yüzyıla tarihlenen bu mozaik, Menad Evi\'nde bulundu. Adını, dağınık saçları ve iri gözleriyle dikkat çeken yüzünden alır. Kimin tasvir edildiği hâlâ tartışmalıdır.', SRC.ktb, 4.2),
   mk('iade', 'Kaçırılan parçalar', 'Geri dönüş', [16.5, -2.4], [17, 2.2, -3.4],
     'Mozaiğin parçaları 1960\'larda yurt dışına kaçırılmış ve satılmıştı. Bazı parçalar Amerika Birleşik Devletleri\'nden yıllar sonra geri getirildi; Daily Sabah 2018\'de bu iadeyi haber yaptı.', SRC.daily, 3.8),
+  mk('mars', 'Mars heykeli', 'Bronz', [10.5, 4.6], [11.45, 1.5, 2.9],
+    'Yaklaşık 2 bin yıllık bronz heykel, miğferli genç bir savaşçıyı gösterir. Göz bebekleri altın ve gümüş kakmalıdır. Müzede bir sütunun üstünde sergilenir; 2026\'da yakından görülebilsin diye seyir platformu yapıldı. Buradaki heykelin duruşu ve ayrıntıları temsilîdir.', SRC.aa, 3),
 ];
 export const START: { at: V2; yaw: number } = { at: [0, 26], yaw: 0 };
 export function nearestSpot(x: number, z: number): Spot | null {

@@ -23,7 +23,7 @@ import { GameVR } from '../shared/xr/GameVR';
 import { siteVR } from '../shared/xr/siteVR';
 import { walkable } from './site';
 import { CARD_ORDER, CUTS, PERIODS, SPOTS, START, canDig, groundY, nearestCut, nearestSpot, orderOk, slide, type Cut, type Period, type Spot } from './site';
-import { Camp, Finds, Grass, Ground, Hills, Olives, Trench } from './OylumModels';
+import { Camp, DigSite, Finds, Grass, Ground, Hills, Olives, Trench } from './OylumModels';
 
 const THEME = { accent: '#8a6a3c' };
 const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
@@ -163,7 +163,7 @@ function World({ tier }: { tier: Tier }) {
       <Ground tier={tier} />
       <Trench />
       <Finds dug={dug} />
-      <Camp />
+      <Camp /><DigSite />
       <Olives n={low ? 500 : 1400} />
       <Grass n={low ? 2500 : 6000} />
       <Markers />

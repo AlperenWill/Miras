@@ -54,5 +54,5 @@ export function statueSpots(side: 1 | -1) {
 }
 /** Devrilmiş başın bugünkü yeri: heykelin önünde, yerde (başlar zamanla düştü; yeniden gövdelere konmadı) */
 export function fallenSpot(side: 1 | -1, i: number): { x: number; z: number; tilt: number } {
-  return { x: side * (TERRACE_X + 8.5 + ((i * 37) % 5) * 0.4), z: (i - 2) * STATUE.spacing + (((i * 53) % 7) - 3) * 0.5, tilt: (((i * 29) % 9) - 4) * 0.035 };
+  return { x: side * (TERRACE_X + 8.5 + ((i * 37) % 5) * 0.4), z: (i - 2) * STATUE.spacing + (((i * 53) % 7) - 3) * 0.5, tilt: (((i * 29) % 9) - 4) * 0.014 };
 }

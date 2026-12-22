@@ -133,6 +133,20 @@ function reliefTex(kind: 'dexiosis' | 'aslan', worn = 0) {
   const n = normalFrom(c, 5), col = document.createElement('canvas'); col.width = W; col.height = H; const cg = col.getContext('2d')!; cg.fillStyle = '#dccfb0'; cg.fillRect(0, 0, W, H); cg.globalAlpha = 0.15; cg.drawImage(c, 0, 0);
   const map = new THREE.CanvasTexture(col); map.colorSpace = THREE.SRGBColorSpace; return { map, normal: n };
 }
+/** Heykel sırasının önündeki kaya ve moloz yamaç (fotoğraflardaki gibi basamakları yer yer örter; taşların yeri rastgele). Kaide alanı zaten yürünmez */
+function Rubble({ mat, hi }: { mat: THREE.Material; hi: boolean }) {
+  const mesh = useMemo(() => { const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), m = Math.max(Math.abs(x), Math.abs(y) * 1.1, Math.abs(z)), k = 0.55 + 0.45 / m + (hash(Math.round(x * 9), Math.round(y * 9), Math.round(z * 9)) - 0.5) * 0.22; p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals();
+    const pile = hi ? 620 : 330, small = hi ? 520 : 240, im = new THREE.InstancedMesh(g, mat, (pile + small) * 2), o = new THREE.Object3D(), c = new THREE.Color(); let sd = 91, k = 0; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647), W = PODIUM.x1 - PODIUM.x0;
+    const put = (x: number, y: number, z: number, s: number) => { o.position.set(x, y, z); o.rotation.set(r() * 6, r() * 6, r() * 6); o.scale.set(s * (0.8 + r() * 0.7), s * (0.5 + r() * 0.4), s * (0.7 + r() * 0.6)); o.updateMatrix(); im.setMatrixAt(k, o.matrix); c.setHSL(0.1, 0.12 + r() * 0.1, 0.62 + r() * 0.26); im.setColorAt(k++, c); };
+    for (const side of [1, -1]) { let n = 0, guard = 0;
+      while (n < pile && guard++ < pile * 8) { const z = (r() * 2 - 1) * (PODIUM.z - 0.4), t = Math.pow(r(), 0.7), near = Math.min(...[-2, -1, 0, 1, 2].map((i) => Math.abs(z - i * STATUE.spacing)));
+        if (near < 2.1 && t > 0.45) continue;   // heykellerin ayak ucu açık
+        if (near < 1.9 && t < 0.2) continue;   // yazıt levhalarının önü açık
+        const x = PODIUM.x1 + 0.15 - t * W * 0.62; put(side * x, 0.1 + Math.min(1, t * 1.9) * 2.3 + r() * 0.25, z, 0.28 + r() * r() * 0.85); n++; }
+      for (let i = 0; i < small; i++) { const x = PODIUM.x1 + 0.4 + r() * 21, z = (r() * 2 - 1) * 40; if (side > 0 && Math.abs(x - ALTAR.x) < ALTAR.half + 0.3 && Math.abs(z) < ALTAR.half + 0.3) { put(side * (PODIUM.x1 + 0.5), 0.04, z, 0.12); continue; } put(side * x, 0.03, z, 0.05 + r() * r() * 0.2); } }
+    im.count = k; im.instanceMatrix.needsUpdate = true; im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); return im; }, [mat, hi]);
+  return <primitive object={mesh} />;
+}
 function Stele({ s, mat }: { s: Stele; mat: THREE.MeshStandardMaterial }) {
   return (
     <group position={[s.x, 0, s.z]} rotation-y={Math.PI}>
@@ -165,6 +179,7 @@ export function Monuments({ restoreEast, collected, placed, shadows, hi }: { res
   });
   return (
     <group>
+      <Rubble mat={M.headStone} hi={hi} />
       {([1, -1] as const).map((side) => {
         const rotY = side > 0 ? Math.PI / 2 : -Math.PI / 2, cx = side * (PODIUM.x0 + PODIUM.x1) / 2, L = PODIUM.z * 2;
         return (

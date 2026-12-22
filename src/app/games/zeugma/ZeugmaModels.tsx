@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bx, groundTex, mountainGeo, stoneTex, useGrassCards, weather } from '../shared/scenery';
-import { BUILD, CASES, DARK_DOOR, HOL_DOOR, PUZZLE_START, ROOMS, SPOTLIGHT, SQUARE, TABLE, WALL_T } from './site';
+import { BUILD, CASES, DARK_DOOR, HOL_DOOR, PUZZLE_START, ROOMS, SPOTLIGHT, SQUARE, TABLE, WALL_T, COLS, MARS } from './site';
 
 type Tier = 'low' | 'medium' | 'high';
 export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
@@ -40,7 +40,7 @@ export function useMats(): Mats {
       glass: new THREE.MeshStandardMaterial({ color: '#cfe6ef', transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0 }),
       mosaic: new THREE.MeshStandardMaterial({ map: mos, roughness: 0.55 }),
       dark: new THREE.MeshStandardMaterial({ color: '#1d1a18', roughness: 1 }),
-      roof: new THREE.MeshStandardMaterial({ map: rf, roughness: 0.9 }),
+      roof: new THREE.MeshStandardMaterial({ map: rf, roughness: 0.9, shadowSide: THREE.DoubleSide }),
       paving: new THREE.MeshStandardMaterial({ color: '#c9bca2', roughness: 0.95 }),
       portrait: new THREE.MeshStandardMaterial({ map: mos, roughness: 0.55 }),
     };
@@ -89,6 +89,23 @@ export function puzzleImage(): string { if (!puzzleURL) puzzleURL = (tess(48, 48
 /** Restorasyon bulmacasının durumu (oyun yöneticisi yazar) */
 export const puzzleState = { rot: PUZZLE_START.slice() };
 export function useMosaicTextures() { return useMemo(() => ({ a: tess(72, 52, designA, 3), b: tess(72, 52, designB, 4), c: tess(72, 52, designC, 5), d: tess(48, 48, designD, 6, 10), face: photoTex('zeugma/cingene.jpg', [0.062, 0.02, 0.93, 0.95]), akhilleus: photoTex('zeugma/mozaik.jpg', [0.006, 0.01, 0.988, 0.98]) }), []); }
+/** Mars: miğferli, sağ eli mızrakta ayakta genç savaşçı (bronz; genel duruş fotoğraftan, ayrıntılar temsilî) */
+function marsGeo() { const p: Parts = [], cap = (a: [number, number, number], b: [number, number, number], r0: number, r1: number) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, 14), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), M = A.clone().add(B).multiplyScalar(0.5); g.applyQuaternion(q); g.translate(M.x, M.y, M.z); p.push(g); for (const [P, r] of [[A, r0], [B, r1]] as const) { const s = new THREE.SphereGeometry(r, 14, 10); s.translate(P.x, P.y, P.z); p.push(s); } }, ball = (x: number, y: number, z: number, sx: number, sy: number, sz: number) => { const g = new THREE.SphereGeometry(1, 22, 16); g.scale(sx, sy, sz); g.translate(x, y, z); p.push(g); };
+  cap([-0.1, 0.06, 0], [-0.095, 0.42, 0.02], 0.045, 0.058); cap([-0.095, 0.42, 0.02], [-0.075, 0.78, 0], 0.06, 0.088); cap([0.15, 0.06, -0.09], [0.13, 0.42, 0.03], 0.043, 0.056); cap([0.13, 0.42, 0.03], [0.08, 0.78, 0], 0.06, 0.088);   // bacaklar
+  ball(-0.1, 0.035, 0.05, 0.045, 0.035, 0.1); ball(0.16, 0.035, -0.03, 0.045, 0.035, 0.1); ball(0, 0.84, 0, 0.165, 0.11, 0.105); ball(0, 1, 0, 0.145, 0.16, 0.095); ball(0, 1.17, 0.005, 0.185, 0.15, 0.115); ball(-0.07, 1.19, 0.07, 0.075, 0.055, 0.045); ball(0.07, 1.19, 0.07, 0.075, 0.055, 0.045);   // kalça, bel, göğüs
+  cap([-0.19, 1.26, 0], [-0.36, 1.13, 0.05], 0.056, 0.044); cap([-0.36, 1.13, 0.05], [-0.37, 1.4, 0.14], 0.042, 0.032); ball(-0.37, 1.43, 0.15, 0.04, 0.045, 0.04); cap([0.19, 1.26, 0], [0.27, 1, 0], 0.056, 0.043); cap([0.27, 1, 0], [0.34, 0.86, 0.17], 0.04, 0.03); ball(0.345, 0.85, 0.2, 0.038, 0.035, 0.045);   // kollar
+  cap([0, 1.28, 0], [0, 1.38, 0.01], 0.055, 0.05); ball(0, 1.47, 0.015, 0.075, 0.095, 0.085); ball(0, 1.465, 0.1, 0.012, 0.022, 0.014); for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, y = 1.45 + 0.05 * Math.sin(i * 2.4); if (Math.cos(a) > 0.72) continue; ball(Math.sin(a) * 0.088, y, Math.cos(a) * 0.088, 0.028, 0.034, 0.028); }   // baş ve kıvırcık saç
+  const h = new THREE.SphereGeometry(0.098, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2); h.scale(1, 1.05, 1.08); h.translate(0, 1.515, 0.005); p.push(h); const br = new THREE.CylinderGeometry(0.112, 0.12, 0.014, 24); br.translate(0, 1.515, 0.012); p.push(br);   // miğfer
+  cap([-0.37, 0.02, 0.17], [-0.37, 1.95, 0.15], 0.011, 0.011); const tip = new THREE.ConeGeometry(0.025, 0.12, 8); tip.translate(-0.37, 2.01, 0.15); p.push(tip); const base = new THREE.CylinderGeometry(0.33, 0.35, 0.05, 24); base.translate(0, -0.02, 0.02); p.push(base); return merge(p); }
+/** Sütun: kaide, gövde (isteğe bağlı burgulu yiv) ve başlık */
+function column(h: number, r: number, twist: number) { const p: Parts = [], N = 96, K = twist ? 72 : 2, b = new THREE.CylinderGeometry(r * 0.9, r, h - 0.6, N, K, true), q = b.attributes.position as THREE.BufferAttribute, uv = b.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), a = Math.atan2(z, x), k = 1 - 0.075 * Math.pow(Math.abs(Math.cos(a * (twist ? 5 : 10) + y * twist)), 3); q.setXYZ(i, x * k, y, z * k); uv.setXY(i, uv.getX(i) * 0.8, uv.getY(i) * 0.5); } b.computeVertexNormals(); b.translate(0, h / 2, 0); p.push(b);
+  slab(p, -r * 1.45, r * 1.45, -r * 1.45, r * 1.45, 0.14, 0, 1); for (const [y, rr] of [[0.2, 1.32], [0.27, 1.14]] as const) { const t = new THREE.TorusGeometry(r * rr * 0.86, 0.05, 8, 28); t.rotateX(Math.PI / 2); t.translate(0, y, 0); p.push(t); } const cp = new THREE.CylinderGeometry(r * 1.4, r * 0.92, 0.2, 28); cp.translate(0, h - 0.2, 0); p.push(cp); slab(p, -r * 1.45, r * 1.45, -r * 1.45, r * 1.45, 0.1, h - 0.1, 1); return merge(p); }
+function Antiquities({ m }: { m: Mats }) {
+  const g = useMemo(() => { const cols: Parts = []; COLS.forEach(([x, z], i) => { const c = column([2.9, 2.1, 2.7, 2.9, 2.4, 2.9][i], 0.24, 0); c.translate(x, 0, z); cols.push(c); }); const main = column(2.3, 0.27, 3.2); main.translate(MARS.x, 0.3, MARS.z); cols.push(main); const b = new THREE.CylinderGeometry(MARS.r, MARS.r, 0.3, 36); b.translate(MARS.x, 0.15, MARS.z); return { cols: merge(cols), base: b, mars: marsGeo() }; }, []);
+  const bronze = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5b5a45', metalness: 0.55, roughness: 0.42, emissive: '#1a1810' }), []);
+  return <group><mesh geometry={g.cols} material={m.plinth} castShadow receiveShadow /><mesh geometry={g.base} material={m.dark} receiveShadow /><mesh geometry={g.mars} material={bronze} position={[MARS.x, 2.65, MARS.z]} castShadow /></group>;
+}
 export function Museum({ m, tier }: { m: Mats; tier: Tier }) {
   const tx = useMosaicTextures();
   const mats = useMemo(() => { const plaster = canvasTex(256, 256, (g, r) => { g.fillStyle = '#efe9dc'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '160,150,130' : '255,255,250'},${r() * 0.05})`; g.fillRect(r() * 256, r() * 256, 6, 6); } });
@@ -96,7 +113,7 @@ export function Museum({ m, tier }: { m: Mats; tier: Tier }) {
     floor.repeat.set(20, 14);
     const clad = canvasTex(256, 256, (g, r) => { g.fillStyle = '#b5a485'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 64) for (let x = 0; x < 256; x += 128) { const v = 0.9 + r() * 0.12, o = (y / 64) % 2 ? 64 : 0; g.fillStyle = `rgb(${(222 * v) | 0},${(206 * v) | 0},${(172 * v) | 0})`; g.fillRect(x + o - 128, y, 126, 62); g.fillRect(x + o, y, 126, 62); } for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(150,128,90,${r() * 0.12})`; g.fillRect(r() * 256, r() * 256, 1 + r() * 3, 1); } });
     clad.repeat.set(0.45, 0.45);
-    return { plaster: new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.92 }), floor: new THREE.MeshStandardMaterial({ map: floor, roughness: 0.35, metalness: 0.05 }), clad: new THREE.MeshStandardMaterial({ map: clad, roughness: 0.85 }),
+    return { gallery: new THREE.MeshStandardMaterial({ map: plaster, color: '#8d8a88', roughness: 0.95 }), plaster: new THREE.MeshStandardMaterial({ map: plaster, roughness: 0.92 }), floor: new THREE.MeshStandardMaterial({ map: floor, roughness: 0.35, metalness: 0.05 }), clad: new THREE.MeshStandardMaterial({ map: clad, roughness: 0.85 }),
       darkWall: new THREE.MeshStandardMaterial({ color: '#1e1c1b', roughness: 1 }), rail: new THREE.MeshStandardMaterial({ color: '#4a4540', roughness: 0.4, metalness: 0.6 }), wood: new THREE.MeshStandardMaterial({ color: '#7a5636', roughness: 0.7 }),
       light: new THREE.MeshStandardMaterial({ color: '#fffaf0', emissive: '#fff4dc', emissiveIntensity: 0.9 }), glassDoor: new THREE.MeshStandardMaterial({ color: '#3d4b52', roughness: 0.1, metalness: 0.6 }) }; }, []);
   const walls = useMemo(() => { const p: Parts = [], B = BUILD, t = WALL_T, y = 0;
@@ -138,7 +155,7 @@ export function Museum({ m, tier }: { m: Mats; tier: Tier }) {
   const spotRef = useRef<THREE.SpotLight>(null), tgt = useMemo(() => { const o = new THREE.Object3D(); o.position.set(SPOTLIGHT.x, 1.9, SPOTLIGHT.z - 0.4); return o; }, []);
   useEffect(() => { if (spotRef.current) spotRef.current.target = tgt; }, [tgt]);
   return <group>
-    <mesh geometry={walls} material={mats.plaster} castShadow receiveShadow />
+    <mesh geometry={walls} material={mats.gallery} castShadow receiveShadow />
     <mesh geometry={shell.c} material={mats.clad} castShadow receiveShadow />
     <mesh geometry={shell.dk} material={mats.glassDoor} />
     <mesh position={[0, 4.6, BUILD.z1 + 0.18]}><planeGeometry args={[7, 0.88]} /><meshStandardMaterial map={nameTex} roughness={0.6} /></mesh>
@@ -154,6 +171,7 @@ export function Museum({ m, tier }: { m: Mats; tier: Tier }) {
     <mesh position={[ROOMS.salon.x1 - 0.02, 2.4, 2]} rotation-y={-Math.PI / 2}><planeGeometry args={[5, 3.6]} /><meshStandardMaterial map={tx.b} roughness={0.55} /></mesh>
     {/* restorasyon masası ve döndürülebilir 3×3 pano */}
     <RestoreTable tex={tx.d} wood={mats.wood} />
+    <Antiquities m={m} />
     {/* karanlık salon ve portre */}
     <mesh geometry={dark} material={mats.darkWall} receiveShadow />
     <mesh position={[SPOTLIGHT.x, 0.55, SPOTLIGHT.z]} castShadow receiveShadow><boxGeometry args={[1.6, 1.1, 1.2]} /><primitive object={mats.darkWall} attach="material" /></mesh>

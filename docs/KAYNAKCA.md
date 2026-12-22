@@ -809,6 +809,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [lonelyplanet.com — pois/1285960](https://www.lonelyplanet.com/pois/1285960)
 - [worldhistory.org — article/1589](https://www.worldhistory.org/article/1589/)
 - [Vikipedi (TR) — Nemrut Dağı](https://tr.wikipedia.org/wiki/Nemrut_Da%C4%9F%C4%B1)
+- [kulturportali.gov.tr — Nemrut Dağı](https://www.kulturportali.gov.tr/turkiye/adiyaman/gezilecekyer/nemrut-dagi)
 
 ### Oylum Höyük (Kilis)
 

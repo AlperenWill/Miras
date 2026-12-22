@@ -1,7 +1,7 @@
 /**
  * Zeugma Mozaik Müzesi — "Mozaiklerin Evi". Ana yönetici (öteki yeni oyunlarla aynı ortak arayüz ve yürüyüş düzeni).
  *
- * Oyuncu meydandan müzenin girişine yürür, holden mozaik salonuna geçer, vitrinlerin arasında dolaşır ve karanlık salona girer. 5 ayrıntı:
+ * Oyuncu meydandan müzenin girişine yürür, holden mozaik salonuna geçer, vitrinlerin arasında dolaşır ve karanlık salona girer. 6 ayrıntı:
  * müze binası, Zeugma kenti, mozaik zemin, "Çingene Kız" mozaiği, kaçırılan parçalar.
  * Yaklaşınca yalnızca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
  */
@@ -120,7 +120,7 @@ export default function ZeugmaGame({ onExit }: { onExit: () => void }) {
         </>)}
         {S.card && <InfoSheet kicker={S.card.id === 'onarim' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
         {!S.started && <StartSheet kicker="Gaziantep · Zeugma · MÖ–MS · 2011" title="Mozaiklerin Evi"
-          intro={<>Meydandan müzenin girişine yürü; holden mozaik salonuna geç, karanlık salonda <b>Çingene Kız</b> mozaiğine bak: <b>5 ayrıntıyı</b> bul ve incele. Salonun batısındaki <b>restorasyon masasında</b> dokuz parçayı döndürüp mozaik panoyu onar.</>}
+          intro={<>Meydandan müzenin girişine yürü; holden mozaik salonuna geç, karanlık salonda <b>Çingene Kız</b> mozaiğine bak: <b>6 ayrıntıyı</b> bul ve incele. Salonun batısındaki <b>restorasyon masasında</b> dokuz parçayı döndürüp mozaik panoyu onar.</>}
           controls={CONTROLS} note={'"Çingene Kız" ve Akhilleus mozaikleri gerçek fotoğraftır (Dosseman, CC BY-SA 4.0). Bina biçimi, salon düzeni ve öteki mozaik desenleri temsilîdir.'} cta="Müzeye yürü" ctaIcon={<Footprints size={18} />}
           onStart={() => { audio.unlock(); S.set({ started: true }); }} onExit={onExit} />}
         {S.started && done && !S.endShown && !S.card && <EndSheet kicker="Zeugma Mozaik Müzesi" title="Taşa işlenmiş hayat"

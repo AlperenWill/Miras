@@ -21,6 +21,7 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 - **Katmanlar:** Üç katman ve dönemleri yalınlaştırıldı. Gerçek höyükte katman sayısı çok daha fazladır.
 - **Buluntular:** Biçimleri (tablet, boyalı çömlek, kulplu kap) ve hangi kesitten çıktıkları.
 - **Çevre:** Kazı çadırı ve zeytin ağaçları.
+- **Kazı alanı ayrıntıları (Aralık 2026):** Kum torbaları, kerpiç duvar temelleri, beyaz örtü ve toprak yığını 2025 kazı fotoğraflarına bakılarak eklendi; yerleri ve planları gerçek açmanın çizimi değildir.
 
 ## Harita verisi notu
 `src/data/heritage/guneydogu.ts` içindeki özet şunları söylüyor; ikisi de bu oturumda doğrulanmadı, değiştirilmedi:

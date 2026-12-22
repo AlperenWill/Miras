@@ -22,13 +22,15 @@ export function groundY(x: number, z: number): number {
     for (const s of STEPS) if (z >= s.z0 && z < s.z1) return s.y; return STEPS[2].y; }
   return natural(x, z);
 }
+/** Açmadan çıkan toprak yığını (yürünmez; yeri temsilî) */
+export const HEAP = { x: -15, z: 139, r: 3.4 };
 export const BOUNDS = { x0: -120, x1: 120, z0: 40, z1: 200 };
 export function walkable(x: number, z: number): boolean {
   if (x < BOUNDS.x0 + 1 || x > BOUNDS.x1 - 1 || z < BOUNDS.z0 + 1 || z > BOUNDS.z1 - 1) return false;
   if (inTrench(x, z, -0.45) && !inTrench(x, z, 0.35)) return false;   // açma kenarı (yan duvar, korkuluk)
   if (inTrench(x, z, 0.35)) { // kesit yüzlerinin dibi: rampalar dışında geçilmez
     for (const s of STEPS.slice(1)) if (Math.abs(z - s.z0) < 0.3 && !(x > RAMP_X[0] && x < RAMP_X[1])) return false; return z > TRENCH.z0 + 0.35; }
-  return true;
+  return Math.hypot(x - HEAP.x, z - HEAP.z) > HEAP.r;
 }
 export function slide(p: V2, dx: number, dz: number): V2 {
   let [x, z] = p; const y = groundY(x, z);

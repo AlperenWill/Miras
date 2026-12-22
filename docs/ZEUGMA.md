@@ -8,7 +8,7 @@ Kod: `src/app/games/zeugma/`
 Kapsam: detaylı (`depth: 'detayli'`), popüler yer. Miras verisindeki kayıt: `zeugma` (`src/data/heritage/guneydogu.ts`).
 
 ## Oyun
-Oyuncu meydandan müzenin girişine yürür, holden mozaik salonuna geçer, vitrinlerin arasında dolaşır ve karanlık salona girer. 5 ayrıntı:
+Oyuncu meydandan müzenin girişine yürür, holden mozaik salonuna geçer, vitrinlerin arasında dolaşır ve karanlık salona girer. 6 ayrıntı:
 1. Müze binası
 2. Zeugma kenti
 3. Mozaik zemin
@@ -16,7 +16,7 @@ Oyuncu meydandan müzenin girişine yürür, holden mozaik salonuna geçer, vitr
 5. Kaçırılan parçalar
 
 ## Panoyu onar (mekanik)
-Salonun batısında bir restorasyon masası var. Üstündeki mozaik pano 3×3 parçaya bölünmüş ve parçaların hepsi yanlış yöne dönük. **E** ile bulmaca açılır; parçalara dokununca 90° döner, hepsi doğru yöne gelince pano tamamlanır ve kart açılır. Masadaki pano da bulmacayla birlikte döner. Hedef toplam 6: 5 ayrıntı ve pano.
+Salonun batısında bir restorasyon masası var. Üstündeki mozaik pano 3×3 parçaya bölünmüş ve parçaların hepsi yanlış yöne dönük. **E** ile bulmaca açılır; parçalara dokununca 90° döner, hepsi doğru yöne gelince pano tamamlanır ve kart açılır. Masadaki pano da bulmacayla birlikte döner. Hedef toplam 6: 6 ayrıntı ve pano.
 - **Temsilî:** Kuşlu madalyon deseni, restorasyon masası ve bulmaca oyun için çizildi; gerçek bir Zeugma mozaiğinin kopyası değildir.
 
 ## Model ve grafik düzeltmeleri
@@ -36,9 +36,11 @@ Salonun batısında bir restorasyon masası var. Üstündeki mozaik pano 3×3 pa
 - **Ziyaretçi:** Müze ziyaretçi rekorları kırdı. [Hürriyet Daily News](https://www.hurriyetdailynews.com/zeugma-mosaic-museum-breaks-visitor-record-213468)
 
 Not: Bilgiler arama sonuçlarındaki özetlerden alındı; sayfalar açılıp okunmadı. Kaynaklar arasında çelişen rakamlar (müze alanı, sergilenen mozaik alanı, ziyaretçi sayısı) oyuna konmadı.
+- **Mars heykeli (Aralık 2026 eklendi):** Yaklaşık 2 bin yıllık bronz heykel bir sütun üzerinde sergileniyor; göz bebekleri altın ve gümüş kakmalı. Mart 2026'da 16 m² seyir platformu yapıldı. Bu sayfa açılıp okundu. [Anadolu Ajansı](https://www.aa.com.tr/tr/kultur/zeugmada-yaklasik-2-bin-yillik-mars-heykeline-seyir-platformu-yapildi/3847880)
 
 ## Temsilî olanlar
 - Müze binasının biçimi, salon düzeni, vitrin sayısı ve yerleri.
 - Karanlık salonun aydınlatması ve sergi kaidesi (kaynaklar "ayrı bir karanlık oda" diye anlatır; düzen temsilîdir).
 - Mozaik zemin desenleri (tesserae dokusu ve ortadaki rozet). Oyundaki desenler gerçek mozaiklerin birebir kopyası değildir.
 - Meydan, ağaçlar ve arazi.
+- Mars heykelinin salondaki yeri, boyu, duruşunun ayrıntısı ve burgulu sütunun ölçüsü; duvar dibindeki altı Roma sütununun sayısı ve yeri. Seyir platformu modellenmedi. Duvarlar fotoğraflardaki gibi koyu gri.
