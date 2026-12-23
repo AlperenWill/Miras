@@ -9,7 +9,7 @@ from scipy.ndimage import median_filter
 Image.MAX_IMAGE_PIXELS = None; SRC, OUT = sys.argv[1], sys.argv[2]; IS = sys.argv[3] if len(sys.argv) > 3 else 'isik,gorsel,glb'; SCALE = 2.0; os.makedirs(OUT, exist_ok=True)
 kb = lambda f: print(os.path.basename(f), os.path.getsize(f) // 1024, 'KB', flush=True)
 if 'isik' in IS:
-    for ad in ('yol', 'avlu'):
+    for ad in ('yol', 'avlu', 'dogu'):
         f = f'{SRC}/out/{ad}-ham.npy'
         if not os.path.exists(f): continue
         a = np.load(f).astype(np.float32); bos = a.sum(-1) <= 0; lum = np.log(a.mean(-1) + .02); med = median_filter(lum, 3); hot = np.abs(lum - med) > .45
@@ -29,5 +29,5 @@ if 'gorsel' in IS:
     for f in sorted(os.listdir(f'{SRC}/doku')): shutil.copy(f'{SRC}/doku/{f}', OUT)
     for f in ('orman-atlas.webp', 'dal.webp', 'egrelti.webp'): shutil.copy(f'{SRC}/agac/{f}', OUT)
 if 'glb' in IS:
-    for f, ad in ((f'{SRC}/tarama-yakin.glb', 'tarama-yakin'), (f'{SRC}/tarama-uzak.glb', 'tarama-uzak'), (f'{SRC}/kaya.glb', 'kaya'), (f'{SRC}/out/sumela-avlu.glb', 'avlu'), (f'{SRC}/out/sumela-yol.glb', 'yol'), (f'{SRC}/agac/ladin.glb', 'ladin')):
+    for f, ad in ((f'{SRC}/tarama-yakin.glb', 'tarama-yakin'), (f'{SRC}/tarama-uzak.glb', 'tarama-uzak'), (f'{SRC}/kaya.glb', 'kaya'), (f'{SRC}/out/sumela-avlu.glb', 'avlu'), (f'{SRC}/out/sumela-dogu.glb', 'dogu'), (f'{SRC}/out/sumela-yol.glb', 'yol'), (f'{SRC}/agac/ladin.glb', 'ladin')):
         if os.path.exists(f): subprocess.run(['npx', '--yes', '@gltf-transform/cli@4', 'meshopt', f, f'{OUT}/{ad}.glb', '--quantize-texcoord', '16', '--quantize-position', '15'], check=True, stdout=subprocess.DEVNULL); kb(f'{OUT}/{ad}.glb')

@@ -3,7 +3,7 @@
 Plan: src/app/games/sumela/site.ts (dump-sumela.ts). Biçimler fotoğraflara bakılarak kuruldu; ölçüler taramadan kestirildi.
 Çalıştırma:
   python scripts/blender/sumela_yapi.py plan.json TARAMA_KLASORU DOKU_KLASORU CIKTI bak [görüntü adları]     → denetim görüntüleri
-  python scripts/blender/sumela_yapi.py plan.json TARAMA_KLASORU DOKU_KLASORU CIKTI pisir avlu|yol [boyut] [örnek]   → sumela-<ad>.glb + <ad>-ham.npy (ışık)"""
+  python scripts/blender/sumela_yapi.py plan.json TARAMA_KLASORU DOKU_KLASORU CIKTI pisir avlu|yol|dogu [boyut] [örnek]   → sumela-<ad>.glb + <ad>-ham.npy (ışık)"""
 import bpy, json, math, os, random, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -175,6 +175,54 @@ def avlu():
     for a, b, c, d in zip(KA, KA[1:], KB, KB[1:]): B.face('toprak', [(a[0], c[2] + .4, a[1]), (b[0], d[2] + .4, b[1]), (d[0], d[2], d[1]), (c[0], c[2], c[1])], [(a[0], a[1]), (b[0], b[1]), (d[0], d[1]), (c[0], c[1])], toward=V(-20, 999, 10))
     return B
 
+# ============================================================ DOĞU: avlunun sağındaki yapılar
+def bina(B, a, b, D, y0, y1, mat='moloz', on=(), sol=(), sag=(), cati='duz', h=1.0):
+    """a→b ön yüz (soldan sağa), D derinlik. on/sol/sag: açıklıklar (kapi=True olanlar ahşap kapı). cati: duz, besik (mahya öne paralel), yan (mahya öne dik), tek (öne eğimli)"""
+    M, L = cerceve(a, b); B.push(M)
+    for T_, l, ac in ((np.eye(4), L, on), (tr(L, 0, 0) @ ry(pi / 2), D, sag), (tr(0, 0, -D) @ ry(-pi / 2), D, sol), (tr(L, 0, -D) @ ry(pi), L, ())):
+        B.push(T_); duvar(B, mat, l, y0, y1, ac, adim=1.2)
+        for o in ac: kapi(B, o, d=.4, w=.17) if o.get('kapi') else pencere(B, o, d=.36, w=.12)
+        if cati != 'tek': B.box('kesme', (l / 2, y1 - .05, .03), (l + .1, .13, .1), skip='') if cati == 'duz' else B.box('ahsap', (l / 2, y1 - .06, .03), (l, .12, .08))
+        B.pop()
+    if cati == 'duz':
+        B.face('doseme', [(0, y1, 0), (L, y1, 0), (L, y1, -D), (0, y1, -D)], toward=V(L / 2, 99, 0))
+    elif cati == 'besik': besik(B, 0, L, -D, 0, y1, h, .3, mat)
+    elif cati == 'yan': B.push(ry(pi / 2)); besik(B, 0, D, 0, L, y1, h, .3, mat); B.pop()
+    else: tekcati(B, L, y1, h, D, .35); B.face(mat, [(0, y1, -D), (L, y1, -D), (L, y1 + h, -D), (0, y1 + h, -D)], toward=V(L / 2, y1, -99))
+    B.pop()
+def baca(B, x, y, z, h=1.3, yaw=0): B.push(tr(x, y, z) @ ry(yaw)); B.box('moloz', (0, h / 2, 0), (.7, h, .6)); B.box('kesme', (0, h + .05, 0), (.86, .1, .76)); B.box('koyu', (0, h + .16, 0), (.4, .12, .3)); B.box('kesme', (0, h + .27, 0), (.8, .09, .7)); B.pop()
+def dogu():
+    """Taban ve çatı yükseklikleri taramadan okundu; duvar örgüsü, kapı, pencere ve çatı biçimleri temsilîdir (tarama sırasında yapılar şantiyeydi)"""
+    B = Builder(); p = lambda x, y, w=.65, h=1.1, **k: dict(x0=x, x1=x + w, y0=y, y1=y + h, **k); K = lambda x, y, w=.95, h=1.55: dict(x0=x, x1=x + w, y0=y, y1=y + h, b='kemer', kapi=True); Z = -2.6
+    yatay(B, 'doseme', [(-7.0, 6.6), (-6.2, 6.4), (4.4, 2.9), (17.2, .9), (17.2, -4), (-7.0, -4)], Z); yatay(B, 'toprak', [(-2, -4.6), (17.4, -2.4), (17.4, -6.5), (12, -9), (9, -13.5), (-1, -13.5), (-2, -9)], 1.2)
+    # ön sıra
+    bina(B, (-1.9, -.5), (5.3, .15), 4.6, -5, 2.1, 'moloz', [K(.7, Z), p(2.5, Z + 1.0), p(4.2, Z + 1.0), K(5.7, Z), p(1.0, .35), p(2.7, .35), p(4.4, .35), p(6.0, .35)], [p(.7, .3), p(2.9, .3)], [], 'besik', 1.15)
+    bina(B, (5.7, .1), (8.8, .3), 3.9, -5, 1.5, 'siva', [K(.35, Z), p(1.9, Z + .9), p(.5, .1, .6, .9), p(1.9, .1, .6, .9)], [], [], 'tek', .9)
+    bina(B, (9.2, .1), (11.7, .1), 2.8, -5, .9, 'moloz', [p(.4, Z + 1), K(1.3, Z)], [], [], 'duz'); bina(B, (12.1, -.1), (15.0, -.5), 2.5, -5, 2.7, 'moloz', [p(.4, .9), p(1.7, .9), K(.9, Z)], [p(1.0, 1.35, .55, .8)], [], 'besik', .9)
+    # orta sıra
+    bina(B, (9.3, -2.9), (12.2, -2.75), 2.3, -2, 3.3, 'siva', [K(.4, 1.0, .85, 1.2), p(1.75, 1.6, .6, .95)], [], [], 'tek', .8); bina(B, (12.4, -3.1), (14.9, -3.4), 2.2, -2, 4.1, 'moloz', [p(.9, 2.8, .6, .9)], [p(.8, 2.6, .6, .95)], [], 'yan', .8); bina(B, (15.2, -3.5), (17.0, -4.2), 1.8, -4, 3.2, 'moloz', [p(.6, 1.6)], [], [], 'tek', .6)
+    bina(B, (-1.4, -5.5), (2.0, -5.6), 4.0, -2, 4.4, 'moloz', [p(.5, 2.95, .6, 1.0), p(2.1, 2.95, .6, 1.0)], [K(1.2, 1.55, .9, 1.5), p(2.7, 2.6, .55, .9)], [], 'yan', 1.0); bina(B, (2.3, -5.5), (5.8, -5.4), 3.3, -2, 3.7, 'siva', [p(.5, 2.35, .6, .95), p(1.5, 2.35, .6, .95), p(2.5, 2.35, .6, .95)], [], [], 'besik', .95)
+    bina(B, (6.4, -6.1), (9.5, -5.3), 3.2, -2, 2.9, 'moloz', [K(1.1, 1.2, .9, 1.0)], [], [], 'besik', .8)
+    # mağaranın ağzındaki üst sıra
+    bina(B, (1.7, -9.7), (5.7, -9.9), 3.2, 0, 4.9, 'siva', [p(.6, 3.3, .6, 1.0), p(1.7, 3.3, .6, 1.0), p(2.8, 3.3, .6, 1.0)], [], [], 'besik', .9); bina(B, (6.1, -9.5), (8.5, -9.6), 3.4, 0, 5.4, 'moloz', [p(.85, 3.9, .7, 1.05, b='kemer')], [], [], 'yan', 1.2)
+    # kilisenin yanındaki teraslar, merdivenler
+    bina(B, (-5.4, -7.3), (-1.7, -8.0), 2.0, 0, 4.7, 'siva', [K(.5, 1.55, .9, 1.5), p(2.2, 2.6, .65, 1.05)], [p(.7, 2.7, .55, .9)], [], 'tek', .9)
+    bina(B, (-6.5, -1.0), (-2.0, -.9), 5.2, -5, -.9, 'moloz', [K(3.1, Z, .85, 1.0)], [], [], 'duz'); bina(B, (-5.0, -5.6), (-1.5, -5.55), 5, -3, 1.55, 'koyutas', (), [], [], 'duz')
+    basamak(B, (-2.6, -5.5, 1.55), (-2.6, -2.1, -.9), 1.1); basamak(B, (-5.2, -1.0, -.9), (-5.2, 1.6, Z), 1.4); korkuluk(B, [(-4.4, -.9, -1.15), (-2.15, -.9, -1.1)], .95); korkuluk(B, [(-6.4, -.9, -1.15), (-6.0, -.9, -1.15)], .95); korkuluk(B, [(-3.2, 1.55, -5.65), (-4.9, 1.55, -5.65)], .95)
+    for x, y, z, h, w in ((4.0, 2.6, -2.9, 1.5, .1), (.6, 4.6, -8.4, 1.6, 0), (3.6, 4.0, -7.6, 1.5, 0), (14.2, 3.0, -2.1, 1.3, -.15), (7.8, 5.6, -11.9, 1.7, 0)): baca(B, x, y, z, h, w)
+    # yapıların arkasında kalan boşluk: kaya yüzeyi
+    A = [(-7.4, -7.3), (-4.4, -8.7), (-1.8, -9.8), (-.5, -10.0), (.7, -10.3), (.9, -11.4), (1.1, -13.1), (3.6, -13.5), (5.8, -13.8), (7.3, -13.7), (9.2, -13.5), (9.4, -11.6), (9.5, -10.3), (10.2, -9.5), (11.1, -8.6), (11.4, -7.4), (11.7, -6.6), (13.2, -6.4), (15, -6.2), (16.4, -5.7), (18, -5.0)]
+    UST = [1.2, 3.0, 5.6, 5.8, 6.0, 6.4, 8.2, 8.0, 8.4, 9.6, 9.0, 7.8, 7.6, 7.0, 6.8, 6.6, 6.2, 7.0, 7.2, 6.8, 6.2]; u = np.linspace(0, len(A) - 1, 101); ey = [np.interp(u, range(len(A)), q) for q in ([p_[0] for p_ in A], [p_[1] for p_ in A], UST)]; nv = 9
+    ku = np.concatenate([[0], np.cumsum(np.hypot(np.diff(ey[0]), np.diff(ey[1])))]); kn = lambda i, j: (ey[0][i] + .12 * sin(i * 1.3 + j * .9), -1.2 + (ey[2][i] + 1.2) * j / nv + .12 * sin(i * 2.1 + j), ey[1][i] + .16 * sin(i * .9 + 1.7 * sin(j * .8)))
+    for i in range(100):
+        for j in range(nv): Q = [kn(i, j), kn(i + 1, j), kn(i + 1, j + 1), kn(i, j + 1)]; B.face('kayalik', Q, [(ku[a], kn(a, b)[1]) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))], toward=V(5, 3, -4 if i < 80 else 6), smooth=True)
+    Mx, l = cerceve((17.35, -4.9), (17.25, 1.1)); B.push(Mx); g = [dict(x0=3.6, x1=4.7, y0=Z, y1=Z + 1.7, b='kemer')]; duvar(B, 'moloz', l, -5, 2.4, g); kapi(B, g[0]); B.box('kesme', (l / 2, 2.45, 0), (l, .12, .5)); B.pop()     # geçidin doğu ucu
+    # avluda duran eşya: odun istifi, tekne, bank
+    for i in range(5):
+        for j in range(11 - i): B.cyl('ahsap', (-1.2 + .17 * (j + i / 2), Z + .09 + .15 * i, .55), .08, .7, 7, (pi / 2, 0, 0))
+    B.box('kesme', (3.05, Z + .25, 1.0), (1.2, .5, .6)); B.box('su', (3.05, Z + .47, 1.0), (1.0, .08, .4)); B.box('ahsap', (7.6, Z + .44, .85), (1.5, .07, .38), (0, -.06, 0)); [B.box('ahsap', (7.6 + s, Z + .2, .85), (.08, .42, .34)) for s in (-.6, .6)]
+    return B
+
 # ============================================================ YOL
 def yol():
     B = Builder(); S = P['STAIR']; a, b = S['pts']; w = S['w']; basamak(B, a, b, w, yuk=.165, dip=1.0); M, L = cerceve(a[:2], b[:2]); e = (b[2] - a[2]) / L; Q = P['AQUEDUCT']; B.push(M)
@@ -305,14 +353,14 @@ if MOD == 'kaya':
     basla(); kaya()
 elif MOD == 'bak':
     from mathutils import Vector
-    sc = basla(); T = tarama(True); o1, o2 = mesh('avlu', avlu()), mesh('yol', yol()); dokula(o1); dokula(o2); gok(sc); sc.cycles.samples = 12; sc.view_settings.view_transform = 'Standard'; sc.render.resolution_x, sc.render.resolution_y = 800, 520; sc.render.use_persistent_data = True
-    print('üçgen', [sum(len(p.vertices) - 2 for p in o.data.polygons) for o in (o1, o2)])
+    sc = basla(); T = tarama(True); o1, o2, o3 = mesh('avlu', avlu()), mesh('yol', yol()), mesh('dogu', dogu()); dokula(o1); dokula(o2); dokula(o3); gok(sc); sc.cycles.samples = 12; sc.view_settings.view_transform = 'Standard'; sc.render.resolution_x, sc.render.resolution_y = 800, 520; sc.render.use_persistent_data = True
+    print('üçgen', [sum(len(p.vertices) - 2 for p in o.data.polygons) for o in (o1, o2, o3)])
     c = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(c); sc.camera = c; c.data.lens = 21; c.data.clip_start = .05
-    G = dict(genel=((-57.5, -14.4, 92), (4, 2, 12)), uzak=((-30, 30, 190), (0, 25, 0)), avlu=((-8.4, 1.6, 8.6), (-14.5, 3, -.5)), kilise=((-10.2, 1.6, 5.2), (-10.6, 3.6, -4.5)), sol=((-8.0, 1.6, 5), (-16, 2.6, 6)), inis=((-26.3, 11.9, 17.8), (-12, 2, 5)), geri=((-9, 1.6, 1), (-15, 4, 13)), ic=((-15.2, 2.5, -3.4), (-11.3, 2.9, -9.9)), saglar=((-13, 1.6, 7), (2, 2.4, 0)), kapi=((-36, 11.9, 24.4), (-29, 13.2, 23.4)), kemer=((-66, -.4, 29.6), (-40, 11, 23)), sahan=((-28.6, 13.2, 21.5), (-26, 12.6, 30)), merdiven=((-80, -5, 33), (-60, 8, 27)))
+    G = dict(dogu=((-8.4, 1.62, 2.4), (6, 2.4, -2.2)), dogu2=((-8.4, 1.62, 2.4), (-1, 1.6, -5)), dogu3=((-4, 9, 12), (6, 0, -5)), dogu4=((-9.5, 1.62, 6), (8, 1, 0)), dogu5=((-7.6, 1.62, 5.6), (14, 0, -.6)), dogu6=((-14.5, 2.5, 1.5), (-2, 2.5, -6)), genel=((-57.5, -14.4, 92), (4, 2, 12)), uzak=((-30, 30, 190), (0, 25, 0)), avlu=((-8.4, 1.6, 8.6), (-14.5, 3, -.5)), kilise=((-10.2, 1.6, 5.2), (-10.6, 3.6, -4.5)), sol=((-8.0, 1.6, 5), (-16, 2.6, 6)), inis=((-26.3, 11.9, 17.8), (-12, 2, 5)), geri=((-9, 1.6, 1), (-15, 4, 13)), ic=((-15.2, 2.5, -3.4), (-11.3, 2.9, -9.9)), saglar=((-13, 1.6, 7), (2, 2.4, 0)), kapi=((-36, 11.9, 24.4), (-29, 13.2, 23.4)), kemer=((-66, -.4, 29.6), (-40, 11, 23)), sahan=((-28.6, 13.2, 21.5), (-26, 12.6, 30)), merdiven=((-80, -5, 33), (-60, 8, 27)))
     for ad in (sys.argv[6].split(',') if len(sys.argv) > 6 else G):
         p, h = G[ad]; c.location = (p[0], -p[2], p[1]); h = Vector((h[0], -h[2], h[1])); c.rotation_euler = (h - c.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = f'{OUT}/bak-{ad}.png'; bpy.ops.render.render(write_still=True); print(ad, flush=True)
 else:
-    ad = sys.argv[6]; SIZE = int(sys.argv[7]) if len(sys.argv) > 7 else 2048; SPP = int(sys.argv[8]) if len(sys.argv) > 8 else 64; sc = basla(); T = tarama(); digeri = mesh('diger', (yol if ad == 'avlu' else avlu)()); o = mesh(ad, (avlu if ad == 'avlu' else yol)()); gok(sc)
+    ad = sys.argv[6]; SIZE = int(sys.argv[7]) if len(sys.argv) > 7 else 2048; SPP = int(sys.argv[8]) if len(sys.argv) > 8 else 64; sc = basla(); T = tarama(); MODEL = dict(avlu=avlu, yol=yol, dogu=dogu); digeri = [mesh('diger-' + k, f()) for k, f in MODEL.items() if k != ad]; o = mesh(ad, MODEL[ad]()); gok(sc)
     o.data.uv_layers.new(name='isik'); o.data.uv_layers['isik'].active = True; bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = o; o.select_set(True)
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=1.5 / SIZE, area_weight=0, correct_aspect=False, scale_to_bounds=False, rotate_method='AXIS_ALIGNED'); bpy.ops.object.mode_set(mode='OBJECT')
     img = bpy.data.images.new('isik', SIZE, SIZE, float_buffer=True, alpha=False); img.colorspace_settings.name = 'Non-Color'
