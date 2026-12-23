@@ -14,7 +14,7 @@ Rota: `oyun/tokat` · Metin: `src/app/games/tokat/yer.ts` · Model: `scripts/ble
 - **Taş boya havuzları** (Üst kat): [Tokat360: Yazmacılar Hanı](https://www.tokat360.com/mekan/turistik-tarihi-yer/han/merkez/yazmacilar-hani-p21)
 - **Elvan** (Çok renkli): [Tokat360: Yazmacılar Hanı](https://www.tokat360.com/mekan/turistik-tarihi-yer/han/merkez/yazmacilar-hani-p21)
 - **Bitkisel motifler** (Desen): [DergiPark: Tokat yazmacılığı üzerine makale](https://dergipark.org.tr/tr/download/article-file/2091817)
-- **Tokat Kalesi** (Revaktan bakış): [Tokat360: Yazmacılar Hanı](https://www.tokat360.com/mekan/turistik-tarihi-yer/han/merkez/yazmacilar-hani-p21)
+- **Tokat Kalesi** (Sokaktan bakış): [Tokat360: Yazmacılar Hanı](https://www.tokat360.com/mekan/turistik-tarihi-yer/han/merkez/yazmacilar-hani-p21)
 
 ## Temsilî olanlar
 Odaların kullanımı, donanım, desenler ve çevre temsilîdir. Han restore edildi; 2019’dan beri otel olarak kullanılıyor.

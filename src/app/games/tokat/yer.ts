@@ -12,6 +12,7 @@ const yer: Yer = {
   id: 'tokat', ad: 'Tokat Yazmacılar Hanı', accent: '#a8322c', arka: '#ece3d3',
   bas: { yaw: 0, pitch: 0.08 }, foto: {},
   duraklar: [
+    { id: 'kale', name: 'Tokat Kalesi', kicker: 'Sokaktan bakış', at: [0, 27], reach: 6, mark: [-30, 60, -150], source: K1, text: 'Hanın arkasında sarp bir kayalık ve yıkık surlar görünür: Tokat Kalesi. Kent bu kayanın eteğine yaslanır, han da onun gölgesinde çalışırdı. (Kalenin uzaklığı ve surları temsilîdir.)' },
     { id: 'han', name: 'Yazmacılar Hanı', kicker: '19. yüzyıl', at: [0, 12], reach: 7, mark: [0, 3.3, 0.1], source: K1, text: 'Yazma basanların, boyacıların çalıştığı şehir hanı. Yazıtı yok; 19. yüzyıl Osmanlı yapısı sayılıyor. Giriş kuzey cephenin tam ortasında, iki yanında yuvarlak kemerli dükkânlar var. (Ölçüler temsilîdir.)' },
     { id: 'avlu', name: 'Kuruyan yazmalar', kicker: 'Avlu', at: [-1, -9.4], y: 0.02, reach: 5, mark: [-1, 4.6, -12], source: K1, text: 'Basılan bez boyasını tutsun diye asılıp kurutulurdu. Hanın üstü açık avlusu bu iş için biçilmiş kaftan. (İplerin düzeni temsilîdir.)' },
     { id: 'dukkan', name: 'Yazmacı dükkânı', kicker: 'Dar kumaş, bol renk', at: [4.95, -1.6], y: 0.03, reach: 3, mark: [4.95, 1.4, -4.6], source: K2, text: 'Yazma, elde kalıpla basılmış ince pamuklu bezdir: başörtüsü, bohça, yorgan yüzü olur. Tokat yazmasında koyu kırmızı, lacivert ve siyah zeminler öne çıkar. (Dükkânın içi temsilîdir.)' },
@@ -21,7 +22,6 @@ const yer: Yer = {
     { id: 'boya', name: 'Taş boya havuzları', kicker: 'Üst kat', at: [-2.4, -22.6], y: 3.7, reach: 3, mark: [-2.7, 4.4, -23.9], source: K1, text: 'Üst kattaki odalarda taştan boya havuzları bulunur. Ağır taş tekneleri yukarıda tutmak kolay iş değil; ama boya burada, kurutma revağının hemen yanındaydı. (Havuzların biçimi temsilîdir.)' },
     { id: 'kalem', name: 'Elvan', kicker: 'Çok renkli', at: [2.3, -21.4], y: 3.7, reach: 3, mark: [2.3, 4.4, -22.9], source: K1, text: 'Karakalem yazma siyah beyazdır. Çizgilerin arası renklerle doldurulunca elvan olur. Sol masada karakalem, sağ masada aynı desenin elvan hâli duruyor.' },
     { id: 'motif', name: 'Bitkisel motifler', kicker: 'Desen', at: [2.3, -3.4], y: 3.7, reach: 3, mark: [0.2, 5.2, -3.0], source: K5, text: 'Tokat yazmalarında doğadan esinlenen bitkisel motifler öne çıkar. Anlatılana göre her ilçenin kendine özgü desenleri vardır.' },
-    { id: 'kale', name: 'Tokat Kalesi', kicker: 'Revaktan bakış', at: [4, -18.4], y: 3.7, reach: 6, mark: [-30, 60, -150], source: K1, text: 'Çatının üstünde sarp bir kayalık ve yıkık surlar görünür: Tokat Kalesi. Kent bu kayanın eteğine yaslanır, han da onun gölgesinde çalışırdı. (Kalenin uzaklığı ve surları temsilîdir.)' },
   ],
   giris: { kicker: 'Tokat', title: 'Yazmacılar Hanı', intro: 'Hana gir, kalıbın oyulmasından yazmanın kurumasına kadar bütün işi izle.', note: 'Odaların kullanımı, donanım, desenler ve çevre temsilîdir. Han restore edildi; 2019’dan beri otel olarak kullanılıyor.', cta: 'Hana gir' },
   gorev: 'Bir yazmanın yolculuğunu izle', son: { title: 'Yazma kurudu', text: 'Ihlamur kalıp, siyah çizgi, sonra renk. İpte sallanan her bez elden geçti.', kal: 'Handa kal' },
