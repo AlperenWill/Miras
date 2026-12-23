@@ -14,7 +14,7 @@ def ic():
         duvar(B, 'cini', L, 0, alt, [dict(o, y1=min(o['y1'], alt), b=o['b'] if o['y1'] + .8 < alt else 'duz') for o in O]); duvar(B, 'cini-mozaik', L, alt, alt + .42, [dict(o, y0=alt, y1=max(alt, o['y1'])) for o in O if ust(o, (o['x0'] + o['x1']) / 2) > alt + .05])
         duvar(B, 'siva', L, alt + .42, lambda x: Y0 + 0 * x, [dict(o, y0=alt + .42, y1=max(alt + .42, o['y1'])) for o in O if ust(o, (o['x0'] + o['x1']) / 2) > alt + .5])
         orta = 6 * math.tan(pi / 24); q = [(0, Y0, 0), (L, Y0, 0), (L / 2 + orta, Y1, 0), (L / 2 - orta, Y1, 0)]
-        O2 = [o for o in O if ust(o, 6) > Y0]; duvar(B, 'cini-mozaik' if O2 else 'siva', L, Y0, lambda x: Y0 + max(0, min(1, (min(x, L - x)) / (L / 2 - orta))) * (Y1 - Y0), [dict(o, y0=Y0, y1=max(Y0, o['y1'])) for o in O2], adim=.6)
+        O2 = [o for o in O if ust(o, 6) > Y0]; kx = lambda x: max([Y0] + [ust(dict(o, y1=alt + .42), x) for o in O2 if o['x0'] < x < o['x1']]); duvar(B, 'cini-mozaik' if O2 else 'siva', L, kx, lambda x: Y0 + max(0, min(1, (min(x, L - x)) / (L / 2 - orta))) * (Y1 - Y0), adim=.3)   # alt kenar eyvan kemerini izler
         for o in O: soge(B, 'cini' if o['x1'] - o['x0'] > 3 else KS, o, .9, 0, esik=False); soveler(B, 'cini-mozaik' if o['x1'] - o['x0'] > 3 else 'mermer', o, .34 if o['x1'] - o['x0'] > 3 else .16, .04, alt=False)
         B.pop()
     V24 = [(R / cos(pi / 24) * cos(pi / 24 + i * pi / 12), R / cos(pi / 24) * sin(pi / 24 + i * pi / 12)) for i in range(24)]
