@@ -6,7 +6,7 @@ import { FIREBASE_PROJE, begen, begendiklerim, begeniYaz, enBegenilen, yorumlari
 export function YorumKarti({ y, children }: { y: Yorum; children?: React.ReactNode }) {
   return (
     <li className="card p-5">
-      <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-ink-muted"><span className="font-semibold text-ink">{y.ad || 'Ziyaretçi'}</span><time dateTime={y.zaman.toISOString()}>{y.zaman.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</time></p>
+      <p className="break-words text-sm font-semibold">{y.ad || 'Ziyaretçi'}</p>
       <p className="mt-2 whitespace-pre-line break-words">{y.metin}</p>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-medium text-ink-muted">{y.yer}</span><span className="flex flex-wrap gap-2">{children}</span></div>
     </li>
