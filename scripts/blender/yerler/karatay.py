@@ -68,7 +68,7 @@ def dis():
     for i in range(7): B.box(G_ if i % 2 else M_, (-.96 + i * .32, 2.98, .05), (.31, .5, .14)) 
     B.box('kufi', (0, 3.6, .05), (w - .3, .42, .1)); B.pop(); B.push(tr(0, nh, 0)); mukarnas(B, M_, w, 1.3, 3.148, 8); B.pop()
     K = kenar(o, 44)                                                                # iki renkli iri düğümlü geçme
-    for f, m in ((0, M_), (pi, G_)): B.tube(m, [(-w / 2 - .32 - .13 * sin(i / 80 * 9 * pi + f), 5.4 * i / 80, .06 + .04 * cos(i / 80 * 9 * pi + f)) for i in range(81)] + [(x * 1.2 + 0, ust(o, x) + .32 + .13 * sin(j / 44 * 7 * pi + f), .06 + .04 * cos(j / 44 * 7 * pi + f)) for j, x in enumerate(K)] + [(w / 2 + .32 + .13 * sin(i / 80 * 9 * pi + f), 5.4 * (1 - i / 80), .06 + .04 * cos(i / 80 * 9 * pi + f)) for i in range(81)], .075, 6)
+    for f, m in ((0, M_), (pi, G_)): B.tube(m, [(-w / 2 - .32 - .13 * sin(i / 80 * 9 * pi + f), 5.4 * i / 80, .1 + .07 * cos(i / 80 * 9 * pi + f)) for i in range(81)] + [(x * 1.2 + 0, ust(o, x) + .32 + .13 * sin(j / 44 * 7 * pi + f), .1 + .07 * cos(j / 44 * 7 * pi + f)) for j, x in enumerate(K)] + [(w / 2 + .32 + .13 * sin(i / 80 * 9 * pi + f), 5.4 * (1 - i / 80), .1 + .07 * cos(i / 80 * 9 * pi + f)) for i in range(81)], .062, 10)
     for s in (-1, 1):
         burma(B, M_, s * (w / 2 + .02), 0, 4.1, .06, .15, 7)
         for i in range(12):
