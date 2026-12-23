@@ -15,7 +15,7 @@ Rota: `oyun/odunpazari` · Metin: `src/app/games/odunpazari/yer.ts` · Model: `s
 - **Aşevi ve bacası** (Yemek dağıtılan yer): [Eskisehir.net: Kurşunlu Camii ve Külliyesi](https://www.eskisehir.net/odunpazarinin-simgesi-kursunlu-camii-ve-kulliyesi-ziyaretcileri-tarihi-bir-yolculuga-cikariyor)
 
 ## Temsilî olanlar
-Sokak, gerçek evlerin fotoğraflarından yapılmış 3B taramadır (headfinger, CC BY 4.0). Külliye ve çevre evler Blender’da kuruldu; külliye sokağa yaklaştırıldı.
+Sokağın eğimi ve genişliği gerçek sokağın taramasından ölçüldü (headfinger, CC BY 4.0). Evler ve külliye Blender’da kuruldu; evler temsilîdir, külliye sokağa yaklaştırıldı.
 
 ## Kaynaklarda bulunanlar
 - **Yapı ve biçim:** Konaklar 19. yüzyıl Osmanlı sivil mimarisinin örneği; cumbalı, çıkmalı, ahşap süslemeli, genellikle iki–üç katlı. [Küre Ansiklopedisi — Odunpazarı Evleri](https://kureansiklopedi.com/tr/detay/odunpazari-evleri-88d0a)

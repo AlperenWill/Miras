@@ -25,12 +25,12 @@ def is_mermer():
 def is_doseme2(): bloklar('mermer-doseme', [.5, .5, .5, .5], (.24, .27), ['#ddd9cf', '#d3cec3', '#e5e2da', '#cac4b8'], '#a8a196', tohum=39, pay=.0014, kir=.05, yuvar=.002, guc=1, puruz=.05)
 def is_tuf():
     y, x = G(); n = fbm(S, S, 111, 3, 7, .62); k = fbm(S, S, 112, 2, 7, .7, (5, 1)); c = hexa('#d3bf9d') * (1 + .07 * n + .055 * k)[..., None]; c = c * (1 - .16 * sm(.7, 1.7, fbm(S, S, 113, 40, 3)) * 1)[..., None]; z = .3 * n + .12 * fbm(S, S, 114, 30, 4, .7); kaydet('tuf', c * isik(gaussian_filter(z, 1.2, mode='wrap'), 2.2)[..., None])
-def is_tufoda():   # kayaya oyulmuş oda: kısa, eğik keski izleri
-    r = np.random.default_rng(5); yon = fbm(S, S, 123, 2, 2); z = np.zeros((S, S)); R = 62; v, u = np.mgrid[-R:R + 1, -R:R + 1].astype(float)
-    for cy, cx in r.integers(0, S, (1500, 2)):
-        a = (.75 if yon[cy, cx] > 0 else 2.2) + r.normal(0, .22); l, w = r.uniform(16, 52), r.uniform(6, 11); p, q = u * np.cos(a) + v * np.sin(a), -u * np.sin(a) + v * np.cos(a); k = np.clip(1 - (q / w) ** 2, 0, 1) * np.clip(1 - np.abs(p / l) ** 3, 0, 1) * (.6 + .4 * p / l) * r.uniform(.3, 1)
+def is_tufoda():   # kayaya oyulmuş oda: yumuşak tüf, seyrek ve sığ keski izleri
+    r = np.random.default_rng(5); z = np.zeros((S, S)); R = 120; v, u = np.mgrid[-R:R + 1, -R:R + 1].astype(float)
+    for cy, cx in r.integers(0, S, (420, 2)):
+        a = r.normal(.8, .3); l, w = r.uniform(18, 46), r.uniform(3, 6); p, q = u * np.cos(a) + v * np.sin(a), -u * np.sin(a) + v * np.cos(a) + .0012 * (u * u + v * v) * r.choice((-1, 1)); k = np.exp(-(q / w) ** 2) * np.clip(1 - (p / l) ** 2, 0, 1) * r.uniform(.3, 1)
         iy, ix = np.ix_((cy + np.arange(-R, R + 1)) % S, (cx + np.arange(-R, R + 1)) % S); z[iy, ix] = np.minimum(z[iy, ix], -k)
-    c = hexa('#cbbda5') * (1 + .07 * fbm(S, S, 121, 3, 6) + .035 * fbm(S, S, 125, 30, 4) + .05 * z)[..., None]; h = .75 * z + .13 * fbm(S, S, 122, 4, 5, .55) + .05 * fbm(S, S, 124, 40, 4, .6); kaydet('tuf-oda', c * isik(gaussian_filter(h, 1.1, mode='wrap'), 2.2)[..., None])
+    c = hexa('#cbbda5') * (1 + .06 * fbm(S, S, 121, 3, 6) + .035 * fbm(S, S, 125, 30, 4) + .05 * z)[..., None]; h = .13 * z + .24 * fbm(S, S, 122, 4, 5, .55) + .07 * fbm(S, S, 124, 40, 4, .6); kaydet('tuf-oda', c * isik(gaussian_filter(h, 1.2, mode='wrap'), 2.2)[..., None])
 def is_tas():      # derzsiz kireçtaşı: heykel, kabartma, tek parça taş
     y, x = G(); r = np.random.default_rng(61); c = hexa('#c3bba9') * (1 + .07 * fbm(S, S, 301, 3, 6) + .05 * fbm(S, S, 302, 26, 4))[..., None]; lk = sm(.35, 1.1, fbm(S, S, 303, 7, 5))[..., None]; c = c * (1 - lk * .5) + hexa('#a39c88') * lk * .5; g = np.zeros((S, S)); iy, ix = r.integers(0, S, 900), r.integers(0, S, 900); g[iy, ix] = r.uniform(.3, 1, 900); g = gaussian_filter(g, 1.8, mode='wrap') * 22; z = .22 * fbm(S, S, 304, 9, 6, .6) + .06 * fbm(S, S, 305, 60, 3) - .22 * np.clip(g, 0, 1); kaydet('tas', c * isik(z, 2.6)[..., None])
 def is_seramik():  # pişmiş toprak: çark izleri, is lekesi
@@ -39,15 +39,15 @@ def is_parke():
     x = np.mgrid[0:S, 0:S][1] / S; k = np.floor(x * 7).astype(int); u = x * 7 - k; r = np.random.default_rng(14); kay = r.integers(0, S, 7); L = fbm(S, S, 140, 3, 7, .72, (1, 14)); L = np.stack([np.roll(L[:, i], kay[k[0, i]]) for i in range(S)], 1); c = np.array([hexa(h) for h in ['#a57f54', '#9a754b', '#ae8a5f', '#957047', '#a88459', '#9d784f', '#b08d62']])[k] * (1 + .12 * L)[..., None]; e = np.minimum(u, 1 - u); kaydet('parke', c * (1 - .55 * np.exp(-(e / .02) ** 2))[..., None])
 def is_eskiahsap():
     x = np.mgrid[0:S, 0:S][1] / S; k = np.floor(x * 6).astype(int); u = x * 6 - k; r = np.random.default_rng(15); kay = r.integers(0, S, 6); L = fbm(S, S, 150, 3, 7, .8, (1, 16)); L = np.stack([np.roll(L[:, i], kay[k[0, i]]) for i in range(S)], 1); c = np.array([hexa(h) for h in ['#5b4534', '#66503c', '#4f3c2e', '#6e5845', '#574232', '#624b38']])[k] * (1 + .22 * L)[..., None]; e = np.minimum(u, 1 - u); kaydet('eski-ahsap', c * (1 - .7 * np.exp(-(e / .03) ** 2))[..., None])
-def is_cim():   # ot sapları: dipten uca açılan kısa çizgiler, büyük ölçekte neredeyse düz
+def is_cim():   # kısa, her yöne dağılmış ot sapları; büyük ölçekte neredeyse düz
     from PIL import ImageDraw
     r = np.random.default_rng(16); K = 2; im = Image.new('RGB', (S * K, S * K), (70, 74, 62)); d = ImageDraw.Draw(im)
     for i in range(52000):
-        x, y = r.random(2) * S * K; a = r.normal(-np.pi / 2, .75); l = r.uniform(14, 46) * K / 2; v = r.normal(92, 13) * (.72 + .36 * i / 52000); c = tuple(int(v * q) for q in ((1.0, 1.04, .84) if r.random() < .8 else (1.12, 1.02, .8)))
+        x, y = r.random(2) * S * K; a = r.uniform(-np.pi, np.pi); l = r.uniform(5, 17) * K / 2; v = r.normal(92, 9) * (.72 + .36 * i / 52000); c = tuple(int(v * q) for q in ((1.0, 1.04, .84) if r.random() < .8 else (1.12, 1.02, .8)))
         for ox in (0, S * K, -S * K):
             for oy in (0, S * K, -S * K):
                 if -60 < x + ox < S * K + 60 and -60 < y + oy < S * K + 60: d.line([(x + ox, y + oy), (x + ox + l * np.cos(a), y + oy + l * np.sin(a))], fill=c, width=K + (i % 3 == 0))
-    a = np.asarray(im.resize((S, S), Image.LANCZOS), np.float32) / 255; kaydet('cim', a * (1 + .05 * fbm(S, S, 161, 8, 4))[..., None])
+    a = np.asarray(im.resize((S, S), Image.LANCZOS), np.float32) / 255; a = 1.09 * (a.mean((0, 1)) + 1.1 * (gaussian_filter(a, (.9, .9, 0), mode='wrap') - a.mean((0, 1)))); kaydet('cim', a * (1 + .05 * fbm(S, S, 161, 8, 4))[..., None])
 def is_kum(): y, x = G(); kaydet('kum', hexa('#cdb78f') * (1 + .05 * fbm(S, S, 170, 4, 5) + .05 * fbm(S, S, 171, 120, 2) + .03 * np.sin(2 * np.pi * (y * 26 + .5 * fbm(S, S, 172, 4, 3))))[..., None])
 def is_tuz():
     n = fbm(S, S, 180, 3, 7, .6, (3, 1)); d = np.exp(-((fbm(S, S, 181, 2, 6, .55, (4, 1))) / .22) ** 2); c = hexa('#d9d3c8') * (1 + .06 * n)[..., None]; c = c * (1 - .30 * d[..., None] * np.array([.6, .75, 1])); z = .25 * fbm(S, S, 182, 14, 6, .7); w = (np.mgrid[0:S, 0:S][1] / S * 40 + .8 * fbm(S, S, 183, 4, 3)); z += .10 * np.abs(np.sin(np.pi * w)) ** .6; kaydet('tuz', c * isik(gaussian_filter(z, 1, mode='wrap'), 2.2)[..., None])

@@ -16,7 +16,6 @@
 | `../yer/goreme/vadiA.*`, `vadiB.*` | Göreme Açık Hava Müzesi, vadi | GeopilotXYZ | https://sketchfab.com/3d-models/goreme-ack-hava-muzesi-kapadokya-nevsehir-c9a3f745da944741babf3ff157a8384d |
 | `../yer/goreme/meryem.*`, `../yer/doku/fresk-*.webp` | Göreme, Meryem Ana Kilisesi'nin içi ve fresk dokuları | andrea.notarstefano | https://sketchfab.com/3d-models/goreme-valley-church-meryem-ana-1266277c02b2440fbc7f45e848030e9c |
 | `../yer/ihlara/kilise1.*`, `../yer/doku/fresk-*.webp` | Ihlara, freskli kaya kilisesi ve fresk dokuları | JaminWolfe | https://sketchfab.com/3d-models/ihlara-valley-rock-cut-church-6th-century-ce-8db8e4d054eb4dd199294da9469bf183 |
-| `../yer/odunpazari/cadde.*` | Odunpazarı, Çürükçühoca'daki evler | headfinger | https://sketchfab.com/3d-models/ottoman-houses-from-curukcuhoca-odunpazari-022198d7744a47ddaa60dd3ba1cda9a6 |
 | `../yer/safranbolu/konak.*` | Safranbolu Eski Hükümet Konağı | okansafak | https://sketchfab.com/3d-models/safranbolu-kent-tarih-muzesi-eski-hukumet-konag-8c6bb3e481e14adca0ecacf64149d855 |
 | `../yer/yason/kilise.*` | Yason Kilisesi | ihafotogrametri | https://sketchfab.com/3d-models/yason-kilisesi-424ac61155f745e5aebb920f08885ec2 |
 

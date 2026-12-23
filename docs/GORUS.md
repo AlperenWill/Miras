@@ -11,13 +11,31 @@ Yorumlar Firebase Firestore'da durur. Vercel erişimi gerekmez.
 3. **Rules (Kurallar)** sekmesine `firestore.rules` dosyasının içeriğini yapıştır ve yayımla.
 4. Proje ayarlarındaki **Project ID** değerini `src/app/lib/gorus.ts` içindeki `FIREBASE_PROJE` alanına yaz. Bu değer gizli değildir.
 
+5. Yönetici girişini kur (aşağıda).
+
 Proje kimliği boşken form "Yorumlar şu an kapalı" der ve yazılanı kaydetmez.
 
-## Yorum gizlemek ve silmek
+## Yönetici girişini kurmak
 
-Konsolda **Firestore Database → yorumlar**. Yeni yorum `onay: true` ile gelir ve sitede hemen görünür. Gizlemek için `onay` değerini `false` yap, kaldırmak için belgeyi sil.
+Şifre koda ve depoya yazılmaz; Firebase Authentication tutar ve denetler. Aşağıdaki sırayı koru.
+
+1. Konsolda **Authentication → Sign-in method**: **Email/Password** yöntemini aç.
+2. **Authentication → Users → Add user**: e-posta `yonetici@miras-yorum.firebaseapp.com`, şifre olarak uzun ve başka yerde kullanmadığın bir şifre yaz. Bu adres yalnız hesabın adıdır, posta almaz.
+3. **Authentication → Settings → User actions**: **Enable create (sign-up)** seçeneğini kapat.
+4. **Project settings → General → Web API Key** değerini `src/app/lib/gorus.ts` içindeki `FIREBASE_ANAHTAR` alanına yaz. Bu anahtar projeyi tanıtır, yetki vermez ([kaynak](https://firebase.google.com/docs/projects/api-keys)).
+5. **Firestore → Rules** sekmesine yeni `firestore.rules` içeriğini yapıştır ve yayımla. Bunu sitenin yeni sürümü yayına çıkınca yap: eski form yeni kurallarla, yeni form eski kurallarla yorum gönderemez.
+
+Şifre unutulursa konsolda kullanıcıyı silip aynı adresle yeniden oluştur.
+
+## Onaylamak, gizlemek ve silmek
+
+`/gorus` sayfasının altındaki **Yönetici girişi** bağlantısı `/yonetici` sayfasını açar. Yeni yorum `onay: false` ile gelir ve onaylanana kadar yalnız yönetici görür. Yayındaki yorum gizlenebilir ya da silinebilir. Yetkiyi sayfa değil `firestore.rules` denetler. Oturum bellekte durur; sayfa yenilenince ya da yaklaşık bir saat sonra yeniden giriş gerekir.
+
+## Beğeni
+
+Her tarayıcı bir yorumu bir kez beğenebilir ve beğenisini geri alabilir. "En çok beğenilenler" bölümü en çok beğeni alan 3 yorumu gösterir. Ziyaretçi hesabı olmadığı için bu sınır tarayıcı defterindedir (`localStorage`): defteri silen biri yeniden beğenebilir. Kural yalnız sayının birer birer değişmesini zorunlu kılar.
 
 ## Sınırlar
 
-- Ücretsiz kota günde 50.000 okuma ve 20.000 yazmadır ([kaynak](https://firebase.google.com/docs/firestore/quotas)). Sayfa her açılışta en çok 50 yorum okur.
-- İstenmeyen ileti koruması basittir: gizli tuzak alan ve alan sınırları. Yorumlar denetlenmeden yayımlanır. Kişi başına gönderim sınırı yoktur.
+- Ücretsiz kota günde 50.000 okuma ve 20.000 yazmadır ([kaynak](https://firebase.google.com/docs/firestore/quotas)). Sayfa her açılışta en çok son 100 yorumu okur; en çok beğenilenler de bu 100 yorum içinden seçilir.
+- İstenmeyen ileti koruması basittir: gizli tuzak alan, alan sınırları ve yönetici onayı. Kişi başına gönderim sınırı yoktur.

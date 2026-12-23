@@ -95,7 +95,7 @@ def dis():
         M, L = cerceve(p, q); O = [kp] if i == 0 else [dict(x0=L / 2 - .3, x1=L / 2 + .3, y0=2.2, y1=3.2, b='kemer', k=10)] if i % 2 else []; B.push(M); duvar(B, T, L, -1, (lambda s: 4.3 + 1.8 * (1 - abs(s - L / 2) / (L / 2))) if i % 2 else 4.3, O, adim=L / 8); [pencere(B, o, d=.4, sove=KS, w=.2) for o in O if i]
         if i == 0:
             soge(B, KI, kp, t, esik=False); soveler(B, KS, kp, .34, .12, alt=False); B.tube(KS, [(a, b, .18) for a, b in yay(dict(kp, x0=kp['x0'] - .4, x1=kp['x1'] + .4), 18)], .09, 6); B.face('img:ishan-yazit', [(SL - 1.5, 3.12, .1), (SL + 1.5, 3.12, .1), (SL + 1.5, 3.77, .1), (SL - 1.5, 3.77, .1)], [(0, 0), (1, 0), (1, 1), (0, 1)], toward=V(SL, 3, 99)); B.box(KS, (SL, 3.44, .03), (3.2, .82, .12))
-            for j in range(15): a = pi * j / 14; B.lathe(KS, [(0, .1), (.09, .06), (.11, 0)], (SL - .78 * cos(a), 1.95 + .78 * math.sin(a), .12), 8, (pi / 2, 0, 0))
+            for j in range(15): a = pi * j / 14; B.lathe(KS, [(.11, 0), (.09, .06), (0, .1)], (SL - .78 * cos(a), 1.95 + .78 * math.sin(a), .12), 8, (pi / 2, 0, 0))
         B.box(KS, (L / 2, 4.22, .08), (L + .2, .2, .26)) if i % 2 == 0 else None; B.pop()
     for s in (-1, 1): B.face('kiremit', [(-SL - .35, 4.2, s * (SW + .4)), (SL + .35, 4.2, s * (SW + .4)), (SL + .35, 6.28, 0), (-SL - .35, 6.28, 0)], [(0, 0), (11, 0), (11, 3.5), (0, 3.5)], toward=V(0, 99, s * 30))
     yatay(B, 'tas', [(-.9, SW), (.9, SW), (.9, SW + 1.4), (-.9, SW + 1.4)], .06); B.pop(); return B

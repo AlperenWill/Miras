@@ -1,19 +1,17 @@
-"""Odunpazarı: Çürükçühoca Mahallesi sokağı (fotoğraf taraması, headfinger) + çevre evleri ve Kurşunlu Külliyesi.
-Sokağın biçimi ve eğimi taramadan ölçüldü. Külliyenin yeri yaklaştırıldı; cami, medrese (Lületaşı Müzesi) ve imaret planı sadeleştirildi."""
+"""Odunpazarı: dar sokak, cumbalı konaklar ve Kurşunlu Külliyesi.
+Sokağın eğimi ve genişliği Çürükçühoca Mahallesi'nden (headfinger'ın taraması) ölçüldü; evler Blender'da kuruldu, tek tek gerçek evlerin kopyası değildir. Külliyenin yeri yaklaştırıldı; cami, medrese (Lületaşı Müzesi) ve imaret planı sadeleştirildi."""
 from yer_kit import *
 from yerler.safranbolu import egri
 T = 'kirectasi'; BAS = (-4.6, -1.45, 25, .02); SINIR = [(-44, 14), (-30, -3), (-15, -34), (-34, -46), (-34, -92), (38, -92), (38, -40), (20, -30), (48, -28), (40, 0), (22, 18), (14, 52), (-24, 52)]; ISIK = {'sokak': (2304, 40), 'kulliye': (2304, 40), 'ic': (2048, 72)}; GUNES = ((.52, .72, .46), 3.0, (1, .94, .84)); YASAK = {'koyu'}; ADIM = .18; W_ = (1, .9, .74)
-TARAMA = ['cadde']; TARAMA_DETAY = []
-TARAMA_KUR = dict(cadde=dict(M=np.eye(4).tolist(), ucgen=170000, doku=4096, mesafe=.012, sil=lambda x, y, z, r, g, b: (z > 23.5) & (y > -.3) & (x < -6) | (y > 9) & (z > -18.8) & (z < -15) & (x > -4)))
 KY = 4.6; KZ = -66   # külliye avlusu kotu ve ortası
 def duz(x, z): return -.0063 * x - .0875 * z + .617
 def zemin(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float); d = np.hypot(x, z + 20); h = np.where(z > 24, duz(x, 24.) - .03 * (z - 24), duz(x, z)); h = np.where(z < -34, duz(x, -34.) + .06 * (-34 - z), h)
     k = yumusak((6 - np.maximum(np.abs(x) - 41, np.abs(z - KZ) - 24)) / 6); h = h * (1 - k) + KY * k; u = yumusak((d - 70) / 160); h = h + u * (3 * fgur(x * .012, z * .012, 0, 4) + np.where(z < 0, 26, -6) * yumusak((np.abs(z) - 40) / 160) * (.7 + .5 * fgur(x * .006, z * .006, 0, 8))); h = h + 60 * yumusak((d - 600) / 1200) * (.6 + .7 * fgur(x * .0016, z * .0016, 0, 9))
-    ic = (np.abs(x + .5) < 20) & (z > -34) & (z < 24); return np.where(ic, h - .22, h)
+    return h
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 BAS = (-4.6, z1(-4.6, 26), 26, .02)
-YOL = [(egri([(-5.6, 23.6), (-5.0, 34), (-2, 44), (4, 56)]), 10.0), (egri([(-18.6, 9.2), (-28, 7), (-38, 6)]), 4.6), (egri([(16.4, -8.6), (24, -14), (32, -20), (42, -24)]), 4.6), (egri([(-6.6, -31), (-4, -38), (0, -44)]), 5.6), (egri([(12, -31.5), (22, -33), (30, -34)]), 4.4)]
+YOL = [(egri([(-6.6, -31), (-6.2, -20), (-5.6, -8), (-5.6, 9), (-5.6, 23.6)]), 4.5), (egri([(-5.6, 9.2), (-12, 9.1), (-18.6, 9.2)]), 4.6), (egri([(-5.4, 9.5), (2, 6.6), (8, 1), (16.4, -8.6)]), 4.0), (egri([(-6.4, -31.4), (2, -31.3), (12, -31.5)]), 4.4), (egri([(-5.6, 23.6), (-5.0, 34), (-2, 44), (4, 56)]), 10.0), (egri([(-18.6, 9.2), (-28, 7), (-38, 6)]), 4.6), (egri([(16.4, -8.6), (24, -14), (32, -20), (42, -24)]), 4.6), (egri([(-6.6, -31), (-4, -38), (0, -44)]), 5.6), (egri([(12, -31.5), (22, -33), (30, -34)]), 4.4)]
 def yolu(x, z):
     m = np.full(np.shape(x), 1e9)
     for P, w in YOL:
@@ -77,19 +75,22 @@ def imaret(B):   # aşevi: iki kubbe, iri baca
     yatay(B, 'kursun', [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)], H + .01); [B.lathe('kursun', [(3.4, H), (3.4, H + .9)] + [(3.5 * cos(t), H + .9 + 2.9 * math.sin(t)) for t in np.linspace(0, pi / 2, 10)], (0, 0, s * 3.9), 28) for s in (-1, 1)]; B.lathe('almasik', [(1.3, H), (1.2, H + 5.5), (1.35, H + 5.6), (1.35, H + 5.9), (.9, H + 6.6), (0, H + 7.2)], (-3.2, 0, -6.4), 8); B.pop()
 def model():
     A, K, I, U = Builder(), Builder(), Builder(), Builder(); r = random.Random(7); BO = boya; REN = [BO('#e9d9a0'), 'siva', BO('#a9c3cf'), BO('#d9a7a0'), BO('#e8c877'), BO('#b9cdb0'), 'siva', BO('#cdb6cf')]
-    # taramadaki cephelerin gövdeleri
-    y = lambda x, z: float(duz(x, z)) - .8
-    arka(A, -3.7, 10.8, -27.9, -18.2, y(0, -22), 11.2, 2.4, REN[0]); arka(A, -3.5, 1.9, -8.3, 5.4, y(0, 0), 6.1, 1.7); arka(A, -18.9, -7.8, -3.4, 5.7, y(-12, 2), 6.2, 1.9); A.box('siva', (-13.0, 2.2, 17.0), (10.6, 7.0, 10.6), skip='tb'); kirma(A, -18.4, -7.9, 11.9, 22.4, 5.65, 1.8, .1)
+    # sokağın iki yanı: cepheleri aynı hizada konaklar, aralarda bahçe duvarı
+    for i, (x, z, yw, w, d, kat, c) in enumerate(((-13.4, 1.15, pi / 2, 9.1, 11.1, 2, [(-3.9, 1.0, .8)]), (-13.15, 17.15, pi / 2, 10.4, 10.5, 2, [(-4.8, -.4, .7), (.6, 4.8, .7)]), (-12.6, -9.2, pi / 2, 9.4, 9.4, 2, [(-3.0, 3.0, .75)]), (-.8, -2.9, -pi / 2, 11.0, 5.4, 2, [(-5.0, -.6, .7), (.8, 5.0, .7)]), (3.55, -23.05, -pi / 2, 9.6, 14.5, 3, [(-3.4, 3.4, .8)]), (1.0, -13.4, -pi / 2, 8.4, 9.0, 2, [(-.6, 3.9, .75)]), (1.0, 16, -pi / 2, 8.6, 8.4, 2, [(-3.8, 3.8, .7)]), (1.4, 24, -pi / 2, 6.4, 8.4, 2, [(-2.6, .6, .7)]))):
+        on = x + math.sin(yw) * d / 2; konak(A, x, z, yw, w, d, kat, 2.8, z1(on, z), 'moloz', REN[(0, 7, 2, 1, 4, 5, 3, 6)[i]], c, (), ('ahsap', 'eski-ahsap')[i in (1, 3, 6)], 40 + i, 2.2, 1.7, .7, True, i in (0, 3, 5), kapix=(1.9, 0, -3.4, 0, 0, -2.4, 0, 1.8)[i])
+    for x, a, b in ((-8.0, -20, -13.9), (-8.0, -4.6, -3.3), (-8.0, 5.6, 6.5), (-3.6, -18.4, -17.5), (-3.6, -9.3, -8.3), (-3.4, 20.2, 20.9)): ym = z1(x, (a + b) / 2); A.box('moloz', (x, ym + .5, (a + b) / 2), (.4, 3.2, b - a)); A.box('kiremit', (x, ym + 2.16, (a + b) / 2), (.6, .12, b - a))
+    for x, z in ((-7.6, 12.8), (-3.8, -8.8), (-3.8, 20.5), (-7.6, -5.0), (-7.4, 6.2)): kup(A, x, z, z1(x, z) + .03, .5, .22); kup(A, x + .1, z - .55, z1(x, z) + .03, .36, .16)
+    for x, z in ((-7.7, 11.6), (-3.75, -17.9), (-7.7, -14.2)): yk = z1(x, z); A.lathe('demir', [(.11, 0), (.11, .25), (.05, .35), (.04, 2.9), (.14, 2.95), (0, 2.96)], (x, yk, z), 10); A.lathe('isik-sari', [(.09, 2.97), (.13, 3.3), (0, 3.31)], (x, yk, z), 6); A.lathe('demir', [(.2, 3.3), (.03, 3.5), (0, 3.6)], (x, yk, z), 6)
     for i, (p, w) in enumerate(YOL): yolser(A, p, w, dy=.05 + .008 * i)
     # külliyeye çıkış: basamaklı yol
     for a, b in (((-17.5, -31), (-9.6, -31)),): pass
-    # yeni evler: taramanın uçlarını kapatır
+    # sokağın uçları ve yan sokaklar
     L = [(-13.8, 30, pi / 2, 8, 9, 2), (-13.6, 39.5, pi / 2, 8.6, 8.6, 2), (3.4, 32.5, -pi / 2, 9.6, 8.4, 2), (7.2, 42.5, -pi / 2 - .3, 8.6, 8.4, 3), (-8.5, 51.5, pi / 2 + .5, 8, 8, 2), (15.5, 52, -2.0, 8, 8, 2), (-4, 60, 2.7, 9, 8, 2),
          (-24, 1.2, 0, 8.6, 7.6, 2), (-33.5, .2, 0, 8.4, 7.4, 3), (-25.4, 14.6, pi, 8.6, 8.4, 2), (-35, 12.8, pi, 8.4, 8, 2), (-43.5, 5.6, pi / 2, 7.6, 8, 2),
          (20.6, -5.6, -2.5, 8.4, 7.6, 2), (28.8, -11.6, -2.5, 8.6, 7.6, 3), (38.5, -16.8, -2.8, 8.4, 7.6, 2), (48.5, -25.6, -pi / 2, 8, 8, 2), (17.6, -17.8, .62, 8.2, 7.4, 2), (26.6, -24.0, .62, 7.6, 7, 2),
-         (-14, -24, pi / 2, 9, 9, 2), (-15.5, -34.2, pi / 2 - .2, 8.6, 8.6, 2), (-26, -36, pi / 2, 9, 9, 2), (6.4, 14.6, -pi / 2, 8, 8, 2), (8.6, 24, -pi / 2, 8, 8, 2)]
+         (-14, -24, pi / 2, 9, 9, 2), (-15.5, -34.2, pi / 2 - .2, 8.6, 8.6, 2), (-26, -36, pi / 2, 9, 9, 2), (12.5, 12, -pi / 2 - .6, 8.4, 8, 2)]
     for i, (x, z, yw, w, d, kat) in enumerate(L):
-        c = [[(-w / 2, w / 2, .7)], [(-w * .34, w * .34, .9)], [(-w * .46, -w * .05, .8), (w * .1, w * .46, .8)], [(-w * .45, w * .12, .9)]][i % 4]; on = (x + math.sin(yw) * d / 2, z + cos(yw) * d / 2); konak(A, x, z, yw, w, d, kat, 2.75, z1(*on) + (.2 if abs(on[0]) < 20 and -34 < on[1] < 24 else 0), 'siva', REN[(i * 3 + 1) % 8], c, (), ('ahsap', 'eski-ahsap')[i % 2], i, 3, 1.6, .75, True, i % 3 == 0, kapix=(-1.2, 1.4, 0)[i % 3], sagir='n')
+        c = [[(-w / 2, w / 2, .7)], [(-w * .34, w * .34, .9)], [(-w * .46, -w * .05, .8), (w * .1, w * .46, .8)], [(-w * .45, w * .12, .9)]][i % 4]; on = (x + math.sin(yw) * d / 2, z + cos(yw) * d / 2); konak(A, x, z, yw, w, d, kat, 2.75, z1(*on), 'siva', REN[(i * 3 + 1) % 8], c, (), ('ahsap', 'eski-ahsap')[i % 2], i, 3, 1.6, .75, True, i % 3 == 0, kapix=(-1.2, 1.4, 0)[i % 3], sagir='n')
     # el sanatları dükkânları: külliye yolunun sağında
     for i, (tur, ad) in enumerate((('testi', 'LÜLETAŞI'), ('kumas', 'KEÇE'), ('bakir', 'CAM'), ('lokum', 'MET HELVA'))): x = 9.5 + i * 3.3; dukkan(A, x, -35.6 - .06 * i, 0, 3.1, tur, z1(x, -34) + .02, 2.6, 2.6, i, ad)
     besik(A, 7.8, 21.2, -38.4, -35.2, z1(14, -35) + 2.8, 1.0, .4, alin='ahsap')
@@ -111,4 +112,4 @@ def serp(r):
         if abs(x) < 50 and -96 < z < 62: continue
         L.append((r.choice((4, 5, 11, 12, 7, 10, 8)), x, z, r.uniform(4.5, 10), r.uniform(.8, 1.05)))
     return L
-DURAK = [('sokak', -4.6, z1(-4.6, 17) + .22, 17), ('cumba', -3.2, z1(-3, 9) + .22, 9), ('hatil', -5.4, z1(-5.4, -10) + .22, -10), ('konak', -6, z1(-6, -24) + .22, -24), ('dukkan', 12, z1(12, -33.2), -33.2), ('cami', -2, KY, -60.5), ('medrese', MX, KY, MZ + 4), ('luletasi', MX + 9.6, KY, MZ), ('imaret', -17, KY, -62)]
+DURAK = [('sokak', -4.6, z1(-4.6, 17), 17), ('cumba', -3.2, z1(-3, 9), 9), ('hatil', -5.4, z1(-5.4, -10), -10), ('konak', -6, z1(-6, -24), -24), ('dukkan', 12, z1(12, -33.2), -33.2), ('cami', -2, KY, -60.5), ('medrese', MX, KY, MZ + 4), ('luletasi', MX + 9.6, KY, MZ), ('imaret', -17, KY, -62)]

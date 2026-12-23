@@ -10,6 +10,13 @@ Image.MAX_IMAGE_PIXELS = None; AD, CAL = sys.argv[1:3]; MOD = sys.argv[3] if len
 def isik(ad):
     a = np.load(f'{SRC}/{ad}-ham.npy').astype(np.float32); bos = a.sum(-1) <= 0; lum = np.log(a.mean(-1) + .02); med = median_filter(lum, 3); hot = np.abs(lum - med) > .45
     for c in range(3): m = median_filter(a[..., c], 3); a[..., c][hot] = m[hot]
+    # başka parçanın içinde kalan yüzeyler simsiyah pişer; kenardan görünen dilimleri siyah yarık gibi durmasın diye komşu ışıktan doldurulur
+    m = a.mean(-1); acik = ~bos & (m > float(np.clip(.06 * np.median(m[~bos]), .001, .02))); gom = ~acik
+    for r in (1.5, 3, 6, 12):
+        g = gaussian_filter(acik.astype(np.float32), r, truncate=2.5); k = gom & (g > .03)
+        for c in range(3): d = gaussian_filter(a[..., c] * acik, r, truncate=2.5); a[..., c][k] = d[k] / g[k]
+        gom &= ~k
+    bos = gom
     lum = np.log(a.mean(-1) + .02); hot = lum - median_filter(lum, 7) > .45; et, n = label(hot); boy = np.bincount(et.ravel()); hot &= boy[et] <= 45   # yalnız tek duran parlak benekler; uzun ince ışık çizgileri kalır
     for c in range(3): m = median_filter(a[..., c], 7); a[..., c][hot] = m[hot]
     dolu = (~bos).astype(np.float32); K5 = [(dy, dx) for dy in range(-2, 3) for dx in range(-2, 3)]

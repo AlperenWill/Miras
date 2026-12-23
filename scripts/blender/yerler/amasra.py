@@ -38,7 +38,7 @@ def sur():
     for (a, b), y, h, W, n in ((((-3.2, 46.2), (3.2, 46.2)), z1(0, 45), 7.2, 3.2, 0), (((2.9, -17.2), (-2.9, -17.2)), 7.0, 6.0, 2.6, 1)):
         M, L = cerceve(a, b); o = dict(x0=L / 2 - 1.45, x1=L / 2 + 1.45, y0=y - .5, y1=y + 2.4, b='kemer', k=18); surd(B, z1, a, b, W, h, [o], True, 70 + n, KS, T, 7, .1, (y, y)); B.push(M); soveler(B, 'kesme', o, .45, .1, alt=False); B.push(tr(L, 0, -W) @ ry(pi)); soveler(B, 'kesme', o, .4, .08, alt=False); B.pop(); B.pop()
     for s in (-1, 1): burcd(B, z1, s * 5.0, 46.8, 2.5, 9.0, 'kare', 0, KS, T, 9, True, 3 + s, z1(0, 45))
-    y = z1(0, 45); arma(B, 'cenova', 0, y + 4.4, 46.24, 0, 1.3); arma(B, 'aile', 5.0, y + 2.0, 49.62, 0, 1.1); arma(B, 'kartal', 2.35, 8.9, -14.56, 0, 1.1); arma(B, 'okuz', -1.9, 10.75, -17.24, pi, 1.0)
+    y = z1(0, 45); arma(B, 'cenova', 0, y + 4.4, 46.24, 0, 1.3); arma(B, 'aile', 5.0, y + 2.0, 49.62, 0, 1.1); arma(B, 'kartal', 2.42, 8.9, -14.56, 0, .78); arma(B, 'okuz', -1.9, 10.75, -17.24, pi, 1.0)
     # Kemere Köprüsü
     B.push(tr(0, 0, -16.6) @ ry(pi / 2)); taskopru(B, T, 29.2, 5.89, lambda x: 7.02 + .5 * math.sin(pi * x / 29.2), [(7.4, 21.8, 0.2, 'kemer')], -4, 'arnavut', .85, 0, 0, (), 'kesme'); B.pop(); return B
 def evler():

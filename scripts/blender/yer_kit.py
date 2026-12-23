@@ -141,10 +141,15 @@ def sutun(B, mat, x, z, y0, y1, r=.2, bas='sade', kaide=True, seg=16, incel=.88)
     bh = {'sade': r * 1.6, 'mukarnas': r * 2.6, 'korint': r * 2.6, 'dor': r * 1.1}[bas]; B.lathe(mat, [(r, yb - y0), (r * 1.015, (yb - y0) + (h - bh) * .33), (r * incel, h - bh)], (x, y0, z), seg)
     if bas == 'dor': B.lathe(mat, [(r * incel, h - bh), (r * 1.35, h - bh * .4), (r * 1.4, h - bh * .4)], (x, y0, z), seg); B.box(mat, (x, y1 - bh * .2, z), (r * 2.9, bh * .4, r * 2.9))
     elif bas == 'sade': B.lathe(mat, [(r * incel, h - bh), (r * 1.05, h - bh * .9), (r * 1.4, h - bh * .25)], (x, y0, z), 8, (0, pi / 8, 0)); B.box(mat, (x, y1 - bh * .12, z), (r * 2.7, bh * .24, r * 2.7))
-    else:
-        B.lathe(mat, [(r * incel, h - bh), (r * 1.02, h - bh * .96), (r * 1.0, h - bh * .9), (r * 1.15, h - bh * .4), (r * 1.6, h - bh * .12)], (x, y0, z), seg); B.box(mat, (x, y1 - bh * .06, z), (r * 3.0, bh * .12, r * 3.0))
-        for k, (yy, rr, n) in enumerate(((.78, 1.12, 8), (.45, 1.3, 8))):
-            for i in range(n): a = (i + k * .5) / n * 2 * pi; B.push(tr(x + cos(a) * r * rr, y1 - bh * yy, z + sin(a) * r * rr) @ ry(-a)); B.box(mat, (0, 0, 0), (r * .3, bh * .36, r * .55), (0, 0, -.25)); B.box(mat, (r * .2, bh * .17, 0), (r * .3, bh * .08, r * .5)); B.pop()
+    else:   # başlık tek parça yüzeydir: yapraklar ya da nişler çanın üstünde kabarır, boşlukta parça kalmaz
+        n, m = 48, 16; can = lambda v: r * (incel + (1.42 - incel) * v ** 2.2)
+        def kabar(a, v):
+            if bas == 'korint': return r * max(.1 * (v < .06), *[(.1 + .3 * t ** 3) * math.sqrt(max(0, 1 - (2 * abs((a * 8 / (2 * pi) + f) % 1 - .5) / (.95 - .35 * t * t)) ** 2)) if 0 <= t <= 1 else 0 for f, t in ((0, (v - .04) / .5), (.5, (v - .28) / .6))])
+            t = v * 2 % 1; f = int(v * 2) * .5; return 0 if v > .99 else r * .2 * (1 - math.sqrt(max(0, 1 - (2 * abs((a * 8 / (2 * pi) + f) % 1 - .5)) ** 2 - .9 * t ** 2)))
+        P = [[(lambda R_: (x + R_ * cos(a), y1 - bh * (1 - .88 * v), z + R_ * sin(a)))(can(v) + kabar(a, v)) for a in [i / n * 2 * pi for i in range(n + 1)]] for v in [j / m for j in range(m + 1)]]
+        for j in range(m):
+            for i in range(n): B.face(mat, [P[j][i], P[j][i + 1], P[j + 1][i + 1], P[j + 1][i]], [(q / n * 2 * pi * r, g / m * bh) for q, g in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))], out=V(x, P[j][i][1], z), smooth=True)
+        B.box(mat, (x, y1 - bh * .06, z), (r * 3.0, bh * .13, r * 3.0))
 def kubbe(B, mat, x, z, y, r, ic=None, yuk=None, seg=40, kasnak=0, kmat=None, alem=True, kal=.35, acik=0):
     """Dış kubbe + iç yüz. y: kubbenin oturduğu kot; kasnak: alttaki silindir yüksekliği; acik: tepe açıklığının yarıçapı"""
     h = yuk or r; T = [i / 12 * pi / 2 for i in range(13)]; p = [((r + kal) * cos(t), kasnak + (h + kal) * sin(t)) for t in T if (r + kal) * cos(t) >= acik or t == 0]; p.append((max(acik, 0), kasnak + (h + kal) * math.sqrt(max(0, 1 - (acik / (r + kal)) ** 2))))
@@ -295,15 +300,25 @@ def evuzak(B, x, z, yaw, w, d, kat=2, kh=2.8, y=0, alt='moloz', ustm='siva', toh
         B.face('ahsap', [(-X, H + .08, -Z), (X, H + .08, -Z), (X, H + .08, Z), (-X, H + .08, Z)], toward=V(0, -99, 0)); B.box('moloz', (hw * .5, T, -hd * .3), (.55, 1.4, .55))
     B.pop()
 def mukarnas(B, mat, w, d, h, sira=6, k=None):
-    """Mukarnaslı kavsara: genişlik w (x: -w/2..w/2), derinlik d (z: 0 → -d), yükseklik h; sıra sıra daralan küçük nişler"""
+    """Mukarnaslı kavsara: genişlik w (x: -w/2..w/2), derinlik d (z: 0 → -d), yükseklik h. Her sıra, öne doğru taşan çeyrek kubbe nişlerden oluşur;
+    ön kenar 'sivri' kemerin (tepesi h'de) iç yüzünü izler, sıraların köşeleri ortaktır: arada boşluk kalmaz"""
+    M, yk = 72, max(0, h - w * .56); o = dict(x0=-w / 2, x1=w / 2, y0=0, y1=yk, b='sivri'); xs = np.linspace(w / 2, 0, 200); ys = np.array([ust(o, x) for x in xs])
+    W = lambda y: .985 * (w / 2 if y <= yk else float(np.interp(y, ys, xs))); D = lambda y: d * .8 * (1 - (y / h) ** 1.7)
+    def nokta(a, b, i): q = pi * i / M; c, e = -cos(q), sin(q); return a * math.copysign(abs(c) ** .8, c), -b * max(0, e) ** .8
+    hx, hd = W(0), D(0); E = [nokta(hx, hd, i) for i in range(M + 1)]; [B.face(mat, [(p[0], 0, p[1]), (q[0], 0, q[1]), (q[0], 0, -d - .01), (p[0], 0, -d - .01)], toward=V(0, -99, 0)) for p, q in zip(E, E[1:])]
+    R = (0, .3, .6, .85, 1)
     for s in range(sira):
-        t0, t1 = s / sira, (s + 1) / sira; f = lambda t: math.sqrt(max(0, 1 - t ** 1.9)); a0, a1 = f(t0), f(t1); y0, y1 = h * t0, h * t1; n = max(3, int(round((k or 13) * a0)) | 1); kose = [(-w / 2 * a0 + w * a0 * i / n) for i in range(n + 1)]
-        yol = lambda a, u: (-w / 2 * a + w * a * u, -d * (1 - (1 - a) * .0) * (1 - abs(2 * u - 1) ** 3.2) * a)
-        for i in range(n):
-            u0, u1 = i / n, (i + 1) / n; um = (u0 + u1) / 2; p0, p1, pm = yol(a0, u0), yol(a0, u1), yol(a0, um); q0, q1 = yol(a1, u0), yol(a1, u1); c = V(0, y0, 0); g = .42 * w * a0 / n; pm = (pm[0], pm[1] - g); ym = y1 - (y1 - y0) * .22
-            for a, b, qa, qb in ((p0, pm, q0, None), (pm, p1, None, q1)):
-                P = [(a[0], y0, a[1]), (b[0], y0, b[1])] + ([(b[0], ym, b[1] + g * .3), (qa[0], y1, qa[1])] if qa else [(qb[0], y1, qb[1]), (a[0], ym, a[1] + g * .3)]); B.face(mat, P, toward=V(0, y0 - h * .4, d * .6), smooth=False)
-            B.face(mat, [(pm[0], ym, pm[1] + g * .3), (q1[0], y1, q1[1]), (q0[0], y1, q0[1])], toward=V(0, y0 - h, d * .6))
+        y0, y1 = h * s / sira, h * (s + 1) / sira; n = max(4, [9, 9, 8, 6, 6][min(4, int(5 * s / sira))]); kay = .5 * (s % 2); G = []
+        for v in R:
+            t = v * v; a, b = W(y0) * (1 - t) + W(y1) * t, D(y0) * (1 - t) + D(y1) * t; L = []
+            for i in range(M + 1):
+                p, u0, u1 = nokta(a, b, i), nokta(a, b, max(0, i - 1)), nokta(a, b, min(M, i + 1)); nx, nz = u1[1] - u0[1], u0[0] - u1[0]; l = math.hypot(nx, nz) + 1e-9; c = i / M * n + kay; q = 2 * (c - math.floor(c)) - 1; q = 1 if i in (0, M) else q
+                g = 1.7 * (a + b) / n * math.sqrt(max(0, 1 - q * q - v ** 2.2)); x = p[0] + nx / l * g; L.append((max(-W(y0), min(W(y0), x)), y0 + (y1 - y0) * v, max(.01 - d, p[1] + nz / l * g)))
+            G.append(L)
+        r0 = [nokta(W(y0), D(y0), i) for i in range(M + 1)]
+        for i in range(M):
+            s and B.face(mat, [(r0[i][0], y0, r0[i][1]), (r0[i + 1][0], y0, r0[i + 1][1]), G[0][i + 1], G[0][i]], toward=V(0, 999, 0))
+            for j in range(len(R) - 1): B.face(mat, [G[j][i], G[j][i + 1], G[j + 1][i + 1], G[j + 1][i]], toward=V(0, y0 - h * .3, d), smooth=True)
 def tackapi(B, mat, W, H, D, w, kapih, kd=1.8, z=0, bordur=3, kmat=None, kav=None, sira=7, kapiw=1.7):
     """Selçuklu taç kapısı: W×H gövde, D derinlik; w genişlikte niş, mukarnaslı kavsara; bordürler iç içe kademeli silmeler. Yerel: önü +z, tabanı y=0"""
     nh = kapih + 1.2; kh = kav or min(w * .95, H - nh - .8); o = dict(x0=-w / 2, x1=w / 2, y0=0, y1=nh, b='sivri'); o['y1'] = nh + kh - w / 2 * 1.12; B.push(tr(0, 0, z)); duvar(B, mat, W, 0, H, [o], x0=-W / 2, adim=1.4)
@@ -331,7 +346,7 @@ def kademe(B, mat, W, H, D, w0, w1, y1, n, d, b='sivri', y0=0, tep=None, boru=.0
     pw, z = W, 0
     for i in range(n + 1):
         w = w0 + (w1 - w0) * i / n; yk = y1 - (w0 - w) * .28 * 0; o = dict(x0=-w / 2, x1=w / 2, y0=y0, y1=yk, b=b); B.push(tr(0, 0, z)); duvar(B, mat, pw, y0, H if i == 0 else min(H, ust(dict(x0=-pw / 2, x1=pw / 2, y0=y0, y1=y1, b=b), 0) + .1), [o], x0=-pw / 2, adim=1.4)
-        if boru: K = kenar(o); B.tube(mat, [(o['x0'] - boru * 1.2, y0, boru * .3)] + [(x * (1 + 2.4 * boru / w), ust(o, x) + boru * 1.2 * (1 if abs(x) < w * .45 else .4), boru * .3) for x in K] + [(o['x1'] + boru * 1.2, y0, boru * .3)], boru, 7)
+        if boru: K = kenar(o); B.tube(mat, [(o['x0'] - boru * 1.2, y0, boru * .3)] + [(x * (1 + 2.4 * boru / w), ust(o, x) + boru * 1.2 * (1 - (2 * x / w) ** 2), boru * .3) for x in K] + [(o['x1'] + boru * 1.2, y0, boru * .3)], boru, 7)
         if i < n: soge(B, mat, o, d / n, esik=False)
         B.pop(); pw = w + .3; z -= d / n
     if dis:
@@ -349,9 +364,11 @@ def merdiven(B, mat, x0, x1, z0, z1, y0, y1, yan=True):
     n = max(1, round(abs(y1 - y0) / .17)); s = 1 if z1 > z0 else -1; d = abs(z1 - z0) / n; b = min(y0, y1) - .3
     for i in range(n): t = y0 + (y1 - y0) * (i + 1) / n; a = z0 + s * d * i; B.box(mat, ((x0 + x1) / 2, (t + b) / 2, a + s * d / 2), (x1 - x0, t - b, d))
 def burma(B, mat, x, y0, y1, z, r=.14, tur=5):
-    """Burmalı sütunçe"""
-    h = y1 - y0; B.lathe(mat, [(r * 1.5, 0), (r * 1.5, .12), (r, .22), (r, h - .3), (r * 1.6, h - .1), (r * 1.6, h)], (x, y0, z), 12); n = 40
-    for f in (0, pi): B.tube(mat, [(x + cos(f + i / n * tur * 2 * pi) * r * .85, y0 + .2 + (h - .45) * i / n, z + sin(f + i / n * tur * 2 * pi) * r * .85) for i in range(n + 1)], r * .42, 5)
+    """Burmalı sütunçe: iki yivli gövde tek yüzeydir"""
+    h = y1 - y0; B.lathe(mat, [(r * 1.5, 0), (r * 1.5, .12), (r, .22)], (x, y0, z), 12); B.lathe(mat, [(r, h - .3), (r * 1.6, h - .1), (r * 1.6, h), (0, h)], (x, y0, z), 12); m, n = max(8, int(tur * 18)), 14
+    P = [[(lambda q, a: (x + q * cos(a), y0 + .2 + (h - .48) * j / m, z + q * sin(a)))(r * (.84 + .3 * abs(cos(i / n * 2 * pi - j / m * tur * 2 * pi))), i / n * 2 * pi) for i in range(n + 1)] for j in range(m + 1)]
+    for j in range(m):
+        for i in range(n): B.face(mat, [P[j][i], P[j][i + 1], P[j + 1][i + 1], P[j + 1][i]], [(a / n * 2 * pi * r, b / m * h) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))], out=V(x, P[j][i][1], z), smooth=True)
 def vitrin(B, x, z, yaw=0, y=0, w=1.4, h=1.0, d=.7, ic='tugla', tip='kase', tohum=1):
     """Müze vitrini: kaide + cam kapak + eserler"""
     r = random.Random(tohum); B.push(yercer(x, z, yaw, y)); B.box('krem', (0, .45, 0), (w, .9, d)); B.box('demir', (0, .92, 0), (w + .04, .05, d + .04)); n = max(1, int(w / .45))
@@ -362,7 +379,7 @@ def vitrin(B, x, z, yaw=0, y=0, w=1.4, h=1.0, d=.7, ic='tugla', tip='kase', tohu
         elif tip == 'tablet': B.box(m, (q, .98, 0), (.12, .035, .16), (0, r.uniform(-.4, .4), 0))
         else: B.box(m, (q, 1.08, -.05), (.28, .28, .03), (-.35, 0, 0))
     for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)): B.box('demir', (a * w / 2, .95 + h / 2, b * d / 2), (.02, h, .02))
-    B.box('demir', (0, .95 + h, 0), (w + .02, .03, d + .02)); B.pop()
+    [B.box('demir', (0, .95 + h, b * d / 2), (w + .02, .025, .02)) for b in (-1, 1)]; [B.box('demir', (a * w / 2, .95 + h, 0), (.02, .025, d)) for a in (-1, 1)]; B.pop()
 def lale(B, mat, x, y, z, r=.4):   # duvar kandili / küre
     B.lathe(mat, [(0, -r), (r * .7, -r * .7), (r, 0), (r * .7, r * .7), (0, r)], (x, y, z), 12)
 def kent(U, sayi, tohum, yer_, zemin, kat=(3, 6), duz=.8, mat=('krem', 'siva', 'siva', 'gri', 'kerpic')):
@@ -538,9 +555,13 @@ def yolag(YOL):
     return E, f
 def yolser(B, z1, P, w, mat='arnavut', dy=.05, J=4, yf=None):
     """Araziye oturan yol; yf(i): i. noktanın kotu (verilirse araziden okunmaz)"""
-    s = 0; N = [np.array([-(b - a)[1], (b - a)[0]]) / np.hypot(*(b - a)) for a, b in zip(P, P[1:])]; N = [N[0]] + [(a + b) / 2 for a, b in zip(N, N[1:])] + [N[-1]]
+    s = 0; N = [np.array([-(b - a)[1], (b - a)[0]]) / np.hypot(*(b - a)) for a, b in zip(P, P[1:])]; N = [N[0]] + [(a + b) / 2 for a, b in zip(N, N[1:])] + [N[-1]]; kot = {}
+    def zq(p):   # çukurda arazi ağı yolun üstüne çıkmasın; her köşe dört dilimde ortak, bir kez hesaplanır
+        q = (round(p[0], 4), round(p[1], 4))
+        if q not in kot: kot[q] = max(z1(*p), (z1(p[0] - .8, p[1]) + z1(p[0] + .8, p[1])) / 2, (z1(p[0], p[1] - .8) + z1(p[0], p[1] + .8)) / 2)
+        return kot[q]
     for i in range(len(P) - 1):
-        l = float(np.hypot(*(P[i + 1] - P[i]))); y = lambda p, k: (yf(k) if yf else z1(*p)) + dy
+        l = float(np.hypot(*(P[i + 1] - P[i]))); y = lambda p, k: (yf(k) if yf else zq(p)) + dy
         for j in range(J): u0, u1 = -w / 2 + w * j / J, -w / 2 + w * (j + 1) / J; q = [(P[i] + N[i] * u0, i), (P[i + 1] + N[i + 1] * u0, i + 1), (P[i + 1] + N[i + 1] * u1, i + 1), (P[i] + N[i] * u1, i)]; B.face(mat, [(p[0], y(p, k), p[1]) for p, k in q], [(s, u0), (s + l, u0), (s + l, u1), (s, u1)], toward=V(q[0][0][0], 9999, q[0][0][1]), smooth=True)
         s += l
 def icpen(B, o, d=.3, sove='ahsap', parmak=False, bol=True, isik='isik-gun'):
