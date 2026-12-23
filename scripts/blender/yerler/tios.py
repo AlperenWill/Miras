@@ -99,4 +99,4 @@ def serp(r):
         e = float(el(x, z)); (1.0 < e < 1.06) or L.append((r.choice(('ot', 'cicek', 'kuruot', 'ot', 'egrelti')) if r.random() < .94 else 7, x, z, r.uniform(.25, .6), r.uniform(.85, 1.08)))
     return [(k, x, z, r.uniform(.8, 1.6) if k == 7 and h < 1 else h, t) for k, x, z, h, t in L]
 BAS = (40, z1(40, 70), 70, .25)
-DURAK = [('koloni', 30, z1(30, 46), 46), ('hamam', 22.4, z1(22.4, 42), 42), ('nymph', 30, z1(30, 26.4), 26.4), ('tiyatro', 56, z1(56, -10), -10), ('sur', -47.5, z1(-47.5, -28.2), -28.2), ('sarnic', -32, 17.6, -25.4), ('kripta', 1, 17.6, -32.4), ('liman', -65, z1(-65, -13), -13), ('nehir', 79, z1(79, -29), -29), ('nekropol', 73, z1(73, 31), 31), ('kemer', -20, z1(-20, 28), 28)]
+DURAK = [('koloni', 30, z1(30, 46), 46), ('hamam', 22.4, z1(22.4, 42), 42), ('nymph', 30, z1(30, 26.4), 26.4), ('tiyatro', 56, z1(56, -10), -10), ('sur', -47.5, z1(-47.5, -28.2), -28.2), ('sarnic', -32, 17.6, -25.4), ('kripta', 1, 17.6, -32.4), ('liman', -65, z1(-65, -13), -13), ('nehir', 79, z1(79, -29), -29), ('nekropol', 73, z1(73, 31), 31), ('kemer', -25, z1(-25, 31), 31)]

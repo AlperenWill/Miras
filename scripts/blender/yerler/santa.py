@@ -120,7 +120,7 @@ def uzak():
             U.pop()
     return U
 def model(): return {'kilise': kiliseler(), 'koy': koy(), 'yol': yol(), 'uzak-koy': uzak()}
-LAMBA = [(-19, z1(-19, 36.5) + 1.9, 36.5, 95, W_, .2), (33.5, z1(33.5, 16) + 3.2, 16, 110, (1, .93, .84), .3), (14.5, z1(14.5, -33) + 2.8, -33, 125, (1, .9, .78), .3)]
+LAMBA = [(-19, z1(-19, 36.5) + 1.9, 36.5, 240, W_, .2), (33.5, z1(33.5, 16) + 3.2, 16, 110, (1, .93, .84), .3), (14.5, z1(14.5, -33) + 2.8, -33, 125, (1, .9, .78), .3)]
 def serp(r):
     L = []; ac = lambda x, z: float(icy(np.array(x), np.array(z))); bos = lambda x, z, m: all(math.hypot(x - p[0], z - p[1]) > max(p[3], p[4]) + m for p in PAD); UZ = ((118, 40), (126, -46), (-104, 26), (-60, -168))
     for _ in range(3400):
