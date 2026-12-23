@@ -174,6 +174,7 @@ for ad in isikli:
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=1.5 / SIZE, area_weight=0, correct_aspect=False, scale_to_bounds=False, rotate_method='AXIS_ALIGNED'); bpy.ops.object.mode_set(mode='OBJECT'); de(ad, 'uv')
     img = bpy.data.images.new('isik', SIZE, SIZE, float_buffer=True, alpha=False); img.colorspace_settings.name = 'Non-Color'; TN = []
     for m in o.data.materials: t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.nodes.active = t; t.select = True; TN.append((m, t))
+    sc.cycles.use_light_tree = getattr(Y, 'ISIK_AGACI', True)   # False: duvarın hemen arkasındaki lamba odada benek bırakmasın
     sc.cycles.samples = SPP; sc.render.bake.margin = 4; sc.render.bake.use_pass_color = False; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, use_clear=True); px = np.empty(SIZE * SIZE * 4, np.float32); img.pixels.foreach_get(px); px = px.reshape(SIZE, SIZE, 4)[::-1, :, :3]; np.save(f'{OUT}/{ad}-ham.npy', px.astype(np.float16)); d = px[px.sum(-1) > 0]; de(ad, 'ışık ort', d.mean(0).round(2), 'dolu', round(len(d) / SIZE ** 2, 2))
     for m, t in TN: m.node_tree.nodes.remove(t)
     disa(o, ad); bpy.data.images.remove(img)
