@@ -25,8 +25,12 @@ def is_mermer():
 def is_doseme2(): bloklar('mermer-doseme', [.5, .5, .5, .5], (.24, .27), ['#ddd9cf', '#d3cec3', '#e5e2da', '#cac4b8'], '#a8a196', tohum=39, pay=.0014, kir=.05, yuvar=.002, guc=1, puruz=.05)
 def is_tuf():
     y, x = G(); n = fbm(S, S, 111, 3, 7, .62); k = fbm(S, S, 112, 2, 7, .7, (5, 1)); c = hexa('#d3bf9d') * (1 + .07 * n + .055 * k)[..., None]; c = c * (1 - .16 * sm(.7, 1.7, fbm(S, S, 113, 40, 3)) * 1)[..., None]; z = .3 * n + .12 * fbm(S, S, 114, 30, 4, .7); kaydet('tuf', c * isik(gaussian_filter(z, 1.2, mode='wrap'), 2.2)[..., None])
-def is_tufoda():
-    y, x = G(); r = np.random.default_rng(5); c = hexa('#c9b28d') * (1 + .06 * fbm(S, S, 121, 3, 6))[..., None]; w = x * 34 + y * 21 + 1.1 * fbm(S, S, 122, 5, 4) * 1.6; e = np.abs(np.sin(np.pi * w)) ** .7; m = sm(-.6, .6, fbm(S, S, 123, 6, 3)); z = e * (.10 + .10 * m) + .10 * fbm(S, S, 124, 18, 5, .6); kaydet('tuf-oda', c * isik(gaussian_filter(z, 1.3, mode='wrap'), 2.4)[..., None])
+def is_tufoda():   # kayaya oyulmuş oda: kısa, eğik keski izleri
+    r = np.random.default_rng(5); yon = fbm(S, S, 123, 2, 2); z = np.zeros((S, S)); R = 62; v, u = np.mgrid[-R:R + 1, -R:R + 1].astype(float)
+    for cy, cx in r.integers(0, S, (1500, 2)):
+        a = (.75 if yon[cy, cx] > 0 else 2.2) + r.normal(0, .22); l, w = r.uniform(16, 52), r.uniform(6, 11); p, q = u * np.cos(a) + v * np.sin(a), -u * np.sin(a) + v * np.cos(a); k = np.clip(1 - (q / w) ** 2, 0, 1) * np.clip(1 - np.abs(p / l) ** 3, 0, 1) * (.6 + .4 * p / l) * r.uniform(.3, 1)
+        iy, ix = np.ix_((cy + np.arange(-R, R + 1)) % S, (cx + np.arange(-R, R + 1)) % S); z[iy, ix] = np.minimum(z[iy, ix], -k)
+    c = hexa('#cbbda5') * (1 + .07 * fbm(S, S, 121, 3, 6) + .035 * fbm(S, S, 125, 30, 4) + .05 * z)[..., None]; h = .75 * z + .13 * fbm(S, S, 122, 4, 5, .55) + .05 * fbm(S, S, 124, 40, 4, .6); kaydet('tuf-oda', c * isik(gaussian_filter(h, 1.1, mode='wrap'), 2.2)[..., None])
 def is_tas():      # derzsiz kireçtaşı: heykel, kabartma, tek parça taş
     y, x = G(); r = np.random.default_rng(61); c = hexa('#c3bba9') * (1 + .07 * fbm(S, S, 301, 3, 6) + .05 * fbm(S, S, 302, 26, 4))[..., None]; lk = sm(.35, 1.1, fbm(S, S, 303, 7, 5))[..., None]; c = c * (1 - lk * .5) + hexa('#a39c88') * lk * .5; g = np.zeros((S, S)); iy, ix = r.integers(0, S, 900), r.integers(0, S, 900); g[iy, ix] = r.uniform(.3, 1, 900); g = gaussian_filter(g, 1.8, mode='wrap') * 22; z = .22 * fbm(S, S, 304, 9, 6, .6) + .06 * fbm(S, S, 305, 60, 3) - .22 * np.clip(g, 0, 1); kaydet('tas', c * isik(z, 2.6)[..., None])
 def is_seramik():  # pişmiş toprak: çark izleri, is lekesi
