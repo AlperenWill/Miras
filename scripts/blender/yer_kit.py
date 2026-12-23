@@ -467,7 +467,7 @@ def kayac(B, mat, x, y, z, r, h=None, tohum=0, k=10):
     for i in range(n // 2):
         for j in range(n): q = [P[i, j], P[i, (j + 1) % n], P[i + 1, (j + 1) % n], P[i + 1, j]]; q = q[:1] + q[2:] if i == 0 else q[:3] if i == n // 2 - 1 else q; B.face(mat, q, out=V(x, y, z), smooth=True)
 def kabart(B, mat, W, H, nx, ny, K, bos=False, uv=None):
-    """Alçak ya da yüksek kabartma (yerel z=0 düzleminden +z'ye): K = [(x1, y1, x2, y2, r1, r2, h)] yuvarlak uçlu parçalar; h < 0 oyuk. bos: boş zemin yüzleri atlanır"""
+    """Alçak ya da yüksek kabartma (yerel z=0 düzleminden +z'ye): K = [(x1, y1, x2, y2, r1, r2, h)] yuvarlak uçlu parçalar; h < 0 oyuk. bos: boş zemin yüzleri atlanır; uv: doku bütün yüzeye bir kez yayılır"""
     X, Y = np.meshgrid(np.linspace(-W / 2, W / 2, nx + 1), np.linspace(0, H, ny + 1)); Z = np.zeros_like(X); E = np.zeros_like(X)
     for x1, y1, x2, y2, r1, r2, h in K:
         dx, dy = x2 - x1, y2 - y1; L = dx * dx + dy * dy; t = np.clip(((X - x1) * dx + (Y - y1) * dy) / L, 0, 1) if L > 1e-9 else np.zeros_like(X); d = np.hypot(X - x1 - t * dx, Y - y1 - t * dy) / (r1 + (r2 - r1) * t); q = np.sqrt(np.maximum(0, 1 - d ** 2.6)) * abs(h); 
@@ -478,7 +478,7 @@ def kabart(B, mat, W, H, nx, ny, K, bos=False, uv=None):
         for i in range(nx):
             q = [(j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i)]; z = [Z[a] for a in q]
             if bos and max(z) < .002 and min(z) > -.002: continue
-            P = [(X[a], Y[a], Z[a]) for a in q]; B.face(mat, P, [(p[0], p[1]) for p in P], toward=V(X[q[0]], Y[q[0]], 99), smooth=True)
+            P = [(X[a], Y[a], Z[a]) for a in q]; B.face(mat, P, [((p[0] / W + .5) * .996 + .002, p[1] / H * .996 + .002) if uv else (p[0], p[1]) for p in P], toward=V(X[q[0]], Y[q[0]], 99), smooth=True)
 def kesit(B, mat, poly, z0, z1, arka=True):
     """(x, y) çokgenini z0..z1 arasında kalınlaştırır (dışbükey ya da hafif içbükey parça)"""
     c = V(*np.mean(poly, 0), 0); B.face(mat, [(x, y, z1) for x, y in poly], toward=V(c[0], c[1], 999)); arka and B.face(mat, [(x, y, z0) for x, y in poly], toward=V(c[0], c[1], -999))
