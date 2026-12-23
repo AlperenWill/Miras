@@ -1,14 +1,15 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BookOpen, Home, Map, Menu, MessageSquare, Settings, X } from 'lucide-react';
+import { BookOpen, Home, Map, Menu, MessageSquare, Settings, Trophy, UserRound, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { AssistantWidget } from './AssistantWidget';
 import { oyunYaz } from '../lib/sonOyun';
-import { ziyaretYaz } from '../lib/ziyaret';
+import { kuyrukGonder, useGezgin, ziyaretYaz } from '../lib/gezgin';
 
 const NAV = [
   { to: '/', label: 'Anasayfa', icon: Home, end: true },
   { to: '/harita', label: 'Harita', icon: Map },
+  { to: '/gezginler', label: 'Gezginlerimiz', icon: Trophy },
   { to: '/kaynakca', label: 'Kaynakça', icon: BookOpen },
   { to: '/gorus', label: 'Görüş yaz', icon: MessageSquare },
 ];
@@ -37,6 +38,7 @@ function NavItem({ to, label, icon: Icon, end, onClick }: { to: string; label: s
 }
 
 function SidebarContent({ onNavigate, drawer }: { onNavigate?: () => void; drawer?: boolean }) {
+  const gezgin = useGezgin();
   return (
     <div className="flex h-full flex-col">
       <div className={`px-3 pb-5 pt-4 ${drawer ? 'pr-16' : ''}`}>
@@ -48,6 +50,7 @@ function SidebarContent({ onNavigate, drawer }: { onNavigate?: () => void; drawe
         {NAV.map((n) => <NavItem key={n.to} {...n} onClick={onNavigate} />)}
       </nav>
       <div className="border-t border-line px-3 py-3">
+        <Link to="/gezginler" onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-ink-muted transition hover:bg-slate-50 hover:text-ink"><UserRound size={19} aria-hidden /><span className="min-w-0 truncate">{gezgin || 'Giriş yap'}</span></Link>
         <NavItem to="/ayarlar" label="Ayarlar" icon={Settings} onClick={onNavigate} />
       </div>
     </div>
@@ -61,6 +64,7 @@ export function Layout() {
   // bağımsız oyunlar tüm ekranı kullanır: menü, üst bar ve asistan gizlenir (çıkış oyunun kendi düğmesinde)
   const immersive = pathname.startsWith('/oyun/');
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); if (/^\/(oyun|anit)\//.test(pathname)) { oyunYaz(pathname); ziyaretYaz(pathname); } }, [pathname]);
+  useEffect(() => { kuyrukGonder(); }, []);   // zip oyunlarından dönünce bekleyen ziyaretler
   if (immersive) return <Suspense fallback={null}><Outlet /></Suspense>;
 
   return (

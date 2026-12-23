@@ -22,11 +22,42 @@ service cloud.firestore {
           && request.resource.data.begeni - resource.data.get('begeni', 0) in [1, -1]);
       allow delete: if yonetici();
     }
-    // Ziyaret sayacı: herkes okur; sayı her yazışta yalnız 1 artar, tarih sunucunun saatidir
-    match /ziyaretler/{yer} {
+    // Gezginler: şifresiz kayıt. Adın sahibi, kaydı yapan tarayıcıdaki anahtarla belli olur (src/app/lib/gezgin.ts)
+    function sade(ad) {
+      return ad.replace('[çÇ]', 'c').replace('[ğĞ]', 'g').replace('[ıİI]', 'i').replace('[öÖ]', 'o').replace('[şŞ]', 's').replace('[üÜ]', 'u').lower();
+    }
+    // Aynı yazışta anahtar da doğru verildi mi? Anahtar belgesinin saatini yalnız anahtarı bilen yenileyebilir
+    function sahibi(id) { return getAfter(/databases/$(database)/documents/gezgin_anahtar/$(id)).data.son == request.time; }
+    match /gezgin_anahtar/{id} {
+      allow read: if false;
+      allow create: if request.resource.data.keys().hasOnly(['anahtar', 'an', 'kanit', 'son']) && request.resource.data.anahtar is string && request.resource.data.anahtar.size() == 48 && request.resource.data.an == '' && request.resource.data.kanit == ''
+        && request.resource.data.son == request.time && existsAfter(/databases/$(database)/documents/gezginler/$(id));
+      // Kanıt her yazışta yeni bir rastgele değerle (an) hesaplanır; anahtarı bilmeyen üretemez, eskisi yeniden kullanılamaz
+      allow update: if degisen().hasOnly(['an', 'kanit', 'son']) && request.resource.data.son == request.time
+        && request.resource.data.an is string && request.resource.data.an.size() == 48 && request.resource.data.an != resource.data.an
+        && request.resource.data.kanit == hashing.sha256(resource.data.anahtar + request.resource.data.an).toHexString().lower();
+    }
+    match /gezginler/{id} {
       allow read: if true;
-      allow create: if yer.matches('^[a-z0-9-]{2,80}$') && request.resource.data.keys().hasOnly(['sayi', 'son']) && request.resource.data.sayi == 1 && request.resource.data.son == request.time;
-      allow update: if degisen().hasOnly(['sayi', 'son']) && request.resource.data.sayi == resource.data.sayi + 1 && request.resource.data.son == request.time;
+      allow create: if request.resource.data.keys().hasOnly(['ad', 'sayi', 'yerler', 'sonYer', 'kayit', 'son'])
+        && request.resource.data.ad is string && request.resource.data.ad.matches('^[A-Za-zÇĞİÖŞÜçğıöşü0-9_-]{3,20}$')
+        && sade(request.resource.data.ad) == id && !(id in ['yonetici', 'admin', 'miras'])
+        && request.resource.data.sayi == 0 && request.resource.data.yerler == {} && request.resource.data.sonYer == ''
+        && request.resource.data.kayit == request.time && request.resource.data.son == request.time && sahibi(id);
+      // Tek yazışta tek yer; sayı her zaman gezilen farklı yer sayısıdır
+      allow update: if degisen().hasOnly(['sayi', 'yerler', 'sonYer', 'son']) && request.resource.data.son == request.time && sahibi(id)
+        && request.resource.data.sonYer.matches('^[a-z0-9-]{2,60}$') && request.resource.data.yerler[request.resource.data.sonYer] == request.time
+        && request.resource.data.yerler.diff(resource.data.yerler).affectedKeys().hasOnly([request.resource.data.sonYer])
+        && request.resource.data.sayi == request.resource.data.yerler.size() && request.resource.data.sayi <= 300;
+      allow delete: if yonetici();
+    }
+    // Yer başına ziyaret sayısı: yalnız o yazışta orayı gezen gezgin 1 artırır
+    match /ziyaretler/{yer} {
+      function gezen() { return sahibi(sade(request.resource.data.gezgin)) && getAfter(/databases/$(database)/documents/gezginler/$(sade(request.resource.data.gezgin))).data.sonYer == yer
+        && getAfter(/databases/$(database)/documents/gezginler/$(sade(request.resource.data.gezgin))).data.ad == request.resource.data.gezgin; }
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['sayi', 'son', 'gezgin']) && request.resource.data.sayi == 1 && request.resource.data.son == request.time && gezen();
+      allow update: if degisen().hasOnly(['sayi', 'son', 'gezgin']) && request.resource.data.sayi == resource.data.sayi + 1 && request.resource.data.son == request.time && gezen();
       allow delete: if yonetici();
     }
   }

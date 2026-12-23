@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { YorumKarti } from '../components/Yorumlar';
+import { gezginSil, gezginleriAl, type Gezgin } from '../lib/gezgin';
 import { girisYap, yonet, yorumlariAl, type Yorum } from '../lib/gorus';
 
 const GIRIS_HATA = { kapali: 'Yönetici girişi henüz kurulmadı. Adımlar docs/GORUS.md dosyasında.', sifre: 'Şifre yanlış.', cok: 'Çok fazla deneme yapıldı. Birkaç dakika sonra yeniden dene.', hata: 'Giriş yapılamadı. İnternetini kontrol edip yeniden dene.' };
@@ -53,5 +54,22 @@ function Panel({ belge, cik }: { belge: string; cik: (neden?: string) => void })
     {hata && <button type="button" onClick={oku} className={`btn-ghost my-3 ${DUGME}`}>Yeniden yükle</button>}
     {liste('bekleyen', 'Onay bekleyenler', 'Onay bekleyen yorum yok.', bekleyen, 'onayla')}
     {liste('yayinda', 'Yayında', 'Yayında yorum yok.', yayinda, 'gizle')}
+    <Gezginler belge={belge} cik={cik} />
   </>;
+}
+
+/** Uygunsuz kullanıcı adını silmek için; silinen ad yeniden alınamaz */
+function Gezginler({ belge, cik }: { belge: string; cik: (neden?: string) => void }) {
+  const [liste, setListe] = useState<Gezgin[]>([]), [hata, setHata] = useState('');
+  useEffect(() => { gezginleriAl(200).then(setListe).catch(() => setHata('Gezginler yüklenemedi.')); }, []);
+  const sil = async (g: Gezgin) => {
+    if (!window.confirm(`${g.ad} kalıcı olarak silinsin mi? Bu ad bir daha alınamaz.`)) return;
+    setHata(''); const s = await gezginSil(g.id, belge);
+    if (s === 'oturum') cik('Oturum kapandı. Yeniden giriş yap.'); else if (s === 'hata') setHata('Silinemedi. Yeniden dene.'); else setListe((l) => l.filter((x) => x.id !== g.id));
+  };
+  return (
+    <section aria-labelledby="gezginler" className="mb-10"><h2 id="gezginler" className="text-xl font-semibold">Gezginler ({liste.length})</h2>
+      <p role="alert" className="text-sm font-medium text-red-700">{hata}</p>
+      {liste.length ? <ul className="card mt-4 divide-y divide-line">{liste.map((g) => <li key={g.id} className="flex items-center justify-between gap-3 px-4 py-2"><span className="min-w-0 break-words"><strong>{g.ad}</strong> <span className="text-sm text-ink-muted">{g.sayi} yer</span></span><button type="button" onClick={() => sil(g)} aria-label={`${g.ad} adlı gezgini sil`} className={`btn-ghost ${DUGME} !text-red-700`}>Sil</button></li>)}</ul> : !hata && <p className="mt-3 text-ink-muted">Kayıtlı gezgin yok.</p>}
+    </section>);
 }
