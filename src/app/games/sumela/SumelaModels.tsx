@@ -1,7 +1,7 @@
 /**
  * Sümela Manastırı — sahne.
  *   tarama-yakin/uzak.glb → GeopilotXYZ'nin 3B taraması (CC BY 4.0): cephe, teraslar, kayalık. Işığı fotoğraftan gelir.
- *   avlu.glb, yol.glb     → Blender'da modellenen bölümler (scripts/blender/sumela_yapi.py); ışıkları önceden hesaplanır (avlu-isik, yol-isik).
+ *   avlu, dogu, yol.glb   → Blender'da modellenen bölümler (scripts/blender/sumela_yapi.py); ışıkları önceden hesaplanır (…-isik).
  *   kaya.glb              → taramanın bittiği yerden devam eden kayalık (köşe rengi taramadan).
  * Sahnede ışık kaynağı yoktur; her yüzey ışıksız çizilir. Arazi ve ağaçların ışığı da köşe renginde ya da görselin içindedir.
  */
@@ -17,9 +17,20 @@ const URL_ = `${import.meta.env.BASE_URL}sumela/`;
 const LIGHT_SCALE = 2;
 export const SUN_DIR = new THREE.Vector3(-0.3, 0.7, 0.65).normalize();
 export const HAZE = '#cfdbe2';
+/** Çizim sırası: yakındaki duvarlar, sonra kayalık, sonra arazi ve ağaçlar. Duvarın arkasında kalan pikseller boşuna hesaplanmaz */
+const ONCE = -2, SONRA = -1;
 const smooth = (a: number, b: number, t: number) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
 const useGlb = (ad: string) => useGLTF(`${URL_}${ad}.glb`, false, true).scene;
 const meshes = (o: THREE.Object3D) => { const L: THREE.Mesh[] = []; o.traverse((q) => { if ((q as THREE.Mesh).isMesh) L.push(q as THREE.Mesh); }); return L; };
+/** Büyük ağı kare bölgelere ayırır (köşeler ortak, yalnız üçgen listesi bölünür): bakılmayan yöndeki parçalar çizilmez */
+function parcala(g: THREE.BufferGeometry, mat: THREE.Material, M: THREE.Matrix4, boy: number, sira = 0) {
+  const p = g.attributes.position, ix = g.index!, V = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i)), kume = new Map<string, number[]>(), w = new THREE.Vector3(), out = new THREE.Group(), kutu = new THREE.Box3();
+  for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i), b = ix.getX(i + 1), c = ix.getX(i + 2); w.copy(V[a]).applyMatrix4(M); const k = `${Math.floor(w.x / boy)},${Math.floor(w.z / boy)}`; const L = kume.get(k); if (L) L.push(a, b, c); else kume.set(k, [a, b, c]); }
+  kume.forEach((L) => { const q = new THREE.BufferGeometry(); for (const ad in g.attributes) q.setAttribute(ad, g.attributes[ad]); q.setIndex(L); kutu.makeEmpty(); L.forEach((i) => kutu.expandByPoint(V[i])); q.boundingSphere = kutu.getBoundingSphere(new THREE.Sphere()); q.boundingBox = kutu.clone();
+    const m = new THREE.Mesh(q, mat); m.applyMatrix4(M); m.renderOrder = sira; out.add(m); });
+  return out;
+}
+const birak = (g: THREE.Object3D) => meshes(g).forEach((m) => m.geometry.dispose());
 /** Dokular: tekrar eden taşlar ve freskler. GLB dokuları gibi ters çevrilmez */
 function useMaps<K extends string>(files: Record<K, string>, repeat = true) {
   const t = useTexture(Object.fromEntries(Object.entries<string>(files).map(([k, f]) => [k, `${URL_}${f}.webp`])) as Record<K, string>) as Record<K, THREE.Texture>;
@@ -30,22 +41,22 @@ function useMaps<K extends string>(files: Record<K, string>, repeat = true) {
 /* ===================== modellenen yapılar ===================== */
 const LEVHA = () => { const c = document.createElement('canvas'); c.width = 768; c.height = 260; const g = c.getContext('2d')!; g.fillStyle = '#4a1f1c'; g.fillRect(0, 0, 768, 260); g.fillStyle = '#f1ece2'; g.textAlign = 'center'; g.font = '600 66px system-ui, sans-serif'; g.fillText('SÜMELA MANASTIRI', 384, 112); g.font = '400 46px system-ui, sans-serif'; g.fillText('Sumela Monastery  →', 384, 194); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; };
 export function Yapilar({ tier }: { tier: Tier }) {
-  const low = tier === 'low', avlu = useGlb('avlu'), yol = useGlb('yol'), k = low ? '-kucuk' : '';
-  const tex = useMaps({ moloz: 'moloz', koyutas: 'koyutas', kesme: 'kesme', doseme: 'doseme', ahsap: 'ahsap', kiremit: 'kiremit', siva: 'siva', toprak: 'toprak', kayalik: 'kaya' }), fresk = useMaps({ 'fresk-dis': `fresk-dis${k}`, 'fresk-ic': `fresk-ic${k}` }, false), isik = useMaps({ avlu: 'avlu-isik', yol: 'yol-isik' }, false);
+  const low = tier === 'low', avlu = useGlb('avlu'), dogu = useGlb('dogu'), yol = useGlb('yol'), k = low ? '-kucuk' : '';
+  const tex = useMaps({ moloz: 'moloz', koyutas: 'koyutas', kesme: 'kesme', doseme: 'doseme', ahsap: 'ahsap', kiremit: 'kiremit', siva: 'siva', toprak: 'toprak', kayalik: 'kaya' }), fresk = useMaps({ 'fresk-dis': `fresk-dis${k}`, 'fresk-ic': `fresk-ic${k}` }, false), isik = useMaps({ avlu: 'avlu-isik', dogu: 'dogu-isik', yol: 'yol-isik' }, false);
   const mats = useMemo(() => {
     const out: THREE.Material[] = [], doku: Record<string, THREE.Texture> = { ...tex, ...fresk, tugla: tex.kesme };
-    ([['avlu', avlu], ['yol', yol]] as const).forEach(([ad, sc]) => {
+    ([['avlu', avlu], ['dogu', dogu], ['yol', yol]] as const).forEach(([ad, sc]) => {
       const L = isik[ad]; L.channel = 1; const M = new Map<string, THREE.Material>();
       meshes(sc).forEach((m) => {
         const src = m.material as THREE.MeshStandardMaterial, name = src.name; let mt = M.get(name) ?? (out.includes(src) ? src : undefined);
         if (!mt) { const map = name.startsWith('yazi:') ? LEVHA() : doku[name] ?? null; mt = new THREE.MeshBasicMaterial({ name, map, color: map ? (name === 'kayalik' ? '#e6dccb' : '#ffffff') : src.color, lightMap: L, lightMapIntensity: Math.PI * LIGHT_SCALE, side: name === 'kiremit' || name === 'levha' ? THREE.DoubleSide : THREE.FrontSide }); M.set(name, mt); out.push(mt); }
-        m.material = mt;
+        m.material = mt; m.renderOrder = ONCE;
       });
     });
     return out;
-  }, [avlu, yol, tex, fresk, isik]);
+  }, [avlu, dogu, yol, tex, fresk, isik]);
   useEffect(() => () => mats.forEach((m) => m.dispose()), [mats]);
-  return <><primitive object={avlu} /><primitive object={yol} /></>;
+  return <><primitive object={avlu} /><primitive object={dogu} /><primitive object={yol} /></>;
 }
 
 /* ===================== tarama ve kayalık ===================== */
@@ -60,12 +71,12 @@ function tekrarsiz(m: THREE.MeshBasicMaterial, s1 = 0.31, s2 = 0.083) {
 const acik = (m: THREE.MeshBasicMaterial) => { m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = pow(diffuseColor.rgb, vec3(0.8));'); }; m.customProgramCacheKey = () => 'acik'; return m; };
 export function Kayalik({ tier }: { tier: Tier }) {
   const k = tier === 'low' ? '-kucuk' : '', yakin = useGlb('tarama-yakin'), uzak = useGlb('tarama-uzak'), kaya = useGlb('kaya'), at = useMaps({ yakin: `tarama-yakin${k}`, uzak: `tarama-uzak${k}` }, false), { kt } = useMaps({ kt: 'kaya' });
-  const mats = useMemo(() => {
+  const { mats, parca } = useMemo(() => {
     const M = [acik(new THREE.MeshBasicMaterial({ map: at.yakin, side: THREE.DoubleSide })), acik(new THREE.MeshBasicMaterial({ map: at.uzak, side: THREE.DoubleSide })), tekrarsiz(new THREE.MeshBasicMaterial({ map: kt, vertexColors: true, side: THREE.DoubleSide }))];
-    [yakin, uzak, kaya].forEach((s, i) => meshes(s).forEach((m) => { m.material = M[i]; })); return M;
+    return { mats: M, parca: [yakin, uzak, kaya].flatMap((s, i) => { s.updateMatrixWorld(true); return meshes(s).map((m) => parcala(m.geometry, M[i], m.matrixWorld, i === 2 ? 110 : 24, SONRA)); }) };
   }, [yakin, uzak, kaya, at, kt]);
-  useEffect(() => () => mats.forEach((m) => m.dispose()), [mats]);
-  return <><primitive object={yakin} /><primitive object={uzak} /><primitive object={kaya} /><KayaAgaclari kaya={kaya} n={tier === 'low' ? 220 : 620} /></>;
+  useEffect(() => () => { mats.forEach((m) => m.dispose()); parca.forEach(birak); }, [mats, parca]);
+  return <>{parca.map((g, i) => <primitive key={i} object={g} />)}<KayaAgaclari kaya={kaya} n={tier === 'low' ? 220 : 620} /></>;
 }
 
 /* ===================== arazi ===================== */
@@ -96,7 +107,9 @@ function patikaGeo() {
 export function Arazi({ tier }: { tier: Tier }) {
   const t = useMaps({ toprak: 'toprak', doseme: 'doseme' }), g = useMemo(() => araziGeo(tier), [tier]), p = useMemo(patikaGeo, []);
   const m = useMemo(() => { const q = new THREE.MeshBasicMaterial({ map: t.toprak, vertexColors: true }); q.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '{ float a = texture2D(map, vMapUv).g, b = texture2D(map, vMapUv.yx * 0.23 + 0.4).g; diffuseColor.rgb *= (a / 0.145) * mix(1.0, b / 0.145, 0.7); }'); }; return q; }, [t.toprak]);
-  return <><mesh geometry={g} material={m} /><mesh geometry={p}><meshBasicMaterial map={t.doseme} vertexColors side={THREE.DoubleSide} /></mesh></>;
+  const arazi = useMemo(() => parcala(g, m, new THREE.Matrix4(), 240), [g, m]);
+  useEffect(() => () => birak(arazi), [arazi]);
+  return <><primitive object={arazi} /><mesh geometry={p}><meshBasicMaterial map={t.doseme} vertexColors side={THREE.DoubleSide} /></mesh></>;
 }
 
 /* ===================== orman ===================== */
@@ -114,14 +127,21 @@ function kartMat(map: THREE.Texture) {
   return mat;
 }
 interface Agac { p: V3; h: number; t: number; b: number }
+/** Ağaçlar bölge bölge çizilir: bakılmayan yöndekiler hiç çizilmez */
+const BOLGE = 300;
 function Kartlar({ list }: { list: Agac[] }) {
   const { atlas } = useMaps({ atlas: 'orman-atlas' }, false);
   const obj = useMemo(() => {
-    const geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.475, 0), tile = new Float32Array(list.length * 2), mesh = new THREE.InstancedMesh(geo, kartMat(atlas), list.length), m = new THREE.Matrix4(), c = new THREE.Color();
-    list.forEach((a, i) => { tile[i * 2] = a.t % 4; tile[i * 2 + 1] = Math.floor(a.t / 4); mesh.setMatrixAt(i, m.makeScale(a.h * (i % 2 ? 1 : -1), a.h, 1).setPosition(...a.p)); mesh.setColorAt(i, c.setRGB(a.b, a.b, a.b * 0.96)); });
-    geo.setAttribute('aTile', new THREE.InstancedBufferAttribute(tile, 2)); (mesh.material as THREE.Material).side = THREE.DoubleSide; mesh.frustumCulled = false; return mesh;
+    const g = new THREE.Group(), mat = kartMat(atlas), m = new THREE.Matrix4(), c = new THREE.Color(), kume = new Map<string, Agac[]>(); mat.side = THREE.DoubleSide;
+    list.forEach((a) => { const k = `${Math.floor(a.p[0] / BOLGE)},${Math.floor(a.p[2] / BOLGE)}`; const L = kume.get(k); if (L) L.push(a); else kume.set(k, [a]); });
+    kume.forEach((L) => {
+      const geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.475, 0), tile = new Float32Array(L.length * 2), mesh = new THREE.InstancedMesh(geo, mat, L.length), kutu = new THREE.Box3(), v = new THREE.Vector3();
+      L.forEach((a, i) => { tile[i * 2] = a.t % 4; tile[i * 2 + 1] = Math.floor(a.t / 4); mesh.setMatrixAt(i, m.makeScale(a.h * (i % 2 ? 1 : -1), a.h, 1).setPosition(...a.p)); mesh.setColorAt(i, c.setRGB(a.b, a.b, a.b * 0.96)); const h = a.h * 0.55; kutu.expandByPoint(v.set(a.p[0] - h, a.p[1], a.p[2] - h)).expandByPoint(v.set(a.p[0] + h, a.p[1] + a.h, a.p[2] + h)); });
+      geo.setAttribute('aTile', new THREE.InstancedBufferAttribute(tile, 2)); mesh.boundingSphere = kutu.getBoundingSphere(new THREE.Sphere()); g.add(mesh);
+    });
+    return g;
   }, [list, atlas]);
-  useEffect(() => () => { obj.geometry.dispose(); (obj.material as THREE.Material).dispose(); obj.dispose(); }, [obj]);
+  useEffect(() => () => obj.children.forEach((o) => { const m = o as THREE.InstancedMesh; m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); }), [obj]);
   return <primitive object={obj} />;
 }
 /** Kayalığın çıkıntılarında ve üstünde tutunan ladinler */

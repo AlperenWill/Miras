@@ -12,7 +12,8 @@ Oyuncu orman patikasından tırmanır, su kemerinin yanındaki uzun merdiveni ç
 1. `npx vite-node scripts/blender/dump-sumela.ts > plan.json`: plan `site.ts`'ten okunur.
 2. `scripts/blender/sumela_tarama.py`: GeopilotXYZ'nin taramasını (CC BY 4.0, `docs/TARAMALAR.md`) metreye çevirir, brandaları ve avluyu çıkarır, 154 bin üçgene indirir.
 3. `scripts/sumela_fresk.cjs`, `scripts/sumela_doku.py`: freskler (kendi çizimimiz, yıpratılmış) ve taş dokuları.
-4. `scripts/blender/sumela_yapi.py`: önce `kaya` (komşu kayalık), sonra `pisir avlu` ve `pisir yol` (modeller + ışık haritası). `bak` denetim görüntüsü verir.
+4. `scripts/blender/sumela_yapi.py`: önce `kaya` (komşu kayalık), sonra `pisir avlu`, `pisir dogu` ve `pisir yol` (modeller + ışık haritası). `bak` denetim görüntüsü verir.
+   - `scripts/blender/sumela_kes.py`: `pisir` adımından önce `tarama-yakin.glb` içinden avlunun doğusundaki yapıları çıkarır; yerlerine `dogu` modeli gelir.
 5. `scripts/blender/sumela_agac_model.py`, `scripts/sumela_agac_atlas.py`: ladin, kayın, eğrelti.
 6. `scripts/sumela_paket.py`: hepsini `public/sumela/` altına yazar.
 
@@ -35,5 +36,6 @@ Not: Sayfalar çalışma ortamından açılamadı; bilgiler arama sonuçlarında
 ## Neyin kaynağı ne
 - **Taramadan:** vadiye bakan cephe, teraslar, sağdaki yapılar, kayalık ve yerleşim.
 - **Fotoğraflara göre modellendi:** avlu, kaya kilisesinin cephesi ve şapel çıkması, çeşme, sol sıradaki yapılar, kapı, merdivenler, su kemeri. Taramada bu bölümü restorasyon brandaları kapatıyordu.
+- **Tarama planına göre modellendi:** avlunun doğusundaki yapılar (`dogu.glb`). Tarama yakından erimiş görünüyordu ve şantiye hâlindeydi. Yerleri ve yaklaşık yükseklikleri taramadan okundu; duvar örgüsü, kapı, pencere, çatı ve bacalar temsilîdir, fotoğrafla doğrulanmadı.
 - **Kestirim:** ölçek (kat aralığı ~3 m olacak biçimde seçildi) ve buna bağlı bütün uzunluklar.
 - **Temsilî:** fresk sahneleri (kendi çizimimiz; gerçek sahnelerin yeri ve sırası değildir), kilisenin iç düzeni ve eşyası, patikanın biçimi, vadinin derinliği (~250 m), taramanın iki yanındaki kayalık, ağaçların yeri.
