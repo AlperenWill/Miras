@@ -14,11 +14,12 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import { Bloom, EffectComposer, HueSaturation, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { Effect, ToneMappingMode } from 'postprocessing';
+import { Effect, ToneMappingMode, type EffectComposer as EfektZinciri } from 'postprocessing';
 import { create } from 'zustand';
 import { Controls, EndSheet, GameMenu, Hint as HudHint, HudTheme, IconButton, InfoSheet, Objective, StartSheet, TopRow } from '../shared/hud/Hud';
 import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
 import { Akici } from '../shared/Akici';
+import { EfektDerle } from '../shared/EfektDerle';
 import { ArrowLeft, DoorOpen, Footprints, MessageCircle, Move, Music, Search, Sun } from 'lucide-react';
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
@@ -105,6 +106,7 @@ function Game({ onExit }: { onExit: () => void }) {
   const prof0 = useMemo(() => profile(tier, saver), [tier, saver]);
   const prof = useMemo(() => (xr ? { ...prof0, bloom: false, ao: false } : prof0), [prof0, xr]);
   useMemo(() => setMarbleRes(prof.tier === 'low' ? 512 : 1024), [prof.tier]);
+  const efekt = useRef<EfektZinciri>(null);
   const [stage, setStage] = useState(0);            // aşamalı yükleme: 0 kabuk, 1 sütun/galeri, 2 ayrıntı
   const S = useAya();
   const exposure = useMemo(() => new ExposureEffect(), []);
@@ -189,9 +191,9 @@ function Game({ onExit }: { onExit: () => void }) {
         <Suspense fallback={null}>
           <World prof={prof} stage={stage} exposure={exposure} />
           <GameVR opts={vrOpts(enter, inspect, closeCard, talkGuide, start)} />
-          {prof.bloom && (
+          {prof.bloom && (<>
             // N8AO normalleri derinlikten çıkarır: ayrı normal geçişi (sahneyi bir kez daha çizmek) gerekmez
-            <EffectComposer multisampling={0}>
+            <EffectComposer ref={efekt} multisampling={0}>
               {prof.ao ? (prof.tier === 'high'
                 ? <N8AO aoRadius={3.5} intensity={3} distanceFalloff={1.2} aoSamples={16} denoiseSamples={8} denoiseRadius={12} halfRes />
                 : <N8AO aoRadius={3.2} intensity={2.8} distanceFalloff={1.2} aoSamples={8} denoiseSamples={4} denoiseRadius={12} halfRes />) : <></>}
@@ -202,7 +204,8 @@ function Game({ onExit }: { onExit: () => void }) {
               <HueSaturation saturation={-0.1} />
               <Vignette darkness={0.55} offset={0.3} />
             </EffectComposer>
-          )}
+            <EfektDerle key={prof.tier} efekt={efekt} />
+          </>)}
         </Suspense>
       </Canvas>
 
@@ -263,7 +266,7 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
       {/* İç–dış geçişinde ışık sayısı ve gölge ayarları sabit kalır (yalnızca şiddet/görünürlük değişir):
           ışık eklemek/çıkarmak bütün shader'ları yeniden derletir ve kapıdan girerken oyun donardı */}
       <group visible={sky}><Sky sunPosition={new THREE.Vector3(...sunVector(hour)).multiplyScalar(1000).toArray()} turbidity={3.2} rayleigh={1.2} mieCoefficient={0.003} mieDirectionalG={0.8} distance={800} /></group>
-      <Lighting hour={hour} shadows={prof.shadows} focus={zone === 'apsis' ? 1 : 0.15} outside={outside} />
+      <Lighting hour={hour} shadows={prof.shadows} focus={zone === 'apsis' ? 1 : 0.15} outside={outside} tier={prof.tier} />
       <OutdoorSun hour={hour} shadows={prof.shadows} outside={outside} />
       <Outside hi={prof.tier === 'high'} low={prof.low} outside={outside} />
       <Shell tier={prof.tier} detail={prof.tesserae} />

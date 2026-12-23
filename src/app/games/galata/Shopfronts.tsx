@@ -111,3 +111,6 @@ export function PlazaTrees({ list, shadows }: { list: [number, number, number][]
   useEffect(() => () => group.children.forEach((c) => ((c as THREE.Mesh).material as THREE.Material).dispose()), [group]);
   return <primitive object={group} />;
 }
+
+// sırayla değil birlikte insinler: useGLTF ve useTexture bileşende birbirini bekler
+useGLTF.preload(URL_D + 'cephe.glb', false); useGLTF.preload(URL_A + 'agac.glb', false); useTexture.preload(URL_D + 'onden.webp'); useTexture.preload(URL_A + 'yaprak.webp');

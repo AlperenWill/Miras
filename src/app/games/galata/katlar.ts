@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { KAT_URL, dokularHazir } from './katTextures';
 import { giydir } from './katMalzeme';
 import { dunya } from './dunya';
+import { kuleBekle } from './acilis';
 
 interface Kat { kok: THREE.Group; birak: () => void }
 const yuklu = new Map<number, Kat>(), bekleyen = new Map<number, Promise<void>>();
@@ -37,7 +38,7 @@ export function katHazirla(n: number, once = false): Promise<void> {
   if (once) hedef = n;
   if (yuklu.has(n)) return Promise.resolve();
   const b = bekleyen.get(n); if (b) return once ? b.then(() => (yuklu.has(n) ? undefined : katHazirla(n, true))) : b;   // sıradayken vazgeçilmiş olabilir
-  const is = async () => { const O = ortam; if (!O || yuklu.has(n) || (!once && n !== hedef && !yakin(istenen).includes(n))) return; const k = await kur(n); if (ortam !== O) { k.birak(); return; } yuklu.set(n, k); dunya.katlar.set(n, k.kok); bosalt(); };
+  const is = async () => { if (!once) await kuleBekle(); const O = ortam; if (!O || yuklu.has(n) || (!once && n !== hedef && !yakin(istenen).includes(n))) return; const k = await kur(n); if (ortam !== O) { k.birak(); return; } yuklu.set(n, k); dunya.katlar.set(n, k.kok); bosalt(); };
   const p = (once ? is() : sira.then(is)).finally(() => bekleyen.delete(n)); if (!once) sira = p.catch(() => {});
   bekleyen.set(n, p); return p;
 }

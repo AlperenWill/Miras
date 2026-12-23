@@ -10,6 +10,7 @@ import { dunya } from './dunya';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { isWater } from './panorama';
 import { terrainY } from './Skyline';
+import { kuleBekle } from './acilis';
 
 export const ROADS_URL = `${import.meta.env.BASE_URL}galata-kulesi/galata-yollar.bin`;
 interface Yol { k: number; p: [number, number][] }
@@ -72,7 +73,7 @@ function Cars({ roads, moving, parked }: { roads: Yol[]; moving: number; parked:
 let cache: Promise<ArrayBuffer> | null = null;
 export default function Roads({ blocks }: { blocks: number }) {
   const [roads, setRoads] = useState<Yol[] | null>(null);
-  useEffect(() => { let dead = false; (cache ??= fetch(ROADS_URL).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })).then((b) => { if (!dead) setRoads(parseRoads(b)); }).catch(() => { cache = null; }); return () => { dead = true; }; }, []);
+  useEffect(() => { let dead = false; (cache ??= kuleBekle().then(() => fetch(ROADS_URL)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })).then((b) => { if (!dead) setRoads(parseRoads(b)); }).catch(() => { cache = null; }); return () => { dead = true; }; }, []);
   const low = blocks < 1100, S = useMemo(() => (roads ? { geo: buildRoads(roads, low ? 1600 : 3000), mat: new THREE.MeshStandardMaterial({ map: roadTexture(), roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) } : null), [roads, low]);
   useEffect(() => () => { S?.geo.dispose(); S?.mat.map?.dispose(); S?.mat.dispose(); }, [S]);
   return S && roads ? <><mesh geometry={S.geo} material={S.mat} /><Cars roads={roads} moving={low ? 80 : 260} parked={low ? 200 : 900} /></> : null;
