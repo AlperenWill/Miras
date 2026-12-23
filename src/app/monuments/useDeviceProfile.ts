@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { initialTier } from '../games/shared/hud/settings';
 import { useMonumentStore } from './store';
 
 export const supportsWebGL = (() => {
@@ -20,7 +21,7 @@ export function useDeviceProfile() {
   const [portrait, setPortrait] = useState(() => window.innerHeight > window.innerWidth);
   useEffect(() => {
     const st = useMonumentStore.getState();
-    st.setQuality(pinnedQuality ?? (isMobile ? 'medium' : 'high'));
+    st.setQuality(initialTier());
     const onResize = () => setPortrait(window.innerHeight > window.innerWidth);
     window.addEventListener('resize', onResize);
     let battery: any, off = false;

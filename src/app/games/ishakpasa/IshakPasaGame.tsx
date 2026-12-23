@@ -5,13 +5,15 @@
  * (kendiliğinden açılmaz): 3×3 parçayı dokunarak çevir, motifi tamamla. Tamamlanan motif saraydaki panoya oturur ve bilgi kartı açılır.
  * KAMERA: birinci şahıs, rotaya kilitli (Troya, Ani ile aynı şema). Bulmaca açıkken yürüme durur.
  */
+import { useTier } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
 import { CollideRoot } from '../shared/collide';
 import { moveSpeed } from '../shared/speed';
 import { PHOTOS } from './photos';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor, Sky } from '@react-three/drei';
+import { Sky } from '@react-three/drei';
 import { create } from 'zustand';
 import { ChevronRight, Footprints, MousePointer2, Puzzle, Sparkles, X } from 'lucide-react';
 import { GameVR } from '../shared/xr/GameVR';
@@ -22,7 +24,7 @@ import { Clouds, Sun } from '../shared/scenery';
 import { LookCrosshair } from '../shared/mouseLook';
 import { Boulders, Grass, Mountain, OldFortress, Palace, Panel, SUN_DIR, Terrain, useMats } from './IshakModels';
 import { motifURL } from './motif';
-import { Controls, EndCard, GameMenu, Hint, HudTheme, InfoCard, InteractPrompt, NavRail, Objective, StopList, TitleCard, TopBar, WalkAudio, useAudioSettings, WikiFallback, detectTier, dprFor, newLive, pinned, stepWalk, supportsWebGL, useWalkInput, wrapA, type CamState, type Tier } from '../shared/walkKit';
+import { Controls, EndCard, GameMenu, Hint, HudTheme, InfoCard, InteractPrompt, NavRail, Objective, StopList, TitleCard, TopBar, WalkAudio, useAudioSettings, WikiFallback, dprFor, newLive, stepWalk, supportsWebGL, useWalkInput, wrapA, type CamState, type Tier } from '../shared/walkKit';
 
 const audio = new WalkAudio({ freq: 380, gain: 0.1 }, 'male');
 interface S { started: boolean; listOpen: boolean; done: string[]; near: Stop | null; puzzle: Stop | null; tiles: number[]; card: Stop | null; muted: boolean; endShown: boolean; set: (p: Partial<S>) => void }
@@ -40,7 +42,7 @@ export default function IshakPasaGame({ onExit }: { onExit: () => void }) {
   return <Game onExit={onExit} />;
 }
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier, setTier] = useState<Tier>(detectTier), S = useDb();
+  const [tier, indir] = useTier(), S = useDb();
   useAudioSettings(audio);
   useEffect(() => () => { audio.dispose(); useDb.setState(INITIAL); Object.assign(live, newLive()); nav.to = null; nav.turn = 0; }, []);
   const close = useCallback(() => { useDb.getState().set({ card: null }); audio.hush(); }, []);
@@ -60,7 +62,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <HudTheme theme={THEME}>
       <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }} camera={{ fov: 62, near: 0.1, far: 6000, position: [120, 30, 90] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.72; }}>
-        {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+        <Akici tier={tier} indir={indir} />
         <Suspense fallback={null}><World tier={tier} done={S.done} /><SkyEnvironment sky="#d3e2ee" sun="#ffe6c6" ground="#a8956a" sunDir={[0.55, 0.5, 0.67]} /><Polish tier={tier} /><CollideRoot /><GameVR opts={vrOpts(tap, close)} /></Suspense>
       </Canvas>
       <TopBar onExit={onExit} objective={S.started ? <Objective icon={<Sparkles size={15} />} label={nextStop ? `Sıradaki: ${nextStop.name}` : 'Bütün nakışlar onarıldı'} done={S.done.length} total={STOPS.length} /> : undefined} menu={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onRestart={restart} onExit={onExit} />} />

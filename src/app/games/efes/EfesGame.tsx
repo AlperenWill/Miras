@@ -18,10 +18,11 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
-import { PerformanceMonitor, Sky } from '@react-three/drei';
+import { Sky } from '@react-three/drei';
 import { create } from 'zustand';
 import { Controls, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, StartSheet, EndSheet, TopRow, Objective } from '../shared/hud/Hud';
-import { useSettings } from '../shared/hud/settings';
+import { useSettings, useTier, dprFor } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
 import { ChevronsRight, Footprints, MousePointer2 } from 'lucide-react';
 import { ArrowLeft, Hourglass, Landmark } from 'lucide-react';
 import { ODEON, ROUTE_LEN, THEATRE, WINDOWS, nextUnseen, routeAt, type Window } from './site';
@@ -33,13 +34,6 @@ import { Polish, SkyEnvironment } from '../shared/Polish';
 
 type Tier = 'low' | 'medium' | 'high';
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
-const pinned = (() => { const q = new URLSearchParams(location.search).get('q'); return q === 'low' || q === 'medium' || q === 'high' ? (q as Tier) : null; })();
-function detectTier(): Tier {
-  if (pinned) return pinned;
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4) return 'low';
-  return matchMedia('(pointer: coarse)').matches ? 'medium' : 'high';
-}
 const WALK = () => moveSpeed(), EYE = 1.65;
 
 /* ---------- ses (Web Audio, sentez): ağustos böcekleri, rüzgâr, mermerde ayak sesi, pencere tınısı ---------- */
@@ -80,7 +74,7 @@ export default function EfesGame({ onExit }: { onExit: () => void }) {
 }
 
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier, setTier] = useState<Tier>(detectTier), [saver, setSaver] = useState(() => location.search.includes('saver'));
+  const [tier, indir] = useTier(), [saver, setSaver] = useState(() => location.search.includes('saver'));
   const look = useMouseLook((dx, dy) => { live.yaw -= dx * LOOK_YAW; live.pitch = THREE.MathUtils.clamp(live.pitch - dy * LOOK_PITCH, -1, 0.9); }, () => { const s = useDb.getState(); return s.started && !s.card; });
   const S = useDb();
   const keys = useRef(new Set<string>()), drag = useRef<{ id: number; x: number; y0: number; y: number; mouse: boolean } | null>(null), lastTap = useRef(0);
@@ -120,9 +114,9 @@ function Game({ onExit }: { onExit: () => void }) {
     <div className="fixed inset-0 select-none overflow-hidden bg-[#cfe3ee] text-white" style={{ touchAction: 'none' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <HudTheme theme={THEME}>
       <LookCrosshair locked={look.locked} />
-      <Canvas dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high', powerPreference: 'high-performance' }} camera={{ fov: 62, near: 0.1, far: 900, position: [110, 20, 20] }}
+      <Canvas dpr={dprFor(tier)} gl={{ antialias: tier === 'high', powerPreference: 'high-performance' }} camera={{ fov: 62, near: 0.1, far: 900, position: [110, 20, 20] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.0; }}>
-        {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+        <Akici tier={tier} indir={indir} />
         <Suspense fallback={null}><World tier={tier} saver={saver} /><SkyEnvironment sky={'#cfe3ee'} sun={'#fff2dc'} ground={'#c9b88e'} sunDir={[0.8, 0.6, 0.4]} /><Polish tier={tier} saver={saver} /><CollideRoot /><GameVR opts={vrOpts(openWin, close)} /></Suspense>
       </Canvas>
 

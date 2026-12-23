@@ -8,11 +8,12 @@ import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor, Sky } from '@react-three/drei';
+import { Sky } from '@react-three/drei';
 import { create } from 'zustand';
 import { BrickWall, Footprints, MousePointer2, Search } from 'lucide-react';
 import { Controls, EndSheet, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, Modal, Objective, StartSheet, Toast, TopRow } from '../shared/hud/Hud';
-import { adaptive, initialTier, useSettings } from '../shared/hud/settings';
+import { useSettings, useTier, dprFor } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
 import { Joystick } from '../shared/Joystick';
@@ -49,7 +50,7 @@ function pick(p: Patch, key: string, d: Dir) {
 }
 
 export default function CizreGame({ onExit }: { onExit: () => void }) {
-  const [tier, setTier] = useState<Tier>(() => initialTier());
+  const [tier, indir] = useTier();
   const S = useCiz(), G = useSettings();
   const stick = useRef({ x: 0, y: 0 });
   const reset = () => { Object.assign(live, { x: START.at[0], z: START.at[1], speed: 0 }); live.view.yaw = START.yaw; live.view.pitch = 0.04; };
@@ -90,10 +91,10 @@ export default function CizreGame({ onExit }: { onExit: () => void }) {
   return (
     <div className="fixed inset-0 select-none overflow-hidden bg-[#eee4d6] text-white" style={{ touchAction: 'none' }} {...fpl.handlers}>
       <HudTheme theme={THEME}>
-        <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }}
+        <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }}
           camera={{ fov: FOV, near: 0.05, far: 3000, position: [START.at[0], groundY() + EYE, START.at[1]] }}
           onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.85; }}>
-          {adaptive(G) && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+          <Akici tier={tier} indir={indir} />
           <Suspense fallback={null}>
             <World tier={tier} />
             <Controller stick={stick} />

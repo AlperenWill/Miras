@@ -2,9 +2,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
+// @ts-expect-error tür bildirimi olmayan küçük derleme eklentisi
+import { dosyaEklentisi } from './scripts/dosya-eklentisi.mjs';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), dosyaEklentisi()],
   build: {
     target: 'es2020',
     rollupOptions: {

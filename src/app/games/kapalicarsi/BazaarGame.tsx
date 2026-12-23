@@ -14,12 +14,12 @@ import { WALK_SPEED, moveSpeed } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor } from '@react-three/drei';
 import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { create } from 'zustand';
 import { Controls, GameMenu, HudTheme, IconButton, StartSheet, EndSheet, TopRow, Objective } from '../shared/hud/Hud';
-import { useSettings } from '../shared/hud/settings';
+import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
 import { Footprints, MousePointer2 } from 'lucide-react';
 import { ArrowLeft, BookOpen, Check, DoorOpen, LogOut, MessageCircle, Moon, RefreshCw, Search, Sun, X } from 'lucide-react';
 import { TRADE_LABEL, freshSeed, generate, nearestEsnaf, nearestShop, nodeSquares, shopAtDoor, slide, streetAt, walkable, type Layout, type V2 } from './ProceduralStreetGenerator';
@@ -36,13 +36,6 @@ import { LOOK_PITCH, LOOK_YAW, LookCrosshair, useMouseLook } from '../shared/mou
 /* ---------- cihaz profili ---------- */
 type Tier = 'low' | 'medium' | 'high';
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
-const pinned = (() => { const q = new URLSearchParams(location.search).get('q'); return q === 'low' || q === 'medium' || q === 'high' ? (q as Tier) : null; })();
-function detectTier(): Tier {
-  if (pinned) return pinned;
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4) return 'low';
-  return matchMedia('(pointer: coarse)').matches ? 'medium' : 'high';
-}
 /** Kademe → ayarlar. NPC sayısı: yüksek 560, orta 400, düşük 220, pil tasarrufu 100 */
 const profile = (t: Tier, saver: boolean) => ({
   tier: t, saver, npc: saver ? 100 : t === 'high' ? 560 : t === 'medium' ? 400 : 220, nearCap: t === 'low' ? 24 : 48, bloom: !saver && t !== 'low', shafts: !saver && t !== 'low', fog: !saver,
@@ -73,7 +66,7 @@ export default function BazaarGame({ onExit }: { onExit: () => void }) {
 }
 
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier, setTier] = useState<Tier>(detectTier), [saver, setSaver] = useState(false);
+  const [tier, indir] = useTier(), [saver, setSaver] = useState(false);
   const look = useMouseLook((dx, dy) => { live.yaw -= dx * LOOK_YAW; live.pitch = THREE.MathUtils.clamp(live.pitch - dy * LOOK_PITCH, -0.6, 0.9); live.autoYaw = null; }, () => { const s = useBz.getState(); return s.phase === 'street' && s.esnaf === null && !s.notebook; });
   const xrOn = useXr((s) => s.on);
   const prof0 = useMemo(() => profile(tier, saver), [tier, saver]);
@@ -156,9 +149,9 @@ function Game({ onExit }: { onExit: () => void }) {
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <HudTheme theme={THEME}>
       <LookCrosshair locked={look.locked} />
-      <Canvas key={`${S.seed}-${S.night}`} dpr={prof.dpr} gl={{ antialias: prof.tier === 'high', powerPreference: 'high-performance' }} camera={{ fov: 70, near: 0.05, far: 160 }}
+      <Canvas key={`${S.seed}-${S.night}`} dpr={dprOlcekli(prof.dpr)} gl={{ antialias: prof.tier === 'high', powerPreference: 'high-performance' }} camera={{ fov: 70, near: 0.05, far: 160 }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }}>
-        {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+        <Akici tier={tier} indir={indir} dpr={prof.dpr} />
         <Suspense fallback={null}>
           <World L={p} prof={prof} night={S.night} />
           <GameVR opts={vrOpts({ talk, enterShop, exitShop, choose, start })} />

@@ -3,6 +3,7 @@
  *  - Oyunun renderer'ı three.js'in __THREE_DEVTOOLS__ kancasıyla yakalanır; sahne ve kamera render çağrısından okunur.
  *  - Oyuncunun çevresindeki örgülerin salt okunur bir kopyası (aynı köşe verisi) çarpışma için kullanılır; oyunun nesneleri değişmez.
  *  - İnsanlar oyunun sahnesine tek bir grup olarak eklenir; ışını geçirir, oyunun tıklamalarına karışmaz.
+ * Oyun takılıyorsa çizim çözünürlüğünü de kademeli küçültür (akici).
  * Herhangi bir hata olursa insanlar kapanır, oyun sürer.
  */
 import * as THREE from 'three';
@@ -13,7 +14,7 @@ import type { Ziyaretci } from '../yer/ziyaretci';
 import { Yayilim } from './yayilim';
 import { yerlestir } from './yerlestir';
 
-type Cizici = { isWebGLRenderer?: boolean; render: (s: THREE.Scene, c: THREE.Camera) => void };
+type Cizici = { isWebGLRenderer?: boolean; xr?: { isPresenting: boolean }; getPixelRatio?: () => number; setPixelRatio?: (v: number) => void; render: (s: THREE.Scene, c: THREE.Camera) => void };
 const W = window as unknown as { __THREE_DEVTOOLS__?: EventTarget; __ziyaret?: Ziyaretci[]; __ziyaretBak?: [number, number, number] }, Q = new URLSearchParams(location.search), DEBUG = Q.has('debug');
 const not = (m: string) => { if (DEBUG) (W as unknown as { __zNot: string }).__zNot = m; };
 // r159 öncesi three.js (şehir atlasları) köşe verisinde bu alanı bekler
@@ -80,8 +81,21 @@ function kare(s: THREE.Scene, c: THREE.PerspectiveCamera) {
   if (!kur) { if (t < sonraki) return; kur = hazirla(s); }
   son = t + Math.max(3, Math.min(40, (t - onceki) * 0.15)); onceki = t; do { if (kur.next().done) { kur = null; kokVer(null); sonraki = t + 4000; break; } } while (performance.now() < son);
 }
+/** Kare hızı iki ölçümde de 26'nın altındaysa çözünürlük dörtte bir küçülür (en çok üç kez, en az 0,5). ?q= verilmişse karışmaz */
+function akici(r: Cizici) {
+  let once = 0, sure = 0, n = 0, kotu = 0, kez = 0, bekle = 8000;
+  return () => {
+    const t = performance.now(), dt = t - once; if (dt < 4) return; once = t;   // aynı karedeki ikinci çizim sayılmaz
+    if (dt > 1000 || document.hidden || r.xr?.isPresenting) { sure = n = 0; return; }
+    if (bekle > 0) { bekle -= dt; return; }
+    sure += dt; n++; if (sure < 2500) return; const hiz = (n * 1000) / sure; sure = n = 0; if (hiz >= 26) { kotu = 0; return; }
+    if (++kotu < 2 || kez >= 3 || !r.getPixelRatio || !r.setPixelRatio) return; const v = r.getPixelRatio(); kotu = 0; kez++; bekle = 3000; if (v > 0.5) r.setPixelRatio(Math.max(0.5, v * 0.75));
+  };
+}
 function sar(r: Cizici) {
+  const olc = Q.has('q') ? null : akici(r);
   const asil = r.render; r.render = function (this: Cizici, s, c) {
+    olc?.();
     if (!kapali && s?.isScene && (c as THREE.PerspectiveCamera)?.isPerspectiveCamera) try { kare(s, c as THREE.PerspectiveCamera); } catch (e) { kapali = true; try { kaldir(); } catch { /* oyun sürsün */ } console.warn('ziyaretçiler kapatıldı', e); }
     if (!S || s !== sahne) return asil.call(this, s, c);
     try { return asil.call(this, s, c); } catch (e) { kapali = true; kaldir(); console.warn('ziyaretçiler kapatıldı', e); return asil.call(this, s, c); }

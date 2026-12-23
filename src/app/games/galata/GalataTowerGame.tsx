@@ -18,7 +18,8 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ArrowUpDown, Binoculars, Coffee, Eye, Flashlight, Footprints, Landmark, MousePointer2, Play, Search, Wind } from 'lucide-react';
 import { ActionDock, Controls, EndSheet, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, Objective, RoundAction, StartSheet, TopRow } from '../shared/hud/Hud';
-import { useSettings } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
+import { dprOlcekli, useSettings } from '../shared/hud/settings';
 import { LOOK_PITCH, LOOK_YAW, LookCrosshair, useMouseLook } from '../shared/mouseLook';
 import { Joystick } from '../shared/Joystick';
 import { CHAPTERS, CHAPTER_LABEL, useGalata, type Chapter } from './store';
@@ -217,8 +218,9 @@ function Game({ onExit }: { onExit: () => void }) {
   return (
     <div className="fixed inset-0 select-none overflow-hidden bg-black" style={{ touchAction: 'none' }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
       <HudTheme theme={THEME}>
-      <Canvas shadows={device.shadows} dpr={device.dpr} gl={{ antialias: device.antialias, powerPreference: 'high-performance' }}
+      <Canvas shadows={device.shadows} dpr={dprOlcekli(device.dpr)} gl={{ antialias: device.antialias, powerPreference: 'high-performance' }}
         camera={{ fov: 50, near: 0.1, far: 40000, position: [60, 30, 60] }} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }}>
+        <Akici tier={device.tier} indir={device.indir} dpr={device.dpr} />
         <Suspense fallback={null}>
           {/* tek dünya: bir kez kurulur, bölüm değişince yalnızca görünürlük değişir (dunya.ts) */}
           <group ref={(o) => { dunya.disari = o; }}>

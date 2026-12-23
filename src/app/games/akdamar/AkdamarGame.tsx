@@ -7,19 +7,21 @@
  *   kabartmayı bul ve dokun. Doğru sahne bilgi kartını açar; yanlışta hangi sahneye dokunduğun söylenir.
  * Öteki oyunlarla tutarlılık: ?q=, ?debug (__akdamar), tr-TR sesli okuma (rehber kadın sesi), WebGL yoksa Vikipedi yedeği.
  */
+import { useTier } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
 import { WALK_SPEED } from '../shared/speed';
 import { PHOTOS } from './photos';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor, Sky } from '@react-three/drei';
+import { Sky } from '@react-three/drei';
 import { create } from 'zustand';
 import { Anchor, ChevronRight, Move, Search, Ship } from 'lucide-react';
 import { ISLAND, LAKE_LIMIT, PIER, RELIEFS, START, TARGETS, arrived, autoRudder, reliefPos, stepBoat, type Boat, type Relief, type Scene } from './site';
 import { Polish, SkyEnvironment } from '../shared/Polish';
 import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
 import { CHURCH_R, islandHeight } from './site';
-import { Controls, EndCard, GameMenu, Hint, HudTheme, InfoCard, NavRail, Objective, StopList, TitleCard, TopBar, WalkAudio, useAudioSettings, WikiFallback, detectTier, dprFor, pinned, supportsWebGL, wrapA, type Tier } from '../shared/walkKit';
+import { Controls, EndCard, GameMenu, Hint, HudTheme, InfoCard, NavRail, Objective, StopList, TitleCard, TopBar, WalkAudio, useAudioSettings, WikiFallback, dprFor, supportsWebGL, wrapA, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { AlmondTrees, BoatMesh, Church, Grass, Island, Khachkars, Lake, Pier, SUN_DIR, Shore, ShoreRocks, boatRef, useMats } from './AkdamarModels';
 
@@ -38,7 +40,7 @@ export default function AkdamarGame({ onExit }: { onExit: () => void }) {
   return <Game onExit={onExit} />;
 }
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier, setTier] = useState<Tier>(detectTier), S = useDb();
+  const [tier, indir] = useTier(), S = useDb();
   const keys = useRef(new Set<string>()), drag = useRef<{ id: number; x: number; y: number; mouse: boolean } | null>(null);
   useAudioSettings(audio);
   useEffect(() => () => { audio.dispose(); useDb.setState(INITIAL); Object.assign(live, { boat: newBoat(), rudder: 0, orbit: Math.PI, radius: 20, auto: false, orbitTo: null }); }, []);
@@ -74,7 +76,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <HudTheme theme={THEME}>
       <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }} camera={{ fov: 58, near: 0.3, far: 6000, position: [-60, 20, 560] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.75; }}>
-        {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+        <Akici tier={tier} indir={indir} />
         <Suspense fallback={null}><World tier={tier} onPick={pick} /><SkyEnvironment sky="#cfe2ee" sun="#fff0dc" ground="#5e7a82" sunDir={[-0.5, 0.62, 0.6]} /><Polish tier={tier} /><GameVR opts={vrOpts(pick, close)} /></Suspense>
       </Canvas>
       <TopBar onExit={onExit} objective={S.phase === 'title' ? undefined : <Objective icon={S.phase === 'boat' ? <Anchor size={15} /> : <Search size={15} />} label={S.phase === 'boat' ? `Adaya geç · iskeleye ${Math.max(0, Math.round(S.dist))} m` : next ? next.clue : 'Bütün sahneleri buldun'} done={S.found.length} total={TARGETS.length} />} menu={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onRestart={restart} onExit={onExit} />} />

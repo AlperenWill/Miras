@@ -59,3 +59,11 @@ Zip'li oyunlara mutlaka "haritaya dön" seçeneği eklenir: `href="../harita"`. 
 `npm test` içindeki `tests/playables.test.ts` şunları denetler:
 - her kaydın miras verisinde karşılığı var mı, il ve konum tutuyor mu;
 - uygulama rotası ya da `public/` dosyası gerçekten var mı.
+
+## Performans
+
+- **Kalite:** `useTier()` cihazın belleğine, çekirdeğine ve ekran kartının adına bakar. Gömülü ekran kartlarında düşük ya da orta kaliteyle başlar.
+- **Takılma:** `<Akici />` kare hızı düşünce kaliteyi, en düşük kalitede de çözünürlüğü indirir ve cihaz için bir hafta hatırlar. Her oyunun Canvas'ında bulunmalıdır.
+- **Açılış:** `<Akici />` gölgelendiricileri topluca derletir. Hazır olmayan malzeme çizilmez, sayfa donmaz.
+- **Dosyalar:** derlemede `.glb` ve `.bin` dosyalarının `.gz` kopyası yazılır, adreslere içerik sürümü eklenir (`scripts/dosya-eklentisi.mjs`, `src/app/dosya.ts`). Kodda ayrıca bir şey yapmak gerekmez.
+- **Paketli (zip) oyunlar:** `miras-insan/insan.js` takılınca çözünürlüğü küçültür.

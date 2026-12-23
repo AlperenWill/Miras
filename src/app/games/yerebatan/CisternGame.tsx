@@ -19,21 +19,15 @@ import { cisternAudio } from './AudioManager';
 import { GameVR, useXr } from '../shared/xr/GameVR';
 import { walkable } from './cistern';
 import { Controls, GameMenu, HudTheme, Objective, StartSheet, TopRow } from '../shared/hud/Hud';
-import { useSettings } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
+import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
 import { Footprints, MousePointer2, Move } from 'lucide-react';
 
 /* ---------- cihaz ---------- */
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 const isTouch = typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
-function detectTier(): Tier {
-  const q = new URLSearchParams(location.search).get('q');
-  if (q === 'low' || q === 'medium' || q === 'high') return q;
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4) return 'low';
-  return isTouch ? 'medium' : 'high';
-}
 function useDevice() {
-  const [tier] = useState(detectTier), [saver, setSaver] = useState(false);
+  const [tier, indir] = useTier(), [saver, setSaver] = useState(false);
   useEffect(() => {
     type B = EventTarget & { level: number; charging: boolean }; let b: B | null = null;
     const check = () => b && setSaver(b.level < 0.2 && !b.charging);
@@ -41,7 +35,7 @@ function useDevice() {
     return () => { b?.removeEventListener('levelchange', check); b?.removeEventListener('chargingchange', check); };
   }, []);
   const t: Tier = saver ? 'low' : tier;
-  return { tier: t, shadows: t !== 'low', dpr: (t === 'low' ? 1 : t === 'medium' ? [1, 1.4] : [1, 1.75]) as number | [number, number], antialias: t !== 'low' };
+  return { tier: t, indir, shadows: t !== 'low', dpr: (t === 'low' ? 1 : t === 'medium' ? [1, 1.4] : [1, 1.75]) as number | [number, number], antialias: t !== 'low' };
 }
 const SENS_KEY = 'miras-yerebatan-sens';
 const loadSens = () => { try { const v = Number(localStorage.getItem(SENS_KEY)); return v >= 0.3 && v <= 2.5 ? v : 1; } catch { return 1; } };
@@ -119,9 +113,10 @@ function Game({ onExit }: { onExit: () => void }) {
   return (
     <div ref={wrap} className="fixed inset-0 select-none overflow-hidden bg-[#140b07] text-white" style={{ touchAction: 'none' }}>
       <HudTheme theme={THEME}>
-      <Canvas shadows={dev.shadows} dpr={dev.dpr} gl={{ antialias: dev.antialias, powerPreference: 'high-performance' }}
+      <Canvas shadows={dev.shadows} dpr={dprOlcekli(dev.dpr)} gl={{ antialias: dev.antialias, powerPreference: 'high-performance' }}
         camera={{ fov: NORMAL_FOV, near: 0.05, far: FOG[dev.tier].far, position: [START.x, DECK_Y + EYE, START.z] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.1; }}>
+        <Akici tier={dev.tier} indir={dev.indir} dpr={dev.dpr} />
         <Suspense fallback={null}>
           <CisternFog tier={dev.tier} />
           <Columns tier={dev.tier} />

@@ -13,7 +13,6 @@ import { PHOTOS } from './photos';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
-import { PerformanceMonitor } from '@react-three/drei';
 import { create } from 'zustand';
 import { ArrowDown, ArrowLeft, ArrowUp, Flame, MapPin, Move, Search, Wind } from 'lucide-react';
 import { applyFp, useFpLook } from '../shared/fpLook';
@@ -22,7 +21,8 @@ import { ActionDock, Controls, EndSheet, Hint, Hud, InfoSheet, Objective, RoundA
 import { LANDING, LAYERS, SPOTS, START, TOWN, UCHISAR, heightAt, landed, layerAt, nearSpot, step, wind, type Balloon, type Spot } from './flight';
 import { speakTr } from '../shared/voice';
 import { Polish, SkyEnvironment } from '../shared/Polish';
-import { adaptive, initialTier, useSettings } from '../shared/hud/settings';
+import { useSettings, useTier, dprFor } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
 
 type Tier = 'low' | 'medium' | 'high';
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
@@ -59,8 +59,7 @@ export default function BalloonGame({ onExit }: { onExit: () => void }) {
   return <Game onExit={onExit} />;
 }
 function Game({ onExit }: { onExit: () => void }) {
-  const G = useSettings(), [tier, setTier] = useState<Tier>(() => initialTier()), S = useDb();
-  useEffect(() => { setTier(initialTier(G)); }, [G.quality, G.battery]);   // ayarlardan kalite değişince sahne yeniden kurulur
+  const G = useSettings(), [tier, indir] = useTier(), S = useDb();
   const keys = useRef(new Set<string>()), hold = useRef(0);
   useEffect(() => { audio.setMuted(G.muted); audio.setVolume(G.volume); if (!G.tts) audio.hush(); }, [G.muted, G.volume, G.tts]);
   useEffect(() => () => { audio.dispose(); useDb.setState(INITIAL); Object.assign(live, { b: { ...START }, input: 0, t: 0 }); Object.assign(live.view, { yaw: 0, pitch: -0.15 }); }, []);
@@ -83,9 +82,9 @@ function Game({ onExit }: { onExit: () => void }) {
 
   return (
     <div className="fixed inset-0 select-none overflow-hidden bg-[#f3c9a0]" style={{ touchAction: 'none' }} {...fpl.handlers}>
-      <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }} camera={{ fov: 55, near: 0.5, far: 2500, position: [60, 80, 220] }}
+      <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }} camera={{ fov: 55, near: 0.5, far: 2500, position: [60, 80, 220] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.95; }}>
-        {adaptive(G) && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+        <Akici tier={tier} indir={indir} />
         <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky={'#f3c9a0'} sun={'#ffc98a'} ground={'#d9b896'} sunDir={[0.8, 0.1, -0.6]} /><Polish tier={tier} /><GameVR opts={vrOpts(open, close)} /></Suspense>
       </Canvas>
       <Hud theme={THEME}>

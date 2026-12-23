@@ -14,7 +14,8 @@ import { ArrowLeft, Hand, MessageCircle, Move, Ship } from 'lucide-react';
 import { useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
 import { Controls, EndSheet, GameMenu, Hint as HudHint, HudTheme, Objective, StartSheet, TopRow } from '../shared/hud/Hud';
-import { useSettings } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
+import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
 import { Footprints } from 'lucide-react';
 import { PHASE_LABEL, useKiz, type Phase } from './store';
 import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
@@ -31,15 +32,8 @@ import { Water, type FoamRefs } from './Water';
 /* ---------- cihaz profili ---------- */
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 type Tier = 'low' | 'medium' | 'high';
-function detectTier(): Tier {
-  const q = new URLSearchParams(location.search).get('q');
-  if (q === 'low' || q === 'medium' || q === 'high') return q;
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4) return 'low';
-  return matchMedia('(pointer: coarse)').matches ? 'medium' : 'high';
-}
 function useDevice() {
-  const [tier] = useState(detectTier);
+  const [tier, indir] = useTier();
   const [saver, setSaver] = useState(false);
   useEffect(() => {
     type B = EventTarget & { level: number; charging: boolean }; let b: B | null = null;
@@ -49,9 +43,9 @@ function useDevice() {
   }, []);
   const t: Tier = saver ? 'low' : tier;
   return useMemo(() => ({
-    tier: t, shadows: t !== 'low', water: t === 'low' ? 96 : 160, blocks: t === 'low' ? 350 : t === 'medium' ? 700 : 1100,
+    tier: t, indir, shadows: t !== 'low', water: t === 'low' ? 96 : 160, blocks: t === 'low' ? 350 : t === 'medium' ? 700 : 1100,
     dpr: (t === 'low' ? 1 : t === 'medium' ? [1, 1.4] : [1, 1.75]) as number | [number, number], antialias: t !== 'low',
-  }), [t]);
+  }), [t, indir]);
 }
 
 const ORDER: Phase[] = ['vapur', 'yanasma', 'kule', 'teras', 'donus'];
@@ -148,8 +142,9 @@ function Game({ onExit }: { onExit: () => void }) {
     <div className="fixed inset-0 select-none overflow-hidden bg-[#bcd6e6] text-white" style={{ touchAction: 'none' }}
       {...fpl.handlers}>
       <HudTheme theme={THEME}>
-      <Canvas shadows={dev.shadows} dpr={dev.dpr} gl={{ antialias: dev.antialias, powerPreference: 'high-performance' }}
+      <Canvas shadows={dev.shadows} dpr={dprOlcekli(dev.dpr)} gl={{ antialias: dev.antialias, powerPreference: 'high-performance' }}
         camera={{ fov: 55, near: 0.1, far: 6000, position: [-60, 20, 60] }} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }}>
+        <Akici tier={dev.tier} indir={dev.indir} dpr={dev.dpr} />
         <Suspense fallback={null}>
           {(phase === 'baslangic' || phase === 'son') && <TitleScene dev={dev} />}
           {phase === 'vapur' && <FerryScene device={dev} onArrive={() => setArrived(true)} />}

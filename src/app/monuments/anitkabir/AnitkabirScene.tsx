@@ -1,14 +1,15 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { CameraControls, Environment, Html, PerformanceMonitor, Sky, useTexture } from '@react-three/drei';
+import { CameraControls, Environment, Html, Sky, useTexture } from '@react-three/drei';
 import { Bloom, EffectComposer, GodRays, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import CameraControlsImpl from 'camera-controls';
 import { sculptLion, toGeometry, type RawLion } from './lionSculpt';
 import type { MonumentSceneProps, Quality, TimeOfDay } from '../types';
 import { useMonumentStore } from '../store';
-import { pinnedQuality } from '../useDeviceProfile';
+import { Akici } from '../../games/shared/Akici';
+import { dprOlcekli } from '../../games/shared/hud/settings';
 import data from '../data/ankara-anitkabir.json';
 import { walkInput } from '../walkInput';
 import { useSettings } from '../../games/shared/hud/settings';
@@ -963,12 +964,12 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
       <Canvas
         shadows="soft"
         frameloop={isActive ? 'always' : 'never'}
-        dpr={quality === 'high' ? [1, 1.75] : quality === 'medium' ? [1, 1.4] : 1}
+        dpr={dprOlcekli(quality === 'high' ? [1, 1.75] : quality === 'medium' ? [1, 1.4] : 1)}
         gl={{ antialias: quality !== 'low', powerPreference: 'high-performance' }}
         camera={{ fov: 42, near: 1, far: 4200, position: [120, 240, 200] }}
       >
         {/* FPS düşerse kalite bir kademe iner (yüksek → orta → düşük) */}
-        {!pinnedQuality && <PerformanceMonitor onDecline={() => { const s = useMonumentStore.getState(); s.setQuality(s.quality === 'high' ? 'medium' : 'low'); }} />}
+        <Akici tier={quality} indir={() => { const s = useMonumentStore.getState(); s.setQuality(s.quality === 'high' ? 'medium' : 'low'); }} />
         <World onPointClick={onPointClick} />
         {/* huzme kaynağı: güneş yönünde uzak parlak disk (yalnızca gündüz, dışarıda) */}
         {quality !== 'low' && !xr && time !== 'gece' && <SunDisc time={time} onMesh={setSunMesh} />}
