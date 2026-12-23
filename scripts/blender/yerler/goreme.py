@@ -43,11 +43,13 @@ def balon(U, x, y, z, r, a, b):
     for i in range(n):
         for s, t in zip(T_, T_[1:]): U.face(a if (i // 2) % 2 else b, [P(i, s), P(i + 1, s), P(i + 1, t), P(i, t)], out=V(x, y, z), smooth=True)
     U.box('eski-ahsap', (x, y - r * 1.95, z), (1.6, 1.2, 1.6)); [U.tube('koyu', [(x + sx * .75, y - r * 1.95 + .6, z + sz * .75), (x + sx * r * .16, y - r * 1.4, z + sz * r * .16)], .04, 4) for sx in (-1, 1) for sz in (-1, 1)]
-KAYA = boya('#b9b0a8', 'tuf')   # yontulmuş cepheler taramadaki gri tüfün renginde
+KAYA = boya('#aaa39e', 'kaya')   # yontulmuş cepheler taramadaki gri tüfün renginde
 def model():
     A, B, U, P = Builder(), Builder(), Builder(), Builder()
     for ad, *_ in KY:
         C = A if ad in ('elmali', 'karanlik') else B; C.push(YM[ad]); kayagiris(C, G_, W=3.2, H=3.45, dis=KAYA); C.box(KAYA, (0, -.4, 1.0), (3.2, .8, 2.2)); [C.box(KAYA, (0, -1.0 - .2 * k, 1.9 + (.28 if ad == 'barbara' else .42) * k), (2.6, 2.0, .44)) for k in range(1, 16 if ad == 'barbara' else 5)]; [kayac(C, KAYA, q * 2.15, .55, -.75, 1.0, 1.5, 3 + q, 12) for q in (-1, 1)]; [kayac(C, KAYA, q * 1.3, 3.75, -.95, 1.25, .75, 9 + q, 12) for q in (-1, 0, 1)]   # kapı önü taşlığı; kesik kenarını örten kayalar
+        if ad in ('yemekhane', 'yilanli'):   # girinti: kesik kayanın iki yanı, üstü ve tabanı
+            [C.box(KAYA, (q * 1.98, 1.1, .55), (.78, 4.8, 1.3)) for q in (-1, 1)]; C.box(KAYA, (0, 3.72, .5), (4.7, .7, 1.2)); C.box(KAYA, (0, -.42, 1.4), (4.6, .8, 3.0)); [kayac(C, KAYA, q * 2.15, .5 + 1.35 * k, 1.15 - .25 * k, .72, .95, 20 + 5 * k + q, 12) for q in (-1, 1) for k in range(3)]; [kayac(C, KAYA, q * 1.1, 3.95, .75, .85, .55, 40 + q, 12) for q in (-1, 0, 1)]
         C.push(tr(0, 0, -G_))
         if ad == 'yemekhane': yemekhane(C)
         elif ad == 'yilanli': kilise1(C, 3.4, 7.4, 2.3)
