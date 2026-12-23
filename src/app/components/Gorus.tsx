@@ -2,35 +2,31 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Send } from 'lucide-react';
 import { NORMAL_PLAYABLES } from '../../data/playables';
-import { EN_COK, EN_COK_AD, TURLER, denetle, gonder, type Gorus as Veri } from '../lib/gorus';
+import { EN_COK, EN_COK_AD, denetle, gonder, type Gorus as Veri } from '../lib/gorus';
 
-const BOS: Veri = { tur: TURLER[0], metin: '', ad: '', yer: '', web: '' };
+const BOS: Veri = { metin: '', ad: '', yer: '', web: '' };
 const YERLER = [...NORMAL_PLAYABLES].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 const HATA = { kapali: 'Yorumlar şu an kapalı, yorumun gönderilmedi. Yazdıkların burada duruyor; daha sonra yeniden dene.', cok: 'Kısa sürede çok yorum gönderildi. Birkaç dakika sonra yeniden dene.', hata: 'Yorumun gönderilemedi. İnternetini kontrol edip yeniden dene.' };
 const ALAN = 'w-full rounded-xl border border-line bg-white px-3 text-base text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20';
 
 /** Görüş formu (/gorus sayfası). yer: baştan seçili gelen yer */
-export function Gorus({ yer = '', onGonder }: { yer?: string; onGonder?: () => void }) {
+export function Gorus({ yer = '' }: { yer?: string }) {
   const [g, setG] = useState({ ...BOS, yer }), [durum, setDurum] = useState<'yaz' | 'gidiyor' | 'tamam'>('yaz'), [hata, setHata] = useState('');
   const koy = (k: keyof Veri) => (e: { target: { value: string } }) => { setG({ ...g, [k]: e.target.value }); setHata(''); };
   const yolla = async (e: React.FormEvent) => {
     e.preventDefault(); const h = denetle(g); if (h) { setHata(h); document.getElementById('gorus-metin')?.focus(); return; }
-    setDurum('gidiyor'); const s = await gonder(g); if (s === 'tamam') { setDurum('tamam'); setG(BOS); onGonder?.(); } else { setDurum('yaz'); setHata(HATA[s]); }
+    setDurum('gidiyor'); const s = await gonder(g); if (s === 'tamam') { setDurum('tamam'); setG(BOS); } else { setDurum('yaz'); setHata(HATA[s]); }
   };
   return (
     <section className="card p-5 sm:p-6">
       {durum === 'tamam' ? (
         <div role="status">
-          <p className="flex items-center gap-2 font-medium text-brand"><Check size={18} /> Teşekkürler. Yorumun aşağıda yayımlandı.</p>
+          <p className="flex items-center gap-2 font-medium text-brand"><Check size={18} /> Teşekkürler. Yorumun onaylanınca bu sayfada görünecek.</p>
           <div className="mt-4 flex flex-wrap gap-2"><Link to="/harita" className="btn-primary h-11 px-5">Haritaya git</Link><button className="btn-ghost h-11 px-4" onClick={() => setDurum('yaz')}>Bir yorum daha yaz</button></div>
         </div>
       ) : (
         <form onSubmit={yolla} noValidate>
-          <fieldset><legend className="mb-2 text-sm font-medium">Konu</legend>
-            <div className="flex flex-wrap gap-2">{TURLER.map((t) => (
-              <label key={t} className={`flex h-11 cursor-pointer items-center rounded-xl border px-4 text-sm font-medium transition focus-within:ring-2 focus-within:ring-brand/30 ${g.tur === t ? 'border-brand bg-brand-50 text-brand' : 'border-line text-ink-muted hover:text-ink'}`}><input type="radio" name="tur" value={t} checked={g.tur === t} onChange={koy('tur')} className="sr-only" />{t}</label>))}</div>
-          </fieldset>
-          <label className="mt-4 block text-sm font-medium">Yorumun
+          <label className="block text-sm font-medium">Yorumun
             <textarea id="gorus-metin" rows={5} maxLength={EN_COK} value={g.metin} onChange={koy('metin')} aria-invalid={!!hata} aria-describedby="gorus-hata" className={`${ALAN} mt-2 resize-y py-2.5 font-normal`} />
           </label>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -44,7 +40,7 @@ export function Gorus({ yer = '', onGonder }: { yer?: string; onGonder?: () => v
           <input value={g.web} onChange={koy('web')} name="web" tabIndex={-1} autoComplete="off" aria-hidden className="absolute h-0 w-0 opacity-0" />
           <p id="gorus-hata" role="alert" className="mt-3 min-h-[1.25rem] text-sm font-medium text-red-700">{hata}</p>
           <button type="submit" disabled={durum === 'gidiyor'} className="btn-primary mt-1 h-11 px-5 disabled:opacity-60"><Send size={16} /> {durum === 'gidiyor' ? 'Gönderiliyor…' : 'Gönder'}</button>
-          <p className="mt-3 text-xs text-ink-muted">Yorumun ve yazdıysan adın bu sayfada hemen herkese açık görünür. Telefon, adres gibi kişisel bilgi yazma.</p>
+          <p className="mt-3 text-xs text-ink-muted">Yorumun ve yazdıysan adın, onaylandıktan sonra bu sayfada herkese açık görünür. Telefon, adres gibi kişisel bilgi yazma.</p>
         </form>
       )}
     </section>
