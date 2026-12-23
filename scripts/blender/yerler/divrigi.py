@@ -106,7 +106,7 @@ def sifa():
     # örtülü avlu
     genis = lambda c, w, h: dict(x0=c - w / 2, x1=c + w / 2, y0=0, y1=h, b='sivri')
     for a, b, O in (((XA, ZG), (XB, ZG), [genis(6.9, 4.6, 3.4), ok(2, 1.1), ok(11.9, 1.1)]), ((XB, ZK), (XA, ZK), [genis(6.9, 4.6, 3.4), ok(2, 1.1), ok(11.9, 1.1)]), ((XB, ZG), (XB, ZK), [genis(5.4, 4.2, 3.6)]), ((XA, ZK), (XA, ZG), [genis(5.4, 7.6, 3.6)])):
-        M, L = cerceve(a, b); B.push(M); duvar(B, KT, L, 0, 9.4, O, arka=True); [soge(B, KT, o, .8, .8, esik=False) for o in O]; B.pop()
+        M, L = cerceve(a, b); B.push(M); duvar(B, KT, L, 0, 9.4, O); [soge(B, KT, o, .8, esik=False) for o in O]; B.pop()
     yatay(B, 'doseme', [(-XI, Z0), (XI + 1.5, Z0), (XI + 1.5, Z9), (-XI, Z9)], 0)
     xs, zs = [XA, -1.6, 4.2, XB], [ZG, -55.0, -49.0, ZK]
     for x in xs[1:3]:
@@ -123,6 +123,8 @@ def sifa():
     B.lathe('kesme', [(2.0, 0), (2.0, .34), (1.62, .34), (1.62, .06), (0, .06)], (1.3, 0, -52), 8, (0, pi / 8, 0)); B.lathe('su', [(1.62, 0), (0, .001)], (1.3, .22, -52), 8, (0, pi / 8, 0)); n = 60; [B.box('kesme', (4.05 + .55 * (1 - i / n) * cos(i / n * 5 * pi), .02, -52 + .55 * (1 - i / n) * sin(i / n * 5 * pi)), (.07, .06, .07)) for i in range(n)]
     # baş eyvan, giriş holü, yan eyvanlar, köşe odaları; duvarlar tonoz alınlarını da kapatacak kadar yüksek
     oda(B, -XI, XA - .8, -56.0, -48.0, 0, 9.3, KT, None, None, {'e': [dict(x0=.2, x1=7.8, y0=0, y1=9)], 'w': [dict(x0=3.4, x1=4.6, y0=2.4, y1=4.2, b='sivri')]}); capraz(B, KT, -XI, -10.4, -56, -48, 5.2, 10, KT, desen=1); capraz(B, KT, -10.4, XA - .8, -56, -48, 5.2, 10, KT, desen=3); B.box(KT, (-10.6, .16, -52), (7.9, .32, 8)); yatay(B, 'hali', [(-14.2, -55.4), (-7.2, -55.4), (-7.2, -48.6), (-14.2, -48.6)], .34)
+    o = dict(x0=-4, x1=4, y0=0, y1=0, b='sivri'); r = (-10.4 - XA + .8) / -2; f = lambda q: 5.2 + ust(o, q) * r / 4; Q = [-4 + .5 * i for i in range(17)]
+    [B.face(KT, [(XA - .79, f(a), -52 + a), (XA - .79, f(b), -52 + b), (XA - .79, 9.3, -52 + b), (XA - .79, 9.3, -52 + a)], [(a, f(a)), (b, f(b)), (b, 9.3), (a, 9.3)], toward=V(99, 6, -52)) for a, b in zip(Q, Q[1:])]   # baş eyvan tonozu ile avlu kemeri arasındaki alın
     B.push(tr(-XI, 0, -52) @ ry(pi / 2)); o = dict(x0=-.6, x1=.6, y0=2.4, y1=4.2, b='sivri'); soveler(B, KT, o, .2, .1); soge(B, KT, o, .6); B.face('isik-beyaz', [(-.6, 2.4, -.6), (.6, 2.4, -.6), (.6, 4.2, -.6), (0, 4.95, -.6), (-.6, 4.2, -.6)], toward=V(0, 3, 9)); B.pop()
     oda(B, XB + .8, XI, -55.2, -48.8, 0, 9.3, KT, None, None, {'w': [dict(x0=1.1, x1=5.3, y0=0, y1=9)], 'e': [dict(x0=2.3, x1=4.1, y0=0, y1=2.9)]}); capraz(B, KT, XB + .8, XI, -55.2, -48.8, 4.6, 10, KT, desen=2); B.push(tr(XI, 0, -52) @ ry(-pi / 2) @ ry(pi)); soge(B, KT, dict(x0=-.9, x1=.9, y0=0, y1=2.9), 1.5, 0, esik=False); B.pop(); [(B.push(tr(XI + .1, 0, -52 + s * .88) @ ry(s * .1)), B.box('eski-ahsap', (.5, 1.45, 0), (.9, 2.9, .08)), B.pop()) for s in (-1, 1)]
     for z0, z1, s in ((Z9 - 4.4, Z9, 1), (Z0, Z0 + 4.4, -1)):
