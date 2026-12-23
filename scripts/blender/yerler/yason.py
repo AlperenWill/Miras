@@ -32,7 +32,7 @@ def ton(B, mat, x0, x1, z0, z1_, y, n=14, yon='z'):
     c, r = (x0 + x1) / 2, (x1 - x0) / 2; A = np.linspace(0, pi, n + 1); f = (lambda a, z: (c + r * cos(a), y + r * math.sin(a), z)) if yon == 'z' else (lambda a, z: (z, y + r * math.sin(a), c + r * cos(a)))
     for a, b in zip(A, A[1:]): m = V(*f(pi / 2, (z0 + z1_) / 2)); m[1] = y; B.face(mat, [f(a, z0), f(b, z0), f(b, z1_), f(a, z1_)], [(r * a, z0), (r * b, z0), (r * b, z1_), (r * a, z1_)], toward=m, smooth=True)
 def ic(B):
-    S_, K = 'siva', 'kesme'; hx, z0, z9 = 4.02, -.95, -14.1; R = 1.75; ZD = -9.6; YT = 4.3; wd = 1.02; Z = [-2.9, -5.4, ZD + R, ZD - R]
+    S_, K = 'siva', 'kesme'; hx, z0, z9 = 4.02, -.95, -14.1; R = 1.75; ZD = -9.6; YT = 4.3; YK = 2.35; wd = 1.02; Z = [-2.9, -5.4, ZD + R, ZD - R]
     pen = lambda Zs, f: [dict(x0=f(q) - .32, x1=f(q) + .32, y0=2.25, y1=3.3, b='kemer', k=8) for q in Zs]; kp = dict(x0=hx - wd / 2, x1=hx + wd / 2, y0=0, y1=1.92); PW = pen((-2.4, -9.6, -13.1), lambda q: z0 - q); PE_ = pen((-2.2, -9.7, -13.1), lambda q: q - z9); ap = [dict(x0=hx + c - r, x1=hx + c + r, y0=0, y1=h, b='kemer', k=14) for c, r, h in ((-2.9, .8, 2.2), (0, 1.45, 3.0), (2.9, .8, 2.2))]
     f1 = lambda q: YT + math.sqrt(max(0, R * R - (q - hx) ** 2)) if abs(q - hx) < R else 3.45 + math.sqrt(max(0, 1.02 ** 2 - (abs(q - hx) - 3.0) ** 2))
     M, L = cerceve((hx, z0), (-hx, z0)); B.push(M); duvar(B, S_, L, 0, 6.2, [kp, dict(x0=hx - .32, x1=hx + .32, y0=4.75, y1=5.35, b='kemer', k=8)]); icpen(B, dict(x0=hx - .32, x1=hx + .32, y0=4.75, y1=5.35, b='kemer', k=8), .4, K); soveler(B, K, kp, .2, .08, alt=False); soge(B, K, kp, 1.0, esik=False); yatay(B, K, [(kp['x0'], .02), (kp['x1'], .02), (kp['x1'], -1.3), (kp['x0'], -1.3)], .01); B.pop()
@@ -44,19 +44,20 @@ def ic(B):
         E_ = np.linspace(0, pi / 2, 7); [B.face(boya('#a9bcc4', 'siva') if c == 0 else S_, [(c + r * cos(e) * cos(a), h + r * math.sin(e), d - r * cos(e) * math.sin(a)), (c + r * cos(e) * cos(b), h + r * math.sin(e), d - r * cos(e) * math.sin(b)), (c + r * cos(g) * cos(b), h + r * math.sin(g), d - r * cos(g) * math.sin(b)), (c + r * cos(g) * cos(a), h + r * math.sin(g), d - r * cos(g) * math.sin(a))][: 4], [(a, e), (b, e), (b, g), (a, g)], toward=V(c, h, d), smooth=True) for a, b in zip(A, A[1:]) for e, g in zip(E_, E_[1:])]
         w = .2 if c else .3; B.push(tr(c, 0, d - r + .02)); o = dict(x0=-w, x1=w, y0=1.5 if c else 1.8, y1=2.1 if c else 2.8, b='kemer', k=8); soveler(B, K, o, .1, .05); B.face('isik-gun', [(-w, o['y0'], .03)] + [(x, ust(o, x), .03) for x in kenar(o)] + [(w, o['y0'], .03)], toward=V(0, 1, 99)); [B.box('demir', (0, o['y0'] + .2 + .25 * i, .05), (2 * w, .025, .025)) for i in range(4)]; B.pop()
     for s in (-1, 1):
-        for i, q in enumerate(Z): sutun(B, K, s * R, q, 0, 3.0 if i < 2 else 3.0, .25, 'korint' if i > 1 else 'mukarnas' if False else 'sade', seg=16)
+        for i, q in enumerate(Z): sutun(B, K, s * R, q, 0, YK, .25, 'korint' if i > 1 else 'mukarnas' if False else 'sade', seg=16)
         zz = [z0] + Z[:3]
         def ark(za, zb, top):   # kemerli ara duvar (iki yüz), za > zb
-            l = za - zb; o = dict(x0=.24, x1=l - .24, y0=3.0, y1=3.0 + .02, b='kemer', k=14); rr = l / 2 - .24
+            l = za - zb; o = dict(x0=.24, x1=l - .24, y0=YK, y1=YK + .02, b='kemer', k=14); rr = l / 2 - .24
             if rr > 1.1: o['b'] = 'kemer'
             for t in (-1, 1):
-                a, b = (((s * R + t * .22, za), (s * R + t * .22, zb)) if t > 0 else ((s * R + t * .22, zb), (s * R + t * .22, za))); M, L = cerceve(a, b); B.push(M); duvar(B, S_, L, 3.0, top, [o], adim=.5); B.pop()
-            M, L = cerceve((s * R + .22, za), (s * R + .22, zb)); B.push(M); soge(B, K, dict(o, y0=2.98), .44, esik=False); B.pop()
+                a, b = (((s * R + t * .22, za), (s * R + t * .22, zb)) if t > 0 else ((s * R + t * .22, zb), (s * R + t * .22, za))); M, L = cerceve(a, b); B.push(M); duvar(B, S_, L, YK, top, [o], adim=.5); B.pop()
+            M, L = cerceve((s * R + .22, za), (s * R + .22, zb)); B.push(M); soge(B, K, dict(o, y0=YK - .02), .44, esik=False); B.pop()
         for za, zb in zip(zz, zz[1:]): ark(za, zb, YT)
         ark(Z[3], z9, YT); ton(B, S_, *sorted((s * 1.97, s * 4.02)), Z[2] + 0, z0, 3.45, 12); ton(B, S_, *sorted((s * 1.97, s * 4.02)), z9, Z[3], 3.45, 12)
         for zq, yon in ((Z[2], 1), (Z[3], -1)):                                              # kubbe gözünün yan kolları: enine tonoz ve alın duvarları
             c = s * 3.0; [B.face(S_, [(p, 3.45 + math.sqrt(max(0, 1.025 ** 2 - (p - c) ** 2)), zq), (q, 3.45 + math.sqrt(max(0, 1.025 ** 2 - (q - c) ** 2)), zq), (q, YT + 1.8, zq), (p, YT + 1.8, zq)], toward=V(c, 5, ZD)) for p, q in zip(np.linspace(c - 1.02, c + 1.02, 13), np.linspace(c - 1.02, c + 1.02, 13)[1:])]
         ton(B, S_, ZD - R, ZD + R, *sorted((s * 1.75, s * 4.02)), YT, 16, 'x')
+    [B.box(K, (s * R, (YK + YT) / 2, q), (.46, YT - YK, .46)) for s in (-1, 1) for q in (Z[2], Z[3])]   # kubbe ayakları: ara duvarların açık uçlarını kapatır
     ton(B, S_, -R, R, Z[2], z0, YT, 18); ton(B, S_, -R, R, z9, Z[3], YT, 18); pandantif(B, S_, 0, ZD, YT, R)
     B.lathe(S_, [(R, 0), (R, 1.1)], (0, YT + R, ZD), 32, inward=True); B.lathe(K, [(R + .02, 0), (R - .1, .05), (R - .1, .16), (R + .02, .2)], (0, YT + R - .02, ZD), 32, inward=True); B.lathe(boya('#9fb4be', 'siva'), [(R * cos(t), 1.1 + 1.6 * math.sin(t)) for t in np.linspace(0, pi / 2, 9)], (0, YT + R, ZD), 32, inward=True)
     for i in range(8): a = (i + .5) / 8 * 2 * pi; B.push(tr(math.sin(a) * (R - .03), YT + R + .3, ZD + cos(a) * (R - .03)) @ ry(a + pi)); o = dict(x0=-.16, x1=.16, y0=0, y1=.5, b='kemer', k=6); B.face('isik-gun', [(-.16, 0, 0)] + [(x, ust(o, x), 0) for x in kenar(o)] + [(.16, 0, 0)], toward=V(0, 0, 9)); soveler(B, K, o, .06, .04); B.pop()
