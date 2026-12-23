@@ -26,6 +26,7 @@ def kapi_(B, mat, der, tepe, ustx, ust_ok, kemerli=True, yuks=2.1):
         for z in (der / 2, -der / 2):
             Y_ = [0, .8, 1.6, 2.4, 3.0, tepe]; P = [(s * (e(y) + (.5 if y == 0 and 0 else 0)), y - .3 if y == 0 else y) for y in Y_] + [(s * 2.9, tepe * .96), (s * 3.0, -.3)]; kesit(B, mat, P, z - .55, z + .55)
         x0, x1 = s * 2.9, s * 9.5; iri = lambda a, b, h, t: iritas(B, mat, a, b, h, 1.3, t, 0, 3, 1.6, .5); iri((x0, der / 2 + .2), (x1, der / 2 + .2), yuks, 3 + s); iri((x0, -der / 2 - .2), (x1, -der / 2 - .2), yuks, 5 + s); iri((s * 9.2, -der / 2), (s * 9.2, der / 2), yuks * .8, 7 + s); iri((s * 3.2, -der / 2 + .6), (s * 3.2, der / 2 - .6), yuks, 9 + s)
+        B.box('tas', (s * 5.6, -1.52, 0), (8.0, 3.0, der + 1.4))   # temel: yamaçta duvar havada kalmasın
         B.box('toprak', (s * 6.2, yuks * .25, 0), (5.6, yuks * .6, der - .4))
     B.box('doseme', (0, -.48, 0), (3.4, 1.0, der + 1.6))
 def koy(B, th, d=0): x, z = kt(th, d); B.push(tr(x, z1(x, z) + .05, z) @ ry(pi - th))                     # yerel +z = dışarı
