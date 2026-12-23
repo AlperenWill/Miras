@@ -206,6 +206,13 @@ const sites: HeritageSite[] = [
     detail: 'Karanlık Kilise fresk paneli',
   },
   {
+    id: 'kapadokya-balon', name: 'Kapadokya Peribacaları', province: 'Nevşehir', category: 'kultur-peyzaji', period: 'yasayan',
+    coord: [34.8060, 38.6560], wiki: 'Kapadokya',
+    summary: 'Volkan tüfünü su ve rüzgârın oyduğu vadiler ve peribacaları; Göreme Millî Parkı ve Kapadokya UNESCO alanının parçası.',
+    didYouKnow: 'Sıcak hava balonu yatayda dümen tutmaz; pilot yönü, farklı yükseklikteki rüzgâr katmanlarını seçerek bulur.',
+    detail: 'Başlıklı peribacası',
+  },
+  {
     id: 'derinkuyu', name: 'Derinkuyu Yeraltı Şehri', province: 'Nevşehir', category: 'arkeoloji', period: 'bizans',
     coord: [34.7350, 38.3880], wiki: 'Derinkuyu Yeraltı Şehri',
     summary: 'Yumuşak tüfe oyulmuş, birçok katlı yeraltı yerleşimi; havalandırma bacaları ve sürgü taş kapıları vardır.',
@@ -248,7 +255,7 @@ const sites: HeritageSite[] = [
     summary: 'Kentin en eski bölümüne hâkim tepedeki kale; bugünkü surların önemli kısmı Bizans döneminden kalır.',
     didYouKnow: 'Kale duvarlarında Roma dönemine ait devşirme yazıtlı taşlar ve sütun parçaları görülebilir.',
   },
-  // ---- Saha Defteri zip'i (public/saha-defteri-*) için eklenen noktalar ----
+  // ---- Sonradan eklenen noktalar ----
   {
     id: 'cankiri-tuz-magarasi', name: 'Çankırı Tuz Mağarası', province: 'Çankırı', category: 'kultur-peyzaji', period: 'antik',
     coord: [33.7596, 40.5444], wiki: 'Çankırı Tuz Mağarası',

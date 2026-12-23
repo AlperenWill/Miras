@@ -1,21 +1,22 @@
-# Bayburt Kalesi — "Burç Burç Bayburt Kalesi"
+# Bayburt Kalesi
 
-Kod: `src/app/games/bayburt/`
-- `kale.ts`: tepe, yol, surlar, burçlar, şehir ve duraklar. Saf veridir, test edilir (`tests/bayburt.test.ts`).
-- `BayburtModels.tsx`: 3B modeller.
-- `BayburtGame.tsx`: oyun yöneticisi. Cumalıkızık ile aynı ortak arayüzü (`shared/hud/Hud.tsx`) ve yürüyüş düzenini kullanır.
+Rota: `oyun/bayburt` · Metin: `src/app/games/bayburt/yer.ts` · Model: `scripts/blender/yerler/bayburt.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
+
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-Oyuncu şehirden kıvrılan yoldan kale kapısına tırmanır, surların içinde serbestçe dolaşır ve 7 ayrıntıyı bulur:
-1. kale kapısı
-2. burçlar
-3. Selçuklu tahkimatı (kitabe)
-4. Çoruh'a bakış
-5. kazı alanı
-6. İpek Yolu
-7. "Çinimaçin" adı
+- **Kale kapısı** (Giriş): [TDV İslâm Ansiklopedisi: Bayburt Kalesi](https://islamansiklopedisi.org.tr/bayburt-kalesi)
+- **Burçlar** (Sur): [Wikipedia: Bayburt Castle](https://en.wikipedia.org/wiki/Bayburt_Castle)
+- **Kazı alanı** (Kazı): [Halk TV: Bayburt Kalesi kazıları](https://halktv.com.tr/turkiye/turkiyenin-en-buyuk-3-kalesindeki-kazilar-ortaya-cikardi-tarihi-5-bin-yil-geriye-gidiyor-1045264h)
+- **Kilise, sonra cami** (Kalenin içi): [Doğu Karadeniz Kültür Envanteri: Bayburt Kalesi](https://karadeniz.gov.tr/bayburt-kalesi/)
+- **Çoruh'a bakış** (Manzara): [Hürriyet Daily News: Bayburt Castle, a key point on historic Silk Road](https://www.hurriyetdailynews.com/bayburt-castle-a-key-point-on-historic-silk-road-224979)
+- **Sarnıç** (Kuşatma suyu): [Türkiye Turizm Ansiklopedisi: Bayburt Kalesi](http://turkiyeturizmansiklopedisi.com/bayburt-kalesi--11548)
+- **Selçuklu tahkimatı** (Kitabe): [TDV İslâm Ansiklopedisi: Bayburt Kalesi](https://islamansiklopedisi.org.tr/bayburt-kalesi)
+- **İç kale** (En yüksek yer): [Türkiye Turizm Ansiklopedisi: Bayburt Kalesi](http://turkiyeturizmansiklopedisi.com/bayburt-kalesi--11548)
+- **İpek Yolu üzerinde** (Ticaret): [Hürriyet Daily News: Bayburt Castle, a key point on historic Silk Road](https://www.hurriyetdailynews.com/bayburt-castle-a-key-point-on-historic-silk-road-224979)
 
-Kart kendiliğinden açılmaz; durağa yaklaşınca E ile açılır. Kroki M tuşuyla açılır.
+## Temsilî olanlar
+Tarih bilgisi kaynaklardan alındı. Kale gerçekte çok daha büyüktür; sur çizgisi, burçlar ve içerideki yapılar temsilîdir.
 
 ## Kaynaklarda bulunanlar
 - **Yapım ve onarımlar:**
@@ -36,8 +37,3 @@ Not: Sayfalar çalışma ortamından açılamadı; bilgiler arama sonuçlarında
 ## Doğrulanmamış (oyunda "aktarılır" ya da "anlatılır" diye yazıldı)
 - 3 km sur, 30 m yükseklik ve 150 bin m² alan. Bunlar yalnızca basında geçiyor.
 - Marco Polo'nun Bayburt'tan geçtiği. Bu bilgi projedeki miras verisinde var; burada ayrıca doğrulanmadı.
-
-## Temsilî olanlar
-- Tepenin biçimi, sur çizgisi, burç sayısı ve yerleri, kapının biçimi ve yeri, nehrin yatağı, şehir dokusu.
-- Kitabe ve kapı yazıtı levhalarındaki yazı. Gerçek metin değil, süs çizgileri.
-- Kazı alanının yeri ve düzeni. Yıkık yapı temelleri.

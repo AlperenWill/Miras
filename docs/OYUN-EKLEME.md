@@ -8,6 +8,8 @@ Oyunu olmayan bölge ve iller gri kalır, tıklanmaz ("yakında"). Bir ile ilk o
 - Az bilinen yerler **kısa** yapılır (`depth: 'kisa'`): hızlı, hafif bir oyun.
 - Bir ildeki bütün noktalar yapılmaz; en popüler 1–2 yer seçilir. Örneğin Rize'de 5 yer yerine Zil Kale ve bir tane daha.
 
+En kısa yol: "yürü, ayrıntıları bul" türü bir yer için ortak motoru kullan (`docs/YER-MOTORU.md`).
+
 ## A) Uygulama içinde yazılan oyun (React / R3F)
 1. Oyun kodu: `src/app/games/<id>/` (ana bileşen `onExit` alır).
 2. Sayfa: `src/app/pages/<Ad>Page.tsx` (öteki sayfaları örnek al). Oyun tembel yüklenir, `onExit={() => navigate('/harita')}`.
@@ -20,8 +22,8 @@ Oyunu olmayan bölge ve iller gri kalır, tıklanmaz ("yakında"). Bir ile ilk o
 
 ### Bir zip'te birden çok yer varsa
 Zip'teki her yer haritada **ayrı bir nokta** olur. Her biri oyunun o bölümünü doğrudan açar:
-- Oyuna bir adres parametresi eklenir, ör. `index.html?mekan=karatay`. Parametre oyunun açılışında okunur, o bölüm açılır ve kilitliyse kilidi kaldırılır.
-- Örnek: `public/konya-kayip-miras/game.js` → `boot()` içindeki `mekan` bloğu.
+- Oyuna bir adres parametresi eklenir, ör. `index.html?mekan=perge`. Parametre oyunun açılışında okunur, o bölüm açılır ve kilitliyse kilidi kaldırılır.
+- Örnek: `public/antalya-kayip-kayitlar/game.js` içindeki `mekan` bloğu.
 - Listede her yer için bir satır yazılır, `path` alanı aynı dosyayı farklı parametreyle açar.
 - Yer miras verisinde yoksa önce oraya eklenir: `src/data/heritage/<bölge>.ts`, `src/app/data/turkiye.json`, `src/data/districts.ts`.
 

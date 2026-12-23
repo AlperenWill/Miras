@@ -1,14 +1,21 @@
-# Gümüşhane — Santa Harabeleri: "Sisteki Yedi Kilise" (kısa)
+# Gümüşhane — Santa Harabeleri
 
-Rota: `oyun/santa` · Kod: `src/app/games/santa/` · Test: `tests/santa.test.ts`
+Rota: `oyun/santa` · Metin: `src/app/games/santa/yer.ts` · Model: `scripts/blender/yerler/santa.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
+
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-- **Vadi:** Sisli, ladin ormanlı vadide yamaçlara dağılmış yedi mahalle var. Mahallelerde tek katlı yıkık taş evler ve birer kilise kalıntısı bulunur.
-- **Kiliseler (ana mekanik):** Her mahallenin kilisesi, kapısına yaklaşılınca bulunmuş sayılır.
-  - Her kilisede sis biraz açılır.
-  - 4 kilise bulununca gökyüzü görünür.
-  - Pusula (Q ya da düğme), en yakın bulunmamış kilisenin yönünü 3 saniye gösterir.
-- **Hedef:** 4 ayrıntı ve 7 kilise.
+- **Maden köyü** (17. yüzyıl): [Kültür Varlıkları: Santa Harabeleri](https://kulturvarliklari.com.tr/en/yer/santa-harabeleri.html)
+- **Tek katlı taş ev** (Bir evin içi): [En Son Haber: Santa Harabeleri](https://www.ensonhaber.com/gumushanedeki-santa-harabeleri-dogasi-ve-tarihiyle-gorenleri-buyuluyor-h1552571)
+- **Yarısı ayakta** (Mahalle kilisesi): [Kültür Varlıkları: Santa Harabeleri](https://kulturvarliklari.com.tr/en/yer/santa-harabeleri.html)
+- **Kesin korunacak alan** (Bugün): [CNN Türk: Santa Harabeleri kesin korunacak hassas alan olarak tescillendi](https://cnnturk.com/seyahat/santa-harabeleri-kesin-korunacak-hassas-alan-olarak-tescillendi-1577928)
+- **Çatısı sağlam kilise** (Tek nef, tek apsis): [Kültür Varlıkları: Santa Harabeleri](https://kulturvarliklari.com.tr/en/yer/santa-harabeleri.html)
+- **Yedi mahalle** (Üç yamaç): [Kültür Varlıkları: Santa Harabeleri](https://kulturvarliklari.com.tr/en/yer/santa-harabeleri.html)
+- **Çeşme** (1923): [Kültür Varlıkları: Santa Harabeleri](https://kulturvarliklari.com.tr/en/yer/santa-harabeleri.html)
+- **Sisler arasında** (Vadi): [Gazete Vatan: Sisler arasındaki masal kent: Santa Harabeleri](https://www.gazetevatan.com/galeri/sisler-arasindaki-masal-kent-santa-harabeleri-ziyaretcilerini-buyuluyor-2391462)
+
+## Temsilî olanlar
+Mahallelerin, evlerin ve kiliselerin yeri ile planı temsilîdir.
 
 ## Kaynaklarda bulunanlar
 Bilgiler arama sonuçlarındaki özetlerden alındı.
@@ -20,9 +27,3 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 ## Doğrulanamayanlar
 - **Mahalle adları:** Kaynakta bulunamadı; oyunda kullanılmadı.
 - **Yayla şenliği:** Bulunamadı; oyunda kullanılmadı.
-
-## Temsilî olanlar
-- **Yerleşim:** Mahallelerin yeri ve evlerin sayısı.
-- **Yapılar:** Kiliselerin ve evlerin biçimi, yıkım durumu.
-- **Sis:** Kiliseler bulundukça açılması bir oyun mekaniğidir.
-- **Çevre:** Vadi, dere, orman ve dağlar.

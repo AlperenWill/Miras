@@ -1,11 +1,11 @@
 import { Suspense, lazy } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import Home from './pages/Home';
 import SourcesPage from './pages/SourcesPage';
 import SettingsPage from './pages/SettingsPage';
 import NotFound from './pages/NotFound';
-
+import { YERLER } from './pages/YerPage';
 const MapPage = lazy(() => import('./pages/MapPage'));
 const MonumentPage = lazy(() => import('./pages/MonumentPage'));
 const GalataPage = lazy(() => import('./pages/GalataPage'));
@@ -16,21 +16,15 @@ const TopkapiPage = lazy(() => import('./pages/TopkapiPage'));
 const NemrutPage = lazy(() => import('./pages/NemrutPage'));
 const KapalicarsiPage = lazy(() => import('./pages/KapalicarsiPage'));
 const DolmabahcePage = lazy(() => import('./pages/DolmabahcePage'));
-const ZilKalePage = lazy(() => import('./pages/ZilKalePage'));
 const EfesPage = lazy(() => import('./pages/EfesPage'));
 const KapadokyaPage = lazy(() => import('./pages/KapadokyaPage'));
 const PamukkalePage = lazy(() => import('./pages/PamukkalePage'));
 const CumalikizikPage = lazy(() => import('./pages/CumalikizikPage'));
-const BayburtPage = lazy(() => import('./pages/BayburtPage'));
 const SeytanPage = lazy(() => import('./pages/SeytanPage'));
 const MunzurPage = lazy(() => import('./pages/MunzurPage'));
 const YuzenAdaPage = lazy(() => import('./pages/YuzenAdaPage'));
 const SumelaPage = lazy(() => import('./pages/SumelaPage'));
-const TrabzonAyasofyaPage = lazy(() => import('./pages/TrabzonAyasofyaPage'));
 const SagalassosPage = lazy(() => import('./pages/SagalassosPage'));
-const CacabeyPage = lazy(() => import('./pages/CacabeyPage'));
-const MahmutbeyPage = lazy(() => import('./pages/MahmutbeyPage'));
-const SinopCezaeviPage = lazy(() => import('./pages/SinopCezaeviPage'));
 const DiyarbakirSurPage = lazy(() => import('./pages/DiyarbakirSurPage'));
 const BalikligolPage = lazy(() => import('./pages/BalikligolPage'));
 const MardinPage = lazy(() => import('./pages/MardinPage'));
@@ -45,21 +39,7 @@ const MamaHatunPage = lazy(() => import('./pages/MamaHatunPage'));
 const HarputPage = lazy(() => import('./pages/HarputPage'));
 const MalazgirtPage = lazy(() => import('./pages/MalazgirtPage'));
 const TuzlucaPage = lazy(() => import('./pages/TuzlucaPage'));
-const AmasyaPage = lazy(() => import('./pages/AmasyaPage'));
-const SafranboluPage = lazy(() => import('./pages/SafranboluPage'));
-const TokatPage = lazy(() => import('./pages/TokatPage'));
-const AmasraPage = lazy(() => import('./pages/AmasraPage'));
-const BandirmaPage = lazy(() => import('./pages/BandirmaPage'));
-const IshanPage = lazy(() => import('./pages/IshanPage'));
-const YasonPage = lazy(() => import('./pages/YasonPage'));
-const SantaPage = lazy(() => import('./pages/SantaPage'));
-const MudurnuPage = lazy(() => import('./pages/MudurnuPage'));
-const KonuralpPage = lazy(() => import('./pages/KonuralpPage'));
-const TiosPage = lazy(() => import('./pages/TiosPage'));
 const ZeugmaPage = lazy(() => import('./pages/ZeugmaPage'));
-const KerkenesPage = lazy(() => import('./pages/KerkenesPage'));
-const OdunpazariPage = lazy(() => import('./pages/OdunpazariPage'));
-const GiresunPage = lazy(() => import('./pages/GiresunPage'));
 const MeydanMedresePage = lazy(() => import('./pages/MeydanMedresePage'));
 const AdadaPage = lazy(() => import('./pages/AdadaPage'));
 const GaziantepKalePage = lazy(() => import('./pages/GaziantepKalePage'));
@@ -75,7 +55,6 @@ const TroyaPage = lazy(() => import('./pages/TroyaPage'));
 const AniPage = lazy(() => import('./pages/AniPage'));
 const IshakPasaPage = lazy(() => import('./pages/IshakPasaPage'));
 const AkdamarPage = lazy(() => import('./pages/AkdamarPage'));
-const HattusaPage = lazy(() => import('./pages/HattusaPage'));
 
 const Loading = () => (
   <div className="grid min-h-[50vh] place-items-center text-ink-muted" role="status">
@@ -99,21 +78,17 @@ export default function App() {
           <Route path="oyun/nemrut" element={<NemrutPage />} />
           <Route path="oyun/kapalicarsi" element={<KapalicarsiPage />} />
           <Route path="oyun/dolmabahce" element={<DolmabahcePage />} />
-          <Route path="oyun/zilkale" element={<ZilKalePage />} />
           <Route path="oyun/efes" element={<EfesPage />} />
           <Route path="oyun/kapadokya" element={<KapadokyaPage />} />
           <Route path="oyun/pamukkale" element={<PamukkalePage />} />
           <Route path="oyun/cumalikizik" element={<CumalikizikPage />} />
-          <Route path="oyun/bayburt" element={<BayburtPage />} />
           <Route path="oyun/seytan-kalesi" element={<SeytanPage />} />
           <Route path="oyun/munzur" element={<MunzurPage />} />
           <Route path="oyun/yuzen-adalar" element={<YuzenAdaPage />} />
+          <Route path="oyun/bandirma" element={<Navigate to="/oyun/bandirma-vapuru" replace />} />
           <Route path="oyun/sumela" element={<SumelaPage />} />
-          <Route path="oyun/trabzon-ayasofya" element={<TrabzonAyasofyaPage />} />
+          {Object.entries(YERLER).map(([id, Sayfa]) => <Route key={id} path={`oyun/${id}`} element={<Sayfa />} />)}
           <Route path="oyun/sagalassos" element={<SagalassosPage />} />
-          <Route path="oyun/cacabey" element={<CacabeyPage />} />
-          <Route path="oyun/mahmutbey" element={<MahmutbeyPage />} />
-          <Route path="oyun/sinop-cezaevi" element={<SinopCezaeviPage />} />
           <Route path="oyun/diyarbakir-sur" element={<DiyarbakirSurPage />} />
           <Route path="oyun/balikligol" element={<BalikligolPage />} />
           <Route path="oyun/mardin" element={<MardinPage />} />
@@ -128,21 +103,7 @@ export default function App() {
           <Route path="oyun/harput" element={<HarputPage />} />
           <Route path="oyun/malazgirt" element={<MalazgirtPage />} />
           <Route path="oyun/tuzluca" element={<TuzlucaPage />} />
-          <Route path="oyun/amasya" element={<AmasyaPage />} />
-          <Route path="oyun/safranbolu" element={<SafranboluPage />} />
-          <Route path="oyun/tokat" element={<TokatPage />} />
-          <Route path="oyun/amasra" element={<AmasraPage />} />
-          <Route path="oyun/bandirma" element={<BandirmaPage />} />
-          <Route path="oyun/ishan" element={<IshanPage />} />
-          <Route path="oyun/yason" element={<YasonPage />} />
-          <Route path="oyun/santa" element={<SantaPage />} />
-          <Route path="oyun/mudurnu" element={<MudurnuPage />} />
-          <Route path="oyun/konuralp" element={<KonuralpPage />} />
-          <Route path="oyun/tios" element={<TiosPage />} />
           <Route path="oyun/zeugma" element={<ZeugmaPage />} />
-          <Route path="oyun/kerkenes" element={<KerkenesPage />} />
-          <Route path="oyun/odunpazari" element={<OdunpazariPage />} />
-          <Route path="oyun/giresun" element={<GiresunPage />} />
           <Route path="oyun/meydan-medrese" element={<MeydanMedresePage />} />
           <Route path="oyun/adada" element={<AdadaPage />} />
           <Route path="oyun/gaziantep-kalesi" element={<GaziantepKalePage />} />
@@ -158,7 +119,6 @@ export default function App() {
           <Route path="oyun/ani" element={<AniPage />} />
           <Route path="oyun/ishakpasa" element={<IshakPasaPage />} />
           <Route path="oyun/akdamar" element={<AkdamarPage />} />
-          <Route path="oyun/hattusa" element={<HattusaPage />} />
           <Route path="kaynakca" element={<SourcesPage />} />
           <Route path="ayarlar" element={<SettingsPage />} />
           <Route path="*" element={<NotFound />} />

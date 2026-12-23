@@ -1,12 +1,19 @@
-# Ordu — Yason Burnu Kilisesi (Hagios Nikolaos): "Açık Taş, Koyu Taş" (kısa)
+# Ordu — Yason Burnu Kilisesi (Hagios Nikolaos): “Yason Burnu”
 
-Rota: `oyun/yason` · Kod: `src/app/games/yason/` · Test: `tests/yason.test.ts`
+Rota: `oyun/yason` · Metin: `src/app/games/yason/yer.ts` · Model: `scripts/blender/yerler/yason.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
+
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-- **Burun ve kilise:** Denize uzanan burunda yürünür. Kiliseye batı ya da güney kapısından girilir; içeride iki sıra sütun ve üç nef vardır.
-- **Ayrıntılar:** 4 ayrıntı E ile incelenir.
-- **Cephe (ana mekanik):** Batı cephesindeki 10 eksik taş, açık ya da koyu tonda yerine konur. Sıralar açık-koyu dönüşümlüdür; kapı kemerinin taşları da dönüşümlüdür. 3 hatada taşlar sıfırlanır.
-- **Hedef:** 4 ayrıntı ve cephe.
+- **Argonotların burnu** (Mit): [Küre Ansiklopedisi: Yason Burnu](https://kureansiklopedi.com/tr/detay/yason-burnu-749050)
+- **Hagios Nikolaos** (Kilise): [Küre Ansiklopedisi: Yason Kilisesi (Hagios Nikolaos)](https://kureansiklopedi.com/tr/detay/yason-kilisesi-hagios-nikolaos-kilisesi-f7262)
+- **Açık taş, koyu taş** (Batı girişi): [Küre Ansiklopedisi: Yason Kilisesi](https://kureansiklopedi.com/tr/detay/yason-kilisesi-hagios-nikolaos-kilisesi-f7262)
+- **Üç nef, üç apsis** (İç): [Küre Ansiklopedisi: Yason Kilisesi (Hagios Nikolaos)](https://kureansiklopedi.com/tr/detay/yason-kilisesi-hagios-nikolaos-kilisesi-f7262)
+- **Küçük kubbe** (İç): [Küre Ansiklopedisi: Yason Kilisesi](https://kureansiklopedi.com/tr/detay/yason-kilisesi-hagios-nikolaos-kilisesi-f7262)
+- **Harabeden onarıma** (Bugün): [Habertürk: Yason Burnu'nda restorasyonu biten kilise ziyarete açıldı](https://www.haberturk.com/ordu-haberleri/99362581-yason-burnu-yarimadasinda-restorasyonu-biten-kilise-ziyarete-acildi)
+
+## Temsilî olanlar
+Kilisenin dışı ve çevresindeki çim gerçek taramadır (ihafotogrametri, CC BY 4.0). İçerisi yazılı tanıma göre modellendi; fener ve kıyı temsilîdir.
 
 ## Kaynaklarda bulunanlar
 Bilgiler arama sonuçlarındaki özetlerden alındı.
@@ -20,8 +27,3 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 - **Yapım yılı:** 1868 ve 1869 olarak geçiyor.
 - **Deniz feneri:** Burundaki deniz feneri hakkında bilgi bulunamadı; oyunda yok.
 - **Ölçüler ve sütun sayısı:** Kilisenin ölçüleri ve sütun sayısı bulunamadı.
-
-## Temsilî olanlar
-- **Kilise:** Ölçüleri, sütun sayısı, kubbenin ve apsislerin biçimi.
-- **Cephe:** Batı cephesindeki dönüşümlü taş deseni ve eksik taşlar; kapının süsleri.
-- **Çevre:** Burnun biçimi ve ağaçlar.

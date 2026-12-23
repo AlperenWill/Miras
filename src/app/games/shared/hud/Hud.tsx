@@ -246,7 +246,7 @@ export function PhotoFigure({ photo }: { photo: Photo }) {
 
 /* ---------- bilgi paneli ---------- */
 /** Alttan açılan bilgi paneli; masaüstünde sağ altta kart */
-export function InfoSheet({ kicker, title, text, source, photo, onClose, onListen }: { kicker: ReactNode; title: ReactNode; text: ReactNode; source?: { title: string; url: string }; photo?: Photo; onClose?: () => void; onListen?: () => void }) {
+export function InfoSheet({ kicker, title, text, source, photo, uzun, onClose, onListen }: { kicker: ReactNode; title: ReactNode; /** içinde etkinlik olan kart: telefonda daha yüksek açılır */ uzun?: boolean; text: ReactNode; source?: { title: string; url: string }; photo?: Photo; onClose?: () => void; onListen?: () => void }) {
   const t = useTheme();
   // Esc kartı kapatır (≡ menüyü açmaz)
   const close = useRef(onClose); close.current = onClose;
@@ -254,7 +254,7 @@ export function InfoSheet({ kicker, title, text, source, photo, onClose, onListe
   return (
     <div className="pointer-events-auto absolute inset-x-0 bottom-0 z-40 flex justify-center sm:inset-x-auto sm:bottom-[max(16px,env(safe-area-inset-bottom))] sm:right-[max(96px,env(safe-area-inset-right))]" onPointerDown={stop}>
       {/* yuvarlak köşe ve kaydırma ayrı kutularda: aynı kutuda olunca Chromium kartın arkasındaki sahneyi boyamıyor */}
-      <div className={`w-full overflow-hidden rounded-t-3xl sm:w-[400px] sm:rounded-3xl ${SOLID}`}><div className="max-h-[56vh] overflow-y-auto px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-2.5 sm:pb-5">
+      <div className={`w-full overflow-hidden rounded-t-3xl sm:w-[400px] sm:rounded-3xl ${SOLID}`}><div className={`${uzun ? 'max-h-[82vh]' : 'max-h-[56vh]'} overflow-y-auto px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-2.5 sm:pb-5`}>
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-black/15 sm:hidden" />
         <div className="flex items-start gap-3">
           <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: t.accent }}>{kicker}</p><h2 className="mt-0.5 text-xl font-bold leading-snug">{title}</h2></div>

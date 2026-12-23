@@ -6,6 +6,9 @@ Normal Perge oyunu (`public/antalya-kayip-kayitlar/`) değiştirilmedi.
 İkinci: **Anıtkabir VR** (React Three Fiber, rota `anit/ankara-anitkabir-vr`, haritada Anıtkabir'in hemen doğusunda).
 Normal Anıtkabir ile aynı sahneyi kullanır; yalnızca `vr` kaydında `src/app/monuments/anitkabir/vrBridge.tsx` eklenir.
 
+Ortak yer motorundaki oyunlar (`docs/YER-MOTORU.md`) VR köprüsünü `src/app/games/shared/xr/siteVR.ts` üzerinden alır: yürüme haritası ışınlanma sınırını, duraklar da "sonraki hedef" düğmesini besler.
+Kart içi etkinlikler (yapboz, yazma baskısı) VR panelinde gösterilmez. Bu yerlerin Quest'teki kare hızı ölçülmedi.
+
 ## Ortak modül: `public/miras-vr/miras-vr.js`
 
 Bir Three.js oyununa bağlanır (`MirasVR.attach({...})`, seçenekler dosyanın başında). Yaptıkları:

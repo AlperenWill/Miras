@@ -2,7 +2,7 @@
 
 Amaç: iki bölgedeki 34 yeri (Karadeniz 19, İç Anadolu 15) Galata Kulesi düzeyine çıkarmak. VR girişleri aynı yerlerin ikinci kaydıdır, ayrıca sayılmadı.
 
-Tarih: 22.12.2026. Oyunların başlangıç sahnesine ekran görüntüsüyle bakıldı; oyunlar baştan sona oynanmadı.
+Tarih: 22.12.2026. Her yerin duraklarına oyunun içinden ekran görüntüsüyle bakıldı; her durağa yürünebildiği testle denetlendi. Oyunlar elle baştan sona oynanmadı ve gerçek telefonda denenmedi.
 
 ## Ölçüt (Galata'da yapılanlar)
 
@@ -12,12 +12,46 @@ Tarih: 22.12.2026. Oyunların başlangıç sahnesine ekran görüntüsüyle bak�
 - Kapı ve merdivenler yürüyerek, kararma olmadan geçilir.
 - Telefonda dikey ekranda denenir. Her yer ayrı PR olur.
 
-## Şimdiki durum
+## Yapılanlar
 
-- **En zayıf, baştan yapılacak:** Divriği, Kültepe, Gümüşler, Ihlara, Manazan, Çankırı Tuz Mağarası, Çeşnigir. Yedisi aynı hazır motoru kullanıyor; sahneler şematik, gerçek yapıya benzemiyor.
-- **Zayıf:** Mevlana, Karatay, Çatalhöyük (ortak zip motoru), Kapadokya, Hattuşa (başlangıç ovası boş), Zilkale, Santa, Giresun, Yason, Tios, Kerkenes, Trabzon Ayasofya (başlangıçta kilise görünmüyor).
-- **Orta, geliştirilecek:** Sümela, Amasya, Safranbolu, Amasra, Sinop Cezaevi, Bandırma, Bayburt, İşhan, Tokat, Mudurnu, Konuralp, Mahmut Bey, Cacabey, Odunpazarı, Anıtkabir.
-- **Ortak sorun:** çokgen ağaçlar, düz yeşil zemin, boş ufuk, tekrar eden taş dokusu.
+Yerlerin 32'si Blender'da baştan kuruldu ve ortak motora geçti (`docs/YER-MOTORU.md`). Sümela ayrı bir oyundur (`docs/SUMELA.md`). Anıtkabir'in modeli zaten ayrıntılıydı; ona çevredeki kent ve ufuk eklendi. Kapadokya'daki balon oyunu ayrı bir nokta olarak duruyor.
+
+Eski oyunların kodu, görevleri ve zip klasörleri (`saha-defteri-*`, `konya-kayip-miras`) kaldırıldı; git geçmişindedir.
+
+| Yer | Rota kimliği | Durak | Temsilî olanlar |
+|---|---|---|---|
+| Amasra (Bartın) | `amasra` | 9 | Yarımadanın ölçüsü, evler, caminin planı ve kabartmaların yeri temsilîdir. |
+| Amasya (Amasya · Yeşilırmak) | `amasya` | 8 | Gerçekte mezarlar nehirden yaklaşık 100 m yukarıdadır; burada yol kısaltıldı. Evlerin sayısı, konağın içi ve köprü temsilîdir. Fotoğraflardan ve yayımlanmış ölçülerden modellendi. |
+| Bandırma Vapuru (Samsun · Doğu Park) | `bandirma-vapuru` | 7 | Müzedeki gemi, aslının ölçülerine göre 2001’de yapılmış kopyadır. Gövde bu ölçülerle modellendi; iç düzen, eşya ve park temsilîdir. |
+| Bayburt Kalesi (Bayburt) | `bayburt` | 9 | Tarih bilgisi kaynaklardan alındı. Kale gerçekte çok daha büyüktür; sur çizgisi, burçlar ve içerideki yapılar temsilîdir. |
+| Cacabey Medresesi (Kırşehir) | `cacabey` | 9 | Plan ve tarih kaynaktan alındı. Oda ölçüleri, yükseklikler, eşyalar ve çevre temsilîdir. |
+| Giresun Adası (Giresun) | `giresun` | 8 | Kalıntıların yeri ve planı temsilîdir. Ada gerçekte kıyıdan 1,6 km açıktadır; burada kent daha yakın çizildi. Argonot gemisi efsaneyi anlatmak içindir. |
+| İşhan Kilisesi (Artvin · Yusufeli) | `ishan` | 10 | Dış ölçüler kaynaktan. Yükseklikler, yan bölmeler, giriş yapıları, resimler ve köy temsilîdir. |
+| Kerkenes Dağı (Yozgat) | `kerkenes` | 8 | Uzaklıklar kısaltıldı: gerçek surlar yaklaşık 7 km. Duvar yükseklikleri, idoller ve harita çizimi temsilîdir. |
+| Prusias ad Hypium (Düzce · Konuralp) | `konuralp` | 10 | Bilgiler haber ve makalelerden alındı. Ölçüler, buluntuların yeri ve biçimi, mozaiğin deseni temsilîdir. |
+| Mahmut Bey Camii (Kastamonu · Kasaba köyü) | `mahmutbey` | 7 | Tarih ve UNESCO bilgisi kaynaktan alındı. Ölçüler, kalem işi desenleri, mahfil ve köy temsilîdir. |
+| Mudurnu (Bolu) | `mudurnu` | 11 | Yapıların birbirine uzaklığı, dükkânlar, konaklar, yükseklikler ve vadi temsilîdir. |
+| Odunpazarı (Eskişehir · Osmanlı mahallesi) | `odunpazari` | 8 | Sokak, gerçek evlerin fotoğraflarından yapılmış 3B taramadır (headfinger, CC BY 4.0). Külliye ve çevre evler Blender’da kuruldu; külliye sokağa yaklaştırıldı. |
+| Safranbolu (Karabük · Osmanlı kenti) | `safranbolu` | 9 | Hükümet Konağı gerçek taramadır. Öteki yapılar Blender’da kuruldu: sokakların yönü gerçeğe benzer, aralar kısaltıldı; han ve ev içi temsilîdir. |
+| Santa Harabeleri (Gümüşhane) | `santa` | 8 | Mahallelerin, evlerin ve kiliselerin yeri ile planı temsilîdir. |
+| Sinop Tarihî Cezaevi (Sinop · Karadeniz kıyısı) | `sinop-cezaevi` | 8 | Sur ve avlu düzeni fotoğraflara göre; bina planı, oda sayısı ve eşyalar temsilîdir. Eski cezaevi 1997’de kapatıldı, bugün müzedir. |
+| Tios Antik Kenti (Zonguldak · Filyos) | `tios` | 11 | Yerleşim, uzaklıklar ve yapıların biçimi temsilîdir. Kriptanın bilgisi tek bir habere dayanır. |
+| Yazmacılar Hanı (Tokat) | `tokat` | 10 | Odaların kullanımı, donanım, desenler ve çevre temsilîdir. Han restore edildi; 2019’dan beri otel olarak kullanılıyor. |
+| Trabzon Ayasofya (Trabzon · 13. yüzyıl) | `trabzon-ayasofya` | 8 | Yapı ve bahçe Blender’da kuruldu. Plan gerçeğe uyar; ölçülerin bir bölümü yaklaşıktır, freskler temsilîdir. |
+| Yason Burnu (Ordu · Perşembe) | `yason` | 6 | Kilisenin dışı ve çevresindeki çim gerçek taramadır (ihafotogrametri, CC BY 4.0). İçerisi yazılı tanıma göre modellendi; fener ve kıyı temsilîdir. |
+| Zilkale (Rize · Çamlıhemşin) | `zilkale` | 7 | Surların düzeni yayımlanmış plana göre, ölçüler tahminî. Köprü ve serender bölgeden örnek yapılardır; asıl yerinde kalenin yanında değildir. |
+| Hattuşa (Çorum · Boğazkale · MÖ 1650–1200) | `hattusa` | 10 | Kent gerçekte kilometrelerce yayılır ve Yazılıkaya yaklaşık 2 km uzaktadır; burada yapılar yürünebilsin diye birbirine yaklaştırıldı. Aslanlı Kapı geçidi ile Kral Kapısı kabartması kaynaklardaki ölçülerdedir; kabartmalar sadeleştirilmiş yeniden modellerdir, tarama değildir. |
+| Divriği Ulu Camii ve Darüşşifası (Sivas · Divriği · 1228) | `divrigi` | 11 | Kuzey kapı gerçek taramadır: “Mosque Gates of Paradise”, rmark, CC BY 4.0 (Sketchfab). Geri kalan yapı ölçülere ve fotoğraflara göre modellendi; batı kapılarının oymaları, eşyalar ve oda düzeni sadeleştirilmiş bir canlandırmadır. |
+| Karatay Medresesi (Konya · Karatay · 1251) | `karatay` | 7 | Orta mekân (12 × 12,10 m) ve giriş bölümü (7,60 × 7,60 m) TDV İslâm Ansiklopedisi’ndeki ölçülerledir. Yükseklikler, yan odalar, çini desenleri ve vitrindeki eserler sadeleştirilmiş bir canlandırmadır. |
+| Mevlâna Müzesi (Konya · Karatay · 1274) | `mevlana` | 9 | Semahane 17,5 × 17,5 metredir. Bölümlerin sırası TDV İslâm Ansiklopedisi’ne göredir; öteki ölçüler, desenler, eşyalar ve sandukaların sayısı sadeleştirilmiş bir canlandırmadır. Çevredeki kent temsilîdir. |
+| Göreme Açık Hava Müzesi (Nevşehir · Göreme · 4–13. yüzyıl) | `goreme` | 8 | Vadi, GeopilotXYZ’nin fotogrametri taramasıdır; Meryem Ana Kilisesi’nin içi ve fresk dokuları andrea.notarstefano ile JaminWolfe taramalarından gelir (CC BY 4.0). Öteki kiliselerin planı sadeleştirildi, vadideki yerleri yaklaşıktır. Kiliselerin dizilişi gerçek müzeyle birebir değildir. |
+| Ihlara Vadisi (Aksaray · Güzelyurt) | `ihlara` | 7 | Gerçek vadi 14 km’dir; burada 170 metrelik bir bölümde toplandı ve duvarlar 55 metre yapıldı. Kiliselerin yeri ve ölçüsü temsilîdir. Freskli kilisenin içi JaminWolfe’un taramasıdır; öteki duvarlardaki fresk dokusu bu taramadan ve andrea.notarstefano’nun Göreme taramasından kesildi (CC BY 4.0), o kiliselerin kendi resimleri değildir. |
+| Gümüşler Manastırı (Niğde · Gümüşler · 8–12. yüzyıl) | `gumusler` | 8 | Avlunun ölçüsü ve odaların hangi yönde olduğu Anadolu Ajansı haberinden alındı. Oda ölçüleri ve eşyalar temsilîdir. Duvarlardaki fresk dokusu JaminWolfe ve andrea.notarstefano’nun Ihlara ve Göreme taramalarından kesildi (CC BY 4.0); Gümüşler’in kendi resimleri değildir. |
+| Çatalhöyük (Konya · Çumra · MÖ 7400–6200) | `catalhoyuk` | 7 | Bu, kazılmış hâlin değil yaşayan köyün canlandırmasıdır. Ev düzeni kazı projesinin anlatımına göre kuruldu; evlerin dizilişi, eşyalar ve duvar resimleri temsilîdir. |
+| Kültepe – Kaniş (Kayseri · Kocasinan) | `kultepe` | 7 | Sokak, ev ve saray planları temsilîdir. Saray küçültüldü, höyük ile aşağı kentin arası kısaltıldı. |
+| Çeşnigir Köprüsü (Kırıkkale · Köprüköy) | `cesnigir` | 6 | Uzunluk, genişlik, göz sayısı ve ana açıklık kaynaktan alındı. Öteki gözlerin ölçüsü, kıyı ve çevre temsilîdir. |
+| Manazan Mağaraları (Karaman · Taşkale) | `manazan` | 7 | Beş kat ve kat adları kaynaktan alındı. Oda planı, ölçüler ve merdivenler temsilîdir. Üst iki kata çıkılmaz. |
+| Yer Altı Tuz Şehri (Çankırı · Balıbağı) | `cankiri-tuz-magarasi` | 7 | Derinlik, alan, sıcaklık, eşek ve kafe kaynaklardan alındı. Galeri planı, ölçüler ve heykeller temsilîdir. |
 
 ## Kullanılabilir taramalar
 
@@ -68,10 +102,3 @@ Arama özetlerinden alındı; kaynağın kendisi açılıp doğrulanmadı. Model
 - **Sinop Cezaevi:** 13.000 m² alan; restorasyondan sonra müze. https://www.ntv.com.tr/yasam/sinop-tarihi-cezaevi-ve-muzesine-ziyaretci-akini-1700530
 
 Kalan yerler için yeni web araması yapılmadı; eldeki kaynakları kendi `docs/` notlarında. OpenStreetMap bina planları alınamadı (sunucu yanıt vermedi).
-
-## Sıra
-
-1. Sümela (yapıldı), Divriği, Kapadokya, Hattuşa, Mevlana
-2. Ihlara, Gümüşler, Çatalhöyük, Karatay, Safranbolu, Trabzon Ayasofya
-3. Odunpazarı, Amasya, Zilkale, Sinop Cezaevi, Bandırma, Yason, Kültepe
-4. Kalan 16 yer

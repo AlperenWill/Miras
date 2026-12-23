@@ -1,14 +1,23 @@
-# Artvin — İşhan Manastırı: "Pencereden Bak" (kısa)
+# Artvin — İşhan Manastırı: “İşhan Kilisesi”
 
-Rota: `oyun/ishan` · Kod: `src/app/games/ishan/` · Test: `tests/ishan.test.ts`
+Rota: `oyun/ishan` · Metin: `src/app/games/ishan/yer.ts` · Model: `scripts/blender/yerler/ishan.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
+
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-- **Kapalı kilise:** Kilise kazı buluntuları yüzünden kapalı. Oyuncu köyde kilisenin çevresinde dolaşıp 4 ayrıntıyı inceler.
-- **Pencereler (ana mekanik):** Pencere altındaki üç taşa çıkılıp içeri bakılır; bakış serbesttir. I ya da "Bilgi" ile bilgi kartı açılır.
-  - Güney penceresi: dört paye ve kazı alanı.
-  - Doğu kolunun penceresi: sütunlu apsis.
-  - Kuzey penceresi: kubbe freski. Bu bakış **yakınlaştırılmış görünümdür**; yan pencereden kubbe görünmediği için kamera kubbenin altına alınır.
-- **Hedef:** 4 ayrıntı ve 3 pencere.
+- **Haç planlı kilise** (Plan): [Wikipedia: Ishkhani](https://en.wikipedia.org/wiki/Ishkhani)
+- **Aslan ile ejder** (Pencere eşiğinde): [Wikipedia: Ishkhani](https://en.wikipedia.org/wiki/Ishkhani)
+- **Şapel yazıtı** (1006): [Wikipedia: Ishkhani](https://en.wikipedia.org/wiki/Ishkhani)
+- **Şapelin içi** (Apsis): [Wikipedia: Ishkhani](https://en.wikipedia.org/wiki/Ishkhani)
+- **Tarihler çelişiyor** (Tarih): [Küre Ansiklopedisi: İşhan Kilisesi](https://kureansiklopedi.com/tr/detay/ishan-kilisesi-33e38)
+- **Dört serbest paye** (Kubbeyi taşıyanlar): [Wikipedia: Ishkhani](https://en.wikipedia.org/wiki/Ishkhani)
+- **Göğe yükselen haç** (Kubbe): [Wikipedia: Ishkhani](https://en.wikipedia.org/wiki/Ishkhani)
+- **Sekiz sütunlu apsis** (En eski bölüm): [Wikipedia: Ishkhani](https://en.wikipedia.org/wiki/Ishkhani)
+- **Apsisin arkası** (Koridor): [Wikipedia: Ishkhani](https://en.wikipedia.org/wiki/Ishkhani)
+- **Restorasyon** (Bugün): [Habertürk: Kapalı kiliseye taş üzerinden ziyaret](https://www.haberturk.com/kapali-kiliseye-tas-uzerinden-ziyaret-3702056)
+
+## Temsilî olanlar
+Dış ölçüler kaynaktan. Yükseklikler, yan bölmeler, giriş yapıları, resimler ve köy temsilîdir.
 
 ## Kaynaklarda bulunanlar
 Bilgiler arama sonuçlarındaki özetlerden alındı.
@@ -25,21 +34,3 @@ Bilgiler arama sonuçlarındaki özetlerden alındı.
 - **Camiye çevrilme:** Bir kaynak 1549'da camiye çevrildiğini yazıyor; oyunda kullanılmadı.
 - **Katedral kullanımı:** 17. yüzyıla kadar katedral olarak kullanıldığı tek kaynağa dayanıyor.
 - **Pencereler ve kasnak:** Pencerelerin yeri ve sayısı ile kasnağın düzeni bulunamadı.
-
-## Görsel düzenleme (kullanıcının fotoğrafları)
-Kullanıcının paylaştığı fotoğraflara göre görünüm bugünkü (restorasyon sonrası) hâle yaklaştırıldı. Fotoğrafların kaynağı ve tarihi bilinmiyor.
-- Kırmızı kiremit çatılar; koyu yeşilimsi taş pullu külah.
-- Sıcak krem-okr kesme taş; saçağa kadar uzanan, çift sütunceli kör kemerler.
-- Kasnakta pencereler arasında sütunceler.
-- Giriş yapılarında ahşap kapı ve kemerli alınlık.
-- İçeride gri-bej duvar, tuğla yamaları, paye kemerleri, apsiste sütunlar arası kemerler ve ışıklı pencereler.
-- Köyde beyaz duvarlı, kırmızı çatılı evler. Kilise geniş, hafif dalgalı bir vadi tabanında; uzakta karlı dağ halkası (çukur görünümü kaldırıldı).
-- Dokular: iri kesme taş sıraları, alaturka kiremit, panelli ahşap kapı, ot dokusu.
-Bunların ölçü ve sayıları ölçülmedi; temsilîdir.
-
-## Temsilî olanlar
-- **Cephe:** Kör kemerler ve pencereler.
-- **Çatı ve kubbe:** Çatıların, kasnağın ve külahın biçimi.
-- **İç düzen:** Payelerin ölçüsü, apsis sütunları, fresk çizimi, yazıt işaretleri (gerçek Gürcüce değil) ve kazı alanı.
-- **Pencereler:** Yerleri ve "yakınlaştırılmış" kubbe görünümü.
-- **Çevre:** Köy, evler ve dağlar.

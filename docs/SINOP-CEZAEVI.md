@@ -1,21 +1,21 @@
-# Sinop Tarihi Cezaevi — "Anadolu'nun Alkatrazı"
+# Sinop Tarihi Cezaevi: “Sinop Tarihî Cezaevi”
 
-Kod: `src/app/games/sinopcezaevi/`
-- `site.ts`: iç kale surları ve kuleleri, avlu, gardiyan binası, koğuş binası (koridor, 4 koğuş, 12 hücre), kent evleri, rıhtım ve duraklar. Saf veridir, test edilir (`tests/sinopcezaevi.test.ts`).
-- `SinopModels.tsx`: 3B modeller.
-- `SinopCezaeviGame.tsx`: oyun yöneticisi. Öteki yeni oyunlarla aynı ortak arayüzü kullanır.
+Rota: `oyun/sinop-cezaevi` · Metin: `src/app/games/sinopcezaevi/yer.ts` · Model: `scripts/blender/yerler/sinop_cezaevi.py` · Motor: `docs/YER-MOTORU.md` · Test: `tests/yer.test.ts`
 
-Kapsam: kısa oyun (`depth: 'kisa'`). Miras verisine yeni nokta eklendi: `sinop-cezaevi` (`src/data/heritage/karadeniz.ts`). Koordinat [35.1480, 42.0230] yaklaşıktır, doğrulanmadı.
+22.12.2026'da baştan yapıldı. Eski sürümün görevleri ve mekaniği kaldırıldı; git geçmişindedir. Kaynak bölümleri ilk sürümden kalmıştır.
 
 ## Oyun
-Oyuncu limandaki rıhtımdan sur kapısına yürür, avluya girer, koğuş binasına yan kapıdan girip koridorda dolaşır. 7 ayrıntı:
-1. Sinop Kalesi
-2. "Anadolu'nun Alkatrazı"
-3. 1887: kaleden cezaevine
-4. koğuşlar
-5. hücreler
-6. Sabahattin Ali
-7. ünlü mahkûmlar ve müze
+- **Sinop Kalesi** (Sur): [Wikipedia: Sinop Fortress Prison](https://en.wikipedia.org/wiki/Sinop_Fortress_Prison)
+- **1887: Kaleden cezaevine** (Tarih): [Wikipedia: Sinop Fortress Prison](https://en.wikipedia.org/wiki/Sinop_Fortress_Prison)
+- **Koğuşlar** (Yaşam): [Küre Ansiklopedisi: Sinop Tarihi Cezaevi](https://kureansiklopedi.com/tr/detay/sinop-tarihi-cezaevi-4a0b8)
+- **Görüş yeri** (İki tel arasında): [KÜRE Ansiklopedi: Sinop Tarihî Cezaevi](https://kureansiklopedi.com/tr/detay/sinop-tarihi-cezaevi-4a0b8)
+- **Hücreler** (Ceza): [Küre Ansiklopedisi: Sinop Tarihi Cezaevi](https://kureansiklopedi.com/tr/detay/sinop-tarihi-cezaevi-4a0b8)
+- **Sabahattin Ali** (Mahkûm): [Gazete Vatan: Sinop Tarihi Cezaevi Müzesi kapılarını açıyor](https://www.gazetevatan.com/galeri/sinop-tarihi-cezaevi-muzesi-kapilarini-aciyor-burada-yatan-unlu-isimlerin-hatiralari-yasatilacak-2282527)
+- **Ünlü mahkûmlar ve müze** (Bugün): [bianet: Sinop Tarihi Cezaevi ve Müzesi'nin restorasyonuna başlanıyor](https://bianet.org/haber/sinop-tarihi-cezaevi-ve-muzesi-nin-restorasyonuna-baslaniyor-224870)
+- **"Anadolu'nun Alkatrazı"** (Lakap): [Lonely Planet: Tarihi Sinop Cezaevi](https://www.lonelyplanet.com/points-of-interest/tarihi-sinop-cezaevi/1060210)
+
+## Temsilî olanlar
+Sur ve avlu düzeni fotoğraflara göre; bina planı, oda sayısı ve eşyalar temsilîdir. Eski cezaevi 1997’de kapatıldı, bugün müzedir.
 
 ## Kaynaklarda bulunanlar
 - **Cezaevi:** 1887'de Sinop Kalesi'nin iç kalesinde açıldı. [Wikipedia](https://en.wikipedia.org/wiki/Sinop_Fortress_Prison)
@@ -27,21 +27,3 @@ Oyuncu limandaki rıhtımdan sur kapısına yürür, avluya girer, koğuş binas
 Not: Bilgiler arama sonuçlarındaki özetlerden alındı. Doğrulanmayanlar:
 - Sabahattin Ali'nin "Aldırma Gönül"ü burada yazdığı yaygın bir anlatı. Oyunda "anlatılır" diye geçiyor.
 - Refik Halit Karay ve Kemal Tahir'in burada yattığı doğrulanamadı; oyuna konmadı.
-
-## Temsilî olanlar
-- Surların ölçüsü, kule sayısı ve yerleri, kapının biçimi.
-- Koğuş binasının düzeni: koridor, 4 koğuş, 12 hücre. Ranzalar, yataklar ve parmaklıklı kapılar da temsilî. Gerçek cezaevinde birden çok avlu ve bina var.
-- Gardiyan binası, bilgi panoları, avlu döşemesi, çınarlar.
-- Rıhtım, kayıklar ve kent evleri.
-
-## Mekanik: gece sayımı (temsilî)
-- **Başlatma:** Gardiyan binasının kapısında (`ROUND`) **E**'ye basınca gece çöker. Gökyüzü kararır, güneş ve ortam ışığı kısılır, koridor lambaları sönükleşir. Oyuncunun elinde titreyen bir fener (nokta ışık) olur.
-- **Kilitleme:** Oyuncu koğuş binasına gider ve 12 hücre kapısının önünde (`CELL_DOORS`, erişim 1,1 m) **E** ile kapıyı kilitler. Parmaklıklı demir kapı menteşesi üzerinde dönüp açıklığa oturur.
-- **Takip:** Hedef çubuğu `k/12` gösterir. Krokide gardiyan kapısı ve kilitlenmemiş kapılar sarı işaretle görünür.
-- **Bitiş:** 12 kapı kilitlenince "Gece sayımı" kartı açılır. Kart "Temsilî sahne" olarak işaretli, kaynağı [Küre Ansiklopedisi](https://kureansiklopedi.com/tr/detay/sinop-tarihi-cezaevi-4a0b8). Kart kapanınca sabah olur ve kapılar yeniden açılır. Sayım, hedefin 8. maddesi sayılır.
-- **Doğrulanmayan:** Sayımın Sinop'ta nasıl yapıldığına dair ayrıntılı bir kaynak bulunamadı. Sahne, cezaevlerindeki genel sayım ve kilitleme uygulamasını canlandırır. Kart metni bunu açıkça söyler.
-
-## Model düzeltmeleri
-- **Hücre kapıları:** Birleşik demir geometriden ayrılıp menteşeli, ayrı ayrı dönen kanatlar oldu. Kilit kutusu eklendi.
-- **Sıva dokusu:** İri, bulanık lekeler duvarda 30–40 cm'lik lekeler gibi görünüyordu. Yerine ince gözenekler, birkaç soluk leke, kılcal çatlaklar ve yağlı boya bandında aşınma izleri kondu.
-- **Gece ışığı:** drei `Environment` ortam ışığını kendi değerine döndürdüğü için gece değeri her karede yazılıyor. Sabah olunca eski değer geri konuyor.

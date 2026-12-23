@@ -24,6 +24,7 @@ import { interact } from './interact';
 import { VRBridge, walker } from './vrBridge';
 import { Trees, type TreeItem } from './trees';
 import { QuestVisuals } from './AnitkabirQuest';
+import { Ankara } from './Ankara';
 import { BlenderAnitkabir, BlenderSculpt, type Sculpt } from './BlenderModel';
 import { Grade } from './Grade';
 
@@ -492,7 +493,7 @@ function PeacePark({ m, quality }: { m: Materials; quality: Quality }) {
 
 /** Çim zemin: Aslanlı Yol girişinin önündeki çukurun yeri açık bırakılır (Hollow doldurur) */
 const GROUND = (() => {
-  const s = new THREE.Shape().absarc(0, 0, 950, 0, Math.PI * 2, false), [x0, z0, x1, z1] = ENTRY_HOLLOW, X = (x: number) => x - 20, Y = (z: number) => -(z + 60);
+  const s = new THREE.Shape().absarc(0, 0, 560, 0, Math.PI * 2, false), [x0, z0, x1, z1] = ENTRY_HOLLOW, X = (x: number) => x - 20, Y = (z: number) => -(z + 60);
   s.holes.push(new THREE.Path([new THREE.Vector2(X(x0), Y(z0)), new THREE.Vector2(X(x0), Y(z1)), new THREE.Vector2(X(x1), Y(z1)), new THREE.Vector2(X(x1), Y(z0))]));
   return new THREE.ShapeGeometry(s, 48).rotateX(-Math.PI / 2);
 })();
@@ -563,10 +564,10 @@ function Lamps({ night, quality }: { night: boolean; quality: Quality }) {
    IŞIK, ATMOSFER, PARTİKÜLLER
    ========================================================= */
 const TIMES: Record<TimeOfDay, { sun: V3; sunColor: string; sunI: number; sky: string; ground: string; hemiI: number; bg: string; fog: number }> = {
-  sabah: { sun: [0.5, 0.34, -0.85], sunColor: '#ffd3a1', sunI: 2.0, sky: '#cfe0f5', ground: '#8a7a5a', hemiI: 0.6, bg: '#e6dccf', fog: 0.0019 },
-  ogle: { sun: [-0.4, 1, 0.55], sunColor: '#fff0d6', sunI: 3.3, sky: '#dcebfa', ground: '#9c8a66', hemiI: 0.75, bg: '#cfdfec', fog: 0.0013 },
-  aksam: { sun: [-0.9, 0.26, 0.4], sunColor: '#ff9d5c', sunI: 2.1, sky: '#f0c5a0', ground: '#6a5a48', hemiI: 0.5, bg: '#eab38d', fog: 0.002 },
-  gece: { sun: [0.35, 0.8, 0.4], sunColor: '#8fa6d8', sunI: 0.3, sky: '#2a3757', ground: '#0d0e14', hemiI: 0.45, bg: '#0b1020', fog: 0.0022 },
+  sabah: { sun: [0.5, 0.34, -0.85], sunColor: '#ffd3a1', sunI: 2.0, sky: '#cfe0f5', ground: '#8a7a5a', hemiI: 0.6, bg: '#e6dccf', fog: 0.0006 },
+  ogle: { sun: [-0.4, 1, 0.55], sunColor: '#fff0d6', sunI: 3.3, sky: '#dcebfa', ground: '#9c8a66', hemiI: 0.75, bg: '#cfdfec', fog: 0.0004 },
+  aksam: { sun: [-0.9, 0.26, 0.4], sunColor: '#ff9d5c', sunI: 2.1, sky: '#f0c5a0', ground: '#6a5a48', hemiI: 0.5, bg: '#eab38d', fog: 0.0006 },
+  gece: { sun: [0.35, 0.8, 0.4], sunColor: '#8fa6d8', sunI: 0.3, sky: '#2a3757', ground: '#0d0e14', hemiI: 0.45, bg: '#0b1020', fog: 0.0007 },
 };
 /** Gökyüzü kubbesi (gündüz): fotoğraflardaki gibi açık ufuk, mavi tepe ve yumuşak bulutlar. HDRI yalnızca ışık için kalır. */
 /** Gökyüzü: fiziksel atmosfer saçılımı (Preetham) — güneş yönü sahnedeki güneş ışığıyla aynı; sabah ve akşam ufukta kızıllık, öğlen açık mavi */
@@ -576,15 +577,27 @@ const SKY: Record<Exclude<TimeOfDay, 'gece'>, { turbidity: number; rayleigh: num
   aksam: { turbidity: 8, rayleigh: 2.4, mie: 0.008 },
 };
 const HDRI: Record<TimeOfDay, string> = { sabah: 'aarfontein_sunrise_1k.hdr', ogle: 'countrytrax_midday_1k.hdr', aksam: 'farm_sunset_1k.hdr', gece: 'dikhololo_night_1k.hdr' };
+/** Gece göğü: ufukta kentin hafif aydınlığı, tepede lacivert ve yıldızlar */
+const GECE_GOK = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `varying vec3 d; float h(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+    void main(){ vec3 n = normalize(d); float y = max(n.y, 0.0); vec3 c = mix(vec3(.052, .050, .066), vec3(.006, .010, .030), pow(min(1.0, y * 1.7), .55));
+      vec3 q = n * 190.0, i = floor(q), f = fract(q) - .5; float k = h(i); c += step(.9935, k) * smoothstep(.34, .02, length(f)) * (.25 + 1.1 * h(i + 7.0)) * smoothstep(.03, .3, y) * mix(vec3(.75, .84, 1.0), vec3(1.0, .9, .75), h(i + 3.0));
+      gl_FragColor = vec4(c, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
 function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time: TimeOfDay; effects: boolean; shadows: boolean; indoor: boolean; hdri: boolean; shadowRes: number }) {
   const t = TIMES[time], { scene } = useThree();
   const sun = useRef<THREE.DirectionalLight>(null!), hemi = useRef<THREE.HemisphereLight>(null!);
   useEffect(() => {
-    scene.background = indoor ? new THREE.Color('#141210') : hdri && time === 'gece' ? scene.background : new THREE.Color(t.bg);
+    scene.background = indoor ? new THREE.Color('#141210') : new THREE.Color(t.bg);
     // Üstel sis: uzaktaki ağaçları ve park sınırını yumuşatır, düşük poligonlu arka planı gizler.
     // Sis nesnesi hep durur (müzede yoğunluk 0): sisin eklenip kaldırılması bütün shader'ları yeniden derletir (geçişte donma)
     scene.fog = new THREE.FogExp2(t.bg, effects ? t.fog : 0);
-  }, [scene, t, effects, indoor, hdri, time]);
+  }, [scene, t, effects, indoor]);
   // holün içinde gökyüzü ortam ışığı kısılır: iç mekân fotoğraflardaki gibi loş ve ılık kalır
   useFrame((_, dt) => {
     const w = walker.cur, inside = !!w && w.x > HALL.front && w.x < HALL.x1 + 1 && Math.abs(w.z) < HALL.halfW && w.level === 'out';
@@ -604,9 +617,10 @@ function Atmosphere({ time, effects, shadows, indoor, hdri, shadowRes }: { time:
       {/* ortam haritası müzede de takılı kalır (yoğunluk 0): kaldırılsa tüm malzemeler yeniden derlenir */}
       {hdri && (
         <Suspense fallback={null}>
-          <Environment files={`${import.meta.env.BASE_URL}anitkabir/${HDRI[time]}`} background={time === 'gece'} backgroundIntensity={0.8} environmentIntensity={time === 'gece' ? 0.3 : 0.6} />
+          <Environment files={`${import.meta.env.BASE_URL}anitkabir/${HDRI[time]}`} environmentIntensity={time === 'gece' ? 0.3 : 0.6} />
         </Suspense>
       )}
+      {time === 'gece' && <mesh visible={!indoor} material={GECE_GOK} renderOrder={-1} frustumCulled={false}><sphereGeometry args={[3600, 32, 20]} /></mesh>}
       {time !== 'gece' && <group visible={!indoor}><Sky distance={1500} sunPosition={t.sun} turbidity={SKY[time].turbidity} rayleigh={SKY[time].rayleigh} mieCoefficient={SKY[time].mie} mieDirectionalG={0.8} /></group>}
       <hemisphereLight ref={hemi} args={indoor ? ['#f2e4cc', '#3a3026', 0.55] : [t.sky, t.ground, hdri ? t.hemiI * 0.3 : t.hemiI]} />
       <directionalLight
@@ -908,6 +922,7 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
           <PlazaAndBuildings m={m} quality={q} glb={glb} />
           <LionRoad m={m} quality={q} glb={glb} />
           <PeacePark m={m} quality={q} />
+          <Ankara quality={q} night={night} />
           <Lamps night={night} quality={q} />
           {q !== 'low' && <Motes night={night} />}
           {q !== 'low' && !night && <Birds />}
@@ -950,7 +965,7 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
         frameloop={isActive ? 'always' : 'never'}
         dpr={quality === 'high' ? [1, 1.75] : quality === 'medium' ? [1, 1.4] : 1}
         gl={{ antialias: quality !== 'low', powerPreference: 'high-performance' }}
-        camera={{ fov: 42, near: 1, far: 2600, position: [120, 240, 200] }}
+        camera={{ fov: 42, near: 1, far: 4200, position: [120, 240, 200] }}
       >
         {/* FPS düşerse kalite bir kademe iner (yüksek → orta → düşük) */}
         {!pinnedQuality && <PerformanceMonitor onDecline={() => { const s = useMonumentStore.getState(); s.setQuality(s.quality === 'high' ? 'medium' : 'low'); }} />}
