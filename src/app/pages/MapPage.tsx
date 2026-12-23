@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { GorusDaveti } from '../components/GorusDaveti';
+import { oyunOku, oyunSil } from '../lib/sonOyun';
 
 /**
  * Ana harita: mevcut 3D Anadolu Mirası haritası (/3d/) sayfaya gömülür.
@@ -16,6 +18,9 @@ export default function MapPage() {
   // iframe adresi yalnızca ilk açılışta sorguyu alır; sonraki değişiklikler iframe'den gelir.
   const [src] = useState(() => `${import.meta.env.BASE_URL}3d/${search}`);
 
+  const [oyundan] = useState(oyunOku);   // oyundan dönüldüyse görüş daveti bir kez çıkar
+  useEffect(oyunSil, []);
+
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
       if (e.origin !== location.origin) return;
@@ -28,11 +33,12 @@ export default function MapPage() {
   }, [navigate, pathname]);
 
   return (
-    <div className="h-[calc(100dvh-3.5rem)] w-full bg-[#f7f5f1] lg:h-[100dvh]">
+    <div className="flex h-[calc(100dvh-3.5rem)] w-full flex-col bg-[#f7f5f1] lg:h-[100dvh]">
+      {oyundan && <GorusDaveti adres={oyundan} className="my-2 w-[calc(100%-1rem)] shrink-0" />}
       <iframe
         src={src}
         title="Miras."
-        className="block h-full w-full border-0"
+        className="block min-h-0 w-full flex-1 border-0"
         allow="fullscreen; autoplay"
         allowFullScreen
       />

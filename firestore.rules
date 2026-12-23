@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Ziyaretçi yorumları: herkes yazabilir, yalnız onaylananlar okunur. Onay, değiştirme ve silme Firebase konsolundan yapılır.
+    match /yorumlar/{id} {
+      allow read: if resource.data.onay == true;
+      allow create: if request.resource.data.keys().hasOnly(['tur', 'metin', 'ad', 'yer', 'onay', 'zaman'])
+        && request.resource.data.tur in ['Öneri', 'Hata', 'Beğeni', 'Bilgi düzeltmesi']
+        && request.resource.data.metin is string && request.resource.data.metin.size() >= 5 && request.resource.data.metin.size() <= 1000
+        && request.resource.data.ad is string && request.resource.data.ad.size() <= 40
+        && request.resource.data.yer is string && request.resource.data.yer.size() <= 80
+        && request.resource.data.onay == false
+        && request.resource.data.zaman == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

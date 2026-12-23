@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import Home from './pages/Home';
 import SourcesPage from './pages/SourcesPage';
 import SettingsPage from './pages/SettingsPage';
+import GorusPage from './pages/GorusPage';
 import NotFound from './pages/NotFound';
 import { YERLER } from './pages/YerPage';
 const MapPage = lazy(() => import('./pages/MapPage'));
@@ -120,6 +121,7 @@ export default function App() {
           <Route path="oyun/ishakpasa" element={<IshakPasaPage />} />
           <Route path="oyun/akdamar" element={<AkdamarPage />} />
           <Route path="kaynakca" element={<SourcesPage />} />
+          <Route path="gorus" element={<GorusPage />} />
           <Route path="ayarlar" element={<SettingsPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>

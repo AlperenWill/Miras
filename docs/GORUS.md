@@ -1,19 +1,23 @@
-# Görüş kutusu
+# Ziyaretçi yorumları
 
-Form Kaynakça sayfasının altındadır (`src/app/components/Gorus.tsx`). Gönderilen görüş `api/gorus.js` ucuna gider ve özel (private) bir Vercel Blob deposuna yazılır.
+`/gorus` sayfasında yorum formu ve onaylanmış yorumların listesi vardır (`GorusPage.tsx`, `Gorus.tsx`, `Yorumlar.tsx`). Oyun bitince ve oyundan haritaya dönünce üstte "Deneyimlerinizi bizimle paylaşır mısınız?" daveti çıkar (`GorusDaveti.tsx`; zip oyunlarında `miras-ui.js`). Davetten gelince oyunun adı formda seçili olur.
+
+Yorumlar Firebase Firestore'da durur. Vercel erişimi gerekmez.
 
 ## Bir kez yapılacak kurulum
 
-1. Vercel'de projeyi aç, **Storage** bölümüne gir, **Blob** deposu oluştur.
-2. Erişim türünü **Private** seç. Sonradan değiştirilemez.
-3. Depoyu bu projeye bağla ve projeyi yeniden yayımla (Redeploy).
+1. [Firebase konsolunda](https://console.firebase.google.com/) Google hesabınla yeni proje oluştur. Analytics gerekmez.
+2. **Firestore Database** bölümünde veritabanı oluştur. Bölge olarak Avrupa (`eur3`), kip olarak **üretim (production)** seç.
+3. **Rules (Kurallar)** sekmesine `firestore.rules` dosyasının içeriğini yapıştır ve yayımla.
+4. Proje ayarlarındaki **Project ID** değerini `src/app/lib/gorus.ts` içindeki `FIREBASE_PROJE` alanına yaz. Bu değer gizli değildir.
 
-Depo bağlanana kadar form "Görüş kutusu şu an kapalı" der; ziyaretçinin yazdığı silinmez, ama kaydedilmez de.
+Proje kimliği boşken form "Yorumlar şu an kapalı" der ve yazılanı kaydetmez.
 
-## Görüşleri okumak
+## Yorum onaylamak ve silmek
 
-Vercel'de **Storage → depo → Browser → `gorus/`**. Her görüş ayrı bir JSON dosyasıdır: zaman, konu, metin, yer, ad.
+Konsolda **Firestore Database → yorumlar**. Yeni yorum `onay: false` ile gelir ve sitede görünmez. Yayımlamak için `onay` değerini `true` yap. Kaldırmak için belgeyi sil.
 
-IP adresi ve tarayıcı bilgisi kaydedilmez. İstenmeyen ileti koruması basittir: gizli tuzak alan, aynı kaynak denetimi ve sunucu örneği başına 10 dakikada 5 görüş sınırı.
+## Sınırlar
 
-Kaynak: [Vercel Blob belgesi](https://vercel.com/docs/vercel-blob)
+- Ücretsiz kota günde 50.000 okuma ve 20.000 yazmadır ([kaynak](https://firebase.google.com/docs/firestore/quotas)). Sayfa her açılışta en çok 50 yorum okur.
+- İstenmeyen ileti koruması basittir: gizli tuzak alan, alan sınırları ve elle onay. Kişi başına gönderim sınırı yoktur.

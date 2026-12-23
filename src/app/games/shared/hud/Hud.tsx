@@ -14,6 +14,7 @@
  * Oyuna özgü tek şey VURGU rengidir (accent): ana düğme, ilerleme, başlık üstü etiket.
  */
 import { useSettings, urlQuality, type Quality } from './settings';
+import { GorusDaveti } from '../../../components/GorusDaveti';
 import { photoSrc, type Photo } from '../photo';
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft, BatteryLow, BookOpen, ExternalLink, HelpCircle, Menu, RotateCcw, Settings, Volume2, VolumeX, X, Captions, CaptionsOff, Map as MapIcon, Play, MousePointer2 } from 'lucide-react';
@@ -301,7 +302,8 @@ export function StartSheet({ kicker, title, intro, controls, note, cta, ctaIcon,
 /** Bitiş penceresi */
 export function EndSheet({ kicker, title, text, onStay, stayLabel = 'Gezmeye devam', onExit, onRestart, badge }: { kicker: ReactNode; title: ReactNode; text: ReactNode; onStay: () => void; stayLabel?: string; onExit: () => void; onRestart?: () => void; badge?: ReactNode }) {
   const t = useTheme();
-  return (
+  return (<>
+    <GorusDaveti adres={location.pathname} />
     <Modal>
       <div className="text-center">
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full" style={{ background: `${t.accent}22`, color: t.accent }}>{badge ?? <BookOpen size={24} />}</div>
@@ -314,5 +316,5 @@ export function EndSheet({ kicker, title, text, onStay, stayLabel = 'Gezmeye dev
         </div>
       </div>
     </Modal>
-  );
+  </>);
 }
