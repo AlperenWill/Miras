@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Send } from 'lucide-react';
 import { NORMAL_PLAYABLES } from '../../data/playables';
-import { EN_COK, EN_COK_AD, TURLER, denetle, gonder, type Gorus as Veri } from '../lib/gorus';
+import { EN_COK, EN_COK_AD, TURLER, WEB3FORMS_ANAHTARI, denetle, gonder, type Gorus as Veri } from '../lib/gorus';
 
 const BOS: Veri = { tur: TURLER[0], metin: '', ad: '', yer: '', web: '' };
 const YERLER = [...NORMAL_PLAYABLES].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
@@ -44,6 +44,7 @@ export function Gorus({ yer = '' }: { yer?: string }) {
           <input value={g.web} onChange={koy('web')} name="web" tabIndex={-1} autoComplete="off" aria-hidden className="absolute h-0 w-0 opacity-0" />
           <p id="gorus-hata" role="alert" className="mt-3 min-h-[1.25rem] text-sm font-medium text-red-700">{hata}</p>
           <button type="submit" disabled={durum === 'gidiyor'} className="btn-primary mt-1 h-11 px-5 disabled:opacity-60"><Send size={16} /> {durum === 'gidiyor' ? 'Gönderiliyor…' : 'Gönder'}</button>
+          {WEB3FORMS_ANAHTARI && <p className="mt-3 text-xs text-ink-muted">Görüşün <a className="underline underline-offset-2" href="https://web3forms.com/privacy" target="_blank" rel="noreferrer">Web3Forms</a> servisiyle e-posta olarak iletilir. Servis, görüşünü ve IP adresini saklayabilir.</p>}
         </form>
       )}
     </section>
