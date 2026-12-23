@@ -456,6 +456,16 @@ def kayalik(B, mat, poly, y0, h, tohum=0, amp=.6, olcek=.35, ic=.12, dip=0, ad=.
     for k in range(R):
         for i in range(m): j = (i + 1) % m; B.face(mat, [V_[k][i], V_[k][j], V_[k + 1][j], V_[k + 1][i]], out=V(c[0], V_[k][i][1], c[1]) if ic < 0 else None, toward=V(*(V_[k][i] + np.array([N[i][0], 0, N[i][1]]) * 9)), smooth=True)
     U = V_[-1]; hal = [U]
+    kr = [(poly[(i + 1) % n][0] - poly[i][0]) * (poly[(i + 2) % n][1] - poly[(i + 1) % n][1]) - (poly[(i + 1) % n][1] - poly[i][1]) * (poly[(i + 2) % n][0] - poly[(i + 1) % n][0]) for i in range(n)]
+    if min(kr) < 0 < max(kr):   # içbükey taban: yelpaze üst örtü katlanır, siyah görünür; onun yerine üçgenleme
+        from mathutils import Vector; from mathutils.geometry import delaunay_2d_cdt
+        lo, hi = U.min(0), U.max(0); G_ = [(a, b) for a in np.arange(lo[0] + ad, hi[0], ad * 1.2) for b in np.arange(lo[2] + ad, hi[2], ad * 1.2)]; G_ = [q for q in G_ if np.hypot(U[:, 0] - q[0], U[:, 2] - q[1]).min() > ad * .7]
+        vs, _, fs, og, _, _ = delaunay_2d_cdt([Vector((q[0], q[2])) for q in U] + [Vector(q) for q in G_], [], [list(range(m))], 1, 1e-4)
+        def yk(k):
+            a, b = vs[k]
+            if any(q < m for q in og[k]): return V(a, U[min(q for q in og[k] if q < m)][1], b)
+            u = min(1, np.hypot(U[:, 0] - a, U[:, 2] - b).min() / 2.5); y_ = U[np.hypot(U[:, 0] - a, U[:, 2] - b).argmin()][1]; return V(a, y_ * (1 - u) + u * (float(hf(a, b)) + y0 + tepe * .6 + .5 * amp * float(fgur(np.array(a * .5), np.array(b * .5), 0, tohum))), b)
+        W_ = [yk(k) for k in range(len(vs))]; [B.face(mat, [W_[k] for k in f], toward=V(W_[f[0]][0], 9999, W_[f[0]][2]), smooth=True) for f in fs]; return
     for f in (.72, .42, .15): q = np.stack([c[0] + (U[:, 0] - c[0]) * f, U[:, 1], c[1] + (U[:, 2] - c[1]) * f], 1); q[:, 1] = np.array([float(hf(a, b)) for a, b in q[:, [0, 2]]]) + y0 + tepe * (1 - f) + .5 * amp * fgur(q[:, 0] * .5, q[:, 2] * .5, 0, tohum); hal.append(q)
     for A, Q in zip(hal, hal[1:]):
         for i in range(m): j = (i + 1) % m; B.face(mat, [A[i], A[j], Q[j], Q[i]], toward=V(A[i][0], 9999, A[i][2]), smooth=True)

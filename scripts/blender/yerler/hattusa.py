@@ -6,10 +6,15 @@ KR = 'kirectasi'; BAS = (3, 0, 44, .05); R0 = 78; SINIR = [(-86, 66), (74, 66), 
 ISIK = {'kapilar': (2560, 40), 'yazili': (2048, 40), 'tapinak': (2048, 40), 'tunel': (1024, 64)}; GUNES = ((.55, .62, .35), 3.1, (1, .92, .8)); TAVAN = 400; YASAK = {'koyu'}
 LAMBA = [(0, 7.4, z, 26, (1, .86, .66), .15) for z in range(-100, -64, 9)]; T0, TZ0, TZ1 = 5.2, -58.0, -114.0
 def Hr(th): return 14.8 * yumusak((1.02 - np.abs(th)) / .62)
-def zemin(x, z):
+def zemin_(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float); r = np.hypot(x, z); th = np.arctan2(x, -z); d = r - R0; b = 5.2 * yumusak((-z - 14) / 40); p = np.where(d < 0, yumusak((d + 19) / 14.5) * .35 + .65 * np.clip((d + 19) / 14, 0, 1), .35 * yumusak((29 - d) / 24.5) + .65 * np.clip((29 - d) / 24, 0, 1)); h = b + Hr(th) * p
     h = h - 5 * yumusak((d - 24) / 60) * yumusak((1.6 - np.abs(th)) / .5) + .35 * fgur(x * .05, z * .05, 0, 3) * yumusak((np.hypot(x, z - 8) - 30) / 12) ; uz = np.hypot(x, z) - 130
     h = h + yumusak(uz / 260) * (38 * fgur(x * .0042, z * .0042, 0, 9) + 16) ; k = yumusak((3.2 - np.abs(x)) / 1.6); h = np.where((z < TZ0 + 7) & (z > -64) , h * (1 - k) + np.minimum(h, np.where(z > TZ0, T0, h)) * k, h); h = np.where((z < -100) & (z > -128), h * (1 - k) + np.where(z < TZ1 + 1, np.minimum(np.maximum(h, T0 - .2), T0), h) * k, h); return h
+KAPI_Y = [(A, float(zemin_(np.array(R0 * sin(A)), np.array(-R0 * cos(A))))) for A in (1.15, -1.15)]
+def zemin(x, z):   # Aslanlı Kapı ile Kral Kapısı düz sahanlıkta durur; söve heykelleri toprağa gömülmez
+    x, z = np.asarray(x, float), np.asarray(z, float); h = zemin_(x, z)
+    for A, y in KAPI_Y: d, l = np.abs(x * sin(A) - z * cos(A) - R0), np.abs(x * cos(A) + z * sin(A)); k = yumusak((13 - d) / 5) * yumusak((9 - l) / 5); h = h * (1 - k) + (y - .02) * k
+    return h
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 kt = lambda th, d=0: ((R0 + d) * sin(th), -(R0 + d) * cos(th))
 SAVASCI = [(0, 1.78, .02, 1.80, .17, .15, .13), (-.01, 1.92, -.02, 2.22, .165, .03, .12), (-.1, 1.95, -.3, 1.35, .07, .04, .06), (.13, 1.76, .2, 1.74, .05, .03, .14), (.0, 1.15, .0, 1.5, .19, .27, .14), (0, .86, 0, 1.12, .25, .19, .13), (.06, .8, .2, .1, .11, .07, .12), (-.06, .8, -.22, .1, .11, .07, .10), (.18, .07, .36, .05, .06, .04, .11), (-.24, .07, -.08, .05, .06, .04, .09), (.2, 1.46, .42, 1.28, .075, .06, .14), (.42, 1.28, .42, 1.62, .055, .06, .14), (-.2, 1.46, -.36, 1.12, .075, .055, .12), (-.36, 1.12, -.12, 1.02, .05, .05, .15), (-.12, 1.02, -.02, 1.58, .022, .022, .17), (-.08, 1.6, .1, 1.52, .05, .09, .17), (-.3, .95, .34, 1.06, .035, .03, .16), (.24, 1.1, .3, .72, .03, .012, .15), (0, 1.02, 0, 1.06, .2, .2, .15), (.08, 1.81, .09, 1.81, .022, .02, -.03)]
@@ -93,15 +98,16 @@ def tapinak():
     govde(0, L, -4, 0, 7.4); [govde(x, x + 7.5, -5.2, 2.2, 12.6) for x in (1.5, 18.4, 35.3)]; B.pop(); levha(B, 7.5, 40, .3, z1(7.5, 40), 'Hattuşa|Hitit başkenti · MÖ 1650–1200')
     return B
 YZ = (-62, 34, -.75)
+KAYA_ = boya('#c9c3b4', 'kaya')   # Yazılıkaya: doğal kireçtaşı kayalık, örme duvar değil
 def yazili():
-    B = Builder(); M = yercer(YZ[0], YZ[1], YZ[2], z1(YZ[0], YZ[1])); B.push(M); K = lambda p, h, t, **k: kayalik(B, KR, p, 0, h, t, dip=2.5, duz=3.0, **k)
+    B = Builder(); M = yercer(YZ[0], YZ[1], YZ[2], z1(YZ[0], YZ[1])); B.push(M); K = lambda p, h, t, **k: kayalik(B, KAYA_, p, 0, h, t, dip=2.5, duz=3.0, **k)
     K([(-5, 9), (-5, -10.5), (-13, -14), (-16, -2), (-13, 11), (-8, 12)], lambda x, z: 8 - .02 * (z + 2) ** 2, 1); K([(-5, -10.5), (5.4, -11), (6, -19), (-4, -21), (-13, -14)], 9, 2); K([(5, 7), (8.6, 6), (8.6, -9), (5.2, -11), (5, -4)][::1], 7.6, 3, amp=.4); K([(11.2, 5), (11.2, -11), (5.9, -11.2), (4.6, -12.6), (4.6, -18.5), (15, -20), (22, -8), (20, 6), (14, 8)], lambda x, z: 8.4 - .03 * abs(z + 4) ** 1.6, 4)
     yatay(B, 'toprak', [(-5.4, 12), (5.4, 12), (5.4, -11.5), (-5.4, -11.5)], .04); yatay(B, 'toprak', [(8, 9), (11.6, 9), (11.6, -11.6), (8, -11.6)], .04)
     def pano(ad, x, z, yaw, w, h, y=.35, set_=True):
-        B.push(tr(x, 0, z) @ ry(yaw)); B.face('img:' + ad, [(-w / 2, y, .12), (w / 2, y, .12), (w / 2, y + h, .12), (-w / 2, y + h, .12)], [(.001, .001), (.999, .001), (.999, .999), (.001, .999)], toward=V(0, y, 99)); B.box(KR, (0, y + h / 2, -.3), (w + .1, h + .1, .8)); set_ and B.box(KR, (0, y / 2, .25), (w, y, .8)); B.pop()
+        B.push(tr(x, 0, z) @ ry(yaw)); B.face('img:' + ad, [(-w / 2, y, .12), (w / 2, y, .12), (w / 2, y + h, .12), (-w / 2, y + h, .12)], [(.001, .001), (.999, .001), (.999, .999), (.001, .999)], toward=V(0, y, 99)); B.box(KAYA_, (0, y + h / 2, -.3), (w + .1, h + .1, .8)); set_ and B.box(KAYA_, (0, y / 2, .25), (w, y, .8)); B.pop()
     [pano('tanrilar', -4.9, -1.2 + s * 4.1, pi / 2, 8.2, 1.9) for s in (-1, 1)]; [pano('tanricalar', 4.92, -3.6 + s * 3.1, -pi / 2, 6.2, 1.9) for s in (-1, 1)]; pano('ana', 0, -10.6, 0, 9.6, 3.0); pano('tuthaliya', 4.9, 4.6, -pi / 2, 2.6, 3.2, .2)
     pano('oniki', 11.0, -3.4, -pi / 2, 6.2, 1.55, .6); pano('sarruma', 8.8, -2.2, pi / 2, 1.8, 2.7, .3, False); pano('kilic', 8.8, -6.4, pi / 2, 1.8, 3.2, .1, False)
-    for i, (x, z) in enumerate(((-7, 13), (3, 12.5), (7, 10.5), (13.5, 9.6), (-11, 13.5), (-2, 15))): kayac(B, KR, x, .2, z, .6 + (i % 3) * .35, None, i)
+    for i, (x, z) in enumerate(((-7, 13), (3, 12.5), (7, 10.5), (13.5, 9.6), (-11, 13.5), (-2, 15))): kayac(B, KAYA_, x, .2, z, .6 + (i % 3) * .35, None, i)
     B.pop(); return B
 def yol(x, z):
     d = np.minimum(np.abs(x - 3 * np.sin(z * .05)) + (z < -52) * 99, np.abs(np.hypot(x, z) - 63) + (z > 12) * 99 + (np.abs(x) < 3) * 0); d = np.minimum(d, np.abs((x + 0) * .55 + (z - 40) * -.9 + 0) / 1.05 + (x > 0) * 99 + (x < -56) * 99); return yumusak((1.7 - d) / .8) * (np.hypot(x, z) < 100)
