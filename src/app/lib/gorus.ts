@@ -3,7 +3,7 @@
  * doğrudan (REST, anahtarsız) erişir. Kimin ne yazıp okuyabileceğini firestore.rules belirler. Kurulum: docs/GORUS.md
  */
 /** Firebase proje kimliği (gizli değildir). Boşsa form ve liste "kapalı" der. */
-export const FIREBASE_PROJE: string = '';
+export const FIREBASE_PROJE: string = 'miras-yorum';
 export const TURLER = ['Öneri', 'Hata', 'Beğeni', 'Bilgi düzeltmesi'] as const;
 export const EN_AZ = 5, EN_COK = 1000, EN_COK_AD = 40, SAYFA = 50;
 export interface Gorus { tur: string; metin: string; ad: string; /** hangi oyun ya da sayfa */ yer: string; /** gizli tuzak alan: insanlar boş bırakır */ web: string }
