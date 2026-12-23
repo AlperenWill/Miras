@@ -29,8 +29,8 @@ function NavItem({ to, label, icon: Icon, end, onClick }: { to: string; label: s
       {({ isActive }) => (
         <>
           {isActive && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-brand" aria-hidden />}
-          <Icon size={19} strokeWidth={isActive ? 2.4 : 2} />
-          {label}
+          <Icon size={19} strokeWidth={isActive ? 2.4 : 2} className="shrink-0" />
+          <span className="min-w-0 truncate">{label}</span>
         </>
       )}
     </NavLink>
@@ -50,7 +50,7 @@ function SidebarContent({ onNavigate, drawer }: { onNavigate?: () => void; drawe
         {NAV.map((n) => <NavItem key={n.to} {...n} onClick={onNavigate} />)}
       </nav>
       <div className="border-t border-line px-3 py-3">
-        <Link to="/gezginler" onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-ink-muted transition hover:bg-slate-50 hover:text-ink"><UserRound size={19} aria-hidden /><span className="min-w-0 truncate">{gezgin || 'Giriş yap'}</span></Link>
+        <NavItem to="/giris" label={gezgin || 'Giriş yap'} icon={UserRound} onClick={onNavigate} />
         <NavItem to="/ayarlar" label="Ayarlar" icon={Settings} onClick={onNavigate} />
       </div>
     </div>

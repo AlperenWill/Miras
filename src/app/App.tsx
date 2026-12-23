@@ -6,6 +6,7 @@ import SourcesPage from './pages/SourcesPage';
 import SettingsPage from './pages/SettingsPage';
 import GorusPage from './pages/GorusPage';
 import GezginlerPage from './pages/GezginlerPage';
+import GirisPage from './pages/GirisPage';
 import NotFound from './pages/NotFound';
 import { YERLER } from './pages/YerPage';
 const YoneticiPage = lazy(() => import('./pages/YoneticiPage'));
@@ -124,6 +125,7 @@ export default function App() {
           <Route path="oyun/akdamar" element={<AkdamarPage />} />
           <Route path="kaynakca" element={<SourcesPage />} />
           <Route path="gezginler" element={<GezginlerPage />} />
+          <Route path="giris" element={<GirisPage />} />
           <Route path="gorus" element={<GorusPage />} />
           <Route path="yonetici" element={<YoneticiPage />} />
           <Route path="ayarlar" element={<SettingsPage />} />

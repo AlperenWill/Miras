@@ -1,6 +1,6 @@
 # Gezginler: kayıt ve ziyaret sayımı
 
-`/gezginler` sayfasında kullanıcı adıyla giriş, en çok gezenler ve en çok gezilen yerler vardır (`GezginlerPage.tsx`, `EnCokGezilen.tsx`, `src/app/lib/gezgin.ts`). Kayıt olmadan bütün yerler gezilebilir; o geziler sayılmaz.
+`/giris` sayfasında kullanıcı adıyla giriş (`GirisPage.tsx`), `/gezginler` sayfasında en çok gezenler ve en çok gezilen yerler vardır (`GezginlerPage.tsx`, `EnCokGezilen.tsx`, `src/app/lib/gezgin.ts`). Kayıt olmadan bütün yerler gezilebilir; o geziler sayılmaz.
 
 ## Kayıt
 
