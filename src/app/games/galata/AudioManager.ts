@@ -1,18 +1,18 @@
 /**
  * Galata Kulesi — kat bazlı ses. Hepsi Web Audio ile sentezlenir (ses dosyası yok, 0 bayt):
- *   meydan  : kalabalık uğultusu (yavaşça dalgalanan süzülmüş gürültü), uzaktan martı, arada sokak müziğinden birkaç nota
+ *   meydan  : kalabalık uğultusu (yavaşça dalgalanan süzülmüş gürültü), martılar, arada sokak müziğinden birkaç nota
  *   zindan  : seyrek su damlaları + taşın alçak uğultusu
  *   merdiven: her basamakta ayak sesi (yankılı), sahanlıkta nefes, pencerelerden hafif rüzgâr
  *   sergi   : sakin oda tonu
- *   teras   : rüzgâr + uzaktan martılar
+ *   teras   : rüzgâr + martılar (yerleri Martilar.tsx'ten; uzaklığa ve yöne göre)
  * Katlar arasında 1,5 sn'lik çapraz geçiş yapılır. Sesli anlatım yoktur; metinler ekranda okunur.
  */
 export type Floor = 'giris' | 'meydan' | 'zindan' | 'merdiven' | 'sergi' | 'teras';
 type Layer = 'drone' | 'drips' | 'wind' | 'room' | 'gulls' | 'crowd' | 'music';
 
 const MIX: Record<Floor, Partial<Record<Layer, number>>> = {
-  giris: { wind: 0.25, drone: 0.15 },
-  meydan: { crowd: 0.9, gulls: 0.35, wind: 0.08, music: 0.5 },
+  giris: { wind: 0.25, drone: 0.15, gulls: 0.6 },
+  meydan: { crowd: 0.9, gulls: 0.8, wind: 0.08, music: 0.5 },
   zindan: { drone: 0.5, drips: 1 },
   merdiven: { drone: 0.2, wind: 0.18 },
   sergi: { room: 0.6, wind: 0.05 },
@@ -57,7 +57,6 @@ class GalataAudio {
     }
     for (const f of [55, 82.4]) { const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = f; og.gain.value = 0.08; o.connect(og).connect(this.layers.drone); o.start(); }
     this.timers.push(setInterval(() => Math.random() < 0.55 && this.drip(), 700));
-    this.timers.push(setInterval(() => Math.random() < 0.35 && this.gull(), 1800));
     this.timers.push(setInterval(() => this.floor === 'meydan' && Math.random() < 0.4 && this.tune(), 2600));
     this.setFloor(this.floor, 0.1);
   }
@@ -74,14 +73,22 @@ class GalataAudio {
     g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
     o.connect(g).connect(this.layers.drips); o.start(t); o.stop(t + 0.25);
   }
-  private gull() {
-    const ctx = this.ctx; if (!ctx) return;
-    const t = ctx.currentTime, n = 2 + Math.floor(Math.random() * 3);
+  /**
+   * Martı sesi. uzaklik (m) sesi kısar ve tizini keser, yon −1 (sol) … 1 (sağ). urkek: kısa "kek-kek"; değilse tek tek uzun
+   * "kiyov"lar ya da hızlanan uzun çağrı. Kaynak testere dalgadır; iki süzgeç boğaz tınısını, hızlı genlik titremesi cızırtısını verir.
+   */
+  marti(uzaklik: number, yon: number, urkek: boolean) {
+    const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
+    const g0 = ctx.createGain(), hava = ctx.createBiquadFilter(), pan = ctx.createStereoPanner(), t = ctx.currentTime + 0.02; g0.gain.value = Math.min(0.6, 4.6 / (6 + uzaklik)); hava.type = 'lowpass'; hava.frequency.value = Math.max(1800, 9000 - uzaklik * 90); pan.pan.value = Math.max(-0.9, Math.min(0.9, yon)); g0.connect(hava).connect(pan).connect(this.layers.gulls);
+    const ses = 0.92 + Math.random() * 0.2, uzun = !urkek && Math.random() < 0.35, n = urkek ? 3 + Math.floor(Math.random() * 3) : uzun ? 6 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 2); let s = t;
     for (let i = 0; i < n; i++) {
-      const s = t + i * 0.28, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle';
-      o.frequency.setValueAtTime(1500, s); o.frequency.linearRampToValueAtTime(2300, s + 0.06); o.frequency.exponentialRampToValueAtTime(900, s + 0.22);
-      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.035, s + 0.03); g.gain.exponentialRampToValueAtTime(0.001, s + 0.24);
-      o.connect(g).connect(this.layers.gulls); o.start(s); o.stop(s + 0.26);
+      const L = urkek ? 0.09 : uzun ? Math.max(0.17, 0.5 - i * 0.07) : 0.42 + Math.random() * 0.15, tepe = (urkek ? 1050 : uzun ? 1180 - i * 18 : 1120) * ses, o = ctx.createOscillator(), zarf = ctx.createGain(), titre = ctx.createOscillator(), tg = ctx.createGain(), am = ctx.createGain(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(tepe * 0.6, s); o.frequency.exponentialRampToValueAtTime(tepe, s + L * 0.28); o.frequency.setValueAtTime(tepe, s + L * 0.45); o.frequency.exponentialRampToValueAtTime(tepe * (urkek ? 0.8 : 0.62), s + L);
+      titre.frequency.value = 62 + Math.random() * 16; tg.gain.value = 0.28; am.gain.value = 0.72; titre.connect(tg).connect(am.gain);
+      zarf.gain.setValueAtTime(0.0001, s); zarf.gain.exponentialRampToValueAtTime(1, s + L * 0.16); zarf.gain.setValueAtTime(0.9, s + L * 0.55); zarf.gain.exponentialRampToValueAtTime(0.001, s + L);
+      for (const [f, q, k] of [[1500, 2.2, 0.8], [2900, 3.5, 0.5]]) { const b = ctx.createBiquadFilter(), bg = ctx.createGain(); b.type = 'bandpass'; b.frequency.value = f * ses; b.Q.value = q; bg.gain.value = k; o.connect(b).connect(bg).connect(am); }
+      am.connect(zarf).connect(g0); o.start(s); titre.start(s); o.stop(s + L + 0.02); titre.stop(s + L + 0.02);
+      s += L + (urkek ? 0.06 : uzun ? Math.max(0.05, 0.13 - i * 0.012) : 0.35);
     }
   }
 

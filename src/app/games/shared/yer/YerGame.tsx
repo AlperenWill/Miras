@@ -182,7 +182,7 @@ function Kroki({ yer, J, seen }: { yer: Yer; J: YerJson; seen: string[] }) {
 /** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar başlıktaki panelde */
 function vrOpts(yer: Yer, nav: Nav, inspect: (s: Durak) => void, close: () => void) {
   const st = () => useYer.getState();
-  return siteVR({ accent: yer.accent, tag: yer.ad, live, walkable: (x, z) => nav.at(x, z, live.y) !== null, ground: (x, z) => { const h = nav.zemin(x, z, live.y); if (h !== null) live.y = h; return h ?? live.y; }, spots: yer.duraklar, state: st, inspect, close, start: () => st().set({ started: true }),
+  return { insan: false, ...siteVR({ accent: yer.accent, tag: yer.ad, live, walkable: (x, z) => nav.at(x, z, live.y) !== null, ground: (x, z) => { const h = nav.zemin(x, z, live.y); if (h !== null) live.y = h; return h ?? live.y; }, spots: yer.duraklar, state: st, inspect, close, start: () => st().set({ started: true }),
     progress: () => [st().seen.length, yer.duraklar.length],
-  });
+  }) };
 }

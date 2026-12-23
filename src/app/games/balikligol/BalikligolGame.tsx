@@ -218,11 +218,11 @@ function Kroki({ seen }: { seen: string[] }) {
 /** VR: yürüyüş, durakları inceleme ve yem atma */
 function vrOpts(inspect: (s: Spot) => void, close: () => void) {
   const st = () => useBalik.getState();
-  return siteVR({
+  return { insan: false, ...siteVR({
     accent: THEME.accent, tag: 'Balıklıgöl', live, spots: SPOTS,
     walkable: (x, z) => !blocked(x, z), ground: (x, z) => floorAt(x, z) ?? live.y,
     state: () => st(), inspect, close, start: () => st().set({ started: true }),
     objective: () => (st().fed ? 'Gölün çevresini gez' : 'Durakları gez, balıklara yem at'), progress: () => [st().seen.length + (st().fed ? 1 : 0), SPOTS.length + 1],
     actions: () => { const s = st(), n = s.near, out: { label: string; primary?: boolean; run: () => void }[] = []; if (n) out.push({ label: 'İncele: ' + n.name, primary: true, run: () => inspect(n) }); if (s.canFeed) out.push({ label: 'Yem at', primary: !n, run: feedFish }); return out; },
-  });
+  }) };
 }

@@ -11,7 +11,7 @@ import { rng, type Tier } from '../walkKit';
 import { Clouds } from '../scenery';
 import { SceneFog } from '../SceneFog';
 import { Insanlar } from '../../galata/insan/Kalabalik';
-import { ziyaretciY, ziyaretciler, type Ziyaretci } from './ziyaretci';
+import { ziyaretciY, ziyaretciler } from './ziyaretci';
 import type { Nav } from './nav';
 import type { V3, Yer } from './tur';
 
@@ -122,7 +122,7 @@ function Sis({ s }: { s: NonNullable<Yer['vadiSisi']> }) {
 }
 function Ziyaretciler({ yer, nav, J, tier }: { yer: Yer; nav: Nav; J: YerJson; tier: Tier }) {
   const L = useMemo(() => { const [a, b] = yer.insan ?? [4, 2]; return ziyaretciler(nav, yer.duraklar, [J.bas[0], J.bas[2], J.bas[1]], tier === 'low' ? [Math.ceil(a / 2), Math.ceil(b / 2)] : [a, b]); }, [yer, nav, J, tier]);
-  return L.length ? <><hemisphereLight args={['#dfe9f2', '#8a7a64', 1.9]} /><directionalLight position={J.gunes} intensity={yer.kapali ? 0.6 : 2.1} color="#ffeccf" /><Insanlar kisiler={L} shadows={false} yer={(k, x, z) => ziyaretciY(nav, k as Ziyaretci, x, z)} /></> : null;
+  return L.length ? <><hemisphereLight args={['#dfe9f2', '#8a7a64', 1.9]} /><directionalLight position={J.gunes} intensity={yer.kapali ? 0.6 : 2.1} color="#ffeccf" /><Insanlar kisiler={L} shadows={false} yer={(_k, x, z, y) => ziyaretciY(nav, x, z, y)} /></> : null;
 }
 
 export function YerDunya({ yer, J, nav, tier, canli }: { yer: Yer; J: YerJson; nav: Nav; tier: Tier; canli: { x: number; y: number; z: number } }) {

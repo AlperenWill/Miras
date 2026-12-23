@@ -23,6 +23,7 @@ import { LOOK_PITCH, LOOK_YAW, LookCrosshair, useMouseLook } from '../shared/mou
 import { Joystick } from '../shared/Joystick';
 import { CHAPTERS, CHAPTER_LABEL, useGalata, type Chapter } from './store';
 import { galataAudio, type Floor } from './AudioManager';
+import Martilar from './marti/Martilar';
 import { supportsWebGL, useDevice } from './device';
 import { CRESTS } from './dungeon';
 import { EXHIBITS } from './exhibits';
@@ -223,6 +224,7 @@ function Game({ onExit }: { onExit: () => void }) {
           <group ref={(o) => { dunya.disari = o; }}>
             <SquareScene shadows={device.shadows} fog={FOG} />
             <TerracePanorama blocks={device.cityBlocks} eye={255} />
+            <Martilar />
             <Suspense fallback={null}><group ref={(o) => { dunya.teras = o; }}><TerraceDetails /></group></Suspense>
           </group>
           <Katlar floor={g.chapter === 'teras' || g.chapter === 'son' ? 8 : g.chapter === 'kat' ? g.floor : 0} near={g.chapter === 'kat' ? near : null} enCok={KAT_SAYISI[device.tier]} />
@@ -336,6 +338,7 @@ function vrOpts(o: { liftRef: { current: boolean }; ride: (n: number) => void; g
   const C = () => useGalata.getState().chapter;
   return {
     accent: '#c08a3a',
+    insan: false,
     getPose: () => ({ x: fp.x, z: fp.z, yaw: fp.yaw }),
     setPose: (x, z, yaw) => { fp.x = x; fp.z = z; fp.yaw = yaw; fp.pitch = 0; if (C() === 'merdiven') fp.theta = St.clampTheta(St.unwrap(fp.theta, x, z)); },
     ground: (x, z) => {

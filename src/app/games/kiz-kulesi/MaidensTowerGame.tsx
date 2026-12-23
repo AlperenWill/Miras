@@ -277,6 +277,7 @@ function vrOpts(interact: () => void, start: () => void): GameVROpts {
   const K = () => useKiz.getState();
   return {
     accent: THEME.accent,
+    insan: false,
     getPose: () => kizVr.pose,
     setPose: (x, z, yaw) => { kizVr.pose.x = x; kizVr.pose.z = z; kizVr.pose.yaw = yaw; },
     ground: (x, z) => kizVr.ground(x, z),

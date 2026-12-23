@@ -65,11 +65,17 @@ function farGeometry(p: Palette) {
   const out = { body, leg }; farCache.set(p, out); return out;
 }
 
+/** Duran kişinin gideceği ikinci yer: baktığı yöne dik, 1,2–2,2 m ötede ve yolu açık (yoksa null) */
+function yanAdim(e: Walker, i: number, walkable: NonNullable<CrowdOpts['walkable']>, y: number): V2 | null {
+  for (const R of i % 2 ? [2.2, -2.2, 1.2, -1.2] : [-1.8, 1.8, -1.2, 1.2]) { const dx = Math.cos(e.yaw) * R, dz = -Math.sin(e.yaw) * R; if ([0.25, 0.5, 0.75, 1, 1.15].every((k) => walkable(e.at[0] + dx * k, e.at[1] + dz * k, y))) return [e.at[0] + dx, e.at[1] + dz]; }
+  return null;
+}
+
 function Person({ e, i, player, o }: { e: Walker; i: number; player: PlayerRef; o: CrowdOpts }) {
   const rig = useRef(Object.assign(newRig(e.at[0], e.at[1], e.yaw), { y: e.y ?? 0 })), root = useRef<THREE.Group>(null!);
   const near = useRef<THREE.Group>(null!), far = useRef<THREE.Group>(null!), legL = useRef<THREE.Mesh>(null!), legR = useRef<THREE.Mesh>(null!), phone = useRef<THREE.Mesh>(null!);
   // bx/bz: yol üzerindeki taban konum; ox/oz: oyuncuya yol verme sapması; act: davranış sayacı
-  const st = useRef({ k: 1, pause: 0, chat: 2 + i * 1.7, bx: e.at[0], bz: e.at[1], ox: 0, oz: 0, act: 3 + ((i * 5) % 9), acting: false, ph: 0, full: true });
+  const st = useRef({ k: 1, pause: 0, chat: 2 + i * 1.7, bx: e.at[0], bz: e.at[1], ox: 0, oz: 0, act: 3 + ((i * 5) % 9), acting: false, git: null as V2 | null, uzakta: false, ph: 0, full: true });
   const look = useMemo(() => new THREE.Vector3(), []), pt = useMemo(() => new THREE.Vector3(), []);
   const geo = useMemo(() => (o.lod ? farGeometry(e.palette) : null), [o.lod, e.palette]);
   const gk = e.group ? hash(e.group) : i;
@@ -97,6 +103,11 @@ function Person({ e, i, player, o }: { e: Walker; i: number; player: PlayerRef; 
         }
       }
     }
+    /* duran ziyaretçi olduğu yerde kalmaz: çekimini bitirince birkaç adım ötesine geçer, oradan sürdürür, sonra döner */
+    if (!e.path && s.git) {
+      const dx = s.git[0] - s.bx, dz = s.git[1] - s.bz, dd = Math.hypot(dx, dz);
+      if (dd < 0.08) { s.git = null; r.speed = 0; } else { const v = Math.min(dd, 0.8 * dt); s.bx += (dx / dd) * v; s.bz += (dz / dd) * v; r.speed = 0.8; walking = true; r.yaw += wrap(Math.atan2(-dx, -dz) - r.yaw) * (1 - Math.exp(-dt * 6)); }
+    }
     const p = player.current, same = Math.abs((p.y ?? 0) - r.y) < 2, pd = Math.hypot(p.x - r.x, p.z - r.z);
     /* yol verme: oyuncu 1,7 m'den yakınsa ondan uzağa (yürüyorsa yana) en çok 0,7 m kay */
     let tox = 0, toz = 0;
@@ -118,7 +129,7 @@ function Person({ e, i, player, o }: { e: Walker; i: number; player: PlayerRef; 
     /* davranış: yürüyen durakta, duran ara ara; gaze = esere uzanıp bakar, photo = telefonu kaldırır */
     if (e.act) {
       if (e.path) s.acting = !walking && s.pause > 0.6;
-      else { s.act -= dt; if (s.act < 0) { s.acting = !s.acting; s.act = s.acting ? 3.5 + (i % 3) : 4 + ((i * 3) % 6); } }
+      else { s.act -= dt; if (s.act < 0) { s.acting = !s.acting; s.act = s.acting ? 3.5 + (i % 3) : 6 + ((i * 3) % 5); if (!s.acting && o.walkable) s.git = s.uzakta ? e.at : yanAdim(e, i, o.walkable, r.y); if (s.git) s.uzakta = !s.uzakta; } }
       const tg = e.target;
       if (s.acting && tg && !(o.yieldTo && pd < 1.7)) {
         r.point = pt.set(tg[0], tg[1], tg[2]); r.look = look.set(tg[0], r.y + 1.6, tg[2]);

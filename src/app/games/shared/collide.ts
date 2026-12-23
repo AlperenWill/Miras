@@ -22,6 +22,8 @@ export function CollideRoot() {
   useEffect(() => { world.root = scene; world.at = -1e9; return () => { if (world.root === scene) { world.root = null; world.list = []; } }; }, [scene]);
   return null;
 }
+/** Kökü bileşensiz kaydet (paketli oyunlara eklenen insanlar) */
+export const kokVer = (o: THREE.Object3D | null) => { world.root = o; world.list = []; world.at = -1e9; };
 const visibleChain = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
 const solid = (m: THREE.Material | THREE.Material[]) => { const a = Array.isArray(m) ? m[0] : m; return !!a && !(a.transparent && a.opacity < 0.9) && !(a as THREE.MeshBasicMaterial).wireframe; };
 /** Çarpışacak örgüler (2 sn'de bir tazelenir: açılan/kapanan katmanlar) */

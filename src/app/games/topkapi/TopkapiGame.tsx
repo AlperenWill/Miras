@@ -475,6 +475,7 @@ function vrOpts(enter: (d: Door) => void, inspect: (t: Thing) => void, closeCard
   const A = () => useTop.getState();
   return {
     accent: '#b0413e',
+    insan: false,
     getPose: () => ({ x: live.player.x, z: live.player.z, yaw: live.cam.yaw }),
     setPose: (x, z, yaw) => { const p = live.player; p.x = x; p.z = z; p.yaw = yaw; live.cam.yaw = yaw; live.cam.pitch = 0; },
     ground: () => 0,

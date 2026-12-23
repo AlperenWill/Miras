@@ -482,6 +482,7 @@ function vrOpts(enter: (d: Door) => void, inspect: (p: Poi) => void, closeCard: 
   const A = () => useAya.getState();
   return {
     accent: '#b07a2a',
+    insan: false,
     getPose: () => ({ x: live.player.x, z: live.player.z, yaw: live.cam.yaw }),
     setPose: (x, z, yaw) => { const p = live.player; p.x = x; p.z = z; p.yaw = yaw; live.cam.yaw = yaw; live.cam.pitch = 0; },
     ground: () => LEVEL_Y[A().level],

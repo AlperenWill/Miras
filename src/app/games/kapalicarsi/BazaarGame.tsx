@@ -417,6 +417,7 @@ function vrOpts(o: { talk: (id: number) => void; enterShop: (id: number) => void
   const B = () => useBz.getState();
   return {
     accent: '#b5652a',
+    insan: false,
     getPose: () => ({ x: live.x, z: live.z, yaw: live.yaw }),
     setPose: (x, z, yaw) => { if (B().phase !== 'street') return; live.x = x; live.z = z; live.yaw = yaw; live.pitch = 0; },
     ground: () => 0,

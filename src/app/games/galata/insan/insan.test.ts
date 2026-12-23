@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { Vector3 } from 'three';
-import { KARE, KEMIK_SAYISI, KLIPLER, adimBoyu, iskelet, kemikDokusu, yuruyus } from './hareket';
+import { KARE, KEMIK_SAYISI, KLIPLER, adimBoyu, gecis, iskelet, kemikDokusu, yuruyus } from './hareket';
 import { PARCA, parseInsan } from './model';
-import { TIPLER, kalabalik, konum } from './plan';
+import { TIPLER, kalabalik, konum, yeniDurum } from './plan';
 
 const D = join(process.cwd(), 'public/galata-kulesi/insan');
 const oku = (i: number) => { const b = readFileSync(join(D, `k${i}.bin`)); return parseInsan(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer); };
-const I = TIPLER.map((_, i) => oku(i)), kisiler = kalabalik(), p = () => ({ x: 0, z: 0, yaw: 0, yol: 0 });
+const I = TIPLER.map((_, i) => oku(i)), kisiler = kalabalik(), p = yeniDurum;
 
 describe('insan modelleri', () => {
   it('on iki gövdenin modeli ve dokusu var; dizinler, kemikler ve üçgen bütçesi doğru', () => {
@@ -40,7 +40,24 @@ describe('hareket', () => {
       const dirsek = s.p[10].clone().sub(s.p[8]).angleTo(s.p[12].clone().sub(s.p[10])); expect(dirsek).toBeGreaterThan(0.3); const r = new Vector3(...(m.kemik[12] as [number, number, number])).sub(new Vector3(...(m.kemik[10] as [number, number, number]))); expect(r.clone().applyQuaternion(s.q[12]).angleTo(r.clone().applyQuaternion(s.q[10])), `${k} bilek`).toBeLessThan(1.1);
     }
   });
-  it('klipler başa sararken sıçramaz', () => { for (const k of KLIPLER) { const a = iskelet(I[0].kemik, k, 0), b = iskelet(I[0].kemik, k, 0.9999); a.p.forEach((v: Vector3, i) => expect(v.distanceTo(b.p[i])).toBeLessThan(0.01)); } });
+  it('klipler başa sararken sıçramaz', () => { for (const k of KLIPLER.filter((q) => !gecis(q))) { const a = iskelet(I[0].kemik, k, 0), b = iskelet(I[0].kemik, k, 0.9999); a.p.forEach((v: Vector3, i) => expect(v.distanceTo(b.p[i])).toBeLessThan(0.01)); } });
+});
+
+describe('hareketli kişiler', () => {
+  it('geçiş klipleri iki pozu uçlarda tutturur, ayaklar yerde kalır', () => {
+    for (const m of I) for (const [k, a, b] of [['kaldir', 'dur', 'foto'], ['indir', 'telefon', 'dur']] as const) {
+      const S = iskelet(m.kemik, k, 0, m.tel), E = iskelet(m.kemik, k, (KARE - 1) / KARE, m.tel), A = iskelet(m.kemik, a, 0, m.tel), B = iskelet(m.kemik, b, 0, m.tel); expect(S.p[12].distanceTo(A.p[12])).toBeLessThan(0.02); expect(E.p[12].distanceTo(B.p[12])).toBeLessThan(0.02);
+      for (let t = 0; t < 0.97; t += 0.1) { const q = iskelet(m.kemik, k, t, m.tel), y = Math.min(q.p[17].y, q.p[18].y); expect(y).toBeGreaterThan(0.02); expect(y).toBeLessThan(0.22); }
+    }
+  });
+  it('kimse tek pozda kalmaz: duranların hepsi hareket değiştirir, çekenler telefonu indirip yürür', () => {
+    const klipler = (k: (typeof kisiler)[0]) => new Set(Array.from({ length: 400 }, (_, i) => konum(k, i * 0.5, p()).klip));
+    let gezen = 0; for (const k of kisiler) if (!k.yol && !k.rho) { const s = klipler(k); expect(s.size).toBeGreaterThan(1); if (s.has('foto')) { expect(k.telefon).toBe(true); expect(s.has('kaldir') && s.has('indir')).toBe(true); } if ([...s].some(yuruyus)) gezen++; }
+    expect(gezen).toBeGreaterThan(18); expect(kisiler.filter((k) => k.yol && k.prog).length).toBeGreaterThan(8);
+  });
+  it('konum ve yön sürekli, karışma payı 0–1', () => {
+    for (const k of kisiler) if (k.prog) for (let t = 0, a = konum(k, 0, p()); t < Math.min(k.prog.T * 1.1, 200); t += 0.05) { const b = konum(k, t + 0.05, p()); expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(0.12); const d = a.yaw - b.yaw; expect(Math.abs(Math.atan2(Math.sin(d), Math.cos(d)))).toBeLessThan(0.45); expect(b.pay).toBeGreaterThanOrEqual(0); expect(b.pay).toBeLessThanOrEqual(1); a = b; }
+  });
 });
 
 describe('kalabalık', () => {
