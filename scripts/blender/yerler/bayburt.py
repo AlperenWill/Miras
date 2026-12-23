@@ -82,7 +82,7 @@ def sehir():
             a, R = q.uniform(-.7, 3.6), 96 * (430 / 96) ** q.random(); x, z = R * cos(a), -10 + R * math.sin(a)
             if d(x, z) > 18 and z1(x, z) < 14 and el(x, z) > 2.05: return x, z
         return 300, 160
-    kent(U, 520, 3, yr, zemin, (1, 5), .35, ('krem', 'siva', boya('#d8c39a'), 'gri', 'kerpic', 'kesme')); serit(U, 'su', lambda t: NEH[int(t * (len(NEH) - 1))], 0, 1, len(NEH) - 1, 19, -2.3)
+    kent(U, 520, 3, yr, zemin, (1, 5), .35, ('krem', 'siva', boya('#d8c39a'), 'gri', 'kerpic', 'kesme')); serit(U, 'su', lambda t: NEH[round(t * (len(NEH) - 1))], 0, 1, len(NEH) - 1, 19, -2.3)
     for x, z in ((70, 118), (-70, 116), (140, 40)): y = z1(x, z); U.box('kesme', (x, y + 4, z), (15, 10, 15)); U.lathe('kursun', [(7, 0), (6.4, 3), (4.4, 5.4), (0, 7)], (x, y + 9, z), 20); minare(U, 'kesme', x + 9, z + 6, y - 1, 26, 1.2, 3, 6)
     for x in (18, -96): c = min(NEH, key=lambda p: abs(p[0] - x) + (p[1] < 0) * 999); U.push(yercer(c[0], c[1], pi / 2 + .05)); U.box('kesme', (0, 1.2, 0), (34, .7, 6)); [U.box('kesme', (0, 1.9, s * 2.8), (34, .8, .3)) for s in (-1, 1)]; [U.box('kesme', (q, -1.5, 0), (1.6, 5, 6)) for q in (-6, 6)]; U.pop()
     return U
