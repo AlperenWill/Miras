@@ -97,7 +97,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'tillo', name: 'Tillo (Aydınlar) ve Fakirullah Türbesi', province: 'Siirt', category: 'mimari', period: 'osmanli',
-    coord: [42.0100, 37.9200], wiki: 'Aydınlar, Siirt',
+    coord: [42.0098, 37.9491], wiki: 'Aydınlar, Siirt',
     summary: 'İbrahim Hakkı Erzurumi’nin hocası İsmail Fakirullah’ın türbesi; bilimle bezenmiş bir ilim kasabası.',
     didYouKnow: 'Yılda iki kez güneş ışığı, tepeye yerleştirilmiş bir düzenekle türbedeki mezarın üzerine düşer.',
     detail: 'Işık düşme düzeneği',
