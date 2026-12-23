@@ -45,6 +45,8 @@ const keys = new Set<string>();
 let toastT: ReturnType<typeof setTimeout> | undefined;
 const say = (t: string, ms = 3600) => { clearTimeout(toastT); useBalik.getState().set({ toast: t }); toastT = setTimeout(() => useBalik.getState().set({ toast: null }), ms); };
 const yawTo = (from: V2, to: [number, number, number]) => Math.atan2(from[0] - to[0], from[1] - to[2]);
+/** Avludaki kişiler avlu kotunda durur */
+const KISILER = PEOPLE.map((p) => ({ ...p, y: floorAt(...p.at) ?? 0 }));
 function travel(s: Spot) { const y = floorAt(...s.at) ?? 0; Object.assign(live, { x: s.at[0], y, z: s.at[1], speed: 0, fly: null }); live.view.yaw = yawTo(s.at, s.mark); live.view.pitch = Math.max(-0.3, Math.min(0.4, Math.atan2(s.mark[1] - y - EYE, Math.hypot(s.mark[0] - s.at[0], s.mark[2] - s.at[1])))); useBalik.getState().set({ map: false, card: null }); audio.tone(true); }
 /** Baktığın yöne, suya bir avuç yem at */
 function feedFish() {
@@ -151,11 +153,11 @@ function World({ tier }: { tier: Tier }) {
       <Sky sunPosition={[sky.x, sky.y, sky.z]} turbidity={3.6} rayleigh={1.1} mieCoefficient={0.004} mieDirectionalG={0.85} distance={3500} />
       <fog attach="fog" args={['#dbe2e4', 260, 2300]} />
       <hemisphereLight args={['#e7eff4', '#94866a', 0.95]} />
-      <Sun tier={tier} dir={SUN_DIR} intensity={5.6} color="#fff0d8" />
+      <Sun tier={tier} dir={SUN_DIR} intensity={5.0} color="#fff0d8" />
       {!low && <Clouds />}
       <Far m={m} tier={tier} /><Ground m={m} /><Buildings m={m} /><Furniture m={m} /><Water tier={tier} /><Jets /><Carp tier={tier} />
       <Trees tier={xr && tier === 'high' ? 'medium' : tier} terrain={terrain} /><Grass tier={tier} live={live} />
-      {!low && <Crowd list={PEOPLE} player={playerRef} lod={14} yieldTo walkable={canStand} />}
+      {!low && <Crowd list={KISILER} player={playerRef} lod={14} yieldTo walkable={canStand} />}
       <Markers />
     </group>
   );

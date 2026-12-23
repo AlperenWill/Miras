@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 const GaziantepKaleGame = lazy(() => import('../games/gaziantepkale/GaziantepKaleGame'));
 
-/** /oyun/meydanmedrese — bağımsız oyun; kodu ayrı bir parça olarak yalnızca bu sayfada indirilir */
+/** /oyun/gaziantep-kalesi — bağımsız oyun; kodu ayrı bir parça olarak yalnızca bu sayfada indirilir */
 export default function GaziantepKalePage() {
   const navigate = useNavigate();
   return (

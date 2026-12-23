@@ -829,6 +829,11 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 ### Balıklıgöl (Şanlıurfa)
 
 - [Vikipedi (TR) — Balıklıgöl](https://tr.wikipedia.org/wiki/Bal%C4%B1kl%C4%B1g%C3%B6l)
+- [EBA Okul Dışı Öğrenme — Rızvaniye Camii](https://okuldisiogrenme.eba.gov.tr/mekan-detay/rizvaniye-camii-7553)
+- [Kültür Portalı — Halil-ür Rahman Camii](https://www.kulturportali.gov.tr/turkiye/sanliurfa/gezilecekyer/halil-ur-rahman-camii--doseme-camii-)
+- [Kültür Portalı — Urfa Kalesi](https://www.kulturportali.gov.tr/turkiye/sanliurfa/gezilecekyer/urfa-kalesi-)
+- [ŞURKAV — Urfa Kalesi](https://www.surkav.org.tr/kategori/50/urfa-kalesi)
+- [Turkiye Routes — Halil-urrahman Mosque](https://www.turkiyeroutes.com/historical/halil-urrahman-mosque)
 - [Şanlıurfa Kültür Atlası — Rızvaniye Camii ve Medresesi](https://www.urfakulturatlasi.com.tr/envanter/detay/rizvaniye-camii-ve-medresesi)
 - [Şanlıurfa Kültür Atlası — Halilürrahman Camii](https://www.urfakulturatlasi.com.tr/envanter/detay/halil-ur-rahman-camii)
 - [EBA İl İl Türkiye Ansiklopedisi — kaledeki sütunlar](https://f.eba.gov.tr/flippingbook/04-ansiklopediler/04-ansiklopediler-ansiklopediler-il-il-tu-rkiye2/files/assets/basic-html/page162.html)
@@ -837,6 +842,12 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Cizre Kırmızı Medrese (Şırnak)
 
+- [Kebikeç 38 — Şengül (2014), Cizre Kırmızı Medrese: mimari, iktidar ve tarih](https://www.kebikec.org/sayi-38/makale/242-cizre-kirmizi-medrese-mimari-iktidar-ve-tarih)
+- [Tuncer — Mardin-Cizre Kırmızı Medrese (rölöve)](https://acikerisim.fsm.edu.tr/xmlui/bitstream/handle/11352/1662/Tun%C3%A7er.pdf?sequence=1&isAllowed=y)
+- [Şırnak İl Kültür ve Turizm Müdürlüğü — Kırmızı Medrese](https://sirnak.ktb.gov.tr/TR-372121/kirmizi-medrese.html)
+- [Kültür Portalı — Kırmızı Medrese](https://kulturportali.gov.tr/turkiye/sirnak/gezilecekyer/kirmizi-medrese)
+- [Cizre TSO — fotoğraf galerisi](https://cizretso.org/fotogaleriler/cizre-kirmizi-medrese/) (yalnızca bakıldı)
+- [OpenStreetMap — plan verisi (ODbL)](https://www.openstreetmap.org/copyright)
 - [gcris.artuklu.edu.tr — 06f6d23a 4248 4f47 a7c6 95ee071710f7](https://gcris.artuklu.edu.tr/entities/publication/06f6d23a-4248-4f47-a7c6-95ee071710f7)
 - [kureansiklopedi.com — kirmizi medrese 8bfcc](https://kureansiklopedi.com/tr/detay/kirmizi-medrese-8bfcc)
 - [rudaw.net — turkish/middleeast/turkey/1211202314](https://rudaw.net/turkish/middleeast/turkey/1211202314)
@@ -866,6 +877,10 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Gaziantep Kalesi (Gaziantep)
 
+- [turkishmuseums.com — Gaziantep Kalesi](https://turkishmuseums.com/museum/detail/2049-gaziantep-kalesi/2049/1)
+- [Türkiye Turizm Ansiklopedisi — Gaziantep Kalesi](https://turkiyeturizmansiklopedisi.com/gaziantep-kalesi)
+- [Yamaç 2023 — Castle of Gaziantep: Tunnels, Dwellings, Excavations and Earthquakes](https://www.researchgate.net/publication/374422498_Castle_of_Gaziantep_Turkiye_Tunnels_Dwellings_Excavations_and_Earthquakes)
+- [cnnturk.com — restorasyon tamamlandı (3 Aralık 2025)](https://www.cnnturk.com/yerel-haberler/gaziantep/asrin-felaketinde-hasar-goren-gaziantep-kalesinin-restorasyonu-tamamlandi-2367410)
 - [Vikipedi (EN) — Gaziantep Castle](https://en.wikipedia.org/wiki/Gaziantep_Castle)
 - [gaziantep.ktb.gov.tr — museum of gaziantep defense and heroism panoroma](https://gaziantep.ktb.gov.tr/EN-200810/museum-of-gaziantep-defense-and-heroism-panoroma.html)
 - [kureansiklopedi.com — gaziantep castle](https://kureansiklopedi.com/detay/gaziantep-castle)

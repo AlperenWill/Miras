@@ -10,7 +10,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'gaziantep-kale', name: 'Gaziantep Kalesi', province: 'Gaziantep', category: 'mimari', period: 'bizans',
-    coord: [37.3830, 37.0660], wiki: 'Gaziantep Kalesi',
+    coord: [37.3832, 37.0665], wiki: 'Gaziantep Kalesi',
     summary: 'Kökeni Roma dönemine giden, Bizans ve sonraki dönemlerde genişletilen höyük üzerindeki kale; 2023 depreminde hasar gördü.',
     didYouKnow: 'Kale bir höyüğün üzerinde yükselir: altında binlerce yıllık yerleşim katmanları vardır.',
   },
@@ -110,7 +110,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'cizre-kirmizi', name: 'Cizre Kırmızı Medrese', province: 'Şırnak', category: 'mimari', period: 'selcuklu',
-    coord: [42.1900, 37.3300], wiki: 'Kırmızı Medrese',
+    coord: [42.1881, 37.3252], wiki: 'Kırmızı Medrese',
     summary: 'Dicle kıyısındaki Cizre’de, Cizre Beyliği dönemine bağlanan, adını kırmızı tuğlalarından alan medrese; 2020’de başlayan onarımla yeniden açıldı.',
     didYouKnow: 'Kentte, Kürt edebiyatının klasiği Mem û Zîn ile anılan bir türbe de bulunur.',
   },
