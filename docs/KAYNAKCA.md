@@ -885,6 +885,10 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [nationalgeographic.com — turkey flooding dams displaced antiquities mesopotamia](https://www.nationalgeographic.com/magazine/article/turkey-flooding-dams-displaced-antiquities-mesopotamia)
 - [npr.org — turkish valley home to human settlements for millenia soon will be a lake](https://www.npr.org/2019/12/01/783932621/turkish-valley-home-to-human-settlements-for-millenia-soon-will-be-a-lake)
 - [Vikipedi (TR) — Hasankeyf](https://tr.wikipedia.org/wiki/Hasankeyf)
+- [Hasankeyf Kaymakamlığı — Tarihî eserler](https://www.hasankeyf.gov.tr/tarihi-eserler)
+- [TDV İslâm Ansiklopedisi — Dicle Köprüsü](https://islamansiklopedisi.org.tr/dicle-koprusu--hasankeyf)
+- [Vikipedi (EN) — Ilısu Dam](https://en.wikipedia.org/wiki/Il%C4%B1su_Dam) (525 m işletme kotu)
+- [EOxCloudless 2016](https://cloudless.eox.at) (uydu zemini, CC BY 4.0) · [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (yükseklik) · [OpenStreetMap](https://www.openstreetmap.org/copyright) (yapı yerleri, ODbL)
 
 ### Nemrut Dağı (Adıyaman)
 
@@ -912,6 +916,11 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kureansiklopedi.com — oylum hoyuk 48662](https://kureansiklopedi.com/en/detay/oylum-hoyuk-48662)
 - [dailysabah.com — news](https://www.dailysabah.com/arts/excavation-resumes-in-oylum-hoyuk-on-syrian-border/news)
 - [Vikipedi (TR) — Oylum Höyük](https://tr.wikipedia.org/wiki/Oylum_H%C3%B6y%C3%BCk)
+- [Atilla Engin 2024 — Oylum Höyük Orta Tunç Çağı sarayı (Academia)](https://www.academia.edu/120372519/)
+- [Oylum Höyük 2019–2020 kazı raporu (Academia)](https://www.academia.edu/79404536/)
+- [Özgen, Engin, Acara Eser, Eser — Oylum 2006: Mozaikli Bazilika kazısı (Academia)](https://www.academia.edu/39724857/OYLUM_2006_MOZAIKLI_BAZILIKA_KAZISI)
+- [OpenStreetMap — Oylum Höyük](https://www.openstreetmap.org/way/174871851) (ODbL)
+- [EOX — Sentinel-2 cloudless 2016](https://s2maps.eu) (CC BY 4.0)
 
 ### Tillo ve Fakirullah Türbesi (Siirt)
 
@@ -927,6 +936,11 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [dailysabah.com — iconic gypsy girl welcomes visitors with missing pieces retrieved decades later](https://www.dailysabah.com/turkey/2018/12/08/iconic-gypsy-girl-welcomes-visitors-with-missing-pieces-retrieved-decades-later)
 - [hurriyetdailynews.com — zeugma mosaic museum breaks visitor record 213468](https://www.hurriyetdailynews.com/zeugma-mosaic-museum-breaks-visitor-record-213468)
 - [Vikipedi (TR) — Zeugma Mozaik Müzesi](https://tr.wikipedia.org/wiki/Zeugma_Mozaik_M%C3%BCzesi)
+- [Müzede Tarih Dersi — Zeugma Mozaik Müzesi](https://muzedetarihdersi.com/zeugma-mozaik-muzesi/)
+- [Türk Müzeleri — görülmesi gereken 5 eser](https://turkishmuseums.com/blog/detail/zeugma-mozaik-muzesi-nde-mutlaka-gormeniz-gereken-5-eser/10143/1)
+- [Anadolu Ajansı — Mars heykeline seyir platformu](https://www.aa.com.tr/tr/kultur/zeugmada-yaklasik-2-bin-yillik-mars-heykeline-seyir-platformu-yapildi/3847880)
+- [Resmî sanal tur](https://sanalmuze.gov.tr/muzeler/GAZIANTEP_ZEUGMA_MOZAIK_MUZESI/) (kat düzeni ve renkler için yalnızca bakıldı)
+- [OpenStreetMap yolu 322631331](https://www.openstreetmap.org/way/322631331) (bina ayak izi, © OpenStreetMap katkıcıları, ODbL)
 
 ### Zinciriye Medresesi ve Mardin Evleri (Mardin)
 
@@ -936,6 +950,8 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [cnnturk.com — antik kent mardinin gizemli yapilari abbaralar](https://www.cnnturk.com/seyahat/antik-kent-mardinin-gizemli-yapilari-abbaralar)
 - [hurriyet.com.tr — mimari harikasi mardin evleri 41689947](https://www.hurriyet.com.tr/seyahat/mimari-harikasi-mardin-evleri-41689947)
 - [Vikipedi (TR) — Zinciriye Medresesi](https://tr.wikipedia.org/wiki/Zinciriye_Medresesi)
+- [Çağlayan ve Tanyeli, mimar.ist 2016/1](https://www.researchgate.net/publication/322520279) (tarih ve planların okunması)
+- [EOxCloudless](https://cloudless.eox.at) (uydu zemini, Copernicus Sentinel 2016, CC BY 4.0)
 
 ## İnceleme notları
 

@@ -33,7 +33,7 @@ export function tri(o: THREE.MeshStandardMaterialParameters, map: THREE.Texture,
   m.onBeforeCompile = (sh) => { sh.uniforms.tT = { value: map };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', yerel ? '#include <project_vertex>\nvW = transformed;' : WORLD);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform sampler2D tT;\n${NOISE}`).replace('#include <map_fragment>', `
-vec3 fn = abs(normalize(cross(dFdx(vW), dFdy(vW)))); fn = pow(fn, vec3(4.)); fn /= fn.x+fn.y+fn.z; vec3 q = vW/${size.toFixed(2)};
+vec3 fn = normalize(abs(cross(dFdx(vW), dFdy(vW))) + 1e-12); fn = pow(fn, vec3(4.)); fn /= fn.x+fn.y+fn.z; vec3 q = vW/${size.toFixed(2)};
 diffuseColor.rgb *= mix(texture2D(tT, q.zy).rgb*fn.x + texture2D(tT, q.xz).rgb*fn.y + texture2D(tT, q.xy).rgb*fn.z, vec3(.86,.85,.82), ${soft.toFixed(2)});
 diffuseColor.rgb *= ${(1.05 - stain * 0.5).toFixed(3)} + ${stain.toFixed(3)}*(pn(vW*.7)*.6 + pn(vW*2.3)*.4);`); };
   m.customProgramCacheKey = () => 'tri' + size + '_' + stain + '_' + soft + yerel; return m;

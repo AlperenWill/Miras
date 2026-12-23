@@ -1,38 +1,34 @@
+/** Hasankeyf: yürüyüş, taşıma yolu, göl kotu ve duraklar */
 import { describe, expect, it } from 'vitest';
-import { DRIVE_AT, LAKE_Y, PAD, PARK, PLATEAU_Y, ROAD, ROAD_LEN, SPOTS, START, TOMB0, groundY, nearestOnRoad, onRoad, safeSpeed, terrainY, walkable } from '../src/app/games/hasankeyf/site';
+import { AYAKLAR, CARD_BARAJ, CARD_TASIMA, DRIVE_AT, LAKE_Y, MAX_SPEED, MEYDAN, MINARE, PAD, RIVER, ROADS, ROAD_LEN, SPOTS, START, TOMB0, kayaUst, nehir, nearestSpot, onRoad, safeSpeed, slide, terrainY, walkable } from '../src/app/games/hasankeyf/site';
 
-describe('Hasankeyf — Türbeyi Taşı', () => {
-  it('başlangıç, duraklar ve taşıma noktası yürünebilir; nehre girilmez', () => {
-    expect(walkable(START.at[0], START.at[1])).toBe(true);
-    for (const s of SPOTS) expect(walkable(s.at[0], s.at[1]), s.id).toBe(true);
-    expect(walkable(DRIVE_AT[0], DRIVE_AT[1])).toBe(true);
-    expect(walkable(0, 20)).toBe(false);
-    expect(walkable(TOMB0[0], TOMB0[1])).toBe(false);
+describe('Hasankeyf', () => {
+  it('başlangıç, duraklar ve taşıma noktası yürünebilir; ırmak ve türbe değil', () => {
+    expect(walkable(...START.at)).toBe(true); expect(walkable(...DRIVE_AT)).toBe(true);
+    for (const s of SPOTS) expect(walkable(...s.at, RIVER.y, s.id === 'park' ? PAD : TOMB0), s.id).toBe(true);
+    expect(walkable(95, -85)).toBe(false); expect(walkable(...TOMB0)).toBe(false); expect(walkable(...MINARE)).toBe(false);
   });
-  it('yol türbeden parka kesintisiz; platform yol boyunca ilerleyebilir', () => {
-    expect(ROAD[0]).toEqual(TOMB0);
-    expect(Math.hypot(ROAD[ROAD.length - 1][0] - PAD[0], ROAD[ROAD.length - 1][1] - PAD[1])).toBeLessThan(12);
-    for (let s = 0; s <= 1; s += 0.01) { const i = Math.min(ROAD.length - 2, Math.floor(s * (ROAD.length - 1))), t = s * (ROAD.length - 1) - i, a = ROAD[i], b = ROAD[i + 1];
-      expect(onRoad(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)).toBe(true); }
-    expect(onRoad(TOMB0[0] + 20, TOMB0[1])).toBe(false);
-    expect(ROAD_LEN).toBeGreaterThan(200);
-    expect(nearestOnRoad(PAD[0], PAD[1]).s).toBeGreaterThan(ROAD_LEN - 12);
+  it('başlangıçtan kıyıdaki bütün duraklara yürünür', () => {
+    const G = 4, key = (x: number, z: number) => `${Math.round(x / G)},${Math.round(z / G)}`, seen = new Set([key(...START.at)]), q = [START.at];
+    while (q.length) { const [x, z] = q.pop()!; for (const [a, b] of [[G, 0], [-G, 0], [0, G], [0, -G]]) { const n: [number, number] = [x + a, z + b]; if (!seen.has(key(...n)) && walkable(...n)) { seen.add(key(...n)); q.push(n); } } }
+    for (const s of SPOTS.filter((v) => v.id !== 'park')) expect([...seen].some((k) => { const [a, b] = k.split(',').map((v) => +v * G); return Math.hypot(a - s.at[0], b - s.at[1]) < s.reach - 2; }), s.id).toBe(true);
   });
-  it('yol yokuşu ılımlı; dik yerde güvenli hız düşer', () => {
-    let maxSlope = 0; for (let s = 0; s < 1; s += 0.002) { const i = Math.min(ROAD.length - 2, Math.floor(s * (ROAD.length - 1))), t = s * (ROAD.length - 1) - i, a = ROAD[i], b = ROAD[i + 1], x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
-      const d = [(b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]), (b[1] - a[1]) / Math.hypot(b[0] - a[0], b[1] - a[1])], sl = (terrainY(x + d[0], z + d[1]) - terrainY(x, z));
-      maxSlope = Math.max(maxSlope, Math.abs(sl)); }
-    expect(maxSlope).toBeGreaterThan(0.08); expect(maxSlope).toBeLessThan(0.3);
-    expect(safeSpeed(0)).toBeGreaterThan(safeSpeed(maxSlope));
+  it('yol türbeden başlar, yeni yerde biter ve yolda kalınır', () => {
+    expect(ROADS[0][0]).toEqual(TOMB0); expect(ROADS[1].at(-1)).toEqual(PAD);
+    ROADS.forEach((L, k) => { expect(ROAD_LEN[k]).toBeGreaterThan(180); for (const p of L) expect(onRoad(k, ...p)).toBe(true); expect(onRoad(k, L[0][0] + 60, L[0][1] + 60)).toBe(false); });
   });
-  it('park baraj gölünün üstünde; kıyı altında kalır', () => {
-    expect(groundY(PARK.at[0], PARK.at[1])).toBeGreaterThan(LAKE_Y + 5);
-    expect(PLATEAU_Y).toBeGreaterThan(LAKE_Y);
-    expect(walkable(START.at[0], START.at[1], LAKE_Y)).toBe(false);
-    expect(walkable(PARK.at[0] + 10, PARK.at[1], LAKE_Y, PAD)).toBe(true);
+  it('ikinci bölüm yokuştur ve güvenli hızı düşürür', () => {
+    const [a] = ROADS[1], rise = MEYDAN.y - terrainY(...a), slope = rise / ROAD_LEN[1]; expect(rise).toBeGreaterThan(8); expect(slope).toBeGreaterThan(0.03); expect(slope).toBeLessThan(0.15);
+    expect(safeSpeed(0)).toBeGreaterThan(MAX_SPEED); expect(safeSpeed(slope)).toBeLessThan(MAX_SPEED - 1);
   });
-  it('duraklar kaynaklı ve ayrık', () => {
-    for (const s of SPOTS) expect(s.source.url).toMatch(/^https:\/\//);
-    for (const a of SPOTS) for (const b of SPOTS) if (a !== b) expect(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]), `${a.id}-${b.id}`).toBeGreaterThan(8);
+  it('göl kotunda eski yer su altında, yeni yer ve kale üstte', () => {
+    for (const p of [TOMB0, MINARE, ...AYAKLAR]) expect(terrainY(...p)).toBeLessThan(LAKE_Y - 25);
+    expect(terrainY(...PAD)).toBeGreaterThan(LAKE_Y + 10); expect(kayaUst(-90, 202)).toBeGreaterThan(LAKE_Y + 10); expect(walkable(...SPOTS[4].at, LAKE_Y, PAD)).toBe(true);
+  });
+  it('ilk iki köprü ayağı suda, üçüncüsü kıyıda', () => { expect(nehir(...AYAKLAR[0]).d).toBeLessThan(RIVER.half); expect(nehir(...AYAKLAR[1]).d).toBeLessThan(RIVER.half); expect(nehir(...AYAKLAR[2]).d).toBeGreaterThan(RIVER.half); });
+  it('kayma türbenin içine sokmaz', () => { let p = START.at; for (let i = 0; i < 400; i++) p = slide(p, -0.1, -0.1); expect(Math.hypot(p[0] - TOMB0[0], p[1] - TOMB0[1])).toBeGreaterThan(5.9); });
+  it('durakların kaynağı var ve birbirine karışmaz', () => {
+    for (const s of [...SPOTS, CARD_TASIMA, CARD_BARAJ]) { expect(s.source.url).toMatch(/^https:/); expect(s.text.length).toBeGreaterThan(80); }
+    for (const s of SPOTS) expect(nearestSpot(...s.at)?.id).toBe(s.id);
   });
 });
