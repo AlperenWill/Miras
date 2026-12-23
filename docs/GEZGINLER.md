@@ -10,7 +10,7 @@
 - Ad yalnız kaydın yapıldığı tarayıcıda çalışır. Tarayıcı verisi silinirse ad geri alınamaz.
 - Çıkış yapan kişi aynı tarayıcıda adını yazarak yeniden girer. Ortak bilgisayarda başkası da bunu yapabilir.
 
-Ad, gezilen yerler ve tarihleri herkese görünür. Uygunsuz ad `/yonetici` sayfasından silinir ve yeniden alınamaz.
+Ad ve gezilen yerler sayfada görünür. Gezi tarihleri sayfada gösterilmez, ama sıralama için kayıtta tutulur ve veritabanından okunabilir. Uygunsuz ad `/yonetici` sayfasından silinir ve yeniden alınamaz.
 
 ## Sayım
 

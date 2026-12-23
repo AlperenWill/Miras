@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
-import { EnCokGezilen, gun } from '../components/EnCokGezilen';
+import { EnCokGezilen } from '../components/EnCokGezilen';
 import { gezginleriAl, kuyrukGonder, sade, useGezgin, type Gezgin } from '../lib/gezgin';
 
 /** /gezginler — en çok gezenler ve en çok gezilen yerler */
@@ -21,11 +21,11 @@ export default function GezginlerPage() {
             <details className="group">
               <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">
                 <span className="w-7 shrink-0 text-sm tabular-nums text-ink-muted">{i + 1}.</span>
-                <span className="min-w-0 flex-1"><span className="block break-words font-semibold">{g.ad}</span><span className="block text-xs text-ink-muted">Son gezi: {gun(g.son)}</span></span>
+                <span className="min-w-0 flex-1 break-words font-semibold">{g.ad}</span>
                 <span className="shrink-0 font-semibold tabular-nums">{g.sayi} yer</span>
                 <ChevronDown size={18} className="shrink-0 text-ink-muted transition-transform group-open:rotate-180" aria-hidden />
               </summary>
-              <ul className="space-y-1 px-4 pb-4 pl-14 text-sm">{g.yerler.map(({ p, zaman }) => <li key={p.id} className="flex justify-between gap-3"><span className="min-w-0">{p.name}</span><time dateTime={zaman.toISOString()} className="shrink-0 text-ink-muted">{gun(zaman)}</time></li>)}</ul>
+              <ul className="space-y-1 px-4 pb-4 pl-14 text-sm">{g.yerler.map(({ p }) => <li key={p.id}>{p.name}</li>)}</ul>
             </details>
           </li>))}</ol>
           : !hata && <p role={liste ? undefined : 'status'} className="mt-3 text-ink-muted">{liste ? 'Henüz gezgin yok. İlk sen ol.' : 'Yükleniyor…'}</p>}

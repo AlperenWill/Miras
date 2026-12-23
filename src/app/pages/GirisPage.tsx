@@ -33,7 +33,7 @@ function Giris() {
       </label>
       <p id="gezgin-hata" role="alert" className="mt-2 min-h-[1.25rem] text-sm font-medium text-red-700">{hata}</p>
       <button type="submit" disabled={bekle} className="btn-primary mt-1 h-11 w-full px-5 disabled:opacity-60">{bekle ? 'Giriliyor…' : 'Giriş yap'}</button>
-      <p id="gezgin-not" className="mt-3 text-xs text-ink-muted">Şifre yok; aldığın adı başkası alamaz. Adın, gezdiğin yerler ve tarihleri herkese görünür, gerçek adını ve soyadını yazma. Ad bu tarayıcıya bağlıdır: başka cihazda ya da tarayıcı verisi silinince kullanılamaz.</p>
+      <p id="gezgin-not" className="mt-3 text-xs text-ink-muted">Şifre yok; aldığın adı başkası alamaz. Adın ve gezdiğin yerler herkese görünür, gerçek adını ve soyadını yazma. Ad bu tarayıcıya bağlıdır: başka cihazda ya da tarayıcı verisi silinince kullanılamaz. Gezi zamanın kayıtta tutulur, sayfada gösterilmez.</p>
     </form>
   );
 }
