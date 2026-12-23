@@ -68,8 +68,19 @@
     window.addEventListener('keydown', function (e) { if (e.code === 'Escape' && menu.isOpen()) { e.preventDefault(); e.stopImmediatePropagation(); menu.close(); } }, true);
   }
 
+  /* ---- görüş daveti: görev sayacı oyun içinde dolunca üstte bir kez çıkar; haritaya dönünceki daveti MapPage gösterir ---- */
+  var SON = 'miras-son-oyun', eksikti = false, sorulduMu = false;
+  try { sessionStorage.setItem(SON, location.pathname + location.search); } catch (e) { /* gizli sekme */ }
+  function davet() {
+    sorulduMu = true; var d = $('div', 'mu-davet mu-solid', '<p>Deneyimlerinizi bizimle paylaşır mısınız?</p>'), git = $('button', 'mu-primary', 'Görüş yaz'), x = $('button', 'mu-x', I.x);
+    var sil = function () { try { sessionStorage.removeItem(SON); } catch (e) { /* */ } }; d.setAttribute('role', 'status'); git.type = x.type = 'button'; x.setAttribute('aria-label', 'Daveti kapat');
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(function (t) { d.addEventListener(t, function (e) { e.stopPropagation(); }); });
+    git.addEventListener('click', function () { sil(); location.href = S.home.replace(/harita.*$/, 'gorus') + '?adres=' + encodeURIComponent(location.pathname + location.search); });
+    x.addEventListener('click', function () { sil(); d.remove(); }); d.appendChild(git); d.appendChild(x); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 20000);
+  }
   function objective(o) {
     if (!S.obj) return;
+    if (o && o.total > 0 && o.done != null) { if (o.done < o.total) eksikti = true; else if (eksikti && !sorulduMu) davet(); }
     S.lastObj = o;
     var fr = free.get(), key = o ? (fr ? 'F' : '') + JSON.stringify(o) : ''; if (key === S.objKey) return; S.objKey = key;   // kare kare çağrılabilir: değişmediyse dokunma
     if (!o) { S.obj.hidden = true; return; }

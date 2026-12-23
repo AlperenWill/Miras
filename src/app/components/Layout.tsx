@@ -3,11 +3,13 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BookOpen, Home, Map, Menu, MessageSquare, Settings, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { AssistantWidget } from './AssistantWidget';
+import { oyunYaz } from '../lib/sonOyun';
 
 const NAV = [
   { to: '/', label: 'Anasayfa', icon: Home, end: true },
   { to: '/harita', label: 'Harita', icon: Map },
   { to: '/kaynakca', label: 'Kaynakça', icon: BookOpen },
+  { to: '/gorus', label: 'Görüş yaz', icon: MessageSquare },
 ];
 
 function NavItem({ to, label, icon: Icon, end, onClick }: { to: string; label: string; icon: typeof Home; end?: boolean; onClick?: () => void }) {
@@ -43,7 +45,6 @@ function SidebarContent({ onNavigate, drawer }: { onNavigate?: () => void; drawe
       </div>
       <nav className="flex-1 space-y-1 px-3" aria-label="Ana menü">
         {NAV.map((n) => <NavItem key={n.to} {...n} onClick={onNavigate} />)}
-        <Link to="/kaynakca#gorus" onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-ink-muted transition hover:bg-slate-50 hover:text-ink"><MessageSquare size={19} />Görüş yaz</Link>
       </nav>
       <div className="border-t border-line px-3 py-3">
         <NavItem to="/ayarlar" label="Ayarlar" icon={Settings} onClick={onNavigate} />
@@ -58,7 +59,7 @@ export function Layout() {
   const fullBleed = pathname === '/harita' || pathname.startsWith('/anit/');   // 3D harita içerik alanının tamamını kaplar
   // bağımsız oyunlar tüm ekranı kullanır: menü, üst bar ve asistan gizlenir (çıkış oyunun kendi düğmesinde)
   const immersive = pathname.startsWith('/oyun/');
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => { setOpen(false); window.scrollTo(0, 0); if (/^\/(oyun|anit)\//.test(pathname)) oyunYaz(pathname); }, [pathname]);
   if (immersive) return <Suspense fallback={null}><Outlet /></Suspense>;
 
   return (

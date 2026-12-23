@@ -1,5 +1,5 @@
 /**
- * POST /api/gorus — Kaynakça sayfasındaki görüş formu. Her görüş, projeye bağlı ÖZEL Vercel Blob deposunda ayrı bir dosyadır
+ * POST /api/gorus — /gorus sayfasındaki görüş formu. Her görüş, projeye bağlı ÖZEL Vercel Blob deposunda ayrı bir dosyadır
  * (gorus/<tarih>-<rastgele>.json); Vercel panelinde Storage bölümünden okunur. IP adresi ve tarayıcı bilgisi kaydedilmez.
  * Depo bağlı değilse 503 döner ve form bunu ziyaretçiye açıkça söyler. Kurulum: docs/GORUS.md
  */

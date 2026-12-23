@@ -15,3 +15,11 @@ describe('görüş formu', () => {
   it('aynı adresten arka arkaya gelenleri sınırlar', async () => { const h = { 'x-forwarded-for': '9.9.9.9' }; for (let i = 0; i < 5; i++) expect((await iste(G, h)).status).toBe(200); expect((await iste(G, h)).status).toBe(429); });
   it('depo yoksa 503 döner ve form başarı göstermez', async () => { put.mockRejectedValueOnce(new Error('No token found')); const r = await iste(G); expect(r.status).toBe(503); vi.stubGlobal('fetch', async () => r); expect(await gonder(G)).toBe('kapali'); vi.stubGlobal('fetch', async () => new Response('<html>', { headers: { 'content-type': 'text/html' } })); expect(await gonder(G)).toBe('kapali'); });
 });
+
+describe('görüş daveti', () => {
+  it('oyunun adresinden doğru yeri bulur', async () => {
+    const { oyunBul, gorusAdresi } = await import('../src/app/lib/sonOyun'), { NORMAL_PLAYABLES } = await import('../src/data/playables');
+    for (const p of NORMAL_PLAYABLES) expect(oyunBul('/' + p.path)?.id, p.path).toBe(p.id);
+    expect(oyunBul('/bergama/')?.path).toBe('bergama/index.html'); expect(gorusAdresi('/yok')).toBe('/gorus'); expect(oyunBul('')).toBeUndefined();
+  });
+});

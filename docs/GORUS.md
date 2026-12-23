@@ -1,6 +1,6 @@
 # Görüş kutusu
 
-Form Kaynakça sayfasının altındadır (`src/app/components/Gorus.tsx`). Gönderilen görüş `api/gorus.js` ucuna gider ve özel (private) bir Vercel Blob deposuna yazılır.
+Form ayrı bir sayfadır: `/gorus` (`src/app/pages/GorusPage.tsx`). Oyun bitince ve oyundan haritaya dönünce üstte "Deneyimlerinizi bizimle paylaşır mısınız?" daveti çıkar (`GorusDaveti.tsx`; zip oyunlarında `miras-ui.js`). Davetten gelince oyunun adı formda seçili olur. Gönderilen görüş `api/gorus.js` ucuna gider ve özel (private) bir Vercel Blob deposuna yazılır.
 
 ## Bir kez yapılacak kurulum
 

@@ -1,7 +1,4 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
-import { Gorus } from '../components/Gorus';
 
 const SOURCES = [
   { name: 'T.C. Kültür ve Turizm Bakanlığı', url: 'https://www.ktb.gov.tr', desc: 'Kültür varlıkları, müzeler ve ören yerleri hakkında resmî bilgiler.' },
@@ -15,8 +12,6 @@ const SOURCES = [
 ];
 
 export default function SourcesPage() {
-  const { hash, key } = useLocation();
-  useEffect(() => { if (hash === '#gorus') document.getElementById('gorus')?.scrollIntoView(); }, [hash, key]);
   return (
     <div className="animate-fade-up">
       <header className="mb-6">
@@ -37,7 +32,6 @@ export default function SourcesPage() {
       <p className="mt-6 text-sm text-ink-muted">
         Not: Tarihî bilgiler özet niteliğindedir. Ziyaret öncesinde güncel bilgi için ilgili müze ve bakanlık sayfalarını kontrol edin.
       </p>
-      <Gorus />
     </div>
   );
 }

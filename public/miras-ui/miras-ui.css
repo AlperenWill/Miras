@@ -130,3 +130,7 @@
 /* oyunun genel p/a kurallarına karşı rozet yazıları */
 .mu-layer .mu-obj-l{color:var(--mu-ink)!important}
 .mu-layer .mu-obj-s{color:var(--mu-mut)!important}
+/* görüş daveti */
+.mu-davet{position:fixed;left:12px;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 64px);z-index:70;margin:0 auto;max-width:480px;display:flex;align-items:center;gap:8px;border-radius:16px;padding:8px 8px 8px 16px;font-family:var(--mu-font);box-sizing:border-box}
+.mu-davet p{flex:1;min-width:0;margin:0;font-size:14px;font-weight:600;line-height:1.35;color:var(--mu-ink)}
+.mu-davet .mu-primary{width:auto;height:40px;padding:0 14px;font-size:14px;flex-shrink:0}
