@@ -11,7 +11,7 @@ const smooth = (a: number, b: number, t: number) => { const u = Math.max(0, Math
 /* ===================== göl ve krater ===================== */
 export const LAKE_R = 58;
 export const WATER_Y = 0;
-const shoreR = (x: number, z: number) => LAKE_R + 2.5 * Math.sin(Math.atan2(z, x) * 3 + 0.5) + 1.5 * Math.sin(Math.atan2(z, x) * 7);
+export const shoreR = (x: number, z: number) => LAKE_R + 2.5 * Math.sin(Math.atan2(z, x) * 3 + 0.5) + 1.5 * Math.sin(Math.atan2(z, x) * 7);
 /** Krater çanağı: kıyıdan sonra yükselen yamaç, kenar, dışarıda yayla */
 export function terrainBase(x: number, z: number): number {
   const r = Math.hypot(x, z), s = shoreR(x, z), d = r - s;

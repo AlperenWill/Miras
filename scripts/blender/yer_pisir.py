@@ -21,7 +21,7 @@ Y = importlib.import_module('yerler.' + AD.replace('-', '_')); al = lambda k, v=
 gd, gg, gr = al('GUNES', ((-.45, .75, .5), 3.0, (1, .93, .82))); gd = V(*gd) / np.linalg.norm(gd); gokr, gokg = al('GOK', ((.80, .89, 1), .95)); lin = lambda h: np.array([((int(h[i:i + 2], 16) / 255) ** 2.2) for i in (1, 3, 5)])
 
 # ---- modeller
-B = Y.model(); N = {ad: mesh(ad, b) for ad, b in B.items() if b.f}; de('model', {ad: sum(len(p.vertices) - 2 for p in o.data.polygons) for ad, o in N.items()})
+B = ayir(Y.model()); N = {ad: mesh(ad, b) for ad, b in B.items() if b.f}; de('model', {ad: sum(len(p.vertices) - 2 for p in o.data.polygons) for ad, o in N.items()})
 for o in N.values():
     for m in o.data.materials:
         f = f"{DOKU}/{m.name}.webp"; f = f if os.path.exists(f) else f"{OUT}/{m.name[4:]}.webp" if m.name.startswith('img:') else ''

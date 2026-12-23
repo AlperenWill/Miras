@@ -115,7 +115,7 @@ function ReliefPanel({ r, found, onClick }: { r: Relief; found: boolean; onClick
 }
 /** Bir cephenin dekoru (yerel +z dışarı): üçgen nişler ve pencereler kabartmaların boş bıraktığı yerlere */
 function FacadeDecor({ f, m }: { f: 0 | 1 | 2 | 3; m: Mats }) {
-  const used = RELIEFS.filter((r) => r.facade === f && r.y < 7.5).map((r) => [r.offset - r.w / 2 - 0.3, r.offset + r.w / 2 + 0.3]);
+  const used = RELIEFS.filter((r) => r.facade === f && r.y < 7.5).map((r) => [-r.offset - r.w / 2 - 0.3, -r.offset + r.w / 2 + 0.3]);   // yerel +x, kabartma yönünün (offset) tersidir
   const free = (x: number, w: number) => used.every(([a, b]) => x + w / 2 < a || x - w / 2 > b);
   const a = (f * Math.PI) / 2, nx = Math.sin(a), nz = -Math.cos(a);
   return <group position={[nx * (CHURCH_R + 0.02), 0, nz * (CHURCH_R + 0.02)]} rotation-y={Math.atan2(nx, nz)}>

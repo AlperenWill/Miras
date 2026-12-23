@@ -68,6 +68,7 @@ export function atmosphere(hour: number): Atmosphere {
   const fogDensity = 0.0012 + morning * 0.0052 + evening * 0.0022 + (1 - day) * 0.0006;
   let fogColor = mix3(C.night, C.noon, day);
   fogColor = mix3(fogColor, C.dawnGrey, morning * 0.9); fogColor = mix3(fogColor, mix3(C.gold, C.pink, 1 - smooth(-2, 8, el)), evening * 0.9);
+  { const k = 0.06 + 0.94 * smooth(-4, 7, el); fogColor = [fogColor[0] * k, fogColor[1] * k, fogColor[2] * k]; }   // karanlık göğün önünde uzak dağlar parlamasın
   const sky = mix3(C.night, mix3(am ? C.dawnGrey : C.gold, C.noon, smooth(4, 30, el)), day);
   return {
     sun: sunVector(hour), elevation: el, day, sunColor, sunIntensity: smooth(-1, 12, el) * (1.4 + smooth(10, 50, el) * 1.6),

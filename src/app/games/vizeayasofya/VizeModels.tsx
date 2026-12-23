@@ -136,6 +136,8 @@ export function Church({ m, tier }: { m: Mats; tier: Tier }) {
     <mesh geometry={windows.glow}><primitive object={m.glow} attach="material" /></mesh>
     <mesh geometry={windows.dk} material={m.dark} />
     <mesh rotation-x={-Math.PI / 2} position={[0, F + 0.02, (NAVE.z0 + NARTHEX.z1) / 2]} receiveShadow><planeGeometry args={[NAVE.x1 - NAVE.x0, NARTHEX.z1 - NAVE.z0]} /><primitive object={m.floor} attach="material" /></mesh>
+    {/* apsislerin zemini: çokgen duvarla aynı köşeler */}
+    {([[0, 3.1], [-6, 1.9], [6, 1.9]] as const).map(([x, r]) => <mesh key={x} rotation-x={-Math.PI / 2} position={[x, F + 0.014, CHURCH.z0 + 0.4]} receiveShadow><circleGeometry args={[r, 10]} /><primitive object={m.floor} attach="material" /></mesh>)}
     <MosqueLayer m={m} />
     <pointLight position={[0, F + 6.2, 0]} color="#ffe6bf" intensity={tier === 'low' ? 60 : 90} distance={26} decay={2} />
     {tier !== 'low' && <pointLight position={[0, F + 5, -12]} color="#ffdcae" intensity={50} distance={18} decay={2} />}

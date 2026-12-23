@@ -29,7 +29,7 @@ export function Terrain({ tier }: { tier: Tier }) {
     const p = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), r = rng(4);
     const meadow = new THREE.Color('#6f9a45'), lush = new THREE.Color('#5a8a3a'), rock = new THREE.Color('#b9b2a2'), rockD = new THREE.Color('#8f887a'), shrub = new THREE.Color('#5d7240'), snow = new THREE.Color('#f4f6f8'), path = new THREE.Color('#a8987a'), bed = new THREE.Color('#8d8a78');
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i), y = terrainBase(x, z), sl = slopeAt(x, z); p.setY(i, y); uv.setXY(i, x / 760 + 0.5, -z / 620 + 0.5);
+      const x = p.getX(i), z = p.getZ(i), y = terrainBase(x, z), sl = Math.max(slopeAt(x, z), Math.hypot(terrainBase(x + 3, z) - terrainBase(x - 3, z), terrainBase(x, z + 3) - terrainBase(x, z - 3)) / 6); p.setY(i, y); uv.setXY(i, x / 760 + 0.5, -z / 620 + 0.5);
       const n = Math.sin(x * 0.04) * Math.cos(z * 0.05) * 0.5 + 0.5;
       c.copy(meadow).lerp(lush, n * 0.6).lerp(rock, smooth(0.5, 1.1, sl)).lerp(rockD, smooth(1.3, 2.4, sl) * 0.5 * (0.5 + r()));
       if (sl > 0.5 && sl < 1.3) c.lerp(shrub, 0.35 * Math.max(0, Math.sin(x * 0.11 + z * 0.13)));   // yamaçta çalı ve meşe lekeleri
@@ -45,14 +45,17 @@ export function Terrain({ tier }: { tier: Tier }) {
 }
 /** Yamaçlardaki kireçtaşı blokları ve dere kenarındaki çakıl-kayalar */
 export function Rocks({ n }: { n: number }) {
-  const geo = useMemo(() => { const g = new THREE.IcosahedronGeometry(1, 1), q = g.attributes.position as THREE.BufferAttribute, r = rng(66); for (let i = 0; i < q.count; i++) { const k = 0.75 + r() * 0.5; q.setXYZ(i, q.getX(i) * k, q.getY(i) * k * 0.75, q.getZ(i) * k); } g.computeVertexNormals(); return g; }, []);
+  const geo = useMemo(() => { const g = new THREE.IcosahedronGeometry(1, 1), q = g.attributes.position as THREE.BufferAttribute, r = rng(66), K = new Map<string, number>();
+    for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), id = `${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)}`, k = K.get(id) ?? 0.75 + r() * 0.5; K.set(id, k); q.setXYZ(i, x * k, y * k * 0.75, z * k); }   // ortak köşe her üçgende aynı oynar: kaya parçalanmaz
+    g.computeVertexNormals(); return g; }, []);
   const ref = useRef<THREE.InstancedMesh>(null), mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#c3bcab', roughness: 0.95 }), []);
   useEffect(() => { const r = rng(12), o = new THREE.Object3D(), c = new THREE.Color(); let k = 0;
     for (let i = 0; i < n * 30 && k < n; i++) { const x = -110 + r() * 400, z = (r() - 0.5) * 300, sl = slopeAt(x, z), rd = riverDist(x, z), river = rd > riverW(x) * 0.5 && rd < riverW(x) + 2.5;
       if (!(sl > 0.8 || river) || trailAt(x, z).d < 3) continue; const s = river ? 0.4 + r() * 0.8 : 1.5 + r() * 4;
-      o.position.set(x, terrainBase(x, z) - s * 0.25, z); o.rotation.set(r() * 3, r() * 3, r() * 3); o.scale.set(s * (0.8 + r() * 0.6), s * (0.6 + r() * 0.6), s); o.updateMatrix(); ref.current?.setMatrixAt(k, o.matrix); ref.current?.setColorAt(k, c.set(river ? '#9c968a' : '#c9c2b1').offsetHSL(0, 0, (r() - 0.5) * 0.08)); k++; }
+      const gx = (terrainBase(x + 2, z) - terrainBase(x - 2, z)) / 4, gz = (terrainBase(x, z + 2) - terrainBase(x, z - 2)) / 4, g = river ? s * 0.25 : (s * 0.45 + 0.6) / Math.hypot(gx, 1, gz);   // yamaca dik gömülür: dik yüzde havada kalmaz
+      o.position.set(x + gx * g * (river ? 0 : 1), terrainBase(x, z) - g, z + gz * g * (river ? 0 : 1)); o.rotation.set(r() * 3, r() * 3, r() * 3); o.scale.set(s * (0.8 + r() * 0.6), s * (0.6 + r() * 0.6), s); o.updateMatrix(); ref.current?.setMatrixAt(k, o.matrix); ref.current?.setColorAt(k, c.set(river ? '#9c968a' : '#c9c2b1').offsetHSL(0, 0, (r() - 0.5) * 0.08)); k++; }
     const m = ref.current; if (m) { m.count = k; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); } }, [n]);
-  return <instancedMesh ref={ref} args={[geo, mat, n]} castShadow receiveShadow />;
+  return <instancedMesh ref={ref} args={[geo, mat, n]} receiveShadow />;
 }
 /** Yürüyüş yolu (köprüler hariç): toprak-çakıl şerit */
 export function Trails() {
@@ -84,7 +87,7 @@ export function Water({ tier }: { tier: Tier }) {
   const { river, springs } = useMemo(() => {
     const rp: [number, number, number][] = []; for (let x = RIVER_X0; x <= 420; x += 2) rp.push([x, floorY(x) - 0.45, riverZ(x)]);
     const sp = SPRINGS.map((s) => { const out: [number, number, number][] = [], e: [number, number] = [RIVER_X0, riverZ(RIVER_X0)]; for (let k = 0; k <= 20; k++) { const t = k / 20, x = s[0] + (e[0] - s[0]) * t, z = s[1] + (e[1] - s[1]) * t + Math.sin(t * Math.PI * 3 + s[1]) * 0.7 * (1 - t); out.push([x, floorY(x) - 0.35 + (1 - t) * 0.25, z]); } return ribbon(out, (k) => 0.45 + k * 0.02); });   // dar, kıvrımlı kollar
-    return { river: ribbon(rp, (i) => riverW(RIVER_X0 + i * 2) * 0.82), springs: mergeGeometries(sp)! };
+    return { river: ribbon(rp, (i) => riverW(RIVER_X0 + i * 2) * 0.82 * Math.sqrt(Math.min(1, (i + 0.3) / 6))), springs: mergeGeometries(sp)! };
   }, []);
   const tex = useMemo(() => flowTex(), []), tex2 = useMemo(() => { const t = flowTex(); t.repeat.set(1, 2); return t; }, []);
   useFrame((_, dt) => { tex.offset.y -= dt * 0.35; tex2.offset.y -= dt * 0.8; });
