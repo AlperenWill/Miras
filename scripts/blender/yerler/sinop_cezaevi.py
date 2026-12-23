@@ -4,7 +4,7 @@ from yer_kit import *
 T = 'moloz'; TY = boya('#8f8f78', 'moloz'); SV = boya('#e2d6bb', 'siva'); W_ = (1, .9, .74); BAS = (1.5, 0, 30, .04); X0, X1, Z0, Z1 = -37.0, 37.0, -70.0, 8.0; HS = 10.4; KT_ = 3.0
 SINIR = [(-20, 36), (20, 36), (20, 9), (38, 9), (38, -71), (-38, -71), (-38, 9), (-20, 9)]; ISIK = {'sur': (2304, 40), 'bina': (1536, 40), 'ic': (2560, 40)}; GUNES = ((-.5, .66, .56), 3.0, (1, .94, .84)); TAVAN = 260; YASAK = {'koyu', 'deniz'}
 def zemin(x, z):
-    x, z = np.asarray(x, float), np.asarray(z, float); g = fgur(x * .05, z * .05, 0, 2); a = -8.5 * yumusak((-x - 43) / 9); b = -8.5 * yumusak((-z - 76) / 9); h = np.minimum(a, b) + .12 * g * yumusak((np.abs(x) - 40) / 6)
+    x, z = np.asarray(x, float), np.asarray(z, float); g = fgur(x * .05, z * .05, 0, 2); a = -8.5 * yumusak((-x - 43) / 9); b = -8.5 * yumusak((-z - 76) / 9); h = np.minimum(a, b) + .12 * g * yumusak((np.abs(x) - 40) / 6) - .07 * ((np.abs(x) < 21.4) & (np.abs(z + 34.7) < 8.1))   # bina tabanı: arazi döşemenin altında kalsın
     return h + 34 * yumusak((x - 160) / 500) * yumusak((z + 120) / 200) + 20 * yumusak((z - 200) / 500) * yumusak((x + 30) / 60)
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 def renk(x, z, y, ny):
@@ -100,4 +100,4 @@ def serp(r):
         if (abs(x) < 23 and -44 < z < -25) or abs(x) < 2.4 or abs(z + 14) < 1.6 or (abs(x - 24.5) < 9.4 and abs(z + 57) < 5.6) or (abs(x - 22) < 5 and abs(z + 4) < 8) or (abs(x + 21) < 5 and abs(z + 3) < 7) or (abs(x + 25.5) < 5.4 and abs(z + 58.5) < 4.6): continue
         L.append((r.choice(('ot', 'kuruot', 'kuruot', 'cicek')), x, z, r.uniform(.18, .4), r.uniform(.85, 1.05)))
     return L
-DURAK = [('kale', 0, 0, 16), ('cezaevi', 0, 0, -21), ('kogus', -7.5, 0, G0 - 2.4), ('gorus', 5, 0, G1 + 1.4), ('hucre', -13.8, KH, G0 - 1.6), ('sabahattin', -5.4, KH, G1 + 2.6), ('muze', 8.2, KH, G1 + 2.2), ('alkatraz', X0 + 1.5, HS - 1.1, -44)]
+DURAK = [('kale', 0, 0, 16), ('cezaevi', 0, 0, -21), ('kogus', -7.5, 0, G0 - 2.4), ('gorus', 9, 0, G1 + 1.2), ('hucre', -13.8, KH, G0 - 1.6), ('sabahattin', -5.4, KH, G1 + 2.6), ('muze', 8.2, KH, G1 + 2.2), ('alkatraz', X0 + 1.6, HS - 1.1, -36)]

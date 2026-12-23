@@ -94,7 +94,7 @@ def evici(B):   # Kaymakamlar Evi içi: taşlık (zemin), sofa ve odalar (üst)
     # sofa yüzleri: odaların dış duvarları
     B.push(cerceve((-hw, zk - .16), (hw, zk - .16))[0] @ np.diag([1, 1, 1, 1])); B.pop()
     for a, b, O in (((hw, zk - .16), (-hw, zk - .16), [2 * hw - (hw - 1.0) , hw - .12 - .95]), ((-hw, zs + .16), (mx0 - .3, zs + .16), [(-1.2 - 1.1) + hw, (mx0 - .3 - 1.6) + hw])): M, L = cerceve(a, b); B.push(M); duvar(B, T, L, 0, h, [dict(x0=q - .5, x1=q + .5, y0=0, y1=2.05) for q in O]); [(soge(B, 'ahsap', dict(x0=q - .5, x1=q + .5, y0=0, y1=2.05), .18), [B.box('ahsap', (q + s * .56, 1.05, .03), (.12, 2.1, .06)) for s in (-1, 1)], B.box('ahsap', (q, 2.12, .03), (1.24, .14, .06))) for q in O]; B.pop()
-    [B.face(T, p, toward=V(0, 1, .8)) for p in ([(-hw, 0, zs), (-hw, 0, zk), (-hw, h, zk), (-hw, h, zs)], [(hw, 0, -hd), (hw, 0, zk), (hw, h, zk), (hw, h, -hd)], [(mx0 - .3, 0, -hd), (hw, 0, -hd), (hw, h, -hd), (mx0 - .3, h, -hd)], [(mx0 - .28, 0, -hd), (mx0 - .28, 0, zs), (mx0 - .28, h, zs), (mx0 - .28, h, -hd)])]; B.face('ahsap', [(-hw, h, -hd), (hw, h, -hd), (hw, h, hd), (-hw, h, hd)], toward=V(0, -99, 0))
+    [B.face(T, p, toward=V(0, 1, .8)) for p in ([(-hw, 0, zs), (-hw, 0, zk), (-hw, h, zk), (-hw, h, zs)], [(hw, 0, -hd), (hw, 0, zk), (hw, h, zk), (hw, h, -hd)], [(mx0 - .3, 0, -hd), (hw, 0, -hd), (hw, h, -hd), (mx0 - .3, h, -hd)], [(mx0 - .28, 0, -hd), (mx0 - .28, 0, zs), (mx0 - .28, h, zs), (mx0 - .28, h, -hd)])]; B.face('ahsap', [(-hw, h + .03, -hd), (hw, h + .03, -hd), (hw, h + .03, hd), (-hw, h + .03, hd)], toward=V(0, -99, 0))
     B.push(cerceve((-hw, zk), (-hw, zs))[0]); L = zk - zs; pencere(B, dict(x0=L / 2 - .5, x1=L / 2 + .5, y0=.72, y1=2.25), z=.02, d=.02, sove='ahsap', ic='isik-gun', w=.1); B.pop(); B.box('ahsap', (-hw + .36, .2, (zs + zk) / 2), (.72, .4, L - .5)); B.box('kirmizi', (-hw + .36, .46, (zs + zk) / 2), (.72, .12, L - .54)); B.box('kilim', (-1.2, .012, (zs + zk) / 2), (5.5, .02, 1.2))
     # yüklük ve gusülhane (sol arka oda), dönme dolap (iki ön oda arasında), ocak (başoda)
     B.push(tr(-2.4, 0, -hd + .02)); [B.box('ahsap', (-1.4 + i * .92, 1.2, .32), (.88, 2.4, .64)) for i in range(3)]; [(B.box('kalem-isi', (-1.4 + i * .92, 1.6, .65), (.7, 1.3, .03)), B.lathe('pirinc', [(.03, 0), (.03, .03), (0, .04)], (-1.1 + i * .92, 1.0, .66), 8, (pi / 2, 0, 0))) for i in range(3)]; B.pop()
@@ -149,7 +149,7 @@ def serp(r):
         L.append((r.choice((4, 5, 11, 12, 11, 7, 8, 10)), x, z, r.uniform(4.5, 11), r.uniform(.78, 1.05)))
     for _ in range(2600):
         x, z = r.uniform(-85, 62), r.uniform(-70, 72)
-        if float(yolu(np.array(x), np.array(z))) < .6 or max(abs(x - 8) - 34, abs(z + 4) - 30) < 0: continue
+        if float(yolu(np.array(x), np.array(z))) < .6 or max(abs(x - 8) - 34, abs(z + 4) - 30) < 0 or math.hypot(x - EVY[0], z - EVY[1]) < 9 or max(abs(x - CIN[0]) - 20, abs(z - CIN[1]) - 21) < 0: continue
         L.append((r.choice(('ot', 'kuruot', 'cicek')), x, z, r.uniform(.25, .55), r.uniform(.8, 1.05)))
     return L
 DURAK = [('meydan', 3, 0, 5), ('arasta', -6.7, 0, -14), ('cinci', CIN[0] - 4, 0, CIN[1] + 4), ('kopru', -19.6, 0, -6), ('kaymakamlar', *_ev(0, 0, 7.2)), ('taslik', *_ev(-1, 0, 1)), ('basoda', *_ev(-3, 3.3, 3.2)), ('gusul', *_ev(-3.2, 3.3, -2.4)), ('konak', -52, z1(-52, -34), -34)]
