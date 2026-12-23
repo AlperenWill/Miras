@@ -1,37 +1,33 @@
 # Şırnak Cizre — Kırmızı Medrese: "Tuğla Tuğla" (kısa oyun)
 
-Rota: `oyun/cizre` · Kod: `src/app/games/cizre/` · Test: `tests/cizre.test.ts` · Derinlik: kısa.
+Rota: `oyun/cizre` · Kod: `src/app/games/cizre/` (`site.ts` veri, yürüme ve örgü görevi, `yapi.ts` kütleler, `CizreModels.tsx` sahne, `CizreGame.tsx` oyun) · Test: `tests/cizre.test.ts` · Derinlik: kısa. Aralık 2026'da sıfırdan yapıldı.
 
 ## Oyun
-- **Sahne:** Oyuncu meydandan taç kapıdan avluya girer.
-- **Ayrıntılar:** 4 ayrıntı E ile incelenir: medrese, cami ve külliye, türbe, onarım.
-- **Mekanik:** Avlu duvarlarında 3 tuğla pano var: balıksırtı, dama ve zikzak. Her panoda 3 eksik tuğla bulunur. Oyuncu panoyu açar, eksik tuğlaya dokunur ve yönünü (yatay, dikey, sağa eğik, sola eğik) panonun kuralına göre seçer.
-- **Kayıt:** Üç pano bitince onarım kartı açılır. Medresenin 1847'den sonra harabeye dönüp 2020'de başlayan onarımla yeniden açılmasına dayanır.
+- **Sahne:** Oyuncu sokaktan doğudaki giriş eyvanına çıkar; avlu, batı eyvanı, üç kubbeli mescit, köşe odaları, sekizgen oda ve dışarıdan inilen mezar odası gezilir. Çevredeki kent yalnızca manzaradır.
+- **Örgüyü tamamla:** Üç tezgâhta (avlu cephesi, mescidin kubbe geçişi, güneydoğu odasının kubbesi) beşer eksik tuğla 45°'lik adımlarla çevrilir: düz sıra, V örgü, halka örgü.
+- **Hedef:** 3 tezgâh ve 7 durak (10).
 
 ## Kaynaklarda bulunanlar
-Bilgiler arama sonuçlarındaki özetlerden alındı.
-- **Ad:** "Medreseya Sor" (Kırmızı Medrese), adını kırmızı tuğlalarından alır. [Küre Ansiklopedisi](https://kureansiklopedi.com/tr/detay/kirmizi-medrese-8bfcc)
-- **Malzeme:** Kırmızı tuğla, moloz taş ve kesme taş.
-- **Külliye:** Cami, öğrenci ve yönetim bölümleri ve türbeden oluşur. [Mardin Artuklu Üniversitesi](https://gcris.artuklu.edu.tr/entities/publication/06f6d23a-4248-4f47-a7c6-95ee071710f7)
-- **Yapım:** Çoğunlukla Cizre Beyi II. Şeref Han'a bağlanır.
-- **Harabe ve onarım:** Beylik 1847'de kaldırılınca harabeye döndü. Kültür ve Turizm Bakanlığı'nın 2020'de başlattığı onarımdan yaklaşık iki buçuk yıl sonra yeniden açıldı. [Bengütürk](https://www.benguturk.com/kultur-sanat/cizre-restore-edilen-tarihi-yapilariyla-ziyaretcilerini-bekliyor-110855h)
+- **Plan:** Oda, kemer ve duvar ölçüleri Orhan Cezmi Tuncer'in 1973 rölövesinden ölçüldü. [Tuncer (PDF)](https://acikerisim.fsm.edu.tr/xmlui/bitstream/handle/11352/1662/Tun%C3%A7er.pdf?sequence=1&isAllowed=y)
+- **Yer:** İç kalede, Dağ Kapı'nın yanında; batı duvarı bazalt surun üstüne oturur. Harita noktası yapının OpenStreetMap'teki yerine taşındı (eski nokta yaklaşık 550 m uzaktaydı).
+- **Mezar odası:** Yedi mezar taşı; okunan tarihler 1498–1533 arasında. [Şengül 2014, Kebikeç 38](https://www.kebikec.org/sayi-38/makale/242-cizre-kirmizi-medrese-mimari-iktidar-ve-tarih) · [PDF](https://kebikecdergi.files.wordpress.com/2015/01/bitti_08_birgulsengul_kirmizimedrese.pdf)
+- **Mihrap:** Başlığında Zilhicce 686 (1288) tarihi var; büyük olasılıkla devşirme (Şengül).
+- **Onarımlar:** 2007 ve 2020 sonrası. [Bengütürk](https://www.benguturk.com/kultur-sanat/cizre-restore-edilen-tarihi-yapilariyla-ziyaretcilerini-bekliyor-110855h)
+- **Görünüm:** [Kültür Müdürlüğü](https://sirnak.ktb.gov.tr/TR-372121/kirmizi-medrese.html), [Kültür Portalı](https://kulturportali.gov.tr/turkiye/sirnak/gezilecekyer/kirmizi-medrese), [Cizre TSO](https://cizretso.org/fotogaleriler/cizre-kirmizi-medrese/), [Kuveyt Türk](https://www.kuveytturk.com.tr/ozel-bankacilik/blog/mekanlarandsergiler/cizrenin-ilmi-hafizasi-kirmizi-medrese) ve [Yeni Şafak](https://www.yenisafak.com/kultur-sanat/molla-ahmed-cizirnin-kirmizi-medresesi-535577) fotoğraflarına bakıldı. Fotoğraflar siteye konmadı.
 
-## Belirsiz olanlar
-- **Yapım tarihi:** Kaynaklarda 1508, 15. yüzyıl ya da 14. yüzyıl olarak geçiyor. Kartta üçü de yazıyor.
-- **Melayê Cizîrî:** Türbede medfun olduğu yerel kaynaklara dayanıyor ([Rudaw](https://rudaw.net/turkish/middleeast/turkey/1211202314)); kartta "anlatılır" diye geçiyor.
-- **Mem û Zîn:** Bağlantısı akademik kaynakla doğrulanmadı; oyunda geçmiyor.
+## Belirsiz ve çelişen
+- **Yapım tarihi:** Şengül, Mîr II. Şeref'in kenti geri aldığı 1498–1499 sonrasını önerir; başka kaynaklar 1508'i ya da 14. yüzyılı verir. Kart tartışmayı söyler.
+- **Melayê Cizîrî:** Mezarlardan biri halk arasında onun sayılır; adı okunabilen taşların hiçbirinde geçmez.
+- **Sekizgen oda:** Münazara salonu olduğu aktarımdır.
 
 ## Temsilî olanlar
-- **Yapı:** Oda düzeni, kanatların ölçüsü, kubbeler, taç kapının biçimi, taş ve tuğla bantlarının yüksekliği.
-- **Tuğla desenleri:** Panolardaki üç desen medresenin gerçek bezemesi değil; kartta da bu yazıyor.
-- **Çevre:** Çevredeki evler.
+- Bütün yükseklikler (fotoğraftan tahmin), eksik tuğlaların ve tezgâhların yeri.
+- Mezar taşlarının sırası, avlu döşemesindeki dama deseni, saksılar ve ağaçların yeri.
+- Çevredeki binaların kat sayısı ve rengi, Hz. Nuh Camii'nin minareleri.
 
-## Harita verisi düzeltmesi
-`src/data/heritage/guneydogu.ts` içindeki özet "kırmızı boyalı süslemelerinden" diyordu. Kaynaklar adın kırmızı tuğlalardan geldiğini söylüyor; özet buna göre düzeltildi.
-
-Aynı kayıttaki dönem alanı hâlâ `selcuklu`. Yapı Cizre Beyliği'ne bağlandığı için bu da büyük olasılıkla yanlış, ama düzeltilmedi.
+## Gerçek veri
+- **Arazi:** AWS Terrain Tiles. **Yollar ve binalar:** © OpenStreetMap katkıcıları (ODbL). **Uydu:** Sentinel-2 cloudless, EOX (2016, CC BY 4.0).
 
 ## Model notları
-- **Taç kapı (Aralık 2026):** Kapının önünde düz bir taş levha vardı ve oyuncu duvarın içinden geçiyordu. Şimdi içinden yürünen sivri kemerli gerçek bir açıklık var.
-- **Avlu:** Avlu yüzlerine sivri kemerli derin eyvanlar, kırmızı ahşap kapılar ve bir kuyu eklendi. Düzen [Cizre TSO fotoğraflarına](https://www.cizretso.org/fotogaleriler/cizre-kirmizi-medrese/) bakılarak çizildi; eyvan sayısı, ölçüleri ve kuyunun yeri yaklaşık.
-- **Gövde:** Duvarlar alçak taş kaide üstünde tümüyle koyu kırmızı tuğla oldu.
+- Eksenler yapıya göredir; yapı kuzeyden yaklaşık 20° dönüktür. Mezar odası ile sekizgen oda üst üstedir: hangisinde yürüneceğini `kat.alt` tutar.
+- PC, telefon boyutu ve VR benzeticisinde denendi. Performans gerçek telefonda ve gözlükte ölçülmedi.
