@@ -54,9 +54,10 @@ def kilise(B, x, z, a, w, l, h, ton, tohum):
             for i, (q0, q1) in enumerate(zip(Q, Q[1:])):
                 for e0, e1 in zip(th, th[1:]): B.face(m, [p(q0, e0), p(q1, e0), p(q1, e1), p(q0, e1)], [(q0 * rr, e0 * rr), (q1 * rr, e0 * rr), (q1 * rr, e1 * rr), (q0 * rr, e1 * rr)], smooth=True, **({'toward': V(0, ha, -l)} if ic else {'out': V(0, ha, -l)}))
         iw = w - t; ze = -l + 2 * l * ton - (t if ton == 1 else 0); o = dict(x0=-iw, x1=iw, y0=sy, y1=sy, b='kemer'); og = dict(x0=-w - .1, x1=w + .1, y0=h - .05, y1=h - .05)
-        kk = dict(x0=w - R, x1=w + R, y0=0, y1=ha, b='kemer', k=16)
-        for z_, s in ((-l + .02, 0), (-l - .8, 1)): B.push(tr(-w, 0, z_)) if s == 0 else B.push(tr(w, 0, z_) @ ry(pi)); duvar(B, 'siva' if s == 0 else T2, 2 * w, h - .3, lambda q: h + (rk - .11) * (1 - abs(q - w) / w), [kk], adim=w / 6); B.pop()
-        B.push(tr(-w, 0, -l + .02)); soge(B, KS, dict(kk, y0=ha - .02), .84, esik=False); B.pop()
+        kk = dict(x0=w - R, x1=w + R, y0=0, y1=ha, b='kemer', k=14)   # yarım kubbenin kenarıyla aynı kirişler
+        ust_ = lambda q: h + (rk - .11) * (1 - abs(q - w) / w)
+        for z_, s in ((-l + .02, 0), (-l - .8, 1)): B.push(tr(-w, 0, z_)) if s == 0 else B.push(tr(w, 0, z_) @ ry(pi)); duvar(B, 'siva' if s == 0 else T2, 2 * w, h - .3, (lambda q: max(ust_(q), sy + math.sqrt(max(0, iw * iw - (q - w) ** 2)) + .06)) if s == 0 else ust_, [kk], adim=w / 6)   # alın tonozun üstüne kadar çıkar; B.pop()
+        B.push(tr(-w, 0, -l + .02)); soge(B, 'siva', dict(kk, y0=ha - .02), .03, esik=False); B.pop()
         n = 6; ZB = np.linspace(-l + .02, ze, n + 1)
         for i, (za, zb) in enumerate(zip(ZB, ZB[1:])): tonoz(B, 'siva' if ton == 1 else ('siva', T)[i > 3], -iw, iw, za, zb, sy, 'kemer', 16)
         [B.face(T2, [(s * iw, sy - .02, -l), (s * iw, sy - .02, ze), (s * (iw + .02), sy - .02, ze), (s * (iw + .02), sy - .02, -l)], toward=V(0, -99, 0)) for s in (-1, 1)]
@@ -131,7 +132,7 @@ def serp(r):
         x, z = r.uniform(-60, 50), r.uniform(-112, 88); ac(x, z) > 4 and bos(x, z, 4.5) and abs(x - DER(z)[0]) > 7 and L.append((r.choice((0, 1, 2, 7, 7, 4)), x, z, r.uniform(2, 11), r.uniform(.85, 1)))
     for _ in range(5200):
         x, z = r.uniform(-66, 52), r.uniform(-114, 98)
-        if ac(x, z) < .2 or not bos(x, z, .5 if r.random() < .5 else -1.4) or abs(x - DER(z)[0]) < 5: continue
+        if ac(x, z) < .2 or math.hypot(x + 19, z - 36.5) < 6.5 or not bos(x, z, .5 if r.random() < .5 else -1.4) or abs(x - DER(z)[0]) < 5: continue
         L.append((r.choice(('ot', 'cicek', 'ot', 'egrelti', 'egrelti', 'ot')), x, z, r.uniform(.25, .62), r.uniform(.85, 1.08)))
     return L
 _k = lambda x, z, a, p: dok(x, z, a)(p); _s = lambda p, dy=.05, ref=None: (p[0], (z1(*ref) if ref else z1(*p)) + dy, p[1])

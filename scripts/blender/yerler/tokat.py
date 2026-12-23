@@ -51,7 +51,7 @@ def han(B):
     B.push(cerceve((13.2, -5.4 - 14.2), (13.2, -5.4))[0] @ tr(0, 0, 0)); B.pop(); M, L = cerceve((13.2, -5.4), (13.2, -19.6)); B.push(cerceve((13.2, -19.6), (13.2, -5.4))[0] @ tr(L, 0, 0) @ ry(pi)); duvar(B, T, L, 0, 3.5, []); B.pop()
     B.face(T, [(XA, 0, -5.4), (XA, 0, -19.6), (XA, 3.6, -19.6), (XA, 3.6, -5.4)], [(0, 0), (14.2, 0), (14.2, 3.6), (0, 3.6)], toward=V(99, 1, -12)); B.face(T, [(13.2, 0, -5.4), (13.2, 0, -19.6), (13.2, 3.6, -19.6), (13.2, 3.6, -5.4)], [(0, 0), (14.2, 0), (14.2, 3.6), (0, 3.6)], toward=V(-99, 1, -12))
     # avlu ve revak altı döşemesi
-    yatay(B, 'arnavut', [(XA, ZA), (XB, ZA), (XB, ZB), (XA, ZB)], .02); yatay(B, 'doseme', [(XA, -5.4), (13.2, -5.4), (13.2, ZA), (XA, ZA)], .03); yatay(B, 'doseme', [(XA, ZB), (13.2, ZB), (13.2, -19.6), (XA, -19.6)], .03); yatay(B, 'doseme', [(XB, ZA), (13.2, ZA), (13.2, ZB), (XB, ZB)], .03)
+    yatay(B, 'arnavut', [(XA, ZA + .15), (XB + .15, ZA + .15), (XB + .15, ZB - .15), (XA, ZB - .15)], .02); yatay(B, 'doseme', [(XA, -5.4), (13.2, -5.4), (13.2, ZA), (XA, ZA)], .03); yatay(B, 'doseme', [(XA, ZB), (13.2, ZB), (13.2, -19.6), (XA, -19.6)], .03); yatay(B, 'doseme', [(XB, ZA), (13.2, ZA), (13.2, ZB), (XB, ZB)], .03)
     # alt kemerler: taş ayak, tuğla kemer
     for (a, b, n) in (((XB, ZA), (XA, ZA), 6), ((XA, ZB), (XB, ZB), 6), ((XB, ZB), (XB, ZA), 2)):
         M, L = cerceve(a, b); s = L / n; O = [dict(x0=s * i + .32, x1=s * (i + 1) - .32, y0=0, y1=2.95 - (s - .64) / 2 + .1, b='kemer', k=14) for i in range(n)]

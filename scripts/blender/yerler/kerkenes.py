@@ -6,7 +6,7 @@ SINIR = [(-22, 66), (24, 66), (34, 30), (9, 19), (9, 4), (62, 2), (66, -52), (48
 ISIK = {'kapi': (2560, 36), 'saray': (2560, 30), 'kent': (2048, 22)}; GUNES = ((.48, .6, .62), 3.0, (1, .92, .8)); TAVAN = 160; ADIM = .22
 GOL = (46, -34); GY = -1.5
 def zemin(x, z):
-    x, z = np.asarray(x, float), np.asarray(z, float); r = np.hypot(x, z + 40); k = np.hypot((x + 88) / 1.15, z + 62); h = .5 * fgur(x * .03, z * .03, 0, 3) + .12 * fgur(x * .14, z * .14, 0, 4) + 19 * np.exp(-(k / 27) ** 2) + 1.5 * np.exp(-(k / 7) ** 2) * fgur(x * .3, z * .3, 0, 2); d = np.hypot(x, np.maximum(0, np.abs(z - 16) - 14)); h = h * (.25 + .75 * yumusak((d - 9) / 14)); dis = yumusak((z - 24) / 60); h = h - 9 * dis - .05 * np.maximum(0, z - 80); q = np.hypot(x - GOL[0], (z - GOL[1]) * 1.2); h = h - 3.1 * yumusak((15 - q) / 8)
+    x, z = np.asarray(x, float), np.asarray(z, float); r = np.hypot(x, z + 40); k = np.hypot((x + 88) / 1.15, z + 62); h = .5 * fgur(x * .03, z * .03, 0, 3) + .12 * fgur(x * .14, z * .14, 0, 4) + 19 * np.exp(-(k / 27) ** 2) + 1.5 * np.exp(-(k / 7) ** 2) * fgur(x * .3, z * .3, 0, 2); d = np.hypot(x, np.maximum(0, np.abs(z - 16) - 14)); h = h * (.25 + .75 * yumusak((d - 9) / 14)); dis = yumusak((z - 24) / 60); h = h - 9 * dis - .05 * np.clip(z - 80, 0, 200); q = np.hypot(x - GOL[0], (z - GOL[1]) * 1.2); h = h - 3.1 * yumusak((15 - q) / 8)
     s = yumusak((-z - 22) / 14) * yumusak((34 - np.abs(x)) / 10) * yumusak((z + 116) / 12); h = h * (1 - .8 * s) + 1.5 * s * yumusak((-z - 30) / 16); dag = yumusak((r - 130) / 380); return h + dag * (20 * fgur(x * .006, z * .006, 0, 5) - 14) + yumusak((r - 480) / 900) * (-60 + 70 * fgur(x * .002, z * .002, 0, 6))
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 YOL = [([(10, 84), (3, 62), (0, 40), (0, 26), (0, 6), (1, -8), (0, -26), (0, -32)], 3.2), ([(0, -32), (0, -46), (0, -58)], 3.0), ([(0, -58), (-2, -66), (0, -74)], 2.4), ([(1, -8), (18, -10), (30, -14), (34, -20)], 1.6), ([(1, -8), (-18, -12), (-32, -22), (-46, -34), (-60, -44), (-74, -54), (-85, -60)], 1.6), ([(-18, -12), (-21.5, -16), (-21.5, -21)], 1.4), ([(0, -58), (16, -60), (24, -66)], 1.4)]; EG, yolu = yolag(YOL)
@@ -25,6 +25,9 @@ def kitle(B, P, h, yf=None, tohum=0, dip=2, gl=(), ghu=(2.4, 1.7), mat=None):
         a, b = P[i], P[(i + 1) % n]; M, L = cerceve(a, b); m = max(1, int(L / 1.8)); J = [H[i]] + [H[i] + (H[(i + 1) % n] - H[i]) * k / m + r.uniform(-.3, .3) for k in range(1, m)] + [H[(i + 1) % n]]; X = [L * k / m for k in range(m + 1)]; B.push(M); g0 = min(yf(*a), yf(*b)) - dip; duvar(B, mat or T, L, g0, lambda q: float(np.interp(q, X, J)), [], adim=L / m); B.pop()
         for k in range(m): p, q = [tuple((M @ V(X[e], 0, 0, 1))[[0, 2]]) for e in (k, k + 1)]; B.face(mat or T, [(p[0], J[k], p[1]), (q[0], J[k + 1], q[1]), (c[0], cy, c[1])], toward=V(c[0], 999, c[1]))
         if i in gl: glacis(B, a, b, *ghu, yf)
+        if i in gl and (i + 1) % n in gl:   # iki eğik kaplamanın köşesi: aradaki çentiği kapatır
+            N1, N2 = [cerceve(p, q)[0][:3, 2] for p, q in ((a, b), (b, P[(i + 2) % n]))]; hh, uz = ghu; O_ = lambda v: (b[0] + v[0] * uz, yf(b[0] + v[0] * uz, b[1] + v[2] * uz) - .1, b[1] + v[2] * uz); orta = O_((N1 + N2) / (1 + float(N1 @ N2))); tepe = (b[0], yf(*b) + hh, b[1])
+            for u, N_ in ((O_(N1), N1), (O_(N2), N2)): e = math.dist(u, orta); B.face(mat or G_, [u, orta, tepe], [(0, 0), (e, 0), (0, hh * 1.25)], toward=V(*(np.array(tepe) + N_ * 99)))
 def idol(B, x, z, yaw, y, h=1.6):
     """Yarı ikonik taş idol: yuvarlak başlı levha, iki yanda bukle"""
     B.push(yercer(x, z, yaw, y)); M_ = boya('#c4b8a2', 'kumtasi'); B.box(M_, (0, .12, 0), (1.0, .24, .7)); w = .3; K = [(w * cos(a), h - .34 + .34 * math.sin(a)) for a in np.linspace(0, pi, 13)]; kesit(B, M_, [(-w, .2), (w, .2)] + K, -.12, .12)
@@ -73,7 +76,7 @@ def kent_():
     y = z1(27.6, -13.6); B.push(yercer(27.6, -17.4, .0, z1(27.6, -17.4))); [B.box('demir', (s * 1.25, .95, 0), (.08, 1.9, .08)) for s in (-1, 1)]; B.box('ahsap', (0, 1.65, .02), (2.9, 2.06, .08)); B.face('img:manyetik', [(-1.4, .68, .07), (1.4, .68, .07), (1.4, 2.62, .07), (-1.4, 2.62, .07)], [(0, 0), (1, 0), (1, 1), (0, 1)], toward=V(0, 1, 9)); B.pop()
     B.push(yercer(31.4, -17.0, .6, z1(31.4, -17))); [B.lathe('beyaz', [(0, .2), (.035, .2), (.035, 1.25), (0, 1.25)], (s * .5, 0, 0), 10) for s in (-1, 1)]; B.tube('demir', [(-.5, 1.0, 0), (.5, 1.0, 0)], .02, 6); B.box('sari', (0, 1.06, .02), (.26, .2, .12)); [B.tube('demir', [(s * .5, .22, 0), (s * .5, .0, .0)], .012, 5) for s in (-1, 1)]; B.pop()
     n = 40; yatay(B, 'su', [(GOL[0] + 13.5 * cos(a), GOL[1] + 11.2 * math.sin(a)) for a in np.linspace(0, 2 * pi, n + 1)[:-1]], GY)
-    for i, (p, w) in enumerate(EG): i not in (1,) and yolser(B, z1, p, w, boya('#b9a684', 'kum'), .055 - .007 * i, 5)
+    for i, (p, w) in enumerate(EG): i not in (1,) and [yolser(B, z1, q, w, boya('#b9a684', 'kum'), .055 - .007 * i, 5) for q in ((p,) if i else ([n for n in p if n[1] > 27], [n for n in p if -27 < n[1] < 4]))]   # taş döşeli geçitlerin üstünden toprak yol geçmez
     r = random.Random(12); [kayac(B, 'kayalik', -88 + q * cos(a), z1(-88 + q * cos(a), -62 + q * math.sin(a)) - .5, -62 + q * math.sin(a), r.uniform(.8, 2.4), None, i, 8) for i, (q, a) in enumerate([(r.uniform(7, 22), r.uniform(0, 6.28)) for _ in range(26)]) if yolu(np.array(-88 + q * cos(a)), np.array(-62 + q * math.sin(a))) > 2.6]
     levha(B, 5.6, 46, .2, z1(5.6, 46), 'KERKENES|MÖ 7.–6. yüzyıl'); bank(B, -88, -57.6, 0, z1(-88, -57.6)); return B
 def uzaksur():
