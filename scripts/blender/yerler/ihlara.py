@@ -14,6 +14,7 @@ BOYUT = dict(agacalti=(3.6, 3.9), tarama=(3.6, 3.9), yilanli=(3.6, 3.9), sumbull
 BAS = (cay(72) - 9, .6, 72, .25); SINIR = [(sol(z) - 17, z) for z in range(82, -83, -12)] + [(sag(z) + 17, z) for z in range(-82, 83, 12)]
 ISIK = {'yar': (2560, 32), 'kilise': (2048, 40), 'dis': (1024, 40)}; GUNES = ((.35, .86, .36), 3.0, (1, .94, .83)); YASAK = {'koyu'}; ADIM = .22; TAVAN = 300; W_ = (1, .9, .76); LAMBA = []
 def _l(ad, x, y, z, e, r=.2): p = YI[ad] @ V(x, y, z, 1); LAMBA.append((p[0], p[1], p[2], e, W_, r))
+[_l('tarama', x, 2.2, -G_ - z, 7, .08) for x in (-2.68, 2.68) for z in (1.4, 3.7, 6.2)]   # taramanın açık pencerelerinden görünen dış kabuk karanlık kalmasın
 for _a in ('agacalti',): _l(_a, 0, 2.7, -G_ - 4.5, 75); _l(_a, 0, 2.2, -G_ - 1.2, 28); _l(_a, 0, 2.1, -G_ - 7.6, 28); [_l(_a, s * 3, 2.0, -G_ - 4.5, 22) for s in (-1, 1)]
 _l('yilanli', 0, 3.0, -G_ - 2.4, 55); _l('yilanli', 0, 3.0, -G_ - 6, 60)
 [_l('sumbullu', 0, 2.5, -G_ - z, 50) for z in (1.6, 5.2)]
@@ -46,7 +47,7 @@ def model():
         if ad == 'sumbullu': kilise1(C, 3.6, 7, 2.3)
         elif ad == 'yilanli':   # tek nefli; batı (kapı) duvarında yılanlı sahne
             kilise1(C, 4.6, 8, 2.5, ton=boya('#d9c8a6', 'siva')); C.face('img:ihlara-yilan', [(-1.75, 2.12, -.03), (1.75, 2.12, -.03), (1.75, 3.385, -.03), (-1.75, 3.385, -.03)], [(1, 0), (0, 0), (0, 1), (1, 1)], toward=V(0, 2.5, -9)); [C.box(boya('#7d2f22', 'siva'), (0, 4.78, -4), (.5, .02, 7.8)), [C.box(boya('#7d2f22', 'siva'), (s * 2.27, 2.5, -4), (.03, .16, 7.9)) for s in (-1, 1)]]
-        elif ad == 'tarama': oda(C, -2.4, 2.4, -7.2, 0, 0, 5, 'tuf-oda', 'tuf-oda', 'tuf-oda', {'s': [dict(x0=2.4 - .55, x1=2.4 + .55, y0=0, y1=1.4, b='kemer')]})
+        elif ad == 'tarama': oda(C, -2.95, 2.95, -7.7, 0, 0, 5.4, 'tuf-oda', 'tuf-oda', 'tuf-oda', {'s': [dict(x0=2.95 - .55, x1=2.95 + .55, y0=0, y1=1.4, b='kemer')]})
         else: C.push(tr(0, 0, -4.5)); kilisehac(C); C.pop()
         C.pop(); C.pop()
     zb = 4; xb = cay(zb); ahsapkopru(D, (xb - 6, zb), (xb + 6, zb - 1), .72); r = random.Random(4)

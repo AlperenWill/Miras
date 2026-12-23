@@ -87,7 +87,9 @@ def tapinak():
     for s in (-1, 1):
         for i in range(5):
             for j in range(3): x, z = s * (13.2 + (j % 2) * 2.0), Z0 + 6 + i * 4.4 + j * 1.0; B.lathe('seramik', [(.55, -.2), (.72, .1), (.68, .42), (.5, .6), (.56, .7), (.46, .7), (.4, .5), (.3, .05), (0, 0)], (x, z1(x, z), z), 18)
-    B.box('yesil', (9.3, .37, 15.4), (.72, .7, .72)); B.box('doseme', (9.3, .02, 15.4), (1.6, .06, 1.6)); B.box(KR, (0, .3, 27.5), (3.6, .7, 1.7)); B.box('koyu', (0, .66, 27.5), (2.9, .02, 1.1)); [(B.push(tr(s * 1.45, 0, 28.36) @ np.diag([.36, .36, .36, 1])), aslan(B, 'tas'), B.pop()) for s in (-1, 1)]
+    # yeşil taş: kenarları aşınmış, cilalı küp
+    us = lambda q: math.copysign(abs(q) ** .28, q); tas_ = lambda i, j: (9.3 + .36 * us(cos(j * pi / 24)) * us(cos(i * pi / 24)), .39 + .35 * us(math.sin(i * pi / 24)), 15.4 + .36 * us(math.sin(j * pi / 24)) * us(cos(i * pi / 24)))
+    [B.face(boya('#5f8f74', 'mermer'), [tas_(i, j), tas_(i, j + 1), tas_(i + 1, j + 1), tas_(i + 1, j)], out=V(9.3, .39, 15.4), smooth=True) for i in range(-12, 12) for j in range(48)]; B.box('doseme', (9.3, .02, 15.4), (1.6, .06, 1.6)); B.box(KR, (0, .3, 27.5), (3.6, .7, 1.7)); B.box('koyu', (0, .66, 27.5), (2.9, .02, 1.1)); [(B.push(tr(s * 1.45, 0, 28.36) @ np.diag([.36, .36, .36, 1])), aslan(B, 'tas'), B.pop()) for s in (-1, 1)]
     [B.box('doseme', (0, .0, z), (4.0, .1, 1.45), (0, r.uniform(-.02, .02), 0)) for z in np.arange(Z1 - 6, Z1 + 3, 1.5)]
     # yeniden kurulan kerpiç sur (65 m; burada 44 m)
     B.push(cerceve((26, 44), (68, 30))[0]); L = 44.3; g = z1

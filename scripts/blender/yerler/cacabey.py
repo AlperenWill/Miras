@@ -81,7 +81,7 @@ def dis():
         if y0 < 3.6: [B.box(PB, (s * (w / 2 - .012), y, -.8), (.03, .41, 1.6)) for s in (-1, 1)]; [B.box(PB, (s * (w / 2 + .85) / 2 - 0, y, -1.588), (w / 2 - .87, .41, .03)) for s in (-1, 1)] if y0 < 2.4 else None
     [B.box(('mermer', PB)[i % 2], (-.98 + .28 * i, 2.98, -1.56), (.27, .5, .1)) for i in range(8)]; B.box('mermer', (0, 3.62, -1.55), (3.4, .5, .1)); [B.box('siyah', (0, 3.47 + .15 * i, -1.49), (3.1, .025, .02)) for i in range(3)]
     for s in (-1, 1):
-        burma(B, 'mermer', s * (PW / 2 - .02), 0, PH - .5, .05, .2, 14); burma(B, 'mermer', s * (w / 2 + .02), 0, r['nh'], .04, .13, 7); B.push(tr(s * (w / 2 - .02), 0, -.8) @ ry(-s * pi / 2)); q = dict(x0=-.42, x1=.42, y0=.9, y1=2.0, b='sivri'); [soveler(B, m, dict(q, x0=-.42 - g, x1=.42 + g, y1=2.0 + g * .6), .12, .05 + .03 * j) for j, (g, m) in enumerate(((.14, 'mermer'), (0, PB)))]; B.pop()
+        burma(B, 'mermer', s * (PW / 2 - .02), 0, PH - .5, .05, .2, 8); burma(B, 'mermer', s * (w / 2 + .02), 0, r['nh'], .04, .13, 7); B.push(tr(s * (w / 2 - .02), 0, -.8) @ ry(-s * pi / 2)); q = dict(x0=-.42, x1=.42, y0=.9, y1=2.0, b='sivri'); [soveler(B, m, dict(q, x0=-.42 - g, x1=.42 + g, y1=2.0 + g * .6), .12, .05 + .03 * j) for j, (g, m) in enumerate(((.14, 'mermer'), (0, PB)))]; B.pop()
     B.box(KS, (0, PH + .12, -.7), (PW + .3, .3, 1.7)); soge(B, 'mermer', dict(x0=-.85, x1=.85, y0=0, y1=2.7), .75, -1.6, esik=False); [(B.push(tr(s * .85, 0, -2.3) @ ry(s * 1.2)), B.box('koyuahsap', (-s * .42, 1.35, 0), (.84, 2.7, .08)), [B.box('demir', (-s * .42, y, .05), (.8, .06, .02)) for y in (.5, 1.35, 2.2)], B.pop()) for s in (-1, 1)]; B.pop()
     yatay(B, 'mermer', [(-2, 11.95), (2, 11.95), (2, 14.4), (-2, 14.4)], .003)
     # köşe kuleleri ve yan payandalar

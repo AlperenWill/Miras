@@ -31,7 +31,7 @@ Eski oyunların kodu, görevleri ve zip klasörleri (`saha-defteri-*`, `konya-ka
 | Prusias ad Hypium (Düzce · Konuralp) | `konuralp` | 10 | Bilgiler haber ve makalelerden alındı. Ölçüler, buluntuların yeri ve biçimi, mozaiğin deseni temsilîdir. |
 | Mahmut Bey Camii (Kastamonu · Kasaba köyü) | `mahmutbey` | 7 | Tarih ve UNESCO bilgisi kaynaktan alındı. Ölçüler, kalem işi desenleri, mahfil ve köy temsilîdir. |
 | Mudurnu (Bolu) | `mudurnu` | 11 | Yapıların birbirine uzaklığı, dükkânlar, konaklar, yükseklikler ve vadi temsilîdir. |
-| Odunpazarı (Eskişehir · Osmanlı mahallesi) | `odunpazari` | 8 | Sokak, gerçek evlerin fotoğraflarından yapılmış 3B taramadır (headfinger, CC BY 4.0). Külliye ve çevre evler Blender’da kuruldu; külliye sokağa yaklaştırıldı. |
+| Odunpazarı (Eskişehir · Osmanlı mahallesi) | `odunpazari` | 8 | Sokağın eğimi ve genişliği gerçek sokağın taramasından ölçüldü (headfinger, CC BY 4.0). Evler ve külliye Blender’da kuruldu; evler temsilîdir, külliye sokağa yaklaştırıldı. |
 | Safranbolu (Karabük · Osmanlı kenti) | `safranbolu` | 9 | Hükümet Konağı gerçek taramadır. Öteki yapılar Blender’da kuruldu: sokakların yönü gerçeğe benzer, aralar kısaltıldı; han ve ev içi temsilîdir. |
 | Santa Harabeleri (Gümüşhane) | `santa` | 8 | Mahallelerin, evlerin ve kiliselerin yeri ile planı temsilîdir. |
 | Sinop Tarihî Cezaevi (Sinop · Karadeniz kıyısı) | `sinop-cezaevi` | 8 | Sur ve avlu düzeni fotoğraflara göre; bina planı, oda sayısı ve eşyalar temsilîdir. Eski cezaevi 1997’de kapatıldı, bugün müzedir. |
@@ -69,7 +69,7 @@ Hepsi Sketchfab'da CC BY olarak işaretli ve indirmeye açık. Küçük görsell
 | Ihlara | https://sketchfab.com/3d-models/ihlara-valley-rock-cut-church-6th-century-ce-8db8e4d054eb4dd199294da9469bf183 | JaminWolfe | 436 b | freskli kaya kilisesi (hangisi olduğu yazmıyor) |
 | Gümüşler | https://sketchfab.com/3d-models/gumusler-monastery-d6f8fae36f99455380593507dcce85ab | sundai | 52 b | incelendi: blok tarzı, kullanılmayacak |
 | Çatalhöyük | https://sketchfab.com/3d-models/catalhoyuk-building-52-71747d55bf4f45aca3593ef48f8de3bc | Alicia Walsh | 2,5 M | 52 numaralı ev, canlandırma |
-| Odunpazarı | https://sketchfab.com/3d-models/ottoman-houses-from-curukcuhoca-odunpazari-022198d7744a47ddaa60dd3ba1cda9a6 | headfinger | 498 b | gerçek sokak taraması |
+| Odunpazarı | https://sketchfab.com/3d-models/ottoman-houses-from-curukcuhoca-odunpazari-022198d7744a47ddaa60dd3ba1cda9a6 | headfinger | – | yalnız ölçü alındı; tarama yakından yırtık göründüğü için oyundan çıkarıldı |
 | Safranbolu | https://sketchfab.com/3d-models/safranbolu-kent-tarih-muzesi-eski-hukumet-konag-8c6bb3e481e14adca0ecacf64149d855 | okansafak | 655 b | Eski Hükümet Konağı |
 | Safranbolu | https://sketchfab.com/3d-models/public-water-tap-in-safranbolu-turkiye-8c42d2709fba4c97b0b50d64a105652c | fadilah a | 632 b | çeşme |
 | Yason | https://sketchfab.com/3d-models/yason-kilisesi-424ac61155f745e5aebb920f08885ec2 | ihafotogrametri | 68 b | kilisenin tamamı |

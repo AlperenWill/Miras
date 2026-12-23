@@ -23,7 +23,7 @@ export interface YerJson { bas: [number, number, number, number]; kroki: [number
 const DOKU = new Set('ahsap almasik andezit arnavut bazalt cakil cim cini cini-mozaik doseme eski-ahsap fresk-asi fresk-aziz fresk-kubbe fresk-tonoz hali kalem-isi kaya kerpic kesme kilim kirectasi kiremit koyutas kufi kum kumtasi kursun mermer mermer-doseme moloz parke sac seramik siva tas toprak traverten tuf tuf-oda tugla tuz'.split(' '));
 /** Uzaktan tekrar eden deseni görünmesin diye iki ölçekte karıştırılanlar; sayı dokunun ortalama parlaklığı (doğrusal) */
 const TEKRARSIZ: Record<string, number> = { cim: 0.075, kaya: 0.178, toprak: 0.145, kum: 0.47, tuf: 0.5, 'tuf-oda': 0.45, tuz: 0.64, cakil: 0.33 };
-const PARLAK: Record<string, number> = { cini: 0.34, 'cini-mozaik': 0.3, mermer: 0.2, 'mermer-doseme': 0.24, altin: 0.7, bakir: 0.45, pirinc: 0.5, bronz: 0.3, cam: 0.7, parke: 0.1, demir: 0.12, kursun: 0.12, sac: 0.12, kufi: 0.25 };
+const PARLAK: Record<string, number> = { cini: 0.34, 'cini-mozaik': 0.3, mermer: 0.2, 'mermer-doseme': 0.24, altin: 0.7, bakir: 0.45, pirinc: 0.5, bronz: 0.3, cam: 0.7, parke: 0.1, demir: 0.12, kursun: 0.12, sac: 0.12, kufi: 0.25, koyu: 0.6 };
 /** 'siva@e7d7a8': sıva dokusu bu renkle çarpılır */
 /** 'kayalik': tek kayalar. Kaya dokusunu kullanır; UV'si metre cinsindendir, dokunun bir karesi KAYA_BOY metre olur */
 const taban = (ad: string) => { const a = ad.split('@')[0]; return a === 'kayalik' ? 'kaya' : a; }, KAYA_BOY = 3.4;
@@ -53,7 +53,7 @@ function malzeme(ad: string, o: Secenek) {
             #ifdef USE_LIGHTMAP
               L = clamp(dot(texture2D(lightMap, vLightMapUv).rgb, vec3(0.9)), 0.0, 1.2);
             #endif
-            outgoingLight += (gokYansi(R) * ${['altin', 'bakir', 'pirinc', 'bronz'].includes(ad) ? 'diffuseColor.rgb * 2.0' : '1.0'}) * L * ${pa?.toFixed(3) ?? '0.0'} * (0.12 + 0.88 * F); }\n#include <opaque_fragment>`);
+            ${ad === 'koyu' ? 'L = step(abs(N.y), 0.5) * (0.2 + 0.8 * min(1.0, L * 3.0));' : ''} outgoingLight += (gokYansi(R) * ${['altin', 'bakir', 'pirinc', 'bronz'].includes(ad) ? 'diffuseColor.rgb * 2.0' : '1.0'}) * L * ${pa?.toFixed(3) ?? '0.0'} * (0.12 + 0.88 * F); }\n#include <opaque_fragment>`);
     }
   };
   m.customProgramCacheKey = () => `yer-${su ? ad : ''}-${te ?? ''}-${pa ?? ''}-${o.kose ? 1 : 0}-${kayalik}-${su ? G : ''}-${['altin', 'bakir', 'pirinc', 'bronz'].includes(ad)}`; return m;
@@ -127,7 +127,8 @@ function Sirtlar({ u, sis }: { u: NonNullable<Yer['ufuk']>; sis: string }) {
 function Sis({ s }: { s: NonNullable<Yer['vadiSisi']> }) {
   const tex = useMemo(() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d')!, r = rng(5); for (let i = 0; i < 40; i++) { const x = 50 + r() * 156, y = 44 + r() * 40, q = 16 + r() * 32, d = g.createRadialGradient(x, y, 0, x, y, q); d.addColorStop(0, 'rgba(255,255,255,.22)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(0, 0, 256, 128); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }, []);
   const L = useMemo(() => { const r = rng(14), k = ([a, b]: [number, number]) => a + r() * (b - a); return Array.from({ length: s.n }, () => ({ x: k(s.x), y: k(s.y), z: k(s.z), s: s.s * (0.7 + r()), v: 0.4 + r() * 0.8 })); }, [s]), refs = useRef<(THREE.Sprite | null)[]>([]);
-  useFrame(({ clock }) => L.forEach((c, i) => { const q = refs.current[i]; if (q) q.position.x = c.x + Math.sin(clock.elapsedTime * 0.02 * c.v + i) * 40; }));
+  // yakındaki bulut görüşü kapatmasın diye saydamlaşır
+  useFrame(({ clock, camera }) => L.forEach((c, i) => { const q = refs.current[i]; if (!q) return; q.position.x = c.x + Math.sin(clock.elapsedTime * 0.02 * c.v + i) * 40; q.material.opacity = 0.6 * THREE.MathUtils.smoothstep(q.position.distanceTo(camera.position), 60, 150); q.visible = q.material.opacity > 0.01; }));
   return <>{L.map((c, i) => <sprite key={i} ref={(q) => { refs.current[i] = q; }} position={[c.x, c.y, c.z]} scale={[c.s, c.s * 0.34, 1]}><spriteMaterial map={tex} transparent depthWrite={false} fog={false} opacity={0.6} /></sprite>)}</>;
 }
 function Ziyaretciler({ yer, nav, J, tier }: { yer: Yer; nav: Nav; J: YerJson; tier: Tier }) {
