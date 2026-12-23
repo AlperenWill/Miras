@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { OSM_CITY_URL, parseFootprints } from './OsmCity';
 import { isWater } from './panorama';
+import { kuleBekle } from './acilis';
 
 const TOP_Y = 0.845, R_M = 1500, K = 1.54 / R_M, RAISE = 1.8;
 const TONES = ['#e9e1d2', '#ded3c0', '#cfc3b0', '#e4d8c6', '#d8cdbd'].map((c) => new THREE.Color(c)), ROOFS = ['#b8785c', '#a96a52', '#c38a6c', '#cdc4b6', '#b9b1a5'].map((c) => new THREE.Color(c));
@@ -24,7 +25,7 @@ function build(buf: ArrayBuffer, max: number) {
 }
 export function MaketCity({ at: [x, z], max = 5000 }: { at: [number, number]; max?: number }) {
   const [geo, setGeo] = useState<THREE.BufferGeometry | null>(null);
-  useEffect(() => { let dead = false, made: THREE.BufferGeometry | null = null; fetch(OSM_CITY_URL).then((r) => r.arrayBuffer()).then((b) => { if (dead) return; made = build(b, max); setGeo(made); }).catch(() => {}); return () => { dead = true; made?.dispose(); }; }, [max]);
+  useEffect(() => { let dead = false, made: THREE.BufferGeometry | null = null; kuleBekle().then(() => fetch(OSM_CITY_URL)).then((r) => r.arrayBuffer()).then((b) => { if (dead) return; made = build(b, max); setGeo(made); }).catch(() => {}); return () => { dead = true; made?.dispose(); }; }, [max]);
   return (
     <group position={[x, TOP_Y, z]}>
       {geo && <mesh geometry={geo}><meshBasicMaterial vertexColors side={THREE.DoubleSide} fog={false} /></mesh>}

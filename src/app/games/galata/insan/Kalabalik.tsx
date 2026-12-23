@@ -3,7 +3,7 @@
  * Gövde ve ayrıntı düzeyi başına tek çizim çağrısı; iskelet köşe gölgelendiricisinde, kemik matrisleri dokusundan hesaplanır (hareket.ts).
  * Yakındakiler ~7000, ortadakiler ~1100, uzaktakiler ~340 üçgen; görüş dışındakiler hiç çizilmez.
  */
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { dunya } from '../dunya';
@@ -11,6 +11,7 @@ import { KARE, KEMIK_SAYISI, KLIPLER, adimBoyu, kemikDokusu, yuruyus, type Klip 
 import { OLCEK, parseInsan } from './model';
 import { TIPLER, konum, yeniDurum, type Kisi } from './kisi';
 import { kalabalik } from './plan';
+import { kuleBekle } from '../acilis';
 
 const URL_I = `${import.meta.env.BASE_URL}galata-kulesi/insan/`;
 const GLSL = (d: number) => `
@@ -71,7 +72,11 @@ async function yukle(tip: number, adet: number, shadows: boolean): Promise<Govde
 }
 const birak = (G: Govde) => { for (const c of G.duzey) { c.mesh.geometry.dispose(); (c.mesh.material as THREE.Material).dispose(); c.mesh.customDepthMaterial?.dispose(); c.mesh.dispose(); } G.kem.dispose(); G.map.dispose(); };
 
-export default function Kalabalik({ shadows }: { shadows: boolean }) { const kisiler = useMemo(() => kalabalik(), []); return <Insanlar kisiler={kisiler} shadows={shadows} acik={disarida} />; }
+export default function Kalabalik({ shadows }: { shadows: boolean }) { 
+  const kisiler = useMemo(() => kalabalik(), []), [ac, setAc] = useState(false);
+  useEffect(() => { let var_ = true; kuleBekle().then(() => var_ && setAc(true)); return () => { var_ = false; }; }, []);
+  return ac ? <Insanlar kisiler={kisiler} shadows={shadows} acik={disarida} /> : null;
+}
 const disarida = () => dunya.disariAcik;
 /** Kişileri çizen sahne (React'a bağımlı değildir); `yer` kişinin bastığı yükseklik, verilmezse çizelgedeki yükseklik */
 export class InsanSahnesi {

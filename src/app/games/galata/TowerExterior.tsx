@@ -11,7 +11,7 @@
  * Gövde yarıçapı 8,2 m (dış çap ~16,45 m) ve teras yüksekliği kaynaktan; pencere sayıları, kat yükseklikleri ve külahın oranı
  * fotoğraflardan kestirildi (ölçülmedi). Külah fotoğraf oranında dik çizildi; bu yüzden tepe süsü ucu kaynaklardaki 66,9 m'yi aşar.
  */
-import { Component, Suspense, useMemo, type ReactNode } from 'react';
+import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -20,6 +20,7 @@ import { TOWER } from './dungeon';
 import { ARCH_END, ARCH_MOUTH, CLOSED, HALL_Y } from './hall';
 import { KAPI_BASAMAK } from './meydan';
 import { uGovde, uKapi, uSalon } from './dunya';
+import { kuleHazir } from './acilis';
 
 /** Modelde balkon korkuluğunun yarıçapı ve teras arkasındaki kemerli duvarın en dış yüzü (GLB'den okundu) */
 export const BALCONY_R = 8.8;
@@ -199,7 +200,7 @@ function KapiBasamak({ tas, shadows }: { tas: THREE.Material; shadows: boolean }
 }
 
 function GltfTower({ shadows }: { shadows: boolean }) {
-  const { scene } = useGLTF(TOWER_MODEL_URL, false);
+  const { scene } = useGLTF(TOWER_MODEL_URL, false); useEffect(kuleHazir, []);
   const tas = useMemo(() => { let t: THREE.Material | null = null; scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) { acikliklar(m); if (m.name === 'frame') t = m; } }); return t as THREE.Material | null; }, [scene]);
   useMemo(() => scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = shadows; o.receiveShadow = shadows; } }), [scene, shadows]);
   return <><primitive object={scene} />{tas && <KapiBasamak tas={tas} shadows={shadows} />}</>;

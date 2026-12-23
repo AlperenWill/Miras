@@ -171,6 +171,8 @@ export function Mosaics({ detail, tier }: { detail: boolean; tier: Tier }) {
 }
 
 /* ---------- Osmanlı eklemeleri, omphalion, ölçek figürleri, kandiller ---------- */
+/** Nefteki büyük avizeler. Işıkları Lighting'te, sahneyle birlikte kurulur: sonradan ışık eklemek bütün gölgelendiricileri yeniden derletip açılışı donduruyordu */
+const AVIZE: V3[] = [[-17, 4.6, 0], [0, 5, 0], [16, 4.6, 0], [0, 4.6, -9.5], [0, 4.6, 9.5], [-9, 4.4, -8], [-9, 4.4, 8], [9, 4.4, -8], [9, 4.4, 8]];
 export function Furnishings({ tier }: { tier: Tier }) {
   const M = useMemo(() => ({ white: marble('white', [1, 2], 0.25), gold: new THREE.MeshStandardMaterial({ color: '#d7a640', metalness: 1, roughness: 0.3 }), porph: marble('porphyry', [1, 1], 0.15), verd: marble('verd', [1, 1], 0.15), green: new THREE.MeshStandardMaterial({ color: '#143524', roughness: 0.6 }), bronze: new THREE.MeshStandardMaterial({ color: '#5a4630', metalness: 0.8, roughness: 0.45 }), door: bronzeDoorMaterial(), niche: new THREE.MeshStandardMaterial({ color: '#3a2e22', roughness: 0.8, side: THREE.DoubleSide }), lattice: new THREE.MeshStandardMaterial({ map: ottomanTextures()?.lattice ?? null, roughness: 0.45 }), band: new THREE.MeshStandardMaterial({ map: ottomanTextures()?.band ?? null, roughness: 0.5, metalness: 0.15 }), candle: new THREE.MeshStandardMaterial({ color: '#f4ecd8', roughness: 0.6, emissive: '#3a2a10', emissiveIntensity: 0.3 }) }), []);
   const ott = useMemo(() => ({ mihrab: mihrabGeometry(), minber: minberGeometry(), samdan: samdanGeometry() }), []);
@@ -187,9 +189,8 @@ export function Furnishings({ tier }: { tier: Tier }) {
   const roundelMats = useMemo(() => [3, 2, 5, 4, 6, 7, 1, 0].map((n) => new THREE.MeshStandardMaterial({ map: roundelTexture(ROUNDEL_NAMES[n], tier === 'low' ? 512 : 1024), transparent: true, alphaTest: 0.5, roughness: 0.45, metalness: 0.25, side: THREE.DoubleSide })), [tier]);
   const lamps = useMemo(() => {
     // fotoğraflardaki gibi: altın halkalı, kıvrık kollu, alev biçimli lambalı avizeler; nefte büyük, yan neflerde küçük ve alçak
-    const big: V3[] = [[-17, 4.6, 0], [0, 5, 0], [16, 4.6, 0], [0, 4.6, -9.5], [0, 4.6, 9.5], [-9, 4.4, -8], [-9, 4.4, 8], [9, 4.4, -8], [9, 4.4, 8]];
     const small: V3[] = []; for (const sz of [-1, 1]) for (const x of [-9, -3, 3, 9]) small.push([x, 3.6, sz * 22.5]);
-    const centers = [...big.map((c) => ({ c, s: 1 })), ...small.map((c) => ({ c, s: 0.45 }))];
+    const centers = [...AVIZE.map((c) => ({ c, s: 1 })), ...small.map((c) => ({ c, s: 0.45 }))];
     const tiers: [number, number, number][] = [[4.6, 0, tier === 'low' ? 20 : 44], [3.1, 0.5, tier === 'low' ? 14 : 30], [1.6, 1.0, tier === 'low' ? 8 : 14]];   // yarıçap, yükseklik farkı, lamba
     const per = tiers.reduce((n, t) => n + t[2], 0), ARMS = 8;
     const torus = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.022, 6, 64).rotateX(Math.PI / 2), M.gold, centers.length * tiers.length);
@@ -212,7 +213,7 @@ export function Furnishings({ tier }: { tier: Tier }) {
         arms.setMatrixAt(i * ARMS + k, m4.compose(new THREE.Vector3(c[0], c[1], c[2]), q.setFromEuler(e.set(0, (k / ARMS) * Math.PI * 2, 0)), new THREE.Vector3(s, s, s)));
       }
     });
-    return { torus, bulbs, cups, chains, arms, hubs, rings: centers.map((x) => x.c) };
+    return { torus, bulbs, cups, chains, arms, hubs };
   }, [M.bronze, M.gold, tier]);
   return (
     <group>
@@ -260,7 +261,6 @@ export function Furnishings({ tier }: { tier: Tier }) {
       {/* İmparator Kapısı: bronz kaplı kanatlar (açık) */}
       {[-1, 1].map((s) => <mesh key={s} material={M.door} position={[-33.3, 3.6, s * 2.9]} rotation={[0, s * 0.5, 0]} castShadow><boxGeometry args={[0.16, 7.2, 2]} /></mesh>)}
       <primitive object={lamps.torus} /><primitive object={lamps.bulbs} /><primitive object={lamps.chains} /><primitive object={lamps.arms} /><primitive object={lamps.hubs} />{tier !== 'low' && <primitive object={lamps.cups} />}
-      {lamps.rings.slice(0, tier === 'low' ? 1 : 5).map((r, i) => <pointLight key={i} position={[r[0], r[1] - 0.4, r[2]]} color="#ffc27a" intensity={14} distance={22} decay={1.7} />)}
     </group>
   );
 }
@@ -268,7 +268,7 @@ export function Furnishings({ tier }: { tier: Tier }) {
 /* ---------- ışık: güneş + gökyüzü dolgusu + ortam haritası ----------
  * İç mekân loş tutulur: dolgu (IBL + yarım küre + ortam) düşük ve sıcak-nötr; ışığın asıl kaynağı kubbe kasnağı halkası
  * ve pencerelerden giren güneş demeti. Böylece kemer altları ve köşeler gölgede kalır, zemin havuzları öne çıkar. */
-export function Lighting({ hour, shadows, focus, outside }: { hour: number; shadows: boolean; focus: number; outside: boolean }) {
+export function Lighting({ hour, shadows, focus, outside, tier }: { hour: number; shadows: boolean; focus: number; outside: boolean; tier: Tier }) {
   const sun = useRef<THREE.SpotLight>(null!), mih = useRef<THREE.SpotLight>(null!);
   const s = sunVector(hour), day = Math.max(0, Math.min(1, s[1] * 4)), warm = 1 - Math.min(1, s[1] * 1.6);
   // güneş rengi: öğlen beyaza yakın, sabah/akşam sıcak (doygunluk sınırlı)
@@ -297,6 +297,7 @@ export function Lighting({ hour, shadows, focus, outside }: { hour: number; shad
       <spotLight ref={mih} position={[MIHRAB[0] - 9, 14, MIHRAB[2] - 1]} angle={0.3} penumbra={0.7} intensity={focus * 700} distance={30} decay={2} color="#ffdcae" />
       <pointLight position={[-37.5, 6.5, 0]} intensity={10} distance={16} decay={2} color="#ffb877" />
       <pointLight position={[-53.5, 6.5, 0]} intensity={8} distance={14} decay={2} color="#ffb877" />
+      {AVIZE.slice(0, tier === 'low' ? 1 : 5).map((r, i) => <pointLight key={i} position={[r[0], r[1] - 0.4, r[2]]} color="#ffc27a" intensity={14} distance={22} decay={1.7} />)}
     </group>
   );
 }

@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { landHeight } from './Skyline';
+import { kuleBekle } from './acilis';
 
 /** Gerçek binaların ulaştığı yarıçap (m); scripts/galata_binalar.py R_MAX ile aynı */
 export const OSM_R = 4300;
@@ -157,7 +158,7 @@ export default function OsmCity({ max, skip, eye }: { max: number; skip: (x: num
   const [obj, setObj] = useState<THREE.Mesh[] | null>(null);
   useEffect(() => {
     let dead = false, made: THREE.Mesh[] | null = null;
-    (cache ??= fetch(OSM_CITY_URL).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })).then((buf) => {
+    (cache ??= kuleBekle().then(() => fetch(OSM_CITY_URL)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })).then((buf) => {
       if (dead) return;
       const face = Array.from({ length: STYLES }, (_, k) => new THREE.MeshStandardMaterial({ map: facadeTexture(k), vertexColors: true, roughness: 0.85 })), roof = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
       made = buildCity(parseFootprints(buf, max), skip, eye).flatMap(({ walls, roofs }) => [...walls.map((g, k) => g && new THREE.Mesh(g, face[k])), roofs && new THREE.Mesh(roofs, roof)]).filter((m): m is THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> => !!m);
@@ -178,7 +179,7 @@ export function OsmTrees({ max }: { max: number }) {
   const [obj, setObj] = useState<THREE.InstancedMesh | null>(null);
   useEffect(() => {
     let dead = false, made: THREE.InstancedMesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null = null;
-    Promise.all([treeCache ??= fetch(OSM_TREES_URL).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }), new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}galata-kulesi/agac/agac-atlas.webp`)]).then(([buf, map]) => {
+    Promise.all([treeCache ??= kuleBekle().then(() => fetch(OSM_TREES_URL)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }), kuleBekle().then(() => new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}galata-kulesi/agac/agac-atlas.webp`))]).then(([buf, map]) => {
       if (dead) { map.dispose(); return; }
       map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
       const v = new DataView(buf), n = Math.min(v.getUint32(0, true), max), geo = new THREE.PlaneGeometry(1, 1).translate(0, 0.462, 0), tile = new Float32Array(n * 2);   // 0,462: gövde dibi karenin alt kenarından %3,8 yukarıda

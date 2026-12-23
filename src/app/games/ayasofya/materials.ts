@@ -14,8 +14,8 @@
  * üretilir (dikişsiz tekrar). Yükseklikten normal haritası çıkarılır; cilalı yüzey için pürüzlülük düşük.
  */
 import * as THREE from 'three';
+import { PAL, mermerHesapla, type Mermer, type MermerVeri } from './mermer';
 
-function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
 const T = Math.PI * 2;
 
 export interface GoldOpts { pattern?: 0 | 1 | 2; tess?: [number, number]; tilt?: number; lod?: [number, number]; detail?: boolean; map?: THREE.Texture | null; metalnessMap?: THREE.Texture | null; side?: THREE.Side; color?: string }
@@ -65,55 +65,34 @@ export function goldMosaic(o: GoldOpts = {}) {
 }
 
 /* ---------- mermer ---------- */
-function toNormal(h: Float32Array, n: number, k: number) {
-  const out = new Uint8ClampedArray(n * n * 4), H = (x: number, y: number) => h[((y + n) % n) * n + ((x + n) % n)];
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const dx = (H(x + 1, y) - H(x - 1, y)) * k, dy = (H(x, y + 1) - H(x, y - 1)) * k, l = Math.hypot(dx, dy, 1), i = (y * n + x) * 4;
-    out[i] = (-dx / l * 0.5 + 0.5) * 255; out[i + 1] = (dy / l * 0.5 + 0.5) * 255; out[i + 2] = (1 / l * 0.5 + 0.5) * 255; out[i + 3] = 255;
-  }
-  return out;
-}
 const tex = (d: Uint8ClampedArray, n: number, srgb: boolean) => { const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 16; t.needsUpdate = true; return t; };
-const PAL = {
-  verd: { base: [86, 102, 94], vein: [178, 188, 178], dark: [44, 56, 50], seed: 3, f: 5 },
-  porphyry: { base: [92, 34, 52], vein: [196, 160, 170], dark: [48, 14, 28], seed: 7, f: 9 },
-  white: { base: [226, 222, 214], vein: [128, 134, 146], dark: [196, 192, 186], seed: 11, f: 4 },
-  floor: { base: [198, 192, 180], vein: [120, 126, 140], dark: [170, 164, 152], seed: 13, f: 3 },
-} as const;
 const cache = new Map<string, { map: THREE.DataTexture; normal: THREE.DataTexture; rough: THREE.DataTexture }>();
 let MARBLE_RES = 512;
 /** Mermer doku çözünürlüğü (kademeye göre 512 / 1024); malzemeler oluşturulmadan önce çağrılır */
 export const setMarbleRes = (n: number) => { MARBLE_RES = n; };
-export function marbleTextures(kind: keyof typeof PAL, n = MARBLE_RES) {
+export function marbleTextures(kind: Mermer, n = MARBLE_RES) {
   const key = `${kind}${n}`; if (cache.has(key)) return cache.get(key)!;
-  const p = PAL[kind], r = rng(p.seed), col = new Uint8ClampedArray(n * n * 4), hei = new Float32Array(n * n), rgh = new Uint8ClampedArray(n * n * 4);
-  const ph = Array.from({ length: 6 }, () => r() * T);
-  // dikişsiz değer gürültüsü (periyot = ızgara boyu): düzgün sinüslerin verdiği "eş yükselti çizgisi" görünümünü kırar
-  const grids = [4, 8, 16, 32, 64].map((g) => ({ g, v: Float32Array.from({ length: g * g }, () => r() * 2 - 1) }));
-  const vnoise = (gr: { g: number; v: Float32Array }, fx: number, fy: number) => {
-    const X = fx * gr.g, Y = fy * gr.g, x0 = Math.floor(X), y0 = Math.floor(Y), tx = X - x0, ty = Y - y0, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
-    const at = (a: number, b: number) => gr.v[((b % gr.g) + gr.g) % gr.g * gr.g + ((a % gr.g) + gr.g) % gr.g];
-    return (at(x0, y0) * (1 - sx) + at(x0 + 1, y0) * sx) * (1 - sy) + (at(x0, y0 + 1) * (1 - sx) + at(x0 + 1, y0 + 1) * sx) * sy;
+  const p = PAL[kind].base;
+  if (typeof Worker === 'undefined') { const v = mermerHesapla(kind, n), out = { map: tex(v.col, n, true), normal: tex(v.nor, n, false), rough: tex(v.rgh, n, false) }; cache.set(key, out); return out; }
+  // hesap bitene kadar 1×1 düz renk; kopyalar aynı kaynağı paylaştığı için gerçek veri gelince hepsi birden yenilenir
+  const bekle = (r: number, g: number, b: number, srgb: boolean) => {
+    const t = tex(new Uint8ClampedArray([r, g, b, 255]), 1, srgb), hepsi: THREE.DataTexture[] = [t], asil = t.clone.bind(t);
+    t.clone = () => { const k = asil(); hepsi.push(k); return k; };
+    return { t, doldur: (d: Uint8ClampedArray) => { hepsi.forEach((x) => x.dispose()); t.source.data = { data: d, width: n, height: n }; hepsi.forEach((x) => { x.needsUpdate = true; }); hepsi.length = 0; t.clone = asil; } };
   };
-  const turb = (fx: number, fy: number) => grids.reduce((acc, gr, k) => acc + Math.abs(vnoise(gr, fx, fy)) / (1 << k), 0);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const u = (x / n) * T, v = (y / n) * T;
-    // türbülans: tam sayı frekanslı sinüslerle bozulmuş damar alanı (dikişsiz)
-    const w = Math.sin(u * 2 + ph[0]) * 1.3 + Math.sin(v * 3 + ph[1]) * 1.1 + Math.sin((u + v) * 4 + ph[2]) * 0.6 + Math.sin(u * 7 - v * 5 + ph[3]) * 0.35;
-    const tb = turb(x / n, y / n), fade = 0.35 + 0.65 * Math.max(0, vnoise(grids[0], y / n + 0.37, x / n + 0.11) + 0.5);
-    let vein = Math.abs(Math.sin(u * p.f + v * 2 + w * 0.9 + tb * 5.5)); vein = Math.pow(1 - vein, kind === 'porphyry' ? 2 : 9) * (kind === 'porphyry' ? 1 : fade);
-    const blot = Math.sin(u * 3 + w) * Math.sin(v * 2 - w * 0.7) * 0.5 + 0.5;
-    const speck = kind === 'porphyry' ? (r() < 0.06 ? 1 : 0) : 0, g = (r() - 0.5) * 10, i = (y * n + x) * 4;
-    for (let c = 0; c < 3; c++) {
-      let val = p.base[c] + (p.dark[c] - p.base[c]) * blot * 0.6; val += (p.vein[c] - val) * Math.min(1, vein * 0.9 + speck * 0.8); col[i + c] = val + g;
-    }
-    col[i + 3] = 255; hei[y * n + x] = vein * 0.35 + blot * 0.1;
-    // pürüzlülük haritası (G kanalı, çarpan): damarlar ve aşınmış lekeler daha mat, cilalı alan parlak → ışık yüzeyde düzensiz kırılır
-    rgh[i + 1] = Math.max(0.45, Math.min(1, 0.62 + vein * 0.3 + (blot - 0.5) * 0.25 + g * 0.01)) * 255; rgh[i + 3] = 255;
-  }
-  const out = { map: tex(col, n, true), normal: tex(toNormal(hei, n, 1.2), n, false), rough: tex(rgh, n, false) }; cache.set(key, out); return out;
+  const m = bekle(p[0], p[1], p[2], true), nr = bekle(128, 128, 255, false), rg = bekle(0, 170, 0, false), out = { map: m.t, normal: nr.t, rough: rg.t };
+  cache.set(key, out); hesapla(kind, n, (v) => { m.doldur(v.col); nr.doldur(v.nor); rg.doldur(v.rgh); });
+  return out;
 }
-export function marble(kind: keyof typeof PAL, repeat: [number, number] = [1, 1], rough = 0.22) {
+let isci: Worker | null = null; const isler = new Map<string, (v?: MermerVeri) => void>();
+function hesapla(kind: Mermer, n: number, al: (v: MermerVeri) => void) {
+  const k = `${kind}${n}`, w = (isci ??= new Worker(new URL('./mermerIsci.ts', import.meta.url), { type: 'module' }));
+  isler.set(k, (v = mermerHesapla(kind, n)) => { isler.delete(k); if (!isler.size) { w.terminate(); isci = null; } al(v); });
+  w.onmessage = (e: MessageEvent<{ kind: Mermer; n: number; v: MermerVeri }>) => isler.get(`${e.data.kind}${e.data.n}`)?.(e.data.v);
+  w.onerror = () => [...isler.values()].forEach((f) => f());   // iş parçacığı açılamazsa burada hesapla
+  w.postMessage({ kind, n });
+}
+export function marble(kind: Mermer, repeat: [number, number] = [1, 1], rough = 0.22) {
   const t = marbleTextures(kind), map = t.map.clone(), normal = t.normal.clone(), rmap = t.rough.clone();
   map.repeat.set(...repeat); normal.repeat.set(...repeat); rmap.repeat.set(...repeat); map.needsUpdate = normal.needsUpdate = rmap.needsUpdate = true;
   // harita ortalama ~0,7 çarpar: taban pürüzlülük buna göre yükseltilir (ortalama aynı kalır, yalnızca dağılım değişir).

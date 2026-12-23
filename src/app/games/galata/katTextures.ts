@@ -17,7 +17,7 @@ export const dokularHazir = async () => { while (kuyruk.size) await Promise.all(
 /** Dosyadan doku (önbellekli) */
 export function fileTexture(name: string, repeat = false) {
   let t = cache.get(name);
-  if (!t) { const im = new Image(); im.src = KAT_URL + name; t = srgb(new THREE.Texture(im)); const k = t; bekle(im.decode().then(() => { k.needsUpdate = true; })); if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; cache.set(name, t); }
+  if (!t) { const im = new Image(); im.fetchPriority = 'low'; im.src = KAT_URL + name; t = srgb(new THREE.Texture(im)); const k = t; bekle(im.decode().then(() => { k.needsUpdate = true; })); if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; cache.set(name, t); }
   return t;
 }
 const flip = (t: THREE.Texture) => { const k = t.clone(); k.repeat.set(1, 1); k.offset.set(0, 0); k.flipY = false; k.needsUpdate = true; return k; };
