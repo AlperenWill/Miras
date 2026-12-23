@@ -14,12 +14,13 @@ import { inputDir } from '../shared/route';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei';
+import { Environment, Lightformer } from '@react-three/drei';
 import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { create } from 'zustand';
 import { Controls, GameMenu, Hint, HudTheme, IconButton, InfoSheet, StartSheet, EndSheet, TopRow, Objective } from '../shared/hud/Hud';
-import { useSettings } from '../shared/hud/settings';
+import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
 import { ChevronsRight, Footprints, Info, Move } from 'lucide-react';
 import { Joystick } from '../shared/Joystick';
 import { applyFp, useFpLook } from '../shared/fpLook';
@@ -29,18 +30,11 @@ import { newRig } from '../kiz-kulesi/NPCController';
 import { START, ZONE_LABEL, closestS, routeAt, slideWalk, supportAt, zoneAt, type Zone } from './palace';
 import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
 import { SPARKLES, nearSparkleAt, nextUnfound, pulse, type Sparkle } from './SparkleHuntMechanic';
-import { reflectionPlan, reflectorRoom, type Plan, type Tier } from './ReflectionOptimizer';
+import { reflectionPlan, reflectorRoom, type Plan } from './ReflectionOptimizer';
 import { PalaceScene } from './PalaceScene';
 import { palaceAudio } from './DolmabahceAudio';
 
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
-const pinned = (() => { const q = new URLSearchParams(location.search).get('q'); return q === 'low' || q === 'medium' || q === 'high' ? (q as Tier) : null; })();
-function detectTier(): Tier {
-  if (pinned) return pinned;
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4) return 'low';
-  return matchMedia('(pointer: coarse)').matches ? 'medium' : 'high';
-}
 
 /* ---------- durum ---------- */
 interface S { started: boolean; zone: Zone; found: string[]; card: Sparkle | null; near: Sparkle | null; muted: boolean; tts: boolean; endShown: boolean; set: (p: Partial<S>) => void }
@@ -56,7 +50,7 @@ export default function DolmabahceGame({ onExit }: { onExit: () => void }) {
 }
 
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier, setTier] = useState<Tier>(detectTier), [saver, setSaver] = useState(false);
+  const [tier, indir] = useTier(), [saver, setSaver] = useState(false);
   const xr = useXr((s) => s.on);
   const plan = useMemo(() => { const p = reflectionPlan(xr ? 'low' : tier, saver); return xr ? { ...p, bloom: false } : p; }, [tier, saver, xr]);
   const S = useDb();
@@ -97,9 +91,9 @@ function Game({ onExit }: { onExit: () => void }) {
   return (
     <div className="fixed inset-0 select-none overflow-hidden bg-[#120d08] text-white" style={{ touchAction: 'none' }} {...fpl.handlers}>
       <HudTheme theme={THEME}>
-      <Canvas dpr={plan.dpr} gl={{ antialias: plan.tier === 'high', powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.05, far: 200, position: [0, 2.4, 18] }}
+      <Canvas dpr={dprOlcekli(plan.dpr)} gl={{ antialias: plan.tier === 'high', powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.05, far: 200, position: [0, 2.4, 18] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; }}>
-        {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+        <Akici tier={tier} indir={indir} dpr={plan.dpr} />
         <Suspense fallback={null}>
           <World plan={plan} />
           <GameVR opts={vrOpts(open, close, start)} />

@@ -242,7 +242,8 @@ export function Rubble({ n }: { n: number }) {
   return <instancedMesh ref={ref} args={[undefined, undefined, n]}><dodecahedronGeometry args={[0.8, 1]} /><meshStandardMaterial color="#8a6050" roughness={1} flatShading /></instancedMesh>;
 }
 /** Uzak tepeler (sınırın öte yakası): ufku kapatır */
+/** Ufuktaki tepeler; etekleri gezilen alana ve giriş yoluna ulaşmaz */
 export function FarHills() {
-  const list = useMemo(() => { const r = rng(55), out: [number, number, number, number, boolean][] = []; for (let i = 0; i < 14; i++) { const a = -0.9 + (i / 13) * 3.4, d = 900 + r() * 500; out.push([Math.sin(a) * d, -Math.cos(a) * d * 0.6 + 200, 40 + r() * 70, 380 + r() * 320, i === 5]); } return out; }, []);
+  const list = useMemo(() => { const r = rng(55), out: [number, number, number, number, boolean][] = []; for (let i = 0; i < 14; i++) { const a = -0.9 + (i / 13) * 3.4, d = 900 + r() * 500; const x = Math.sin(a) * d, z = -Math.cos(a) * d + 100, h = 40 + r() * 70, uz = Math.hypot(Math.max(0, Math.abs(x) - 150), Math.max(0, -230 - z, z - 300)); out.push([x, z, h, Math.min(380 + r() * 320, uz - 60), i === 5]); } return out; }, []);
   return <group>{list.map(([x, z, h, rad, snow], i) => <group key={i} position={[x, -20, z]}><mesh position={[0, h / 2, 0]}><coneGeometry args={[rad, h, 9]} /><meshStandardMaterial color="#a99d78" roughness={1} /></mesh>{snow && <mesh position={[0, h * 0.85, 0]}><coneGeometry args={[rad * 0.3, h * 0.3, 9]} /><meshStandardMaterial color="#f2f4f6" flatShading /></mesh>}</group>)}</group>;
 }

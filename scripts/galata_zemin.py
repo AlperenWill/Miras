@@ -1,7 +1,7 @@
 """
 Galata Kulesi teras manzarası: gerçek şehir zemini dokuları
   → public/galata-kulesi/galata-zemin.jpg        (9000 m kare, 2048 px ≈ 4,4 m/px; uzak çevre)
-  → public/galata-kulesi/galata-zemin-yakin.jpg  (4800 m kare, 4096 px ≈ 1,2 m/px; terastan görülen yakın/orta şehir)
+  → public/galata-kulesi/galata-zemin-yakin.jpg  (4800 m kare, 4096 px ≈ 1,2 m/px; terastan görülen yakın/orta şehir; düşük kalite için yarı boyu: galata-zemin-yakin-kucuk.jpg)
 
 Kuşbakışı harita: sokaklar (genişlik yol sınıfından), meydan/yaya alanları, park/çimen/mezarlık, ağaç tepeleri, deniz.
 3B binaların durduğu yarıçap (OSM_R = 2300 m) içinde çatı boyanmaz: orada bina tabanı yalnız koyu bir
@@ -126,4 +126,5 @@ if __name__ == '__main__':
     tabs = [pq.read_table(f).to_pylist() for f in (lu, ld, b, w, rd)]
     lu_, ld_, b_, w_, rd_ = tabs
     render(4800, 4096, 2, f'{odir}/galata-zemin-yakin.jpg', [bbox(x, 4800) for x in (lu_, ld_, b_, w_, rd_)])
+    Image.open(f'{odir}/galata-zemin-yakin.jpg').resize((2048, 2048), Image.LANCZOS).save(f'{odir}/galata-zemin-yakin-kucuk.jpg', quality=82, optimize=True)
     render(9000, 2048, 2, f'{odir}/galata-zemin.jpg', [lu_, ld_, b_, w_, rd_])

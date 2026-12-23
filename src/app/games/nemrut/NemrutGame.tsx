@@ -18,7 +18,8 @@ import { EffectComposer, GodRays, ToneMapping, Vignette } from '@react-three/pos
 import { ToneMappingMode } from 'postprocessing';
 import { create } from 'zustand';
 import { Controls, EndSheet, GameMenu, Hint as HudHint, HudTheme, IconButton, Objective, StartSheet, TopRow } from '../shared/hud/Hud';
-import { useSettings } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
+import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
 import { Footprints, Hand, Info, MousePointer2, Sunrise } from 'lucide-react';
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
@@ -36,12 +37,6 @@ import { GameVR, useXr, type GameVROpts, type VRBtn } from '../shared/xr/GameVR'
 import { walkable } from './site';
 
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
-function detectTier(): Tier {
-  const q = new URLSearchParams(location.search).get('q'); if (q === 'low' || q === 'medium' || q === 'high') return q;
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4) return 'low';
-  return matchMedia('(pointer: coarse)').matches ? 'medium' : 'high';
-}
 
 /* ---------- durum ---------- */
 interface S extends Omit<Progress, 'area' | 'hour'> {
@@ -62,7 +57,7 @@ export default function NemrutGame({ onExit }: { onExit: () => void }) {
 }
 
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier] = useState<Tier>(detectTier), [saver, setSaver] = useState(false);
+  const [tier, indir] = useTier(), [saver, setSaver] = useState(false);
   const t: Tier = saver ? 'low' : tier;
   const S = useNem();
   const stick = useRef({ x: 0, y: 0 });
@@ -130,8 +125,9 @@ function Game({ onExit }: { onExit: () => void }) {
     <div className="fixed inset-0 select-none overflow-hidden bg-[#05070d] text-white" style={{ touchAction: 'none' }}
       {...fpl.handlers}>
       <HudTheme theme={THEME}>
-      <Canvas shadows={t !== 'low'} dpr={t === 'low' ? 1 : [1, 1.6]} gl={{ antialias: t === 'high', powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.2, far: 42000, position: [92, 13, -44] }}
+      <Canvas shadows={t !== 'low'} dpr={dprOlcekli(t === 'low' ? 1 : [1, 1.6])} gl={{ antialias: t === 'high', powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.2, far: 42000, position: [92, 13, -44] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }}>
+        <Akici tier={t} indir={indir} dpr={t === 'low' ? 1 : [1, 1.6]} />
         <Suspense fallback={null}>
           <Atmos tier={t} volumetric={t !== 'low'} />
           <Nemrut tier={t} restore={live.restore} collected={S.frags} placed={S.placed} />

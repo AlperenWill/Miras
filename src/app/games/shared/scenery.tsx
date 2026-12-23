@@ -92,9 +92,9 @@ export function useGrassCards() {
 /* ---------- güneş, gölge, bulut ---------- */
 /** Gölgeli güneş: gölge kamerası oyuncuyu izler (±75 m), böylece küçük bir gölge haritası yeter */
 export function Sun({ tier, dir, intensity = 7.5, color = '#ffe2bd' }: { tier: Tier; dir: THREE.Vector3; intensity?: number; color?: string }) {
-  const ref = useRef<THREE.DirectionalLight>(null);
-  useEffect(() => { const l = ref.current; if (!l) return; const cam = l.shadow.camera as THREE.OrthographicCamera; cam.left = cam.bottom = -75; cam.right = cam.top = 75; cam.near = 10; cam.far = 420; cam.updateProjectionMatrix(); l.shadow.bias = -0.0005; l.shadow.normalBias = 0.05; }, []);
-  useFrame(({ camera }) => { const l = ref.current; if (!l) return; const f = camera.getWorldDirection(_v).multiplyScalar(35); l.target.position.set(camera.position.x + f.x, camera.position.y, camera.position.z + f.z); l.position.copy(l.target.position).addScaledVector(dir, 200); l.target.updateMatrixWorld(); });
+  const ref = useRef<THREE.DirectionalLight>(null), kare = useRef(0), ara = tier === 'high' ? 2 : 4;   // gölge haritası her `ara` karede bir çizilir: güneş durağan, sahnenin yarısı kadar iş azalır
+  useEffect(() => { const l = ref.current; if (!l) return; l.shadow.autoUpdate = false; const cam = l.shadow.camera as THREE.OrthographicCamera; cam.left = cam.bottom = -75; cam.right = cam.top = 75; cam.near = 10; cam.far = 420; cam.updateProjectionMatrix(); l.shadow.bias = -0.0005; l.shadow.normalBias = 0.05; }, []);
+  useFrame(({ camera }) => { const l = ref.current; if (!l || kare.current++ % ara) return; l.shadow.needsUpdate = true; const f = camera.getWorldDirection(_v).multiplyScalar(35); l.target.position.set(camera.position.x + f.x, camera.position.y, camera.position.z + f.z); l.position.copy(l.target.position).addScaledVector(dir, 200); l.target.updateMatrixWorld(); });
   const size = tier === 'high' ? 2048 : 1024;
   return <directionalLight ref={ref} intensity={intensity} color={color} castShadow={tier !== 'low'} shadow-mapSize-width={size} shadow-mapSize-height={size} />;
 }

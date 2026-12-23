@@ -5,6 +5,7 @@
  * dört tarihi noktayı kendisi bulur; dürbünle (yakınlaştırma) bakıp tanır. Yönler gerçek koordinatlardan hesaplanır.
  * Yakın çevre oyunun başladığı meydan sahnesinin kendisidir (SquareScene); burada yalnızca ötesi, uzak şehir katmanları vardır.
  */
+import { initialTier } from '../shared/hud/settings';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
@@ -20,7 +21,7 @@ const deg = Math.PI / 180;
 export const SUN_DIR = new THREE.Vector3(Math.sin(SUN_BEARING * deg) * Math.cos(SUN_ELEV * deg), Math.sin(SUN_ELEV * deg), -Math.cos(SUN_BEARING * deg) * Math.cos(SUN_ELEV * deg));
 const EXTENT = 9000;
 const GROUND_URL = `${import.meta.env.BASE_URL}galata-kulesi/galata-zemin.jpg`;   // EXTENT m'lik kare, üst kenar kuzey
-const NEAR_URL = `${import.meta.env.BASE_URL}galata-kulesi/galata-zemin-yakin.jpg`, NEAR_EXTENT = 4800;   // ≈1,2 m/px; sokaklar, ağaçlar
+const NEAR_URL = `${import.meta.env.BASE_URL}galata-kulesi/galata-zemin-yakin${initialTier() === 'low' ? '-kucuk' : ''}.jpg`, NEAR_EXTENT = 4800;   // ≈1,2 m/px; sokaklar, ağaçlar
 /** Gerçek binaların bittiği yerden (cihaza göre 2,3–4,3 km) sonrasını silüet halkaları doldurur */
 const BAND_R1 = 4300, BAND_STEP = 120, BAND_H = 34;
 

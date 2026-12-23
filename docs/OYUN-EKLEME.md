@@ -35,6 +35,12 @@ Zip oyunları ortak arayüzü kullanır: `public/miras-ui/` (ayrıntı: `docs/OY
 - Oyun sırayla kilitli bölümlerle ya da sıralı görevlerle ilerletilmez; bölümler baştan açık, görevler istenen sırayla yapılır.
 - Kamera kendiliğinden bir hedefe dönmez ve oyuncu sabit bir yola bağlanmaz.
 
+### Ziyaretçiler (hareketli insanlar)
+- Kaynağı burada olan oyunlarda bir şey yapmaya gerek yoktur: `<GameVR opts={…} />` kullanan her oyuna ziyaretçiler kendiliğinden gelir (`src/app/games/shared/insan/`). Kendi kalabalığı olan oyun `insan: false` verir.
+- three.js kullanan zip oyununda `index.html` içine, `miras-vr/auto.js` satırından sonra ve oyunun betiğinden önce şu satır konur: `<script src="../miras-insan/insan.js"></script>`.
+- `insan.js` elle yazılmaz: insan kodu değişince `node scripts/insan-paket.mjs` ile yeniden üretilir.
+- `?debug` ile `window.__ziyaret` listesini, `window.__ziyaretBak = [kişi, uzaklık, açı]` ile o kişiyi görebilirsin.
+
 ### Haritaya dönüş düğmesi
 Zip'li oyunlara mutlaka "haritaya dön" seçeneği eklenir: `href="../harita"`. Sol üste ayrı düğme konmaz; seçenek oyunun menüsüne (≡ ya da duraklatma menüsü ve ana menü) eklenir.
 
@@ -53,3 +59,11 @@ Zip'li oyunlara mutlaka "haritaya dön" seçeneği eklenir: `href="../harita"`. 
 `npm test` içindeki `tests/playables.test.ts` şunları denetler:
 - her kaydın miras verisinde karşılığı var mı, il ve konum tutuyor mu;
 - uygulama rotası ya da `public/` dosyası gerçekten var mı.
+
+## Performans
+
+- **Kalite:** `useTier()` cihazın belleğine, çekirdeğine ve ekran kartının adına bakar. Gömülü ekran kartlarında düşük ya da orta kaliteyle başlar.
+- **Takılma:** `<Akici />` kare hızı düşünce kaliteyi, en düşük kalitede de çözünürlüğü indirir ve cihaz için bir hafta hatırlar. Her oyunun Canvas'ında bulunmalıdır.
+- **Açılış:** `<Akici />` gölgelendiricileri topluca derletir. Hazır olmayan malzeme çizilmez, sayfa donmaz.
+- **Dosyalar:** derlemede `.glb` ve `.bin` dosyalarının `.gz` kopyası yazılır, adreslere içerik sürümü eklenir (`scripts/dosya-eklentisi.mjs`, `src/app/dosya.ts`). Kodda ayrıca bir şey yapmak gerekmez.
+- **Paketli (zip) oyunlar:** `miras-insan/insan.js` takılınca çözünürlüğü küçültür.

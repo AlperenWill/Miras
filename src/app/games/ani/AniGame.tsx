@@ -6,20 +6,22 @@
  * MEKANİK: her noktada "Vizörü aç (E)" çıkar (kendiliğinden açılmaz); vizörde yapıyı ekranın ortasına (yatay yön) alınca deklanşör yanar, çekince albüme girer ve kart açılır.
  * KAMERA: birinci şahıs, rotaya kilitli (Troya, Efes ile aynı şema).
  */
+import { useTier } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
 import { CollideRoot } from '../shared/collide';
 import { moveSpeed } from '../shared/speed';
 import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor, Sky } from '@react-three/drei';
+import { Sky } from '@react-three/drei';
 import { create } from 'zustand';
 import { Camera, ChevronRight, Footprints, MousePointer2 } from 'lucide-react';
 import { GameVR } from '../shared/xr/GameVR';
 import { routeVR } from '../shared/xr/routeVR';
 import { ROUTE_LEN, SHOTS, AIM_TOL, aimError, nearShot, routeAt, type Shot } from './site';
 import { Polish, SkyEnvironment } from '../shared/Polish';
-import { Controls, EndCard, GameMenu, Hint, HudTheme, InfoCard, InteractPrompt, NavRail, Objective, StopList, TitleCard, TopBar, WalkAudio, useAudioSettings, WikiFallback, detectTier, dprFor, newLive, pinned, stepWalk, supportsWebGL, useWalkInput, wrapA, type CamState, type Tier } from '../shared/walkKit';
+import { Controls, EndCard, GameMenu, Hint, HudTheme, InfoCard, InteractPrompt, NavRail, Objective, StopList, TitleCard, TopBar, WalkAudio, useAudioSettings, WikiFallback, dprFor, newLive, stepWalk, supportsWebGL, useWalkInput, wrapA, type CamState, type Tier } from '../shared/walkKit';
 import { Bridge, Cathedral, Clouds, Columns, FarHills, Grass, SUN_DIR, Sun, HalfChurch, MaidenCastle, Mosque, River, RoundChurch, Rubble, Ruins, Terrain, Tigran, Walls, useMats } from './AniModels';
 
 const audio = new WalkAudio({ freq: 420, gain: 0.11 }, 'female');
@@ -40,7 +42,7 @@ export default function AniGame({ onExit }: { onExit: () => void }) {
   return <Game onExit={onExit} />;
 }
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier, setTier] = useState<Tier>(detectTier), S = useDb();
+  const [tier, indir] = useTier(), S = useDb();
   useAudioSettings(audio);
   useEffect(() => () => { audio.dispose(); useDb.setState(INITIAL); Object.assign(live, newLive()); nav.to = null; nav.turn = 0; }, []);
   const close = useCallback(() => { useDb.getState().set({ card: null }); audio.hush(); }, []);
@@ -60,7 +62,7 @@ function Game({ onExit }: { onExit: () => void }) {
       <HudTheme theme={THEME}>
       <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }} camera={{ fov: 62, near: 0.1, far: 2200, position: [60, 30, -260] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.72; }}>
-        {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+        <Akici tier={tier} indir={indir} />
         <Suspense fallback={null}><World tier={tier} /><SkyEnvironment sky="#cfdde6" sun="#ffe9cc" ground="#a59a68" sunDir={[-0.84, 0.42, -0.2]} /><Polish tier={tier} /><CollideRoot /><GameVR opts={vrOpts(shoot, close)} /></Suspense>
       </Canvas>
       <TopBar onExit={onExit} objective={S.started ? <Objective icon={<Camera size={15} />} label={nextShot ? `Sıradaki: ${nextShot.name}` : 'Albüm tamam'} done={S.album.length} total={SHOTS.length} /> : undefined} menu={<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onRestart={restart} onExit={onExit} />} />

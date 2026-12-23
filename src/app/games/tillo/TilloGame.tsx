@@ -6,14 +6,15 @@
  * halkada kopuyorsa orada durur ve nedenini söyler. 5 durak + pencere + ışık.
  */
 import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor, Sky } from '@react-three/drei';
+import { Sky } from '@react-three/drei';
 import { create } from 'zustand';
 import { CalendarDays, Footprints, Mountain, MousePointer2, Search, SlidersHorizontal, Sunrise } from 'lucide-react';
 import { Controls, EndSheet, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, Modal, Objective, StartSheet, ToolPanel, TopRow } from '../shared/hud/Hud';
-import { adaptive, initialTier, useSettings } from '../shared/hud/settings';
+import { dprFor, useSettings, useTier } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
 import { Joystick } from '../shared/Joystick';
@@ -61,7 +62,7 @@ const gun = (d: number) => { const s = useTil.getState(); if (!s.watching) s.set
 const cevirAyar = (v: number) => useTil.getState().set({ cevir: Math.max(AYAR.min, Math.min(AYAR.max, v)) });
 
 export default function TilloGame({ onExit }: { onExit: () => void }) {
-  const [tier, setTier] = useState<Tier>(() => initialTier());
+  const [tier, indir] = useTier();
   const S = useTil(), G = useSettings();
   const stick = useRef({ x: 0, y: 0 });
   const reset = () => { Object.assign(live, { x: START.at[0], z: START.at[1], speed: 0, t: 0, son: null }); live.view.yaw = START.yaw; live.view.pitch = 0.06; };
@@ -104,10 +105,10 @@ export default function TilloGame({ onExit }: { onExit: () => void }) {
   return (
     <div className="fixed inset-0 select-none overflow-hidden bg-[#ece4d4] text-white" style={{ touchAction: 'none' }} {...fpl.handlers}>
       <HudTheme theme={THEME}>
-        <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high', logarithmicDepthBuffer: false }}
+        <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high', logarithmicDepthBuffer: false }}
           camera={{ fov: FOV, near: 0.1, far: 30000, position: [START.at[0], groundY(...START.at) + EYE, START.at[1]] }}
           onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.85; }}>
-          {adaptive(G) && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+          <Akici tier={tier} indir={indir} />
           <Suspense fallback={null}>
             <World tier={tier} />
             <Controller stick={stick} />

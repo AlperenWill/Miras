@@ -8,11 +8,12 @@ import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor, Sky } from '@react-three/drei';
+import { Sky } from '@react-three/drei';
 import { create } from 'zustand';
 import { Fish, Footprints, Map as MapIcon, MousePointer2, ScrollText, Search } from 'lucide-react';
 import { ActionDock, Controls, EndSheet, GameMenu, Hint, HudTheme, IconButton, InfoSheet, InteractPrompt, Objective, RoundAction, StartSheet, Toast, TopRow } from '../shared/hud/Hud';
-import { adaptive, initialTier, useSettings } from '../shared/hud/settings';
+import { useSettings, useTier, dprFor } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
 import { applyFp, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
 import { Joystick } from '../shared/Joystick';
@@ -53,7 +54,7 @@ function feedFish() {
 }
 
 export default function BalikligolGame({ onExit }: { onExit: () => void }) {
-  const [tier, setTier] = useState<Tier>(() => initialTier());
+  const [tier, indir] = useTier();
   const S = useBalik(), G = useSettings();
   const stick = useRef({ x: 0, y: 0 });
   const reset = () => { Object.assign(live, { x: START.at[0], y: 0, z: START.at[1], speed: 0, fly: null }); live.view.yaw = START.yaw; live.view.pitch = 0.02; };
@@ -95,10 +96,10 @@ export default function BalikligolGame({ onExit }: { onExit: () => void }) {
   return (
     <div className="fixed inset-0 select-none overflow-hidden bg-[#e8e4d9] text-white" style={{ touchAction: 'none' }} {...fpl.handlers}>
       <HudTheme theme={THEME}>
-        <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }}
+        <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }}
           camera={{ fov: FOV, near: 0.1, far: 4000, position: [START.at[0], EYE, START.at[1]] }}
           onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.85; }}>
-          {adaptive(G) && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+          <Akici tier={tier} indir={indir} />
           <Suspense fallback={null}>
             <World tier={tier} />
             <Controller stick={stick} />
@@ -218,11 +219,11 @@ function Kroki({ seen }: { seen: string[] }) {
 /** VR: yürüyüş, durakları inceleme ve yem atma */
 function vrOpts(inspect: (s: Spot) => void, close: () => void) {
   const st = () => useBalik.getState();
-  return siteVR({
+  return { insan: false, ...siteVR({
     accent: THEME.accent, tag: 'Balıklıgöl', live, spots: SPOTS,
     walkable: (x, z) => !blocked(x, z), ground: (x, z) => floorAt(x, z) ?? live.y,
     state: () => st(), inspect, close, start: () => st().set({ started: true }),
     objective: () => (st().fed ? 'Gölün çevresini gez' : 'Durakları gez, balıklara yem at'), progress: () => [st().seen.length + (st().fed ? 1 : 0), SPOTS.length + 1],
     actions: () => { const s = st(), n = s.near, out: { label: string; primary?: boolean; run: () => void }[] = []; if (n) out.push({ label: 'İncele: ' + n.name, primary: true, run: () => inspect(n) }); if (s.canFeed) out.push({ label: 'Yem at', primary: !n, run: feedFish }); return out; },
-  });
+  }) };
 }

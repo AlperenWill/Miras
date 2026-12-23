@@ -7,7 +7,7 @@
 1. `scripts/yer_ozel_doku.py YER CALISMA`: yalnız o yere ait resimler (`img:` malzemeleri). Aynı adda işlev yoksa atlanır.
 2. `scripts/blender/yer_tarama.py`: varsa taramayı yerleştirir, keser, küçültür. Lisans kuralı: `docs/TARAMALAR.md`.
 3. `scripts/blender/yer_pisir.py YER CALISMA public/yer/doku tam`: modeli kurar; ışık haritasını, araziyi, ağaçları, yürüme haritasını ve krokiyi üretir.
-4. `scripts/yer_paket.py YER CALISMA`: sonucu `public/yer/<id>/` klasörüne sıkıştırır.
+4. `scripts/yer_paket.py YER CALISMA`: sonucu `public/yer/<id>/` klasörüne sıkıştırır. Ardından `scripts/yer_kucuk.py <id>` ışık haritasının yarı boyunu yazar (orta ve düşük kalite bunu kullanır).
 
 `taslak` hızlı deneme ışığıdır. `nav` yalnız araziyi, ağaçları, yürüme haritasını ve krokiyi yeniler. `bak` belirli noktalardan görüntü alır. `CALISMA` depo dışında bir klasördür.
 

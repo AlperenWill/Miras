@@ -43,7 +43,7 @@ Zip'ten gelen bağımsız oyunlar (React dışında) aynı arayüzü saf CSS/JS 
 - **Ses:** ses aç/kapa, ses seviyesi, sesli anlatım.
 - **Kontrol:** bakış hassasiyeti (0,4×–2×).
 
-Oyunda kullanımı: `const G = useSettings()`; kademe `initialTier(G)`, otomatik düşürme `adaptive(G) && <PerformanceMonitor …>`, ses `audio.setMuted(G.muted)`, `audio.setVolume(G.volume)`, anlatım `useSettings.getState().tts`, sürükleme hızı `× sensitivity`.
+Oyunda kullanımı: `const G = useSettings()`; kademe `const [tier, indir] = useTier()` (menüdeki seçimi hemen uygular), otomatik düşürme Canvas içinde `<Akici tier={tier} indir={indir} />`, çözünürlük `dpr={dprFor(tier)}`, ses `audio.setMuted(G.muted)`, `audio.setVolume(G.volume)`, anlatım `useSettings.getState().tts`, sürükleme hızı `× sensitivity`.
 
 ## Etkileşim: kendiliğinden hiçbir şey açılmaz
 - Bilgi kartı, bulmaca, vizör, zaman penceresi, rehber konuşması ve inceleme yakınlaşması **asla kendiliğinden açılmaz**. Oyuncu yaklaşınca

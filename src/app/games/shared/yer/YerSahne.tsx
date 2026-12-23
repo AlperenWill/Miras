@@ -3,7 +3,7 @@
  *   yer.json, <yapı>.glb + <yapı>-isik.webp (ışık haritası), uzak*.glb ve arazi.glb (köşe ışığı), tarama*.glb (fotoğraf dokulu), serp.bin (ağaç ve ot), nav.bin, kroki.webp
  * Işık önceden hesaplandığı için yüzeyler ışıksız çizilir; parlak malzemelere bakışa bağlı gök yansıması eklenir. Lamba yalnız insanlar içindir.
  */
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useLoader } from '@react-three/fiber';
 import { Sky, useGLTF } from '@react-three/drei';
@@ -11,7 +11,7 @@ import { rng, type Tier } from '../walkKit';
 import { Clouds } from '../scenery';
 import { SceneFog } from '../SceneFog';
 import { Insanlar } from '../../galata/insan/Kalabalik';
-import { ziyaretciY, ziyaretciler, type Ziyaretci } from './ziyaretci';
+import { ziyaretciY, ziyaretciler } from './ziyaretci';
 import type { Nav } from './nav';
 import type { V3, Yer } from './tur';
 
@@ -59,14 +59,24 @@ function malzeme(ad: string, o: Secenek) {
   m.customProgramCacheKey = () => `yer-${su ? ad : ''}-${te ?? ''}-${pa ?? ''}-${o.kose ? 1 : 0}-${kayalik}-${su ? G : ''}-${['altin', 'bakir', 'pirinc', 'bronz'].includes(ad)}`; return m;
 }
 const meshler = (o: THREE.Object3D) => { const L: THREE.Mesh[] = []; o.traverse((q) => { if ((q as THREE.Mesh).isMesh) L.push(q as THREE.Mesh); }); return L; };
-const hazir = (t: THREE.Texture, tekrar: boolean) => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; t.wrapS = t.wrapT = tekrar ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; };
+const anizo = { v: 8 };
+const hazir = (t: THREE.Texture, tekrar: boolean) => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = anizo.v; t.wrapS = t.wrapT = tekrar ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; };
 
+/** Görüntüyü ana iş parçacığının dışında çözer: büyük dokular açılışta oyunu dondurmaz */
+class Doku extends THREE.TextureLoader {
+  load(url: string, bitti?: (t: THREE.Texture) => void, ara?: (e: ProgressEvent) => void, hata?: (e: unknown) => void) {
+    if (typeof createImageBitmap === 'undefined') return super.load(url, bitti, ara, hata);
+    const t = new THREE.Texture(); new THREE.ImageBitmapLoader(this.manager).setOptions({ premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).load(url, (b) => { t.image = b; t.needsUpdate = true; bitti?.(t); }, ara, hata); return t;
+  }
+}
+const BOS_YER: Pick<YerJson, 'isikli' | 'uzak' | 'arazi' | 'tarama'> = { isikli: [], uzak: [], arazi: false, tarama: [] };
+/** Düşük kalitede yarı boy dokular (scripts/yer_kucuk.py) */
 function Yapilar({ id, J, tier }: { id: string; J: YerJson; tier: Tier }) {
-  const adlar = useMemo(() => [...J.isikli, ...J.uzak, ...(J.arazi ? ['arazi'] : [])], [J]), G = useGLTF(adlar.map((a) => `${KOK}${id}/${a}.glb`), false, true), k = tier === 'low' ? '-kucuk' : '';
+  const adlar = useMemo(() => [...J.isikli, ...J.uzak, ...(J.arazi ? ['arazi'] : [])], [J]), G = useGLTF(adlar.map((a) => `${KOK}${id}/${a}.glb`), false, true), k = tier === 'low' ? '-kucuk' : '', ki = tier === 'high' ? '' : '-kucuk';
   const T = useGLTF(J.tarama.length ? J.tarama.map((a) => `${KOK}${id}/${a}.glb`) : BOS, false, true);
   // malzeme adları GLB'den okunur; yalnız gerekenler indirilir
   const gerek = useMemo(() => { const s = new Set<string>(); G.forEach((g) => meshler(g.scene).forEach((m) => { m.userData.ad ??= (m.material as THREE.Material).name; m.userData.renk ??= (m.material as THREE.MeshStandardMaterial).color.clone(); s.add(m.userData.ad as string); })); return [...new Set([...s].map(taban))].filter((a) => DOKU.has(a) || a.startsWith('img:')); }, [G]);
-  const D = useLoader(THREE.TextureLoader, gerek.map((a) => (a.startsWith('img:') ? `${KOK}${id}/${a.slice(4)}.webp` : `${KOK}doku/${a}.webp`))), I = useLoader(THREE.TextureLoader, J.isikli.map((a) => `${KOK}${id}/${a}-isik.webp`)), F = useLoader(THREE.TextureLoader, J.tarama.map((a) => `${KOK}${id}/${a}${k}.webp`)), DT = useLoader(THREE.TextureLoader, `${KOK}doku/tuf.webp`);
+  const D = useLoader(Doku, gerek.map((a) => (a.startsWith('img:') ? `${KOK}${id}/${a.slice(4)}.webp` : `${KOK}doku/${a}${k}.webp`))), I = useLoader(Doku, J.isikli.map((a) => `${KOK}${id}/${a}-isik${ki}.webp`)), F = useLoader(Doku, J.tarama.map((a) => `${KOK}${id}/${a}${k}.webp`)), DT = useLoader(Doku, `${KOK}doku/tuf${k}.webp`);
   const mats = useMemo(() => {
     const out: THREE.Material[] = [], doku = new Map(gerek.map((a, i) => [a, hazir(D[i], !a.startsWith('img:') || a === 'img:nakis' || a.startsWith('img:d-'))]));
     G.forEach((g, i) => {
@@ -85,7 +95,7 @@ function Yapilar({ id, J, tier }: { id: string; J: YerJson; tier: Tier }) {
 
 /** serp.bin: ağaçlar her zaman oyuncuya dönen kartlar (agac.webp 4 × 4), otlar çapraz kartlar (ot.webp 4 × 1) */
 function Serpme({ id, tier }: { id: string; tier: Tier }) {
-  const buf = useLoader(THREE.FileLoader, `${KOK}${id}/serp.bin`, (l) => { l.setResponseType('arraybuffer'); }) as unknown as ArrayBuffer, [agac, ot] = useLoader(THREE.TextureLoader, [`${KOK}doku/agac.webp`, `${KOK}doku/ot.webp`]);
+  const k = tier === 'low' ? '-kucuk' : '', buf = useLoader(THREE.FileLoader, `${KOK}${id}/serp.bin`, (l) => { l.setResponseType('arraybuffer'); }) as unknown as ArrayBuffer, [agac, ot] = useLoader(Doku, [`${KOK}doku/agac${k}.webp`, `${KOK}doku/ot${k}.webp`]);
   const obj = useMemo(() => {
     hazir(agac, false); hazir(ot, false); const [na, no] = new Uint32Array(buf, 0, 2), A = new Float32Array(buf, 8, na * 6), O = new Float32Array(buf, 8 + na * 24, no * 6), g = new THREE.Group(), m = new THREE.Matrix4(), c = new THREE.Color(), seyrek = tier === 'low' ? 2 : 1;
     const kur = (L: Float32Array, n: number, geo: THREE.BufferGeometry, mat: THREE.Material, sut: number, don: boolean) => {
@@ -122,22 +132,31 @@ function Sis({ s }: { s: NonNullable<Yer['vadiSisi']> }) {
 }
 function Ziyaretciler({ yer, nav, J, tier }: { yer: Yer; nav: Nav; J: YerJson; tier: Tier }) {
   const L = useMemo(() => { const [a, b] = yer.insan ?? [4, 2]; return ziyaretciler(nav, yer.duraklar, [J.bas[0], J.bas[2], J.bas[1]], tier === 'low' ? [Math.ceil(a / 2), Math.ceil(b / 2)] : [a, b]); }, [yer, nav, J, tier]);
-  return L.length ? <><hemisphereLight args={['#dfe9f2', '#8a7a64', 1.9]} /><directionalLight position={J.gunes} intensity={yer.kapali ? 0.6 : 2.1} color="#ffeccf" /><Insanlar kisiler={L} shadows={false} yer={(k, x, z) => ziyaretciY(nav, k as Ziyaretci, x, z)} /></> : null;
+  return L.length ? <><hemisphereLight args={['#dfe9f2', '#8a7a64', 1.9]} /><directionalLight position={J.gunes} intensity={yer.kapali ? 0.6 : 2.1} color="#ffeccf" /><Insanlar kisiler={L} shadows={false} yer={(_k, x, z, y) => ziyaretciY(nav, x, z, y)} /></> : null;
 }
 
-export function YerDunya({ yer, J, nav, tier, canli }: { yer: Yer; J: YerJson; nav: Nav; tier: Tier; canli: { x: number; y: number; z: number } }) {
+/** Sıra: önce yürünen yer, o görününce uzak yapılar, ağaçlar ve insanlar */
+function Sonra({ yakin, children }: { yakin: React.ReactNode; children: React.ReactNode }) {
+  const [ac, setAc] = useState(false); return <><Suspense fallback={null}>{yakin}<Bitti f={setAc} /></Suspense>{ac && children}</>;
+}
+function Bitti({ f }: { f: (v: boolean) => void }) { const n = useRef(0); useFrame(() => { if (++n.current === 2) f(true); }); return null; }
+
+export function YerDunya({ yer, J, nav, tier: simdi, canli, acildi }: { yer: Yer; J: YerJson; nav: Nav; tier: Tier; canli: { x: number; y: number; z: number }; acildi: () => void }) {
+  // dokular başlangıç kalitesine göre seçilir: oyun sırasında kalite inince yeniden indirme olmaz
+  const [tier] = useState(simdi), yakin = useMemo(() => ({ ...J, uzak: [] as string[] }), [J]), uzak = useMemo(() => ({ ...J, ...BOS_YER, uzak: J.uzak }), [J]); anizo.v = tier === 'high' ? 8 : tier === 'medium' ? 4 : 2;
   const h = yer.hava ?? { sis: '#d9e2e6', yakin: 120, uzak: 1400 }, g = J.gunes; useFrame(({ clock }) => { zaman.value = clock.elapsedTime; });
   return (
     <group>
       {yer.kapali ? <color attach="background" args={[yer.kapali]} /> : <Sky sunPosition={[g[0] * 1000, g[1] * 1000, g[2] * 1000]} turbidity={h.bulanik ?? 3.4} rayleigh={h.rayleigh ?? 1.1} mieCoefficient={0.005} mieDirectionalG={0.85} distance={4000} />}
       <SceneFog args={[yer.kapali ?? h.sis, h.yakin, h.uzak]} />
-      {!yer.kapali && h.bulut !== false && tier !== 'low' && <Clouds />}
+      {!yer.kapali && h.bulut !== false && simdi !== 'low' && <Clouds />}
       {yer.ufuk && <Sirtlar u={yer.ufuk} sis={h.sis} />}
-      <Yapilar id={yer.id} J={J} tier={tier} />
-      {J.serp && <Serpme id={yer.id} tier={tier} />}
       {yer.vadiSisi && <Sis s={yer.vadiSisi} />}
-      <Ziyaretciler yer={yer} nav={nav} J={J} tier={tier} />
-      {yer.ek?.({ nav, canli })}
+      <Sonra yakin={<><Yapilar id={yer.id} J={yakin} tier={tier} /><Bitti f={acildi} />{yer.ek?.({ nav, canli })}</>}>
+        {!!J.uzak.length && <Suspense fallback={null}><Yapilar id={yer.id} J={uzak} tier={tier} /></Suspense>}
+        {J.serp && <Suspense fallback={null}><Serpme id={yer.id} tier={tier} /></Suspense>}
+        <Ziyaretciler yer={yer} nav={nav} J={J} tier={tier} />
+      </Sonra>
     </group>
   );
 }

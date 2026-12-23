@@ -10,7 +10,7 @@
  */
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import { TowerExterior } from './TowerExterior';
 import { CAFE_TABLES, PLAZA_R, BUILDING_DEPTH, SHOPS, cafeTablePos, STREETS, TOWER_BASE_R, dirOf, fromStreet, shopPose, toStreet, type Shop } from './meydan';
@@ -522,6 +522,7 @@ export default function SquareScene({ shadows = false, lite = false, fog = [70, 
     const l = sun.current; if (l) { const c = l.shadow.camera; c.left = -95; c.right = 95; c.top = 95; c.bottom = -95; c.near = 10; c.far = 400; c.updateProjectionMatrix(); l.target.position.set(0, 0, 0); l.target.updateMatrixWorld(); }
     return () => { scene.fog = prevFog ?? null; };
   }, [scene, lite, fogNear, fogFar]);
+  const kare = useRef(0); useFrame(() => { const l = sun.current; if (l) { l.shadow.autoUpdate = false; if (kare.current++ % 2 === 0) l.shadow.needsUpdate = true; } });   // gölge haritası iki karede bir çizilir
   const g = city.geo;
   return (
     <group>

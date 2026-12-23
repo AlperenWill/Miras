@@ -6,16 +6,16 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor } from '@react-three/drei';
 import { create } from 'zustand';
 import { Footprints, Map as MapIcon, MousePointer2, Search } from 'lucide-react';
 import { Controls, EndSheet, GameMenu, Hint, HudTheme, IconButton, InfoSheet, InteractPrompt, Objective, StartSheet, TopRow } from '../hud/Hud';
-import { adaptive, initialTier, useSettings } from '../hud/settings';
+import { useSettings, useTier, dprFor } from '../hud/settings';
+import { Akici } from '../Akici';
 import { RUN_SPEED, WALK_SPEED } from '../speed';
 import { applyFp, easeFov, useFpLook } from '../fpLook';
 import { LookCrosshair } from '../mouseLook';
 import { Joystick } from '../Joystick';
-import { WalkAudio, type Tier } from '../walkKit';
+import { WalkAudio } from '../walkKit';
 import { Polish } from '../Polish';
 import { GameVR } from '../xr/GameVR';
 import { siteVR } from '../xr/siteVR';
@@ -48,8 +48,8 @@ function basla(yer: Yer, J: YerJson) { Object.assign(live, { x: J.bas[0], y: J.b
 
 function Oyun({ yer, J, nav, onExit }: { yer: Yer; onExit: () => void } & Veri) {
   const SPOTS = yer.duraklar, audio = useMemo(() => new WalkAudio(yer.ses ?? { freq: 600, gain: 0.05 }, 'any'), [yer]);
-  const [tier, setTier] = useState<Tier>(() => initialTier());
-  const S = useYer(), G = useSettings();
+  const [tier, indir] = useTier();
+  const S = useYer(), G = useSettings(), [acik, setAcik] = useState(false), acildi = useCallback(() => setAcik(true), []), yuk = useYukleme(!acik);
   const stick = useRef({ x: 0, y: 0 });
   useEffect(() => { audio.setMuted(G.muted); }, [audio, G.muted]);
   useEffect(() => () => { audio.dispose(); useYer.setState(INITIAL); keys.clear(); }, [audio]);
@@ -94,12 +94,12 @@ function Oyun({ yer, J, nav, onExit }: { yer: Yer; onExit: () => void } & Veri) 
   return (
     <div className="fixed inset-0 select-none overflow-hidden text-white" style={{ touchAction: 'none', background: yer.arka }} {...fpl.handlers}>
       <HudTheme theme={{ accent: yer.accent }}>
-        <Canvas dpr={tier === 'high' ? [1, 2] : tier === 'medium' ? [1, 1.5] : [0.75, 1]} gl={{ antialias: tier === 'high' }}
+        <Canvas dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }}
           camera={{ fov: 66, near: 0.08, far: 4200, position: [J.bas[0], J.bas[1] + EYE, J.bas[2]] }}
           onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = yer.hava?.pozlama ?? 1.15; }}>
-          {adaptive(G) && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+          <Akici tier={tier} indir={indir} />
           <Suspense fallback={null}>
-            <YerDunya yer={yer} J={J} nav={nav} tier={tier} canli={live} />
+            <YerDunya yer={yer} J={J} nav={nav} tier={tier} canli={live} acildi={acildi} />
             <Markers D={SPOTS} />
             <Controller stick={stick} nav={nav} D={SPOTS} />
             <Polish tier={tier} />
@@ -117,12 +117,18 @@ function Oyun({ yer, J, nav, onExit }: { yer: Yer; onExit: () => void } & Veri) 
           {!S.card && <Hint><span className="[@media(pointer:fine)]:hidden">Joystick ile yürü, sürükleyerek bak · parıltılı ayrıntıya yaklaş</span><span className="hidden [@media(pointer:fine)]:inline">WASD ile yürü · parıltılı ayrıntıya yaklaş, E ile incele · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
         {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.etkinlik ? <><p>{S.card.text}</p><S.card.etkinlik /></> : S.card.text} source={S.card.source} photo={yer.foto[S.card.id]} uzun={!!S.card.etkinlik} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
-        {!S.started && <StartSheet kicker={yer.giris.kicker} title={yer.giris.title} intro={yer.giris.intro} controls={CONTROLS} note={yer.giris.note} cta={yer.giris.cta} ctaIcon={<Footprints size={18} />}
+        {!S.started && <StartSheet kicker={yer.giris.kicker} title={yer.giris.title} intro={yer.giris.intro} controls={CONTROLS} note={yer.giris.note} cta={acik ? yer.giris.cta : 'Yükleniyor…'} loading={acik ? undefined : yuk} ctaIcon={<Footprints size={18} />}
           onStart={() => { audio.unlock(); S.set({ started: true }); }} onExit={onExit} />}
         {S.started && done && !S.endShown && !S.card && <EndSheet kicker={yer.ad} title={yer.son.title} text={yer.son.text} stayLabel={yer.son.kal} onStay={() => S.set({ endShown: true })} onExit={onExit} onRestart={restart} />}
       </HudTheme>
     </div>
   );
+}
+/** İnen dosya sayısından yükleme oranı (0–1); geri gitmez */
+function useYukleme(acik: boolean) {
+  const [v, setV] = useState(0.05);
+  useEffect(() => { if (!acik) return; const M = THREE.DefaultLoadingManager, eski = M.onProgress; M.onProgress = (u, n, t) => { eski?.(u, n, t); setV((o) => Math.max(o, Math.min(0.95, n / Math.max(t, 24)))); }; return () => { M.onProgress = eski; }; }, [acik]);
+  return v;
 }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick<span className="hidden [@media(pointer:fine)]:inline"> ya da <b>WASD</b></span> ile yürü<span className="hidden [@media(pointer:fine)]:inline"> (A/D yana adım, Shift: hızlı)</span></> },
@@ -182,7 +188,7 @@ function Kroki({ yer, J, seen }: { yer: Yer; J: YerJson; seen: string[] }) {
 /** VR (ortak siteVR): yürüyüş, parıltılı ayrıntılar başlıktaki panelde */
 function vrOpts(yer: Yer, nav: Nav, inspect: (s: Durak) => void, close: () => void) {
   const st = () => useYer.getState();
-  return siteVR({ accent: yer.accent, tag: yer.ad, live, walkable: (x, z) => nav.at(x, z, live.y) !== null, ground: (x, z) => { const h = nav.zemin(x, z, live.y); if (h !== null) live.y = h; return h ?? live.y; }, spots: yer.duraklar, state: st, inspect, close, start: () => st().set({ started: true }),
+  return { insan: false, ...siteVR({ accent: yer.accent, tag: yer.ad, live, walkable: (x, z) => nav.at(x, z, live.y) !== null, ground: (x, z) => { const h = nav.zemin(x, z, live.y); if (h !== null) live.y = h; return h ?? live.y; }, spots: yer.duraklar, state: st, inspect, close, start: () => st().set({ started: true }),
     progress: () => [st().seen.length, yer.duraklar.length],
-  });
+  }) };
 }

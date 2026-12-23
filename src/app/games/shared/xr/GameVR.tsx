@@ -6,7 +6,7 @@
  * Oyunun kamera kodu VR'dayken kamerayı yazmamalı:  if (gl.xr.isPresenting) return;
  * Son işlem efektleri (EffectComposer) VR'da çalışmaz: `useXr((s) => s.on)` açıkken kapatın.
  */
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { create } from 'zustand';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -37,7 +37,10 @@ export interface GameVROpts {
   follow?: () => { x: number; z: number } | null;
   onStart?: () => void;
   onEnd?: () => void;
+  /** false: oyunun kendi insanları var (ya da insan olmamalı); verilmezse hareketli ziyaretçiler eklenir */
+  insan?: boolean;
 }
+const Ziyaret = lazy(() => import('../insan/Ziyaret'));
 
 let loading: Promise<MirasVRGlobal> | null = null;
 export function loadMirasVR(): Promise<MirasVRGlobal> {
@@ -92,5 +95,5 @@ export function GameVR({ opts }: { opts: GameVROpts }) {
     return () => { dead = true; vr?.destroy(); if (vrNow.api === vr) vrNow.api = null; api.current = null; useXr.setState({ on: false }); };
   }, [gl, scene, camera]);
   useFrame((_, dt) => api.current?.update(Math.min(dt, 0.1)));
-  return null;
+  return opts.insan === false ? null : <Suspense fallback={null}><Ziyaret opts={o} /></Suspense>;
 }

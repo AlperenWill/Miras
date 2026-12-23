@@ -13,12 +13,13 @@ import { PHOTOS } from './photos';
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, PerformanceMonitor, Sky } from '@react-three/drei';
+import { Environment, Lightformer, Sky } from '@react-three/drei';
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { create } from 'zustand';
 import { Controls, EndSheet, GameMenu, Hint as HudHint, HudTheme, IconButton, InfoSheet, Objective, StartSheet, TopRow } from '../shared/hud/Hud';
-import { useSettings } from '../shared/hud/settings';
+import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
 import { ArrowLeft, DoorOpen, Footprints, Map as MapIcon, MessageCircle, Move, Search } from 'lucide-react';
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
 import { GameVR, useXr, vrNow, type GameVROpts } from '../shared/xr/GameVR';
@@ -40,13 +41,6 @@ import {
 /* ---------- cihaz profili ---------- */
 type Tier = 'low' | 'medium' | 'high';
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
-const pinned = (() => { const q = new URLSearchParams(location.search).get('q'); return q === 'low' || q === 'medium' || q === 'high' ? (q as Tier) : null; })();
-function detectTier(): Tier {
-  if (pinned) return pinned;
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4) return 'low';
-  return matchMedia('(pointer: coarse)').matches ? 'medium' : 'high';
-}
 const profile = (t: Tier) => ({
   tier: t, low: t === 'low', shadows: t !== 'low', shadowMap: t === 'high' ? 2048 : 1024, bloom: t !== 'low', ao: t === 'high',
   dpr: (t === 'low' ? 1 : t === 'medium' ? [1, 1.4] : [1, 1.75]) as number | [number, number], antialias: t === 'low',
@@ -94,7 +88,7 @@ export default function TopkapiGame({ onExit }: { onExit: () => void }) {
 }
 
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier, setTier] = useState<Tier>(detectTier);
+  const [tier, indir] = useTier();
   const [saver, setSaver] = useState(false);
   const xr = useXr((s) => s.on);
   const prof = useMemo(() => { const b = profile(saver || xr ? 'low' : tier); return xr ? { ...b, bloom: false, ao: false } : b; }, [tier, saver, xr]);
@@ -188,10 +182,10 @@ function Game({ onExit }: { onExit: () => void }) {
     <div className="fixed inset-0 select-none overflow-hidden bg-[#cfd9df] text-white" style={{ touchAction: 'none' }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <HudTheme theme={THEME}>
-      <Canvas shadows={prof.shadows ? { type: THREE.PCFSoftShadowMap } : false} dpr={prof.dpr} gl={{ antialias: prof.antialias, powerPreference: 'high-performance' }}
+      <Canvas shadows={prof.shadows ? { type: THREE.PCFSoftShadowMap } : false} dpr={dprOlcekli(prof.dpr)} gl={{ antialias: prof.antialias, powerPreference: 'high-performance' }}
         camera={{ fov: 58, near: 0.1, far: 700, position: [-90, 14, 22] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1; }}>
-        {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+        <Akici tier={tier} indir={indir} dpr={prof.dpr} />
         <Suspense fallback={null}>
           <World prof={prof} />
           <GameVR opts={vrOpts(enter, inspect, closeCard, talkGuide, start)} />
@@ -266,9 +260,10 @@ function World({ prof }: { prof: Prof }) {
   );
 }
 function Outdoor({ prof }: { prof: Prof }) {
-  const sun = useRef<THREE.DirectionalLight>(null!);
+  const sun = useRef<THREE.DirectionalLight>(null!), kare = useRef(0);
   useFrame(() => {   // gölge kamerası oyuncuyu izler (gölge çözünürlüğü yakında harcanır)
-    const l = sun.current, p = live.player; l.position.set(p.x + SUN.x * 90, SUN.y * 90, p.z + SUN.z * 90); l.target.position.set(p.x, 0, p.z); l.target.updateMatrixWorld();
+    const l = sun.current, p = live.player; l.shadow.autoUpdate = false; if (kare.current++ % (prof.tier === 'high' ? 2 : 3)) return; l.shadow.needsUpdate = true;   // gölge haritası her karede çizilmez
+    l.position.set(p.x + SUN.x * 90, SUN.y * 90, p.z + SUN.z * 90); l.target.position.set(p.x, 0, p.z); l.target.updateMatrixWorld();
   });
   return (
     <>
@@ -475,6 +470,7 @@ function vrOpts(enter: (d: Door) => void, inspect: (t: Thing) => void, closeCard
   const A = () => useTop.getState();
   return {
     accent: '#b0413e',
+    insan: false,
     getPose: () => ({ x: live.player.x, z: live.player.z, yaw: live.cam.yaw }),
     setPose: (x, z, yaw) => { const p = live.player; p.x = x; p.z = z; p.yaw = yaw; live.cam.yaw = yaw; live.cam.pitch = 0; },
     ground: () => 0,

@@ -10,16 +10,16 @@ import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, MapPin, RotateCc
 import { EndSheet, Hint as HudHint, InfoSheet, StartSheet, TopRow } from './hud/Hud';
 import { speakTr, type VoiceGender } from './voice';
 import { LOOK_PITCH, LOOK_YAW, useMouseLook } from './mouseLook';
-import { useSettings } from './hud/settings';
+import { initialTier, useSettings } from './hud/settings';
+export { dprFor } from './hud/settings';
 /** Ortak ayarları (ses, ses seviyesi) bir WalkAudio'ya bağla */
 export function useAudioSettings(a: { setMuted: (m: boolean) => void }) { const G = useSettings(); useEffect(() => { a.setMuted(G.muted); }, [a, G.muted, G.volume]); }
 
 export type Tier = 'low' | 'medium' | 'high';
 export const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 export const pinned = (() => { const q = new URLSearchParams(location.search).get('q'); return q === 'low' || q === 'medium' || q === 'high' ? (q as Tier) : null; })();
-export function detectTier(): Tier { if (pinned) return pinned; const nav = navigator as Navigator & { deviceMemory?: number }; if ((nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4) return 'low'; return matchMedia('(pointer: coarse)').matches ? 'medium' : 'high'; }
+export const detectTier = (): Tier => initialTier();
 export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
-export const dprFor = (t: Tier): [number, number] => (t === 'high' ? [1, 2] : t === 'medium' ? [1, 1.5] : [0.75, 1]);
 export const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export { makeRoute, type V3 } from './route';

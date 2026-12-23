@@ -12,12 +12,13 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { PHOTOS } from './photos';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor, Sky } from '@react-three/drei';
+import { Sky } from '@react-three/drei';
 import { Bloom, EffectComposer, HueSaturation, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { Effect, ToneMappingMode } from 'postprocessing';
 import { create } from 'zustand';
 import { Controls, EndSheet, GameMenu, Hint as HudHint, HudTheme, IconButton, InfoSheet, Objective, StartSheet, TopRow } from '../shared/hud/Hud';
-import { useSettings } from '../shared/hud/settings';
+import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
+import { Akici } from '../shared/Akici';
 import { ArrowLeft, DoorOpen, Footprints, MessageCircle, Move, Music, Search, Sun } from 'lucide-react';
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
@@ -40,14 +41,6 @@ import { GameVR, useXr, vrNow, type GameVROpts } from '../shared/xr/GameVR';
 
 /* ---------- cihaz ve uyarlanabilir kalite ---------- */
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
-const pinned = (() => { const q = new URLSearchParams(location.search).get('q'); return q === 'low' || q === 'medium' || q === 'high' ? (q as Tier) : null; })();
-function detectTier(): Tier {
-  if (pinned) return pinned;
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4) return 'low';
-  try { const gl = document.createElement('canvas').getContext('webgl'), ext = gl?.getExtension('WEBGL_debug_renderer_info'), gpu = ext ? String(gl!.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''; if (/Mali-[4T]|Adreno \(TM\) [1-5]\d\d|PowerVR|SwiftShader|llvmpipe/i.test(gpu)) return 'low'; } catch { /* bilgi yok */ }
-  return matchMedia('(pointer: coarse)').matches ? 'medium' : 'high';
-}
 /** Kademe → ayarlar. Pil tasarrufu: huzmeler ve dinamik gölge kapanır, statik aydınlatma kalır. */
 function profile(tier: Tier, saver: boolean) {
   const t: Tier = saver ? 'low' : tier;
@@ -106,7 +99,7 @@ export default function HagiaSophiaGame({ onExit }: { onExit: () => void }) {
 }
 
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier, setTier] = useState<Tier>(detectTier);
+  const [tier, indir] = useTier();
   const [saver, setSaver] = useState(false);
   const xr = useXr((s) => s.on);
   const prof0 = useMemo(() => profile(tier, saver), [tier, saver]);
@@ -189,10 +182,10 @@ function Game({ onExit }: { onExit: () => void }) {
   return (
     <div className="fixed inset-0 select-none overflow-hidden bg-[#0d0906] text-white" style={{ touchAction: 'none' }} {...fpl.handlers}>
       <HudTheme theme={THEME}>
-      <Canvas shadows={prof.shadows} dpr={prof.dpr} gl={{ antialias: prof.antialias, powerPreference: 'high-performance' }}
+      <Canvas shadows={prof.shadows} dpr={dprOlcekli(prof.dpr)} gl={{ antialias: prof.antialias, powerPreference: 'high-performance' }}
         camera={{ fov: 60, near: 0.1, far: 900, position: [-120, 14, 30] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = EXPOSURE.avlu; }}>
-        {!pinned && <PerformanceMonitor bounds={() => [28, 55]} flipflops={2} onDecline={() => setTier((t) => (t === 'high' ? 'medium' : 'low'))} />}
+        <Akici tier={tier} indir={indir} dpr={prof.dpr} />
         <Suspense fallback={null}>
           <World prof={prof} stage={stage} exposure={exposure} />
           <GameVR opts={vrOpts(enter, inspect, closeCard, talkGuide, start)} />
@@ -291,12 +284,12 @@ const crowdWalkable = (x: number, z: number, y: number) => walkable(y > LEVEL_Y.
 const crowdCull = (x: number, _y: number, z: number, cam: THREE.Vector3) => (x > FACADE_X) === (cam.x > FACADE_X) || (Math.abs(cam.z) < 10 && Math.abs(z) < 12 && Math.abs(cam.x - FACADE_X) < 25);
 /** Avluda gölgeli güneş: oyuncuyu izler (gölge çözünürlüğü yakında harcanır) */
 function OutdoorSun({ hour, shadows, outside }: { hour: number; shadows: boolean; outside: boolean }) {
-  const ref = useRef<THREE.DirectionalLight>(null!), s = sunVector(hour), day = Math.max(0, Math.min(1, s[1] * 4));
+  const ref = useRef<THREE.DirectionalLight>(null!), kare = useRef(0), s = sunVector(hour), day = Math.max(0, Math.min(1, s[1] * 4));
   // alçak güneş sıcak (sabah/akşam), öğlen beyaza yakın
   const color = useMemo(() => new THREE.Color('#fff4e4').lerp(new THREE.Color('#ffc890'), 1 - Math.min(1, s[1] * 1.8)), [s[1]]);
   useFrame(() => {
-    const l = ref.current, p = live.player; l.shadow.autoUpdate = outside;   // içeride gölge haritası çizilmez
-    if (!outside) return;
+    const l = ref.current, p = live.player; l.shadow.autoUpdate = false;   // içeride gölge haritası çizilmez, avluda iki karede bir çizilir
+    if (!outside || kare.current++ % 2) return; l.shadow.needsUpdate = true;
     l.position.set(p.x + s[0] * 90, Math.max(20, s[1] * 90), p.z + s[2] * 90); l.target.position.set(p.x, 0, p.z); l.target.updateMatrixWorld();
   });
   return (
@@ -482,6 +475,7 @@ function vrOpts(enter: (d: Door) => void, inspect: (p: Poi) => void, closeCard: 
   const A = () => useAya.getState();
   return {
     accent: '#b07a2a',
+    insan: false,
     getPose: () => ({ x: live.player.x, z: live.player.z, yaw: live.cam.yaw }),
     setPose: (x, z, yaw) => { const p = live.player; p.x = x; p.z = z; p.yaw = yaw; live.cam.yaw = yaw; live.cam.pitch = 0; },
     ground: () => LEVEL_Y[A().level],
