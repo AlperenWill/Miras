@@ -33,7 +33,7 @@ export function Yapilar({ tier }: { tier: Tier }) {
   const low = tier === 'low', avlu = useGlb('avlu'), yol = useGlb('yol'), k = low ? '-kucuk' : '';
   const tex = useMaps({ moloz: 'moloz', koyutas: 'koyutas', kesme: 'kesme', doseme: 'doseme', ahsap: 'ahsap', kiremit: 'kiremit', siva: 'siva', toprak: 'toprak', kayalik: 'kaya' }), fresk = useMaps({ 'fresk-dis': `fresk-dis${k}`, 'fresk-ic': `fresk-ic${k}` }, false), isik = useMaps({ avlu: 'avlu-isik', yol: 'yol-isik' }, false);
   const mats = useMemo(() => {
-    const out: THREE.Material[] = [], doku: Record<string, THREE.Texture> = { ...tex, ...fresk };
+    const out: THREE.Material[] = [], doku: Record<string, THREE.Texture> = { ...tex, ...fresk, tugla: tex.kesme };
     ([['avlu', avlu], ['yol', yol]] as const).forEach(([ad, sc]) => {
       const L = isik[ad]; L.channel = 1; const M = new Map<string, THREE.Material>();
       meshes(sc).forEach((m) => {
@@ -100,6 +100,8 @@ export function Arazi({ tier }: { tier: Tier }) {
 }
 
 /* ===================== orman ===================== */
+/** Uzakta küçülen dokuda ince dalların saydamlığı eriyip ağaç direk gibi kalmasın */
+const DAL_KORU = '#include <map_fragment>\n{ vec2 q = vMapUv * vec2(textureSize(map, 0)); vec2 dq = max(abs(dFdx(q)), abs(dFdy(q))); diffuseColor.a *= 1.0 + 0.45 * clamp(log2(max(dq.x, dq.y)), 0.0, 6.0); }';
 /** Saydam ağaç görseli (orman-atlas: üst sıra 4 ladin, alt sıra 2 kayın, genç ladin, çalı): her zaman oyuncuya döner */
 function kartMat(map: THREE.Texture) {
   const mat = new THREE.MeshBasicMaterial({ map, alphaTest: 0.36 });
@@ -158,7 +160,7 @@ export function Orman({ tier }: { tier: Tier }) {
     const g = new THREE.Group(), q = new THREE.Quaternion(), m = new THREE.Matrix4();
     meshes(ladin).forEach((o) => {
       o.updateWorldMatrix(true, false); const yap = (o.material as THREE.Material).name.startsWith('dal'), mt = yap ? new THREE.MeshBasicMaterial({ map: dal, alphaTest: 0.33, side: THREE.DoubleSide }) : new THREE.MeshBasicMaterial({ map: kabuk, color: '#857567' });
-      if (yap) mt.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vIc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvIc = 0.42 + 0.75 * smoothstep(0.0, 0.17, length(position.xz)) + 0.25 * position.y;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vIc;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= vIc;'); };   // tacın içi koyu
+      if (yap) mt.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vIc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvIc = 0.42 + 0.75 * smoothstep(0.0, 0.17, length(position.xz)) + 0.25 * position.y;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vIc;').replace('#include <map_fragment>', `${DAL_KORU}\ndiffuseColor.rgb *= vIc;`); };   // tacın içi koyu
       const geo = o.geometry.clone().applyMatrix4(o.matrixWorld), im = new THREE.InstancedMesh(geo, mt, yakin.length); yakin.forEach((a, i) => im.setMatrixAt(i, m.compose(new THREE.Vector3(...a.p), q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, a.a), new THREE.Vector3(a.h, a.h, a.h)))); im.computeBoundingSphere(); g.add(im);
     });
     return g;
