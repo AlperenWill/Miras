@@ -2,7 +2,7 @@
 Sokağın biçimi ve eğimi taramadan ölçüldü. Külliyenin yeri yaklaştırıldı; cami, medrese (Lületaşı Müzesi) ve imaret planı sadeleştirildi."""
 from yer_kit import *
 from yerler.safranbolu import egri
-T = 'kirectasi'; BAS = (-4.6, -1.45, 25, .02); SINIR = [(-44, 14), (-30, -3), (-15, -34), (-34, -46), (-34, -92), (38, -92), (38, -40), (20, -30), (48, -28), (40, 0), (22, 18), (14, 52), (-24, 52)]; ISIK = {'sokak': (2304, 40), 'kulliye': (2304, 40), 'ic': (2048, 40)}; GUNES = ((.52, .72, .46), 3.0, (1, .94, .84)); YASAK = {'koyu'}; ADIM = .18; W_ = (1, .9, .74)
+T = 'kirectasi'; BAS = (-4.6, -1.45, 25, .02); SINIR = [(-44, 14), (-30, -3), (-15, -34), (-34, -46), (-34, -92), (38, -92), (38, -40), (20, -30), (48, -28), (40, 0), (22, 18), (14, 52), (-24, 52)]; ISIK = {'sokak': (2304, 40), 'kulliye': (2304, 40), 'ic': (2048, 72)}; GUNES = ((.52, .72, .46), 3.0, (1, .94, .84)); YASAK = {'koyu'}; ADIM = .18; W_ = (1, .9, .74)
 TARAMA = ['cadde']; TARAMA_DETAY = []
 TARAMA_KUR = dict(cadde=dict(M=np.eye(4).tolist(), ucgen=170000, doku=4096, mesafe=.012, sil=lambda x, y, z, r, g, b: (z > 23.5) & (y > -.3) & (x < -6) | (y > 9) & (z > -18.8) & (z < -15) & (x > -4)))
 KY = 4.6; KZ = -66   # külliye avlusu kotu ve ortası
@@ -68,7 +68,7 @@ def medrese(B, I):
         x = x1 - .45; I.box('ahsap', (x, .45, z), (.8, .9, 1.7)); I.box('bez', (x, .915, z), (.72, .03, 1.6)); [I.box('demir', (x + a * .38, 1.2, z + b * .82), (.03, .6, .03)) for a in (-1, 1) for b in (-1, 1)]; I.box('demir', (x, 1.51, z), (.8, .03, 1.7))
         for j in range(4): zz_ = z - .6 + j * .4; I.lathe('beyaz', [(0, .93), (.05, .93), (.075, 1.0), (.085, 1.1), (.06, 1.12), (.05, 1.02), (0, 1.0)], (x - .1, 0, zz_), 12); I.tube('ahsap', [(x - .06, .97, zz_), (x + .12, 1.0, zz_), (x + .26, 1.12, zz_)], .014, 6)
     I.box('eski-ahsap', (x0 + 1.4, .42, -3.4), (.9, .08, 2.0)); [I.box('eski-ahsap', (x0 + 1.4 + a * .38, .2, -3.4 + b * .9), (.08, .42, .08)) for a in (-1, 1) for b in (-1, 1)]; r = random.Random(5); [I.lathe('beyaz', [(0, 0), (r.uniform(.05, .11), .02), (r.uniform(.06, .12), .1), (.04, .17), (0, .18)], (x0 + 1.4 + r.uniform(-.3, .3), .46, -3.4 + r.uniform(-.8, .8)), 7) for _ in range(12)]; [I.box('demir', (x0 + 1.3 + q * .12, .475, -2.8), (.02, .02, .22)) for q in range(4)]; bank(I, x0 + .5, -3.4, pi / 2, 0, 1.2, 'ahsap'); I.pop(); B.pop()
-LAMBA = [(9.5 + 3.3 * i, z1(9.5 + 3.3 * i, -34) + 2.2, -36.4, 22, W_, .2) for i in range(4)] + [(MX + 10.3, KY + 2.8, MZ + q, 45, W_, .25) for q in (-4, 0, 4)] + [(MX + 7, KY + 2.6, MZ + q, 14, W_, .2) for q in (-6, 6)]
+LAMBA = [(9.5 + 3.3 * i, z1(9.5 + 3.3 * i, -34) + 2.2, -36.4, 22, W_, .2) for i in range(4)] + [(MX + 10.3, KY + 2.8, MZ + q, 45, W_, .25) for q in (-4, 0, 4)] + [(MX + 5.9, KY + 2.6, MZ + q, 14, W_, .2) for q in (-8.5, 8.5)]
 def imaret(B):   # aşevi: iki kubbe, iri baca
     B.push(tr(-24, KY, -62)); w, d, H = 10, 16, 4.6
     for k in range(4):
