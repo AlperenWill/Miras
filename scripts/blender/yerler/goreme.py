@@ -43,7 +43,7 @@ def balon(U, x, y, z, r, a, b):
     for i in range(n):
         for s, t in zip(T_, T_[1:]): U.face(a if (i // 2) % 2 else b, [P(i, s), P(i + 1, s), P(i + 1, t), P(i, t)], out=V(x, y, z), smooth=True)
     U.box('eski-ahsap', (x, y - r * 1.95, z), (1.6, 1.2, 1.6)); [U.tube('koyu', [(x + sx * .75, y - r * 1.95 + .6, z + sz * .75), (x + sx * r * .16, y - r * 1.4, z + sz * r * .16)], .04, 4) for sx in (-1, 1) for sz in (-1, 1)]
-KAYA = boya('#aaa39e', 'kaya')   # yontulmuş cepheler taramadaki gri tüfün renginde
+KAYA = boya('#bdb2a8', 'siva')   # yontulmuş cepheler taramadaki gri tüfün renginde
 def model():
     A, B, U, P = Builder(), Builder(), Builder(), Builder()
     for ad, *_ in KY:
