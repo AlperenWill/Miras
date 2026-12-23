@@ -98,7 +98,7 @@ def tapinak():
     govde(0, L, -4, 0, 7.4); [govde(x, x + 7.5, -5.2, 2.2, 12.6) for x in (1.5, 18.4, 35.3)]; B.pop(); levha(B, 7.5, 40, .3, z1(7.5, 40), 'Hattuşa|Hitit başkenti · MÖ 1650–1200')
     return B
 YZ = (-62, 34, -.75)
-KAYA_ = boya('#c9c3b4', 'kaya')   # Yazılıkaya: doğal kireçtaşı kayalık, örme duvar değil
+KAYA_ = boya('#fffaf0', 'kaya')   # Yazılıkaya: doğal kireçtaşı kayalık, örme duvar değil
 def yazili():
     B = Builder(); M = yercer(YZ[0], YZ[1], YZ[2], z1(YZ[0], YZ[1])); B.push(M); K = lambda p, h, t, **k: kayalik(B, KAYA_, p, 0, h, t, dip=2.5, duz=3.0, **k)
     K([(-5, 9), (-5, -10.5), (-13, -14), (-16, -2), (-13, 11), (-8, 12)], lambda x, z: 8 - .02 * (z + 2) ** 2, 1); K([(-5, -10.5), (5.4, -11), (6, -19), (-4, -21), (-13, -14)], 9, 2); K([(5, 7), (8.6, 6), (8.6, -9), (5.2, -11), (5, -4)][::1], 7.6, 3, amp=.4); K([(11.2, 5), (11.2, -11), (5.9, -11.2), (4.6, -12.6), (4.6, -18.5), (15, -20), (22, -8), (20, 6), (14, 8)], lambda x, z: 8.4 - .03 * abs(z + 4) ** 1.6, 4)
