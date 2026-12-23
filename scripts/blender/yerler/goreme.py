@@ -3,7 +3,7 @@ Kiliselerin vadideki yerleri yaklaşıktır, iç planları sadeleştirilmiştir;
 from yer_kit import *
 gy.MATS.update({'b-kirmizi': ('#b5382c', .9, 0), 'b-sari': ('#d9a634', .9, 0), 'b-mavi': ('#2f5f8f', .9, 0), 'b-krem': ('#e6dcc6', .9, 0), 'b-yesil': ('#3f7a5c', .9, 0), 'b-mor': ('#70456f', .9, 0)})
 _D = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'veri/goreme.npz')); _F, _I = _D['F'], _D['ic']; _x0, _z0, _s = float(_D['x0']), float(_D['z0']), float(_D['s']); _E = np.maximum(*[np.abs(q) for q in np.gradient(_F, _s)])
-KY = [('yemekhane', -54.6, 4.4, .75, 12), ('yilanli', -10.8, -31.4, 6.29, 12), ('barbara', 88.8, -27.6, 19.9, 1), ('elmali', 76.8, -54.8, 18.8, 0), ('karanlik', 42.4, -66.0, 21.5, 12), ('meryem', 13.6, -80.4, 23.3, 0)]
+KY = [('yemekhane', -54.6, 5.6, .75, 12), ('yilanli', -10.8, -29.2, 6.29, 12), ('barbara', 88.8, -27.6, 19.9, 1), ('elmali', 76.8, -54.8, 18.8, 0), ('karanlik', 42.4, -66.0, 21.5, 12), ('meryem', 13.6, -80.4, 23.3, 0)]
 def yeri(x, z, y, k, g=1.0): dx, dz = cos(k * pi / 8), sin(k * pi / 8); return yercer(x + dx * g, z + dz * g, math.atan2(-dx, -dz), y + .06)
 YM = {ad: yeri(*q) for ad, *q in KY}
 BAS = (-72, .6, 23, -1.5); SINIR = [(i - 120, 130 - j) for i, j in ((26, 100), (50, 84), (95, 98), (108, 76), (122, 70), (150, 92), (185, 104), (205, 108), (226, 120), (242, 150), (238, 190), (215, 232), (150, 242), (112, 225), (85, 205), (60, 185), (52, 160), (38, 145), (16, 140), (16, 115))]
@@ -16,7 +16,7 @@ _l('yilanli', 0, 2.4, -G_ - 2, 60); _l('yilanli', 0, 2.4, -G_ - 5.5, 50); _l('ye
 TARAMA = ['vadiA', 'vadiB', 'meryem']; TARAMA_DETAY = ['vadiA', 'vadiB']; K_ = .055
 def _sil(x, y, z, r, g, b):
     s = np.zeros(len(x), bool); P = np.stack([x, y, z, np.ones_like(x)])
-    for ad, *_ in KY: u, v, w, _ = np.linalg.inv(YM[ad]) @ P; s |= (np.abs(u) < 1.62) & (v > -.05) & (v < 3.5) & (w > -1.5) & (w < 1.0); g, h = dict(yemekhane=(2.7, 3.2), yilanli=(2.4, 4.4)).get(ad, (4.6, 5.8)); s |= (np.abs(u) < g) & (v > -.4) & (v < h) & (w > -12.2) & (w < -1.4)   # yalnız odanın içi: üstteki kaya kesilmesin
+    for ad, *_ in KY: u, v, w, _ = np.linalg.inv(YM[ad]) @ P; s |= (np.abs(u) < 1.62) & (v > -.05) & (v < 3.5) & (w > -1.5) & (w < (2.7 if ad in ('yemekhane', 'yilanli') else 1.0)); g, h = dict(yemekhane=(2.7, 3.2), yilanli=(2.4, 4.4)).get(ad, (4.6, 5.8)); s |= (np.abs(u) < g) & (v > -.4) & (v < h) & (w > -12.2) & (w < -1.4)   # yalnız odanın içi: üstteki kaya kesilmesin
     return s
 _satis = lambda x, y, z: (x > -85) & (x < -77) & (z > 14.2) & (z < 19.6) & (y > .95) | (x > -81) & (x < -73.5) & (z > 17) & (z < 28) & (y > .75)   # taramada erimiş görünen çadır ve satış arabası
 _M = [[1, 0, 0, -64.17], [0, 1, 0, -42], [0, 0, 1, -1184.51], [0, 0, 0, 1]]
