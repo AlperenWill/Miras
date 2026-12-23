@@ -31,11 +31,11 @@ def kapi_(B, mat, der, tepe, ustx, ust_ok, kemerli=True, yuks=2.1):
 def koy(B, th, d=0): x, z = kt(th, d); B.push(tr(x, z1(x, z) + .05, z) @ ry(pi - th))                     # yerel +z = dışarı
 A1, A2 = 1.15, -1.15
 def kapilar():
-    B = Builder(); koy(B, A1); kapi_(B, 'tas', 9, 3.5, 0, True); [(B.push(tr(s * 2.32, 0, 5.05)), aslan(B, 'tas'), B.pop()) for s in (-1, 1)]; B.pop()
+    B = Builder(); koy(B, A1); kapi_(B, 'tas', 9, 3.5, 0, True); [(B.push(tr(s * 2.32, 0, 5.08)), aslan(B, 'tas'), B.pop()) for s in (-1, 1)]; B.pop()
     koy(B, A2); kapi_(B, 'tas', 9, 4.2, 0, True, yuks=2.4); B.push(tr(-2.45, .25, -3.93 - 1.13) @ ry(pi)); B.pop(); B.push(tr(1.55, .35, -3.0) @ ry(-pi / 2)); B.pop()
     # tanrı kabartması iç geçidin kente bakan yüzünde
     B.push(tr(2.5, .25, -5.08) @ ry(pi)); B.box('tas', (0, 1.35, -.06), (1.25, 2.9, .1)); kabart(B, 'tas', 1.2, 2.45, 60, 118, SAVASCI, uv=1); B.pop(); B.pop()
-    koy(B, 0); kapi_(B, 'tas', 8, 3.0, 0, True, yuks=1.5); [(B.push(tr(s * 2.3, 0, -4.55) @ ry(pi)), sfenks(B, 'tas'), B.pop()) for s in (-1, 1)]; B.pop()
+    koy(B, 0); kapi_(B, 'tas', 8, 3.0, 0, True, yuks=1.5); [(B.push(tr(s * 2.3, 0, -4.58) @ ry(pi)), sfenks(B, 'tas'), B.pop()) for s in (-1, 1)]; B.pop()
     # sur kalıntısı: yay boyunca çift sıra taş, kule çıkmaları
     n = 60; TH = [-1.95 + 3.9 * i / n for i in range(n + 1)]
     for i, (a, b) in enumerate(zip(TH, TH[1:])):
@@ -94,7 +94,7 @@ def tapinak():
 YZ = (-62, 34, -.75)
 def yazili():
     B = Builder(); M = yercer(YZ[0], YZ[1], YZ[2], z1(YZ[0], YZ[1])); B.push(M); K = lambda p, h, t, **k: kayalik(B, KR, p, 0, h, t, dip=2.5, duz=3.0, **k)
-    K([(-5, 9), (-5, -10.5), (-13, -14), (-16, -2), (-13, 11), (-8, 12)], lambda x, z: 8 - .02 * (z + 2) ** 2, 1); K([(-5, -10.5), (5.4, -11), (6, -19), (-4, -21), (-13, -14)], 9, 2); K([(5, 7), (8.6, 6), (8.6, -9), (5.2, -11), (5, -4)][::1], 7.6, 3, amp=.4); K([(11.2, 5), (11.2, -11), (5.2, -11.2), (6, -19), (15, -20), (22, -8), (20, 6), (14, 8)], lambda x, z: 8.4 - .03 * abs(z + 4) ** 1.6, 4)
+    K([(-5, 9), (-5, -10.5), (-13, -14), (-16, -2), (-13, 11), (-8, 12)], lambda x, z: 8 - .02 * (z + 2) ** 2, 1); K([(-5, -10.5), (5.4, -11), (6, -19), (-4, -21), (-13, -14)], 9, 2); K([(5, 7), (8.6, 6), (8.6, -9), (5.2, -11), (5, -4)][::1], 7.6, 3, amp=.4); K([(11.2, 5), (11.2, -11), (5.9, -11.2), (4.6, -12.6), (4.6, -18.5), (15, -20), (22, -8), (20, 6), (14, 8)], lambda x, z: 8.4 - .03 * abs(z + 4) ** 1.6, 4)
     yatay(B, 'toprak', [(-5.4, 12), (5.4, 12), (5.4, -11.5), (-5.4, -11.5)], .04); yatay(B, 'toprak', [(8, 9), (11.6, 9), (11.6, -11.6), (8, -11.6)], .04)
     def pano(ad, x, z, yaw, w, h, y=.35, set_=True):
         B.push(tr(x, 0, z) @ ry(yaw)); B.face('img:' + ad, [(-w / 2, y, .12), (w / 2, y, .12), (w / 2, y + h, .12), (-w / 2, y + h, .12)], [(.001, .001), (.999, .001), (.999, .999), (.001, .999)], toward=V(0, y, 99)); B.box(KR, (0, y + h / 2, -.3), (w + .1, h + .1, .8)); set_ and B.box(KR, (0, y / 2, .25), (w, y, .8)); B.pop()

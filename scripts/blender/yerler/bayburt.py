@@ -61,6 +61,7 @@ def icyapi():
     x, z = 19, -30.4; y = z1(x, z); B.box('ahsap', (x, y + .8, z), (2.6, .06, .9)); [B.box('ahsap', (x + a * 1.2, y + .4, z + b * .38), (.07, .8, .07)) for a in (-1, 1) for b in (-1, 1)]; [B.box(('cini', 'cini-mozaik', 'turkuaz', 'cini')[i % 4], (x - 1.1 + .24 * i, y + .85, z + .16 * math.sin(i * 2.4)), (.17, .03, .15), (0, i * .8, 0)) for i in range(10)]
     return B
 def duvar_(B, mat, a, b, y0, y1, O): M, L = cerceve(a, b); B.push(M); duvar(B, mat, L, y0, y1, O); B.pop()
+SYT = z1(5, -69) + 1.6
 def yol():
     B = Builder(); yolser(B, z1, egri([p[:2] for p in PY][:-1]), 3.0, boya('#a7967a', 'arnavut'), .06, 8)
     for i, (p, w) in enumerate(EG): yolser(B, z1, p, w, boya('#b7a88b', 'kum'), .05 - .008 * i, 5)
@@ -70,7 +71,10 @@ def yol():
         a = r.uniform(0, 6.283); f = r.choice((1.12, 1.2, 1.35, 1.5, 1.7)) + r.uniform(-.05, .05); x, z = 78 * f * cos(a), -30 + 42 * f * math.sin(a)
         if float(yolu(np.array(x), np.array(z))) < 3.4 or z1(x, z) < 5: continue
         q = r.uniform(1.0, 3.0); kayac(B, 'kayalik', x, z1(x, z) - q * .3, z, q, q * r.uniform(.7, 1.3), i, 8)
-    levha(B, 9, 55, .3, z1(9, 55), 'BAYBURT KALESİ'); bank(B, 27, -4, .3, z1(27, -4)); bank(B, 6, -61, pi, z1(6, -61)); return B
+    levha(B, 9, 55, .3, z1(9, 55), 'BAYBURT KALESİ'); bank(B, 27, -4, .3, z1(27, -4)); bank(B, 8, -62, pi, z1(8, -62))
+    # seyir terası: 2 m kalın surun üstünden aşağıdaki Çoruh'u gösterir
+    y = SYT; B.box('ahsap', (5, y - .06, -69.0), (4.2, .12, 2.8)); [B.box('eski-ahsap', (5 + sx * 1.95, y - .85, -69.0 + sz * 1.25), (.18, 1.6, .18)) for sx in (-1, 0, 1) for sz in (-1, 1)]; merdiven(B, 'ahsap', 4.2, 5.8, -64.7, -67.6, y - 1.55, y)
+    [korkuluk(B, [(a, y, c), (b, y, d)], .9) for a, c, b, d in ((2.95, -70.35, 7.05, -70.35), (2.95, -67.65, 2.95, -70.35), (7.05, -70.35, 7.05, -67.65), (4.1, -67.65, 2.95, -67.65), (7.05, -67.65, 5.9, -67.65))]; return B
 def sehir():
     U = Builder(); d = lambda x, z: float(yakinlik(NEH, np.array(x), np.array(z))[0]); r = random.Random(2)
     def yr(q):
@@ -97,4 +101,4 @@ def serp(r):
         L.append((r.choice(('kuruot', 'ot', 'kuruot', 'cicek')) if r.random() < .93 else 15, x, z, r.uniform(.2, .5), r.uniform(.85, 1.08)))
     return [(k, x, z, r.uniform(.8, 1.5) if k == 15 else h, t) for k, x, z, h, t in L]
 BAS = (4, z1(4, 60), 60, .2)
-DURAK = [('kapi', 34, z1(34, 13.6), 13.6), ('burc', 26, z1(26, -14), -14), ('kitabe', -30, z1(-30, -14), -14), ('coruh', 5, z1(5, -64), -64), ('kazi', 19.5, z1(19.5, -28.4), -28.4), ('ipekyolu', -34, z1(-34, -5), -5), ('sarnic', -10, 36.92, -40.4), ('kilise', 27, z1(27, -44), -44), ('ickale', -41, z1(-41, -27), -27)]
+DURAK = [('kapi', 34, z1(34, 13.6), 13.6), ('burc', 26, z1(26, -14), -14), ('kitabe', -30, z1(-30, -14), -14), ('coruh', 5, SYT, -69.2), ('kazi', 19.5, z1(19.5, -28.4), -28.4), ('ipekyolu', -34, z1(-34, -5), -5), ('sarnic', -10, 36.92, -40.4), ('kilise', 27, z1(27, -44), -44), ('ickale', -41, z1(-41, -27), -27)]
