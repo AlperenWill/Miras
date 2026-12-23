@@ -53,7 +53,7 @@ float kerb = smoothstep(.12,.5,gMix) * (1.-smoothstep(.5,.92,gMix)); diffuseColo
     // rıhtım duvarları, göl dibi, bahçe basamakları, avlunun batı duvarı
     const b = new Buf(true), rim = (p: V2[], skip: (a: V2, c: V2) => boolean) => p.forEach((a, i) => { const c = p[(i + 1) % p.length]; if (skip(a, c)) return; const l = hypot(c[0] - a[0], c[1] - a[1]), ux = (c[0] - a[0]) / l, uz = (c[1] - a[1]) / l; b.tint = [0.95, 0.92, 0.86]; b.box((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, -2, 2.02, l / 2, 0.3, ux, uz, 4); b.tint = [1.08, 1.05, 0.98]; b.box((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, 0.0, 0.1, l / 2 + 0.05, 0.36, ux, uz, 4); });
     rim(LAKE, (a, c) => toShore(...a)[1] < 1.5 && toShore(...c)[1] < 1.5 && toShore(...a)[0] > -2 && toShore(...c)[0] > -2); rim(ZELIHA, () => false);
-    b.tint = [0.42, 0.45, 0.36]; b.flat(LAKE, -1.75, 4); b.flat(ZELIHA, -1.75, 4); b.tint = [1, 0.98, 0.93]; for (let i = 0; i < 7; i++) b.box(gs.x0 + ((i + 0.5) * (gs.x1 - gs.x0)) / 7, (gs.z0 + gs.z1) / 2, -0.1, 0.1 + (COURT * (i + 1)) / 7, (gs.x1 - gs.x0) / 14, (gs.z1 - gs.z0) / 2, 1, 0, 4); b.tint = [0.95, 0.88, 0.74]; for (const [z0, z1] of [[-19.7, gs.z0], [gs.z1, -11.7]]) b.box(gs.x1 + 0.2, (z0 + z1) / 2, -0.2, COURT + 0.2, 0.2, (z1 - z0) / 2, 1, 0, 4); for (const z of [gs.z0 - 0.2, gs.z1 + 0.2]) b.box((gs.x0 + gs.x1) / 2, z, -0.2, COURT + 0.55, (gs.x1 - gs.x0) / 2, 0.2, 1, 0, 4);
+    b.tint = [0.2, 0.24, 0.13]; b.flat(LAKE, -1.75, 4); b.flat(ZELIHA, -1.75, 4); b.tint = [1, 0.98, 0.93]; for (let i = 0; i < 7; i++) b.box(gs.x0 + ((i + 0.5) * (gs.x1 - gs.x0)) / 7, (gs.z0 + gs.z1) / 2, -0.1, 0.1 + (COURT * (i + 1)) / 7, (gs.x1 - gs.x0) / 14, (gs.z1 - gs.z0) / 2, 1, 0, 4); b.tint = [0.95, 0.88, 0.74]; for (const [z0, z1] of [[-19.7, gs.z0], [gs.z1, -11.7]]) b.box(gs.x1 + 0.2, (z0 + z1) / 2, -0.2, COURT + 0.2, 0.2, (z1 - z0) / 2, 1, 0, 4); for (const z of [gs.z0 - 0.2, gs.z1 + 0.2]) b.box((gs.x0 + gs.x1) / 2, z, -0.2, COURT + 0.55, (gs.x1 - gs.x0) / 2, 0.2, 1, 0, 4);
     return { mat, ground, up, walls: b.geo() };
   }, [m]);
   return <group><mesh geometry={o.ground} material={o.mat} receiveShadow /><mesh geometry={o.up} material={o.mat} receiveShadow /><mesh geometry={o.walls} material={m.stone} receiveShadow castShadow /></group>;
@@ -72,11 +72,11 @@ const FRAG = `uniform vec3 color; uniform sampler2D tDiffuse; uniform sampler2D 
 void main(){ vec2 p = vP.xz; vec3 V = normalize(vV); float dist = length(vV);
 vec2 n = texture2D(uN, p*.11 + uT*vec2(.011,.007)).xy + texture2D(uN, p*.31 - uT*vec2(.017,.012)).xy + .6*texture2D(uN, p*.83 + uT*vec2(-.02,.028)).xy - 1.3;
 float calm = .5 + .5*texture2D(uN, p*.013 + uT*.002).x; n *= .85*(.45+.75*calm); vec3 N = normalize(vec3(n.x*.42, 1., n.y*.42));
-float F = .035 + .965*pow(1.-max(dot(N,V),0.),5.); F = clamp(F*1.25+.06, 0., .92);
+float F = .035 + .965*pow(1.-max(dot(N,V),0.),5.); F = clamp(F*1.1+.04, 0., .55);
 vec3 R = reflect(-V,N); vec3 sky = mix(vec3(.70,.78,.84), vec3(.30,.47,.68), clamp(R.y*1.4,0.,1.));
 vec4 uv = vUv4; uv.xy += n*uv.w*vec2(.028,.075)*(.5+1./(1.+dist*.06)); vec3 rf = mix(sky, texture2DProj(tDiffuse, uv).rgb, uR);
-vec3 body = mix(uDeep, color, .5+.5*calm*.6 + n.x*.12); vec3 c = mix(body, rf, F); vec3 H = normalize(V+uSun); c += vec3(1.,.93,.8)*pow(max(dot(N,H),0.),420.)*2.4;
-gl_FragColor = vec4(c, clamp(.42 + F*.75 + smoothstep(3.,24.,dist)*.42, 0., 1.));
+vec3 body = mix(uDeep, color, .5+.5*calm*.6 + n.x*.12); vec3 c = mix(body, mix(vec3(dot(rf,vec3(.3,.6,.1))),rf,.6)*vec3(.86,.9,.68), F); vec3 H = normalize(V+uSun); c += vec3(1.,.93,.8)*pow(max(dot(N,H),0.),420.)*2.4;
+gl_FragColor = vec4(c, clamp(.66 + F*.6 + smoothstep(4.,20.,dist)*.34, 0., 1.));
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 #include <fog_fragment>
@@ -86,7 +86,7 @@ export function Water({ tier }: { tier: Tier }) {
   const xr = useXr((x) => x.on), n = useMemo(() => canvasTex(256, 256, (g, r) => { const im = g.createImageData(256, 256), h = new Float32Array(65536), w = Array.from({ length: 26 }, () => { const a = r() * 6.283, k = 1 + floor(r() * 9); return [Math.round(cos(a) * k), Math.round(sin(a) * k), r() * 6.283, 1 / (1 + k * 0.6)]; }); for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { let v = 0; for (const [a, b, c, d] of w) v += sin(((x * a + y * b) / 256) * 2 * PI + c) * d; h[y * 256 + x] = v; } for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const i = y * 256 + x, dx = h[y * 256 + ((x + 1) & 255)] - h[y * 256 + ((x + 255) & 255)], dz = h[((y + 1) & 255) * 256 + x] - h[((y + 255) & 255) * 256 + x]; im.data[i * 4] = 128 + dx * 105; im.data[i * 4 + 1] = 128 + dz * 105; im.data[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); }, false, 12), []);
   const list = useMemo(() => [LAKE, ZELIHA].map((p) => { const s = new THREE.Shape(p.map(([x, z]) => new THREE.Vector2(x, -z))), size = tier === 'high' ? 1024 : 512;
     const r = new Reflector(new THREE.ShapeGeometry(s), { textureWidth: size, textureHeight: size, clipBias: 0.02, multisample: 0, shader: { name: 'UrfaSu', uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uN: { value: null }, uT: { value: 0 }, uR: { value: 1 }, uSun: { value: new THREE.Vector3() }, uDeep: { value: new THREE.Color() } }, vertexShader: VERT, fragmentShader: FRAG } });
-    const mt = r.material as THREE.ShaderMaterial; mt.uniforms.color.value = new THREE.Color('#547f6c'); mt.uniforms.uDeep.value = new THREE.Color('#2f5548'); mt.uniforms.uN.value = n; mt.uniforms.uSun.value = SUN_DIR; mt.fog = true; mt.transparent = true; mt.depthWrite = false; r.rotation.x = -PI / 2; r.position.y = WATER_Y; return { r, mt, full: r.onBeforeRender }; }), [n, tier]);
+    const mt = r.material as THREE.ShaderMaterial; mt.uniforms.color.value = new THREE.Color('#74824a'); mt.uniforms.uDeep.value = new THREE.Color('#4b5a31'); mt.uniforms.uN.value = n; mt.uniforms.uSun.value = SUN_DIR; mt.fog = true; mt.transparent = true; mt.depthWrite = false; r.rotation.x = -PI / 2; r.position.y = WATER_Y; return { r, mt, full: r.onBeforeRender }; }), [n, tier]);
   useEffect(() => { const flat = xr || tier === 'low'; for (const q of list) { q.r.onBeforeRender = flat ? () => undefined : q.full; q.mt.uniforms.uR.value = flat ? 0 : 1; } }, [list, xr, tier]);
   useEffect(() => () => list.forEach((q) => { q.r.geometry.dispose(); (q.r as unknown as { dispose: () => void }).dispose(); }), [list]);
   // uzaktaki göl için yansıma çizilmez
@@ -128,7 +128,7 @@ export function throwFeed(from: P3, to: V2, now: number) { feed.at = to; feed.un
 /** Aynzeliha kıyısından kaledeki sütunlara bakış açık kalsın */
 const clearView = (x: number, z: number) => { const t = (z - 118) / 145; return x > 81.5 - 78 * t - 9 && x < 81.5 - 55 * t + 9; };
 export function Trees({ tier, terrain }: { tier: Tier; terrain: (x: number, z: number) => number }) {
-  const o = useMemo(() => { const low = tier === 'low', mat = leafMat(), specs = [PLANE, CYPRESS, PINE], near = specs.map((s, i) => makeTree(s, low ? 90 : i ? 150 : 230, 5 + i)), far = specs.map((s, i) => makeTree(s, 34, 5 + i)), O = new THREE.Object3D(), c = new THREE.Color(), r = rng(91);
+  const o = useMemo(() => { const low = tier === 'low', mat = leafMat(), specs = [PLANE, CYPRESS, PINE].map((s) => ({ ...s, card: s.card * 0.72 })), near = specs.map((s, i) => makeTree(s, low ? 140 : i ? 270 : 420, 5 + i)), far = specs.map((s, i) => makeTree(s, low ? 64 : 112, 5 + i)), O = new THREE.Object3D(), c = new THREE.Color(), r = rng(91);
     const all = TREES.map((t) => ({ ...t, y: (floorAt(t.x, t.z) ?? 0) - 0.05, bg: false })); const add = (x: number, z: number, s: number, k: 0 | 1 | 2) => all.push({ x, z, s, k, rot: r() * 6.28, y: terrain(x, z) - 0.2, bg: true });
     for (let i = 0; i < (low ? 160 : 420); i++) { const x = -260 + r() * 560, z = 142 + r() * 75, u = r(); if (z > 178 + 20 * sin(x * 0.02) || clearView(x, z)) continue; add(x, z, 0.7 + r() * 0.5, u < 0.55 ? 0 : u < 0.8 ? 2 : 1); }
     for (let i = 0; i < (low ? 60 : 150); i++) { const q = r(), x = q < 0.5 ? 134 + r() * 60 : -180 + r() * 98, z = 20 + r() * 125, u = r(); if (inPoly(LIMIT, x, z)) continue; add(x, z, 0.7 + r() * 0.5, u < 0.6 ? 0 : u < 0.8 ? 1 : 2); } for (const [x, z] of [[134, -24], [134, -8], [134, 8], [-88, -18], [-86, 2], [-90, 14]] as V2[]) add(x, z, 0.8, 0);
@@ -169,7 +169,7 @@ export function Furniture({ m }: { m: Mats }) {
     // çay evi
     st.box(39.4, 149.6, -0.2, 4.1, 10.7, 6, 1, 0.05, 4); pl.box(39.4, 149.6, 3.9, 0.25, 10.95, 6.25, 1, 0.05, 4, true);
     // Urfa Adamı'nın durduğu kaide ve taş levha
-    pl.tint = [0.72, 0.68, 0.6]; pl.box(113, 22.4, 0, 0.35, 1.25, 0.85, 1, 0, 4); st.tint = [0.74, 0.7, 0.62]; st.box(113, 21.9, 0.35, 2.2, 0.62, 0.16, 1, 0, 4);
+    pl.tint = [0.72, 0.68, 0.6]; pl.box(113, 22.4, 0, 0.35, 1.25, 0.85, 1, 0, 4); pl.box(113, 21.66, 0.35, 2.2, 0.62, 0.12, 1, 0, 4);
     // gezinti sınırı: alçak taş babalar ve zincir
     pl.tint = [0.86, 0.82, 0.74]; LIMIT.forEach((a, i) => { const c = LIMIT[(i + 1) % LIMIT.length], l = hypot(c[0] - a[0], c[1] - a[1]), n = max(1, Math.round(l / 2.6)); if (a[1] < -18 && c[1] < -18 && a[0] < 100) return; for (let j = 0; j < n; j++) { const x = a[0] + ((c[0] - a[0]) * j) / n, z = a[1] + ((c[1] - a[1]) * j) / n, x2 = a[0] + ((c[0] - a[0]) * (j + 1)) / n, z2 = a[1] + ((c[1] - a[1]) * (j + 1)) / n; if (BOXES.some((b) => boxDist(b, x, z) < 0.3)) continue; pl.lathe(x, z, [[0.15, -0.05], [0.13, 0.66], [0.16, 0.7], [0.12, 0.82], [0.0001, 0.88]], 8, 4); const d = l / n; for (let q = 0; q < 6; q++) { const s = (q + 0.5) / 6, yy = 0.62 - 0.2 * 4 * s * (1 - s); k.metal.box(x + (x2 - x) * s, z + (z2 - z) * s, yy, 0.025, d / 13, 0.012, (c[0] - a[0]) / l, (c[1] - a[1]) / l, 2, true); } } });
     // doğu meydanındaki çiçeklik

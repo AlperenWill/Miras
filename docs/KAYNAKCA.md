@@ -829,6 +829,11 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 ### Balıklıgöl (Şanlıurfa)
 
 - [Vikipedi (TR) — Balıklıgöl](https://tr.wikipedia.org/wiki/Bal%C4%B1kl%C4%B1g%C3%B6l)
+- [EBA Okul Dışı Öğrenme — Rızvaniye Camii](https://okuldisiogrenme.eba.gov.tr/mekan-detay/rizvaniye-camii-7553)
+- [Kültür Portalı — Halil-ür Rahman Camii](https://www.kulturportali.gov.tr/turkiye/sanliurfa/gezilecekyer/halil-ur-rahman-camii--doseme-camii-)
+- [Kültür Portalı — Urfa Kalesi](https://www.kulturportali.gov.tr/turkiye/sanliurfa/gezilecekyer/urfa-kalesi-)
+- [ŞURKAV — Urfa Kalesi](https://www.surkav.org.tr/kategori/50/urfa-kalesi)
+- [Turkiye Routes — Halil-urrahman Mosque](https://www.turkiyeroutes.com/historical/halil-urrahman-mosque)
 - [Şanlıurfa Kültür Atlası — Rızvaniye Camii ve Medresesi](https://www.urfakulturatlasi.com.tr/envanter/detay/rizvaniye-camii-ve-medresesi)
 - [Şanlıurfa Kültür Atlası — Halilürrahman Camii](https://www.urfakulturatlasi.com.tr/envanter/detay/halil-ur-rahman-camii)
 - [EBA İl İl Türkiye Ansiklopedisi — kaledeki sütunlar](https://f.eba.gov.tr/flippingbook/04-ansiklopediler/04-ansiklopediler-ansiklopediler-il-il-tu-rkiye2/files/assets/basic-html/page162.html)

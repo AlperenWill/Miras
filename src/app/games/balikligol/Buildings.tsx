@@ -8,11 +8,11 @@ import { Buf, archDrop, archFrame, face, type Arch, type Frame, type Hole, type 
 import { ARCADES, COURT, COURTYARD, EAST_ARC, FT, HALIL, HALL, KIOSK, MINARET, MOSQUE_COLS, PORCH_COLS, ROW, SHORE, WATER_Y, WEST, at, hal, type V2 } from './site';
 import type { Mats } from './mats';
 
-const SC = 4, PI = Math.PI, C0: P3 = [1, 1, 1], CREAM: P3 = [0.8, 0.69, 0.52], PALE: P3 = [0.86, 0.79, 0.66], DARK: P3 = [0.27, 0.23, 0.2], ASH: P3 = [0.62, 0.57, 0.49];
+const SC = 4, PI = Math.PI, C0: P3 = [1, 1, 1], CREAM: P3 = [0.8, 0.69, 0.52], PALE: P3 = [0.86, 0.79, 0.66], ASH: P3 = [0.62, 0.57, 0.49];
 const { hypot, sin, cos, min, max } = Math;
 /** Malzeme başına tek ağ */
 class Kit {
-  stone = new Buf(true); inner = new Buf(true); plain = new Buf(true); win = new Buf(); door = new Buf(); lead = new Buf(); metal = new Buf(); wood = new Buf(); lattice = new Buf(); dark = new Buf(); light = new Buf(); carpet = new Buf(); paving = new Buf(true);
+  stone = new Buf(true); inner = new Buf(true); plain = new Buf(true); win = new Buf(); door = new Buf(); lead = new Buf(); water = new Buf(); metal = new Buf(); wood = new Buf(); lattice = new Buf(); dark = new Buf(); light = new Buf(); carpet = new Buf(); paving = new Buf(true);
   tint(c: P3) { this.stone.tint = c; this.plain.tint = c; return this; }
 }
 const flip = (f: Frame, d: number): Frame => ({ o: [f.o[0] - f.n[0] * d, f.o[1] - f.n[1] * d], u: f.u, n: [-f.n[0], -f.n[1]] });
@@ -47,12 +47,13 @@ function grille(k: Kit, f: Frame, c: number, y0: number, w: number, h: number, d
 const door = (k: Kit, f: Frame, c: number, y0: number, w: number, h: number, d: number) => panel(k.door, f, c - w / 2, c + w / 2, y0, y0 + h, d, [0, 0, 1, 0, 1, 1, 0, 1]);
 
 /* ---------- dalgalı tepelik (kıyı revaklarının üstündeki kaş biçimli dişler) ---------- */
-const CREST: V2[] = [[0.74, 0], [0.74, 0.07], [0.6, 0.075], [0.6, 0.2], [0.5, 0.25], [0.45, 0.33], [0.43, 0.44], [0.34, 0.5], [0.29, 0.62], [0.2, 0.68], [0.12, 0.72], [0.09, 0.78], [0, 0.8]];
-function crest(b: Buf, f: Frame, c: number, y: number, w: number, th: number, off: number) {
-  const k = w / 1.48, L = [...CREST.map(([x, h]): V2 => [-x * k, h]), ...CREST.slice(0, -1).reverse().map(([x, h]): V2 => [x * k, h])], n: P3 = [f.n[0], 0, f.n[1]], m: P3 = [-f.n[0], 0, -f.n[1]];
+const CREST: V2[] = [[0.62, 0], [0.63, 0.12], [0.61, 0.21], [0.55, 0.28], [0.45, 0.31], [0.42, 0.31], [0.42, 0.38], [0.39, 0.48], [0.31, 0.56], [0.2, 0.61], [0.12, 0.65], [0.06, 0.72], [0, 0.8]];
+function crest(b: Buf, f: Frame, c: number, y: number, w: number, th: number, off: number, hs = 1) {
+  const k = w / 1.48, L = [...CREST.map(([x, h]): V2 => [-x * k, h * hs]), ...CREST.slice(0, -1).reverse().map(([x, h]): V2 => [x * k, h * hs])], n: P3 = [f.n[0], 0, f.n[1]], m: P3 = [-f.n[0], 0, -f.n[1]];
   for (const [d, q] of [[off, n], [off - th, m]] as [number, P3][]) for (let i = 1; i < L.length; i++) b.quad(pt(f, c + L[i - 1][0], y, d), pt(f, c + L[i][0], y, d), pt(f, c + L[i][0], y + L[i][1], d), pt(f, c + L[i - 1][0], y + L[i - 1][1], d), q, [L[i - 1][0] / SC, 0, L[i][0] / SC, 0, L[i][0] / SC, L[i][1] / SC, L[i - 1][0] / SC, L[i - 1][1] / SC]);
   for (let i = 1; i < L.length; i++) { const dx = L[i][0] - L[i - 1][0], dy = L[i][1] - L[i - 1][1]; b.quad(pt(f, c + L[i - 1][0], y + L[i - 1][1], off), pt(f, c + L[i][0], y + L[i][1], off), pt(f, c + L[i][0], y + L[i][1], off - th), pt(f, c + L[i - 1][0], y + L[i - 1][1], off - th), [-dy * f.u[0], dx + 0.01, -dy * f.u[1]], [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); }
-  const p = pt(f, c, 0, off - th / 2); for (const [q, r] of [[0.84, 0.09], [0.97, 0.055]]) b.lathe(p[0], p[2], [[0.0001, y + q - r], [r, y + q], [0.0001, y + q + r]], 7, SC);
+  // tepede ön ve arka yüzde birer küçük çiçek
+  if (hs < 1) return; for (const d of [off - 0.07, off - th + 0.07]) { const p = pt(f, c, 0, d); for (const [e, q, r] of [[0, 0.82, 0.075], [-0.09, 0.87, 0.05], [0.09, 0.87, 0.05], [0, 0.95, 0.055]]) b.lathe(p[0] + f.u[0] * e, p[2] + f.u[1] * e, [[0.0001, y + q - r], [r, y + q], [0.0001, y + q + r]], 6, SC); }
 }
 /** Sütunlu kıyı revağı: yuvarlak kemerler, gergi demirleri, dalgalı tepelik */
 function lakeArcade(k: Kit, f: Frame, s0: number, s1: number, n: number, pier: number, y: number) {
@@ -61,7 +62,7 @@ function lakeArcade(k: Kit, f: Frame, s0: number, s1: number, n: number, pier: n
   holes.forEach((h) => { archFrame(k.plain, f, h, sp, 0.16, 0.05, SC); archFrame(k.plain, flip(f, th), h, sp, 0.16, 0.05, SC); });
   for (const g of [f, flip(f, th)]) bar(k.plain, g, s0, s1, top - 0.12, top, -0.01, 0.07);
   for (let i = 0; i <= n; i++) { const p = pt(f, s0 + i * bay, 0, -th / 2); if (i === 0 || i === n || (pier && i % pier === 0)) { k.stone.tint = C0; const e = i === 0 || i === n ? 0.3 : 0.42; k.stone.box(p[0], p[2], y, sp - y + 0.01, e, th / 2, f.u[0], f.u[1], SC); } else { k.plain.tint = PALE; column(k.plain, p[0], p[2], y, sp - y); }
-    crest(k.plain, f, s0 + i * bay, top, bay / 2, 0.24, -0.08); if (i < n) crest(k.plain, f, s0 + (i + 0.5) * bay, top, bay / 2, 0.24, -0.08); }
+    k.plain.tint = CREAM; crest(k.plain, f, s0 + i * bay, top, bay / 2, th, 0); if (i < n) crest(k.plain, f, s0 + (i + 0.5) * bay, top, bay / 2, th, 0); }
   // kilit taşından sarkan yaprak süs
   k.plain.tint = PALE; const R = (bay - 0.34) / 2, leaf: V2[] = [[0, -0.2], [0.09, -0.12], [0.17, -0.13], [0.16, -0.03], [0.24, 0.04], [0.13, 0.1], [0, 0.14]];
   for (const h of holes) for (const g of [f, flip(f, th)]) for (const e of [-1, 1]) for (let i = 1; i < leaf.length; i++) { const L = (q: V2) => pt(g, h.c + e * q[0], sp + R + 0.02 + q[1], 0.085), n: P3 = [g.n[0], 0, g.n[1]], o = pt(g, h.c, sp + R, 0.12); k.plain.quad(o, L(leaf[i - 1]), L(leaf[i]), o, n, [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); }
@@ -70,7 +71,7 @@ function lakeArcade(k: Kit, f: Frame, s0: number, s1: number, n: number, pier: n
 
 /* ===================== Rızvaniye Camii ===================== */
 const SF: Frame = { o: at(0, FT), u: SHORE.u, n: SHORE.n }, LEDGE = -0.15;
-const TOP = 8.3, DOMES = [97.32, 102.45, 107.58];
+const SOFT: P3 = [0.52, 0.42, 0.34], TOP = 8.3, DOMES = [97.32, 102.45, 107.58];
 function mosque(k: Kit) {
   const [m0, m1] = ROW.mosque, H = HALL, P = (s: number, t: number) => at(s, t), y0 = WATER_Y - 1;
   // göle bakan cephe: ikişer ikişer uzun kemerli nişler, altta pencere; üstte küçük pencereler
@@ -85,12 +86,12 @@ function mosque(k: Kit) {
   const N: Frame = { o: P(0, tb), u: SHORE.u, n: [-SHORE.n[0], -SHORE.n[1]] }, dh: Hole = { c: H.doorS, w: H.doorHw * 2, y0: COURT, h: 2.55, kind: 'sivri' };
   face(k.stone, N, m0, m1, 0.4, TOP, [{ c: 98.4, w: 1, y0: 2.1, h: 1.8, kind: 'düz' }, dh, { c: 105.7, w: 1, y0: 2.1, h: 1.8, kind: 'düz' }], H.wall, undefined, SC); for (const c of [98.4, 105.7]) grille(k, N, c, 2.15, 0.96, 1.7, -0.2);
   // kuzey kapısı: iki renkli taş örgü ve açık duran ahşap kanatlar
-  for (let i = 0; i < 9; i++) { k.plain.tint = i % 2 ? DARK : PALE; for (const e of [-1, 1]) bar(k.plain, N, H.doorS + e * 0.95 - 0.2, H.doorS + e * 0.95 + 0.2, COURT + i * 0.2, COURT + (i + 1) * 0.2, 0, 0.06); }
+  for (let i = 0; i < 9; i++) { k.plain.tint = i % 2 ? SOFT : PALE; for (const e of [-1, 1]) bar(k.plain, N, H.doorS + e * (H.doorHw + 0.18) - 0.175, H.doorS + e * (H.doorHw + 0.18) + 0.175, COURT + i * 0.2, COURT + (i + 1) * 0.2, 0, 0.1); }
   k.tint(PALE); archFrame(k.plain, N, { ...dh, w: dh.w + 0.02 }, COURT, 0.34, 0.08, SC);
   for (const e of [-1, 1]) { const p = pt(N, H.doorS + e * (H.doorHw - 0.04), 0, -H.wall - 0.34); k.door.box(p[0], p[2], COURT, 2.1, 0.03, 0.36, SHORE.u[0], SHORE.u[1], 2.1); }
   // çatı, silme, kubbeler
   const body: V2[] = [P(m0, FT), P(m1, FT), P(m1, tb), P(m0, tb)]; k.plain.tint = ASH; k.plain.flat(body, TOP, SC); k.tint(CREAM); cornice(k.plain, body, TOP + 0.06, 0.18, 0.34);
-  DOMES.forEach((s, i) => { const [x, z] = P(s, (FT + tb) / 2), r = 2.4, rot = Math.atan2(SHORE.n[0], SHORE.n[1]) + PI / 8; k.stone.tint = C0; prism(k.stone, x, z, 8, r * 1.09, r * 1.07, TOP, TOP + 0.95 + (i === 1 ? 0.12 : 0), rot); k.plain.tint = CREAM; prism(k.plain, x, z, 8, r * 1.14, r * 1.14, TOP + 0.95, TOP + 1.07, rot); k.plain.tint = ASH; k.plain.lathe(x, z, [[r * 1.14, TOP + 1.07], [r, TOP + 1.12]], 24, SC); k.stone.tint = [0.78, 0.75, 0.7]; k.stone.lathe(x, z, domeProf(r, 2.35, TOP + 1.08), 28, SC); alem(k, x, z, TOP + 3.38); });
+  DOMES.forEach((s, i) => { const [x, z] = P(s, (FT + tb) / 2), r = 2.5, rot = Math.atan2(SHORE.n[0], SHORE.n[1]) + PI / 8; k.stone.tint = C0; prism(k.stone, x, z, 8, r * 1.02, r * 1.02, TOP, TOP + 0.62 + (i === 1 ? 0.08 : 0), rot); k.plain.tint = CREAM; prism(k.plain, x, z, 8, r * 1.07, r * 1.07, TOP + 0.6, TOP + 0.74, rot); k.plain.tint = ASH; k.plain.lathe(x, z, [[r * 1.07, TOP + 0.74], [r, TOP + 0.8]], 24, SC); k.stone.tint = [0.8, 0.72, 0.64]; k.stone.lathe(x, z, domeProf(r, 2.55, TOP + 0.76), 28, SC); alem(k, x, z, TOP + 3.26); });
   // son cemaat yeri: revak, üstünde üç küçük kubbe
   const tp = H.porch, PF: Frame = { o: P(0, tp), u: SHORE.u, n: [-SHORE.n[0], -SHORE.n[1]] }, sup = [m0 + 0.6, 96.7, 100.5, 104.4, MINARET.s - 1.6], spr = COURT + 2.35, pt1 = COURT + 4.55, ph: Hole[] = sup.slice(1).map((b, i) => { const a = sup[i], w = b - a - 0.34; return { c: (a + b) / 2, w, y0: spr, h: min(1.62, w * 0.55), kind: w > 2 ? 'sivri' : 'yuvarlak' } as Hole; });
   ph[0].h = ph[0].w / 2; k.tint(C0); wall(k.stone, PF, m0, MINARET.s - 1.5, spr, pt1, ph, 0.5); wall(k.stone, PF, m0, m0 + 0.62, COURT - 0.6, spr, [], 0.5); k.tint(CREAM); ph.forEach((h) => archFrame(k.plain, PF, h, spr, 0.14, 0.05, SC));
@@ -101,22 +102,27 @@ function mosque(k: Kit) {
   minaret(k); hall(k);
 }
 function minaret(k: Kit) {
-  const [x, z] = at(MINARET.s, MINARET.t), u = SHORE.u, rot = Math.atan2(SHORE.n[0], SHORE.n[1]), n = 12; k.tint(C0);
-  k.stone.box(x, z, 0.4, 5.3, 1.62, 1.62, u[0], u[1], SC); k.plain.tint = CREAM; k.plain.box(x, z, 5.7, 0.16, 1.7, 1.7, u[0], u[1], SC, true);
-  // kareden çokgene geçiş: köşe üçgenleri
-  const y1 = 5.86, y2 = 7.5, sq = Array.from({ length: n }, (_, i) => { const a = rot + ((i + 0.5) / n) * 2 * PI, c = Math.abs(cos(a - rot)), s = Math.abs(sin(a - rot)), q = 1.6 / max(c, s); return [x + sin(a) * q, z + cos(a) * q] as V2; });
-  for (let i = 0; i < n; i++) { const a = rot + ((i + 0.5) / n) * 2 * PI, b = rot + ((i + 1.5) / n) * 2 * PI, p = sq[i], q = sq[(i + 1) % n], m = (a + b) / 2, r = 1.24; k.stone.quad([p[0], y1, p[1]], [q[0], y1, q[1]], [x + sin(b) * r, y2, z + cos(b) * r], [x + sin(a) * r, y2, z + cos(a) * r], [sin(m), 0.25, cos(m)], [i * 0.18, y1 / SC, (i + 1) * 0.18, y1 / SC, (i + 1) * 0.18, y2 / SC, i * 0.18, y2 / SC]); }
-  k.plain.lathe(x, z, [[1.24, y2 - 0.02], [1.36, y2 + 0.05], [1.36, y2 + 0.16], [1.22, y2 + 0.24]], n * 2, SC);
-  const r0 = rot + PI / n; prism(k.stone, x, z, n, 1.21, 1.06, y2 + 0.2, 18.5, r0); k.plain.lathe(x, z, [[1.07, 18.3], [1.16, 18.4], [1.16, 18.55], [1.07, 18.65]], 24, SC); prism(k.stone, x, z, n, 1.06, 1.05, 18.6, 19.4, r0);
+  const [x, z] = at(MINARET.s, MINARET.t), u = SHORE.u, rot = Math.atan2(SHORE.n[0], SHORE.n[1]), n = 12, D = 2.1; k.tint(C0);
+  // kare kaide caminin saçağına kadar yükselir
+  const y1 = 7.35, y2 = 9.5, hb = 1.66, rs = 1.24; k.stone.box(x, z, 0.4, y1 - 0.4, hb, hb, u[0], u[1], SC);
+  // kareden çokgene kavisli (omuzlu) geçiş, köşelerde istiridye biçimli dilimler
+  const sq = (a: number) => hb / max(Math.abs(cos(a - rot)), Math.abs(sin(a - rot))), M = 48, J = 7;
+  const ring = (i: number, j: number): P3 => { const a = rot + (i / M) * 2 * PI, t = j / J, e = Math.sqrt(1 - t * t * 0.985), q = rs + (min(sq(a), hb * 1.16) - rs) * e; return [x + sin(a) * q, y1 + (y2 - y1) * t, z + cos(a) * q]; };
+  for (let i = 0; i < M; i++) for (let j = 0; j < J; j++) { const a = rot + ((i + 0.5) / M) * 2 * PI, A = ring(i, j), B = ring(i + 1, j), C = ring(i + 1, j + 1), E = ring(i, j + 1); k.stone.quad(A, B, C, E, [sin(a), 0.12 + (j / J) * 0.8, cos(a)], [(i * 0.23) / SC, A[1] / SC, ((i + 1) * 0.23) / SC, A[1] / SC, ((i + 1) * 0.23) / SC, C[1] / SC, (i * 0.23) / SC, C[1] / SC]); }
+  k.plain.tint = CREAM; for (let c = 0; c < 4; c++) { const a = rot + PI / 4 + (c * PI) / 2, px = (r: number, o = 0): V2 => [x + sin(a) * r + cos(a) * o, z + cos(a) * r - sin(a) * o], N = 9, tip = px(hb * 1.4), L = (i: number, r: number, y: number): P3 => { const t = (i / N - 0.5) * PI * 0.94, q = px(1.52 + cos(t) * r, sin(t) * r * 1.25); return [q[0], y, q[1]]; };
+    k.stone.lathe(...px(hb * 1.16), [[0.5, y1 - 0.02], [0.0001, y1 + 0.01]], 10, SC);
+    for (let i = 0; i < N; i++) { const m = a + ((i + 0.5) / N - 0.5) * PI * 0.94, sh = i % 2 ? 0.94 : 1; k.plain.tint = [CREAM[0] * sh, CREAM[1] * sh, CREAM[2] * sh]; const nn: P3 = [sin(m), -0.35, cos(m)], T: P3 = [tip[0], y1 - 0.02, tip[1]]; k.plain.quad(T, T, L(i + 1, 0.66, y1 + 0.98), L(i, 0.66, y1 + 0.98), nn, [0, 0, 0.1, 0, 0.1, 0.2, 0, 0.2]); k.plain.quad(L(i, 0.66, y1 + 0.98), L(i + 1, 0.66, y1 + 0.98), L(i + 1, 0.7, y1 + 1.1), L(i, 0.7, y1 + 1.1), [sin(m), 0, cos(m)], [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); const c0 = px(1.0); k.plain.quad(L(i, 0.7, y1 + 1.1), L(i + 1, 0.7, y1 + 1.1), [c0[0], y1 + 1.5, c0[1]], [c0[0], y1 + 1.5, c0[1]], [sin(a) * 0.4, 1, cos(a) * 0.4], [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); } }
+  k.plain.tint = CREAM; k.plain.lathe(x, z, [[1.24, y2 - 0.06], [1.38, y2 + 0.03], [1.38, y2 + 0.16], [1.22, y2 + 0.26]], n * 2, SC);
+  const r0 = rot + PI / n; prism(k.stone, x, z, n, 1.21, 1.06, y2 + 0.2, 18.5 + D, r0); k.plain.lathe(x, z, [[1.07, 18.3 + D], [1.16, 18.4 + D], [1.16, 18.55 + D], [1.07, 18.65 + D]], 24, SC); prism(k.stone, x, z, n, 1.06, 1.05, 18.6 + D, 19.4 + D, r0);
   // mukarnaslı şerefe altı: kademe kademe taşan küçük konsollar
-  for (let j = 0; j < 4; j++) { const y = 19.3 + j * 0.34, r = 1.12 + j * 0.19, m = 18; k.plain.tint = j % 2 ? CREAM : PALE; k.plain.lathe(x, z, [[r - 0.08, y], [r, y + 0.2], [r + 0.02, y + 0.34]], 24, SC); for (let i = 0; i < m; i++) { const a = ((i + (j % 2) * 0.5) / m) * 2 * PI; k.plain.box(x + sin(a) * (r + 0.05), z + cos(a) * (r + 0.05), y + 0.08, 0.26, 0.09, 0.08, cos(a), -sin(a), SC, true); } }
-  k.plain.tint = CREAM; k.plain.lathe(x, z, [[1.72, 20.66], [2.0, 20.72], [2.0, 20.86], [0.9, 20.87]], 24, SC);
-  for (let i = 0; i < 16; i++) { const a = rot + (i / 16) * 2 * PI, b = rot + ((i + 1) / 16) * 2 * PI, r = 1.93, m = (a + b) / 2, A: P3 = [x + sin(a) * r, 0, z + cos(a) * r], B: P3 = [x + sin(b) * r, 0, z + cos(b) * r]; for (const s of [1, -1]) k.lattice.quad([A[0], 20.86, A[2]], [B[0], 20.86, B[2]], [B[0], 21.78, B[2]], [A[0], 21.78, A[2]], [sin(m) * s, 0, cos(m) * s], [0, 0, 0.8, 0, 0.8, 1, 0, 1]); }
-  k.plain.lathe(x, z, [[1.86, 21.74], [2.02, 21.76], [2.02, 21.9], [1.86, 21.92], [1.84, 21.74]], 16, SC);
-  prism(k.stone, x, z, n, 0.86, 0.82, 20.86, 25.2, r0); k.plain.lathe(x, z, [[0.82, 25.05], [1.0, 25.25], [1.0, 25.42], [0.86, 25.5], [0.42, 27.0], [0.09, 28.1], [0.0001, 28.15]], 20, SC); alem(k, x, z, 28, 1.05);
-  for (const [y, a] of [[10.6, 0], [14.6, 0], [17.2, PI / 2], [12.5, -PI / 2], [24.2, 0]]) { const r = y > 20 ? 0.86 : 1.17, q = rot + a; k.dark.box(x + sin(q) * r, z + cos(q) * r, y, 0.62, 0.09, 0.04, cos(q), -sin(q), SC); }
+  for (let j = 0; j < 4; j++) { const y = 19.3 + D + j * 0.34, r = 1.12 + j * 0.19, m = 18; k.plain.tint = j % 2 ? CREAM : PALE; k.plain.lathe(x, z, [[r - 0.08, y], [r, y + 0.2], [r + 0.02, y + 0.34]], 24, SC); for (let i = 0; i < m; i++) { const a = ((i + (j % 2) * 0.5) / m) * 2 * PI; k.plain.box(x + sin(a) * (r + 0.05), z + cos(a) * (r + 0.05), y + 0.08, 0.26, 0.09, 0.08, cos(a), -sin(a), SC, true); } }
+  k.plain.tint = CREAM; k.plain.lathe(x, z, [[1.72, 20.66 + D], [2.0, 20.72 + D], [2.0, 20.86 + D], [0.9, 20.87 + D]], 24, SC);
+  for (let i = 0; i < 16; i++) { const a = rot + (i / 16) * 2 * PI, b = rot + ((i + 1) / 16) * 2 * PI, r = 1.93, m = (a + b) / 2, A: V2 = [x + sin(a) * r, z + cos(a) * r], B: V2 = [x + sin(b) * r, z + cos(b) * r], lo = 20.86 + D, hi = 21.78 + D; for (const s of [1, -1]) k.lattice.quad([A[0], lo, A[1]], [B[0], lo, B[1]], [B[0], hi, B[1]], [A[0], hi, A[1]], [sin(m) * s, 0, cos(m) * s], [0, 0, 0.8, 0, 0.8, 1, 0, 1]); }
+  k.plain.lathe(x, z, [[1.86, 21.74 + D], [2.02, 21.76 + D], [2.02, 21.9 + D], [1.86, 21.92 + D], [1.84, 21.74 + D]], 16, SC);
+  prism(k.stone, x, z, n, 0.86, 0.82, 20.86 + D, 25.2 + D, r0); k.plain.lathe(x, z, [[0.82, 25.05 + D], [1.0, 25.25 + D], [1.0, 25.42 + D], [0.86, 25.5 + D], [0.42, 27.0 + D], [0.09, 28.1 + D], [0.0001, 28.15 + D]], 20, SC); alem(k, x, z, 28 + D, 1.05);
+  for (const [y, a] of [[12.2, 0], [16.2, 0], [19, PI / 2], [14, -PI / 2], [26.3, 0]]) { const r = y > 22 ? 0.86 : 1.17, q = rot + a; k.dark.box(x + sin(q) * r, z + cos(q) * r, y, 0.62, 0.09, 0.04, cos(q), -sin(q), SC); }
 }
-/** İç mekân: üç kubbeli dikdörtgen harim, iki renkli mihrap, bordo halı */
+/** İç mekân: üç kubbeli dikdörtgen harim, iki renkli mihrap, turkuaz halı */
 function hall(k: Kit) {
   const H = HALL, y0 = COURT + 0.02, yc = 7.9, S0 = H.s0, S1 = H.s1, D = H.t1 - H.t0, mid = (H.t0 + H.t1) / 2; k.inner.tint = [0.9, 0.85, 0.76];
   const q: V2[] = [at(S0, H.t0), at(S1, H.t0), at(S1, H.t1), at(S0, H.t1)]; k.carpet.quad([q[0][0], y0, q[0][1]], [q[1][0], y0, q[1][1]], [q[2][0], y0, q[2][1]], [q[3][0], y0, q[3][1]], [0, 1, 0], [0, 0, (S1 - S0) / 2.4, 0, (S1 - S0) / 2.4, D / 2.4, 0, D / 2.4]);
@@ -126,8 +132,8 @@ function hall(k: Kit) {
   for (const f of [east, west]) { face(k.inner, f, 0, D, y0, yc, [{ c: D / 2, w: 1.1, y0: 1.9, h: 2.4, kind: 'yuvarlak' }], 0.35, undefined, SC); panel(k.inner, f, D / 2 - 0.55, D / 2 + 0.55, 1.9, 4.3, -0.35); panel(k.light, f, D / 2 - 0.42, D / 2 + 0.42, 2.0, 3.6, -0.32); bars(k, f, D / 2, 2.0, 0.84, 1.6, -0.3); }
   // kubbeleri ayıran askı kemerleri ve kubbe içleri
   const bay = (S1 - S0) / 3; for (const j of [1, 2]) { const s = S0 + j * bay, f: Frame = { o: at(s + 0.4, H.t1), u: [-SHORE.n[0], -SHORE.n[1]], n: SHORE.u }, h: Hole = { c: D / 2, w: D - 0.7, y0: y0, h: 5.5, kind: 'sivri' }; wall(k.inner, f, 0, D, y0, yc, [h], 0.8); k.plain.tint = PALE; archFrame(k.plain, f, h, y0, 0.14, 0.03, SC); archFrame(k.plain, flip(f, 0.8), h, y0, 0.14, 0.03, SC); }
-  for (let j = 0; j < 3; j++) { const s = S0 + (j + 0.5) * bay, [x, z] = at(s, mid), r = 2.0, hu = bay / 2, hv = D / 2, N = 24;   // tavan: ortası daire açık levha
-    for (let i = 0; i < N; i++) { const a = (i / N) * 2 * PI, b = ((i + 1) / N) * 2 * PI, R = (t: number): P3 => { const p = at(s + cos(t) * r, mid + sin(t) * r); return [p[0], yc, p[1]]; }, Q = (t: number): P3 => { const m = min(hu / Math.abs(cos(t) || 1e-6), hv / Math.abs(sin(t) || 1e-6)), p = at(s + cos(t) * m, mid + sin(t) * m); return [p[0], yc, p[1]]; }; k.inner.quad(R(a), R(b), Q(b), Q(a), [0, -1, 0], [0, 0, 0.2, 0, 0.2, 0.2, 0, 0.2]); }
+  for (let j = 0; j < 3; j++) { const s = S0 + (j + 0.5) * bay, [x, z] = at(s, mid), r = 2.0, hu = bay / 2, hv = D / 2, ko = Math.atan2(hv, hu), AN = [...Array.from({ length: 24 }, (_, i) => (i / 24) * 2 * PI), ko, PI - ko, PI + ko, 2 * PI - ko].sort((p, q) => p - q), N = AN.length;   // tavan: ortası daire açık levha
+    for (let i = 0; i < N; i++) { const a = AN[i], b = i + 1 < N ? AN[i + 1] : 2 * PI, R = (t: number): P3 => { const p = at(s + cos(t) * r, mid + sin(t) * r); return [p[0], yc, p[1]]; }, Q = (t: number): P3 => { const m = min(hu / Math.abs(cos(t) || 1e-6), hv / Math.abs(sin(t) || 1e-6)), p = at(s + cos(t) * m, mid + sin(t) * m); return [p[0], yc, p[1]]; }; k.inner.quad(R(a), R(b), Q(b), Q(a), [0, -1, 0], [0, 0, 0.2, 0, 0.2, 0.2, 0, 0.2]); }
     k.plain.tint = PALE; k.plain.lathe(x, z, [[r - 0.12, yc + 0.32], [r - 0.12, yc + 0.06], [r + 0.02, yc - 0.06]], 28, SC); const prof = domeProf(r, 1.95, yc); k.inner.lathe(x, z, prof, 28, SC);
     k.inner.tint = [0.9, 0.85, 0.76]; }
   // mihrap: sütunçeler, mukarnas ve zikzak iki renkli taş
@@ -165,8 +171,15 @@ function shoreRow(k: Kit) {
   room(ROW.room, -5.9, 5); room([ROW.roomE[0], ROW.roomE[1]], -6.1, 7, FT);
 }
 /** Nişin üstündeki dilimli küçük tepelik */
-const crownlet = (k: Kit, f: Frame, c: number, y: number) => { k.plain.tint = PALE; for (const [x, w, h] of [[0, 0.09, 0.3], [-0.16, 0.08, 0.16], [0.16, 0.08, 0.16]]) bar(k.plain, f, c + x - w, c + x + w, y, y + h, 0, 0.05); };
+const crownlet = (k: Kit, f: Frame, c: number, y: number) => { k.plain.tint = PALE; crest(k.plain, f, c, y, 0.78, 0.06, 0.07, 0.62); };
 
+/** Dershane alınlığındaki yan yana üç dilimli kemer kabartması (ortak konsollara iner) */
+function relief(k: Kit, F: Frame, w: number, y: number) {
+  const g = (w - 0.7) / 3, half: V2[] = [[-0.5, -0.12], [-0.5, 0.12], [-0.47, 0.36], [-0.38, 0.56], [-0.27, 0.64], [-0.24, 0.66], [-0.22, 0.8], [-0.14, 0.95], [-0.05, 1.03], [0, 1.1]], L = [...half, ...half.slice(0, -1).reverse().map(([a, b]): V2 => [-a, b])], n: P3 = [F.n[0], 0, F.n[1]]; k.plain.tint = PALE;
+  for (const e of [-1, 0, 1]) { const c = w / 2 + e * g, up = e ? 0 : 0.12, out = L.map(([a, b]): V2 => [c + a * g, y + b * 1.15 + up * Number(b > 0)]), inn = L.map(([a, b]): V2 => [c + a * (g - 0.26), y + b * 1.15 - (b > 0 ? 0.12 : 0) + up * Number(b > 0)]);
+    for (let i = 1; i < L.length; i++) { const [p, q, r, t] = [inn[i - 1], inn[i], out[i], out[i - 1]]; k.plain.quad(pt(F, p[0], p[1], 0.17), pt(F, q[0], q[1], 0.17), pt(F, r[0], r[1], 0.17), pt(F, t[0], t[1], 0.17), n, [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); for (const [a, b, s] of [[p, q, -1], [t, r, 1]] as [V2, V2, number][]) { const dx = b[0] - a[0], dy = b[1] - a[1]; k.plain.quad(pt(F, a[0], a[1], 0.17), pt(F, b[0], b[1], 0.17), pt(F, b[0], b[1], 0.05), pt(F, a[0], a[1], 0.05), [-dy * s * F.u[0], dx * s + 0.001, -dy * s * F.u[1]], [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); } } }
+  for (let i = 0; i < 4; i++) bar(k.plain, F, w / 2 + (i - 1.5) * g - 0.15, w / 2 + (i - 1.5) * g + 0.15, y - (i % 3 ? 0.3 : 0.7), y - 0.1, 0, 0.2);
+}
 /* ===================== medrese ===================== */
 function medrese(k: Kit) {
   const C = COURTYARD, top = COURT + 4.75, y0 = -0.4, spr = COURT + 2.3; k.tint(C0);
@@ -187,10 +200,11 @@ function medrese(k: Kit) {
   const F = f[0], w = D.w, G: V2[] = [[0, 0], [0, 0.35], [0.55, 0.38], [0.8, 0.9], [1.35, 1.25], [1.9, 1.45], [2.3, 1.95], [2.9, 2.35], [w / 2, 2.55]], gable = [...G, ...G.slice(0, -1).reverse().map(([a, b]): V2 => [w - a, b])]; k.stone.tint = C0;
   for (const [d, n] of [[0.06, 1], [-0.5, -1]]) for (let i = 1; i < gable.length; i++) { const a = gable[i - 1], b = gable[i]; if (b[0] - a[0] < 0.01) continue; k.stone.quad(pt(F, a[0], top + 0.3, d), pt(F, b[0], top + 0.3, d), pt(F, b[0], top + 0.3 + b[1], d), pt(F, a[0], top + 0.3 + a[1], d), [F.n[0] * n, 0, F.n[1] * n], [a[0] / SC, 0, b[0] / SC, 0, b[0] / SC, b[1] / SC, a[0] / SC, a[1] / SC]); }
   k.plain.tint = PALE; for (let i = 1; i < gable.length; i++) { const a = gable[i - 1], b = gable[i], y = top + 0.3; k.plain.quad(pt(F, a[0], y + a[1], 0.14), pt(F, b[0], y + b[1], 0.14), pt(F, b[0], y + b[1], -0.5), pt(F, a[0], y + a[1], -0.5), [-(b[1] - a[1]), b[0] - a[0] + 0.01, 0], [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); k.plain.quad(pt(F, a[0], y + a[1], 0.14), pt(F, b[0], y + b[1], 0.14), pt(F, b[0], y + b[1] - 0.2, 0.14), pt(F, a[0], y + a[1] - 0.2, 0.14), [F.n[0], 0, F.n[1]], [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); }
-  for (const e of [-1, 1]) grille(k, F, w / 2 + e * 1.3, COURT + 0.85, 1.0, 1.55, 0.03); grille(k, F, w / 2, COURT + 3.5, 0.9, 0.62, 0.03); k.plain.tint = PALE; for (const [e, ww, yy] of [[-1.35, 1.5, 4.0], [0, 1.7, 4.55], [1.35, 1.5, 4.0]]) archFrame(k.plain, F, { c: w / 2 + e, w: ww, y0: COURT + yy - 0.9, h: 0.9, kind: 'sivri' }, 0, 0.12, 0.12, SC);
-  bar(k.plain, F, w / 2 - 0.55, w / 2 + 0.55, COURT + 2.75, COURT + 3.2, 0, 0.05);   // kitabe
+  for (const e of [-1, 1]) grille(k, F, w / 2 + e * 1.3, COURT + 0.85, 1.0, 1.55, 0.03); relief(k, F, w, COURT + 4.15);
+  k.plain.tint = [0.3, 0.36, 0.28]; bar(k.plain, F, w / 2 - 0.62, w / 2 + 0.62, COURT + 3.15, COURT + 3.95, 0, 0.05);   // kitabe
   const dz = (C.north.z0 + D.z) / 2; k.stone.tint = C0; prism(k.stone, D.x, dz - 0.6, 8, 3, 3, top + 0.35, top + 1.25, PI / 8); k.stone.tint = [0.78, 0.75, 0.7]; k.stone.lathe(D.x, dz - 0.6, domeProf(2.75, 2.2, top + 1.25), 26, SC); alem(k, D.x, dz - 0.6, top + 3.42, 0.9);
   // havuz
+  k.water.flat([[C.pool.x - C.pool.hw + 0.1, C.pool.z - C.pool.hd + 0.1], [C.pool.x + C.pool.hw - 0.1, C.pool.z - C.pool.hd + 0.1], [C.pool.x + C.pool.hw - 0.1, C.pool.z + C.pool.hd - 0.1], [C.pool.x - C.pool.hw + 0.1, C.pool.z + C.pool.hd - 0.1]], COURT + 0.5, SC);
   const Q = C.pool, rim = COURT + 0.95; k.plain.tint = PALE; k.stone.tint = [1.06, 1.03, 0.98]; for (const [x, z, hu, hv] of [[Q.x, Q.z - Q.hd + 0.2, Q.hw, 0.2], [Q.x, Q.z + Q.hd - 0.2, Q.hw, 0.2], [Q.x - Q.hw + 0.2, Q.z, 0.2, Q.hd], [Q.x + Q.hw - 0.2, Q.z, 0.2, Q.hd]]) { k.stone.box(x, z, COURT, 0.8, hu, hv, 1, 0, SC); k.plain.box(x, z, COURT, 0.16, hu + 0.09, hv + 0.09, 1, 0, SC); k.plain.box(x, z, rim - 0.16, 0.16, hu + 0.08, hv + 0.08, 1, 0, SC, true); }
   k.plain.tint = [0.5, 0.5, 0.44]; k.plain.flat([[Q.x - Q.hw, Q.z - Q.hd], [Q.x + Q.hw, Q.z - Q.hd], [Q.x + Q.hw, Q.z + Q.hd], [Q.x - Q.hw, Q.z + Q.hd]], COURT + 0.12, SC); k.plain.tint = PALE; k.plain.lathe(Q.x, Q.z, [[0.2, COURT + 0.1], [0.13, COURT + 0.3], [0.1, COURT + 0.8], [0.34, COURT + 0.95], [0.38, COURT + 1.02], [0.0001, COURT + 1.0]], 14, SC);
   gate(k);
@@ -206,14 +220,14 @@ const flipU = (f: Frame): Frame => f;
 const crestCap = (k: Kit, x: number, z: number, y: number) => { k.plain.tint = CREAM; k.plain.box(x, z, y, 0.5, 0.3, 0.3, 1, 0, SC); k.plain.lathe(x, z, [[0.3, y + 0.5], [0.22, y + 0.68], [0.0001, y + 0.95]], 8, SC); };
 /** Doğu kapısı: koyu-açık taş örgülü söveler ve ışın gibi açılan alınlık */
 function gate(k: Kit) {
-  const C = COURTYARD, x = C.east.x1 + 0.2, top = COURT + 4.75, za = C.east.z1, zb = 9.55, f: Frame = { o: [x, zb], u: [0, -1], n: [1, 0] }, L = zb - za, c = zb - C.gate.z, W = 2.9, big: Hole = { c, w: W, y0: -0.4, h: 4.75, kind: 'yuvarlak' }, small: Hole = { c, w: C.gate.hw * 2, y0: -0.4, h: 2.95, kind: 'sivri' };
+  const C = COURTYARD, x = C.east.x1 + 0.2, top = COURT + 4.75, za = C.east.z1, zb = 10.05, f: Frame = { o: [x, zb], u: [0, -1], n: [1, 0] }, L = zb - za, c = zb - C.gate.z, W = 2.9, big: Hole = { c, w: W, y0: -0.4, h: 4.75, kind: 'yuvarlak' }, small: Hole = { c, w: C.gate.hw * 2, y0: -0.4, h: 2.95, kind: 'sivri' };
   k.tint(C0); face(k.stone, f, 0, L, -0.4, top, [big], 0.36, undefined, SC); const fi: Frame = { ...f, o: [x - 0.36, zb] }; face(k.stone, fi, c - W / 2, c + W / 2, -0.4, 4.4, [small], 0.64, undefined, SC);
   const fb: Frame = { o: [x - 1, zb], u: [0, -1], n: [-1, 0] }; face(k.stone, fb, 0, L, -0.4, top, [small], 0, undefined, SC); k.plain.tint = ASH; k.plain.flat([[x, zb], [x, za], [x - 1, za], [x - 1, zb]], top, SC); k.plain.tint = CREAM; bar(k.plain, f, 0, L, top - 0.24, top + 0.05, -0.1, 0.16);
   const sp = 1.42, r0 = C.gate.hw + 0.04, r1 = W / 2 + 0.55, ys = 2.86;
-  for (let i = 0; i < 11; i++) { k.plain.tint = i % 2 ? DARK : PALE; const y = i * 0.26; for (const e of [-1, 1]) { bar(k.plain, f, c + e * (W / 2 + 0.27) - 0.28, c + e * (W / 2 + 0.27) + 0.28, y, y + 0.26, -0.02, 0.07); bar(k.plain, fi, c + e * (r0 + (W / 2 - r0) / 2) - (W / 2 - r0) / 2, c + e * (r0 + (W / 2 - r0) / 2) + (W / 2 - r0) / 2, y, y + 0.26, 0, 0.04); } }
+  for (let i = 0; i < 11; i++) { k.plain.tint = i % 2 ? SOFT : PALE; const y = i * 0.26; for (const e of [-1, 1]) { bar(k.plain, f, c + e * (W / 2 + 0.27) - 0.28, c + e * (W / 2 + 0.27) + 0.28, y, y + 0.26, -0.02, 0.07); bar(k.plain, fi, c + e * (r0 + (W / 2 - r0) / 2) - (W / 2 - r0) / 2, c + e * (r0 + (W / 2 - r0) / 2) + (W / 2 - r0) / 2, y, y + 0.26, 0, 0.04); } }
   void sp; const ray = (fr: Frame, a0: number, a1: number, ra: number, rb: number, y: number, d: number) => { const P = (a: number, r: number): P3 => pt(fr, c + cos(a) * r, y + sin(a) * r, d); k.plain.quad(P(a0, ra), P(a1, ra), P(a1, rb), P(a0, rb), [1, 0, 0], [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); };
-  for (let i = 0; i < 15; i++) { k.plain.tint = i % 2 ? DARK : PALE; ray(f, (i / 15) * PI, ((i + 1) / 15) * PI, W / 2, r1, ys + 0.04, 0.07); }
-  for (let i = 0; i < 13; i++) { k.plain.tint = i % 2 ? DARK : PALE; ray(fi, (i / 13) * PI, ((i + 1) / 13) * PI, 0.62, W / 2, 2.55 + 0.35, 0.045); }
+  for (let i = 0; i < 15; i++) { k.plain.tint = i % 2 ? SOFT : PALE; ray(f, (i / 15) * PI, ((i + 1) / 15) * PI, W / 2, r1, ys + 0.04, 0.07); }
+  for (let i = 0; i < 13; i++) { k.plain.tint = i % 2 ? SOFT : PALE; ray(fi, (i / 13) * PI, ((i + 1) / 13) * PI, 0.62, W / 2, 2.55 + 0.35, 0.045); }
   // kapının üstünde kuzeye doğru üç kemerli küçük köşk
   { const a = c - 0.3, b = a + 4.1, y1 = top + 2.35, h3: Hole[] = [0.85, 2.05, 3.25].map((q) => ({ c: a + q, w: 0.82, y0: top + 0.5, h: 1.45, kind: 'yuvarlak' })); k.tint(C0); wall(k.stone, f, a, b, top, y1, h3, 0.3); wall(k.stone, { ...f, o: [x - 0.7, zb] }, a, b, top, y1, h3, 0.3); k.plain.tint = CREAM; bar(k.plain, f, a - 0.1, b + 0.1, y1, y1 + 0.2, -1.1, 0.1); for (const e of [a + 0.01, b - 0.29]) bar(k.stone, f, e, e + 0.28, top, y1, -0.72, -0.28); }
   // geçit: yan duvarlar (güneyde oda), tonoz, basamaklar
@@ -233,8 +247,8 @@ function halil(k: Kit) {
   const lead = (x: number, z: number, r: number, y: number) => { k.stone.tint = C0; k.stone.lathe(x, z, [[r * 1.08, y], [r * 1.08, y + 0.3]], 24, SC); k.lead.lathe(x, z, domeProf(r, r * 0.82, y + 0.3), 30, SC); for (let i = 0; i < 18; i++) { const a = (i / 18) * 2 * PI, P = domeProf(r + 0.03, r * 0.82 + 0.03, y + 0.3); for (let j = 1; j < 9; j++) { const [r0, h0] = P[j - 1], [r1, h1] = P[j], sx = cos(a) * 0.035, sz = -sin(a) * 0.035; k.lead.quad([x + sin(a) * r0 - sx, h0, z + cos(a) * r0 - sz], [x + sin(a) * r0 + sx, h0, z + cos(a) * r0 + sz], [x + sin(a) * r1 + sx, h1, z + cos(a) * r1 + sz], [x + sin(a) * r1 - sx, h1, z + cos(a) * r1 - sz], [sin(a), 0.5, cos(a)], [0, 0, 0.1, 0, 0.1, 0.1, 0, 0.1]); } } alem(k, x, z, y + 0.3 + r * 0.82, 0.7); };
   const [ax, az] = hal(H.w * 0.42, H.d * 0.45), [bx, bz] = hal(-3.4, 7); lead(ax, az, 3.1, top + 0.05); lead(bx, bz, 2.6, top + 0.1);
   // kare minare: silmelerle üç bölüm, üstte çift at nalı kemerli açıklık
-  const [mx, mz] = hal(-2.2, 13.4), u = H.u, hw = 1.55; k.stone.tint = C0; k.stone.box(mx, mz, y0, 7.6 - y0, hw + 0.12, hw + 0.12, u[0], u[1], SC); k.plain.tint = PALE; k.plain.box(mx, mz, 7.6, 0.22, hw + 0.2, hw + 0.2, u[0], u[1], SC, true); k.stone.box(mx, mz, 7.8, 5.0, hw, hw, u[0], u[1], SC); k.plain.box(mx, mz, 12.8, 0.24, hw + 0.12, hw + 0.12, u[0], u[1], SC, true);
-  const by = 13.04, bt = 17; for (const q of [0, 1, 2, 3]) { const a = (q * PI) / 2, n: V2 = [H.n[0] * cos(a) + H.u[0] * sin(a), H.n[1] * cos(a) + H.u[1] * sin(a)], t: V2 = [n[1], -n[0]], F: Frame = { o: [mx + n[0] * hw - t[0] * hw, mz + n[1] * hw - t[1] * hw], u: t, n }; const hs = [-1, 1].map((e): Hole => ({ c: hw + e * 0.47, w: 0.78, y0: by + 0.35, h: 2.5, kind: 'yuvarlak' })); k.stone.tint = C0; wall(k.stone, F, 0, hw * 2, by, bt, hs, 0.42); k.plain.tint = PALE; hs.forEach((h) => archFrame(k.plain, F, { ...h, y0: by + 2.0, h: 0.85 }, 0, 0.1, 0.06, SC));
+  const [mx, mz] = hal(-2.2, 13.4), u = H.u, hw = 1.55; k.stone.tint = C0; k.stone.box(mx, mz, y0, 7.6 - y0, hw + 0.12, hw + 0.12, u[0], u[1], SC); k.plain.tint = PALE; k.plain.box(mx, mz, 7.6, 0.22, hw + 0.2, hw + 0.2, u[0], u[1], SC, true); k.stone.box(mx, mz, 7.8, 7.0, hw, hw, u[0], u[1], SC); k.plain.box(mx, mz, 14.8, 0.24, hw + 0.12, hw + 0.12, u[0], u[1], SC, true);
+  const by = 15.04, bt = 19; for (const q of [0, 1, 2, 3]) { const a = (q * PI) / 2, n: V2 = [H.n[0] * cos(a) + H.u[0] * sin(a), H.n[1] * cos(a) + H.u[1] * sin(a)], t: V2 = [n[1], -n[0]], F: Frame = { o: [mx + n[0] * hw - t[0] * hw, mz + n[1] * hw - t[1] * hw], u: t, n }; const hs = [-1, 1].map((e): Hole => ({ c: hw + e * 0.47, w: 0.78, y0: by + 0.35, h: 2.5, kind: 'yuvarlak' })); k.stone.tint = C0; wall(k.stone, F, 0, hw * 2, by, bt, hs, 0.42); k.plain.tint = PALE; hs.forEach((h) => archFrame(k.plain, F, { ...h, y0: by + 2.0, h: 0.85 }, 0, 0.1, 0.06, SC));
     for (const e of [0, -0.9, 0.9]) { const p = pt(F, hw + e, 0, 0.0 - (e ? 0 : 0.15)); column(k.plain, p[0], p[2], by + 0.35, 1.72, 0.085); } bar(k.plain, F, 0, hw * 2, by + 0.22, by + 0.36, 0, 0.08); }
   k.plain.box(mx, mz, bt, 0.2, hw + 0.1, hw + 0.1, u[0], u[1], SC, true); k.plain.box(mx, mz, bt + 0.2, 0.18, hw + 0.24, hw + 0.24, u[0], u[1], SC, true); k.plain.tint = ASH; k.plain.box(mx, mz, bt + 0.38, 0.1, hw + 0.05, hw + 0.05, u[0], u[1], SC);
   // batı medresesi: altta kemerli odalar, üstte revak
