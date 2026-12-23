@@ -22,5 +22,12 @@ service cloud.firestore {
           && request.resource.data.begeni - resource.data.get('begeni', 0) in [1, -1]);
       allow delete: if yonetici();
     }
+    // Ziyaret sayacı: herkes okur; sayı her yazışta yalnız 1 artar, tarih sunucunun saatidir
+    match /ziyaretler/{yer} {
+      allow read: if true;
+      allow create: if yer.matches('^[a-z0-9-]{2,80}$') && request.resource.data.keys().hasOnly(['sayi', 'son']) && request.resource.data.sayi == 1 && request.resource.data.son == request.time;
+      allow update: if degisen().hasOnly(['sayi', 'son']) && request.resource.data.sayi == resource.data.sayi + 1 && request.resource.data.son == request.time;
+      allow delete: if yonetici();
+    }
   }
 }

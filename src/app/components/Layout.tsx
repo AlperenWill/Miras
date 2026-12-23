@@ -4,6 +4,7 @@ import { BookOpen, Home, Map, Menu, MessageSquare, Settings, X } from 'lucide-re
 import { Logo } from './Logo';
 import { AssistantWidget } from './AssistantWidget';
 import { oyunYaz } from '../lib/sonOyun';
+import { ziyaretYaz } from '../lib/ziyaret';
 
 const NAV = [
   { to: '/', label: 'Anasayfa', icon: Home, end: true },
@@ -59,7 +60,7 @@ export function Layout() {
   const fullBleed = pathname === '/harita' || pathname.startsWith('/anit/');   // 3D harita içerik alanının tamamını kaplar
   // bağımsız oyunlar tüm ekranı kullanır: menü, üst bar ve asistan gizlenir (çıkış oyunun kendi düğmesinde)
   const immersive = pathname.startsWith('/oyun/');
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0); if (/^\/(oyun|anit)\//.test(pathname)) oyunYaz(pathname); }, [pathname]);
+  useEffect(() => { setOpen(false); window.scrollTo(0, 0); if (/^\/(oyun|anit)\//.test(pathname)) { oyunYaz(pathname); ziyaretYaz(pathname); } }, [pathname]);
   if (immersive) return <Suspense fallback={null}><Outlet /></Suspense>;
 
   return (

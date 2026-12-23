@@ -4,6 +4,7 @@ import { PHOTOS } from '../monuments/anitkabir/photos';
 import type { Photo } from '../games/shared/photo';
 import { NORMAL_PLAYABLES as PLAYABLES, playableUrl, type Playable } from '../../data/playables';
 import { displayProvince } from '../../data/regions';
+import { EnCokGezilen } from '../components/EnCokGezilen';
 
 /** Oyunun bağlantısı: uygulama içi oyunlar router ile, public/ altındakiler doğrudan */
 function playHref(p: Playable) {
@@ -68,6 +69,8 @@ export default function Home() {
           {RECOMMENDED.map(({ p, photo }) => <FeaturedGame key={p.id} p={p} photo={photo} />)}
         </div>
       </section>
+
+      <EnCokGezilen />
 
       <section className="card mt-8 p-5 sm:p-7">
         <h2 className="text-lg font-semibold">Nasıl oynanır?</h2>

@@ -71,6 +71,16 @@
   /* ---- görüş daveti: görev sayacı oyun içinde dolunca üstte bir kez çıkar; haritaya dönünceki daveti MapPage gösterir ---- */
   var SON = 'miras-son-oyun', eksikti = false, sorulduMu = false;
   try { sessionStorage.setItem(SON, location.pathname + location.search); } catch (e) { /* gizli sekme */ }
+  /* ---- ziyaret sayacı: src/app/lib/ziyaret.ts ile aynı belge adı ve aynı yazma ---- */
+  function ziyaretAdi(yol, sorgu) { return (yol.replace('index.html', '') + '-' + (new URLSearchParams(sorgu).get('mekan') || '')).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  (function () {
+    if (navigator.webdriver || /^(localhost|127\.|\[::1\])/.test(location.hostname)) return;
+    var ad = ziyaretAdi(location.pathname, location.search), iz = 'miras-ziyaret:' + ad, d = 'projects/miras-yorum/databases/(default)/documents';
+    try {
+      if (sessionStorage.getItem(iz)) return; sessionStorage.setItem(iz, '1');
+      fetch('https://firestore.googleapis.com/v1/' + d + ':commit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [{ transform: { document: d + '/ziyaretler/' + ad, fieldTransforms: [{ fieldPath: 'sayi', increment: { integerValue: '1' } }, { fieldPath: 'son', setToServerValue: 'REQUEST_TIME' }] } }] }) }).catch(function () { /* sayaç oyunu durdurmaz */ });
+    } catch (e) { /* gizli sekme */ }
+  })();
   function davet() {
     sorulduMu = true; var d = $('div', 'mu-davet mu-solid', '<p>Deneyimlerinizi bizimle paylaşır mısınız?</p>'), git = $('button', 'mu-primary', 'Görüş yaz'), x = $('button', 'mu-x', I.x);
     var sil = function () { try { sessionStorage.removeItem(SON); } catch (e) { /* */ } }; d.setAttribute('role', 'status'); git.type = x.type = 'button'; x.setAttribute('aria-label', 'Daveti kapat');
