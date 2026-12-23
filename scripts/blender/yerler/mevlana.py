@@ -145,7 +145,7 @@ def araziKes(x, z): return ((x > -30.4) & (x < 29.8) & (z > -46) & (z < 29.5)) |
 ARAZI = dict(cx=0, cz=0, yari=80, R=1000, n=180)
 def model():
     U = Builder(); f = lambda r: (lambda x, z: None if (abs(x) < 72 and -115 < z < 140) else (x, z))(r.uniform(-1, 1) * 380, r.uniform(-380, 400)); kent(U, 170, 5, f, zemin, (3, 6), .85)
-    S = Builder(); mm = 'kesme'                                                                      # Selimiye Camii (16. yüzyıl), sadeleştirilmiş
+    S = Builder(); S.push(tr(0, -.45, 0)); mm = 'kesme'                                                                      # Selimiye Camii (16. yüzyıl), sadeleştirilmiş
     S.box(mm, (0, 5.5, 88), (26, 13, 24)); S.box(mm, (0, 13, 88), (18, 4, 18)); kubbe(S, 'kursun', 0, 88, 15, 7.6, kasnak=2.4, kmat=mm); [kubbe(S, 'kursun', x, 71.5, 7.4, 2.0, kasnak=.4, seg=20) for x in (-10.5, -6.3, -2.1, 2.1, 6.3, 10.5)]; S.box(mm, (0, 6.8, 71.5), (26, 1.2, 5)); [sutun(S, 'mermer', x, 69.4, 0, 6.2, .3, 'mukarnas') for x in np.linspace(-12.4, 12.4, 7)]; [minare(S, mm, x, 76, 0, 32, 1.15, 3.6, 13, serefe=(.7,)) for x in (-15, 15)]
     [[S.box('koyu', (x, y, 75.95), (1.4, 2.4, .1)) for x in (-9, -5.4, 5.4, 9)] for y in (3, 9)]; S.box('koyu', (0, 2.2, 75.95), (2.2, 4.4, .1))
     return {'ic': ic(), 'hucre': hucre(), 'dis': dis(), 'uzak-kent': U, 'uzak-selimiye': S}

@@ -712,7 +712,7 @@ def cardak(B, x, z, yaw=0, y=0, w=3.4, d=3.0, dip=1.0):
     """Çay kenarında oturulan ahşap çardak: sedir, minder, tepsi, hasır çatı"""
     B.push(yercer(x, z, yaw, y)); B.box('eski-ahsap', (0, .06, 0), (w, .12, d)); [B.box('ahsap', (sx * (w / 2 - .1), 1.1 - dip / 2, sz * (d / 2 - .1)), (.13, 2.3 + dip, .13)) for sx in (-1, 1) for sz in (-1, 1)]; B.box('kilim', (0, .13, 0), (w - 1.4, .02, d - .9))
     for s in (-1, 1): B.box('ahsap', (s * (w / 2 - .45), .3, 0), (.66, .35, d - .3)); B.box('kilim', (s * (w / 2 - .45), .52, 0), (.64, .12, d - .34)); B.box('kilim', (s * (w / 2 - .17), .78, 0), (.12, .42, d - .4))
-    B.box('ahsap', (0, .3, -.1), (.7, .05, .7)); B.lathe('bakir', [(0, .34), (.3, .34), (.32, .37)], (0, 0, -.1), 18); [B.lathe('cam', [(.02, .35), (.03, .36), (.022, .4), (.03, .44)], (q, 0, -.1 + p), 8) for q, p in ((.12, .1), (-.14, .05), (.02, -.15))]; kup(B, .02, -.05, .36, .2, .09, 'bakir'); tk = 2.25; [B.box('eski-ahsap', (sx * (w * .27), tk + .28, 0), (w * .62, .07, d + .5), (0, 0, -sx * .24)) for sx in (-1, 1)]; B.pop()
+    B.box('ahsap', (0, .3, -.1), (.7, .05, .7)); B.box('ahsap', (0, .2, -.1), (.42, .16, .42)); B.lathe('bakir', [(0, .34), (.3, .34), (.32, .37)], (0, 0, -.1), 18); [B.lathe('cam', [(.02, .35), (.03, .36), (.022, .4), (.03, .44)], (q, 0, -.1 + p), 8) for q, p in ((.12, .1), (-.14, .05), (.02, -.15))]; kup(B, .02, -.05, .36, .2, .09, 'bakir'); tk = 2.25; [B.box('eski-ahsap', (sx * (w * .27), tk + .28, 0), (w * .62, .07, d + .5), (0, 0, -sx * .24)) for sx in (-1, 1)]; B.pop()
 def tane(n, tohum=0): r = random.Random(tohum); return [r.random() for _ in range(n)]
 # ---- yuvarlak hatlı heykel: konik kapsüllerin yumuşak birleşimi, yüzey ağıyla örülür
 def heykel(B, mat, K, res=.05, yum=.06, puruz=0, tohum=0):

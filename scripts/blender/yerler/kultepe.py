@@ -101,7 +101,7 @@ def saray(B):
         for i, z in enumerate(np.linspace(-D + e, D - e, 7)): cizgi(B, (cx + s * (W - e), cz + z), (cx + s * W, cz + z), [(3.0 + (i % 2), 1.2)] if i % 3 else [], tohum=260 + i + 20 * s, **k)
     r = random.Random(9); [B.box('kesme', (cx + a, y + .05, cz + b), (.9, .3, .9), (0, r.random(), 0)) for a in (-8, 0, 8) for b in (-9, 9)]; yatay(B, 'arnavut', [(cx - 2, cz + 4), (cx + 2, cz + 4), (cx + 2, cz + D + 2), (cx - 2, cz + D + 2)], y + .02)
     for _ in range(26): a, b = r.uniform(-W + 1.4, W - 1.4), r.choice((-1, 1)) * r.uniform(D - e + 1.2, D - 1.2); kup(B, cx + a, cz + b, y - .1, r.uniform(.5, .9), .28)
-    B.box('eski-ahsap', (cx + 12, y + .5, cz + 3), (2.0, .1, .9)); levha(B, cx + 3.4, cz + D + 3.4, .1, z1(cx + 3.4, cz + D + 3.4), 'WARŞAMA SARAYI|M.Ö. 19.–18. yüzyıl'); yb = z1(cx - 33.6, cz + 6); bank(B, cx - 5, cz + D + 4, 0, z1(cx - 5, cz + D + 4))
+    B.box('eski-ahsap', (cx + 12, y + .5, cz + 3), (2.0, .1, .9)); [B.box('eski-ahsap', (cx + 12 + s * .85, y + .2, cz + 3), (.12, .52, .8)) for s in (-1, 1)]; levha(B, cx + 3.4, cz + D + 3.4, .1, z1(cx + 3.4, cz + D + 3.4), 'WARŞAMA SARAYI|M.Ö. 19.–18. yüzyıl'); yb = z1(cx - 33.6, cz + 6); bank(B, cx - 5, cz + D + 4, 0, z1(cx - 5, cz + D + 4))
 def model():
     A, I, C, U = Builder(), Builder(), Builder(), Builder(); r = random.Random(3); evyap(I, I); cukur(A); saray(C)
     for i, (p, w) in enumerate(EG): yolser(A if i == 0 else C, z1, p, w, 'arnavut' if i == 0 else boya('#b59a74', 'kum'), .04 + .012 * i, 3)
