@@ -1,18 +1,17 @@
 /**
- * Gaziantep Kalesi — "Antep'in Tepesi". Ana yönetici (öteki yeni oyunlarla aynı ortak arayüz ve yürüyüş düzeni).
+ * Gaziantep Kalesi: "Antep'in Tepesi" (kısa oyun). Ana yönetici (ortak arayüz ve yürüyüş düzeni).
  *
- * Oyuncu meydandan höyüğe yürür, güney kapısından surların içine girer; burçları, hamam ve cami kalıntılarını, Panorama Müzesi'ni görür.
- * 6 ayrıntı: Antep'in tepesi, on iki burç, katman katman kale, hamam ve cami kalıntıları, Panorama Müzesi, depremden sonra.
- * Yaklaşınca "İncele: … E" istemi çıkar; kart E ile açılır. Kroki (M).
+ * Oyuncu köprüden merdivene, kapıdan tonozlu koridora ve tepeye yürür. 8 durak ve 5 buluntu: buluntunun başında E ile höyüğün
+ * kesiti açılır; buluntu ait olduğu katmana yerleştirilir.
  */
 import { RUN_SPEED, WALK_SPEED } from '../shared/speed';
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import { create } from 'zustand';
-import { Footprints, Hammer, Landmark, Map as MapIcon, MousePointer2, Search } from 'lucide-react';
-import { Controls, EndSheet, GameMenu, Hint, HudTheme, IconButton, InfoSheet, InteractPrompt, Objective, StartSheet, Toast, TopRow } from '../shared/hud/Hud';
+import { Layers, Footprints, MousePointer2, Search } from 'lucide-react';
+import { Controls, EndSheet, GameMenu, Hint, HudTheme, InfoSheet, InteractPrompt, Modal, Objective, StartSheet, TopRow } from '../shared/hud/Hud';
 import { useSettings, useTier, dprFor } from '../shared/hud/settings';
 import { Akici } from '../shared/Akici';
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
@@ -21,53 +20,46 @@ import { Joystick } from '../shared/Joystick';
 import { WalkAudio, type Tier } from '../shared/walkKit';
 import { Clouds, Sun } from '../shared/scenery';
 import { Polish, SkyEnvironment } from '../shared/Polish';
+import { BULUNTULAR, CARD_DONE, KATMANLAR, SPOTS, START, groundY, kat, katGuncelle, nearestBuluntu, nearestSpot, slide, walkable, yerlestir, type Buluntu, type Spot } from './site';
 import { GameVR } from '../shared/xr/GameVR';
 import { siteVR } from '../shared/xr/siteVR';
-import { walkable } from './site';
-import { BATH, BOUNDS, DAMAGE, MOSQUE, MUSEUM, RING, SPOTS, START, TOWERS, TOWER_R, WELL, groundY, nearestDamage, nearestSpot, slide, type Spot } from './site';
-import { City, Grass, Inside, Mountains, SUN_DIR, Terrain, Walls, repairState, useMats } from './GaziantepModels';
+import { Arazi, Bitki, SUN_DIR, Yapilar, useMats } from './GaziantepModels';
 
-const THEME = { accent: '#8a5a32' };
-const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED;
-const audio = new WalkAudio({ freq: 620, gain: 0.07 }, 'any');
+const THEME = { accent: '#8a5a2b' };
+const EYE = 1.62, WALK = WALK_SPEED, RUN = RUN_SPEED, FOV = 66;
+const audio = new WalkAudio({ freq: 600, gain: 0.07 }, 'any');
 
-/* ---------- durum ---------- */
 type Card = Pick<Spot, 'id' | 'name' | 'kicker' | 'text' | 'source'>;
-type Dmg = (typeof DAMAGE)[number];
-interface S { started: boolean; card: Card | null; seen: string[]; near: Spot | null; nearDmg: Dmg | null; fixed: string[]; toast: string | null; map: boolean; endShown: boolean; set: (p: Partial<S>) => void }
-const INITIAL = { started: false, card: null, seen: [] as string[], near: null, nearDmg: null, fixed: [] as string[], toast: null as string | null, map: false, endShown: false };
-const useAntep = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
-const REPAIR_CARD: Card = { id: 'onarim', name: 'Surlar onarıldı', kicker: 'Depremden sonra',
-  text: 'Şubat 2023 depremleri kalenin bazı burç ve surlarında hasara yol açtı; onarım Eylül 2023\'te başladı. Yıkılan taşlar numaralanıp yeniden yerine konarak onarılır. Oyundaki hasarların yeri, biçimi ve onarımın böyle hızlı yapılışı temsilîdir.',
-  source: { title: 'Gazete Vatan — Gaziantep Kalesi\'nin yeniden açılışı', url: 'https://www.gazetevatan.com/galeri/gazianteplilere-duyuruldu-tarih-belli-oldu-ekimde-aciliyor-2289058' } };
-let toastTimer = 0;
-function repair(d: Dmg) { const s = useAntep.getState(); if (s.fixed.includes(d.id)) return; const fixed = [...s.fixed, d.id]; repairState.fixed = fixed; audio.step(300); audio.tone(true);
-  if (fixed.length === DAMAGE.length) { s.set({ fixed, card: REPAIR_CARD }); audio.speak(`${REPAIR_CARD.name}. ${REPAIR_CARD.text}`); }
-  else { s.set({ fixed, toast: `Gedik onarıldı · ${fixed.length}/${DAMAGE.length}` }); clearTimeout(toastTimer); toastTimer = window.setTimeout(() => useAntep.getState().set({ toast: null }), 2200); } }
-const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: -0.02 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
+interface S { started: boolean; card: Card | null; seen: string[]; near: Spot | null; nearPatch: Buluntu | null; open: string | null; yanlis: string[]; solved: string[]; endShown: boolean; set: (p: Partial<S>) => void }
+const INITIAL = { started: false, card: null, seen: [] as string[], near: null, nearPatch: null, open: null, yanlis: [] as string[], solved: [] as string[], endShown: false };
+const useGk = create<S>((set) => ({ ...INITIAL, set: (p) => set(p) }));
+const live = { x: START.at[0], z: START.at[1], view: { yaw: START.yaw, pitch: 0.04 }, speed: 0, bob: 0, fly: null as null | [number, number, number] };
 const pause = { on: false };
 const keys = new Set<string>();
+/** Buluntuyu bir katmana koy; doğruysa kart açılır, değilse ipucu görünür */
+function koy(o: Buluntu, katman: string) {
+  const s = useGk.getState(); if (s.solved.includes(o.id)) return; if (!yerlestir(o, katman)) { s.set({ yanlis: [...s.yanlis, katman] }); audio.tone(false); return; }
+  const solved = [...s.solved, o.id]; s.set({ solved, open: null, yanlis: [] }); audio.tone(true);
+  if (solved.length === BULUNTULAR.length) { s.set({ card: CARD_DONE }); audio.speak(`${o.text} ${CARD_DONE.text}`); } else { s.set({ card: { id: o.id, kicker: `Katman bulundu · ${solved.length}/${BULUNTULAR.length}`, name: o.name, text: o.text, source: o.source } }); audio.speak(`${o.name}. ${o.text}`); }
+}
 
 export default function GaziantepKaleGame({ onExit }: { onExit: () => void }) {
   const [tier, indir] = useTier();
-  const S = useAntep(), G = useSettings();
+  const S = useGk(), G = useSettings();
   const stick = useRef({ x: 0, y: 0 });
+  const reset = () => { Object.assign(live, { x: START.at[0], z: START.at[1], speed: 0 }); kat.k = 0; live.view.yaw = START.yaw; live.view.pitch = 0.04; };
   useEffect(() => { audio.setMuted(G.muted); }, [G.muted]);
-  useEffect(() => () => { audio.dispose(); repairState.fixed = []; useAntep.setState(INITIAL); Object.assign(live, { x: START.at[0], z: START.at[1], speed: 0 }); live.view.yaw = START.yaw; live.view.pitch = -0.02; }, []);
-
-  const inspect = useCallback((s: Spot) => {
-    const st = useAntep.getState(); st.set({ card: s, seen: st.seen.includes(s.id) ? st.seen : [...st.seen, s.id] }); audio.tone(true); audio.speak(`${s.name}. ${s.text}`);
-  }, []);
-  const close = useCallback(() => { useAntep.getState().set({ card: null }); audio.hush(); }, []);
-  const restart = useCallback(() => { audio.hush(); repairState.fixed = []; useAntep.setState({ ...INITIAL, started: true }); Object.assign(live, { x: START.at[0], z: START.at[1], speed: 0 }); live.view.yaw = START.yaw; live.view.pitch = -0.02; }, []);
+  useEffect(() => () => { audio.dispose(); useGk.setState(INITIAL); reset(); }, []);
+  const inspect = useCallback((s: Spot) => { const st = useGk.getState(); st.set({ card: s, seen: st.seen.includes(s.id) ? st.seen : [...st.seen, s.id] }); audio.tone(true); audio.speak(`${s.name}. ${s.text}`); }, []);
+  const close = useCallback(() => { useGk.getState().set({ card: null }); audio.hush(); }, []);
+  const restart = useCallback(() => { audio.hush(); useGk.setState({ ...INITIAL, started: true }); reset(); }, []);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       keys.add(e.code); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
-      const s = useAntep.getState(); if (!s.started || pause.on) return;
-      if (e.code === 'KeyE') { if (s.card) close(); else if (s.nearDmg) repair(s.nearDmg); else if (s.near) inspect(s.near); }
-      if (e.code === 'Escape' && s.card) { close(); e.preventDefault(); }
-      if (e.code === 'KeyM') s.set({ map: !s.map });
+      const s = useGk.getState(); if (!s.started || pause.on) return;
+      if (e.code === 'KeyE') { if (s.card) close(); else if (s.open) s.set({ open: null }); else if (s.nearPatch && !s.solved.includes(s.nearPatch.id)) s.set({ open: s.nearPatch.id, yanlis: [] }); else if (s.near) inspect(s.near); }
+      if (e.code === 'Escape') { if (s.card) close(); else if (s.open) s.set({ open: null }); }
     };
     const up = (e: KeyboardEvent) => keys.delete(e.code);
     const blur = () => keys.clear();
@@ -77,67 +69,76 @@ export default function GaziantepKaleGame({ onExit }: { onExit: () => void }) {
 
   useEffect(() => {
     if (!location.search.includes('debug')) return;
-    (window as unknown as { __antep: unknown }).__antep = {
-      go: (x: number, z: number) => { live.x = x; live.z = z; useAntep.getState().set({ started: true, card: null }); },
+    (window as unknown as { __gkale: unknown }).__gkale = {
+      go: (x: number, z: number, k = 0) => { live.x = x; live.z = z; kat.k = k; katGuncelle(x, z); useGk.getState().set({ started: true, card: null, open: null }); },
+      kat: (v: number) => { kat.k = +v; }, ground: groundY, live, state: useGk.getState, walkable,
       look: (yaw: number, pitch = 0) => { live.view.yaw = yaw; live.view.pitch = pitch; },
-      spot: (id: string) => { const s = SPOTS.find((q) => q.id === id); if (s) { live.x = s.at[0]; live.z = s.at[1]; useAntep.getState().set({ started: true, card: null }); } },
-      map: (v: boolean) => useAntep.getState().set({ map: v }),
-      fly: (x: number, y: number, z: number) => { live.fly = [x, y, z]; },
-      land: () => { live.fly = null; },
-      seeAll: () => { repairState.fixed = DAMAGE.map((d) => d.id); useAntep.getState().set({ seen: SPOTS.map((s) => s.id), fixed: repairState.fixed }); },
-      fix: (n: number) => { repairState.fixed = DAMAGE.slice(0, n).map((d) => d.id); useAntep.getState().set({ fixed: repairState.fixed }); },
-      SPOTS,
+      open: (id: string | null) => useGk.getState().set({ open: id }),
+      koy: (id: string, k: string) => koy(BULUNTULAR.find((o) => o.id === id)!, k),
+      fly: (x: number, y: number, z: number) => { live.fly = [x, y, z]; }, land: () => { live.fly = null; },
     };
   }, []);
 
-  const fpl = useFpLook(live.view, () => { const a = useAntep.getState(); return a.started && !a.card && !pause.on; }, () => audio.unlock());
-  const total = SPOTS.length + DAMAGE.length, found = S.seen.length + S.fixed.length, done = found >= total;
+  const fpl = useFpLook(live.view, () => { const a = useGk.getState(); return a.started && !a.card && !a.open && !pause.on; }, () => audio.unlock());
+  const total = SPOTS.length + BULUNTULAR.length, found = S.seen.length + S.solved.length, done = found >= total;
+  const openP = S.open ? BULUNTULAR.find((p) => p.id === S.open)! : null;
   return (
-    <div className="fixed inset-0 select-none overflow-hidden bg-[#dde7ee] text-white" style={{ touchAction: 'none' }} {...fpl.handlers}>
+    <div className="fixed inset-0 select-none overflow-hidden bg-[#eee6d6] text-white" style={{ touchAction: 'none' }} {...fpl.handlers}>
       <HudTheme theme={THEME}>
         <Canvas shadows={tier !== 'low' ? 'soft' : false} dpr={dprFor(tier)} gl={{ antialias: tier === 'high' }}
-          camera={{ fov: 66, near: 0.1, far: 3000, position: [START.at[0], groundY(START.at[0], START.at[1]) + EYE, START.at[1]] }}
+          camera={{ fov: FOV, near: 0.1, far: 30000, position: [START.at[0], groundY(...START.at) + EYE, START.at[1]] }}
           onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.85; }}>
           <Akici tier={tier} indir={indir} />
           <Suspense fallback={null}>
             <World tier={tier} />
             <Controller stick={stick} />
-            <SkyEnvironment sky="#d8e6ee" sun="#fff1dc" ground="#9a9272" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
+            <SkyEnvironment sky="#dde6ec" sun="#fff0d6" ground="#a8936a" sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} />
             <Polish tier={tier} />
             <GameVR opts={vrOpts(inspect, close)} />
           </Suspense>
         </Canvas>
         <TopRow onExit={onExit}
-          objective={S.started ? <Objective icon={<Landmark size={15} />} label={done ? 'Hepsini buldun' : 'İzleri bul, gedikleri onar'} done={found} total={total} /> : undefined}
-          right={<>{S.started && <IconButton label="Krokiyi aç/kapat (M)" active={S.map} onClick={() => S.set({ map: !S.map })}><MapIcon size={18} /></IconButton>}<GameMenu onPause={(v) => { pause.on = v; if (v) keys.clear(); }} help={<Controls items={CONTROLS} />} onRestart={restart} onExit={onExit} /></>} />
-        {S.started && S.map && <Kroki seen={S.seen} fixed={S.fixed} />}
+          objective={S.started ? <Objective icon={<Layers size={15} />} label={done ? 'Hepsini buldun' : `Buluntuları katmanına yerleştir · ${S.solved.length}/${BULUNTULAR.length}`} done={found} total={total} /> : undefined}
+          right={<GameMenu onPause={(v) => { pause.on = v; if (v) keys.clear(); }} help={<Controls items={CONTROLS} />} onRestart={restart} onExit={onExit} />} />
+        {openP && <KesitPaneli o={openP} yanlis={S.yanlis} onClose={() => S.set({ open: null })} />}
         {S.started && (<>
-          <Joystick stick={stick} onTouch={() => audio.unlock()} color="bg-[#8a5a32]" />
+          <Joystick stick={stick} onTouch={() => audio.unlock()} color="bg-[#8a5a2b]" />
           <LookCrosshair locked={fpl.locked} />
-          <Toast text={S.toast} tone="ok" />
-          {!S.card && S.nearDmg && <InteractPrompt icon={<Hammer size={18} />} label="Gediği onar" onClick={() => repair(S.nearDmg!)} />}
-          {!S.card && !S.nearDmg && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
-          {!S.card && <Hint>Joystick ya da WASD ile yürü · E ile incele · surun içinde moloz yığınlı 4 gediği bul, onar<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
+          {!S.card && !S.open && S.nearPatch && !S.solved.includes(S.nearPatch.id) && <InteractPrompt icon={<Layers size={18} />} label={`Yerleştir: ${S.nearPatch.name}`} onClick={() => S.set({ open: S.nearPatch!.id, yanlis: [] })} />}
+          {!S.card && !S.open && !(S.nearPatch && !S.solved.includes(S.nearPatch.id)) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
+          {!S.card && !S.open && <Hint>Joystick ya da WASD ile yürü · buluntuya yaklaş, E ile katmanını seç · parıltılı ayrıntıda E</Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.id === 'onarim' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
-        {!S.started && <StartSheet kicker="Gaziantep · Kale · Roma – Osmanlı" title="Antep'in Tepesi"
-          intro={<>Kentin meydanından höyüğe yürü, güney kapısından surların içine gir. 2023 depreminde surların bazı yerleri yıkıldı: içerideki moloz yığınlarından <b>4 gediği bul ve onar</b>. Burçları, hamam ve cami kalıntılarını ve Panorama Müzesi'ni de bul: <b>6 ayrıntıyı</b> incele.</>}
-          controls={CONTROLS} note="Burç yerleşimi, iç yapılar ve ölçüler temsilîdir; kaynaklar 12 burç sayar." cta="Kaleye çık" ctaIcon={<Footprints size={18} />}
+        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
+        {!S.started && <StartSheet kicker="Gaziantep · Şahinbey" title="Antep'in Tepesi"
+          intro={<>Kale bir höyüğün üstünde durur: her çağ bir öncekinin üstüne kurulmuş. Köprüyü geç, tonozlu koridordan tepeye çık; <b>5 buluntuyu</b> ait olduğu katmana yerleştir, <b>8 durağı</b> incele.</>}
+          controls={CONTROLS} note="Sur planı ve arazi gerçek veriden; yükseklikler ve tepedeki kalıntıların yerleri fotoğraflardan tahmindir. Buluntuların yerleri, müze içi ve çevredeki binaların katları temsilîdir. Uydu görüntüsü: Sentinel-2 cloudless, EOX (2016, CC BY 4.0). Harita verisi: © OpenStreetMap katkıcıları." cta="Kaleye çık" ctaIcon={<Footprints size={18} />}
           onStart={() => { audio.unlock(); S.set({ started: true }); }} onExit={onExit} />}
-        {S.started && done && !S.endShown && !S.card && <EndSheet kicker="Gaziantep Kalesi" title="Kentin tepesindeki katmanlar"
-          text="Roma'dan Osmanlı'ya, kale her dönemden bir iz taşır; 2023 depreminden sonra onarım sürüyor."
-          stayLabel="Kalede kal" onStay={() => S.set({ endShown: true })} onExit={onExit} onRestart={restart} />}
+        {S.started && done && !S.endShown && !S.card && <EndSheet kicker="Gaziantep Kalesi" title="Beş katman yerinde"
+          text="Altı bin yıla yakın yerleşim, Roma kulesi, Justinianus'un surları, Memlûk onarımı ve Osmanlı kapısı tek tepede buluşuyor."
+          stayLabel="Tepede kal" onStay={() => S.set({ endShown: true })} onExit={onExit} onRestart={restart} />}
       </HudTheme>
     </div>
   );
 }
-function speakAgain(s: Card) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
-  { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
+  { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },
-  { icon: <Search size={16} />, text: <>Parıltılı ayrıntıya yaklaş: <b>E</b> ya da düğme ile incele · <b>M</b>: kroki</> },
-  { icon: <Hammer size={16} />, text: <>Surdaki yıkık yerlerin önündeki moloz yığınına yaklaş, <b>E</b> ile onar</> },
+  { icon: <Layers size={16} />, text: <>Buluntuya yaklaş: höyüğün kesitinde ait olduğu katmanı seç</> },
+  { icon: <Search size={16} />, text: <>Parıltılı ayrıntıya yaklaş: <b>E</b> ile incele</> },
 ];
+/** Höyüğün kesiti: beş katman üst üste; doğru katmana dokun */
+function KesitPaneli({ o, yanlis, onClose }: { o: Buluntu; yanlis: string[]; onClose: () => void }) {
+  return <Modal title={o.name} onClose={onClose} wide>
+    <p className="mb-2 text-sm text-[#4a433c]">{o.soru}. Hangi katmana ait?</p>
+    <svg viewBox="0 0 100 74" className="mx-auto block w-full max-w-[min(30rem,62vh)] touch-manipulation rounded-xl bg-[#dfe9ee]">
+      <path d="M28 5 v-3 h5 v2 h6 v-2 h5 v2 h12 v-2 h5 v2 h6 v-2 h5 v3 z" fill="#b9a585" />
+      {KATMANLAR.map((k, i) => { const y = 5 + i * 13.4, h = 13.4, g = (t: number) => 26 - 5.2 * t, a = g(i), b = g(i + 1), y2 = i === 4 ? 74 : y + h, w = yanlis.includes(k.id); return <g key={k.id} role="button" aria-label={`${k.ad}, ${k.tarih}`} tabIndex={0} className="cursor-pointer outline-none" onClick={() => koy(o, k.id)} onKeyDown={(e) => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); koy(o, k.id); } }}>
+        <path d={`M${a} ${y} H${100 - a} L${100 - b} ${y2} H${b} Z`} fill={k.renk} opacity={w ? 0.45 : 1} stroke="#fff7ea" strokeWidth={0.5} />
+        <text x={50} y={y + 6.4} textAnchor="middle" fontSize={4.6} fontWeight={700} fill={i < 3 ? '#1f1b17' : '#fff'}>{k.ad}{w ? ' ✕' : ''}</text><text x={50} y={y + 11} textAnchor="middle" fontSize={3.4} fill={i < 3 ? '#2d2620' : '#fff'}>{k.tarih}</text></g>; })}
+    </svg>
+    <p className="mt-2 min-h-5 text-center text-sm font-semibold text-[#1f1b17]" aria-live="polite">{yanlis.length ? `Bu katman değil. ${o.ipucu}` : 'Üstteki katman en yenisi, alttaki en eskisi.'}</p>
+  </Modal>;
+}
 
 /* ---------- 3B dünya ---------- */
 function World({ tier }: { tier: Tier }) {
@@ -147,36 +148,30 @@ function World({ tier }: { tier: Tier }) {
   const sky = SUN_DIR.clone().multiplyScalar(1000);
   return (
     <group ref={g}>
-      <group userData={{ noCast: true }}><Sky sunPosition={[sky.x, sky.y, sky.z]} turbidity={3.2} rayleigh={1.3} mieCoefficient={0.005} mieDirectionalG={0.85} /></group>
-      <fog attach="fog" args={['#e6e2d4', 260, 2400]} />
-      <hemisphereLight args={['#e6eef4', '#8a8266', 0.45]} />
-      <Sun tier={tier} dir={SUN_DIR} intensity={5.4} color="#fff0d8" />
+      <group userData={{ noCast: true }}><Sky sunPosition={[sky.x, sky.y, sky.z]} turbidity={4} rayleigh={1.2} mieCoefficient={0.005} mieDirectionalG={0.85} /></group>
+      <fog attach="fog" args={['#dfe0da', 600, 19000]} />
+      <hemisphereLight args={['#e7eef2', '#8a7a58', 0.5]} />
+      <Sun tier={tier} dir={SUN_DIR} intensity={5.5} color="#fff0d6" />
       {!low && <Clouds />}
-      <Mountains />
-      <Terrain tier={tier} />
-      <Walls m={m} />
-      <Inside m={m} />
-      <City m={m} />
-      <Grass n={low ? 800 : 2400} />
+      <Arazi m={m} />
+      <Yapilar m={m} low={low} />
+      <Bitki low={low} />
       <Markers />
     </group>
   );
 }
-/** Bulunmamış ayrıntıların üstünde hafif parıltı (yakınken belirginleşir) */
 function Markers() {
-  const refs = useRef<(THREE.Mesh | null)[]>([]);
+  const refs = useRef<(THREE.Mesh | null)[]>([]), tz = useRef<(THREE.Mesh | null)[]>([]), mat2 = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ff9a5a' }), []);
   const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0.85, depthWrite: false }), []);
-  useFrame(({ clock }) => { const seen = useAntep.getState().seen;
-    SPOTS.forEach((s, i) => { const m = refs.current[i]; if (!m) return; m.visible = !seen.includes(s.id); const d = Math.hypot(live.x - s.at[0], live.z - s.at[1]);
-      m.position.y = s.mark[1] + Math.sin(clock.elapsedTime * 2 + i) * 0.08; m.rotation.y = clock.elapsedTime * 1.2; m.scale.setScalar(d < 25 ? 1 : 0.6); }); });
-  return <group userData={{ noCast: true }}>{SPOTS.map((s, i) => <mesh key={s.id} ref={(m) => { refs.current[i] = m; }} position={s.mark} material={mat}><octahedronGeometry args={[0.1, 0]} /></mesh>)}</group>;
+  useFrame(({ clock }) => { const st = useGk.getState(); SPOTS.forEach((s, i) => { const m = refs.current[i]; if (!m) return; m.visible = !st.seen.includes(s.id); m.position.y = s.mark[1] + Math.sin(clock.elapsedTime * 2 + i) * 0.06; m.rotation.y = clock.elapsedTime * 1.2; }); BULUNTULAR.forEach((o, i) => { const m = tz.current[i]; if (m) { m.visible = !st.solved.includes(o.id); m.rotation.y = clock.elapsedTime; m.position.y = o.mark[1] + 0.35 + Math.sin(clock.elapsedTime * 2 + i) * 0.05; } }); });
+  return <group userData={{ noCast: true }}>{SPOTS.map((s, i) => <mesh key={s.id} ref={(m) => { refs.current[i] = m; }} position={s.mark} material={mat}><octahedronGeometry args={[0.08, 0]} /></mesh>)}{BULUNTULAR.map((o, i) => <mesh key={o.id} ref={(m) => { tz.current[i] = m; }} position={o.mark} material={mat2}><coneGeometry args={[0.1, 0.2, 4]} /></mesh>)}</group>;
 }
 
 /* ---------- hareket + kamera ---------- */
 function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: number }> }) {
-  const { camera } = useThree(), nearId = useRef('');
+  const { camera } = useThree(), nearId = useRef(''), patchId = useRef('');
   useFrame((_, raw) => {
-    const dt = Math.min(raw, 0.05), S = useAntep.getState(), active = S.started && !S.card && !pause.on;
+    const dt = Math.min(raw, 0.05), S = useGk.getState(), active = S.started && !S.card && !S.open && !pause.on;
     const kx = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
     const ky = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0);
     let wx = active ? Math.max(-1, Math.min(1, stick.current.x + kx)) : 0, wy = active ? Math.max(-1, Math.min(1, stick.current.y + ky)) : 0;
@@ -185,45 +180,29 @@ function Controller({ stick }: { stick: React.MutableRefObject<{ x: number; y: n
     let dx = 0, dz = 0; if (len > 0.08) { const k = 1 / Math.max(1e-6, Math.hypot(f, s)); dx = (-Math.sin(y) * f + Math.cos(y) * s) * k * sp * dt; dz = (-Math.cos(y) * f - Math.sin(y) * s) * k * sp * dt; }
     const [nx, nz] = slide([live.x, live.z], dx, dz), moved = Math.hypot(nx - live.x, nz - live.z); live.x = nx; live.z = nz; live.speed = dt > 0 ? moved / dt : 0;
     live.bob += moved * 2.4;
-    const nd = S.started ? nearestDamage(live.x, live.z, S.fixed) : null; if (nd !== S.nearDmg) S.set({ nearDmg: nd });
     const near = S.started ? nearestSpot(live.x, live.z) : null; if ((near?.id ?? '') !== nearId.current) { nearId.current = near?.id ?? ''; S.set({ near }); }
-    const gy = groundY(live.x, live.z), sway = live.speed > 0.2 ? Math.sin(live.bob) * 0.035 : 0;
-    if (live.fly) applyFp(camera, live.fly[0], live.fly[1], live.fly[2], live.view, 0); else applyFp(camera, live.x, gy + EYE, live.z, live.view, sway);
-    easeFov(camera, 66, dt);
+    const np = S.started ? nearestBuluntu(live.x, live.z) : null; if ((np?.id ?? '') !== patchId.current) { patchId.current = np?.id ?? ''; S.set({ nearPatch: np }); }
+    const sway = live.speed > 0.2 ? Math.sin(live.bob) * 0.03 : 0;
+    if (live.fly) applyFp(camera, live.fly[0], live.fly[1], live.fly[2], live.view, 0); else applyFp(camera, live.x, groundY(live.x, live.z) + EYE, live.z, live.view, sway);
+    easeFov(camera, FOV, dt);
   });
   return null;
 }
 
-/* ---------- kroki ---------- */
-function Kroki({ seen, fixed }: { seen: string[]; fixed: string[] }) {
-  const [, force] = useState(0);
-  useEffect(() => { const id = setInterval(() => force((x) => x + 1), 200); return () => clearInterval(id); }, []);
-  const W = BOUNDS.x1 - BOUNDS.x0, Hh = BOUNDS.z1 - BOUNDS.z0, sx = (x: number) => x - BOUNDS.x0, sz = (z: number) => z - BOUNDS.z0;
-  return (
-    <div className="pointer-events-none absolute right-3 top-[68px] z-30 w-44 rounded-xl bg-[#f7f5f1]/92 p-1.5 text-[#1f1b17] ring-1 ring-black/5 backdrop-blur-md sm:top-[72px] sm:w-56" aria-label="Kale krokisi">
-      <svg viewBox={`0 0 ${W} ${Hh}`} className="w-full">
-        <rect width={W} height={Hh} rx={6} fill="#d8d0b4" opacity={0.7} />
-        <circle cx={sx(0)} cy={sz(0)} r={RING.r1} fill="#8f8570" />
-        <circle cx={sx(0)} cy={sz(0)} r={RING.r0} fill="#e6dcc6" />
-        <rect x={sx(-2.6)} y={sz(RING.r0 - 0.5)} width={5.2} height={RING.r1 - RING.r0 + 1} fill="#e6dcc6" />
-        {TOWERS.map((t, i) => <circle key={i} cx={sx(t[0])} cy={sz(t[1])} r={TOWER_R} fill="#7a7060" />)}
-        {[BATH, MOSQUE, MUSEUM].map((r, i) => <rect key={i} x={sx(r.x0)} y={sz(r.z0)} width={r.x1 - r.x0} height={r.z1 - r.z0} fill="#a89c84" stroke="#5b5146" strokeWidth={0.5} />)}
-        <circle cx={sx(WELL.c[0])} cy={sz(WELL.c[1])} r={WELL.r} fill="#2a2420" />
-        {DAMAGE.map((d) => <rect key={d.id} x={sx(d.at[0]) - 1.6} y={sz(d.at[1]) - 1.6} width={3.2} height={3.2} fill={fixed.includes(d.id) ? '#1f9d63' : '#b3392b'} />)}
-        {SPOTS.map((s) => <circle key={s.id} cx={sx(s.at[0])} cy={sz(s.at[1])} r={2} fill={seen.includes(s.id) ? THEME.accent : '#fff'} stroke={THEME.accent} strokeWidth={0.8} />)}
-        <g transform={`translate(${sx(live.x)} ${sz(live.z)}) rotate(${(-live.view.yaw * 180) / Math.PI})`}><path d="M0,-3 L2.2,2.2 L0,1.1 L-2.2,2.2 Z" fill="#1f1b17" stroke="#fff" strokeWidth={0.4} /></g>
-      </svg>
-      <p className="px-1 pb-0.5 text-[11px] font-semibold text-[#4a433c]">Kroki · {seen.length}/{SPOTS.length} ayrıntı · {fixed.length}/{DAMAGE.length} gedik</p>
-    </div>
-  );
-}
-
-/** VR: gedik onarımı ve ayrıntılar */
+/* ---------- VR (WebXR): katmanlar düğmelerle seçilir ---------- */
 function vrOpts(inspect: (s: Spot) => void, close: () => void) {
-  const st = () => useAntep.getState();
-  return siteVR({ accent: THEME.accent, tag: 'Gaziantep Kalesi', live, walkable, ground: groundY, spots: SPOTS, state: st, inspect, close, start: () => st().set({ started: true }),
-    objective: () => `Gedikleri onar · ${st().fixed.length}/${DAMAGE.length}`,
-    progress: () => [st().seen.length + st().fixed.length, SPOTS.length + DAMAGE.length],
-    actions: () => { const s = st(); if (s.nearDmg) { const d = s.nearDmg; return [{ label: 'Gediği onar', primary: true, run: () => repair(d) }]; } return []; },
+  const C = () => useGk.getState();
+  return siteVR({
+    accent: THEME.accent, tag: 'Gaziantep Kalesi', live, walkable, ground: (x, z) => { katGuncelle(x, z); return groundY(x, z); }, get spots() { return SPOTS.filter((s) => s.k === kat.k); },
+    state: C, inspect, close, start: () => { audio.unlock(); C().set({ started: true }); },
+    objective: () => `Buluntuları katmanına yerleştir · ${C().solved.length}/${BULUNTULAR.length}`,
+    progress: () => [C().seen.length + C().solved.length, SPOTS.length + BULUNTULAR.length],
+    canMove: () => !C().open,
+    modal: () => {
+      const s = C(); if (!s.open) return null; const o = BULUNTULAR.find((q) => q.id === s.open)!;
+      return { tag: 'Höyüğün kesiti', title: o.name, blocks: [{ k: 'p', t: o.soru + '. Hangi katmana ait?' }, ...(s.yanlis.length ? [{ k: 'n' as const, t: 'Bu katman değil. ' + o.ipucu }] : [])],
+        buttons: [...KATMANLAR.map((k) => ({ label: `${k.ad} · ${k.tarih}`, run: () => koy(o, k.id) })), { label: 'Kapat', run: () => C().set({ open: null }) }] };
+    },
+    actions: () => { const s = C(); if (s.open || !s.nearPatch || s.solved.includes(s.nearPatch.id)) return []; const id = s.nearPatch.id; return [{ label: 'Yerleştir: ' + s.nearPatch.name, primary: true, run: () => C().set({ open: id, yanlis: [] }) }]; },
   });
 }

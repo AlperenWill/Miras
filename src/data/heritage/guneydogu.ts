@@ -10,7 +10,7 @@ const sites: HeritageSite[] = [
   },
   {
     id: 'gaziantep-kale', name: 'Gaziantep Kalesi', province: 'Gaziantep', category: 'mimari', period: 'bizans',
-    coord: [37.3830, 37.0660], wiki: 'Gaziantep Kalesi',
+    coord: [37.3832, 37.0665], wiki: 'Gaziantep Kalesi',
     summary: 'Kökeni Roma dönemine giden, Bizans ve sonraki dönemlerde genişletilen höyük üzerindeki kale; 2023 depreminde hasar gördü.',
     didYouKnow: 'Kale bir höyüğün üzerinde yükselir: altında binlerce yıllık yerleşim katmanları vardır.',
   },

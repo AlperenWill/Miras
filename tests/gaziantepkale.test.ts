@@ -1,48 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { BATH, BOUNDS, DAMAGE, MOSQUE, MUSEUM, RING, SPOTS, START, TOWERS, TOWER_R, WELL, groundY, inDamageArc, nearestDamage, walkable } from '../src/app/games/gaziantepkale/site';
+import { BULUNTULAR, KATMANLAR, SPOTS, START, groundY, kat, katGuncelle, nearestBuluntu, slide, yerlestir, type V2 } from '../src/app/games/gaziantepkale/site';
+import { PLAYABLES } from '../src/data/playables';
 
-function reach() {
-  const cell = 0.5, nx = Math.round((BOUNDS.x1 - BOUNDS.x0) / cell) + 1, nz = Math.round((BOUNDS.z1 - BOUNDS.z0) / cell) + 1, seen = new Uint8Array(nx * nz);
-  const idx = (x: number, z: number) => Math.round((z - BOUNDS.z0) / cell) * nx + Math.round((x - BOUNDS.x0) / cell);
-  const q = [idx(START.at[0], START.at[1])]; seen[q[0]] = 1;
-  while (q.length) { const c = q.pop()!, i = c % nx, j = (c - i) / nx;
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= nx || b >= nz) continue; const k = b * nx + a; if (seen[k] || !walkable(BOUNDS.x0 + a * cell, BOUNDS.z0 + b * cell)) continue; seen[k] = 1; q.push(k); } }
-  return (x: number, z: number) => seen[idx(x, z)] === 1;
+/** Oyunun kendi kurallarıyla gezinir; bulunulan kat (açık hava, geçit, tünel) konumla birlikte taşınır */
+function gez() {
+  const A = 0.5, s = new Map<string, number>(), key = (x: number, z: number, k: number) => `${Math.round(x / A)},${Math.round(z / A)},${k}`; kat.k = 0;
+  const q: [number, number, number][] = [[START.at[0] + 0.05, START.at[1] + 0.05, 0]]; let sicrama = 0;
+  while (q.length) { const [x, z, a] = q.pop()!, k = key(x, z, a); if (s.has(k)) continue; kat.k = a; const y = groundY(x, z); s.set(k, y);
+    for (const [u, v] of [[A, 0], [-A, 0], [0, A], [0, -A]] as V2[]) { kat.k = a; const [nx, nz] = slide([x, z], u, v); if (nx === x && nz === z) continue; katGuncelle(nx, nz); sicrama = Math.max(sicrama, Math.abs(groundY(nx, nz) - y)); q.push([nx, nz, kat.k]); } }
+  kat.k = 0; const L = [...s.keys()].map((k) => k.split(',').map(Number)); return { sicrama, var: (p: V2, k: number, r = 0.6) => L.some(([a, b, c]) => c === k && Math.hypot(a * A - p[0], b * A - p[1]) < r) };
 }
-describe('Gaziantep Kalesi', () => {
-  it('meydandan 6 durağın hepsine yürünür', () => {
-    expect(walkable(START.at[0], START.at[1])).toBe(true);
-    expect(SPOTS).toHaveLength(6);
-    const r = reach();
-    for (const s of SPOTS) expect(r(s.at[0], s.at[1]), s.id).toBe(true);
+describe('Gaziantep Kalesi — Antep\'in Tepesi', () => {
+  it('bütün duraklara ve buluntulara sokaktan yürünür; zeminde sıçrama yok', () => {
+    const g = gez(); for (const s of [...SPOTS, ...BULUNTULAR]) expect(g.var(s.at, s.k), s.id).toBe(true);
+    expect(g.sicrama).toBeLessThan(0.8); for (const b of BULUNTULAR) { kat.k = b.k; expect(nearestBuluntu(...b.at)?.id).toBe(b.id); } kat.k = 0;
+  }, 40000);
+  it('her katmana bir buluntu düşer; yalnız doğru katman kabul edilir', () => {
+    expect(new Set(BULUNTULAR.map((b) => b.kat)).size).toBe(KATMANLAR.length);
+    for (const b of BULUNTULAR) expect(KATMANLAR.filter((k) => yerlestir(b, k.id)).map((k) => k.id)).toEqual([b.kat]);
   });
-  it('sur yalnızca güney kapısından geçilir; burçlar, kalıntılar ve kuyu geçilmez', () => {
-    const rm = (RING.r0 + RING.r1) / 2;
-    expect(walkable(0, rm)).toBe(true);        // güney kapısı
-    expect(walkable(0, -rm)).toBe(false);      // kuzey sur
-    expect(walkable(rm, 0)).toBe(false);
-    expect(TOWERS).toHaveLength(12);
-    for (const t of TOWERS) expect(walkable(t[0], t[1])).toBe(false);
-    for (const r of [BATH, MOSQUE, MUSEUM]) expect(walkable((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2)).toBe(false);
-    expect(walkable(WELL.c[0], WELL.c[1])).toBe(false);
-  });
-  it('yükseklik sürekli: 0,5 m adımda 0,3 m\'den fazla sıçrama yok', () => {
-    const r = reach();
-    for (let x = BOUNDS.x0; x < BOUNDS.x1; x += 0.5) for (let z = BOUNDS.z0; z < BOUNDS.z1; z += 0.5) {
-      if (r(x, z) && r(x + 0.5, z)) expect(Math.abs(groundY(x + 0.5, z) - groundY(x, z)), `${x},${z}`).toBeLessThan(0.3);
-      if (r(x, z) && r(x, z + 0.5)) expect(Math.abs(groundY(x, z + 0.5) - groundY(x, z)), `${x},${z}`).toBeLessThan(0.3);
-    }
-  });
-  it('duraklar kaynaklı ve birbirinden ayrık', () => {
-    for (const s of SPOTS) expect(s.source.url).toMatch(/^https:\/\//);
-    for (const a of SPOTS) for (const b of SPOTS) if (a !== b) expect(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]), `${a.id}-${b.id}`).toBeGreaterThan(3);
-  });
-  it('deprem hasarı: dört gedik burçlara değmez, onarım noktaları yürünerek bulunur, gedikten dışarı çıkılmaz', () => {
-    expect(DAMAGE).toHaveLength(4);
-    const r = reach();
-    for (const d of DAMAGE) expect(r(d.at[0], d.at[1]), d.id).toBe(true);
-    for (const d of DAMAGE) { expect(nearestDamage(d.at[0], d.at[1], [])?.id).toBe(d.id); expect(nearestDamage(d.at[0], d.at[1], [d.id])).toBeNull(); expect(inDamageArc(d.a)).toBe(d.id);
-      const rm = (RING.r0 + RING.r1) / 2; expect(walkable(Math.cos(d.a) * rm, Math.sin(d.a) * rm)).toBe(false);
-      for (const t of TOWERS) expect(Math.hypot(Math.cos(d.a) * rm - t[0], Math.sin(d.a) * rm - t[1])).toBeGreaterThan(TOWER_R + d.half * rm); }
+  it('harita noktası gerçek yerinde; duraklar kaynaklı', () => {
+    const p = PLAYABLES.find((q) => q.id === 'gaziantep-kale')!; expect(p.coord[0]).toBeCloseTo(37.3832, 3); expect(p.coord[1]).toBeCloseTo(37.0665, 3);
+    for (const s of [...SPOTS, ...BULUNTULAR]) expect(s.source.url).toMatch(/^https:\/\//);
   });
 });

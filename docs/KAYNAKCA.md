@@ -872,6 +872,10 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Gaziantep Kalesi (Gaziantep)
 
+- [turkishmuseums.com — Gaziantep Kalesi](https://turkishmuseums.com/museum/detail/2049-gaziantep-kalesi/2049/1)
+- [Türkiye Turizm Ansiklopedisi — Gaziantep Kalesi](https://turkiyeturizmansiklopedisi.com/gaziantep-kalesi)
+- [Yamaç 2023 — Castle of Gaziantep: Tunnels, Dwellings, Excavations and Earthquakes](https://www.researchgate.net/publication/374422498_Castle_of_Gaziantep_Turkiye_Tunnels_Dwellings_Excavations_and_Earthquakes)
+- [cnnturk.com — restorasyon tamamlandı (3 Aralık 2025)](https://www.cnnturk.com/yerel-haberler/gaziantep/asrin-felaketinde-hasar-goren-gaziantep-kalesinin-restorasyonu-tamamlandi-2367410)
 - [Vikipedi (EN) — Gaziantep Castle](https://en.wikipedia.org/wiki/Gaziantep_Castle)
 - [gaziantep.ktb.gov.tr — museum of gaziantep defense and heroism panoroma](https://gaziantep.ktb.gov.tr/EN-200810/museum-of-gaziantep-defense-and-heroism-panoroma.html)
 - [kureansiklopedi.com — gaziantep castle](https://kureansiklopedi.com/detay/gaziantep-castle)
