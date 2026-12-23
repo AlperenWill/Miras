@@ -41,10 +41,13 @@ export class Chunks { m = new Map<string, Buf>(); constructor(private color = fa
   geos() { return [...this.m.values()].filter((b) => !b.empty).map((b) => b.geo()); }
 }
 /* ---------- kemerler ---------- */
-export type Arch = 'sivri' | 'yuvarlak' | 'düz';
+/** tudor: dört merkezli basık kemer (yükselme 0,38 × açıklık) */
+export type Arch = 'sivri' | 'yuvarlak' | 'düz' | 'tudor';
+/** Örnek noktası: basık kemerde üzengi yakını sık örneklenir */
+export const archU = (kind: Arch, t: number) => (kind === 'tudor' ? Math.sin((t * Math.PI) / 2) : t);
 export interface Hole { c: number; w: number; y0?: number; h: number; kind: Arch }
 /** Kemer eğrisi: u∈[-1,1], açıklık genişliği w; tepe 0'da, üzengide negatif */
-export function archDrop(kind: Arch, w: number, u: number): number { const x = (Math.min(1, Math.abs(u)) * w) / 2; if (kind === 'düz') return 0; if (kind === 'yuvarlak') return Math.sqrt(Math.max(0, (w * w) / 4 - x * x)) - w / 2; const R = w * 0.78, c = R - w / 2, t = Math.sqrt(R * R - c * c); return Math.sqrt(Math.max(0, R * R - (x + c) * (x + c))) - t; }
+export function archDrop(kind: Arch, w: number, u: number): number { const x = (Math.min(1, Math.abs(u)) * w) / 2; if (kind === 'düz') return 0; if (kind === 'tudor') { const v = Math.min(1, Math.abs(u)); return -0.38 * w * (1 - 0.6 * (1 - v) - 0.4 * Math.sqrt(1 - v * v * v * v)); } if (kind === 'yuvarlak') return Math.sqrt(Math.max(0, (w * w) / 4 - x * x)) - w / 2; const R = w * 0.78, c = R - w / 2, t = Math.sqrt(R * R - c * c); return Math.sqrt(Math.max(0, R * R - (x + c) * (x + c))) - t; }
 export interface Frame { o: [number, number]; u: [number, number]; n: [number, number] }   // yüzün başlangıcı, yatay yönü ve dışa normali
 /** Düz duvar yüzü: s0..s1, y0..y1(s); kemerli delikler, söve ve kemer içi (depth) ve istenirse arka yüz */
 export function face(b: Buf, f: Frame, s0: number, s1: number, y0: number, y1: number | ((s: number) => number), holes: Hole[], depth = 0, back?: Buf, sc = 5, u0 = 0) {
@@ -53,8 +56,8 @@ export function face(b: Buf, f: Frame, s0: number, s1: number, y0: number, y1: n
   let s = s0; const seg = (a: number, c: number) => { const k = typeof y1 === 'number' ? 1 : Math.max(1, Math.ceil((c - a) / (s1 - s0 > 30 ? 3 : 0.33))); for (let i = 0; i < k; i++) q(a + ((c - a) * i) / k, a + ((c - a) * (i + 1)) / k, y0, y0); };
   for (const h of [...holes].sort((a, c) => a.c - c.c)) { const l = h.c - h.w / 2, r = h.c + h.w / 2, b0 = h.y0 ?? y0, N = h.kind === 'düz' ? 1 : 12; if (l > s) seg(s, l);
     if (b0 > y0 + 0.01) { b.quad(P(l, y0), P(r, y0), P(r, b0), P(l, b0), n, [(l + u0) / sc, y0 / sc, (r + u0) / sc, y0 / sc, (r + u0) / sc, b0 / sc, (l + u0) / sc, b0 / sc]); if (depth) b.quad(P(l, b0), P(r, b0), P(r, b0, depth), P(l, b0, depth), [0, 1, 0], [0, 0, h.w / sc, 0, h.w / sc, depth / sc, 0, depth / sc]); }
-    const Y = (i: number) => b0 + h.h + archDrop(h.kind, h.w, (i / N) * 2 - 1);
-    for (let i = 0; i < N; i++) { const a = l + (h.w * i) / N, c = l + (h.w * (i + 1)) / N, ya = Y(i), yc = Y(i + 1); q(a, c, ya, yc);
+    const U_ = (i: number) => archU(h.kind, (i / N) * 2 - 1), Y = (i: number) => b0 + h.h + archDrop(h.kind, h.w, U_(i));
+    for (let i = 0; i < N; i++) { const a = h.c + (h.w * U_(i)) / 2, c = h.c + (h.w * U_(i + 1)) / 2, ya = Y(i), yc = Y(i + 1); q(a, c, ya, yc);
       if (depth) b.quad(P(a, ya), P(c, yc), P(c, yc, depth), P(a, ya, depth), [(yc - ya) * f.u[0], -(c - a), (yc - ya) * f.u[1]], [a / sc, 0, c / sc, 0, c / sc, depth / sc, a / sc, depth / sc]);
       if (back) back.quad(P(a, b0, depth), P(c, b0, depth), P(c, yc, depth), P(a, ya, depth), n, [i / N, 0, (i + 1) / N, 0, (i + 1) / N, (yc - b0) / h.h, i / N, (ya - b0) / h.h]); }
     if (depth) { const yl = Y(0), yr = Y(N); b.quad(P(l, b0), P(l, b0, depth), P(l, yl, depth), P(l, yl), U, [0, b0 / sc, depth / sc, b0 / sc, depth / sc, yl / sc, 0, yl / sc]); b.quad(P(r, b0), P(r, b0, depth), P(r, yr, depth), P(r, yr), D, [0, b0 / sc, depth / sc, b0 / sc, depth / sc, yr / sc, 0, yr / sc]); }
@@ -64,7 +67,7 @@ export function face(b: Buf, f: Frame, s0: number, s1: number, y0: number, y1: n
 /** Kemer çevresinde silmeli çerçeve şeridi (kalınlık t, dışa çıkıntı e) */
 export function archFrame(b: Buf, f: Frame, h: Hole, base: number, t: number, e: number, sc = 5) {
   const b0 = h.y0 ?? base, N = h.kind === 'düz' ? 1 : 14, P = (s: number, y: number, d: number): P3 => [f.o[0] + f.u[0] * s + f.n[0] * d, y, f.o[1] + f.u[1] * s + f.n[1] * d], n: P3 = [f.n[0], 0, f.n[1]], I: [number, number][] = [[-1, b0]], O: [number, number][] = [[-1, b0]];
-  for (let i = 0; i <= N; i++) { const u = (i / N) * 2 - 1; I.push([u, b0 + h.h + archDrop(h.kind, h.w, u)]); O.push([u, b0 + h.h + t + archDrop(h.kind, h.w + 2 * t, u)]); } I.push([1, b0]); O.push([1, b0]);
+  for (let i = 0; i <= N; i++) { const u = archU(h.kind, (i / N) * 2 - 1); I.push([u, b0 + h.h + archDrop(h.kind, h.w, u)]); O.push([u, b0 + h.h + t + archDrop(h.kind, h.w + 2 * t, u)]); } I.push([1, b0]); O.push([1, b0]);
   const pi = (i: number, d: number) => P(h.c + (I[i][0] * h.w) / 2, I[i][1], d), po = (i: number, d: number) => P(h.c + O[i][0] * (h.w / 2 + t), O[i][1], d);
   for (let i = 1; i < I.length; i++) { const L = (i * 0.5) / sc, M = ((i + 1) * 0.5) / sc; b.quad(pi(i - 1, e), pi(i, e), po(i, e), po(i - 1, e), n, [L, 0, M, 0, M, t / sc, L, t / sc]); const a = po(i - 1, 0), c = po(i, 0), g: P3 = [((a[0] + c[0]) / 2 - f.o[0] - f.u[0] * h.c) || 0, (a[1] + c[1]) / 2 - b0 - h.h * 0.5, ((a[2] + c[2]) / 2 - f.o[1] - f.u[1] * h.c) || 0]; b.quad(a, c, po(i, e), po(i - 1, e), g, [L, 0, M, 0, M, e / sc, L, e / sc]); }
 }
