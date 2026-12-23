@@ -7,9 +7,9 @@ const cevapla = (kod: number, veri: unknown = {}) => { const f = vi.fn(async (..
 afterEach(() => vi.unstubAllGlobals());
 describe('ziyaretçi yorumları', () => {
   it('kısa ve uzun metni reddeder', () => { expect(denetle({ ...G, metin: '  a ' })).toMatch(/en az/); expect(denetle({ ...G, metin: 'a'.repeat(EN_COK + 1) })).toMatch(/En çok/); expect(denetle(G)).toBeNull(); });
-  it('yorumu onaysız yazar', async () => {
+  it('yorumu hemen görünecek şekilde yazar', async () => {
     const f = cevapla(200); expect(await gonder(G, 'p')).toBe('tamam'); const w = JSON.parse((f.mock.calls[0] as [string, { body: string }])[1].body).writes[0];
-    expect(w.update.fields).toMatchObject({ metin: { stringValue: 'Kapı açılmıyor' }, onay: { booleanValue: false } }); expect(w.update.name).toMatch(/^projects\/p\/.*\/yorumlar\/\d{13}-\d+$/);
+    expect(w.update.fields).toMatchObject({ metin: { stringValue: 'Kapı açılmıyor' }, onay: { booleanValue: true } }); expect(w.update.name).toMatch(/^projects\/p\/.*\/yorumlar\/\d{13}-\d+$/);
   });
   it('yalnız gerçek başarıda tamam der; proje yoksa kapalı', async () => { cevapla(403); expect(await gonder(G, 'p')).toBe('hata'); cevapla(429); expect(await gonder(G, 'p')).toBe('cok'); const f = cevapla(200); expect(await gonder(G, '')).toBe('kapali'); await gonder({ ...G, web: 'x' }, 'p'); expect(f).not.toHaveBeenCalled(); });
   it('yorumları okur, boş sonucu ve hatayı ayırır', async () => {

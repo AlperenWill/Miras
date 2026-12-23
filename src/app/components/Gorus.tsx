@@ -10,18 +10,18 @@ const HATA = { kapali: 'Yorumlar şu an kapalı, yorumun gönderilmedi. Yazdıkl
 const ALAN = 'w-full rounded-xl border border-line bg-white px-3 text-base text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20';
 
 /** Görüş formu (/gorus sayfası). yer: baştan seçili gelen yer */
-export function Gorus({ yer = '' }: { yer?: string }) {
+export function Gorus({ yer = '', onGonder }: { yer?: string; onGonder?: () => void }) {
   const [g, setG] = useState({ ...BOS, yer }), [durum, setDurum] = useState<'yaz' | 'gidiyor' | 'tamam'>('yaz'), [hata, setHata] = useState('');
   const koy = (k: keyof Veri) => (e: { target: { value: string } }) => { setG({ ...g, [k]: e.target.value }); setHata(''); };
   const yolla = async (e: React.FormEvent) => {
     e.preventDefault(); const h = denetle(g); if (h) { setHata(h); document.getElementById('gorus-metin')?.focus(); return; }
-    setDurum('gidiyor'); const s = await gonder(g); if (s === 'tamam') { setDurum('tamam'); setG(BOS); } else { setDurum('yaz'); setHata(HATA[s]); }
+    setDurum('gidiyor'); const s = await gonder(g); if (s === 'tamam') { setDurum('tamam'); setG(BOS); onGonder?.(); } else { setDurum('yaz'); setHata(HATA[s]); }
   };
   return (
     <section className="card p-5 sm:p-6">
       {durum === 'tamam' ? (
         <div role="status">
-          <p className="flex items-center gap-2 font-medium text-brand"><Check size={18} /> Teşekkürler. Yorumun onaylanınca bu sayfada görünecek.</p>
+          <p className="flex items-center gap-2 font-medium text-brand"><Check size={18} /> Teşekkürler. Yorumun aşağıda yayımlandı.</p>
           <div className="mt-4 flex flex-wrap gap-2"><Link to="/harita" className="btn-primary h-11 px-5">Haritaya git</Link><button className="btn-ghost h-11 px-4" onClick={() => setDurum('yaz')}>Bir yorum daha yaz</button></div>
         </div>
       ) : (
@@ -44,7 +44,7 @@ export function Gorus({ yer = '' }: { yer?: string }) {
           <input value={g.web} onChange={koy('web')} name="web" tabIndex={-1} autoComplete="off" aria-hidden className="absolute h-0 w-0 opacity-0" />
           <p id="gorus-hata" role="alert" className="mt-3 min-h-[1.25rem] text-sm font-medium text-red-700">{hata}</p>
           <button type="submit" disabled={durum === 'gidiyor'} className="btn-primary mt-1 h-11 px-5 disabled:opacity-60"><Send size={16} /> {durum === 'gidiyor' ? 'Gönderiliyor…' : 'Gönder'}</button>
-          <p className="mt-3 text-xs text-ink-muted">Yorumun ve yazdıysan adın, onaylandıktan sonra bu sayfada herkese açık görünür. Telefon, adres gibi kişisel bilgi yazma.</p>
+          <p className="mt-3 text-xs text-ink-muted">Yorumun ve yazdıysan adın bu sayfada hemen herkese açık görünür. Telefon, adres gibi kişisel bilgi yazma.</p>
         </form>
       )}
     </section>

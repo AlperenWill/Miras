@@ -27,14 +27,14 @@ export async function gonder(g: Gorus, proje = FIREBASE_PROJE, kok = KOK): Promi
   const y = (s: string) => ({ stringValue: s.trim() }), d = belgeler(proje);
   try {
     const r = await iste(`${kok}${d}:commit`, { writes: [{
-      update: { name: `${d}/yorumlar/${yeniAd()}`, fields: { tur: y(g.tur), metin: y(g.metin), ad: y(g.ad), yer: y(g.yer), onay: { booleanValue: false } } },
+      update: { name: `${d}/yorumlar/${yeniAd()}`, fields: { tur: y(g.tur), metin: y(g.metin), ad: y(g.ad), yer: y(g.yer), onay: { booleanValue: true } } },
       updateTransforms: [{ fieldPath: 'zaman', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false },
     }] });
     return r.ok ? 'tamam' : r.status === 429 ? 'cok' : 'hata';
   } catch { return 'hata'; }
 }
 type Alan = { stringValue?: string; timestampValue?: string };
-/** Onaylanmış yorumlar, en yeni önce */
+/** Yorumlar, en yeni önce. Konsolda onay: false yapılan yorum gizlenir */
 export async function yorumlariAl(proje = FIREBASE_PROJE, kok = KOK): Promise<Yorum[]> {
   const r = await iste(`${kok}${belgeler(proje)}:runQuery`, { structuredQuery: { from: [{ collectionId: 'yorumlar' }], where: { fieldFilter: { field: { fieldPath: 'onay' }, op: 'EQUAL', value: { booleanValue: true } } }, limit: SAYFA } });
   if (!r.ok) throw new Error(`yorumlar okunamadı (${r.status})`);
