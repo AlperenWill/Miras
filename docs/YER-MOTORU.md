@@ -7,7 +7,7 @@
 1. `scripts/yer_ozel_doku.py YER CALISMA`: yalnız o yere ait resimler (`img:` malzemeleri). Aynı adda işlev yoksa atlanır.
 2. `scripts/blender/yer_tarama.py`: varsa taramayı yerleştirir, keser, küçültür. Lisans kuralı: `docs/TARAMALAR.md`.
 3. `scripts/blender/yer_pisir.py YER CALISMA public/yer/doku tam`: modeli kurar; ışık haritasını, araziyi, ağaçları, yürüme haritasını ve krokiyi üretir.
-4. `scripts/yer_paket.py YER CALISMA`: sonucu `public/yer/<id>/` klasörüne sıkıştırır. Ardından `scripts/yer_kucuk.py <id>` ışık haritasının yarı boyunu yazar (orta ve düşük kalite bunu kullanır).
+4. `scripts/yer_paket.py YER CALISMA`: sonucu `public/yer/<id>/` klasörüne sıkıştırır. Ardından `scripts/yer_kucuk.py <id>` ışık haritasının yarı boyunu yazar (orta ve düşük kalite bunu kullanır). Komutlar depo kökünden çalıştırılır.
 
 `taslak` hızlı deneme ışığıdır. `nav` yalnız araziyi, ağaçları, yürüme haritasını ve krokiyi yeniler. `bak` belirli noktalardan görüntü alır. `CALISMA` depo dışında bir klasördür.
 
@@ -22,6 +22,11 @@ Sık yapılan hatalar:
 - Üst üste binen yüzler siyah çıkar; birini 2–4 cm öne al.
 - Kapı 1,1 m'den darsa oyuncu geçemeyebilir. Basamak en çok 46 cm, geçiş yüksekliği en az 1,72 m olmalı.
 - Lamba duvarın içinde ya da odanın dışında kalırsa oda siyah olur.
+- Aynı düzlemde farklı malzemeli iki yüz titrer. Kalan küçük çakışmaları `yer_kit.ayir()` pişirmeden önce ayırır.
+- Kubbe ya da yarım kubbe ile altındaki açıklık aynı sayıda kirişe (`k`) bölünmeli; bölünmezse arada ince gök çizgisi görünür.
+- `B.push(...)` satırındaki `B.pop()` yorumun arkasında kalırsa sonraki bütün parçalar havaya kayar. `push` dışında, yerel ölçüyle çizilen parça da öyle. `scripts/blender/yer_denetle.py YER` ikisini de bulur; pişirmeden önce çalıştır.
+- Arazi işlevi uzakta hem yükselirken hem alçalırken sınırlanmalı. `yer.ts` içindeki `ufuk.taban` o uzaklıktaki araziden aşağıda olmalı; değilse ufukta beyaz şerit çıkar.
+- Işık haritasının yerleşimini `yer_pisir.py` içindeki `yerlestir()` yapar: aynı düzlemde bitişik yüzler tek adadır, küçük ve ince yüzler 4×4 piksellik gözelere iner. Günlükteki “piksel/m” değeri 5'in altındaysa duvarda leke görünür.
 - Işık haritası `SCALE = 2` ile saklanır; `YerSahne.tsx` içindeki `LIGHT_SCALE` aynı olmalıdır.
 
 ## Metin dosyası

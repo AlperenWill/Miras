@@ -20,9 +20,10 @@ def isik(ad):
     lum = np.log(a.mean(-1) + .02); hot = lum - median_filter(lum, 7) > .45; et, n = label(hot); boy = np.bincount(et.ravel()); hot &= (boy[et] <= 45) & (ada is None or np.bincount(ada.ravel())[ada] > 16)   # yalnız tek duran parlak benekler; uzun ince ışık çizgileri kalır
     for c in range(3): m = median_filter(a[..., c], 7); a[..., c][hot] = m[hot]
     dolu = (~bos).astype(np.float32); K5 = [(dy, dx) for dy in range(-2, 3) for dx in range(-2, 3)]
+    lum = np.log(np.maximum(a.mean(-1), 0) + .02); ks = lambda q, r: gaussian_filter(q * dolu, r) / np.maximum(gaussian_filter(dolu, r), 1e-3); gur = np.sqrt(ks((lum - ks(lum, 1.5)) ** 2, 7)); gen = 1 + 3.5 * np.clip((gur - .14) / .3, 0, 1)   # ham ışık ne kadar gürültülüyse (dolaylı lamba ışığı) yumuşatma o kadar geniş
     for r, sg in ((1, .55), (2, .32), (4, .22), (8, .16)):   # kılavuz: hafif yumuşatılmış parlaklık. Gürültüyü siler, gölge kenarını korur
         gv = gaussian_filter(a.mean(-1) * dolu, 1.1 if r < 4 else 1.6) / np.maximum(gaussian_filter(dolu, 1.1 if r < 4 else 1.6), 1e-3); lum = np.log(gv + .02); num = np.zeros_like(a); den = np.zeros_like(lum)
-        for dy, dx in K5: s = (dy * r, dx * r); w = np.exp(-((np.roll(lum, s, (0, 1)) - lum) / sg) ** 2 - (dx * dx + dy * dy) / 5) * np.roll(dolu, s, (0, 1)) * (1 if ada is None else np.roll(ada, s, (0, 1)) == ada); num += np.roll(a, s, (0, 1)) * w[..., None]; den += w
+        for dy, dx in K5: s = (dy * r, dx * r); w = np.exp(-((np.roll(lum, s, (0, 1)) - lum) / (sg * gen)) ** 2 - (dx * dx + dy * dy) / 5) * np.roll(dolu, s, (0, 1)) * (1 if ada is None else np.roll(ada, s, (0, 1)) == ada); num += np.roll(a, s, (0, 1)) * w[..., None]; den += w
         a = np.where(den[..., None] > 1e-4, num / np.maximum(den, 1e-4)[..., None], a)
     L = a.mean(-1, keepdims=True); a = a / (L + 1e-6) * (np.clip(L, 0, None) ** .70) * 1.12; a = np.where(a > 1.1, 1.1 + .6 * (1 - np.exp(-(a - 1.1) / .6)), a); a = np.clip(a / SCALE, 0, 1)
     Image.fromarray((np.where(a <= .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055) * 255 + .5).astype(np.uint8)).save(f'{OUT}/{ad}-isik.webp', quality=82, method=4)
