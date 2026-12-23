@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FIREBASE_PROJE, yorumlariAl, type Yorum } from '../lib/gorus';
 
-/** Onaylanmış ziyaretçi yorumları, en yeni önce */
+/** Ziyaretçi yorumları, en yeni önce */
 export function Yorumlar() {
   const [liste, setListe] = useState<Yorum[] | null>(null), [hata, setHata] = useState(false);
   useEffect(() => { let var_ = true; if (FIREBASE_PROJE) yorumlariAl().then((l) => var_ && setListe(l)).catch(() => var_ && setHata(true)); else setListe([]); return () => { var_ = false; }; }, []);
