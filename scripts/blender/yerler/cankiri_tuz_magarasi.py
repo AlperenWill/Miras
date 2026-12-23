@@ -33,7 +33,7 @@ def oturan(s=1.0):   # oturan insan
 def model():
     D, T, S_, E = Builder(), Builder(), Builder(), Builder(); r = random.Random(8); C = {}
     def p(x, t, z):
-        if (x, t, z) not in C: C[x, t, z] = P_(x, t, z)
+        if (x, t, z) not in C: C[x, t, z] = P_(x, t, z if z else -.5)   # tünel kaplaması kapı sövesinin bittiği yerde başlar: iki yüz üst üste binmesin
         return C[x, t, z]
     N = 7
     for i in range(-34, 34):

@@ -25,7 +25,7 @@ def zemin(x, z):
     t = np.minimum(x - l, r - x); h = h + 2.4 * yumusak((13 - t) / 12) * (1 + .5 * fgur(x * .06, z * .06, 0, 7)) + 1.6 * yumusak((4 - t) / 5)
     for ad, (s, zz, y) in KY.items():
         u, _, w, _ = np.linalg.inv(YM[ad]) @ np.stack([x, 0 * x, z, 0 * x + 1]).reshape(4, -1); u, w = u.reshape(x.shape), w.reshape(x.shape); q = np.maximum(np.abs(u) - BOYUT[ad][0] * .5, np.maximum(-w - 14, w - 3.6)); k = 1 - yumusak(q / 6.5); h = h * (1 - k) + (y - .04 - (w < .2) * .8) * k
-    b = np.maximum(l - x, x - r) - 13.5; pl = 53 + 7 * fgur(x * .012, z * .012, 0, 4) + 2 * fgur(x * .05, z * .05, 0, 6) + 60 * yumusak((np.hypot(x, z) - 700) / 1500) * (.6 + .6 * fgur(x * .0015, z * .0015, 0, 8)); k = yumusak(b / 3.2); return h * (1 - k) + pl * k
+    b = np.maximum(l - x, x - r) * np.cos(np.arctan(_v(ek)(z + .5) - _v(ek)(z - .5))) - 13.5 - 5 * yumusak((np.abs(z) - 95) / 30); pl = 53 + 7 * fgur(x * .012, z * .012, 0, 4) + 2 * fgur(x * .05, z * .05, 0, 6) + 60 * yumusak((np.hypot(x, z) - 700) / 1500) * (.6 + .6 * fgur(x * .0015, z * .0015, 0, 8)); k = yumusak(b / 3.2); return h * (1 - k) + pl * k
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 YOL = lambda z: cay(z) - 8.2 - 1.6 * sin(z * .1)
 def renk(x, z, y, ny):
@@ -38,7 +38,7 @@ def model():
     Y_, C, D, U = Builder(), Builder(), Builder(), Builder(); dl = lambda s: [(YM[a], BOYUT[a][0] - .4, BOYUT[a][1] - .3) for a in KY if KY[a][0] == s]; hh = lambda t: (lambda s: 50 + 7 * float(fgur(s * .02, 0, 0, t)))
     A1 = [(sol(z), z) for z in np.arange(100, -101, -3.)]; A2 = [(sag(z), z) for z in np.arange(-100, 101, 3.)]   # dışı vadiye bakar
     yar(Y_, 'tuf', A1, -.5, hh(1), 1, delik=dl(-1), amp=1.9, egim=.13, ad=1.35, tepe=17); yar(Y_, 'tuf', A2, -.5, hh(2), 2, delik=dl(1), amp=1.9, egim=.13, ad=1.35, tepe=17)
-    for i, (f, z0, z9) in enumerate(((sol, 330, 100), (sol, -100, -330), (sag, -330, -100), (sag, 100, 330))): yar(U, 'tuf', [(f(z), z) for z in np.arange(z0, z9 + (.1 if z9 > z0 else -.1), 6. if z9 > z0 else -6.)], -1, hh(1 + (i > 1)), 1 + (i > 1), amp=2.4, egim=.13, ad=3.2, tepe=22)
+    for i, (f, z0, z9) in enumerate(((sol, 330, 90), (sol, -90, -330), (sag, -330, -90), (sag, 90, 330))): yar(U, 'tuf', [(f(z), z) for z in np.arange(z0, z9 + (.1 if z9 > z0 else -.1), 6. if z9 > z0 else -6.)], -1, hh(1 + (i > 1)), 1 + (i > 1), amp=2.4, egim=.13, ad=3.2, tepe=22)
     for ad, M in YI.items():
         C.push(M)
         if ad == 'sumbullu': cephe(C)

@@ -11,7 +11,7 @@ def zemin(x, z):
     h = pl + .25 * g * yumusak((np.abs(x - 2) - 3) / 4) - drop + dog; h = np.where(z < -60, h + yumusak((-z - 60) / 200) * 0, h)
     ak = 40 + 2.5 * np.sin(x * .07); h = h - (5.2 * yumusak((5.6 - np.abs(z - ak)) / 3.0)) * yumusak((60 - x) / 30) * yumusak((x + 60) / 30)
     kr = -128 + 14 * np.sin(z * .016); b = np.maximum(0, kr - 14 - x); h = np.where(x < kr - 6, np.maximum(h, -97 + .95 * b * (1 + .22 * fgur(x * .01, z * .01, 0, 8))), h); h = np.minimum(h, 230 + 50 * fgur(x * .003, z * .003, 0, 9) + 0 * x); h = h - 3.4 * yumusak((9 - np.abs(x - kr)) / 5)
-    return h + np.where(z > 80, .5 * (z - 80) * yumusak((x + 20) / 40), 0)
+    return h + 55 * (1 - np.exp(-np.maximum(0, z - 80) / 110)) * yumusak((x + 60) / 100)
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 def renk(x, z, y, ny):
     n = .5 + .5 * fgur(x * .04, z * .04, 0, 1); g = karis(linr('#3f5f2a'), linr('#6f8040'), n); g = karis(g, linr('#6d6a60'), yumusak((.72 - ny) / .16) * .8); d, _ = yakinlik(YOL_, x, z); ic = (np.abs(x) < 14) & (z < 13) & (z > -42); g = karis(g, linr('#87785c'), yumusak((2.2 + n - d) / 1.2) * .85); return karis(g, linr('#7d7a62'), np.where(ic, .35 + .25 * n, 0))

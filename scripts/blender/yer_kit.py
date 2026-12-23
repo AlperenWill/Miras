@@ -41,6 +41,7 @@ def soge(B, mat, o, d, z=0, esik=True):
         l = math.hypot(b - a, yb - ya)
         if l < 1e-4: continue
         B.face(mat, [(a, ya, z), (b, yb, z), (b, yb, z - d), (a, ya, z - d)], [(s, 0), (s + l, 0), (s + l, d), (s, d)], toward=m); s += l
+    if esik: [B.face(mat, [(o['x0'], e, q), (o['x1'], e, q), (o['x1'], o['y0'], q), (o['x0'], o['y0'], q)], toward=m) for q in (z, z - d)]   # eşikle duvar arasındaki 5 mm'lik basamak: arkadan gök görünmesin
 def soveler(B, mat, o, w=.16, t=.05, z=0, alt=True):
     """Pencere ya da kapının taş çerçevesi: yüzeyden t kadar taşar"""
     big = dict(o, x0=o['x0'] - w, x1=o['x1'] + w, y0=o['y0'] - (w if alt else 0)); K = kenar(o); big['y1'] = o['y1'] + (w if o.get('b', 'duz') == 'duz' else 0)
