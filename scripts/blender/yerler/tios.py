@@ -77,7 +77,11 @@ def kiyi_():
         a = r.uniform(0, 6.283); R = r.uniform(1.2, 1.7); x, z = HX + 27 * R * cos(a), HZ + 24 * R * math.sin(a); (float(yolu(np.array(x), np.array(z))) > 3 and z1(x, z) > 4 and math.hypot(x - TY[0], z - TY[1]) > 20) and kayac(B, 'kayalik', x, z1(x, z) - .4, z, r.uniform(.8, 2), None, i, 8)
     return B
 def yol():
-    B = Builder(); yolser(B, z1, egri([p[:2] for p in PY]), 2.6, boya('#a99a80', 'arnavut'), .06, 6); [yolser(B, z1, p, w, boya('#b9a987', 'kum'), .05 - .005 * i, 4) for i, (p, w) in enumerate(EG) if i]
+    B = Builder(); yolser(B, z1, egri([p[:2] for p in PY]), 2.6, boya('#a99a80', 'arnavut'), .06, 6); TS = EG[0][0][len(EG[0][0]) // 4:]
+    for i, (p, w) in enumerate(EG):   # toprak yollar taş sokağın kenarında biter, üstüne binmez
+        if not i: continue
+        k = yakinlik(TS, p[:, 0], p[:, 1])[0] > 2.45; b = [j for j in range(len(p)) if k[j] and not (j and k[j - 1])]
+        for j in b: e = next((q for q in range(j, len(p)) if not k[q]), len(p)); e - j > 1 and yolser(B, z1, p[j:e], w, boya('#b9a987', 'kum'), .05 - .005 * i, 4)
     for i in range(4, len(YP) - 62, 6): p, q = YP[i], YP[i + 6]; d = q - p; n = np.array([d[1], -d[0]]) / np.hypot(*d); s = 1 if np.dot(n, p - np.array([HX, HZ])) > 0 else -1; a, b = p + n * s * 1.9, q + n * s * 1.9; parapet(B, tuple(a), tuple(b), z1(*(p + n * s * 1.2)) - .3, z1(*(q + n * s * 1.2)) - .3, .35, 1.3, T)
     levha(B, 45, 66, -.2, z1(45, 66), 'TİOS|Filyos'); bank(B, -12, -48.4, pi, z1(-12, -48.4)); bank(B, 80, -32, pi, z1(80, -32)); return B
 def uzak():

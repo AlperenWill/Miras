@@ -1,0 +1,22 @@
+# Gezginler: kayıt ve ziyaret sayımı
+
+`/gezginler` sayfasında kullanıcı adıyla giriş, en çok gezenler ve en çok gezilen yerler vardır (`GezginlerPage.tsx`, `EnCokGezilen.tsx`, `src/app/lib/gezgin.ts`). Kayıt olmadan bütün yerler gezilebilir; o geziler sayılmaz.
+
+## Kayıt
+
+Şifre yoktur. Kayıtta tarayıcı rastgele bir anahtar üretir ve saklar (`localStorage`, `miras-gezgin`). Her yazışta bu anahtardan üretilen bir kanıt gider, `firestore.rules` onu denetler. Bu yüzden:
+
+- Alınan adı başka biri kullanamaz. Büyük-küçük harf ve Türkçe harf farkı ayrı ad sayılmaz ("Işık" ve "isik" aynıdır).
+- Ad yalnız kaydın yapıldığı tarayıcıda çalışır. Tarayıcı verisi silinirse ad geri alınamaz.
+- Çıkış yapan kişi aynı tarayıcıda adını yazarak yeniden girer. Ortak bilgisayarda başkası da bunu yapabilir.
+
+Ad, gezilen yerler ve tarihleri herkese görünür. Uygunsuz ad `/yonetici` sayfasından silinir ve yeniden alınamaz.
+
+## Sayım
+
+- Gezginin sıralaması gezdiği farklı yer sayısına göredir. Aynı yeri yeniden gezmek tarihi yeniler, yerin toplam sayısını artırır.
+- Bir yer aynı sekmede bir kez sayılır. VR sürümü asıl yer sayılır.
+- Zip oyunları adresi kuyruğa bırakır (`miras-ui.js`); sayım siteye dönünce yazılır. Kişi siteye hiç dönmezse sonraki gelişinde o günün tarihiyle yazılır.
+- Her ziyaret 3 yazma harcar; ücretsiz kota günde 20.000 yazmadır ([kaynak](https://firebase.google.com/docs/firestore/quotas)).
+
+Kayıt ve sayım, yeni `firestore.rules` içeriği Firebase konsolunda yayımlanınca çalışır.

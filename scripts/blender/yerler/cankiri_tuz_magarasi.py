@@ -39,9 +39,9 @@ def model():
     for i in range(-34, 34):
         for j in range(-112, 0):
             if not acikmi(i + .5, j + .5): continue
-            B = T if j >= -58 else S_; c = V(i + .5, 3, j + .5); Q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]; B.face(TZ, [p(a, 1, b) for a, b in Q], [(a, b) for a, b in Q], toward=c, smooth=True)
+            B = T if j >= -58 else S_; Q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]; B.face(TZ, [p(a, 1, b) for a, b in Q], [(a, b) for a, b in Q], toward=V(i, -999, j), smooth=True)
             for (a, b), (e, f), (di, dj) in ((Q[0], Q[1], (0, -1)), (Q[1], Q[2], (1, 0)), (Q[2], Q[3], (0, 1)), (Q[3], Q[0], (-1, 0))):
-                if j + dj < 0 and not acikmi(i + di + .5, j + dj + .5): [B.face(TZ, [p(a, k / N, b), p(e, k / N, f), p(e, (k + 1) / N, f), p(a, (k + 1) / N, b)], [(a + b, 6.4 * k / N), (e + f, 6.4 * k / N), (e + f, 6.4 * (k + 1) / N), (a + b, 6.4 * (k + 1) / N)], toward=c, smooth=True) for k in range(N)]
+                if j + dj < 0 and not acikmi(i + di + .5, j + dj + .5): [B.face(TZ, [p(a, k / N, b), p(e, k / N, f), p(e, (k + 1) / N, f), p(a, (k + 1) / N, b)], [(a + b, 6.4 * k / N), (e + f, 6.4 * k / N), (e + f, 6.4 * (k + 1) / N), (a + b, 6.4 * (k + 1) / N)], toward=V(a - 999 * di, 3, b - 999 * dj), smooth=True) for k in range(N)]
     for i in range(-35, 35):
         for j in range(-113, 0):
             if any(acikmi(i + .5 + a, j + .5 + b) for a in (-1, 0, 1) for b in (-1, 0, 1)): yatay(T if j >= -58 else S_, ZM, [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)], 0)
@@ -61,7 +61,7 @@ def model():
     # tuz bloklarından duvar ve kazı yüzü
     for i in range(9): [E.box(KB if (i + k) % 3 else ZM, (-33.0 + .1 * r.random() + (k % 2) * .3, .3 + .58 * k, -62 - 1.04 * i), (.8, .56, 1.0)) for k in range(5 if i % 4 else 4)]
     for i in range(26): kayac(E, KB, -29 + r.uniform(-4, 4), .1, -97.2 + r.uniform(-1.8, 1.6), r.uniform(.2, .75), None, 60 + i, 8)
-    [E.tube('demir', [(-31 + 1.2 * i, 0, -93.6), (-31.4 + 1.2 * i, 2.2, -95.4)], .03, 6) for i in range(2)]; E.box('ahsap', (-26.2, .5, -92), (1.2, 1.0, 1.0)); [E.box(KB, (-26.4 + .4 * i, 1.12, -92), (.3, .24, .4)) for i in range(2)]; levha(E, -25.2, -88, -pi / 2, 0, 'TUZ OCAĞI')
+    E.box('ahsap', (-26.2, .5, -92), (1.2, 1.0, 1.0)); [E.box(KB, (-26.4 + .4 * i, 1.12, -92), (.3, .24, .4)) for i in range(2)]; levha(E, -25.2, -88, -pi / 2, 0, 'TUZ OCAĞI')
     # dinlenme köşesi: şezlonglar
     for i in range(4):
         E.push(yercer(31.6, -62 - 3.2 * i, -pi / 2)); E.box('ahsap', (0, .34, .1), (.72, .07, 1.5)); E.box('ahsap', (0, .62, -.86), (.72, .07, .78), (.85, 0, 0)); E.box(boya(('#c96f3c', '#4a7f8c')[i % 2], 'bez'), (0, .4, .1), (.66, .06, 1.46)); [E.box('ahsap', (s * .3, .16, z), (.06, .32, .06)) for s in (-1, 1) for z in (-.5, .7)]; E.pop()

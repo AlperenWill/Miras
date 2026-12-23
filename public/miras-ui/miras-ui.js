@@ -71,6 +71,11 @@
   /* ---- görüş daveti: görev sayacı oyun içinde dolunca üstte bir kez çıkar; haritaya dönünceki daveti MapPage gösterir ---- */
   var SON = 'miras-son-oyun', eksikti = false, sorulduMu = false;
   try { sessionStorage.setItem(SON, location.pathname + location.search); } catch (e) { /* gizli sekme */ }
+  /* ---- gezgin girişi yapılmışsa ziyaret kuyruğa yazılır; siteye dönünce src/app/lib/gezgin.ts gönderir ---- */
+  try {
+    var KUYRUK = 'miras-ziyaret-kuyruk';
+    if ((JSON.parse(localStorage.getItem('miras-gezgin') || '{}')).aktif) localStorage.setItem(KUYRUK, JSON.stringify((JSON.parse(localStorage.getItem(KUYRUK)) || []).concat(location.pathname + location.search).slice(-50)));
+  } catch (e) { /* depolama kapalı */ }
   function davet() {
     sorulduMu = true; var d = $('div', 'mu-davet mu-solid', '<p>Deneyimlerinizi bizimle paylaşır mısınız?</p>'), git = $('button', 'mu-primary', 'Görüş yaz'), x = $('button', 'mu-x', I.x);
     var sil = function () { try { sessionStorage.removeItem(SON); } catch (e) { /* */ } }; d.setAttribute('role', 'status'); git.type = x.type = 'button'; x.setAttribute('aria-label', 'Daveti kapat');

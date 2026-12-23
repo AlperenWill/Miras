@@ -68,7 +68,7 @@ def dis():
     for i in range(7): B.box(G_ if i % 2 else M_, (-.96 + i * .32, 2.98, .05), (.31, .5, .14)) 
     B.box('kufi', (0, 3.6, .05), (w - .3, .42, .1)); B.pop(); B.push(tr(0, nh, 0)); mukarnas(B, M_, w, 1.3, 3.148, 8); B.pop()
     K = kenar(o, 44)                                                                # iki renkli iri düğümlü geçme
-    for f, m in ((0, M_), (pi, G_)): B.tube(m, [(-w / 2 - .32 - .13 * sin(i / 80 * 9 * pi + f), 5.4 * i / 80, .06 + .04 * cos(i / 80 * 9 * pi + f)) for i in range(81)] + [(x * 1.2 + 0, ust(o, x) + .32 + .13 * sin(j / 44 * 7 * pi + f), .06 + .04 * cos(j / 44 * 7 * pi + f)) for j, x in enumerate(K)] + [(w / 2 + .32 + .13 * sin(i / 80 * 9 * pi + f), 5.4 * (1 - i / 80), .06 + .04 * cos(i / 80 * 9 * pi + f)) for i in range(81)], .075, 6)
+    for f, m in ((0, M_), (pi, G_)): B.tube(m, [(-w / 2 - .32 - .13 * sin(i / 80 * 9 * pi + f), 5.4 * i / 80, .1 + .07 * cos(i / 80 * 9 * pi + f)) for i in range(81)] + [(x * 1.2 + 0, ust(o, x) + .32 + .13 * sin(j / 44 * 7 * pi + f), .1 + .07 * cos(j / 44 * 7 * pi + f)) for j, x in enumerate(K)] + [(w / 2 + .32 + .13 * sin(i / 80 * 9 * pi + f), 5.4 * (1 - i / 80), .1 + .07 * cos(i / 80 * 9 * pi + f)) for i in range(81)], .062, 10)
     for s in (-1, 1):
         burma(B, M_, s * (w / 2 + .02), 0, 4.1, .06, .15, 7)
         for i in range(12):
@@ -76,7 +76,7 @@ def dis():
         [B.box(G_, (s * q, 3.1, .03), (.07, 6, .07)) for q in (2.18, 3.8)]
     [rozet(B, G_, x, y, .03, .42, 12, .2) for x, y in ((-2.5, 6.4), (2.5, 6.4), (0, 7.75))]; B.box('kufi', (0, 8.35, .06), (Wt - .5, .62, .12)); [B.box(G_, (0, y, .05), (Wt - .3, .09, .14)) for y in (7.98, 8.72)]; B.box(M_, (0, Ht + .08, -.9), (Wt + .3, .22, 2.4)); B.pop()
     # cadde, kaldırım, çevre
-    yatay(B, 'doseme', [(-24, 15.5), (26, 15.5), (26, 34), (-24, 34)], -.1); yatay(B, 'doseme', [(-24, -17), (-14.2, -17), (-14.2, 15.5), (-24, 15.5)], -.1); yatay(B, 'doseme', [(14.2, -17), (26, -17), (26, 15.5), (14.2, 15.5)], -.1); B.box('mermer', (GX, -.05, 18.4), (6.5, .1, 1.8))
+    yatay(B, 'doseme', [(-24, 15.5), (26, 15.5), (26, 34), (-24, 34)], -.1); yatay(B, 'doseme', [(-14.2, 7), (14.2, 7), (14.2, 15.5), (-14.2, 15.5)], -.1); yatay(B, 'doseme', [(-24, -17), (-14.2, -17), (-14.2, 15.5), (-24, 15.5)], -.1); yatay(B, 'doseme', [(14.2, -17), (26, -17), (26, 15.5), (14.2, 15.5)], -.1); B.box('mermer', (GX, -.05, 18.4), (6.5, .1, 1.8))
     for x in (6, 12, 18): bank(B, x, 21, pi, -.1); 
     for x in (3, 15, 24): B.lathe('demir', [(.12, 0), (.06, .3), (.05, 3.8), (.2, 4)], (x, -.1, 25), 8); lale(B, 'isik-beyaz', x, 4.15, 25, .24)
     levha(B, 1.6, 20, -.2, -.1, 'Karatay Medresesi|Çini Eserleri Müzesi'); [B.box('gri', (0, -.02, 34.2), (52, .22, .4))]; return B

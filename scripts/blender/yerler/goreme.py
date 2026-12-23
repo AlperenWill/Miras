@@ -3,7 +3,7 @@ Kiliselerin vadideki yerleri yaklaşıktır, iç planları sadeleştirilmiştir;
 from yer_kit import *
 gy.MATS.update({'b-kirmizi': ('#b5382c', .9, 0), 'b-sari': ('#d9a634', .9, 0), 'b-mavi': ('#2f5f8f', .9, 0), 'b-krem': ('#e6dcc6', .9, 0), 'b-yesil': ('#3f7a5c', .9, 0), 'b-mor': ('#70456f', .9, 0)})
 _D = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'veri/goreme.npz')); _F, _I = _D['F'], _D['ic']; _x0, _z0, _s = float(_D['x0']), float(_D['z0']), float(_D['s']); _E = np.maximum(*[np.abs(q) for q in np.gradient(_F, _s)])
-KY = [('yemekhane', -54.6, 4.4, .75, 12), ('yilanli', -10.8, -31.4, 6.29, 12), ('barbara', 88.8, -27.6, 19.9, 1), ('elmali', 76.8, -54.8, 18.8, 0), ('karanlik', 42.4, -66.0, 21.5, 12), ('meryem', 13.6, -80.4, 23.3, 0)]
+KY = [('yemekhane', -54.6, 5.6, .75, 12), ('yilanli', -10.8, -29.2, 6.29, 12), ('barbara', 88.8, -27.6, 19.9, 1), ('elmali', 76.8, -54.8, 18.8, 0), ('karanlik', 42.4, -66.0, 21.5, 12), ('meryem', 13.6, -80.4, 23.3, 0)]
 def yeri(x, z, y, k, g=1.0): dx, dz = cos(k * pi / 8), sin(k * pi / 8); return yercer(x + dx * g, z + dz * g, math.atan2(-dx, -dz), y + .06)
 YM = {ad: yeri(*q) for ad, *q in KY}
 BAS = (-72, .6, 23, -1.5); SINIR = [(i - 120, 130 - j) for i, j in ((26, 100), (50, 84), (95, 98), (108, 76), (122, 70), (150, 92), (185, 104), (205, 108), (226, 120), (242, 150), (238, 190), (215, 232), (150, 242), (112, 225), (85, 205), (60, 185), (52, 160), (38, 145), (16, 140), (16, 115))]
@@ -16,7 +16,7 @@ _l('yilanli', 0, 2.4, -G_ - 2, 60); _l('yilanli', 0, 2.4, -G_ - 5.5, 50); _l('ye
 TARAMA = ['vadiA', 'vadiB', 'meryem']; TARAMA_DETAY = ['vadiA', 'vadiB']; K_ = .055
 def _sil(x, y, z, r, g, b):
     s = np.zeros(len(x), bool); P = np.stack([x, y, z, np.ones_like(x)])
-    for ad, *_ in KY: u, v, w, _ = np.linalg.inv(YM[ad]) @ P; s |= (np.abs(u) < 1.62) & (v > -.05) & (v < 3.5) & (w > -1.5) & (w < 1.0); g, h = dict(yemekhane=(2.7, 3.2), yilanli=(2.4, 4.4)).get(ad, (4.6, 5.8)); s |= (np.abs(u) < g) & (v > -.4) & (v < h) & (w > -12.2) & (w < -1.4)   # yalnız odanın içi: üstteki kaya kesilmesin
+    for ad, *_ in KY: u, v, w, _ = np.linalg.inv(YM[ad]) @ P; s |= (np.abs(u) < 1.62) & (v > -.05) & (v < 3.5) & (w > -1.5) & (w < (2.7 if ad in ('yemekhane', 'yilanli') else 1.0)); g, h = dict(yemekhane=(2.7, 3.2), yilanli=(2.4, 4.4)).get(ad, (4.6, 5.8)); s |= (np.abs(u) < g) & (v > -.4) & (v < h) & (w > -12.2) & (w < -1.4)   # yalnız odanın içi: üstteki kaya kesilmesin
     return s
 _satis = lambda x, y, z: (x > -85) & (x < -77) & (z > 14.2) & (z < 19.6) & (y > .95) | (x > -81) & (x < -73.5) & (z > 17) & (z < 28) & (y > .75)   # taramada erimiş görünen çadır ve satış arabası
 _M = [[1, 0, 0, -64.17], [0, 1, 0, -42], [0, 0, 1, -1184.51], [0, 0, 0, 1]]
@@ -43,11 +43,14 @@ def balon(U, x, y, z, r, a, b):
     for i in range(n):
         for s, t in zip(T_, T_[1:]): U.face(a if (i // 2) % 2 else b, [P(i, s), P(i + 1, s), P(i + 1, t), P(i, t)], out=V(x, y, z), smooth=True)
     U.box('eski-ahsap', (x, y - r * 1.95, z), (1.6, 1.2, 1.6)); [U.tube('koyu', [(x + sx * .75, y - r * 1.95 + .6, z + sz * .75), (x + sx * r * .16, y - r * 1.4, z + sz * r * .16)], .04, 4) for sx in (-1, 1) for sz in (-1, 1)]
-KAYA = boya('#b9b0a8', 'tuf')   # yontulmuş cepheler taramadaki gri tüfün renginde
+KAYA = boya('#bdb2a8', 'siva')   # yontulmuş cepheler taramadaki gri tüfün renginde
+KOYU = boya('#85807d', 'siva')   # yemekhanenin çevresindeki kaya daha koyu
 def model():
     A, B, U, P = Builder(), Builder(), Builder(), Builder()
     for ad, *_ in KY:
-        C = A if ad in ('elmali', 'karanlik') else B; C.push(YM[ad]); kayagiris(C, G_, W=3.2, H=3.45, dis=KAYA); C.box(KAYA, (0, -.4, 1.0), (3.2, .8, 2.2)); [C.box(KAYA, (0, -1.0 - .2 * k, 1.9 + (.28 if ad == 'barbara' else .42) * k), (2.6, 2.0, .44)) for k in range(1, 16 if ad == 'barbara' else 5)]; [kayac(C, KAYA, q * 2.15, .55, -.75, 1.0, 1.5, 3 + q, 12) for q in (-1, 1)]; [kayac(C, KAYA, q * 1.3, 3.75, -.95, 1.25, .75, 9 + q, 12) for q in (-1, 0, 1)]   # kapı önü taşlığı; kesik kenarını örten kayalar
+        KY_ = KOYU if ad == 'yemekhane' else KAYA; C = A if ad in ('elmali', 'karanlik') else B; C.push(YM[ad]); kayagiris(C, G_, W=3.2, H=3.45, dis=KY_); C.box(KY_, (0, -.4, 1.0), (3.2, .8, 2.2)); [C.box(KY_, (0, -1.0 - .2 * k, 1.9 + (.28 if ad == 'barbara' else .42) * k), (2.6, 2.0, .44)) for k in range(1, 16 if ad == 'barbara' else 5)]; [kayac(C, KY_, q * 2.15, .55, -.75, 1.0, 1.5, 3 + q, 12) for q in (-1, 1)]; [kayac(C, KY_, q * 1.3, 3.75, -.95, 1.25, .75, 9 + q, 12) for q in (-1, 0, 1)]   # kapı önü taşlığı; kesik kenarını örten kayalar
+        if ad in ('yemekhane', 'yilanli'):   # girinti: kesik kayanın iki yanı, üstü ve tabanı
+            [C.box(KY_, (q * 1.98, 1.1, .55), (.78, 4.8, 1.3)) for q in (-1, 1)]; C.box(KY_, (0, 3.72, .5), (4.7, .7, 1.2)); C.box(KY_, (0, -.42, 1.4), (4.6, .8, 3.0)); [kayac(C, KY_, q * 2.15, .5 + 1.35 * k, 1.15 - .25 * k, .72, .95, 20 + 5 * k + q, 12) for q in (-1, 1) for k in range(3)]; [kayac(C, KY_, q * 1.1, 3.95, .75, .85, .55, 40 + q, 12) for q in (-1, 0, 1)]
         C.push(tr(0, 0, -G_))
         if ad == 'yemekhane': yemekhane(C)
         elif ad == 'yilanli': kilise1(C, 3.4, 7.4, 2.3)

@@ -18,9 +18,9 @@ export function denetle(g: Gorus): string | null {
   if (n > EN_COK) return `En çok ${EN_COK} karakter yazabilirsin.`;
   return null;
 }
-const KOK = 'https://firestore.googleapis.com/v1/';
-const belgeler = (proje: string) => `projects/${proje}/databases/(default)/documents`;
-const iste = (adres: string, govde: unknown, belge = '') => fetch(adres, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(belge && { Authorization: `Bearer ${belge}` }) }, body: JSON.stringify(govde) });
+export const KOK = 'https://firestore.googleapis.com/v1/';
+export const belgeler = (proje: string) => `projects/${proje}/databases/(default)/documents`;
+export const iste = (adres: string, govde: unknown, belge = '') => fetch(adres, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(belge && { Authorization: `Bearer ${belge}` }) }, body: JSON.stringify(govde) });
 
 /** Belge adı ters zamanla başlar: ada göre artan sıra = en yeni yorum önce (ek dizin gerekmez) */
 const yeniAd = () => `${9999999999999 - Date.now()}-${crypto.getRandomValues(new Uint32Array(2)).join('')}`;

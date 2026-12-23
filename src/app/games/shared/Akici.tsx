@@ -23,14 +23,16 @@ class Derleyici {
   tara(gl: WebGLRenderer, scene: Scene, camera: Camera, efekt: boolean) {
     if (this.bekleyen || gl.xr.isPresenting || (this.kare > 300 && this.kare % 20)) { this.kare++; return; }
     this.kare++;
-    const O: Object3D[] = [], M = new Set<Material>(), P = gl.properties as unknown as { has(m: Material): boolean; get(m: Material): { currentProgram?: unknown } };
+    const O: Object3D[] = [], M = new Set<Material>(), P = gl.properties as unknown as { has(m: Material): boolean; get(m: Material): { currentProgram?: { isReady(): boolean } } };
     scene.traverseVisible((o) => { const m = (o as Mesh).material; if (!m) return; let yeni = false; for (const q of Array.isArray(m) ? m : [m]) if (q.visible && !(P.has(q) && P.get(q).currentProgram)) { M.add(q); yeni = true; } if (yeni) O.push(o); });
     if (M.size < 2) return;
     const liste = { traverse: (f: (o: Object3D) => void) => O.forEach(f), traverseVisible: () => {} } as unknown as Object3D, eski = gl.getRenderTarget();
-    let is: Promise<unknown>; if (efekt) gl.setRenderTarget(this.hedef);
-    try { is = gl.compileAsync(liste, camera, scene); } catch { return; } finally { if (efekt) gl.setRenderTarget(eski); }
+    if (efekt) gl.setRenderTarget(this.hedef);
+    try { gl.compile(liste, camera, scene); } catch { return; } finally { if (efekt) gl.setRenderTarget(eski); }
     this.bekleyen = true; M.forEach((m) => { m.visible = false; });
-    const ac = () => { if (!this.bekleyen) return; this.bekleyen = false; M.forEach((m) => { m.visible = true; }); }; is.then(ac, ac); setTimeout(ac, 12000);
+    // compileAsync kullanılmaz: beklerken bir malzeme silinirse (kalite değişimi) hata verip hiç bitmiyor, sahnenin yarısı görünmez kalıyordu
+    const son = performance.now() + 12000, hazir = (m: Material) => { const p = P.has(m) ? P.get(m).currentProgram : undefined; return !p || p.isReady(); };
+    const bak = () => { if (performance.now() < son && ![...M].every(hazir)) { setTimeout(bak, 30); return; } this.bekleyen = false; M.forEach((m) => { m.visible = true; }); }; setTimeout(bak, 30);
   }
   birak() { this.hedef.dispose(); }
 }
