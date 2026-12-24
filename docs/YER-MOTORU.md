@@ -48,3 +48,11 @@ Bir durağa `etkinlik` bileşeni verilirse bilgi kartının içinde küçük bir
 Yürüme yüzeyi modelden çıkarılmış haritadır (`nav.bin`, 20 cm ızgara, birden çok kat). Bu yüzden kapı, merdiven ve kat geçişi kararmadan çalışır. Yaklaşınca “İncele … E” istemi çıkar; kart ancak basınca açılır. M krokiyi açar. Telefonda joystick ve dokunma vardır; kare hızı düşerse kalite kendiliğinden iner.
 
 Gerçek telefonda ve Quest'te kare hızı ölçülmedi.
+
+## Sık çıkan model hataları
+
+- **Aynı düzlemde iki yüz:** Titreşmeyi motor önler (`YerSahne.tsx`, `GERI` ve `KATLAR`): süs öğesi önde, duvar taşı arkada, sırtı dönük yüz en arkada çizilir. Bu yalnız birkaç milimetreyi çözer. Duvarda açılan boşluğun iki yüzünde de aynı ölçüde olması gerekir; yoksa arkadaki siyah yüz görünür.
+- **Kaya (`kayac`):** Alt yarısı toprağa inen etektir. Merkezi zeminin çok üstüne koyma. Çalı için malzeme `yesil` verilir, o yuvarlak kalır.
+- **İri taş sırası (`iritas`):** Zemini `(x, z)` işlevi olarak ver; en alt sıra taşın köşelerindeki en alçak zemine iner. Düz zemin sayısı verilecekse `kok` ile kaç metre ineceğini yaz.
+- **Döşeme parçaları:** Komşu iki parçanın kenarı aynı sayı olmalı. 2 cm'lik aralıktan bile çimen görünür.
+- **Yamaçtan inen su:** Eğim 0,06'yı geçince yüzey kendiliğinden köpüklü akar.
