@@ -496,7 +496,7 @@ def kayac(B, mat, x, y, z, r, h=None, tohum=0, k=10):
     """Tek kaya parçası: üst yarısı gürültülü küre, alt yarısı toprağa inen etek (küre olsaydı altı boşta görünürdü)"""
     h = h or r * .8; n = k; P = {}; kok = max(h, 1.1 * r) if r >= .4 else h
     for i in range(n // 2 + 1):
-        for j in range(n): a, b = i / (n // 2) * pi, j / n * 2 * pi; d = V(sin(a) * cos(b), cos(a), sin(a) * sin(b)); f = 1 + .28 * float(gur(d[0] * 1.7 + x, max(d[1], 0) * 1.7 + y, d[2] * 1.7 + z, tohum)); e = 1 if d[1] >= -.01 or sin(a) < .01 else (1 + .05 * -d[1]) / sin(a); P[i, j] = (x + d[0] * e * r * f, y + (d[1] * h * f if d[1] >= 0 else d[1] * kok), z + d[2] * e * r * f)
+        for j in range(n): a, b = i / (n // 2) * pi, j / n * 2 * pi; d = V(sin(a) * cos(b), cos(a), sin(a) * sin(b)); f = 1 + .28 * float(gur(d[0] * 1.7 + x, max(d[1], 0) * 1.7 + y, d[2] * 1.7 + z, tohum)); e = 1 if d[1] >= -.01 or sin(a) < .01 or mat == 'yesil' else (1 + .05 * -d[1]) / sin(a); P[i, j] = (x + d[0] * e * r * f, y + (d[1] * h * f if d[1] >= 0 else d[1] * kok), z + d[2] * e * r * f)
     for i in range(n // 2):
         for j in range(n): q = [P[i, j], P[i, (j + 1) % n], P[i + 1, (j + 1) % n], P[i + 1, j]]; q = q[:1] + q[2:] if i == 0 else q[:3] if i == n // 2 - 1 else q; B.face(mat, q, out=V(x, y, z), smooth=True)
 def kabart(B, mat, W, H, nx, ny, K, bos=False, uv=None):
