@@ -15,10 +15,11 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
+import { ToneMappingMode, type EffectComposer as Zincir } from 'postprocessing';
+import { EfektDerle } from '../shared/EfektDerle';
 import { create } from 'zustand';
 import { Controls, GameMenu, HudTheme, IconButton, StartSheet, EndSheet, TopRow, Objective } from '../shared/hud/Hud';
-import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
+import { useSettings, useTier, useHafif, dprOlcekli } from '../shared/hud/settings';
 import { Akici } from '../shared/Akici';
 import { Footprints, MousePointer2 } from 'lucide-react';
 import { ArrowLeft, BookOpen, Check, DoorOpen, LogOut, MessageCircle, Moon, RefreshCw, Search, Sun, X } from 'lucide-react';
@@ -66,7 +67,7 @@ export default function BazaarGame({ onExit }: { onExit: () => void }) {
 }
 
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier, indir] = useTier(), [saver, setSaver] = useState(false);
+  const [tier, indir] = useTier(), hafif = useHafif((x) => x.on), efekt = useRef<Zincir>(null), [saver, setSaver] = useState(false);
   const look = useMouseLook((dx, dy) => { live.yaw -= dx * LOOK_YAW; live.pitch = THREE.MathUtils.clamp(live.pitch - dy * LOOK_PITCH, -0.6, 0.9); live.autoYaw = null; }, () => { const s = useBz.getState(); return s.phase === 'street' && s.esnaf === null && !s.notebook; });
   const xrOn = useXr((s) => s.on);
   const prof0 = useMemo(() => profile(tier, saver), [tier, saver]);
@@ -156,11 +157,11 @@ function Game({ onExit }: { onExit: () => void }) {
           <World L={p} prof={prof} night={S.night} />
           <GameVR opts={vrOpts({ talk, enterShop, exitShop, choose, start })} />
           {prof.bloom && (
-            <EffectComposer multisampling={0}>
-              <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.3} intensity={S.night ? 0.9 : 0.6} />
+            <><EffectComposer ref={efekt} multisampling={0}>
+              {hafif ? <></> : <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.3} intensity={S.night ? 0.9 : 0.6} />}
               <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
               <Vignette darkness={0.55} offset={0.25} />
-            </EffectComposer>
+            </EffectComposer><EfektDerle efekt={efekt} /></>
           )}
         </Suspense>
       </Canvas>

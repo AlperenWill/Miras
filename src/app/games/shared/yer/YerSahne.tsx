@@ -3,6 +3,7 @@
  *   yer.json, <yapı>.glb + <yapı>-isik.webp (ışık haritası), uzak*.glb ve arazi.glb (köşe ışığı), tarama*.glb (fotoğraf dokulu), serp.bin (ağaç ve ot), nav.bin, kroki.webp
  * Işık önceden hesaplandığı için yüzeyler ışıksız çizilir; parlak malzemelere bakışa bağlı gök yansıması eklenir. Lamba yalnız insanlar içindir.
  */
+import { Doku } from '../doku';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useLoader } from '@react-three/fiber';
@@ -69,13 +70,6 @@ const meshler = (o: THREE.Object3D) => { const L: THREE.Mesh[] = []; o.traverse(
 const anizo = { v: 8 };
 const hazir = (t: THREE.Texture, tekrar: boolean) => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = anizo.v; t.wrapS = t.wrapT = tekrar ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; };
 
-/** Görüntüyü ana iş parçacığının dışında çözer: büyük dokular açılışta oyunu dondurmaz */
-class Doku extends THREE.TextureLoader {
-  load(url: string, bitti?: (t: THREE.Texture) => void, ara?: (e: ProgressEvent) => void, hata?: (e: unknown) => void) {
-    if (typeof createImageBitmap === 'undefined') return super.load(url, bitti, ara, hata);
-    const t = new THREE.Texture(); new THREE.ImageBitmapLoader(this.manager).setOptions({ premultiplyAlpha: 'none', colorSpaceConversion: 'none' }).load(url, (b) => { t.image = b; t.needsUpdate = true; bitti?.(t); }, ara, hata); return t;
-  }
-}
 const BOS_YER: Pick<YerJson, 'isikli' | 'uzak' | 'arazi' | 'tarama'> = { isikli: [], uzak: [], arazi: false, tarama: [] };
 /** Düşük kalitede yarı boy dokular (scripts/yer_kucuk.py) */
 function Yapilar({ id, J, tier }: { id: string; J: YerJson; tier: Tier }) {

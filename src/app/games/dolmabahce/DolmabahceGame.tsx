@@ -16,10 +16,11 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
+import { ToneMappingMode, type EffectComposer as Zincir } from 'postprocessing';
+import { EfektDerle } from '../shared/EfektDerle';
 import { create } from 'zustand';
 import { Controls, GameMenu, Hint, HudTheme, IconButton, InfoSheet, StartSheet, EndSheet, TopRow, Objective } from '../shared/hud/Hud';
-import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
+import { useSettings, useTier, useHafif, dprOlcekli } from '../shared/hud/settings';
 import { Akici } from '../shared/Akici';
 import { ChevronsRight, Footprints, Info, Move } from 'lucide-react';
 import { Joystick } from '../shared/Joystick';
@@ -50,7 +51,7 @@ export default function DolmabahceGame({ onExit }: { onExit: () => void }) {
 }
 
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier, indir] = useTier(), [saver, setSaver] = useState(false);
+  const [tier, indir] = useTier(), hafif = useHafif((x) => x.on), efekt = useRef<Zincir>(null), [saver, setSaver] = useState(false);
   const xr = useXr((s) => s.on);
   const plan = useMemo(() => { const p = reflectionPlan(xr ? 'low' : tier, saver); return xr ? { ...p, bloom: false } : p; }, [tier, saver, xr]);
   const S = useDb();
@@ -98,11 +99,11 @@ function Game({ onExit }: { onExit: () => void }) {
           <World plan={plan} />
           <GameVR opts={vrOpts(open, close, start)} />
           {plan.bloom && (
-            <EffectComposer multisampling={0}>
-              <Bloom mipmapBlur luminanceThreshold={0.95} luminanceSmoothing={0.25} intensity={plan.tier === 'high' ? 0.85 : 0.6} />
+            <><EffectComposer ref={efekt} multisampling={0}>
+              {hafif ? <></> : <Bloom mipmapBlur luminanceThreshold={0.95} luminanceSmoothing={0.25} intensity={plan.tier === 'high' ? 0.85 : 0.6} />}
               <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
               <Vignette darkness={0.45} offset={0.3} />
-            </EffectComposer>
+            </EffectComposer><EfektDerle efekt={efekt} /></>
           )}
         </Suspense>
       </Canvas>

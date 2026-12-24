@@ -63,7 +63,7 @@ Zip'li oyunlara mutlaka "haritaya dön" seçeneği eklenir: `href="../harita"`. 
 ## Performans
 
 - **Kalite:** `useTier()` cihazın belleğine, çekirdeğine ve ekran kartının adına bakar. Gömülü ekran kartlarında düşük ya da orta kaliteyle başlar.
-- **Takılma:** `<Akici />` kare hızı düşünce kaliteyi, en düşük kalitede de çözünürlüğü indirir ve cihaz için bir hafta hatırlar. Her oyunun Canvas'ında bulunmalıdır.
-- **Açılış:** `<Akici />` gölgelendiricileri topluca derletir. Hazır olmayan malzeme çizilmez, sayfa donmaz.
+- **Takılma:** `<Akici />` kare hızı düşünce pahalı efektleri kapatır (`useHafif`), yetmezse çözünürlüğü indirir. Oyun sırasında kademe değişmez: değişse dokular ve gölgelendiriciler baştan yüklenir, oyun saniyelerce donar. Düşük kaliteyi bir hafta hatırlar, sonraki açılışta uygular. Her oyunun Canvas'ında bulunmalıdır.
+- **Açılış:** `<Akici />` gölgelendiricileri topluca derletir. Hazır olmayan malzeme çizilmez, sayfa donmaz. Büyük dokular `useLoader(Doku, …)` ile yüklenir (`shared/doku.ts`): görüntü ana iş parçacığının dışında açılır.
 - **Dosyalar:** derlemede `.glb` ve `.bin` dosyalarının `.gz` kopyası yazılır, adreslere içerik sürümü eklenir (`scripts/dosya-eklentisi.mjs`, `src/app/dosya.ts`). Kodda ayrıca bir şey yapmak gerekmez.
 - **Paketli (zip) oyunlar:** `miras-insan/insan.js` takılınca çözünürlüğü küçültür.
