@@ -274,19 +274,6 @@ h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacin
 .vr-toggle.is-on { background: var(--ink); color: #fff; border-color: transparent; }
 @media (max-width: 640px) { .vr-toggle { left: 8px; } }
 
-/* Sağ alttaki kategori seçici: yalnızca Tarih açık, diğerleri gri */
-.cat-switch {
-  position: absolute; right: 16px; bottom: calc(92px + var(--safe-b)); z-index: 2;
-  display: flex; gap: 2px; padding: 4px; border-radius: 12px;
-  background: #fff; border: 1px solid rgba(0,0,0,0.12); box-shadow: 0 4px 14px rgba(0,0,0,0.12);
-}
-.cat-switch button {
-  padding: 6px 12px; border: 0; border-radius: 8px; background: transparent;
-  font: inherit; font-size: 14px; font-weight: 600; color: #222; cursor: pointer;
-}
-.cat-switch button.is-on { background: var(--ink); color: #fff; cursor: default; }
-.cat-switch button:disabled { color: #b5b5b5; cursor: default; }
-@media (max-width: 640px) { .cat-switch { right: 8px; } .cat-switch button { padding: 6px 10px; font-size: 13px; } }
 
 /* ---------- Telefon: dikey ekran da desteklenir ---------- */
 @media (max-width: 640px) {
