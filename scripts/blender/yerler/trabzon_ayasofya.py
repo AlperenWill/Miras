@@ -72,8 +72,8 @@ def bahce():
     for i in range(3): a, b = P[i], P[i + 1]; [parapet(B, a if j == 0 else (a[0] + (b[0] - a[0]) * j / 6, a[1] + (b[1] - a[1]) * j / 6), (a[0] + (b[0] - a[0]) * (j + 1) / 6, a[1] + (b[1] - a[1]) * (j + 1) / 6), 0, 0, .5, 1.5, T) for j in range(6)]
     for a, b in (((-30.5, 55), (3.5, 55)), ((10.5, 55), (33.5, 55))): parapet(B, a, b, 0, 0, .5, 1.5, T)
     kemer(B, T, 5.2, 8.8, 0, 2.6, 1.0, 55, et=.7); yol = lambda f, t0, t1, n, w, _k=[0]: (_k.__setitem__(0, _k[0] + 1), serit(B, 'doseme', f, t0, t1, n, w, .02 + .012 * _k[0])); yol(lambda t: (7 - 7 * yumusak((52 - t) / 26), t), 58, 16, 18, 3.4); yol(lambda t: (16.5 + 1.5 * math.sin(t / 9), t), 30, -24, 14, 2.4); yol(lambda t: (t, 26 + 1.5 * math.sin(t / 7)), -26, 18, 12, 2.6); yol(lambda t: (t, -21), -24, 17, 6, 2.4); yol(lambda t: (-20 - 2 * math.sin(t / 11), t), 27, -22, 14, 2.4)
-    for k, (a, b, q) in enumerate(guller()):   # güller: küçük çekirdek; yaprakları serp() verir, çiçekler üstünde
-            r = random.Random(k); kayac(B, 'yesil', a, .16 * q, b, .19 * q, .19 * q, k, 9)
+    for k, (a, b, q) in enumerate(guller()):   # güller: yaprakları serp() verir, çiçekler üstünde
+            r = random.Random(k)
             for n in range(4): t = n * 1.57 + r.random(); B.lathe(('kirmizi', 'kirmizi', 'krem', boya('#d58aa0'))[k % 4], [(0, -.05), (.06, -.01), (.065, .04), (0, .07)], (a + .17 * q * cos(t), .36 * q + r.uniform(-.03, .06), b + .17 * q * math.sin(t)), 6)
     for x, z, y in ((20.5, 18, -pi / 2), (20.5, -4, -pi / 2), (-23.5, 12, pi / 2), (-23.5, -10, pi / 2), (3, 22.6, pi), (-9, 23, pi), (12, 41, -.6)): bank(B, x, z, y, 0)
     for x, z in ((26, 24), (28.5, 28), (25, 31), (29, 33.5)): B.lathe('beyaz', [(0, .74), (.45, .74), (.45, .7), (.04, .7), (.04, .04), (.25, 0), (0, 0)], (x, 0, z), 14); [bank(B, x + .9 * cos(q), z + .9 * sin(q), -q - pi / 2, 0, .9, 'ahsap') for q in (.3, .3 + pi)]; B.tube('demir', [(x, .7, z), (x, 2.5, z)], .03, 5); B.lathe(boya('#e9e2d2', 'bez'), [(1.5, 2.25), (0, 2.75)], (x, 0, z), 8)
