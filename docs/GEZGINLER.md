@@ -1,8 +1,10 @@
 # Gezginler: kayıt ve ziyaret sayımı
 
-`/giris` sayfasında kullanıcı adıyla giriş (`GirisPage.tsx`), `/gezginler` sayfasında en çok gezenler ve en çok gezilen yerler vardır (`GezginlerPage.tsx`, `EnCokGezilen.tsx`, `src/app/lib/gezgin.ts`). Kayıt olmadan bütün yerler gezilebilir; o geziler sayılmaz.
+`/giris` sayfasında kullanıcı adıyla kayıt ve giriş (`GirisPage.tsx`, `KayitFormu.tsx`), `/gezginler` sayfasında en çok gezenler ve en çok gezilen yerler vardır (`GezginlerPage.tsx`, `EnCokGezilen.tsx`, `src/app/lib/gezgin.ts`). Kayıt olmadan bütün yerler gezilebilir; o geziler sayılmaz.
 
 ## Kayıt
+
+Harita açılınca, giriş yapmamış ziyaretçiye kayıt penceresi çıkar (`KayitDaveti.tsx`). Kapatılınca aynı sekmede bir daha çıkmaz. Oyundan dönüşte yerine görüş daveti görünür.
 
 Şifre yoktur. Kayıtta tarayıcı rastgele bir anahtar üretir ve saklar (`localStorage`, `miras-gezgin`). Her yazışta bu anahtardan üretilen bir kanıt gider, `firestore.rules` onu denetler. Bu yüzden:
 

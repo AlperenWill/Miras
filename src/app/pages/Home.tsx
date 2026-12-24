@@ -3,6 +3,7 @@ import { Map, MapPin, Play } from 'lucide-react';
 import { PHOTOS } from '../monuments/anitkabir/photos';
 import type { Photo } from '../games/shared/photo';
 import { NORMAL_PLAYABLES as PLAYABLES, playableUrl, type Playable } from '../../data/playables';
+import { OKUL } from '../lib/okul';
 import { displayProvince } from '../../data/regions';
 
 /** Oyunun bağlantısı: uygulama içi oyunlar router ile, public/ altındakiler doğrudan */
@@ -85,6 +86,7 @@ export default function Home() {
           ))}
         </ol>
       </section>
+      <p className="mt-8 text-center text-sm text-ink-muted">Bu proje <strong className="font-semibold text-ink">{OKUL}</strong> tarafından hazırlandı. <Link to="/sss" className="font-medium text-brand underline">Sıkça sorulan sorular</Link></p>
     </div>
   );
 }

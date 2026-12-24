@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BookOpen, Home, Map, Menu, MessageSquare, Settings, Trophy, UserRound, X } from 'lucide-react';
+import { BookOpen, CircleHelp, Home, Map, Menu, MessageSquare, Settings, Trophy, UserRound, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { AssistantWidget } from './AssistantWidget';
 import { oyunYaz } from '../lib/sonOyun';
@@ -11,6 +11,7 @@ const NAV = [
   { to: '/harita', label: 'Harita', icon: Map },
   { to: '/gezginler', label: 'Gezginlerimiz', icon: Trophy },
   { to: '/kaynakca', label: 'Kaynakça', icon: BookOpen },
+  { to: '/sss', label: 'SSS', icon: CircleHelp },
   { to: '/gorus', label: 'Görüş yaz', icon: MessageSquare },
 ];
 
@@ -50,7 +51,7 @@ function SidebarContent({ onNavigate, drawer }: { onNavigate?: () => void; drawe
         {NAV.map((n) => <NavItem key={n.to} {...n} onClick={onNavigate} />)}
       </nav>
       <div className="border-t border-line px-3 py-3">
-        <NavItem to="/giris" label={gezgin || 'Giriş yap'} icon={UserRound} onClick={onNavigate} />
+        <NavItem to="/giris" label={gezgin || 'Kayıt ol'} icon={UserRound} onClick={onNavigate} />
         <NavItem to="/ayarlar" label="Ayarlar" icon={Settings} onClick={onNavigate} />
       </div>
     </div>
