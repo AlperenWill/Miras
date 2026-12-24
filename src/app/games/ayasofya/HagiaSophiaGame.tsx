@@ -17,7 +17,7 @@ import { Bloom, EffectComposer, HueSaturation, N8AO, ToneMapping, Vignette } fro
 import { Effect, ToneMappingMode, type EffectComposer as EfektZinciri } from 'postprocessing';
 import { create } from 'zustand';
 import { Controls, EndSheet, GameMenu, Hint as HudHint, HudTheme, IconButton, InfoSheet, Objective, StartSheet, TopRow } from '../shared/hud/Hud';
-import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
+import { useSettings, useTier, useHafif, dprOlcekli } from '../shared/hud/settings';
 import { Akici } from '../shared/Akici';
 import { EfektDerle } from '../shared/EfektDerle';
 import { ArrowLeft, DoorOpen, Footprints, MessageCircle, Move, Music, Search, Sun } from 'lucide-react';
@@ -100,7 +100,7 @@ export default function HagiaSophiaGame({ onExit }: { onExit: () => void }) {
 }
 
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier, indir] = useTier();
+  const [tier, indir] = useTier(), hafif = useHafif((x) => x.on);
   const [saver, setSaver] = useState(false);
   const xr = useXr((s) => s.on);
   const prof0 = useMemo(() => profile(tier, saver), [tier, saver]);
@@ -194,10 +194,10 @@ function Game({ onExit }: { onExit: () => void }) {
           {prof.bloom && (<>
             // N8AO normalleri derinlikten çıkarır: ayrı normal geçişi (sahneyi bir kez daha çizmek) gerekmez
             <EffectComposer ref={efekt} multisampling={0}>
-              {prof.ao ? (prof.tier === 'high'
+              {prof.ao && !hafif ? (prof.tier === 'high'
                 ? <N8AO aoRadius={3.5} intensity={3} distanceFalloff={1.2} aoSamples={16} denoiseSamples={8} denoiseRadius={12} halfRes />
                 : <N8AO aoRadius={3.2} intensity={2.8} distanceFalloff={1.2} aoSamples={8} denoiseSamples={4} denoiseRadius={12} halfRes />) : <></>}
-              <Bloom mipmapBlur luminanceThreshold={1.15} luminanceSmoothing={0.3} intensity={prof.tier === 'high' ? 0.55 : 0.4} />
+              {hafif ? <></> : <Bloom mipmapBlur luminanceThreshold={1.15} luminanceSmoothing={0.3} intensity={prof.tier === 'high' ? 0.55 : 0.4} />}
               <primitive object={exposure} />
               {/* Khronos PBR Neutral: ACES gibi turuncuya kaydırıp gökyüzünü soldurmaz; hafif doygunluk düşüşü altın/okrayı yatıştırır */}
               <ToneMapping mode={ToneMappingMode.NEUTRAL} />

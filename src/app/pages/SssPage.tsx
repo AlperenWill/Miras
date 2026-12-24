@@ -5,22 +5,23 @@ import { OKUL } from '../lib/okul';
 
 const YER = NORMAL_PLAYABLES.length, IL = new Set(NORMAL_PLAYABLES.map((p) => p.province)).size, VR = new Set(PLAYABLES.filter((p) => p.vr).map((p) => p.id.replace(/-vr$/, ''))).size;
 
-const ARACLAR: [ad: string, is: string, surum: string][] = [
-  ['TypeScript', 'programlama dili', '5.6.3'],
-  ['React', 'arayüz', '18.3.1'],
-  ['Three.js', '3B grafik', '0.169'],
-  ['React Three Fiber / Drei', '3B sahneler', '8.17.10 / 9.114.0'],
-  ['Zustand', 'oyun durumu', '4.5.5'],
-  ['Vite', 'derleme', '5.4.10'],
-  ['Vitest', 'otomatik test', '2.1.4'],
-  ['Tailwind CSS', 'görünüm', '3.4.14'],
-  ['React Router', 'sayfa geçişleri', '6.28.0'],
-  ['Blender', '3B modelleme', '5.3.1'],
-  ['Python', 'Blender betikleri', '3.13'],
-  ['Firebase Firestore', 'yorumlar ve gezginler', 'bulut'],
-  ['GitHub', 'kod deposu', 'bulut'],
-  ['Claude Code', 'yapay zekâ destekli kodlama', 'bulut'],
-  ['Vercel', 'yayın', 'bulut'],
+/** İlk kullanım tarihine göre sıralı; tarihler proje kayıtlarından */
+const ARACLAR: [ad: string, is: string, surum: string, tarih: string][] = [
+  ['GitHub', 'kod deposu', 'bulut', '9 Kasım 2026'],
+  ['TypeScript', 'programlama dili', '5.6.3', '11 Kasım 2026'],
+  ['React', 'arayüz', '18.3.1', '11 Kasım 2026'],
+  ['Three.js', '3B grafik', '0.169', '11 Kasım 2026'],
+  ['React Three Fiber / Drei', '3B sahneler', '8.17.10 / 9.114.0', '11 Kasım 2026'],
+  ['Zustand', 'oyun durumu', '4.5.5', '11 Kasım 2026'],
+  ['Vite', 'derleme', '5.4.10', '11 Kasım 2026'],
+  ['Vitest', 'otomatik test', '2.1.4', '11 Kasım 2026'],
+  ['Claude Code', 'yapay zekâ destekli kodlama', 'bulut', '11 Kasım 2026'],
+  ['Tailwind CSS', 'görünüm', '3.4.14', '12 Kasım 2026'],
+  ['React Router', 'sayfa geçişleri', '6.28.0', '12 Kasım 2026'],
+  ['Vercel', 'yayın', 'bulut', '30 Kasım 2026'],
+  ['Blender', '3B modelleme', '5.3.1', '17 Aralık 2026'],
+  ['Python', 'Blender betikleri', '3.13', '17 Aralık 2026'],
+  ['Firebase Firestore', 'yorumlar ve gezginler', 'bulut', '23 Aralık 2026'],
 ];
 const UNESCO = ['İstanbul’un Tarihî Alanları', 'Cumalıkızık', 'Troya', 'Kapadokya', 'Çatalhöyük', 'Divriği', 'Afrodisias', 'Bergama', 'Efes', 'Pamukkale', 'Nemrut', 'Ani', 'Hattuşa', 'Mahmut Bey Camii', 'Diyarbakır Surları', 'Arslantepe', 'Safranbolu', 'Selimiye'];
 const bag = 'font-medium text-brand underline';
@@ -31,8 +32,8 @@ const SORULAR: { s: string; c: React.ReactNode }[] = [
     <>
       <p>Yolculuk <strong className="text-ink">Eylül 2026</strong>’da başladı! O günden bugüne koca bir alet çantası doldu; {ARACLAR.length} araç omuz omuza çalıştı.</p>
       <table className="mt-3 w-full text-left text-sm">
-        <thead><tr className="border-b border-line text-ink"><th className="py-2 pr-2 font-semibold">Araç</th><th className="py-2 font-semibold">Sürüm</th></tr></thead>
-        <tbody>{ARACLAR.map(([ad, is, surum]) => <tr key={ad} className="border-b border-line align-top last:border-0"><td className="py-2 pr-2"><span className="font-medium text-ink">{ad}</span><span className="block text-xs">{is}</span></td><td className="py-2">{surum}</td></tr>)}</tbody>
+        <thead><tr className="border-b border-line text-ink"><th className="py-2 pr-2 font-semibold">Araç</th><th className="py-2 pr-2 font-semibold">Sürüm</th><th className="py-2 font-semibold">İlk kullanım</th></tr></thead>
+        <tbody><tr className="border-b border-line align-top"><td className="py-2 pr-2"><span className="font-medium text-ink">Projenin başlangıcı</span><span className="block text-xs">fikir ve hazırlık</span></td><td className="py-2 pr-2">–</td><td className="py-2">Eylül 2026</td></tr>{ARACLAR.map(([ad, is, surum, tarih]) => <tr key={ad} className="border-b border-line align-top last:border-0"><td className="py-2 pr-2"><span className="font-medium text-ink">{ad}</span><span className="block text-xs">{is}</span></td><td className="py-2 pr-2">{surum}</td><td className="py-2">{tarih}</td></tr>)}</tbody>
       </table>
     </>) },
   { s: 'Dünyanın “insanlığın ortak mirası” dediği yerlerden kaçı burada?', c: (

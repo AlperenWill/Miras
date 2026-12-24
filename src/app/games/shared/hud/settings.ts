@@ -3,7 +3,7 @@
  * Konya / Antalya oyunlarındaki ayarlar sayfasına benzer: grafik kalitesi, ses, ses seviyesi, sesli anlatım, bakış hassasiyeti.
  * Adresteki ?q=low|medium|high her zaman önceliklidir (test ve hata ayıklama için).
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { create } from 'zustand';
 
 export type Quality = 'auto' | 'low' | 'medium' | 'high';
@@ -62,9 +62,17 @@ export const olcekSimdi = olcekAl;
 export function dprOlcekli(d: number | [number, number]): number | [number, number] { const k = olcekAl(); return k === 1 ? d : Array.isArray(d) ? Math.min(d[1], Math.max(d[0], window.devicePixelRatio || 1)) * k : d * k; }
 export const dprFor = (t: Tier) => dprOlcekli(t === 'high' ? [1, 2] : t === 'medium' ? [1, 1.5] : [0.75, 1]);
 
-/** Oyunun kalitesi: menüdeki seçimi hemen uygular; `indir` yalnız Otomatik'te takılınca çağrılır (Akici) */
+/**
+ * Oyun sırasında takılınca açılır (Akici). Sahne yeniden kurulmaz: kademe değişse bütün dokular ve gölgelendiriciler baştan yüklenir, oyun saniyelerce donar.
+ * Son işlem yalnız ucuz geçişlere iner. Düşük kademe bir sonraki açılışta uygulanır (ogren).
+ */
+export const useHafif = create(() => ({ on: false }));
+export const hafiflet = () => useHafif.setState({ on: true });
+/** Oyundan çıkınca ya da kalite seçimi değişince */
+export const hafifSifirla = () => { olcek.v = null; useHafif.setState({ on: false }); };
+
+/** Oyunun kalitesi: menüdeki seçimi hemen uygular; `hafiflet` yalnız Otomatik'te takılınca çağrılır (Akici) */
 export function useTier(): [Tier, () => void] {
-  const s = useSettings(), secim = `${s.quality}${s.battery}`, [d, setD] = useState<{ secim: string; t: Tier } | null>(null), ilk = useMemo(() => initialTier(useSettings.getState()), [secim]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const t = d?.secim === secim ? d.t : ilk;
-  return [t, useCallback(() => setD({ secim, t: t === 'high' ? 'medium' : 'low' }), [secim, t])];
+  const s = useSettings(), secim = `${s.quality}${s.battery}`;
+  return [useMemo(() => initialTier(useSettings.getState()), [secim]), hafiflet];   // eslint-disable-line react-hooks/exhaustive-deps
 }

@@ -15,11 +15,12 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import { EffectComposer, GodRays, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
+import { ToneMappingMode, type EffectComposer as Zincir } from 'postprocessing';
+import { EfektDerle } from '../shared/EfektDerle';
 import { create } from 'zustand';
 import { Controls, EndSheet, GameMenu, Hint as HudHint, HudTheme, IconButton, Objective, StartSheet, TopRow } from '../shared/hud/Hud';
 import { Akici } from '../shared/Akici';
-import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
+import { useSettings, useTier, useHafif, dprOlcekli } from '../shared/hud/settings';
 import { Footprints, Hand, Info, MousePointer2, Sunrise } from 'lucide-react';
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
@@ -259,15 +260,15 @@ function Atmos({ tier, volumetric }: { tier: Tier; volumetric: boolean }) {
   );
 }
 function Rays({ disc }: { disc: React.MutableRefObject<THREE.Mesh> }) {
-  const [ready, setReady] = useState(false), xr = useXr((x) => x.on);
+  const [ready, setReady] = useState(false), xr = useXr((x) => x.on), hafif = useHafif((x) => x.on), efekt = useRef<Zincir>(null);
   useEffect(() => { setReady(true); }, []);
   if (xr || !ready || !disc.current) return null;
   return (
-    <EffectComposer multisampling={0}>
-      <GodRays sun={disc.current} samples={40} density={0.94} decay={0.93} weight={0.5} exposure={0.34} clampMax={1} blur />
+    <><EffectComposer ref={efekt} multisampling={0}>
+      {hafif ? <></> : <GodRays sun={disc.current} samples={40} density={0.94} decay={0.93} weight={0.5} exposure={0.34} clampMax={1} blur />}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <Vignette darkness={0.45} offset={0.3} />
-    </EffectComposer>
+    </EffectComposer><EfektDerle efekt={efekt} /></>
   );
 }
 

@@ -15,10 +15,11 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, Sky } from '@react-three/drei';
 import { Bloom, EffectComposer, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
+import { ToneMappingMode, type EffectComposer as Zincir } from 'postprocessing';
+import { EfektDerle } from '../shared/EfektDerle';
 import { create } from 'zustand';
 import { Controls, EndSheet, GameMenu, Hint as HudHint, HudTheme, IconButton, InfoSheet, Objective, StartSheet, TopRow } from '../shared/hud/Hud';
-import { useSettings, useTier, dprOlcekli } from '../shared/hud/settings';
+import { useSettings, useTier, useHafif, dprOlcekli } from '../shared/hud/settings';
 import { Akici } from '../shared/Akici';
 import { ArrowLeft, DoorOpen, Footprints, Map as MapIcon, MessageCircle, Move, Search } from 'lucide-react';
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
@@ -88,7 +89,7 @@ export default function TopkapiGame({ onExit }: { onExit: () => void }) {
 }
 
 function Game({ onExit }: { onExit: () => void }) {
-  const [tier, indir] = useTier();
+  const [tier, indir] = useTier(), hafif = useHafif((x) => x.on), efekt = useRef<Zincir>(null);
   const [saver, setSaver] = useState(false);
   const xr = useXr((s) => s.on);
   const prof = useMemo(() => { const b = profile(saver || xr ? 'low' : tier); return xr ? { ...b, bloom: false, ao: false } : b; }, [tier, saver, xr]);
@@ -190,12 +191,12 @@ function Game({ onExit }: { onExit: () => void }) {
           <World prof={prof} />
           <GameVR opts={vrOpts(enter, inspect, closeCard, talkGuide, start)} />
           {prof.bloom && (
-            <EffectComposer multisampling={0} enableNormalPass={prof.ao}>
-              {prof.ao ? <N8AO aoRadius={1.6} intensity={2.2} distanceFalloff={1} halfRes /> : <></>}
-              <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.3} intensity={S.zone === 'avlu' ? 0.35 : 0.7} />
+            <><EffectComposer ref={efekt} multisampling={0}>
+              {prof.ao && !hafif ? <N8AO aoRadius={1.6} intensity={2.2} distanceFalloff={1} halfRes /> : <></>}
+              {hafif ? <></> : <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.3} intensity={S.zone === 'avlu' ? 0.35 : 0.7} />}
               <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
               <Vignette darkness={S.zone === 'avlu' ? 0.35 : 0.55} offset={0.3} />
-            </EffectComposer>
+            </EffectComposer><EfektDerle efekt={efekt} /></>
           )}
         </Suspense>
       </Canvas>

@@ -9,9 +9,12 @@
 import { Environment, Lightformer } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
-import './safeBump';
-import { useXr } from './xr/GameVR';   // son işlem tek bir NaN pikseli tüm kareye yayar; kabartma gölgelendiricisi NaN üretmesin
+import { ToneMappingMode, type EffectComposer as Zincir } from 'postprocessing';
+import { useRef } from 'react';
+import { EfektDerle } from './EfektDerle';
+import { useHafif } from './hud/settings';
+import { useXr } from './xr/GameVR';
+import './safeBump';   // son işlem tek bir NaN pikseli tüm kareye yayar; kabartma gölgelendiricisi NaN üretmesin
 
 export function SkyEnvironment({ sky = '#cfe3ee', sun = '#fff1d8', ground = '#b9a57c', sunDir = [1, 0.6, 0.4] as [number, number, number] }) {
   return (
@@ -27,15 +30,15 @@ export function SkyEnvironment({ sky = '#cfe3ee', sun = '#fff1d8', ground = '#b9
 export function Polish({ tier, saver = false, ao = 1.6 }: { tier: 'low' | 'medium' | 'high'; saver?: boolean; ao?: number }) {
   const scene = useThree((s) => s.scene);
   if (typeof location !== 'undefined' && location.search.includes('debug')) (window as unknown as { __scene?: unknown }).__scene = scene;   // denetim betikleri için
-  const xr = useXr((x) => x.on);
+  const xr = useXr((x) => x.on), hafif = useHafif((x) => x.on), efekt = useRef<Zincir>(null);
   if (tier === 'low' || saver || xr) return null;   // VR'da son işlem yok (kare bütçesi)
   return (
-    <EffectComposer multisampling={0}>
-      {tier === 'high' ? <N8AO halfRes aoRadius={2.2} distanceFalloff={1.2} intensity={ao} quality="performance" /> : <></>}
-      <SMAA />
-      <Bloom mipmapBlur luminanceThreshold={0.92} luminanceSmoothing={0.3} intensity={0.35} />
+    <><EffectComposer ref={efekt} multisampling={0}>
+      {tier === 'high' && !hafif ? <N8AO halfRes aoRadius={2.2} distanceFalloff={1.2} intensity={ao} quality="performance" /> : <></>}
+      {hafif ? <></> : <SMAA />}
+      {hafif ? <></> : <Bloom mipmapBlur luminanceThreshold={0.92} luminanceSmoothing={0.3} intensity={0.35} />}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <Vignette darkness={0.32} offset={0.32} />
-    </EffectComposer>
+    </EffectComposer><EfektDerle efekt={efekt} /></>
   );
 }

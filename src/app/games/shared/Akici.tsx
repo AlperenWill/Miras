@@ -1,5 +1,5 @@
 /**
- * Akıcılık bekçisi: kare hızı düşükse önce kaliteyi, en düşük kalitede de takılıyorsa çözünürlüğü indirir ve bunu cihaz için hatırlar.
+ * Akıcılık bekçisi: kare hızı düşükse önce pahalı efektleri kapatır, yetmezse çözünürlüğü indirir. Uygun kaliteyi cihaz için hatırlar, sonraki açılışta uygular.
  * Yalnız "Otomatik" kalitede çalışır. Yükleme takılmaları ve arka plandaki sekme sayılmaz. Canvas içinde: <Akici tier={tier} indir={indir} />
  * Ayrıca açılışı hızlandırır: gölgelendiricileri topluca ve paralel derletir (derleme), düşük kalitede 2048 pikselden büyük dokuları küçültür.
  */
@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { DefaultLoadingManager, HalfFloatType, WebGLRenderTarget, type Camera, type Material, type Mesh, type Object3D, type Scene, type WebGLRenderer } from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { surumlu } from '../../dosya';
-import { adaptive, dprFor, dprOlcekli, ogren, olcekKoy, olcekSimdi, type Tier } from './hud/settings';
+import { adaptive, dprFor, dprOlcekli, hafifSifirla, ogren, olcekKoy, olcekSimdi, useHafif, useSettings, type Tier } from './hud/settings';
 
 // bütün oyunların yükleyicileri: dosya adresine sürüm ekle (bkz. dosya.ts)
 DefaultLoadingManager.setURLModifier((a) => surumlu(a));
@@ -43,6 +43,7 @@ export function Akici({ tier, indir, dpr }: { tier: Tier; indir: () => void; dpr
   useMemo(() => { if (tier === 'low') gl.capabilities.maxTextureSize = Math.min(gl.capabilities.maxTextureSize, 2048); }, [gl, tier]);
   useEffect(() => () => derleyici.birak(), [derleyici]);
   useFrame(({ scene, camera }) => derleyici.tara(gl, scene, camera, dahili.priority > 0));
+  const secim = useSettings((s) => `${s.quality}${s.battery}`); useEffect(() => hafifSifirla, [secim]);
   const setDpr = useThree((s) => s.setDpr), S = useRef({ bekle: 5, t: 0, n: 0, kotu: 0 });
   useFrame((_, dt) => {
     const s = S.current; if (dt > 1 || document.hidden) { s.t = s.n = 0; return; }
@@ -51,8 +52,8 @@ export function Akici({ tier, indir, dpr }: { tier: Tier; indir: () => void; dpr
     const hiz = s.n / s.t; s.t = s.n = 0; if (hiz >= ALT_SINIR) { s.kotu = 0; return; }
     if (++s.kotu < 2 || !adaptive()) return;
     s.kotu = 0; s.bekle = 3;
-    if (tier !== 'low') { ogren(tier === 'high' ? 'medium' : 'low', 1); indir(); return; }
-    const o = OLCEKLER.find((v) => v < olcekSimdi() - 0.01); if (o) { olcekKoy(o); ogren('low', o); setDpr(dpr ? dprOlcekli(dpr) : dprFor('low')); }
+    if (tier !== 'low' && !useHafif.getState().on) { ogren(tier === 'high' ? 'medium' : 'low', 1); indir(); return; }
+    const o = OLCEKLER.find((v) => v < olcekSimdi() - 0.01); if (o) { olcekKoy(o); ogren('low', tier === 'low' ? o : 1); setDpr(dpr ? dprOlcekli(dpr) : dprFor(tier)); }
   });
   return null;
 }

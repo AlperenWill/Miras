@@ -9,7 +9,7 @@ import { sculptLion, toGeometry, type RawLion } from './lionSculpt';
 import type { MonumentSceneProps, Quality, TimeOfDay } from '../types';
 import { useMonumentStore } from '../store';
 import { Akici } from '../../games/shared/Akici';
-import { dprOlcekli } from '../../games/shared/hud/settings';
+import { dprOlcekli, hafiflet, useHafif } from '../../games/shared/hud/settings';
 import data from '../data/ankara-anitkabir.json';
 import { walkInput } from '../walkInput';
 import { useSettings } from '../../games/shared/hud/settings';
@@ -945,6 +945,7 @@ function World({ onPointClick }: Pick<MonumentSceneProps, 'onPointClick'>) {
  */
 export default function AnitkabirScene({ isActive, cameraTarget = 'overview', onPointClick, vr = false }: MonumentSceneProps) {
   const quality = useMonumentStore((s) => s.quality);
+  const hafif = useHafif((s) => s.on);
   const xr = useMonumentStore((s) => s.xr);
   const time = useMonumentStore((s) => s.timeOfDay);
   const walking = useMonumentStore((s) => s.mode === 'walk');
@@ -968,16 +969,16 @@ export default function AnitkabirScene({ isActive, cameraTarget = 'overview', on
         gl={{ antialias: quality !== 'low', powerPreference: 'high-performance' }}
         camera={{ fov: 42, near: 1, far: 4200, position: [120, 240, 200] }}
       >
-        {/* FPS düşerse kalite bir kademe iner (yüksek → orta → düşük) */}
-        <Akici tier={quality} indir={() => { const s = useMonumentStore.getState(); s.setQuality(s.quality === 'high' ? 'medium' : 'low'); }} />
+        {/* FPS düşerse pahalı efektler kapanır, sonra çözünürlük iner */}
+        <Akici tier={quality} indir={hafiflet} />
         <World onPointClick={onPointClick} />
         {/* huzme kaynağı: güneş yönünde uzak parlak disk (yalnızca gündüz, dışarıda) */}
         {quality !== 'low' && !xr && time !== 'gece' && <SunDisc time={time} onMesh={setSunMesh} />}
         {quality !== 'low' && !xr && (
           <EffectComposer multisampling={quality === 'high' ? 4 : 0}>
             {/* gökyüzünde hafif güneş huzmesi (gündüz, dışarıda) */}
-            {sunMesh && time !== 'gece' ? <GodRays sun={sunMesh} samples={40} density={0.9} decay={0.93} weight={0.25} exposure={0.22} clampMax={1} blur /> : <></>}
-            <Bloom intensity={0.2} luminanceThreshold={1.0} luminanceSmoothing={0.3} mipmapBlur />
+            {sunMesh && !hafif && time !== 'gece' ? <GodRays sun={sunMesh} samples={40} density={0.9} decay={0.93} weight={0.25} exposure={0.22} clampMax={1} blur /> : <></>}
+            {hafif ? <></> : <Bloom intensity={0.2} luminanceThreshold={1.0} luminanceSmoothing={0.3} mipmapBlur />}
             <Vignette offset={0.3} darkness={0.5} />
             <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
             {/* ReShade benzeri: LumaSharpen + vibrance + hafif S eğrisi (Grade.tsx) */}

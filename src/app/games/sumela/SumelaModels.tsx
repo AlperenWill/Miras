@@ -7,8 +7,10 @@
  */
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { useFrame } from '@react-three/fiber';
-import { useGLTF, useTexture } from '@react-three/drei';
+import { useFrame, useLoader } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
+import { Doku } from '../shared/doku';
+import { useHafif } from '../shared/hud/settings';
 import { rng, type Tier } from '../shared/walkKit';
 import { CHURCH, LEFT, PATH, STAIR, START, VALLEY_Y, churchXZ, floorAt, onWay, terrainY, type V3 } from './site';
 
@@ -33,9 +35,9 @@ function parcala(g: THREE.BufferGeometry, mat: THREE.Material, M: THREE.Matrix4,
 const birak = (g: THREE.Object3D) => meshes(g).forEach((m) => m.geometry.dispose());
 /** Dokular: tekrar eden taşlar ve freskler. GLB dokuları gibi ters çevrilmez */
 function useMaps<K extends string>(files: Record<K, string>, repeat = true) {
-  const t = useTexture(Object.fromEntries(Object.entries<string>(files).map(([k, f]) => [k, `${URL_}${f}.webp`])) as Record<K, string>) as Record<K, THREE.Texture>;
-  useMemo(() => Object.values<THREE.Texture>(t).forEach((m) => { m.colorSpace = THREE.SRGBColorSpace; m.flipY = false; m.anisotropy = 8; m.wrapS = m.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; m.needsUpdate = true; }), [t, repeat]);
-  return t;
+  // useLoader'ın dizisi her çizimde aynıdır; needsUpdate yeniden işaretlenirse bütün dokular baştan yüklenir ve oyun saniyelerce donar
+  const L = useLoader(Doku, Object.values<string>(files).map((f) => `${URL_}${f}.webp`));
+  return useMemo(() => { L.forEach((m) => { m.colorSpace = THREE.SRGBColorSpace; m.flipY = false; m.anisotropy = 8; m.wrapS = m.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; m.needsUpdate = true; }); return Object.fromEntries(Object.keys(files).map((k, i) => [k, L[i]])) as Record<K, THREE.Texture>; }, [L, repeat]);   // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /* ===================== modellenen yapılar ===================== */
@@ -126,6 +128,11 @@ function kartMat(map: THREE.Texture) {
   };
   return mat;
 }
+/** Oyun takılınca sahne yeniden kurulmaz (o da dondurur), kopyaların bir bölümü çizilmez */
+function useSeyrek(o: THREE.Object3D) {
+  const az = useHafif((x) => x.on);
+  useEffect(() => { o.traverse((q) => { const m = q as THREE.InstancedMesh; if (m.isInstancedMesh) { const n = (m.userData.n ??= m.count) as number; m.count = az ? Math.ceil(n * 0.4) : n; } }); }, [o, az]);
+}
 interface Agac { p: V3; h: number; t: number; b: number }
 /** Ağaçlar bölge bölge çizilir: bakılmayan yöndekiler hiç çizilmez */
 const BOLGE = 300;
@@ -142,6 +149,7 @@ function Kartlar({ list }: { list: Agac[] }) {
     return g;
   }, [list, atlas]);
   useEffect(() => () => obj.children.forEach((o) => { const m = o as THREE.InstancedMesh; m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); }), [obj]);
+  useSeyrek(obj);
   return <primitive object={obj} />;
 }
 /** Kayalığın çıkıntılarında ve üstünde tutunan ladinler */
@@ -186,6 +194,7 @@ export function Orman({ tier }: { tier: Tier }) {
     return g;
   }, [ladin, dal, kabuk, yakin]);
   useEffect(() => () => near.children.forEach((o) => { const m = o as THREE.InstancedMesh; m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); }), [near]);
+  useSeyrek(near);
   return <><Kartlar list={uzak} /><primitive object={near} /><Egrelti n={low ? 500 : 1500} /></>;
 }
 function Egrelti({ n }: { n: number }) {
@@ -198,6 +207,7 @@ function Egrelti({ n }: { n: number }) {
     im.count = k; im.computeBoundingSphere(); return im;
   }, [map, n]);
   useEffect(() => () => { obj.geometry.dispose(); (obj.material as THREE.Material).dispose(); obj.dispose(); }, [obj]);
+  useSeyrek(obj);
   return <primitive object={obj} />;
 }
 
