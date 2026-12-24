@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { GorusDaveti } from '../components/GorusDaveti';
+import { KayitDaveti } from '../components/KayitDaveti';
 import { oyunOku, oyunSil } from '../lib/sonOyun';
 
 /**
@@ -35,6 +36,7 @@ export default function MapPage() {
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] w-full flex-col bg-[#f7f5f1] lg:h-[100dvh]">
       {oyundan && <GorusDaveti adres={oyundan} className="my-2 w-[calc(100%-1rem)] shrink-0" />}
+      {!oyundan && <KayitDaveti />}
       <iframe
         src={src}
         title="Miras."

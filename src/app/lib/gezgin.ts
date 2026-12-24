@@ -32,6 +32,8 @@ const defterYaz = (d: Defter) => { const t = yaz(DEFTER, d); dinleyen.forEach((f
 export const aktifGezgin = (): Hesap | undefined => { const d = defter(); return d.adlar[d.aktif]; };
 /** Giriş yapan gezginin adı; yoksa '' */
 export const useGezgin = () => useSyncExternalStore((f) => { dinleyen.add(f); return () => { dinleyen.delete(f); }; }, () => aktifGezgin()?.ad ?? '');
+/** Ad bu tarayıcıda daha önce alınmış mı? */
+export const kayitliMi = (ad: string) => sade(ad) in defter().adlar;
 /** Ad bu tarayıcıda kalır: aynı adı yazan yeniden girer */
 export const cikis = () => { defterYaz({ ...defter(), aktif: '' }); };
 
