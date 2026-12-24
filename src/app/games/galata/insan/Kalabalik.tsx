@@ -13,7 +13,7 @@ import { TIPLER, konum, yeniDurum, type Kisi } from './kisi';
 import { kalabalik } from './plan';
 import { kuleBekle } from '../acilis';
 
-const URL_I = `${import.meta.env.BASE_URL}galata-kulesi/insan/`;
+export const URL_I = `${import.meta.env.BASE_URL}galata-kulesi/insan/`;
 const GLSL = (d: number) => `
 attribute vec4 aKem, aAgr; attribute float aPar; attribute vec4 aAnim; attribute vec3 aAnim2, aR0, aR1;   // aAnim2: karışılan önceki pozun satırı, fazı ve payı
 uniform highp sampler2D uKem; varying vec3 vTon; varying float vPur;
@@ -47,7 +47,7 @@ interface Cizim { mesh: THREE.InstancedMesh; anim: THREE.InstancedBufferAttribut
 interface Govde { duzey: Cizim[]; adim: Partial<Record<Klip, number>>; kem: THREE.DataTexture; map: THREE.Texture }
 
 /** Uzak düzeylerde doku yerine köşe rengi: dokudan bir kez okunur */
-function koseRengi(img: CanvasImageSource & { width: number; height: number }, uv: Uint16Array) {
+export function koseRengi(img: CanvasImageSource & { width: number; height: number }, uv: Uint16Array) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(img, 0, 0, 256, 256); const d = g.getImageData(0, 0, 256, 256).data, out = new Float32Array((uv.length / 2) * 3);
   for (let i = 0; i < uv.length / 2; i++) { const o = (Math.min(255, Math.round((1 - uv[i * 2 + 1] / 65535) * 255)) * 256 + Math.min(255, Math.round((uv[i * 2] / 65535) * 255))) * 4; for (let k = 0; k < 3; k++) out[i * 3 + k] = Math.pow(d[o + k] / 255, 2.2); }
   return out;
@@ -81,15 +81,16 @@ const disarida = () => dunya.disariAcik;
 /** Kişileri çizen sahne (React'a bağımlı değildir); `yer` kişinin bastığı yükseklik, verilmezse çizelgedeki yükseklik */
 export class InsanSahnesi {
   readonly grup = new THREE.Group(); private gov: (Govde | null)[] = TIPLER.map(() => null); private golge: THREE.InstancedMesh; private bitti = false; private k = yeniDurum();
-  private fr = new THREE.Frustum(); private pm = new THREE.Matrix4(); private s = new THREE.Sphere(new THREE.Vector3(), 1.3); private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private v = new THREE.Vector3(); private o = new THREE.Vector3(); private c = new THREE.Vector3();
+  private fr = new THREE.Frustum(); private pm = new THREE.Matrix4(); private s = new THREE.Sphere(new THREE.Vector3(), 1.3); private m = new THREE.Matrix4(); private ters = new THREE.Matrix4(); private q = new THREE.Quaternion(); private v = new THREE.Vector3(); private o = new THREE.Vector3(); private c = new THREE.Vector3();
   constructor(private kisiler: Kisi[], private shadows: boolean, private yer?: (k: Kisi, x: number, z: number, y: number) => number) {
     this.golge = new THREE.InstancedMesh(new THREE.CircleGeometry(0.34, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.2, depthWrite: false }), kisiler.length); this.golge.frustumCulled = false; this.golge.count = 0; this.golge.userData.noCollide = true; this.grup.add(this.golge);
     TIPLER.forEach((_t, i) => { const adet = kisiler.filter((k) => k.tip === i).length; if (adet) yukle(i, adet, shadows).then((G) => { if (this.bitti) { birak(G); return; } this.gov[i] = G; for (const c of G.duzey) this.grup.add(c.mesh); }).catch(() => {}); });
   }
   birak() { this.bitti = true; this.gov.forEach((G, i) => { if (G) { for (const c of G.duzey) c.mesh.removeFromParent(); birak(G); } this.gov[i] = null; }); this.golge.geometry.dispose(); (this.golge.material as THREE.Material).dispose(); this.golge.dispose(); }
   kare(t: number, camera: THREE.Camera) {
-    const { shadows, k: D } = this, G = this.gov, c = this.c.setFromMatrixPosition(camera.matrixWorld), y1 = shadows ? 11 : 7, y2 = shadows ? 38 : 24; let gn = 0;
-    this.fr.setFromProjectionMatrix(this.pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const g of G) if (g) for (const d of g.duzey) d.mesh.count = 0;
+    const { shadows, k: D } = this, G = this.gov, c = this.c.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(this.ters.copy(this.grup.matrixWorld).invert()), y1 = shadows ? 11 : 7, y2 = shadows ? 38 : 24; let gn = 0;
+    this.fr.setFromProjectionMatrix(this.pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(this.grup.matrixWorld));   // grup hareket ediyor olabilir (vapur)
+    for (const g of G) if (g) for (const d of g.duzey) d.mesh.count = 0;
     for (const k of this.kisiler) {
       const g = G[k.tip]; if (!g) continue; konum(k, t, D); let { x, z } = D; const { yaw } = D;
       const dx = x - c.x, dz = z - c.z, du = Math.hypot(dx, dz);

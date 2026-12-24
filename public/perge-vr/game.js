@@ -846,14 +846,7 @@
       scene.add(mesh);return mesh;
     });
     const guide=new THREE.Group();
-    const coat=new THREE.MeshStandardMaterial({color:"#446f6b",roughness:1});
-    const skin=new THREE.MeshStandardMaterial({color:"#b98565",roughness:1});
-    function part(geometry,material,x,y,z){const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.castShadow=true;guide.add(mesh);}
-    part(new THREE.CylinderGeometry(.2,.29,.7,12),coat,0,.95,0);
-    part(new THREE.SphereGeometry(.17,12,8),skin,0,1.51,0);
-    for(const x of [-.12,.12])part(new THREE.CylinderGeometry(.075,.08,.55,8),coat,x,.32,0);
-    for(const x of [-.31,.31])part(new THREE.CylinderGeometry(.065,.07,.54,8),skin,x,.95,0);
-    part(new THREE.CylinderGeometry(.3,.3,.05,16),coat,0,1.65,0);
+    window.mirasKisi?.(guide,{tip:4,ust:"#446f6b"});
     guide.position.set(guidePoint.x,terrainY(guidePoint.x,guidePoint.z),guidePoint.z);
     scene.add(guide);collider(guidePoint.x,guidePoint.z,.4,.4,.4);
     worldChapter=chapterIndex;

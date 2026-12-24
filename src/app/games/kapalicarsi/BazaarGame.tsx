@@ -24,7 +24,9 @@ import { Akici } from '../shared/Akici';
 import { Footprints, MousePointer2 } from 'lucide-react';
 import { ArrowLeft, BookOpen, Check, DoorOpen, LogOut, MessageCircle, Moon, RefreshCw, Search, Sun, X } from 'lucide-react';
 import { TRADE_LABEL, freshSeed, generate, nearestEsnaf, nearestShop, nodeSquares, shopAtDoor, slide, streetAt, walkable, type Layout, type V2 } from './ProceduralStreetGenerator';
-import { createCrowd, crowdMesh, stepCrowd, writeInstances, type Static } from './CrowdSystem';
+import { createCrowd, stepCrowd } from './CrowdSystem';
+import { Insanlar } from '../galata/insan/Kalabalik';
+import { kisi, newRig } from '../shared/insan/rehber';
 import { Architecture, FACADE_H, OPEN_H } from './Architecture';
 import { COUNTER, ShopInterior, toWorld } from './ShopInterior';
 import { counterItems } from './items';
@@ -39,7 +41,7 @@ type Tier = 'low' | 'medium' | 'high';
 const supportsWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
 /** Kademe → ayarlar. NPC sayısı: yüksek 560, orta 400, düşük 220, pil tasarrufu 100 */
 const profile = (t: Tier, saver: boolean) => ({
-  tier: t, saver, npc: saver ? 100 : t === 'high' ? 560 : t === 'medium' ? 400 : 220, nearCap: t === 'low' ? 24 : 48, bloom: !saver && t !== 'low', shafts: !saver && t !== 'low', fog: !saver,
+  tier: t, saver, npc: saver ? 100 : t === 'high' ? 560 : t === 'medium' ? 400 : 220, bloom: !saver && t !== 'low', shafts: !saver && t !== 'low', fog: !saver,
   lights: t === 'high' ? 8 : t === 'medium' ? 5 : 3, lod: t === 'high' ? 34 : t === 'medium' ? 26 : 18, dpr: (t === 'low' ? 1 : t === 'medium' ? [1, 1.4] : [1, 1.75]) as number | [number, number],
 });
 type Prof = ReturnType<typeof profile>;
@@ -218,18 +220,20 @@ function LightPool({ L, n, night }: { L: Layout; n: number; night: boolean }) {
   });
   return <>{Array.from({ length: n }, (_, k) => <pointLight key={k} ref={(l) => { refs.current[k] = l; }} color={night ? '#bcd4ff' : '#ffc27a'} intensity={night ? 9 : 7} distance={night ? 14 : 9} decay={1.7} />)}</>;
 }
-/** Kalabalık: simülasyon + iki instanced ağ (yakın ayrıntılı, uzak siluet) + esnaf */
+/** Çarşıda gezenlerin gövdeleri (galata/insan/kisi.ts TIPLER; arada bir çocuk) */
+const GEZEN = [0, 3, 4, 5, 1, 2, 6, 9, 8, 7, 0, 3, 4, 2, 1, 9, 10, 5, 8, 3, 6, 11];
+const KADIN = ['Ayşe', 'Fatma', 'Zeynep', 'Emine', 'Hatice'], ESNAF_UST = [0x5a3a22, 0x2f4a6b, 0x3d5a3a, 0x7a2a2a, 0x2a2a2e];
+/** Kalabalık: gezenler (simülasyon) + dükkânının önünde duran esnaf */
 function CrowdView({ L, prof, night }: { L: Layout; prof: Prof; night: boolean }) {
-  const time = useMemo(() => ({ value: 0 }), []);
   const crowd = useMemo(() => createCrowd(L, night ? Math.round(prof.npc * 0.06) : prof.npc, L.seed), [L, prof.npc, night]);
-  const meshes = useMemo(() => ({ lo: crowdMesh(false, prof.npc, time), hi: crowdMesh(true, prof.nearCap + L.esnaf.length, time) }), [prof.npc, prof.nearCap, L, time]);
-  const statics = useMemo<Static[]>(() => (night ? [] : L.esnaf.map((e, i) => ({ x: e.at[0], z: e.at[1], yaw: e.yaw, color: new THREE.Color(['#5a3a22', '#2f4a6b', '#3d5a3a', '#7a2a2a', '#2a2a2e'][i % 5]), skin: (i * 0.37) % 1, scarf: ['Ayşe', 'Fatma', 'Zeynep', 'Emine', 'Hatice'].includes(e.name) ? 1 : 0, gesture: i * 1.3 }))), [L, night]);
-  useFrame(({ clock, camera }, raw) => {
-    const dt = Math.min(raw, 0.05); time.value = clock.elapsedTime;
-    stepCrowd(crowd, dt, [live.x, live.z]);
-    writeInstances(crowd, statics, meshes.lo, meshes.hi, [camera.position.x, camera.position.z], prof.nearCap, clock.elapsedTime);
+  const rigs = useMemo(() => crowd.agents.map((a) => newRig(a.x, a.z, a.yaw)), [crowd]);
+  const kisiler = useMemo(() => [...rigs.map((r, i) => kisi(GEZEN[i % GEZEN.length], { current: r }, {}, i + 1)),
+    ...(night ? [] : L.esnaf.map((e, i) => kisi(KADIN.includes(e.name) ? [3, 9, 5][i % 3] : [1, 4, 6][i % 3], { current: { ...newRig(e.at[0], e.at[1], e.yaw), klip: i % 2 ? 'arkada' as const : 'dur' as const } }, { ust: ESNAF_UST[i % 5] }, i + 1)))], [rigs, L, night]);
+  useFrame((_s, raw) => {
+    stepCrowd(crowd, Math.min(raw, 0.05), [live.x, live.z]);
+    crowd.agents.forEach((a, i) => { const r = rigs[i]; r.x = a.x; r.z = a.z; r.yaw = a.yaw; r.speed = a.state === 0 ? a.v : 0; r.talking = a.state === 2 && i > a.partner; r.klip = a.state === 2 ? 'dinle' : 'bak'; });
   });
-  return <><primitive object={meshes.lo} /><primitive object={meshes.hi} /></>;
+  return <Insanlar kisiler={kisiler} shadows={false} />;
 }
 /** Işık huzmelerinde süzülen toz: oyuncunun çevresinde yavaşça dönen noktalar */
 function Motes({ on }: { on: boolean }) {

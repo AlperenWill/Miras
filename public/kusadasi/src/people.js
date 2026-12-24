@@ -1,7 +1,8 @@
-import { geometry } from './world.js';
 import { coastAt } from './layout.js';
 
-const coats=[[.41,.48,.49],[.67,.50,.37],[.52,.37,.36],[.34,.43,.36],[.70,.64,.49],[.44,.45,.54]];
+// Kişiler ortak insan modelleriyle çizilir: miras-insan/insan.js, src/app/games/shared/insan/koseler.ts
+const bodies=[3,4,2,8,5,6,0, 1,9,8,3,4,2,7,1,5,0,6];
+const colors=['#697a7d','#ab8059','#855e5c','#576e5c','#b3a37d','#70738a'];
 export function createPeople(shops) {
   const people=[
     ['rehber-ada','Ada rehberi',-84,-27,'guide',[],'Surlar kayalık kıyıyı izler. Patikadan iç kaleye ya da açık deniz manzarasına yürüyebilirsiniz.'],
@@ -21,16 +22,19 @@ export function createPeople(shops) {
   }));
 }
 export function crowd(people, world) {
-  let elapsed=0, result=new Float32Array();
+  const models=people.map(p=>window.mirasKoseler?.({tip:bodies[p.i%bodies.length],ust:colors[p.i%colors.length]},p.i+1));
+  let elapsed=0, buffers=[new Float32Array(),new Float32Array()], turn=0, result=buffers[0];
   return function update(dt,player,time,talking,reduceMotion) {
     elapsed+=dt;
-    if(elapsed<1/10 && result.length) return result;
+    if(elapsed<1/30 && result.length) return result;
     const step=Math.min(.25,elapsed);
     elapsed=0;
-    const g=geometry();
+    const shown=[];
+    let size=0;
     for(const p of people) {
       const range=Math.hypot(p.x-player.x,p.z-player.z);
-      if(p.id===talking && range<5) p.yaw=Math.atan2(player.x-p.x,-(player.z-p.z));
+      let yaw=p.yaw;
+      if(p.id===talking && range<5) yaw=Math.atan2(player.x-p.x,-(player.z-p.z));
       const walk=p.role==='walk' && p.id!==talking && range>1.12;
       if(walk && p.route.length){
         const [tx,tz]=p.route[p.index], vx=tx-p.x,vz=tz-p.z, distance=Math.hypot(vx,vz);
@@ -38,58 +42,25 @@ export function crowd(people, world) {
         else{
           const amount=Math.min(distance,step*(.72+p.i*.04)), x=p.x+vx/distance*amount, z=p.z+vz/distance*amount;
           if(world.canStand(x,z)){
-            p.x=x; p.z=z;
-            p.yaw=Math.atan2(vx,-vz);
+            p.x=x; p.z=z; p.travelled=(p.travelled??0)+amount;
+            yaw=Math.atan2(vx,-vz);
           }else p.index=(p.index+1)%p.route.length;
         }
       }
-      if(range>73) continue;
-      figure(g,p,world.ground(p.x,p.z),reduceMotion?0:time,walk,range>34);
+      p.yaw+=Math.atan2(Math.sin(yaw-p.yaw),Math.cos(yaw-p.yaw))*(1-Math.exp(-7*step));
+      const model=models[p.i], far=range>16;
+      if(!model || range>73) continue;
+      size+=model.boyut(far);
+      shown.push([p,model,far,walk]);
     }
-    result=new Float32Array(g.vertices);
-    return result;
+    // İki dizi sırayla kullanılır: çizici yeni diziyi görünce tampona yükler
+    turn=1-turn;
+    if(buffers[turn].length!==size) buffers[turn]=new Float32Array(size);
+    let at=0;
+    for(const [p,model,far,walk] of shown){
+      const clip=walk?'yuruRahat':p.id===talking&&p.role!=='sit'?'konus':{sit:'otur',view:'bak'}[p.role]??'dur';
+      at=model.yaz(buffers[turn],at,p.x,world.ground(p.x,p.z),p.z,p.yaw,clip,walk?p.travelled??0:(reduceMotion?0:time/6)+p.i*.37,far);
+    }
+    return result=buffers[turn];
   };
-}
-
-function figure(g,p,base,time,walking,far){
-  const scale=.91+(p.i%5)*.036;
-  const shade=coats[p.i%coats.length], pants=[.23,.26,.27];
-  const skin=[[.72,.53,.39],[.56,.37,.26],[.82,.65,.49]][p.i%3];
-  const hair=[[.22,.18,.15],[.44,.34,.28],[.24,.20,.19]][p.i%3];
-  const sin=Math.sin(p.yaw),cos=Math.cos(p.yaw), seated=p.role==='sit';
-  const q=(x,y,z)=>[p.x+(x*cos-z*sin)*scale,base+y*scale,p.z+(x*sin+z*cos)*scale];
-  const limb=(a,b,width,color)=>{
-    a=q(...a); b=q(...b);
-    const v=b.map((n,i)=>n-a[i]), length=Math.hypot(...v)||1, o=v.map(n=>n/length);
-    const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-    const axis=Math.abs(o[1])>.92?[1,0,0]:[0,1,0];
-    let u=cross(o,axis); const norm=Math.hypot(...u)||1;
-    u=u.map(n=>n/norm); const w=cross(o,u);
-    const ring=(p,i)=>p.map((n,j)=>n+width*scale*(u[j]*Math.cos(i*Math.PI/3)+w[j]*Math.sin(i*Math.PI/3)));
-    for(let i=0;i<6;i++) g.quad(ring(a,i),ring(b,i),ring(b,i+1),ring(a,i+1),color);
-  };
-  const hip=seated?.56:.86, chest=hip+.48, head=chest+.26;
-  const swing=walking?Math.sin(time*(4.9+p.i*.14)+p.i)*.19:0;
-  limb([0,hip,0],[0,chest,0],.20,shade);
-  limb([0,chest,0],[0,head-.10,0],.06,skin);
-  const [hx,hy,hz]=q(0,head,0);
-  g.cylinder(hx,hz,.116*scale,.211*scale,skin,hy-.115*scale,far?6:10);
-  g.cylinder(hx,hz,.121*scale,.070*scale,hair,hy+.057*scale,far?6:10);
-  if(!far){
-    const [x,y,z]=q(0,head-.018,-.102);
-    g.cylinder(x,z,.028*scale,.059*scale,skin,y-.02,6);
-  }
-  for(const side of [-1,1]){
-    const x=side*.099;
-    const knee=seated?[x,hip-.03,-.28]:[x,.44,swing*side*.78];
-    const foot=seated?[x,.09,-.29]:[x,.075,swing*side];
-    limb([x,hip,0],knee,.080,pants);
-    limb(knee,foot,.069,pants);
-    const [sx,sy,sz]=q(foot[0],foot[1],foot[2]-.04);
-    g.box(sx,sz,.12*scale,.20*scale,.071*scale,[.22,.19,.17],sy-.045*scale);
-    const handZ=seated?-.23:-swing*side+.045;
-    const gesture=p.role==='work'?Math.sin(time*1.7+p.i)*.085:0;
-    limb([side*.174,chest-.036,0],[side*.242,hip+.22,handZ*.5],.063,shade);
-    limb([side*.242,hip+.22,handZ*.5],[side*.235,hip+.033+gesture,handZ],.047,skin);
-  }
 }

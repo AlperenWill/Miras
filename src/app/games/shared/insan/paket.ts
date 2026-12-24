@@ -3,6 +3,7 @@
  *  - Oyunun renderer'ı three.js'in __THREE_DEVTOOLS__ kancasıyla yakalanır; sahne ve kamera render çağrısından okunur.
  *  - Oyuncunun çevresindeki örgülerin salt okunur bir kopyası (aynı köşe verisi) çarpışma için kullanılır; oyunun nesneleri değişmez.
  *  - İnsanlar oyunun sahnesine tek bir grup olarak eklenir; ışını geçirir, oyunun tıklamalarına karışmaz.
+ *  - Oyunun kendi kişileri (rehber, esnaf) için `mirasKisi` (oyunKisisi.ts), three.js kullanmayan Kuşadası için `mirasKoseler` (koseler.ts) sunar.
  * Oyun takılıyorsa çizim çözünürlüğünü de kademeli küçültür (akici).
  * Herhangi bir hata olursa insanlar kapanır, oyun sürer.
  */
@@ -13,6 +14,8 @@ import { collideReady, groundAt, kokVer, tryStep } from '../collide';
 import type { Ziyaretci } from '../yer/ziyaretci';
 import { Yayilim } from './yayilim';
 import { yerlestir } from './yerlestir';
+import { oyunKare, oyunKaldir, yaninda } from './oyunKisisi';
+import './koseler';
 
 type Cizici = { isWebGLRenderer?: boolean; xr?: { isPresenting: boolean }; getPixelRatio?: () => number; setPixelRatio?: (v: number) => void; render: (s: THREE.Scene, c: THREE.Camera) => void };
 const W = window as unknown as { __THREE_DEVTOOLS__?: EventTarget; __ziyaret?: Ziyaretci[]; __ziyaretBak?: [number, number, number] }, Q = new URLSearchParams(location.search), DEBUG = Q.has('debug');
@@ -62,8 +65,8 @@ function* hazirla(s: THREE.Scene): Generator<void> {
   let y: number | null = null; for (let d = 0; d <= 5 && y === null; d += 1) y = groundAt(merkez.x, merkez.z, merkez.y - 1 - d); not(`göz ${merkez.toArray().map((v) => v.toFixed(1))} zemin ${y}`); if (y === null || merkez.y - y > 5.5 || merkez.y - y < 0.9) return; yield;
   const Y = new Yayilim([merkez.x, merkez.z, y], (p, x, z) => { const q = { x: p[0], y: p[2], z: p[1] }; return tryStep(q, x - p[0], z - p[1]) && !suda(q.x, q.z, q.y) ? q.y : null; });
   while (!Y.ilerle(() => performance.now() < son)) yield;
-  not(`göz ${merkez.toArray().map((v) => v.toFixed(1))} zemin ${y} alan ${Y.boyut}`); if (Y.boyut < 40) return; const K = yerlestir(Y, merkez, [], tier, location.pathname + (Q.get('mekan') ?? '')); if (!K.length) return;
-  L = K; S = new InsanSahnesi(L, false); s.add(S.grup); if (DEBUG) { W.__ziyaret = L; (W as unknown as { __zGrup: THREE.Group }).__zGrup = S.grup; }
+  not(`göz ${merkez.toArray().map((v) => v.toFixed(1))} zemin ${y} alan ${Y.boyut}`); if (Y.boyut < 40) return; const K = yerlestir(Y, merkez, [], tier, location.pathname + (Q.get('mekan') ?? '')); const D = yeniDurum(), Z = K.filter((k) => { konum(k, son / 1000, D); return !yaninda(D.x, D.z); }); if (!Z.length) return;
+  L = Z; S = new InsanSahnesi(L, false); s.add(S.grup); if (DEBUG) { W.__ziyaret = L; (W as unknown as { __zGrup: THREE.Group }).__zGrup = S.grup; }
   let I = 0; s.traverse((o) => { if ((o as THREE.Light).isLight && o.visible) I += (o as THREE.Light).intensity; }); if (I < 0.3 && !s.environment) { isik = new THREE.Group(); const d = new THREE.DirectionalLight('#ffeccf', 1.8); d.position.set(40, 60, 30); isik.add(new THREE.HemisphereLight('#dfe9f2', '#8a7a64', 1.9), d); s.add(isik); }
 }
 let son = 0, onceki = 0; const isinsiz = () => { /* oyunun ışın testleri insanları görmez */ };
@@ -97,8 +100,9 @@ function sar(r: Cizici) {
   const asil = r.render; r.render = function (this: Cizici, s, c) {
     olc?.();
     if (!kapali && s?.isScene && (c as THREE.PerspectiveCamera)?.isPerspectiveCamera) try { kare(s, c as THREE.PerspectiveCamera); } catch (e) { kapali = true; try { kaldir(); } catch { /* oyun sürsün */ } console.warn('ziyaretçiler kapatıldı', e); }
-    if (!S || s !== sahne) return asil.call(this, s, c);
-    try { return asil.call(this, s, c); } catch (e) { kapali = true; kaldir(); console.warn('ziyaretçiler kapatıldı', e); return asil.call(this, s, c); }
+    const oyunda = s?.isScene && (c as THREE.PerspectiveCamera)?.isPerspectiveCamera && oyunKare(s, c, tamamla);
+    if (!oyunda && (!S || s !== sahne)) return asil.call(this, s, c);
+    try { return asil.call(this, s, c); } catch (e) { kapali = true; kaldir(); oyunKaldir(true); console.warn('ziyaretçiler kapatıldı', e); return asil.call(this, s, c); }
   };
 }
 const kanca = (W.__THREE_DEVTOOLS__ ??= new EventTarget()); kanca.addEventListener('observe', (e) => { const r = (e as CustomEvent<Cizici>).detail; if (r?.isWebGLRenderer) sar(r); });

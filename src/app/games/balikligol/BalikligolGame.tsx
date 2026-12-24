@@ -157,7 +157,7 @@ function World({ tier }: { tier: Tier }) {
       {!low && <Clouds />}
       <Far m={m} tier={tier} /><Ground m={m} /><Buildings m={m} /><Furniture m={m} /><Water tier={tier} /><Jets /><Carp tier={tier} />
       <Trees tier={xr && tier === 'high' ? 'medium' : tier} terrain={terrain} /><Grass tier={tier} live={live} />
-      {!low && <Crowd list={KISILER} player={playerRef} lod={14} yieldTo walkable={canStand} />}
+      {!low && <Crowd list={KISILER} player={playerRef} yieldTo walkable={canStand} />}
       <Markers />
     </group>
   );

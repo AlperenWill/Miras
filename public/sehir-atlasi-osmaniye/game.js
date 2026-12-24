@@ -218,40 +218,13 @@ if(!indoor){
       moving.push(t=>{const travel=(1-Math.cos((t+i)*.115))*.5;fly.position.set(pins[0].x+(-8-pins[0].x)*travel+Math.sin(t*.7+i)*.52,.95+.25*Math.sin(t*1.4+i),pins[0].z+(9-pins[0].z)*travel+Math.cos(t*.65+i)*.48);wings.forEach((w,j)=>w.rotation.z=(j?1:-1)*Math.sin(t*16)*.8)})}
   }
   function character(role,baseX,baseZ,color,phase){
-    const root=new T.Group(),body=new T.Group();root.add(body);group.add(root);
-    const skin=phase?'#bd8561':'#d7a47d',hair=phase?'#51423b':'#4c3931';
-    const modern=indoor||k==='bridge',coat=modern?'#556a65':color;
-    const torso=cyl(0,1.05,0,.226,.177,.53,coat,12,body);torso.scale.z=.73;
-    cyl(0,.80,0,.18,.23,modern?.12:.32,color,12,body).scale.z=.76;
-    cyl(0,.91,0,.188,.188,.059,wood,12,body).scale.z=.78;
-    cyl(0,1.36,0,.08,.094,.16,skin,10,body);
-    oval(0,1.52,.006,.137,.176,.124,skin,body);oval(0,1.62,-.014,.144,.094,.13,hair,body);
-    for(const s of [-1,1]){oval(s*.051,1.535,.115,.013,.009,.008,'#4e4038',body);oval(s*.128,1.52,0,.025,.041,.025,skin,body)}
-    oval(0,1.51,.122,.021,.032,.018,skin,body);oval(0,1.464,.116,.031,.006,.005,'#996a57',body);
-    if(!modern){const scarf=box(-.105,1.13,.141,.088,.41,.03,'#d9ba83',body);scarf.rotation.z=-.26}
-    if(k==='houses'||k==='bridge'){cyl(0,1.705,0,.104,.12,.13,'#834a3e',12,body)}
-    const longCoat=['houses','courtyard','lakefort','hillfort','basaltfort','islandfort'].includes(k);
-    if(longCoat){cyl(0,.69,0,.178,.236,.40,color,12,body).scale.z=.81;cyl(0,1.665,0,.132,.144,.061,'#d3be92',12,body)}
-    const limbs=[];
-    for(const s of [-1,1]){
-      const hip=new T.Group();hip.position.set(s*.098,.71,0);body.add(hip);
-      oval(0,-.16,0,.085,.21,.085,modern?'#5d5148':color,hip);
-      const knee=new T.Group();knee.position.y=-.32;hip.add(knee);oval(0,-.15,0,.061,.18,.066,modern?'#5d5148':skin,knee);
-      oval(0,-.33,.047,.075,.055,.135,wood,knee);
-      const arm=new T.Group();arm.position.set(s*.216,1.26,0);body.add(arm);
-      oval(s*.023,-.09,0,.071,.135,.082,coat,arm);oval(s*.034,-.264,.012,.051,.137,.052,skin,arm);oval(s*.033,-.395,.021,.049,.066,.05,skin,arm);limbs.push({s,hip,knee,arm})
-    }
-    const kit=new T.Group();limbs[1].arm.add(kit);kit.position.set(.03,-.37,.036);
-    if(!phase){const roll=cyl(0,-.006,.025,.03,.03,.18,'#d8be85',10,kit);roll.rotation.z=1.32}
-    else if(role==='Tüccar'||role==='Yolcu'){const basket=cyl(0,-.115,0,.115,.081,.13,'#94734e',12,kit);for(let i=0;i<3;i++)oval(i*.051-.05,-.032,0,.041,.04,.041,'#b48549',kit)}
-    else if(role==='Kapı görevlisi'){const token=box(0,-.024,0,.075,.092,.025,'#a37e4c',kit)}
-    const npc={root,role,phase};people.push(npc);
+    const root=new T.Group();group.add(root);
+    const kisi=window.mirasKisi?.(root,phase?{tip:role==='Kapı görevlisi'?4:6,ust:color}:{tip:3,ust:color});
+    const npc={root,role,phase,kisi};people.push(npc);
     let distance=phase*3;
     moving.push((t,dt)=>{const clock=t+phase*5,cycle=clock%17,walk=cycle<11?Math.min(1,cycle,11-cycle):0;distance+=dt*walk*.55;
       const a=distance/2.4;root.position.set(baseX+Math.sin(a)*(k==='houses'?.8:2.4),0,baseZ+Math.cos(a)*1.1);
       root.rotation.y=Math.atan2(Math.cos(a)*2.4,-Math.sin(a)*1.1);
-      const gait=distance*7;body.position.y=.012*Math.sin(gait*2)*walk+.006*Math.sin(clock*1.6);
-      for(const l of limbs){const b=Math.sin(gait)*l.s*walk;l.hip.rotation.x=b*.38;l.knee.rotation.x=Math.max(0,-b)*.43;l.arm.rotation.x=-b*.30+(walk?0:.12*Math.sin(clock*1.3));l.arm.rotation.z=l.s*.08}
     });
   }
   character('Alan rehberi',-3,8,'#668979',0);

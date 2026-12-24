@@ -7,6 +7,8 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bx, groundTex, mountainGeo } from '../shared/scenery';
+import { Insanlar } from '../galata/insan/Kalabalik';
+import { kisi, newRig } from '../shared/insan/rehber';
 import { BENCHES, COR_X, COR_Z, CROWN, GALLERY, HALL, PASS, PILLAR_HALF, PILLAR_X, PILLAR_Z, TABLES, TUNNEL, VAULT } from './site';
 
 export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
@@ -178,13 +180,12 @@ export function Lamps({ n }: { n: number }) {
     {list.map((p, i) => <pointLight key={i} position={p} color={i === 0 ? '#ffe6c4' : '#ffb35c'} intensity={p[1] > 5 ? 40 : 34} distance={p[1] > 5 ? 22 : 15} decay={1.4} />)}
   </group>;
 }
-/** Sade figür parçaları (oturan ya da ayakta) — tek renkli köşe rengiyle */
-function figure(x: number, z: number, yaw: number, sit: boolean, col: THREE.Color): THREE.BufferGeometry[] {
-  const parts = sit ? [at(new THREE.CapsuleGeometry(0.2, 0.42, 3, 8), 0, 0.92, 0.04), at(new THREE.SphereGeometry(0.12, 10, 8), 0, 1.42, 0.02), at(bx(0.36, 0.14, 0.45, 2), 0, 0.55, -0.2), at(bx(0.32, 0.45, 0.14, 2), 0, 0.25, -0.4)]
-    : [at(new THREE.CapsuleGeometry(0.2, 0.55, 3, 8), 0, 1.1, 0), at(new THREE.SphereGeometry(0.12, 10, 8), 0, 1.7, 0), at(bx(0.34, 0.8, 0.2, 2), 0, 0.4, 0)];
-  return parts.map((pg, k) => { const ng = pg.index ? pg.toNonIndexed() : pg; ng.rotateY(yaw); ng.translate(x, 0, z); const n = ng.attributes.position.count, cc = new Float32Array(n * 3), cl = k === 1 ? new THREE.Color('#c9a48a') : col; for (let i = 0; i < n; i++) cc.set([cl.r, cl.g, cl.b], i * 3); ng.setAttribute('color', new THREE.BufferAttribute(cc, 3)); ng.deleteAttribute('uv'); return ng; });
+/** Banklarda oturanlar: ışıklı tuz duvarına bakar */
+function Oturanlar() {
+  const kisiler = useMemo(() => BENCHES.flatMap((b, i) => [-1.4, 1.2].map((dx, k) => kisi([0, 2, 1, 8, 4, 6, 0, 2][i * 2 + k], { current: { ...newRig(b.x + dx, b.z), klip: k ? 'oturKonus' as const : 'otur' as const } }, {}, i * 2 + k + 1)).filter((_, k) => (i * 2 + k) % 4 !== 3)), []);
+  return <Insanlar kisiler={kisiler} shadows={false} />;
 }
-/** Salonun kuzey duvarı: arkadan aydınlatılmış tuz tuğlalar; banklar; galeride piknik masaları; ziyaretçiler */
+/** Salonun kuzey duvarı: arkadan aydınlatılmış tuz tuğlalar; banklar; galeride piknik masaları; oturan ziyaretçiler */
 export function Furniture({ m }: { m: Mats }) {
   const glow = useMemo(() => canvasTex(512, 128, (g, r) => { g.fillStyle = '#5a2c14'; g.fillRect(0, 0, 512, 128); const bw = 48, bh = 24;
     for (let row = 0; row < 6; row++) for (let i = -1; i < 12; i++) { const x = i * bw + (row % 2 ? bw / 2 : 0) + 2, y = row * bh + 2, gr = g.createRadialGradient(x + bw / 2, y + bh / 2, 2, x + bw / 2, y + bh / 2, bw * 0.7); const hh = 18 + r() * 14, l = 52 + r() * 18;
@@ -194,14 +195,11 @@ export function Furniture({ m }: { m: Mats }) {
     for (const b of BENCHES) wood.push(at(bx(b.w, 0.08, 0.5, 2), b.x, 0.45, b.z), at(bx(b.w, 0.5, 0.08, 2), b.x, 0.72, b.z + 0.24), ...[-1, 1].map((s) => at(bx(0.08, 0.45, 0.45, 2), b.x + s * (b.w / 2 - 0.2), 0.22, b.z)));
     for (const [tx, tz] of TABLES) { const rot = Math.abs(tx) > 30; const piece = (w: number, h: number, d: number, x: number, y: number, z: number) => { const q = bx(rot ? d : w, h, rot ? w : d, 2); return at(q, tx + (rot ? z : x), y, tz + (rot ? x : z)); };
       wood.push(piece(2, 0.07, 0.8, 0, 0.76, 0), piece(2, 0.06, 0.28, 0, 0.45, 0.65), piece(2, 0.06, 0.28, 0, 0.45, -0.65), ...[-0.85, 0.85].flatMap((x) => [piece(0.08, 0.76, 0.08, x, 0.38, 0), piece(0.08, 0.45, 0.08, x, 0.22, 0.65), piece(0.08, 0.45, 0.08, x, 0.22, -0.65)])); }
-    const r = rng(31), ppl: THREE.BufferGeometry[] = []; const pal = ['#5a6b7d', '#8a5a4a', '#6f7d5a', '#7a6a8a', '#3f4a55', '#a0785a'], c = () => new THREE.Color(pal[(r() * pal.length) | 0]);
-    for (const b of BENCHES) for (let k = 0; k < 2; k++) { if (r() < 0.3) continue; ppl.push(...figure(b.x + (k ? 1.2 : -1.4), b.z, Math.PI, true, c())); }
-    ppl.push(...figure(-1.2, -44, 0.4, false, c()), ...figure(-0.4, -44.6, 3.4, false, c()), ...figure(17.5, -60, -1.2, false, c()), ...figure(-30.5, -30, 2.2, false, c()), ...figure(-33, -42.3, Math.PI / 2, true, c()));
-    return { wood: merge(wood), ppl: mergeGeometries(ppl)! };
+    return { wood: merge(wood) };
   }, []);
   return <group>
     <mesh position={[0, 2.25, HALL.z0 + 0.12]}><planeGeometry args={[21, 3.9]} /><meshStandardMaterial map={glow} emissiveMap={glow} emissive="#ffffff" emissiveIntensity={1} roughness={0.6} /></mesh>
     <mesh geometry={g.wood} material={m.wood} castShadow receiveShadow />
-    <mesh geometry={g.ppl} castShadow><meshStandardMaterial vertexColors roughness={0.85} /></mesh>
+    <Oturanlar />
   </group>;
 }

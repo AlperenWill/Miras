@@ -14,6 +14,7 @@ export interface Kisi {
   /** yürüyen */ yol?: Yol; yan?: number; /** kulenin çevresinde dönen */ rho?: number;
   /** duran / oturan */ x: number; z: number; yaw: number;
   /** varsa klip/hiz yerine geçer: çekim, bakınma, yürüme art arda */ prog?: Program;
+  /** varsa yer ve poz her karede buradan okunur (rehber, oyunun yönettiği kişiler); y = GIZLI ise çizilmez */ canli?: (t: number, o: Durum) => void;
   telefon: boolean; canta: boolean; /** ten, saç, üst, alt, ayakkabı, aksan (0xrrggbb) */ renk: number[];
 }
 export const TEN = [0xe8b796, 0xd9a17c, 0xc98f6b, 0xf0c8aa, 0xb87d5a, 0xdfae8a, 0x9a6545], SAC = [0x1d1512, 0x2e2018, 0x46301f, 0x6b4a2c, 0x120f0e, 0x8a6238], AK = [0x9b9893, 0xb9b6b0, 0x77736e];
@@ -23,6 +24,7 @@ export const ALT = [0x2a3a57, 0x3e5578, 0x23252a, 0x6e5c48, 0x74787d, 0x31405a, 
 export const mulberry = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 export interface Durum { x: number; y: number; z: number; yaw: number; /** alınan mesafe: yürüyüş klibinin fazı bundan hesaplanır */ yol: number; klip: Klip; /** yürüyüş dışı kliplerin fazı */ faz: number; /** karışılan önceki poz ve payı (0 = yok) */ klip2: Klip; yol2: number; faz2: number; pay: number }
+export const GIZLI = -1e4;
 export const yeniDurum = (): Durum => ({ x: 0, y: 0, z: 0, yaw: 0, yol: 0, klip: 'dur', faz: 0, klip2: 'dur', yol2: 0, faz2: 0, pay: 0 });
 
 /** Hızlanıp yavaşlayan yürüyüş: D metre, v hızı, RAMPA sn'de tam hız */
@@ -82,7 +84,8 @@ const isFazi = (k: Kisi, i: Is, u: number, t: number) => (gecis(i.klip) ? 0.9687
 /** t anındaki yer, yön ve poz. Sokak ucunda yarım adımda döner; programlı kişi işlerini sırayla yapar. */
 export function konum(k: Kisi, t: number, o: Durum) {
   o.x = k.x; o.y = 0; o.z = k.z; o.yaw = k.yaw; o.yol = 0; o.klip = k.klip; o.pay = 0; o.faz = bosta(k, t);
-  if (k.prog) {
+  if (k.canli) k.canli(t, o);
+  else if (k.prog) {
     const { isler, bas, T } = k.prog, w = (((t + (k.yol ? k.faz / Math.abs(k.hiz) : k.faz * T)) % T) + T) % T; let n = isler.length - 1; while (n > 0 && bas[n] > w) n--;
     const i = isler[n], p = isler[(n + isler.length - 1) % isler.length], u = w - bas[n], yur = yuruyus(i.klip), s = yur ? yurMesafe(u, i.s1 - i.s0, i.sure) : 0;
     o.klip = i.klip; o.faz = isFazi(k, i, u, t);

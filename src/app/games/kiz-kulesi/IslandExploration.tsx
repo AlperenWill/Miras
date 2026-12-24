@@ -11,7 +11,7 @@ import { moveSpeed } from '../shared/speed';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Character, CAN, newRig, type RigState } from './NPCController';
+import { Rehber, newRig, type RigState } from '../shared/insan/rehber';
 import { applyFp } from '../shared/fpLook';
 import { followTarget, stepToward } from './npc';
 import { DOOR, LEAD_ROUTE, PLAYER_START, ROOF_Y, SHAFT_HALF, STAIR_LEN, STONES, TERRACE_START, ISLAND, areaAt, heightAt, slide, stairAt, terraceOk, FERRY_YAW } from './island';
@@ -19,8 +19,7 @@ import { DOCK, bob } from './ferry';
 import { FerryModel } from './FerryScene';
 import { Gangboard, KizKulesi, LANDMARKS, Shores } from './TowerModel';
 import { Water, type FoamRefs } from './Water';
-import { mouthOpen } from './dialogue';
-import { now, useKiz, type Phase } from './store';
+import { useKiz, type Phase } from './store';
 import { fpMove, view, walk } from './input';
 import { kizVr, vrScene } from './vr';
 import { vrNow } from '../shared/xr/GameVR';
@@ -35,9 +34,8 @@ const faceTo = (r: RigState, x: number, z: number) => Math.atan2(-(x - r.x), -(z
 /** NPC'nin konuşma durumunu diyalogdan doldur; işaret hedefini dünyadan seç */
 function applyDialogue(c: RigState, pl: RigState, targets: Partial<Record<string, THREE.Vector3>>, dt: number) {
   const pb = useKiz.getState().playback, line = pb ? pb.dialogue.lines[pb.line] : null;
-  c.talking = !!line; c.mouth = mouthOpen(pb, now());
+  c.talking = !!line;
   c.point = line?.anim === 'point' ? targets[line.lookAt] ?? null : null;
-  c.look = line ? new THREE.Vector3(pl.x, pl.y + 1.6, pl.z) : null;
   if (line && c.speed < 0.2) turn(c, c.point ? faceTo(c, c.point.x, c.point.z) : faceTo(c, pl.x, pl.z), dt, 4);
 }
 
@@ -104,7 +102,7 @@ export function DockScene({ phase, dev, onDoor, onBoard }: { phase: Extract<Phas
       pl.speed = dt > 0 ? Math.hypot(n.x - pl.x, n.z - pl.z) / dt : 0; pl.x = n.x; pl.z = n.z;
     } else if (!gl.xr.isPresenting) pl.speed = 0;
     pl.yaw = view.yaw;
-    pl.y = heightAt(pl.x, pl.z); pl.wind = 0.6;
+    pl.y = heightAt(pl.x, pl.z);
 
     if (phase === 'yanasma') {
       // Can önden: sıradaki rota noktasına git; oyuncu 6 m'den uzaksa bekle
@@ -118,14 +116,14 @@ export function DockScene({ phase, dev, onDoor, onBoard }: { phase: Extract<Phas
       c.speed = 0; if (!useKiz.getState().playback) turn(c, faceTo(c, pl.x, pl.z), dt, 3);
       if (!done.current && areaAt(pl.x, pl.z) === 'deck' && !useKiz.getState().playback) { done.current = true; onBoard(); }
     }
-    c.y = heightAt(c.x, c.z); c.wind = 0.6;
+    c.y = heightAt(c.x, c.z);
     applyDialogue(c, pl, TARGETS, dt);
   });
 
   return (
     <group>
       <World dev={dev} gangDown={gangDown} />
-      <Character rig={can} palette={CAN} castShadow={dev.shadows} />
+      <Rehber rig={can} kim="can" shadows={dev.shadows} />
     </group>
   );
 }
@@ -152,17 +150,15 @@ export function TerraceScene({ dev }: { dev: Dev }) {
       pl.speed = dt > 0 ? Math.hypot(pl.x - ox, pl.z - oz) / dt : 0;
     } else pl.speed = 0;
     pl.yaw = view.yaw;
-    pl.wind = 0.9;
     const tg = followTarget('beside', c, pl, view.yaw);
     const goal = terraceOk(tg.x, tg.z) ? tg : c;
     const s = stepToward(c, goal, dt); c.x = s.pos.x; c.z = s.pos.z; c.speed = s.speed; if (s.yaw !== null) c.yaw = s.yaw;
-    c.wind = 0.9;
     applyDialogue(c, pl, TARGETS, dt);
   });
   return (
     <group>
       <World dev={dev} gangDown={gangDown} />
-      <Character rig={can} palette={CAN} castShadow={dev.shadows} />
+      <Rehber rig={can} kim="can" shadows={dev.shadows} />
     </group>
   );
 }
@@ -222,7 +218,7 @@ export function TowerInterior({ onTop }: { onTop: () => void }) {
     const v = -walk.y * facing; const ds = Math.abs(v) > 0.1 ? v * 1.6 * dt : 0;
     s.current = Math.max(0.3, Math.min(STAIR_LEN, s.current + ds));
     const a = stairAt(s.current);
-    pl.x = a.x; pl.y = a.y; pl.z = a.z; pl.speed = dt > 0 ? Math.abs(ds) / dt : 0; pl.yaw = view.yaw; pl.wind = 0;
+    pl.x = a.x; pl.y = a.y; pl.z = a.z; pl.speed = dt > 0 ? Math.abs(ds) / dt : 0; pl.yaw = view.yaw;
     // Can 1,8 m arkadan
     const goal = Math.max(0, s.current - 1.8); const before = cs.current;
     cs.current += Math.sign(goal - cs.current) * Math.min(Math.abs(goal - cs.current), 2.2 * dt);
@@ -260,7 +256,7 @@ export function TowerInterior({ onTop }: { onTop: () => void }) {
         </group>
       ))}
       {[0.25, 0.5, 0.75, 0.95].map((u) => { const a = stairAt(u * STAIR_LEN); return <pointLight key={u} position={[a.x * 0.4, a.y + 2.2, a.z * 0.4]} intensity={5} distance={6} color="#ffd9a8" />; })}
-      <Character rig={can} palette={CAN} />
+      <Rehber rig={can} kim="can" />
     </group>
   );
 }

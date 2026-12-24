@@ -27,7 +27,7 @@ import { Joystick } from '../shared/Joystick';
 import { applyFp, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
 import { ArrowLeft, Gem, Search, Sparkles } from 'lucide-react';
-import { newRig } from '../kiz-kulesi/NPCController';
+import { newRig } from '../shared/insan/rehber';
 import { START, ZONE_LABEL, closestS, routeAt, slideWalk, supportAt, zoneAt, type Zone } from './palace';
 import { GameVR, useXr, type GameVROpts } from '../shared/xr/GameVR';
 import { SPARKLES, nearSparkleAt, nextUnfound, pulse, type Sparkle } from './SparkleHuntMechanic';

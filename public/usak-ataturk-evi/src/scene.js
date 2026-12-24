@@ -260,19 +260,10 @@ export function createScene(){
     }
     dot.rotation.y=i;
   }
-  const skin=material('#bd8c68'), hair=material('#3b2c29'), shoes=material('#312e2a');
   for(const [i,g] of guides.entries()){
-    const y=g.floor*level, outfit=material(['#315a59','#754953','#4a556e'][i]);
-    const capsule=new T.CapsuleGeometry(.5,1,5,10);
-    mesh(capsule,outfit,g.x,y+1.16,g.z,.36,.30,.23);
-    mesh(new T.SphereGeometry(.13,16,12),skin,g.x,y+1.63,g.z,1,1.14,1);
-    mesh(new T.SphereGeometry(.135,16,8,0,Math.PI*2,0,1.65),hair,g.x,y+1.67,g.z);
-    for(const s of [-1,1]){
-      mesh(capsule,outfit,g.x+s*.107,y+.49,g.z,.135,.41,.14);
-      mesh(capsule,outfit,g.x+s*.216,y+1.12,g.z,.11,.25,.11).rotation.z=s*.12;
-      mesh(new T.SphereGeometry(.06,10,8),skin,g.x+s*.244,y+.89,g.z);
-      box(g.x+s*.107,y,g.z+.046,.155,.105,.26,shoes);
-    }
+    const y=g.floor*level, kisi=new T.Group();
+    kisi.position.set(g.x,y,g.z);scene.add(kisi);
+    globalThis.mirasKisi?.(kisi,{tip:[4,2,5][i],ust:['#315a59','#754953','#4a556e'][i]});
     solids.push({x:g.x,y,z:g.z,w:.46,d:.35,h:1.7});
     const marker=mesh(new T.TorusGeometry(.094,.017,8,22),new T.MeshBasicMaterial({color:'#b5e0c9'}),g.x,y+1.98,g.z);
     marker.castShadow=false;markers.set(g.id,marker);

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DIALOGUES, advance, byId, lineDuration, mouthOpen, shuffle, visibleChars, type Playback } from '../src/app/games/kiz-kulesi/dialogue';
+import { DIALOGUES, advance, byId, lineDuration, shuffle, visibleChars, type Playback } from '../src/app/games/kiz-kulesi/dialogue';
 import { BOB, DECK, FERRY_SECONDS, bob, clampDeck, ferryPose, DOCK } from '../src/app/games/kiz-kulesi/ferry';
-import { blend, desiredState, followTarget, stepToward, ZERO } from '../src/app/games/kiz-kulesi/npc';
+import { followTarget, stepToward } from '../src/app/games/kiz-kulesi/npc';
 import { DOOR, LEAD_ROUTE, PLAYER_START, ROOF_Y, STAIR_LEN, STONES, TERRACE_START, areaAt, slide, stairAt, terraceOk, ISLAND } from '../src/app/games/kiz-kulesi/island';
-import { buildGeometries, triangleCount } from '../src/app/games/kiz-kulesi/rig';
+import { canli, newRig } from '../src/app/games/shared/insan/rehber';
+import { yeniDurum } from '../src/app/games/galata/insan/kisi';
+import { Vector3 } from 'three';
 
 describe('Kız Kulesi: diyalog verisi ve sistemi', () => {
   it('her diyalog geçerli; istenen replikler var', () => {
@@ -27,12 +29,6 @@ describe('Kız Kulesi: diyalog verisi ve sistemi', () => {
     const r1 = advance(p, 0.5); expect(r1.event).toBe('complete-line');
     const r2 = advance(r1.state!, 0.6); expect(r2.event).toBe('next-line'); expect(r2.state!.line).toBe(1);
     const r3 = advance({ ...r2.state!, revealed: true }, 9); expect(r3.event).toBe('end'); expect(r3.state).toBeNull();
-  });
-  it('dudak senkronu: yazılırken açılıp kapanır, bitince kapalı', () => {
-    const d = byId('teras')!, p: Playback = { dialogue: d, line: 0, start: 0, revealed: false };
-    const vals = Array.from({ length: 40 }, (_, i) => mouthOpen(p, i * 0.025));
-    expect(Math.max(...vals)).toBeGreaterThan(0.7); expect(Math.min(...vals)).toBeLessThan(0.4);
-    expect(mouthOpen(p, 99)).toBe(0); expect(mouthOpen(null, 1)).toBe(0);
   });
 });
 
@@ -58,17 +54,13 @@ describe('Kız Kulesi: vapur', () => {
 });
 
 describe('Kız Kulesi: Can (NPC)', () => {
-  it('durum makinesi önceliği: point > talk > walk > idle', () => {
-    expect(desiredState({ speaking: true, pointing: true, speed: 2 })).toBe('point');
-    expect(desiredState({ speaking: true, pointing: false, speed: 2 })).toBe('talk');
-    expect(desiredState({ speaking: false, pointing: false, speed: 2 })).toBe('walk');
-    expect(desiredState({ speaking: false, pointing: false, speed: 0 })).toBe('idle');
-  });
-  it('geçişler yumuşak; yürürken konuşma katmanlanır', () => {
-    let w = { ...ZERO };
-    w = blend(w, 'talk', true, 0.05); expect(w.talk).toBeGreaterThan(0); expect(w.talk).toBeLessThan(0.5);
-    for (let i = 0; i < 40; i++) w = blend(w, 'talk', true, 0.05);
-    expect(w.talk).toBeGreaterThan(0.95); expect(w.walk).toBeGreaterThan(0.95); expect(w.idle).toBeLessThan(0.05);
+  it('poz: yürür, konuşur, gösterir; geçişler karışır, hedefe dönerek işaret eder', () => {
+    const r = newRig(0, 0, 0), k = canli({ current: r }), o = yeniDurum(); let t = 1; const ilerle = (sn: number) => { for (let i = 0; i < sn * 30; i++) { t += 1 / 30; r.x += r.speed / 30; o.pay = 0; k(t, o); } };
+    ilerle(1); expect(o.klip).toBe('dur'); expect(o.yaw).toBeCloseTo(Math.PI);   // model +z'ye, oyun -z'ye bakar
+    r.speed = 1.2; ilerle(0.1); expect(o.klip).toBe('yuru'); expect(o.klip2).toBe('dur'); expect(o.pay).toBeGreaterThan(0); const a = o.yol; ilerle(1); expect(o.yol - a).toBeCloseTo(1.2, 1); expect(o.pay).toBe(0);
+    r.speed = 0; r.talking = true; ilerle(1); expect(o.klip).toBe('konus');
+    r.point = new Vector3(r.x - 5, 2, -5); ilerle(1.5); expect(o.klip).toBe('isaret'); expect(o.yaw).toBeCloseTo(Math.PI + Math.PI / 4, 1); ilerle(4); expect(o.klip).toBe('konus');
+    r.point = null; r.gizli = true; ilerle(1); expect(o.y).toBeLessThan(-999);
   });
   it('takip: yanında / arkasında; önden giderken oyuncu uzaklaşırsa bekler', () => {
     const pl = { x: 0, z: 0 };
@@ -77,9 +69,6 @@ describe('Kız Kulesi: Can (NPC)', () => {
     expect(followTarget('lead', { x: 10, z: 0 }, pl, 0, { x: 20, z: 0 })).toEqual({ x: 10, z: 0 });
     expect(followTarget('lead', { x: 3, z: 0 }, pl, 0, { x: 20, z: 0 })).toEqual({ x: 20, z: 0 });
     const s = stepToward({ x: 0, z: 0 }, { x: 10, z: 0 }, 0.1); expect(s.pos.x).toBeGreaterThan(0); expect(s.yaw).toBeCloseTo(-Math.PI / 2);
-  });
-  it('poligon bütçesi: karakter 5000 üçgenin altında', () => {
-    const n = triangleCount(buildGeometries()); expect(n).toBeLessThan(5000); expect(n).toBeGreaterThan(500);
   });
 });
 

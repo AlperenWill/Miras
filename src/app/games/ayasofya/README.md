@@ -46,7 +46,7 @@ Modelde 56 sütun var; gerçek yapıda yaygın olarak 107 sütun sayılır (bu s
 - **Rehber Elif Hoca** (kurgusal sanat tarihçisi) on duraklık turu yönetir: avlu → narteks → kubbe altı → ayaklar ve pandantifler → omphalion → sütunlar → mihrap ve minber → rampa → Deisis → Zoe ve Komnenos. Durağa yürür, oyuncu geride kalırsa bekler, yanına gelince anlatır (daktilo yazısı + açılıp kapanabilen sesli okuma). Galeri katına rampa kapısından birlikte geçerler. Oyuncu galeriye önden çıkmışsa rampa durağı atlanır. Yol bulma Topkapı ile ortaktır (`shared/nav.ts`).
 - **İncele:** yakındaki ilgi noktası için düğme çıkar (F). Kamera hedefe döner; uzaktaki hedefte (kubbe, apsis mozaiği) görüş açısı daralır.
 - **Göz uyumu** korunur: narteksten nefe geçince ~2 sn kamaşma.
-- **Figürler:** Kız Kulesi iskeletli karakteri. Avluda, nefte ve galeride ziyaretçiler (bazıları başörtülü), görevliler ve mihrap yakınında bir imam. Duranlar, sohbet edenler ve döngüsel yolda yürüyenler var (`shared/Crowd.tsx`). Eski tek parça ölçek figürleri kaldırıldı.
+- **Figürler:** Ortak insan modelleri (`shared/insan/rehber.tsx`). Avluda, nefte ve galeride ziyaretçiler (bazıları başörtülü), görevliler ve mihrap yakınında bir imam. Duranlar, sohbet edenler ve döngüsel yolda yürüyenler var (`shared/Crowd.tsx`). Eski tek parça ölçek figürleri kaldırıldı.
 
 ## Işık ve malzeme
 - **Huzmeler (god rays):** güneşe bakan her pencereden (40 kubbe + 24 timpanon) güneş yönünde bir huzme; nef sınırında ya da zeminde biter;
@@ -119,8 +119,6 @@ Doğrulanamayanlar: hat levhalarının çapı ve hattatı, toplam sütun sayıs�
 - **Doku netliği:** tüm dokularda anizotropi 16 ve mipmap; mermer orta/yüksek kademede 1024 px. Doku dosyası olmadığı için Blender UV adımı yok.
 - **Dış mekân:** avlu, batı cephesi ve kapı, dıştan kurşun kubbeler, 4 minare, şadırvan, instanced ağaç ve çit. Zemin rayı avludan başlar;
   avlu ↔ iç geçişinde arka plan ve sis yoğunluğu anında değişir. GLB yok, hepsi prosedürel.
-- **Figürler:** kapsül yerine bacak/gövde/kol/baş/el parçalı figürler (kişi başı ~330 üçgen, 2 InstancedMesh) ve bekleme salınımı.
-  Mixamo modeli indirilemediği için kullanılmadı; yürüme animasyonu yok (figürler yerinde durur).
 - **Merdiven:** modelde merdiven yok; galeriye geçiş kararma ile yapılır (gerçek yapıda da galeriye rampa ile çıkılır). Bu madde uygulanmadı.
 - **Kubbe bezemesi:** ana kubbede 40 kaburga, etek ve tepe kuşakları, zikzak bordür, tepe madalyonu; yarım kubbelerde 14 kaburga.
   Desen shader'da üretilir (doku yok); düşük kademede kapalıdır.
@@ -344,7 +342,7 @@ Kaynaklar (konumlar için):
 - **Yankı:** Dürtü yanıtında ön gecikme, erken yansımalar ve zamanla kararan bir kuyruk var (tizler daha önce sönüyor). Bütün kısa sesler tek bir gönderme yolundan geçiyor; bölge değişince bu yol ~1 sn'de yeni bölgeye kayıyor, eski bölgenin kuyruğu kendiliğinden sönüyor. Açılışta yalnızca bulunulan bölgenin yankısı üretiliyor, diğerleri birer birer sonradan geliyor. `unlock` süresi 262 ms'den 97–101 ms'ye indi (headless Chromium'da ölçüldü).
 - **Ortam sesi:** Avluda rüzgâr, şehir uğultusu, yaprak hışırtısı, serçe cıvıltıları ve ara sıra güvercin var. Su sesi şadırvana yaklaştıkça artıyor. İçeride söz içermeyen bir ziyaretçi uğultusu yankıya karışıyor (formantlı gürültü ve hece zarfıyla sentezlendi); ara ara fısıltı ve uzaktan adım sesleri geliyor. Elif Hoca konuşurken uğultu kısılıyor. Sekme gizlenince ses durduruluyor. Ses dosyası yok. Ezan sentezlenmedi.
 - **Ziyaretçiler:** Sayı düşük kademede 10'dan 14'e, ortada 14'ten 32'ye, yüksekte 17'den 38'e çıktı. Fotoğraf çekenler (kolu kalkık, elde telefon), kubbeyi ya da bir eseri gösterenler, birlikte yürüyüp birlikte duran çift, aile ve tur grubu eklendi (`walk.ts` → `EXTRAS`: `act`, `target`, `group`). Oyuncu yaklaşınca yürüyen yavaşlayıp kenara çekiliyor, duran ise yarım adım açılıyor (duvara girmiyor). Bu davranışlar `shared/Crowd.tsx` içinde isteğe bağlı; Topkapı ve Mudurnu'daki davranış değişmedi.
-- **Performans:** 12 / 16 / 22 m'den (düşük / orta / yüksek) uzaktaki ziyaretçi, ~35 parçalı karakter yerine 3 parçalı basit bir figürle çiziliyor. Ayrıntılı karakter yalnızca figüre ilk yaklaşıldığında kuruluyor. Avludayken içerideki figürler (ve tersi) çizilmiyor; kapı ekseni bu kuralın dışında. Kademe değişince figürlerin kıyafeti değişmiyor (eskiden değişiyor ve malzemeler yeniden kuruluyordu). `PerformanceMonitor` ayarına dokunulmadı.
+- **Performans:** Avludayken içerideki figürler (ve tersi) çizilmiyor; kapı ekseni bu kuralın dışında. `PerformanceMonitor` ayarına dokunulmadı.
 
 Ölçüm: masaüstü **headless Chromium + SwiftShader** (yazılım GPU), 390×844 @2x, `?q=` ile sabit kademe. ÖNCE = `a2a7949`, SONRA = bu dal. Telefonda ÖLÇÜLMEDİ. Kare süresi (sw ms) yazılım çizicide alındığı için gürültülü; asıl göstergesi çizim çağrısı.
 
