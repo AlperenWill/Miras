@@ -88,7 +88,7 @@ def model():
     serender(D, 9.5, 55, -.5, z1(9.5, 55) - .02); levha(D, -3.2, 57, .4, z1(-3.2, 57), 'ZİLKALE|Fırtına Vadisi'); levha(D, 6.2, 18.4, -.3, z1(6.2, 18.4), 'DIŞ SUR'); bank(D, -4.5, 51.5, pi / 2, z1(-4.5, 51.5)); bank(D, 3.0, -21, 0, z1(3, -21)); cardak(D, -9.2, 60, pi / 2, z1(-9.2, 60))
     for i in range(90): x = r.uniform(-30, 34); z = r.uniform(-60, 66); q = r.choice((.4, .7, 1.1, 1.8, 2.6)); (yakinlik(YOL_, np.array(x), np.array(z))[0] > 3 + q and not (-14.5 < x < 15.5 and -43 < z < 16) and math.hypot(x - 9.5, z - 55) > 6 and math.hypot(x + 9.2, z - 60) > 5) and kayac(D, 'kayalik', x, z1(x, z) + q * .15, z, q, None, i, 9)
     for i in range(60): x = r.uniform(-24, 26); z = 40 + 2.5 * math.sin(x * .07) + r.uniform(-2, 2); q = r.uniform(.25, .7); kayac(D, 'koyutas', x, z1(x, z) + q * .3, z, q, None, 200 + i, 8)
-    serit(D, 'su', lambda t: (t, 40 + 2.5 * math.sin(t * .07)), 40, -14, 40, 4.4, lambda x, z: z1(x, 40 + 2.5 * math.sin(x * .07)) + .35)
+    serit(D, 'su', lambda t: (t, 40 + 2.5 * math.sin(t * .07)), 58, -56, 90, lambda t: .2 + 4.2 * min(1, max(0, (58 - t) / 24), max(0, (t + 56) / 24)), lambda x, z: z1(x, 40 + 2.5 * math.sin(x * .07)) + .35)
     yar(U, 'kayalik', [(-16.5, z) for z in np.arange(-52, 12, 3.)][::1], -34, lambda s: 38 + 3 * float(fgur(s * .06, 0, 0, 3)) + .1 * s * 0, 5, 1.6, .22, (), 2.2, 2) if False else None
     serit(U, 'su', lambda t: (-128 + 14 * math.sin(t * .016), t), 520, -620, 160, 13, -98.6); return {'sur': A, 'kule': K, 'dis': D, 'uzak-su': U}
 def serp(r):
