@@ -8,6 +8,8 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bx, groundTex, mountainGeo, stoneTex, useGrassCards, weather } from '../shared/scenery';
+import { Insanlar } from '../galata/insan/Kalabalik';
+import { kisi, newRig } from '../shared/insan/rehber';
 import { AREA, BUSTS, GARDEN, GATE, HILL, MOSQUE, POSTS, TENT, TOMB, WALL_T, groundY } from './site';
 
 type Tier = 'low' | 'medium' | 'high';
@@ -132,16 +134,10 @@ export function Garden({ m }: { m: Mats }) {
 }
 /** Nöbetçiler (temsilî): nöbet noktasında durur, aralıklarla birkaç adım yürüyüp geri döner */
 function Guards() {
-  const refs = useRef<(THREE.Group | null)[]>([]);
-  const mats = useMemo(() => ({ uni: new THREE.MeshStandardMaterial({ color: '#4c5a3e', roughness: 0.9 }), skin: new THREE.MeshStandardMaterial({ color: '#c9a184', roughness: 0.8 }), cap: new THREE.MeshStandardMaterial({ color: '#f1efe8', roughness: 0.5 }), dark: new THREE.MeshStandardMaterial({ color: '#1f1d1a', roughness: 0.7 }) }), []);
-  useFrame(({ clock }) => { const t = clock.elapsedTime % 24; refs.current.forEach((g, i) => { if (!g) return; const s = i ? -1 : 1, q = POSTS[i];
-    const out = t < 3 ? t / 3 : t < 6 ? 1 : t < 9 ? 1 - (t - 6) / 3 : 0; const dz = out * 2.4, base = dz < 0.8 ? 0.14 : 0.02; g.position.set(q[0], base + (out > 0 && out < 1 ? Math.abs(Math.sin(clock.elapsedTime * 7)) * 0.04 : 0), q[1] + dz); g.rotation.y = t >= 6 && t < 9 ? Math.PI : 0; void s; }); });
-  return <>{POSTS.map((_, i) => <group key={i} ref={(g) => { refs.current[i] = g; }}>
-    <mesh position={[0, 1.05, 0]} material={mats.uni} castShadow><capsuleGeometry args={[0.22, 0.9, 4, 8]} /></mesh>
-    {[-0.1, 0.1].map((x) => <mesh key={x} position={[x, 0.35, 0]} material={mats.dark} castShadow><cylinderGeometry args={[0.08, 0.07, 0.7, 6]} /></mesh>)}
-    <mesh position={[0, 1.78, 0]} material={mats.skin}><sphereGeometry args={[0.15, 10, 8]} /></mesh>
-    <mesh position={[0, 1.93, 0]} material={mats.cap}><cylinderGeometry args={[0.17, 0.17, 0.14, 12]} /></mesh>
-  </group>)}</>;
+  const rigs = useMemo(() => POSTS.map(([x, z]) => newRig(x, z, Math.PI)), []), kisiler = useMemo(() => rigs.map((r, i) => kisi(i ? 8 : 0, { current: r }, { ust: 0x4c5a3e, alt: 0x4c5a3e, ayak: 0x1b1b1d }, i + 1, 'yuru')), [rigs]);
+  useFrame(({ clock }) => { const t = clock.elapsedTime % 24, out = t < 3 ? t / 3 : t < 6 ? 1 : t < 9 ? 1 - (t - 6) / 3 : 0, dz = out * 2.4, yuru = out > 0 && out < 1;
+    rigs.forEach((r, i) => { r.z = POSTS[i][1] + dz; r.y = dz < 0.8 ? 0.14 : 0.02; r.speed = yuru ? 0.8 : 0; r.yaw += Math.atan2(Math.sin((t > 6 && t < 9 ? 0 : Math.PI) - r.yaw), Math.cos((t > 6 && t < 9 ? 0 : Math.PI) - r.yaw)) * 0.12; }); });
+  return <Insanlar kisiler={kisiler} shadows={false} />;
 }
 
 /* ===================== cami, çadır, şehir ===================== */

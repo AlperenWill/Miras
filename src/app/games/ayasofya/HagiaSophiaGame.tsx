@@ -23,7 +23,7 @@ import { EfektDerle } from '../shared/EfektDerle';
 import { ArrowLeft, DoorOpen, Footprints, MessageCircle, Move, Music, Search, Sun } from 'lucide-react';
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
-import { Character, newRig, type Palette } from '../kiz-kulesi/NPCController';
+import { Rehber, newRig, type Kiyafet } from '../shared/insan/rehber';
 import { keys, readKeys, walk } from '../kiz-kulesi/input';
 import { Joystick } from '../shared/Joystick';
 import { Crowd, type Walker } from '../shared/Crowd';
@@ -56,17 +56,9 @@ class ExposureEffect extends Effect {
 }
 
 /* ---------- figürler ---------- */
-export const ELIF: Palette = { skin: '#e0b28e', hair: '#3a2416', top: '#3f5f7f', pants: '#2b2f3a', shoes: '#5a3a26', kaftan: '#3f5f7f', trim: '#e9c46a', hat: 'yemeni', hatColor: '#7a2e3a' };
-const ROLE: Record<Role, Palette[]> = {
-  ziyaretci: [
-    { skin: '#e2b48d', hair: '#3b2a20', top: '#b8483e', pants: '#2b3445', shoes: '#efe9df' },
-    { skin: '#c48c66', hair: '#1f1510', top: '#f0ead8', topStripe: '#2b4a7a', pants: '#4a4a52', shoes: '#3a2a20' },
-    { skin: '#e6c7a8', hair: '#6b4a2a', top: '#6b8f5a', pants: '#2a2a30', shoes: '#c9c3b8', kaftan: '#6b8f5a', hat: 'yemeni', hatColor: '#c2588a' },
-    { skin: '#a9764f', hair: '#120c08', top: '#e8c35a', pants: '#3a4a63', shoes: '#efe9df' },
-    { skin: '#d9b594', hair: '#2a1b12', top: '#4d5a7a', pants: '#6b5a46', shoes: '#2a2018', kaftan: '#4d5a7a', hat: 'yemeni', hatColor: '#e8e0d0' },
-  ],
-  gorevli: [{ skin: '#c99272', hair: '#151515', top: '#23262e', pants: '#23262e', shoes: '#151515' }],
-  imam: [{ skin: '#d6a47e', hair: '#2b1f18', top: '#f2eee4', pants: '#f2eee4', shoes: '#3a2a20', kaftan: '#f2eee4', sash: '#2c5a4a', hat: 'sarik', hatColor: '#ffffff', beard: '#3b2b22' }],
+const GOREVLI: Record<Exclude<Role, 'ziyaretci'>, { tip: number; giysi: Kiyafet }> = {
+  gorevli: { tip: 4, giysi: { ust: 0x23262e, alt: 0x23262e, ayak: 0x151515 } },
+  imam: { tip: 6, giysi: { ust: 0xf2eee4, alt: 0x4b4d53, aksan: 0xffffff } },
 };
 
 /* ---------- durum ---------- */
@@ -253,7 +245,7 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
   const playerRef = useRef({ x: live.player.x, y: 0, z: live.player.z });
   const gRig = useMemo(() => ({ current: live.guide }), []);
   // kademeye göre ziyaretçi sayısı (düşük 14, orta 32, yüksek 38); renk EXTRAS sırasına bağlı → kademe değişince kimse kıyafet değiştirmez
-  const crowd = useMemo<Walker[]>(() => EXTRAS.map((e, i) => ({ ...e, y: LEVEL_Y[e.level], palette: ROLE[e.role][i % ROLE[e.role].length] }))
+  const crowd = useMemo<Walker[]>(() => EXTRAS.map((e) => ({ ...e, y: LEVEL_Y[e.level], ...(e.role === 'ziyaretci' ? {} : GOREVLI[e.role]) }))
     .filter((e) => !e.minTier || (e.minTier === 'medium' ? !prof.low : prof.tier === 'high')), [prof.low, prof.tier]);
   const { camera } = useThree();
   useFrame(({ clock }) => {   // başlık ekranı: avlunun üstünden süzülen kamera
@@ -274,17 +266,16 @@ function World({ prof, stage, exposure }: { prof: Prof; stage: number; exposure:
       {stage >= 1 && <><Columns tier={prof.tier} /><Galleries /></>}
       {stage >= 2 && <><Mosaics detail={prof.tesserae} tier={prof.tier} /><Furnishings tier={prof.tier} /><GodRays hour={hour} enabled={prof.rays && !outside} motes={prof.motes} /></>}
       {stage >= 2 && <InteriorDetails tier={prof.tier} detail={prof.tesserae} />}
-      <Crowd list={crowd} player={playerRef} lod={LOD[prof.tier]} yieldTo walkable={crowdWalkable} cull={crowdCull} />
-      <Character rig={gRig} palette={ELIF} castShadow={prof.shadows} />
+      <Crowd list={crowd} player={playerRef} yieldTo walkable={crowdWalkable} cull={crowdCull} />
+      <Rehber rig={gRig} kim="elif" shadows={prof.shadows} />
       <GoalMarker />
       {started && <Controller playerRef={playerRef} exposure={exposure} composer={prof.bloom} />}
     </group>
   );
 }
 /** Ziyaretçiler: bu mesafeden uzakta basit figür (3 çizim çağrısı); oyuncuya yol verirken duvara girmez; içerideyken avludakiler (ve tersi) çizilmez */
-const LOD: Record<Tier, number> = { low: 12, medium: 16, high: 22 };
 const crowdWalkable = (x: number, z: number, y: number) => walkable(y > LEVEL_Y.galeri / 2 ? 'galeri' : 'zemin', x, z);
-const crowdCull = (x: number, _y: number, z: number, cam: THREE.Vector3) => (x > FACADE_X) === (cam.x > FACADE_X) || (Math.abs(cam.z) < 10 && Math.abs(z) < 12 && Math.abs(cam.x - FACADE_X) < 25);
+const crowdCull = ({ at: [x, z] }: Walker, _y: number, cam: THREE.Vector3) => (x > FACADE_X) === (cam.x > FACADE_X) || (Math.abs(cam.z) < 10 && Math.abs(z) < 12 && Math.abs(cam.x - FACADE_X) < 25);
 /** Avluda gölgeli güneş: oyuncuyu izler (gölge çözünürlüğü yakında harcanır) */
 function OutdoorSun({ hour, shadows, outside }: { hour: number; shadows: boolean; outside: boolean }) {
   const ref = useRef<THREE.DirectionalLight>(null!), kare = useRef(0), s = sunVector(hour), day = Math.max(0, Math.min(1, s[1] * 4));
@@ -312,14 +303,14 @@ function GoalMarker() {
   return <mesh ref={ref} rotation-x={-Math.PI / 2}><ringGeometry args={[0.55, 0.7, 40]} /><meshBasicMaterial color={new THREE.Color('#ffd27a').multiplyScalar(2)} toneMapped={false} transparent opacity={0.8} /></mesh>;
 }
 
-const _look = new THREE.Vector3(), _pt = new THREE.Vector3();
+const _pt = new THREE.Vector3();
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 function Controller({ playerRef, exposure, composer }: { playerRef: React.MutableRefObject<{ x: number; y: number; z: number }>; exposure: ExposureEffect; composer: boolean }) {
   const { camera, gl } = useThree();
   const st = useRef({ key: '', zone: '' as Zone | '', exp: EXPOSURE.avlu, bob: 0, vx: 0, vz: 0, amp: 0 });
   const step = useRef(0);
-  useFrame(({ clock }, raw) => {
-    const dt = Math.min(raw, 0.05), S = useAya.getState(), lv = S.level, p = live.player, g = live.guide, cam = live.cam, t = clock.elapsedTime, Y0 = LEVEL_Y[lv];
+  useFrame((_s, raw) => {
+    const dt = Math.min(raw, 0.05), S = useAya.getState(), lv = S.level, p = live.player, g = live.guide, cam = live.cam, Y0 = LEVEL_Y[lv];
     const xr = gl.xr.isPresenting;
     const frozen = S.fade || !!S.card || pause.on;
 
@@ -357,15 +348,14 @@ function Controller({ playerRef, exposure, composer }: { playerRef: React.Mutabl
       g.speed = dt > 0 ? step.moved / dt : 0; g.x = step.p[0]; g.z = step.p[1]; if (step.yaw !== null) g.yaw += wrap(step.yaw - g.yaw) * (1 - Math.exp(-dt * 10));
     } else { g.speed = 0; g.yaw += wrap(Math.atan2(-(p.x - g.x), -(p.z - g.z)) - g.yaw) * (1 - Math.exp(-dt * 4)); }
     if (S.done && pd > 30) { g.x = p.x; g.z = p.z; }
-    g.look = pd < 9 ? _look.set(p.x, Y0 + 1.6, p.z) : null;
     let guideReady = false;
     if (!S.done && !S.talk && !S.fade && !S.card) {
       const stp = TOUR[S.stop], at = stp.level === lv && Math.hypot(stp.at[0] - g.x, stp.at[1] - g.z) < 0.6;
       guideReady = at && pd < STOP_RADIUS && !S.told.includes(stp.id);
     }
     const tk = useAya.getState().talk;
-    if (tk) { const el = (performance.now() - tk.t0) / 1000; g.talking = true; g.mouth = el < tk.lines[tk.i].length / CPS + 0.2 ? Math.max(0, Math.sin(t * 15) * 0.55 + Math.sin(t * 9.7) * 0.35) : 0; if (tk.i > 0) g.point = null; if (el > lineTime(tk.lines[tk.i])) advance(); }
-    else { g.talking = false; g.mouth = 0; }
+    if (tk) { const el = (performance.now() - tk.t0) / 1000; g.talking = true; if (tk.i > 0) g.point = null; if (el > lineTime(tk.lines[tk.i])) advance(); }
+    else g.talking = false;
 
     /* yakındaki rampa / ilgi noktası */
     const door = frozen ? null : nearestDoor(lv, p.x, p.z), poi = frozen ? null : nearestPoi(lv, p.x, p.z), guide = !frozen && guideReady, k = `${door?.id ?? ''}|${poi?.id ?? ''}|${guide}`;

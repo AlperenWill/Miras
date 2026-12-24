@@ -39,6 +39,11 @@ Zip oyunları ortak arayüzü kullanır: `public/miras-ui/` (ayrıntı: `docs/OY
 - Kaynağı burada olan oyunlarda bir şey yapmaya gerek yoktur: `<GameVR opts={…} />` kullanan her oyuna ziyaretçiler kendiliğinden gelir (`src/app/games/shared/insan/`). Kendi kalabalığı olan oyun `insan: false` verir.
 - three.js kullanan zip oyununda `index.html` içine, `miras-vr/auto.js` satırından sonra ve oyunun betiğinden önce şu satır konur: `<script src="../miras-insan/insan.js"></script>`.
 - `insan.js` elle yazılmaz: insan kodu değişince `node scripts/insan-paket.mjs` ile yeniden üretilir.
+- **Oyunun kendi kişileri** (rehber, esnaf, nöbetçi) kutu ve kürelerden kurulmaz; hepsi aynı 12 insan modelini kullanır. Gövde listesi: `src/app/games/galata/insan/kisi.ts` içindeki `TIPLER`.
+  - Kaynağı burada olan oyunda: `<Rehber rig={…} kim="elif" />` ya da `kisi(tip, rig, renkler)` ile `<Insanlar>` (`src/app/games/shared/insan/rehber.tsx`).
+  - Zip oyununda: figür yerine boş bir `THREE.Group` kurulur ve `const k = window.mirasKisi?.(grup, { tip: 4, ust: '#446f6b' })` çağrılır (`shared/insan/oyunKisisi.ts`). Kişi grubu izler, grup yer değiştirince yürür. `k.konus = true` konuşturur, `k.klip = 'otur'` oturtur. Grubun önü +z yönüdür.
+  - three.js kullanmayan Kuşadası `window.mirasKoseler` kullanır (`shared/insan/koseler.ts`).
+- `?debug` ile `window.__kisiBak = [kişi, uzaklık, açı]` zip oyununun kendi kişisini gösterir.
 - `?debug` ile `window.__ziyaret` listesini, `window.__ziyaretBak = [kişi, uzaklık, açı]` ile o kişiyi görebilirsin.
 
 ### Haritaya dönüş düğmesi

@@ -11,11 +11,9 @@ src/app/games/kiz-kulesi/
   FerryModel.tsx         vapur modeli: 41 kesitten örülmüş gövde (şiyer, kırmızı zehirli boya, lacivert borda, beyaz kuşak), salon ve pencere sıraları, köprüüstü, baca, filikalar, can simitleri, dalgalanan Türk bayrağı
   ferry.ts               sallanma matematiği, güverte sınırı, rota (saf, test edilir)
   Water.tsx              Gerstner dalga shader'ı; köpük yalnızca vapur burnu ve ada kıyısında
-  NPCController.tsx      Can: iskelet, 4 durumlu animasyon makinesi, dudak senkronu, işaret etme, rüzgâr
-  npc.ts                 durum seçimi, ağırlık karışımı, takip davranışları (saf, test edilir)
-  rig.ts                 karakter geometrileri ve üçgen sayımı (bütçe testi)
+  npc.ts                 takip davranışları (saf, test edilir); Can'ın modeli ve hareketi ortaktır: shared/insan/rehber.tsx
   DialogueSystem.tsx     daktilo diyalog kutusu (react-spring), sesli okuma, geçme
-  dialogue.ts            diyalog verisi yükleme, rastgele sıra, daktilo zamanlaması, dudak senkronu (saf, test edilir)
+  dialogue.ts            diyalog verisi yükleme, rastgele sıra, daktilo zamanlaması (saf, test edilir)
   dialogues.json         TÜM replikler — kod değiştirmeden düzenlenir
   IslandExploration.tsx  2. bölüm: iskele/ada, kule içi merdiven, teras, dönüş
   island.ts              yürünebilir alanlar, iskele tahtası, merdiven yolu, teras sınırı (saf, test edilir)

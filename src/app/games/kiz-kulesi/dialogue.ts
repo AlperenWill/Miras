@@ -57,14 +57,3 @@ export const shownText = (p: Playback, now: number) => {
   return p.revealed ? text : text.slice(0, visibleChars(text, now - p.start));
 };
 export const isTyping = (p: Playback, now: number) => !p.revealed && visibleChars(p.dialogue.lines[p.line].text, now - p.start) < p.dialogue.lines[p.line].text.length;
-
-const VOWELS = 'aeıioöuüâîûAEIİOÖUÜ';
-/** Dudak senkronu: 0..1 ağız açıklığı. Yazılırken son harfe göre; sesli harfte açık, sessizde yarı, boşluk/noktalamada kapalı */
-export function mouthOpen(p: Playback | null, now: number): number {
-  if (!p || !isTyping(p, now)) return 0;
-  const text = p.dialogue.lines[p.line].text, n = visibleChars(text, now - p.start);
-  const ch = text[Math.max(0, n - 1)] ?? ' ';
-  if (VOWELS.includes(ch)) return 0.85 + 0.15 * Math.sin(now * 40);
-  if (/[a-zçğşA-ZÇĞŞ]/i.test(ch)) return 0.35;
-  return 0.05;
-}

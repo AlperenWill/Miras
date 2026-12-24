@@ -1,38 +1,11 @@
 /**
  * Can (NPC) — saf davranış mantığı (test edilir).
  *
- * Animasyon durum makinesi: dört durum, öncelik sırasıyla point > talk > walk > idle.
- *   - point: konuşma satırı bir yeri gösteriyorsa (kule, taş, manzara) — kol hedefe uzanır
- *   - talk : konuşuyorsa — el hareketleri + dudak senkronu
- *   - walk : hareket ediyorsa (hız > 0,25 m/sn)
- *   - idle : nefes alma, hafif ağırlık aktarımı
- * Geçişler ani değil: her duruma 0..1 ağırlık verilir ve ağırlıklar ~0,25 sn'de yumuşakça kayar (blend).
- * Yürürken konuşmak mümkündür: alt gövde walk, üst gövde talk/point ağırlığını taşır.
- *
  * Takip davranışları (neden): "beside" vapurda oyuncunun yanında kalmak (rehber gibi, ama yolunu kesmeden),
  * "lead" adada önden yürüyüp oyuncu geride kalınca beklemek, "behind" dar merdivende arkadan gelmek
  * (oyuncunun görüşünü kapatmaz). Böylece oyuncu hiç kaybolmaz ve Can hiçbir zaman önüne geçip yolunu tıkamaz.
  */
-export type AnimState = 'idle' | 'walk' | 'talk' | 'point';
 export const WALK_SPEED = 2.2, RUN_SPEED = 3.4;
-
-export function desiredState(i: { speaking: boolean; pointing: boolean; speed: number }): AnimState {
-  if (i.speaking && i.pointing) return 'point';
-  if (i.speaking) return 'talk';
-  if (i.speed > 0.25) return 'walk';
-  return 'idle';
-}
-export type Weights = Record<AnimState, number>;
-export const ZERO: Weights = { idle: 1, walk: 0, talk: 0, point: 0 };
-/** Ağırlıkları hedefe doğru kaydır; yürüme alt gövde katmanı olduğundan konuşurken de korunur */
-export function blend(w: Weights, target: AnimState, moving: boolean, dt: number, tau = 0.25): Weights {
-  const k = 1 - Math.exp(-dt / tau), out = { ...w };
-  for (const s of ['idle', 'walk', 'talk', 'point'] as AnimState[]) {
-    const goal = s === target ? 1 : s === 'walk' && moving ? 1 : 0;
-    out[s] = w[s] + (goal - w[s]) * k;
-  }
-  return out;
-}
 
 export type Follow = 'beside' | 'lead' | 'behind' | 'stay';
 type P = { x: number; z: number };

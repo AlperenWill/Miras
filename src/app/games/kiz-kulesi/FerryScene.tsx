@@ -10,12 +10,11 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { DECK, FERRY_SECONDS, bob, clampDeck, ferryPose } from './ferry';
-import { Character, CAN, newRig, type RigState } from './NPCController';
+import { Rehber, newRig, type RigState } from '../shared/insan/rehber';
 import { followTarget, stepToward } from './npc';
 import { Water, type FoamRefs } from './Water';
 import { KizKulesi, Shores } from './TowerModel';
 import { useKiz } from './store';
-import { mouthOpen } from './dialogue';
 import { fpMove, view } from './input';
 import { applyFp } from '../shared/fpLook';
 
@@ -84,22 +83,21 @@ export default function FerryScene({ device, onArrive }: { device: { shadows: bo
       pl.speed = dt > 0 ? Math.hypot(nx - pl.x, nz - pl.z) / dt : 0; pl.x = nx; pl.z = nz;
     } else pl.speed = 0;
     pl.yaw = view.yaw;
-    pl.y = DECK.y; pl.wind = 1;
+    pl.y = DECK.y;
 
     // Can: oyuncunun yanında (beside); konuşurken oyuncuya ya da kuleye döner
-    const c = can.current, st = useKiz.getState(), pb = st.playback, now = performance.now() / 1000;
+    const c = can.current, st = useKiz.getState(), pb = st.playback;
     const line = pb ? pb.dialogue.lines[pb.line] : null;
     const tg = followTarget('beside', c, pl, 0);
     const [tx, tz] = clampDeck(tg.x, tg.z);
     const s = stepToward(c, { x: tx, z: tz }, dt);
-    c.x = s.pos.x; c.z = s.pos.z; c.speed = s.speed; c.y = DECK.y; c.wind = 1;
+    c.x = s.pos.x; c.z = s.pos.z; c.speed = s.speed; c.y = DECK.y;
     // kule ve oyuncunun vapur yerel koordinatı (işaret ve bakış için)
     inv.copy(ferry.current.matrixWorld).invert();
     const towerLocal = tmp.copy(KULE_WORLD).applyMatrix4(inv).clone();
     const face = (x: number, z: number) => Math.atan2(-(x - c.x), -(z - c.z));
-    c.talking = !!line; c.mouth = mouthOpen(pb, now);
+    c.talking = !!line;
     c.point = line?.anim === 'point' && line.lookAt === 'tower' ? towerLocal : null;
-    c.look = line ? new THREE.Vector3(pl.x, DECK.y + 1.6, pl.z) : null;
     if (s.yaw !== null) c.yaw = s.yaw;
     else if (line) { const want = c.point ? face(towerLocal.x, towerLocal.z) : face(pl.x, pl.z); c.yaw += (((want - c.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * (1 - Math.exp(-dt * 4)); }
 
@@ -116,7 +114,7 @@ export default function FerryScene({ device, onArrive }: { device: { shadows: bo
       <Water foam={foam} segments={device.water} />
       <group ref={ferry}>
         <FerryModel />
-        <Character rig={can} palette={CAN} castShadow={device.shadows} />
+        <Rehber rig={can} kim="can" shadows={device.shadows} />
       </group>
       <KizKulesi shadows={device.shadows} />
       <Shores blocks={device.blocks} />

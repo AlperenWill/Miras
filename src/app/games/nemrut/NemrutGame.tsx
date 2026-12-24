@@ -25,7 +25,7 @@ import { Footprints, Hand, Info, MousePointer2, Sunrise } from 'lucide-react';
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
 import { LookCrosshair } from '../shared/mouseLook';
 import { ArrowLeft, BookOpen, Check, ExternalLink, FastForward, Search, Sparkles, X } from 'lucide-react';
-import { newRig } from '../kiz-kulesi/NPCController';
+import { newRig } from '../shared/insan/rehber';
 import { keys, readKeys, walk } from '../kiz-kulesi/input';
 import { Joystick } from '../shared/Joystick';
 import { PHASE_LABEL, SUNRISE, WIND_DIR, approach, atmosphere, phaseOf, shouldUpdate } from './DynamicLightingSystem';
@@ -194,7 +194,6 @@ function Controller() {
       p.speed = dt > 0 ? moved / dt : 0; p.x = nx; p.z = nz; st.current.bob += moved * 3.1;
     } else p.speed = 0;
     p.yaw = cam.yaw; p.y = heightAt(p.x, p.z);
-    p.wind = atmosphere(live.hour).wind;
     // bölüm, parça toplama, yakındaki nesne, gün doğumu/batımı
     const area = areaAt(p.x, p.z); if (area !== st.current.area) { st.current.area = area; S.set({ area }); }
     const fr = frozen ? null : nearFragment(p.x, p.z, S.frags); if ((fr?.id ?? '') !== st.current.fkey) { st.current.fkey = fr?.id ?? ''; S.set({ frag: fr }); }

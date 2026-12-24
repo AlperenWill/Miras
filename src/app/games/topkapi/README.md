@@ -23,7 +23,7 @@ Rota: `/oyun/topkapi` (3D haritada Topkapı kartındaki **Oyna** düğmesi). Gir
 - **Prosedürel dokular:** kesme taş, sıva, kurşun, çimen, kaldırım taşı, mermer, ahşap; yükseklikten Sobel ile normal haritası. Kutu ve silindirlerde dünya ölçekli UV var, büyük duvarlarda taş gerilmez.
 - **Işık:** drei `Sky` + oyuncuyu izleyen gölgeli güneş, `Environment` + `Lightformer` (HDRI dosyası yok), sis. İç mekânlarda odaya özgü ışık (gün ışığı, kandil titremesi, ocak ateşi, cam göz).
 - **Son işlem:** Bloom (orta/yüksek), N8AO (yüksek), ACES ton eşleme, vinyet.
-- **Figürler:** Kız Kulesi'nin iskeletli karakteri kaftan, kuşak, yaka şeridi, başlık (kavuk, sarık, börk, yemeni) ve sakalla giydirilir. Duranlar, sohbet edenler ve döngüsel yolda yürüyenler var (`EXTRAS`). 55 m'den uzaktakiler çizilmez.
+- **Figürler:** Ortak insan modelleri (`shared/insan/rehber.tsx`, `topkapi/people.tsx`). Duranlar, sohbet edenler ve döngüsel yolda yürüyenler var (`EXTRAS`). Giysiler günümüz giysisidir, dönem kıyafeti canlandırması değildir.
 
 ## Kalite kademeleri
 `?q=low|medium|high` ile sabitlenir. Sabitlenmezse cihazdan tahmin edilir; kare hızı düşerse bir kademe iner, düşük pilde tasarruf kipine geçer.

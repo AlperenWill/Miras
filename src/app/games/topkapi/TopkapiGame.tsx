@@ -25,13 +25,13 @@ import { ArrowLeft, DoorOpen, Footprints, Map as MapIcon, MessageCircle, Move, S
 import { applyFp, easeFov, useFpLook } from '../shared/fpLook';
 import { GameVR, useXr, vrNow, type GameVROpts } from '../shared/xr/GameVR';
 import { LookCrosshair } from '../shared/mouseLook';
-import { Character, newRig } from '../kiz-kulesi/NPCController';
+import { Rehber, newRig } from '../shared/insan/rehber';
 import { keys, readKeys, walk } from '../kiz-kulesi/input';
 import { makeMats } from './kit';
 import { Courtyards } from './Courtyards';
 import { DivanHall, Harem } from './Interiors';
 import { TreasureRoom } from './TreasureRoom';
-import { Extras, HASAN } from './people';
+import { Extras } from './people';
 import { Joystick } from '../shared/Joystick';
 import { topkapiAudio } from './AudioManager';
 import {
@@ -254,7 +254,7 @@ function World({ prof }: { prof: Prof }) {
       {zone === 'harem' && <Harem m={m} low={prof.low} />}
       {zone === 'hazine' && <TreasureRoom spin={live.spin} active={live.active} fancy={!prof.low} />}
       <Extras zone={zone} low={prof.low} player={playerXZ} />
-      <Character rig={guideRig} palette={HASAN} castShadow={prof.shadows} />
+      <Rehber rig={guideRig} kim="hasan" shadows={prof.shadows} />
       <GoalMarker />
       {started && <Controller playerXZ={playerXZ} />}
     </group>
@@ -291,13 +291,13 @@ function GoalMarker() {
   return <mesh ref={ref} rotation-x={-Math.PI / 2}><ringGeometry args={[0.55, 0.7, 40]} /><meshBasicMaterial color={new THREE.Color('#ffd27a').multiplyScalar(2)} toneMapped={false} transparent opacity={0.8} /></mesh>;
 }
 
-const _look = new THREE.Vector3(), _pt = new THREE.Vector3();
+const _pt = new THREE.Vector3();
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 function Controller({ playerXZ }: { playerXZ: React.MutableRefObject<{ x: number; z: number }> }) {
   const { camera, gl } = useThree();
   const promptKey = useRef(''), mixKey = useRef(''), audioT = useRef(0), bob = useRef(0);
-  useFrame(({ clock }, raw) => {
-    const dt = Math.min(raw, 0.05), S = useTop.getState(), zone = S.zone, p = live.player, g = live.guide, cam = live.cam, t = clock.elapsedTime;
+  useFrame((_s, raw) => {
+    const dt = Math.min(raw, 0.05), S = useTop.getState(), zone = S.zone, p = live.player, g = live.guide, cam = live.cam;
     const frozen = S.fade || !!S.card || pause.on, xr = gl.xr.isPresenting;
 
     /* oyuncu: kameraya göre yürü */
@@ -325,7 +325,6 @@ function Controller({ playerXZ }: { playerXZ: React.MutableRefObject<{ x: number
       g.speed = 0; const want = Math.atan2(-(p.x - g.x), -(p.z - g.z)); g.yaw += wrap(want - g.yaw) * (1 - Math.exp(-dt * 4));
     }
     if (S.done && pd > 30) { g.x = p.x; g.z = p.z; }   // çok uzak kaldıysa yanına gelir
-    g.look = pd < 9 ? _look.set(p.x, 1.6, p.z) : null;
     // durak: rehber durağa varmış, oyuncu yakında → "Konuş" düğmesi (anlatım E'ye basınca başlar)
     let guideReady = false;
     if (!S.done && !S.talk && !S.fade && !S.card) {
@@ -335,10 +334,10 @@ function Controller({ playerXZ }: { playerXZ: React.MutableRefObject<{ x: number
     // konuşma: dudak senkronu (daktilo sürerken); satırlar kendiliğinden ilerler
     const tk = useTop.getState().talk;
     if (tk) {
-      const el = (performance.now() - tk.t0) / 1000, typing = el < tk.lines[tk.i].length / CPS + 0.2;
-      g.talking = true; g.mouth = typing ? Math.max(0, Math.sin(t * 15) * 0.55 + Math.sin(t * 9.7) * 0.35) : 0; if (tk.i > 0) g.point = null;
+      const el = (performance.now() - tk.t0) / 1000;
+      g.talking = true; if (tk.i > 0) g.point = null;
       if (el > lineTime(tk.lines[tk.i])) advance();
-    } else { g.talking = false; g.mouth = 0; }
+    } else g.talking = false;
 
     /* yakındaki kapı / nesne → düğmeler */
     const door = frozen ? null : nearestDoor(zone, p.x, p.z), thing = frozen ? null : nearestThing(zone, p.x, p.z), guide = !frozen && guideReady;
