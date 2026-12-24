@@ -32,14 +32,19 @@ const BOS: string[] = [];
 
 function yaziDoku(s: string) { const c = document.createElement('canvas'); c.width = 768; c.height = 322; const g = c.getContext('2d')!; g.fillStyle = '#4a1f1c'; g.fillRect(0, 0, 768, 322); g.fillStyle = '#f1ece2'; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = s.split('|'); let b = 78; do { g.font = `600 ${b}px system-ui, sans-serif`; b -= 4; } while (L.some((l) => g.measureText(l).width > 700) && b > 20); L.forEach((l, i) => g.fillText(l, 384, 161 + (i - (L.length - 1) / 2) * (b + 22))); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; }
 interface Secenek { map: THREE.Texture | null; isik?: THREE.Texture; kose?: boolean; renk: THREE.Color; gunes: V3; seffaf?: boolean }
+/** Aynı düzleme düşen iki yüz titreşmesin: arkası dönük yüz birkaç mm, malzemesi daha geride olan (süs, ahşap, sıva, taş, moloz sırasıyla) milimetrenin altında geride çizilir */
+const GERI = '{ vec4 w = modelMatrix * vec4(transformed, 1.0); float d = length(mvPosition.xyz), g = uKat * (0.0005 + 0.00006 * d) + (dot(mat3(modelMatrix) * normal, cameraPosition - w.xyz) < 0.0 ? 0.004 + 0.0004 * d : 0.0); vec4 q = projectionMatrix * vec4(mvPosition.xyz * (1.0 + g / d), 1.0); gl_Position.z = q.z / q.w * gl_Position.w; }';
+const KATLAR = [/^(img:|hali|kilim|cini|fresk|kalem-isi|kufi|altin|turkuaz)/, /^(ahsap|koyuahsap|mermer$|cam|demir)/, /^(eski-ahsap|siva|beyaz|krem|kursun|kiremit|doseme|mermer-doseme|parke)/, /./];
+/** Malzemenin geride kalma sırası; '@renk' çeşitleri de birbirinden ayrılır */
+export const katSira = (ad: string) => { const [a, r] = ad.split('@'), k = /^moloz/.test(a) ? 4 : KATLAR.findIndex((q) => q.test(a)); return k + (r ? 0.1 + (parseInt(r, 16) % 9) * 0.1 : 0); };
 /** Ada göre ışıksız malzeme: doku, ışık haritası, tekrarsız karışım, parlama, su */
 function malzeme(ad: string, o: Secenek) {
   const su = ad === 'su' || ad === 'deniz', kayalik = ad.startsWith('kayalik'), lamba = ad.startsWith('isik-'), m = new THREE.MeshBasicMaterial({ name: ad, map: o.map, color: kayalik ? o.renk : ad.includes('@') ? new THREE.Color('#' + ad.split('@')[1]).multiplyScalar(1.3) : o.map ? '#ffffff' : o.renk, vertexColors: !!o.kose && !su && !lamba, side: ad.startsWith('ic-') ? THREE.FrontSide : THREE.DoubleSide });
   if (o.isik && !su && !lamba) { m.lightMap = o.isik; m.lightMapIntensity = Math.PI * LIGHT_SCALE; }
   if (lamba) { m.color.multiplyScalar(2.2); m.toneMapped = false; return m; }
   const te = o.map ? TEKRARSIZ[kayalik ? 'kaya' : ad] : undefined, pa = PARLAK[ad], G = `vec3(${o.gunes.map((v) => v.toFixed(3)).join(',')})`;
-  if (te === undefined && !pa && !su) return m;
   m.onBeforeCompile = (s) => {
+    if (!su) { s.uniforms.uKat = { value: katSira(ad) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uKat;').replace('#include <project_vertex>', `#include <project_vertex>\n${GERI}`); }
     if (te !== undefined) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `{ vec2 u = vMapUv${kayalik ? ` / ${KAYA_BOY}` : ''}; vec3 O = vec3(${te}); vec3 a = texture2D(map, u).rgb / O, b = texture2D(map, mat2(0.8, 0.6, -0.6, 0.8) * u * 0.31 + 0.37).rgb / O, c = texture2D(map, mat2(0.6, -0.8, 0.8, 0.6) * u * 0.083 + 0.71).rgb / O; float y = clamp(length(fwidth(u)) * 7.0, 0.0, 1.0); a = mix(a, vec3(dot(a, vec3(0.333))) , 0.3); vec3 t = mix(a, vec3(1.0), y * 0.8) * mix(vec3(1.0), b, 0.6) * mix(vec3(1.0), c, 0.6); diffuseColor.rgb *= t${o.kose || kayalik ? '' : ' * O'}; }`);
     if (pa || su) {
       s.uniforms.uT = zaman;
@@ -48,7 +53,9 @@ function malzeme(ad: string, o: Secenek) {
         .replace('#include <opaque_fragment>', su ? `{ vec3 V = normalize(cameraPosition - vWp); float dd = distance(cameraPosition, vWp), kk = 1.0 / (1.0 + dd * 0.012); vec2 p = vWp.xz; float tt = uT; vec2 g = vec2(0.0);
             for (int i = 0; i < 5; i++) { float f = 0.35 * pow(1.9, float(i)), an = float(i) * 2.1 + 0.4; vec2 d = vec2(cos(an), sin(an)); g += d * cos(dot(p, d) * f + tt * (0.6 + 0.35 * float(i)) + sin(dot(p.yx, d) * f * 0.6)) * 0.055; }
             vec3 N = normalize(vec3(-g.x * kk * ${ad === 'su' ? '0.45' : '1.0'}, 1.0, -g.y * kk * ${ad === 'su' ? '0.45' : '1.0'})), R = reflect(-V, N); R.y = abs(R.y); float F = 0.03 + 0.97 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
-            outgoingLight = mix(diffuseColor.rgb * (0.55 + 0.5 * N.x + 0.45), gokYansi(R) * 0.95, clamp(F, 0.0, 0.85)) + vec3(1.0, 0.92, 0.78) * pow(max(dot(R, normalize(${G})), 0.0), 260.0) * 1.6; }\n#include <opaque_fragment>`
+            outgoingLight = mix(diffuseColor.rgb * (0.55 + 0.5 * N.x + 0.45), gokYansi(R) * 0.95, clamp(F, 0.0, 0.85)) + vec3(1.0, 0.92, 0.78) * pow(max(dot(R, normalize(${G})), 0.0), 260.0) * 1.6;
+            float eg = smoothstep(0.06, 0.4, length(vWn.xz)); if (eg > 0.0) { vec2 ak = normalize(vWn.xz + 1e-5); float en = dot(p, vec2(-ak.y, ak.x)), dus = vWp.y * 0.8 + tt * 1.8, kp = 0.5 + 0.22 * sin(en * 7.0 + 1.7 * sin(dus * 0.7 + en * 2.3)) + 0.18 * sin(dus * 2.3 + 2.0 * sin(en * 4.1)) + 0.14 * sin(dus * 5.1 + en * 9.0);
+              outgoingLight = mix(outgoingLight, mix(vec3(0.34, 0.49, 0.52), vec3(0.86, 0.91, 0.93), smoothstep(0.25, 0.95, kp)), eg); } }\n#include <opaque_fragment>`
           : `{ vec3 V = normalize(cameraPosition - vWp), N = normalize(vWn); if (dot(N, V) < 0.0) N = -N; vec3 R = reflect(-V, N); float F = pow(1.0 - max(dot(N, V), 0.0), 3.0), L = 1.0;
             #ifdef USE_LIGHTMAP
               L = clamp(dot(texture2D(lightMap, vLightMapUv).rgb, vec3(0.9)), 0.0, 1.2);

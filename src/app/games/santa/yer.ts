@@ -23,7 +23,7 @@ const yer: Yer = {
   gorev: 'Boşalmış köyü gez', son: { title: 'Sis geri geliyor', text: 'Yedi mahalle, üç yamaç, yüz yıldır boş evler. Bu vadide en çok duyulan şey artık su ve rüzgâr.', kal: 'Vadide kal' },
   hava: { sis: '#dbe3e0', yakin: 70, uzak: 760, pozlama: 1.05 },
   vadiSisi: { n: 22, x: [-150, 190], y: [24, 62], z: [-210, 60], s: 95 },
-  ufuk: { sirt: [[1500, 380, '#93a59b'], [1000, 260, '#7d9384']], taban: -20 },
+  ufuk: { sirt: [[1500, 420, '#93a59b'], [1000, 300, '#7d9384']], taban: -60 },
   insan: [4, 4], ses: { freq: 280, gain: 0.08 },
 };
 export default yer;

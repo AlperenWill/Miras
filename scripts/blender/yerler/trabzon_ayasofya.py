@@ -48,7 +48,7 @@ def disyapi():
         a, b = (i - .5) * pi / 6, (i + .5) * pi / 6; p, q = (R * math.sin(a), R * cos(a)), (R * math.sin(b), R * cos(b)); M, L = cerceve(p, q); B.push(M); o = dict(x0=L / 2 - .32, x1=L / 2 + .32, y0=yb + 1.5, y1=yb + 2.9, b='kemer'); duvar(B, T, L, yb, yt, [o], adim=9); pencere(B, o, d=.3, sove='kesme', w=.1); kemer(B, T, .16, L - .16, yb + 1.3, yb + 2.95, .1, .05, b='kemer', et=.12, ayak=False); B.cyl('mermer', (.0, yb + 2.4, .04), .1, 3.1, 8); B.box('kesme', (L / 2, yt - .08, .08), (L + .12, .2, .24)); B.pop()
         B.face('kiremit', [(p[0] * 1.13, yt, p[1] * 1.13), (q[0] * 1.13, yt, q[1] * 1.13), (0, yt + 2.5, 0)], [(-L / 2, 0), (L / 2, 0), (0, 4.4)], toward=V(0, 99, 0)); B.tube('kiremit', [(p[0] * 1.13, yt + .03, p[1] * 1.13), (0, yt + 2.52, 0)], .07, 5); B.face('ahsap', [(p[0] * 1.13, yt - .02, p[1] * 1.13), (q[0] * 1.13, yt - .02, q[1] * 1.13), (q[0], yt - .02, q[1]), (p[0], yt - .02, p[1])], toward=V(0, -99, 0))
     B.lathe('pirinc', [(.12, yt + 2.4), (.2, yt + 2.7), (.05, yt + 3), (.12, yt + 3.2), (0, yt + 3.8)], (0, 0, 0), 10)
-    for M, fr in ((tr(0, 0, ZN), 0), (tr(X, 0, 0) @ ry(pi / 2), 1), (tr(-X, 0, 0) @ ry(-pi / 2), 0)): B.push(M); sundurma(B, friz=bool(fr)); B.pop()
+    for M, fr in ((tr(0, 0, ZN), 0), (tr(X, 0, 0) @ ry(pi / 2), 1), (tr(-X, 0, 0) @ ry(-pi / 2), 0)): B.push(M); sundurma(B, friz=bool(fr)); soveler(B, 'kesme', dict(x0=-.75, x1=.75, y0=0, y1=2.3), .16, .03, alt=False); B.pop()   # söve, dış kapı boşluğuyla iç kapının arasındaki açıklığı kapatır
     # taş set: yapı bir yükseltinin üstünde
     W = X + 6.6; ZA, ZB = Z0 - 4.6, ZN + 6.6; B.pop(); P = [(-W, ZB), (W, ZB), (W, ZA), (-W, ZA)]
     for i in range(4): M, L = cerceve(P[i], P[(i + 1) % 4]); B.push(M); duvar(B, T, L, -1, F0, [], adim=3); B.box('kesme', (L / 2, F0 - .05, -.05), (L + .1, .12, .34)); B.pop()
@@ -61,7 +61,7 @@ def icyapi():
     [(goz(B, x, zm, a, 3.1, ic='fresk-aziz', kub='fresk-tonoz', yan={'e': 'acik', 'w': 'acik'} if abs(x) < 1 else {('w' if x > 0 else 'e'): 'acik'}, d=.4 if abs(x) < 1 else .1, dis=None, kasnak=0, y0=3.1, seg=24, pan='fresk-aziz', kalip='fresk-aziz', alem=False)) for x in (-3.0, 0, 3.0)]; [B.face('fresk-aziz', [(s * p, 3.1, z0), (s * E, 3.1, z0), (s * E, 3.1, z1_), (s * p, 3.1, z1_)], toward=V(0, -9, 0)) for s, p in ((-1, 4.4), (1, 4.4))]
     B.push(tr(0, 0, z1_)); o = dict(x0=-.85, x1=.85, y0=0, y1=2.5); soge(B, 'kesme', o, -.62 if False else .0001); [B.face('kesme', [(s * .85, 0, 0), (s * .85, 0, .6), (s * .85, 2.5, .6), (s * .85, 2.5, 0)], toward=V(0, 1, .3)) for s in (-1, 1)]; B.face('kesme', [(-.85, 2.5, 0), (.85, 2.5, 0), (.85, 2.5, .6), (-.85, 2.5, .6)], toward=V(0, 0, 0)); yatay(B, 'kesme', [(-.85, 0), (.85, 0), (.85, .62), (-.85, .62)], .004); B.pop()
     B.pop(); return B
-LAMBA = [(0, F0 + 9.6, 0, 210, W_, .5), (0, F0 + 5.6, 0, 120, W_, .5), (0, F0 + 5.6, 4.2, 40, W_, .3), (0, F0 + 5.6, -4.2, 60, W_, .3), (4.2, F0 + 5.6, 0, 40, W_, .3), (-4.2, F0 + 5.6, 0, 40, W_, .3), (0, F0 + 3.4, -7.0, 40, W_, .3)] + [(sx * 4.5, F0 + 3.6, sz * 4.5, 26, W_, .2) for sx in (-1, 1) for sz in (-1, 1)] + [(x, F0 + 3.2, 8.1, 26, W_, .2) for x in (-3, 0, 3)]
+LAMBA = [(0, F0 + 9.6, 0, 210, W_, .5), (0, F0 + 5.6, 0, 120, W_, .5), (0, F0 + 5.6, 4.2, 40, W_, .3), (0, F0 + 5.6, -4.2, 60, W_, .3), (4.2, F0 + 5.6, 0, 40, W_, .3), (-4.2, F0 + 5.6, 0, 40, W_, .3), (0, F0 + 3.4, -7.0, 40, W_, .3)] + [(sx * 4.5, F0 + 3.6, sz * 4.5, 26, W_, .2) for sx in (-1, 1) for sz in (-1, 1)] + [(x, F0 + 2.4, 8.1, 26, W_, .2) for x in (-3, 0, 3)]
 def bahce():
     B = Builder(); B.push(tr(-5, 0, 34)); w, H = 4.8, 26.0; hw = w / 2   # çan kulesi
     for k in range(4):
@@ -72,10 +72,8 @@ def bahce():
     for i in range(3): a, b = P[i], P[i + 1]; [parapet(B, a if j == 0 else (a[0] + (b[0] - a[0]) * j / 6, a[1] + (b[1] - a[1]) * j / 6), (a[0] + (b[0] - a[0]) * (j + 1) / 6, a[1] + (b[1] - a[1]) * (j + 1) / 6), 0, 0, .5, 1.5, T) for j in range(6)]
     for a, b in (((-30.5, 55), (3.5, 55)), ((10.5, 55), (33.5, 55))): parapet(B, a, b, 0, 0, .5, 1.5, T)
     kemer(B, T, 5.2, 8.8, 0, 2.6, 1.0, 55, et=.7); yol = lambda f, t0, t1, n, w, _k=[0]: (_k.__setitem__(0, _k[0] + 1), serit(B, 'doseme', f, t0, t1, n, w, .02 + .012 * _k[0])); yol(lambda t: (7 - 7 * yumusak((52 - t) / 26), t), 58, 16, 18, 3.4); yol(lambda t: (16.5 + 1.5 * math.sin(t / 9), t), 30, -24, 14, 2.4); yol(lambda t: (t, 26 + 1.5 * math.sin(t / 7)), -26, 18, 12, 2.6); yol(lambda t: (t, -21), -24, 17, 6, 2.4); yol(lambda t: (-20 - 2 * math.sin(t / 11), t), 27, -22, 14, 2.4)
-    r = random.Random(4)
-    for x, z, w_, d in ((8, 30, 7, 5), (24, 10, 5, 12), (-26, 2, 4, 14), (24, 40, 8, 6), (-16, 44, 9, 5)):   # güller: çiçekler kendi çalısının üstünde
-        for k in range(int(w_ * d * .7)):
-            a, b, q = x + r.uniform(-w_, w_) / 2, z + r.uniform(-d, d) / 2, r.uniform(.8, 1.25); kayac(B, 'yesil', a, .22 * q, b, .26 * q, .24 * q, k, 7)
+    for k, (a, b, q) in enumerate(guller()):   # güller: yaprakları serp() verir, çiçekler üstünde
+            r = random.Random(k)
             for n in range(4): t = n * 1.57 + r.random(); B.lathe(('kirmizi', 'kirmizi', 'krem', boya('#d58aa0'))[k % 4], [(0, -.05), (.06, -.01), (.065, .04), (0, .07)], (a + .17 * q * cos(t), .36 * q + r.uniform(-.03, .06), b + .17 * q * math.sin(t)), 6)
     for x, z, y in ((20.5, 18, -pi / 2), (20.5, -4, -pi / 2), (-23.5, 12, pi / 2), (-23.5, -10, pi / 2), (3, 22.6, pi), (-9, 23, pi), (12, 41, -.6)): bank(B, x, z, y, 0)
     for x, z in ((26, 24), (28.5, 28), (25, 31), (29, 33.5)): B.lathe('beyaz', [(0, .74), (.45, .74), (.45, .7), (.04, .7), (.04, .04), (.25, 0), (0, 0)], (x, 0, z), 14); [bank(B, x + .9 * cos(q), z + .9 * sin(q), -q - pi / 2, 0, .9, 'ahsap') for q in (.3, .3 + pi)]; B.tube('demir', [(x, .7, z), (x, 2.5, z)], .03, 5); B.lathe(boya('#e9e2d2', 'bez'), [(1.5, 2.25), (0, 2.75)], (x, 0, z), 8)
@@ -83,8 +81,10 @@ def bahce():
 def model():
     U = Builder(); f = lambda q: (lambda x, z: None if (abs(x - 2) < 52 and abs(z - 10) < 66) or x < -30 else (x, z))(q.uniform(-28, 330), q.uniform(-330, 330)); kent(U, 170, 7, f, zemin, (3, 9), .85); U.face('deniz', [(-3000, -24.5, -3000), (-52, -24.5, -3000), (-52, -24.5, 3000), (-3000, -24.5, 3000)], toward=V(0, 99, 0)); serit(U, 'koyutas', lambda t: (-50, t), -900, 900, 30, 14, lambda x, z: z1(x, z) + .25); return {'dis': disyapi(), 'ic': icyapi(), 'bahce': bahce(), 'uzak-kent': U}
 def araziKes(x, z): return (np.abs(x) < 6.2) & (z > -8.5) & (z < 9.4) & False
+def guller():
+    r = random.Random(4); return [(x + r.uniform(-w, w) / 2, z + r.uniform(-d, d) / 2, r.uniform(.8, 1.25)) for x, z, w, d in ((8, 30, 7, 5), (24, 10, 5, 12), (-26, 2, 4, 14), (24, 40, 8, 6), (-16, 44, 9, 5)) for _ in range(int(w * d * .7))]
 def serp(r):
-    L = [(14, x, z, 8.5, .95) for x, z in ((20, -28), (26, -24), (30, -12), (30, 2), (-27, -27), (-28, 18), (30, 48), (-27, 47))] + [(t, x, z, h, .95) for t, x, z, h in ((11, 22, 26, 11), (12, -22, 34, 10), (11, 27, -20, 9), (5, 12, -27, 9), (4, 14, 36, 8), (12, -14, 50, 9), (8, 31, 14, 12), (8, 31.5, 18, 12))]
+    L = [(14, x, z, 8.5, .95) for x, z in ((20, -28), (26, -24), (30, -12), (30, 2), (-27, -27), (-28, 18), (30, 48), (-27, 47))] + [(t, x, z, h, .95) for t, x, z, h in ((11, 22, 26, 11), (12, -22, 34, 10), (11, 27, -20, 9), (5, 12, -27, 9), (4, 14, 36, 8), (12, -14, 50, 9), (8, 31, 14, 12), (8, 31.5, 18, 12))] + [(7, a, b, .82 * q, 1) for a, b, q in guller()]
     for _ in range(240):
         x, z = r.uniform(-46, 330), r.uniform(-300, 300)
         if abs(x - 1.5) < 36 and abs(z - 10) < 48: continue

@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { groundTex, mountainGeo, useGrassCards } from '../shared/scenery';
-import { ISLANDS, ISLAND_Y, LAKE_R, PIERS, PIER_W, RING_R, RING_W, SPUR, SPUR_W, WATER_Y, groundY, islandAt, onPier, onRing, onSpur, terrainBase } from './site';
+import { ISLANDS, ISLAND_Y, LAKE_R, PIERS, PIER_W, RING_R, RING_W, SPUR, SPUR_W, WATER_Y, groundY, islandAt, onPier, onRing, onSpur, shoreR, terrainBase } from './site';
 
 type Tier = 'low' | 'medium' | 'high';
 export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
@@ -29,7 +29,8 @@ export function Terrain({ tier }: { tier: Tier }) {
     const p = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute, col = new Float32Array(p.count * 3), c = new THREE.Color(), r = rng(4);
     const grass = new THREE.Color('#7f9a4c'), lush = new THREE.Color('#5f8a3c'), dry = new THREE.Color('#a8a066'), mud = new THREE.Color('#5d5444'), path = new THREE.Color('#a89a7c'), rock = new THREE.Color('#8f8676');
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i), y = terrainBase(x, z), rr = Math.hypot(x, z); p.setY(i, y); uv.setXY(i, x / S + 0.5, -z / S + 0.5);
+      let x = p.getX(i), z = p.getZ(i); { const q = Math.hypot(x, z), d = q - shoreR(x, z); if (Math.abs(d) < S / N * 0.55) { const k = (q - d + 0.02) / q; x *= k; z *= k; p.setX(i, x); p.setZ(i, z); } }   // kıyıya yakın köşeler kıyı çizgisine oturur: kenar testere gibi olmaz
+      const y = terrainBase(x, z), rr = Math.hypot(x, z); p.setY(i, y); uv.setXY(i, x / S + 0.5, -z / S + 0.5);
       const sl = Math.hypot(terrainBase(x + 1, z) - terrainBase(x - 1, z), terrainBase(x, z + 1) - terrainBase(x, z - 1)) / 2;
       c.copy(grass).lerp(lush, smooth(LAKE_R + 14, LAKE_R, rr) * 0.8).lerp(dry, smooth(LAKE_R + 40, LAKE_R + 110, rr) * 0.6 + 0.15 * Math.sin(x * 0.04 + z * 0.03)).lerp(rock, smooth(0.45, 0.9, sl) * 0.6 * r());
       if (y < 0.3) c.lerp(mud, 0.7);
@@ -79,7 +80,9 @@ function useReedCards() {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;   // ince saplar uzakta kararmasın
     const a = new THREE.PlaneGeometry(0.7, 1.5); a.translate(0, 0.9, 0); const geo = mergeGeometries([a.clone(), a.clone().rotateY(Math.PI / 2)])!;
     const n = geo.attributes.normal as THREE.BufferAttribute; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
-    return { geo, mat: new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 1 }) };
+    const mat = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 1 });
+    mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);'); };   // arka yüz de yukarı bakan normali kullanır: kararmaz
+    return { geo, mat };
   }, []);
 }
 /** Kıyı kuşağında sazlık (yolun ve iskelelerin önü açık) */

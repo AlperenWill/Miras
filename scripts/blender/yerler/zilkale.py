@@ -11,7 +11,7 @@ def zemin(x, z):
     h = pl + .25 * g * yumusak((np.abs(x - 2) - 3) / 4) - drop + dog; h = np.where(z < -60, h + yumusak((-z - 60) / 200) * 0, h)
     ak = 40 + 2.5 * np.sin(x * .07); h = h - (5.2 * yumusak((5.6 - np.abs(z - ak)) / 3.0)) * yumusak((60 - x) / 30) * yumusak((x + 60) / 30)
     kr = -128 + 14 * np.sin(z * .016); b = np.maximum(0, kr - 14 - x); h = np.where(x < kr - 6, np.maximum(h, -97 + .95 * b * (1 + .22 * fgur(x * .01, z * .01, 0, 8))), h); h = np.minimum(h, 230 + 50 * fgur(x * .003, z * .003, 0, 9) + 0 * x); h = h - 3.4 * yumusak((9 - np.abs(x - kr)) / 5)
-    return h + np.where(z > 80, .5 * (z - 80) * yumusak((x + 20) / 40), 0)
+    return h + 55 * (1 - np.exp(-np.maximum(0, z - 80) / 110)) * yumusak((x + 60) / 100)
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 def renk(x, z, y, ny):
     n = .5 + .5 * fgur(x * .04, z * .04, 0, 1); g = karis(linr('#3f5f2a'), linr('#6f8040'), n); g = karis(g, linr('#6d6a60'), yumusak((.72 - ny) / .16) * .8); d, _ = yakinlik(YOL_, x, z); ic = (np.abs(x) < 14) & (z < 13) & (z > -42); g = karis(g, linr('#87785c'), yumusak((2.2 + n - d) / 1.2) * .85); return karis(g, linr('#7d7a62'), np.where(ic, .35 + .25 * n, 0))
@@ -48,7 +48,7 @@ def sapel(B, x, z, yaw):   # tonozlu küçük şapel; kapı +z, apsis -z
     [B.face('fresk-aziz', [(p[0], 0, p[1]), (q[0], 0, q[1]), (q[0], 1.9, q[1]), (p[0], 1.9, p[1])], [(i * .34, 0), (i * .34 + .34, 0), (i * .34 + .34, 1.9), (i * .34, 1.9)], toward=V(0, 1, -d / 2)) for i, (p, q) in enumerate(zip(P, P[1:]))]; R_ = [(1.3 * cos(e), 1.9 + 1.3 * math.sin(e)) for e in np.linspace(0, pi / 2, 6)]
     for i, (a, b) in enumerate(zip(np.linspace(0, pi, 13), np.linspace(0, pi, 13)[1:])):
         for (u, v), (u2, v2) in zip(R_, R_[1:]): B.face('fresk-asi', [(u * cos(a), v, -d / 2 - u * math.sin(a)), (u * cos(b), v, -d / 2 - u * math.sin(b)), (u2 * cos(b), v2, -d / 2 - u2 * math.sin(b)), (u2 * cos(a), v2, -d / 2 - u2 * math.sin(a))][:4], [(a, v), (b, v), (b, v2), (a, v2)], toward=V(0, 1.9, -d / 2))
-    E_ = [(2.15 * cos(a), -d / 2 - 2.0 * math.sin(a)) for a in np.linspace(0, pi, 13)]; [B.face(T, [(p[0], -2, p[1]), (q[0], -2, q[1]), (q[0], 3.2, q[1]), (p[0], 3.2, p[1])], toward=V(p[0] * 9, 0, -99)) for p, q in zip(E_, E_[1:])]; [B.face(TY, [(p[0], 3.2, p[1]), (q[0], 3.2, q[1]), (0, 4.2, -d / 2)], toward=V(0, 99, -9)) for p, q in zip(E_, E_[1:])]; B.push(tr(0, 0, -d / 2 - .3) @ ry(pi)); duvar(B, T, w + 2 * t, 2.6, lambda q: H - .55 * abs(q), [], x0=-hw - t, adim=.4); B.pop()
+    E_ = [(2.15 * cos(a), -d / 2 - 2.0 * math.sin(a)) for a in np.linspace(0, pi, 13)]; [B.face(T, [(p[0], -2, p[1]), (q[0], -2, q[1]), (q[0], 3.2, q[1]), (p[0], 3.2, p[1])], toward=V(p[0] * 9, 0, -99)) for p, q in zip(E_, E_[1:])]; [B.face(TY, [(p[0], 3.2, p[1]), (q[0], 3.2, q[1]), (0, 4.2, -d / 2)], toward=V(0, 99, -9)) for p, q in zip(E_, E_[1:])]; B.push(tr(0, 0, -d / 2 - .3) @ ry(pi)); duvar(B, T, w + 2 * t, -2, lambda q: H - .55 * abs(q), [dict(x0=-2.1, x1=2.1, y0=-2, y1=3.25)], x0=-hw - t, adim=.4); B.pop()
     [B.face(TY, [(0, H, -d / 2 - .45), (0, H, d / 2 + .1), (s * (hw + t + .15), H - .55 * (hw + t + .15), d / 2 + .1), (s * (hw + t + .15), H - .55 * (hw + t + .15), -d / 2 - .45)], toward=V(s * 9, 999, 0)) for s in (-1, 1)]; yatay(B, 'doseme', [(-hw, -d / 2 - 1.3), (hw, -d / 2 - 1.3), (hw, d / 2 + .3), (-hw, d / 2 + .3)], .02); B.box('kesme', (0, .5, -d / 2 - .1), (.9, 1.0, .5)); B.pop()
 KH, NK = 4.2, 4; hx, hz = KW / 2 - KT_, KD / 2 - KT_
 def kule(B):
@@ -79,7 +79,7 @@ def model():
     for i, (a, b) in enumerate(zip(D_, D_[1:])): L = math.dist(a, b); y = (z1(*a) + z1(*b)) / 2; sur(A, a, b, 1.5, [5.6, 5.0, 5.8, 3.4, 4.2, 4.6, 5.2, 4.4, 5.4][i], [mz(L * q, y + 1.6 if False else max(z1(*a), z1(*b)) + 1.3) for q in (.3, .7)] if L > 7 else (), i != 3, 10 + i, h2=[5.0, 5.8, 3.4, 4.2, 4.6, 5.2, 4.4, 5.4, 5.4][i])
     for i, (x, z, h) in enumerate(((13.4, 11, 7.4), (13.6, -12, 7), (9, -38, 6), (-11.6, -38, 6.8), (-12.8, -14, 6.6))): burc(A, x, z, 2.4, h, i)
     y = z1(3.4, -10); sur(A, (-12, -9.6), (1.2, -10.2), 1.4, 4.6, [mz(5, y + .8)], tohum=31); sur(A, (1.2, -10.2), (5.8, -10.2), 1.4, 5.6, [dict(x0=1.3, x1=3.3, y0=y - .9, y1=y + 1.7, b='kemer', k=10)], tohum=32); sur(A, (5.8, -10.2), (13.4, -10.6), 1.4, 4.4, [mz(3, y + .8)], tohum=33)
-    sapel(A, 7.2, -.6, 0.); [sur(A, a, b, .8, h, (), False, 40 + i, h2=q) for i, (a, b, h, q) in enumerate((((-9.4, 6.5), (-4.6, 6.5), 2.2, 1.0), ((-4.6, 5.7), (-4.6, -2), 1.0, 1.9), ((-4.6, -2), (-10.4, -2), 1.9, 2.8), ((5, -17), (11.2, -17), 1.5, 2.6), ((11.2, -17.8), (10.4, -27), 2.6, 1.2)))]
+    sapel(A, 7.2, -.6, 0.); [sur(A, a, b, .8, h, (), False, 40 + i, h2=q) for i, (a, b, h, q) in enumerate((((-9.4, 6.5), (-4.6, 6.5), 2.2, 1.0), ((-4.6, 5.7), (-4.6, -2.03), 1.0, 1.9), ((-4.6, -2), (-10.4, -2), 1.9, 2.8), ((5, -17), (11.2, -17), 1.5, 2.6), ((11.2, -17.8), (10.4, -27), 2.6, 1.2)))]
     A.lathe('kesme', [(1.5, -.4), (1.5, .7), (1.15, .75), (1.1, .2), (0, .15)], (-.5, z1(-.5, 2), 2), 20); A.lathe('su', [(1.1, .4), (0, .401)], (-.5, z1(-.5, 2), 2), 20)
     kule(K); yk = z1(KX, KZ + KD / 2 + .8); merdiven(K, 'kesme', KX - 1.0, KX + 1.0, KZ + KD / 2 + 2.6, KZ + KD / 2 + .05, z1(KX, KZ + 8.7), KY + .02)
     # patika, köprü, serender, tabelalar
@@ -88,7 +88,7 @@ def model():
     serender(D, 9.5, 55, -.5, z1(9.5, 55) - .02); levha(D, -3.2, 57, .4, z1(-3.2, 57), 'ZİLKALE|Fırtına Vadisi'); levha(D, 6.2, 18.4, -.3, z1(6.2, 18.4), 'DIŞ SUR'); bank(D, -4.5, 51.5, pi / 2, z1(-4.5, 51.5)); bank(D, 3.0, -21, 0, z1(3, -21)); cardak(D, -9.2, 60, pi / 2, z1(-9.2, 60))
     for i in range(90): x = r.uniform(-30, 34); z = r.uniform(-60, 66); q = r.choice((.4, .7, 1.1, 1.8, 2.6)); (yakinlik(YOL_, np.array(x), np.array(z))[0] > 3 + q and not (-14.5 < x < 15.5 and -43 < z < 16) and math.hypot(x - 9.5, z - 55) > 6 and math.hypot(x + 9.2, z - 60) > 5) and kayac(D, 'kayalik', x, z1(x, z) + q * .15, z, q, None, i, 9)
     for i in range(60): x = r.uniform(-24, 26); z = 40 + 2.5 * math.sin(x * .07) + r.uniform(-2, 2); q = r.uniform(.25, .7); kayac(D, 'koyutas', x, z1(x, z) + q * .3, z, q, None, 200 + i, 8)
-    serit(D, 'su', lambda t: (t, 40 + 2.5 * math.sin(t * .07)), 40, -14, 40, 4.4, lambda x, z: z1(x, 40 + 2.5 * math.sin(x * .07)) + .35)
+    serit(D, 'su', lambda t: (t, 40 + 2.5 * math.sin(t * .07)), 58, -56, 90, lambda t: .2 + 4.2 * min(1, max(0, (58 - t) / 24), max(0, (t + 56) / 24)), lambda x, z: z1(x, 40 + 2.5 * math.sin(x * .07)) + .35)
     yar(U, 'kayalik', [(-16.5, z) for z in np.arange(-52, 12, 3.)][::1], -34, lambda s: 38 + 3 * float(fgur(s * .06, 0, 0, 3)) + .1 * s * 0, 5, 1.6, .22, (), 2.2, 2) if False else None
     serit(U, 'su', lambda t: (-128 + 14 * math.sin(t * .016), t), 520, -620, 160, 13, -98.6); return {'sur': A, 'kule': K, 'dis': D, 'uzak-su': U}
 def serp(r):

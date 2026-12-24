@@ -21,7 +21,7 @@ Y = importlib.import_module('yerler.' + AD.replace('-', '_')); al = lambda k, v=
 gd, gg, gr = al('GUNES', ((-.45, .75, .5), 3.0, (1, .93, .82))); gd = V(*gd) / np.linalg.norm(gd); gokr, gokg = al('GOK', ((.80, .89, 1), .95)); lin = lambda h: np.array([((int(h[i:i + 2], 16) / 255) ** 2.2) for i in (1, 3, 5)])
 
 # ---- modeller
-B = Y.model(); N = {ad: mesh(ad, b) for ad, b in B.items() if b.f}; de('model', {ad: sum(len(p.vertices) - 2 for p in o.data.polygons) for ad, o in N.items()})
+B = ayir(Y.model()); N = {ad: mesh(ad, b) for ad, b in B.items() if b.f}; de('model', {ad: sum(len(p.vertices) - 2 for p in o.data.polygons) for ad, o in N.items()})
 for o in N.values():
     for m in o.data.materials:
         f = f"{DOKU}/{m.name}.webp"; f = f if os.path.exists(f) else f"{OUT}/{m.name[4:]}.webp" if m.name.startswith('img:') else ''
@@ -155,6 +155,44 @@ json.dump(dict(bas=[round(float(v), 3) for v in (sx, kat[ci, cj][0], sz, syaw)],
 if MOD == 'nav': sys.exit()
 
 # ---- ışık haritaları
+def yerlestir(me, SIZE):
+    """Işık haritasındaki adaları yeniden dizer. Kiremit, çıta gibi küçük ya da ince yüzler 4×4 piksellik birer gözeye iner; kalan alan duvarlara metre başına eşit pikselle dağılır.
+    Döner: ada numarası haritası (yer_paket.py yumuşatmayı ada sınırında keser) ve küçük gözelerin pişirme sonrası UV'si"""
+    n = len(me.loops); uv = np.empty(n * 2, np.float32); lay = me.uv_layers['isik'].data; lay.foreach_get('uv', uv); uv = uv.reshape(-1, 2); vi = np.empty(n, np.int64); me.loops.foreach_get('vertex_index', vi); nf = len(me.polygons); bas = np.empty(nf, np.int64); me.polygons.foreach_get('loop_start', bas); top = np.empty(nf, np.int64); me.polygons.foreach_get('loop_total', top); al3 = np.empty(nf); me.polygons.foreach_get('area', al3); yuz = np.repeat(np.arange(nf), top)
+    k = np.unique(np.stack([vi, uv[:, 0].view(np.int32), uv[:, 1].view(np.int32)], 1), axis=0, return_inverse=True)[1].ravel(); ada = np.arange(nf)
+    while True:   # köşesi ve UV'si ortak yüzler aynı ada
+        e = np.full(k.max() + 1, nf); np.minimum.at(e, k, ada[yuz]); y = ada.copy(); np.minimum.at(y, yuz, e[k]); y = y[y]
+        if (y == ada).all(): break
+        ada = y
+    ada = np.unique(ada, return_inverse=True)[1]; N_ = ada.max() + 1; la = ada[yuz]
+    U = uv.astype(float); sir = bas[yuz] + (np.arange(n) - bas[yuz] + 1) % top[yuz]; auv = np.abs(np.bincount(yuz, U[:, 0] * U[sir, 1] - U[sir, 0] * U[:, 1])) / 2; A3, AU = np.bincount(ada, al3), np.bincount(ada, auv); lo = np.full((N_, 2), 9.); hi = -lo; np.minimum.at(lo, la, U); np.maximum.at(hi, la, U); wh = (hi - lo) * np.where(AU > 1e-14, np.sqrt(A3 / np.maximum(AU, 1e-14)), 0)[:, None]
+    # aynı düzlemde birbirine değen adalar (pencerelerin böldüğü duvar) tek ada olur: aralarında ışık farkı, leke kalmaz
+    nv = len(me.vertices); X = np.empty(nv * 3); me.vertices.foreach_get('co', X); X = X.reshape(-1, 3)[vi]; fn = np.empty(nf * 3); me.polygons.foreach_get('normal', fn); fn = fn.reshape(-1, 3); nn = np.stack([np.bincount(ada, fn[:, c] * al3) for c in range(3)], 1); bo = np.linalg.norm(nn, axis=1); nn /= np.maximum(bo, 1e-12)[:, None]; duz = (bo > .9998 * A3) & (wh.max(1) > .3) & (A3 > 1e-3)
+    ilk = np.unique(la, return_index=True)[1]; sab = (nn * X[ilk]).sum(1); I = np.where(duz)[0]; an = np.unique(np.concatenate([np.round(nn[I] * 400), np.round(sab[I] * 300)[:, None]], 1), axis=0, return_inverse=True)[1].ravel(); T_ = np.stack([-nn[:, 1], nn[:, 0], np.zeros(N_)], 1); bo = np.linalg.norm(T_, axis=1); yat = bo < .02; e = X[np.minimum(ilk + 1, n - 1)] - X[ilk]; T_[yat] = e[yat]; T_ /= np.maximum(np.linalg.norm(T_, axis=1), 1e-9)[:, None]; grup = np.arange(N_); G2 = np.zeros((n, 2)); o = np.argsort(an, kind='stable'); par = np.split(I[o], np.flatnonzero(np.diff(an[o])) + 1); sira = np.argsort(la, kind='stable'); b0 = np.searchsorted(la[sira], np.arange(N_)); b1 = np.searchsorted(la[sira], np.arange(N_), 'right'); mal = lambda q: ((q * 8 + 6).prod(-1))
+    for g in par:
+        if len(g) < 2 or len(g) > 4000: continue
+        t = T_[g[0]]; bt = np.cross(nn[g[0]], t); L = [sira[b0[i]:b1[i]] for i in g]; q = np.concatenate(L); uy = np.array([len(l) for l in L]); c2 = np.stack([X[q] @ t, X[q] @ bt], 1); bs = np.cumsum(uy) - uy; l2, h2 = np.minimum.reduceat(c2, bs), np.maximum.reduceat(c2, bs); et = np.arange(len(g)); deg = ((l2[:, None] <= h2[None] + .004) & (l2[None] <= h2[:, None] + .004)).all(-1)
+        while True:
+            y = np.where(deg, et[None], len(g)).min(1)
+            if (y == et).all(): break
+            et = y
+        for c in np.unique(et):
+            m = et == c
+            if m.sum() > 1 and mal(h2[m].max(0) - l2[m].min(0)) <= 1.15 * mal(wh[g[m]]).sum(): grup[g[m]] = g[m][0]; mm = np.repeat(m, uy); G2[q[mm]] = c2[mm]
+    say = np.bincount(grup, minlength=N_); bir = say[grup] > 1; U[bir[la]] = G2[bir[la]]; ada, la = grup[ada], grup[la]; ada = np.unique(ada, return_inverse=True)[1]; la = ada[yuz]; ilk = np.unique(la, return_index=True)[1]; N_, wh, bir = ada.max() + 1, wh[np.unique(grup)], bir[np.unique(grup)]; lo = np.full((N_, 2), 9e9); hi = -lo; np.minimum.at(lo, la, U); np.maximum.at(hi, la, U); wh[bir] = (hi - lo)[bir]; cev = wh[:, 1] > wh[:, 0]; wh[cev] = wh[cev][:, ::-1]
+    def dene(s):
+        kc = (wh[:, 0] * s <= 3) | (wh[:, 1] * s <= 2) & (wh[:, 0] * s <= 20); I = np.where(~kc)[0]; W = np.minimum(np.maximum(2, 2 * np.ceil(wh[I] * s / 2)), SIZE - 4).astype(int) + 4; o = np.lexsort((-W[:, 0], -W[:, 1])); I, W = I[o], W[o]; yer = np.zeros((N_, 2), int); x = y = h = 0
+        for i, (w_, h_) in zip(I.tolist(), W.tolist()):
+            if x + w_ > SIZE: y += h; x = h = 0
+            h = max(h, h_); yer[i] = x, y; x += w_
+        y += h; J_ = np.where(kc)[0]; g = SIZE // 4; q = np.arange(len(J_)); yer[J_] = np.stack([q % g * 4, y + q // g * 4], 1); return (y + -(-len(J_) // g) * 4 <= SIZE), kc, yer
+    a, b = .2, 128.
+    for _ in range(16):
+        s = math.sqrt(a * b); a, b = (s, b) if dene(s)[0] else (a, s)
+    tam, kc, yer = dene(a); assert tam, 'adalar haritaya sığmadı'
+    boy = np.where(kc[:, None], 3., np.minimum(np.maximum(2, 2 * np.ceil(wh * a / 2)), SIZE - 4)); O = yer + np.where(kc, .5, 2.)[:, None]; t = (U - lo[la]) / np.maximum(hi - lo, 1e-12)[la]; t[cev[la]] = t[cev[la]][:, ::-1]; Q = (O[la] + t * boy[la]) / SIZE; son = np.where(kc[la][:, None], (yer[la] + 1 + t * 2) / SIZE, Q); lay.foreach_set('uv', Q.astype(np.float32).ravel()); H = np.zeros((SIZE, SIZE), np.int32)
+    for i, ((x, y), (w_, h_)) in enumerate(zip(yer.tolist(), np.where(kc[:, None], 4, boy + 4).astype(int).tolist())): H[y:y + h_, x:x + w_] = i + 1
+    return H[::-1], son.astype(np.float32).ravel(), (N_, int(kc.sum()), round(a, 1))
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (*gokr, 1); bg.inputs[1].default_value = gokg
 l = bpy.data.lights.new('g', 'SUN'); l.energy = gg; l.color = gr; l.angle = .03; o = bpy.data.objects.new('g', l); sc.collection.objects.link(o); o.rotation_euler = Vector((-gd[0], gd[2], -gd[1])).to_track_quat('-Z', 'Y').to_euler()
 for x, y, z, e, c, rr in al('LAMBA', []): d = bpy.data.lights.new('i', 'POINT'); d.energy = e; d.color = c; d.shadow_soft_size = rr; o = bpy.data.objects.new('i', d); o.location = (x, -z, y); sc.collection.objects.link(o)
@@ -171,11 +209,11 @@ SEC = sys.argv[5].split(',') if len(sys.argv) > 5 else None
 for ad in isikli:
     if SEC and ad not in SEC: continue
     SIZE, SPP = al('ISIK', {}).get(ad, (2048, 48)); SIZE, SPP = (SIZE // 2, 8) if MOD == 'taslak' else (min(SIZE, 2304), 16); o = N[ad]; o.data.uv_layers.new(name='isik'); o.data.uv_layers['isik'].active = True; bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = o; o.select_set(True)
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=1.5 / SIZE, area_weight=0, correct_aspect=False, scale_to_bounds=False, rotate_method='AXIS_ALIGNED'); bpy.ops.object.mode_set(mode='OBJECT'); de(ad, 'uv')
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=1.5 / SIZE, area_weight=0, correct_aspect=False, scale_to_bounds=False, rotate_method='AXIS_ALIGNED'); bpy.ops.object.mode_set(mode='OBJECT'); H, son, bilgi = yerlestir(o.data, SIZE); np.save(f'{OUT}/{ad}-ada.npy', H); de(ad, 'uv: ada, küçük, piksel/m', *bilgi)
     img = bpy.data.images.new('isik', SIZE, SIZE, float_buffer=True, alpha=False); img.colorspace_settings.name = 'Non-Color'; TN = []
     for m in o.data.materials: t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.nodes.active = t; t.select = True; TN.append((m, t))
     sc.cycles.use_light_tree = getattr(Y, 'ISIK_AGACI', True)   # False: duvarın hemen arkasındaki lamba odada benek bırakmasın
     sc.cycles.samples = SPP; sc.render.bake.margin = 4; sc.render.bake.use_pass_color = False; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, use_clear=True); px = np.empty(SIZE * SIZE * 4, np.float32); img.pixels.foreach_get(px); px = px.reshape(SIZE, SIZE, 4)[::-1, :, :3]; np.save(f'{OUT}/{ad}-ham.npy', px.astype(np.float16)); d = px[px.sum(-1) > 0]; de(ad, 'ışık ort', d.mean(0).round(2), 'dolu', round(len(d) / SIZE ** 2, 2))
     for m, t in TN: m.node_tree.nodes.remove(t)
-    disa(o, ad); bpy.data.images.remove(img)
+    o.data.uv_layers['isik'].data.foreach_set('uv', son); disa(o, ad); bpy.data.images.remove(img)
 de('bitti')

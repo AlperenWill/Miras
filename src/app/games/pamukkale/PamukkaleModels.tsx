@@ -20,7 +20,7 @@ export function rng(seed: number) { let s = seed; return () => ((s = (s * 16807)
 export const SUN_DIR = new THREE.Vector3(-0.7, 0.55, 0.45).normalize();
 
 /* ===================== traverten basamakları ===================== */
-const STEP = 3.0, L = SLOPE_Z1 - SLOPE_Z0, TRAV_HALF = 66;
+const STEP = 3.0, L = SLOPE_Z1 - SLOPE_Z0, TRAV_HALF = 66, TERAS = Math.round(L / STEP), SU = 0.09;   // SU: su yüzeyinin teras tabanından yüksekliği
 const hash = (a: number, b: number) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 /** k. terasın üst (yokuş yukarı) sınırı: x boyunca kıvrık kenar */
 const lipZ = (k: number, x: number) => SLOPE_Z0 + k * STEP + 0.8 * Math.sin(x * 0.31 + k * 1.9) + 0.45 * Math.sin(x * 0.83 + k * 0.7) + 0.25 * Math.sin(x * 1.7 + k * 2.3);
@@ -34,19 +34,28 @@ export function travertine(x: number, z: number): { y: number; t: number; k: num
   const a = lipZ(k, x), b = lipZ(k + 1, x), t = Math.max(0, Math.min(1, (z - a) / Math.max(0.5, b - a)));
   const y0 = levelY(k), y1 = levelY(k + 1), rim = 0.14 * Math.exp(-(((t - 0.8) / 0.05) ** 2));
   const drop = t < 0.84 ? 0 : 1 - (1 - (t - 0.84) / 0.16) ** 1.7;   // perde: dışa bombeli iniş
-  const dip = t < 0.8 ? 0.22 * Math.sin((Math.PI * t) / 0.8) : 0;   // havuz çanağı: su bunu doldurur
+  // havuz çanağı: su bunu doldurur; kuru dilimde taban su çizgisinin üstüne çıkar, kıyı böylece kendiliğinden yumuşak olur
+  const w = wetness(k, x, z), dip = t < 0.8 ? Math.sin((Math.PI * t) / 0.8) * (0.22 * w - 0.03 * (1 - w)) - (1 - w) * SU * 1.3 * Math.min(1, (0.8 - t) * 12) : 0;
   let y = y0 + rim - dip - (y0 - y1) * drop;
   const edge = THREE.MathUtils.smoothstep(Math.abs(x), TRAV_HALF - 8, TRAV_HALF + 2); y = THREE.MathUtils.lerp(y, heightAt(x, z), edge);   // yanlarda yamaca karışır
   const rx = routeXAt(z), dPath = Math.abs(x - rx), path = 1 - THREE.MathUtils.smoothstep(dPath, 1.3, 2.6);
-  if (path > 0) { const ry = (heightAt(x, z - 1.2) + heightAt(x, z) + heightAt(x, z + 1.2)) / 3; y = THREE.MathUtils.lerp(y, ry - 0.02, path); }
+  if (path > 0) { const ry = (heightAt(x, z - 1.2) + heightAt(x, z) + heightAt(x, z + 1.2)) / 3; y = THREE.MathUtils.lerp(y, ry - 0.02, path);
+    if (path < 0.7 && k >= 0 && k < TERAS) y = Math.max(y, y0 - (y0 - y1) * drop + 0.13 * Math.min(1, path * 5, (0.7 - path) * 5)); }   // yolun kıyısında su tutan alçak set
   return { y, t, k, path };
 }
 /** Terasın bu bölümünde su var mı (8 m'lik dilimler; kuru dilimler krem kalır) */
 const nearDryPool = (x: number, z: number, pad: number) => DRY.some((d) => Math.hypot(d.at[0] - x, (d.at[1] - z) * 1.25) < d.r + pad);
-const wet = (k: number, x: number, z: number) => hash(k, Math.floor((x + 100) / 9)) > 0.12 && !nearDryPool(x, z, 1.5);
+/** Yumuşak ıslaklık (0 kuru … 1 havuz): 9 m'lik dilimlerin sınırında yumuşak geçer; kuru havuzların çevresinde set oluşturur */
+function wetness(k: number, x: number, z: number): number {
+  if (k < 0 || k >= TERAS || Math.abs(x) > TRAV_HALF - 4) return 0;
+  const u = (x + 100) / 9, i = Math.floor(u), f = u - i, on = (j: number) => (hash(k, j) > 0.12 ? 1 : 0), ss = THREE.MathUtils.smoothstep;
+  let w = on(i) * (on(i - 1) ? 1 : ss(f, 0, 0.18)) * (on(i + 1) ? 1 : ss(1 - f, 0, 0.18));
+  for (const d of DRY) { const q = Math.hypot(d.at[0] - x, (d.at[1] - z) * 1.25) - d.r; if (q < 1.8) w = q < 0.2 ? 1 : Math.min(w, Math.abs(q - 1) / 0.8); }
+  return Math.max(0, Math.min(1, w));
+}
 /** Kuru havuzun yamaca oturan yüzeyi (leke) ya da su yüzeyi: dairesel parça, köşeleri traverten basamaklarına uyar */
 export function patchGeo(cx: number, cz: number, r: number, water: boolean) {
-  const g = new THREE.CircleGeometry(r, 40, 0, Math.PI * 2); g.rotateX(-Math.PI / 2); g.scale(1, 1, 0.8);
+  const g = new THREE.RingGeometry(0.01, r, 48, 16);   // sık halka: basamakların üstüne düzgün serilir g.rotateX(-Math.PI / 2); g.scale(1, 1, 0.8);
   const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = cx + p.getX(i), z = cz + p.getZ(i), T = travertine(x, z); p.setY(i, water ? (T.t < 0.8 ? levelY(T.k) + 0.1 : T.y + 0.02) : T.y + 0.04); }
   // köşeler merkeze göre: çağıran grubu (cx, 0, cz)'ye koyar
   g.computeVertexNormals(); return g;
@@ -63,22 +72,28 @@ function dripTex() {
 }
 export function Travertines({ tier }: { tier: Tier }) {
   const { geo, water } = useMemo(() => {
-    const dz = tier === 'high' ? 0.2 : tier === 'medium' ? 0.28 : 0.4, dx = tier === 'high' ? 0.8 : 1.1, x0 = -TRAV_HALF - 4, x1 = TRAV_HALF + 4, z0 = SLOPE_Z0 - 4, z1 = SLOPE_Z1 + 2;
-    const nx = Math.round((x1 - x0) / dx), nz = Math.round((z1 - z0) / dz), g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, 0, (z0 + z1) / 2);
-    const w = g.clone(), p = g.attributes.position as THREE.BufferAttribute, wp = w.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute;
-    const col = new Float32Array(p.count * 3), wcol = new Float32Array(p.count * 3), c = new THREE.Color(), r = rng(7);
-    const white = new THREE.Color('#f2f1ec'), cream = new THREE.Color('#e4dbc8'), dryC = new THREE.Color('#d8cdb4'), pathC = new THREE.Color('#ece6da'), deep = new THREE.Color('#2fa6c0'), shallow = new THREE.Color('#7fd6dc');
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i), T = travertine(x, z), isWet = wet(T.k, x, z) && T.path < 0.3 && Math.abs(x) < TRAV_HALF - 3;
-      p.setY(i, T.y); uv.setXY(i, x / 2.6, z / 5 - T.y / 0.9);
-      const curtain = T.t > 0.84 ? 1 : 0;
-      c.copy(white).lerp(cream, 0.12 + r() * 0.1 + curtain * 0.08); if (!isWet && T.t < 0.84) c.lerp(dryC, 0.55); if (nearDryPool(x, z, 0.2)) c.lerp(new THREE.Color('#9c8a6c'), 0.6); c.lerp(pathC, T.path * 0.8);
-      col.set([c.r, c.g, c.b], i * 3);
-      // su: terasın düz bölümünde, kenarın hemen gerisine kadar; perdede ve kuru dilimde suyun altına gizlenir
-      const inPool = isWet && T.t < 0.8; wp.setY(i, inPool ? levelY(T.k) + 0.09 : T.y - 0.6);
-      c.copy(shallow).lerp(deep, Math.min(1, T.t * 1.25)); wcol.set([c.r, c.g, c.b], i * 3);
+    // ızgara basamakların kıvrık kenarını izler: her terasta aynı t sıraları, kenar ve su kıyısı tırtıklanmaz
+    const dx = tier === 'high' ? 0.6 : tier === 'medium' ? 0.8 : 1.1, x0 = -TRAV_HALF - 4, nx = Math.round(-2 * x0 / dx), Tt = tier === 'low' ? [0, 0.2, 0.55, 0.74, 0.8, 0.88, 0.95] : [0, 0.1, 0.25, 0.4, 0.55, 0.68, 0.75, 0.8, 0.85, 0.89, 0.93, 0.97];
+    const rows: [number, number][] = []; for (let k = -1; k <= TERAS; k++) for (const t of Tt) rows.push([k, t]);
+    const c = new THREE.Color(), r = rng(7), pos: number[] = [], uv: number[] = [], col: number[] = [], idx: number[] = [], wpos: number[] = [], wcol: number[] = [], widx: number[] = [];
+    const white = new THREE.Color('#f2f1ec'), cream = new THREE.Color('#e4dbc8'), dryC = new THREE.Color('#d8cdb4'), pathC = new THREE.Color('#ece6da'), stain = new THREE.Color('#9c8a6c'), deep = new THREE.Color('#2fa6c0'), shallow = new THREE.Color('#7fd6dc');
+    rows.forEach(([k, t], j) => { for (let i = 0; i <= nx; i++) {
+      const x = x0 + i * (-2 * x0) / nx, a = lipZ(k, x), z = a + (lipZ(k + 1, x) - a) * (t + 1e-4), T = travertine(x, z), w = wetness(k, x, z);
+      pos.push(x, T.y, z); uv.push(x / 2.6, z / 5 - T.y / 0.9);
+      c.copy(white).lerp(cream, 0.12 + r() * 0.1 + (t > 0.84 ? 0.08 : 0)); if (t < 0.84) c.lerp(dryC, 0.55 * (1 - w)); if (nearDryPool(x, z, 0.2)) c.lerp(stain, 0.6); c.lerp(pathC, T.path * 0.8); col.push(c.r, c.g, c.b);
+      if (j && i) { const p = j * (nx + 1) + i, q = p - nx - 1; idx.push(q - 1, p - 1, q, q, p - 1, p); }
+    } });
+    // su: her terasta dümdüz bir şerit; kıyıyı zemin çizer (kuru dilim, yol seti ve perde suyun üstüne çıkar)
+    for (let k = 0; k < TERAS; k++) for (let i = 0; i <= nx; i++) {
+      const x = x0 + i * (-2 * x0) / nx, a = lipZ(k, x), b = lipZ(k + 1, x), base = wpos.length / 3;
+      for (const t of [-0.04, 0.4, 0.8]) { const z = a + (b - a) * t; wpos.push(x, levelY(k) + SU, z); c.copy(shallow).lerp(deep, Math.max(0, t) * 1.25); wcol.push(c.r, c.g, c.b); }
+      if (!i) continue;
+      const mid = x - dx / 2, yol = Math.abs(mid - routeXAt((a + b) / 2)) < 1.6;
+      for (let m = 0; m < 2; m++) { const z = a + (b - a) * (m ? 0.6 : 0.2); if (yol || Math.abs(mid) > TRAV_HALF - 5 || nearDryPool(mid, z, 0.9)) continue; const p = base + m, q = p - 3; widx.push(q, q + 1, p, p, q + 1, p + 1); }
     }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); w.setAttribute('color', new THREE.BufferAttribute(wcol, 3)); g.computeVertexNormals(); w.computeVertexNormals();
+    const g = new THREE.BufferGeometry(), w = new THREE.BufferGeometry(), F = THREE.Float32BufferAttribute;
+    g.setAttribute('position', new F(pos, 3)); g.setAttribute('uv', new F(uv, 2)); g.setAttribute('color', new F(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+    w.setAttribute('position', new F(wpos, 3)); w.setAttribute('color', new F(wcol, 3)); w.setIndex(widx); w.computeVertexNormals();
     return { geo: g, water: w };
   }, [tier]);
   const tex = useMemo(() => dripTex(), []);

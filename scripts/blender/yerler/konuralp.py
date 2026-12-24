@@ -64,7 +64,7 @@ def maske(B, mat, x, y, z, r, tip=0, yaw=0):
     heykel(B, mat, [(tuple(np.array(p) * r * 2.4), tuple(np.array(q) * r * 2.4), a * r * 2.4, b * r * 2.4) for p, q, a, b in K], r * .11, r * .12); [B.lathe('koyu', [(.1 * r, 0), (0, .02)], (e * .19 * r, .12 * r, .455 * r), 8, (pi / 2, 0, 0)) for e in (-1, 1)]; B.box('koyu', (0, (-.26 + .05 * s) * r, .43 * r), (.3 * r, .1 * r, .05)); B.pop()
 def sahne():
     B = Builder(); r = random.Random(5); n = 60                                                 # orkestra döşemesi
-    yatay(B, MD, [((R0 - .12) * cos(a), -(R0 - .12) * math.sin(a)) for a in np.linspace(0, pi, 41)], .012); yatay(B, MD, [(-R0, .02), (R0, .02), (R0, 4.4), (-R0, 4.4)], .012)
+    yatay(B, MD, [((R0 - .12) * cos(a), -(R0 - .12) * math.sin(a)) for a in np.linspace(0, pi, 41)], .012); yatay(B, MD, [(-R0, 0), (R0, 0), (R0, 4.4), (-R0, 4.4)], .012)
     # sahne önü (proskenion) ve sahne binası
     B.box('kesme', (0, .3, 6.7), (30, 1.4, 4.4)); yatay(B, 'eski-ahsap', [(-14.9, 4.6), (14.9, 4.6), (14.9, 8.8), (-14.9, 8.8)], 1.012); [(B.box('mermer', (x, .5, 4.42), (.34, 1.0, .14)), B.box('koyutas', (x + .85, .48, 4.44), (1.1, .8, .06))) for x in np.arange(-14.4, 14.5, 1.7)]; B.box('mermer', (0, 1.0, 4.4), (30, .1, .3))
     [basamak(B, (s * 15, 6.7, 1.0), (s * 16.8, 6.7, 0), 2.2, 'kirectasi', .2, 1.0) for s in (-1, 1)]

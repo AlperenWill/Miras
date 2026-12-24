@@ -19,7 +19,7 @@ def kalem(B, a, b, w, h, s, ust_=False):
     if ust_: B.face('ahsap', [(0, h, -w / 2), (L, h, -w / 2), (L, h, w / 2), (0, h, w / 2)], toward=V(0, 99, 0))
     B.pop()
 def direk(B, x, z, h, r=.21, bas=True):
-    B.lathe('kesme', [(r * 1.7, 0), (r * 1.7, .16), (r * 1.25, .26), (0, .26)], (x, 0, z), 8); B.lathe('koyuahsap', [(r, .26), (r * .92, h - .75), (r * 1.02, h - .72), (r * 1.02, h - .66)], (x, 0, z), 12)
+    B.lathe('kesme', [(r * 1.7, 0), (r * 1.7, .16), (r * 1.25, .26), (0, .26)], (x, 0, z), 8); B.lathe('koyuahsap', [(r, .26), (r * .92, h - .75), (r * 1.02, h - .72), (r * 1.02, h - .66)] + ([] if bas else [(r * 1.02, h)]), (x, 0, z), 12)
     if bas: [B.box(boya(c, 'ahsap'), (x, h - .62 + .16 * i, z), (2 * r * (1.05 + .22 * i),) + (.15,) + (2 * r * (1.05 + .22 * i),)) for i, c in enumerate(('#8e2a20', '#1d2f55', '#c08a36', '#35603f'))]
 def model():
     D, I, U = Builder(), Builder(), Builder(); X = IW + DV; Z0, Z1 = -ID - DV, DV; HD = 5.3

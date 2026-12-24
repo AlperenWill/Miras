@@ -89,7 +89,7 @@ def model():
     for i in range(60): x = r.uniform(-60, 60); z = r.uniform(-61, -33); q = r.choice((.4, .6, .9, 1.3)); (float(_patika(np.array(x), np.array(z))[0]) > 3 and not (z < -51.5 and -33 < x < 41)) and kayac(T, 'kayalik', x, z1(x, z) + q * .2, z, q, None, i, 9)
     # Harşena Kalesi: sırt boyunca surlar ve burçlar
     KS = [(x, -150 - 18 * math.sin(x * .02)) for x in range(-120, 121, 12)]
-    for a, b in zip(KS, KS[1:]): M, L = cerceve(a, b); ya, yb = z1(*a), z1(*b); [(U.push(M @ (tr(0, 0, 0) if s > 0 else tr(L, 0, -1.4) @ ry(pi))), duvar(U, 'moloz', L, min(ya, yb) - 6, (lambda x, s=s: (ya + (yb - ya) * (x if s > 0 else L - x) / L) + 5), [], adim=3), U.pop()) for s in (-1, 1)]; [U.box('moloz', ((i + .5) * L / 7, ya + (yb - ya) * (i + .5) / 7 + 5.4, -.4), (L / 13, 1.2, .8)) for i in range(7)]
+    for a, b in zip(KS, KS[1:]): M, L = cerceve(a, b); ya, yb = z1(*a), z1(*b); [(U.push(M @ (tr(0, 0, 0) if s > 0 else tr(L, 0, -1.4) @ ry(pi))), duvar(U, 'moloz', L, min(ya, yb) - 6, (lambda x, s=s: (ya + (yb - ya) * (x if s > 0 else L - x) / L) + 5), [], adim=3), U.pop()) for s in (-1, 1)]; U.push(M); [U.box('moloz', ((i + .5) * L / 7, ya + (yb - ya) * (i + .5) / 7 + 5.4, -.4), (L / 13, 1.2, .8)) for i in range(7)]; U.pop()
     for i, (x, z) in enumerate(KS[::3]): U.lathe('moloz', [(3.6, -8), (3.3, 8 + i % 3), (3.6, 8.2 + i % 3), (3.6, 9.4 + i % 3), (3.0, 9.4 + i % 3), (3.0, 8.6 + i % 3), (0, 8.6 + i % 3)], (x, z1(x, z), z), 16)
     # karşı yaka ve arkadaki kent
     k = 0

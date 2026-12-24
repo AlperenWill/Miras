@@ -37,7 +37,7 @@ def model():
     for s in (-1, 1): K.push(cerceve((s * 3.2, -8.5 if s < 0 else -11.7), (s * 3.2, -11.7 if s < 0 else -8.5))[0]); q = nis_(K, 1.6, .5, 1.6, .8); soge(K, 'fresk-aziz', q, .5); K.face('fresk-aziz', [(q['x0'], .5, -.5)] + [(x, ust(q, x), -.5) for x in kenar(q)] + [(q['x1'], .5, -.5)], toward=V(0, 0, 99)); K.pop()
     # batı: küplü depo + yer altı şehrine inen merdiven
     O.push(YU['w']); girinti(O, 10, 7, 7, 2.9, x0=6.6, ek={'n': [dict(x0=2.2, x1=3.3, y0=0, y1=1.5, b='kemer')]}); girinti(O, 4.0, 5, 6, 2.8, x0=1.4, ek={}); O.pop()
-    [kup(O, x, z, 0, h, h * .4) for x, z, h in ((-9.4, -5.6, 1.3), (-10.6, -5.7, 1.1), (-11.8, -5.6, 1.4), (-13.0, -5.7, 1.0), (-14.2, -5.5, 1.3), (-9.3, .1, 1.0), (-10.5, .0, 1.2), (-13.6, .1, .9))]; O.box('tuf-oda', (-11.6, .25, -5.7), (5.8, .5, .9))
+    [kup(O, x, z, 0, h, h * .4) for x, z, h in ((-9.4, -5.6, 1.3), (-10.6, -5.7, 1.1), (-11.8, -5.6, 1.4), (-13.0, -5.7, 1.0), (-14.2, -5.5, 1.3), (-9.3, .1, 1.0), (-10.5, .0, 1.2), (-13.6, .1, .9))]; O.box('tuf-oda', (-11.6, .25, -5.55), (6.4, .5, 1.2))
     # mutfak: tandır, raf
     O.lathe('seramik', [(.55, 0), (.6, .5), (.42, .55), (.36, .1), (0, .1)], (-12.4, 0, 3.4), 18); O.box('tuf-oda', (-14.3, .4, 4.6), (.8, .8, 2.4)); [kup(O, -14.3, 3.8 + i * .5, .8, .3 + .1 * (i % 2), .14) for i in range(4)]; [O.box('tuf-oda', (-11.6, 1.4, 5.78), (3.2, .08, .5))]; [kup(O, -12.8 + i * .5, 5.75, 1.44, .26 + .06 * (i % 3), .12) for i in range(6)]
     # yer altı: depo arka duvarından batıya kısa geçit, kuzeye inen merdiven, iki alçak oda, değirmen taşı kapı

@@ -23,7 +23,7 @@ const yer: Yer = {
   giris: { kicker: 'Yozgat', title: 'Kerkenes Dağı', intro: 'Taş kuleli kapıdan gir, yanmış kentin sokaklarında yürü, saraya ve tepeye çık.', note: 'Uzaklıklar kısaltıldı: gerçek surlar yaklaşık 7 km. Duvar yükseklikleri, idoller ve harita çizimi temsilîdir.', cta: 'Kente gir' },
   gorev: 'Kentin sekiz durağını gör', son: { title: 'Tepeden kent', text: 'Bir kez kuruldu, bir kez yandı, bir daha oturulmadı. Bu yüzden toprağın altında hâlâ olduğu gibi duruyor.', kal: 'Kentte kal' },
   hava: { sis: '#dcd8c6', yakin: 220, uzak: 3400, pozlama: 1.05 },
-  ufuk: { sirt: [[2100, 170, '#a49d7e']], taban: -4 },
+  ufuk: { sirt: [[2100, 262, '#a49d7e']], taban: -90 },
   insan: [4, 3], ses: { freq: 200, gain: 0.07 },
 };
 export default yer;

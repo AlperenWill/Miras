@@ -63,11 +63,14 @@ export function Terrain({ tier }: { tier: Tier }) {
 }
 /** Uçurum yüzlerinde iri kaya blokları (kayalığın ve kanyonun sert dokusu) */
 export function CliffRocks({ n, m }: { n: number; m: Mats }) {
-  const geo = useMemo(() => { const g = new THREE.IcosahedronGeometry(1, 1), q = g.attributes.position as THREE.BufferAttribute, r = rng(66); for (let i = 0; i < q.count; i++) { const k = 0.75 + r() * 0.5; q.setXYZ(i, q.getX(i) * k, q.getY(i) * k * 0.8, q.getZ(i) * k); } g.computeVertexNormals(); return g; }, []);
+  const geo = useMemo(() => { const g = new THREE.IcosahedronGeometry(1, 1), q = g.attributes.position as THREE.BufferAttribute, r = rng(66), K = new Map<string, number>();
+    for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), id = `${x.toFixed(2)},${y.toFixed(2)},${z.toFixed(2)}`, k = K.get(id) ?? 0.75 + r() * 0.5; K.set(id, k); q.setXYZ(i, x * k, y * k * 0.8, z * k); }   // ortak köşe her üçgende aynı oynar: kaya parçalanmaz
+    g.computeVertexNormals(); return g; }, []);
   const ref = useRef<THREE.InstancedMesh>(null);
   useEffect(() => { const r = rng(12), o = new THREE.Object3D(); let k = 0;
     for (let i = 0; i < n * 30 && k < n; i++) { const x = (r() - 0.5) * 360, z = -150 + r() * 330, gx = terrainY(x + 1, z) - terrainY(x - 1, z), gz = terrainY(x, z + 1) - terrainY(x, z - 1); if (Math.hypot(gx, gz) / 2 < 0.9 || neckW(x, z) > 0.5) continue;
-      o.position.set(x, terrainY(x, z) - 0.6, z); o.rotation.set(r() * 3, r() * 3, r() * 3); const s = 1.5 + r() * 4; o.scale.set(s * (0.8 + r() * 0.6), s * (0.7 + r() * 0.8), s); o.updateMatrix(); ref.current?.setMatrixAt(k++, o.matrix); }
+      const rx = r() * 3, ry = r() * 3, rz = r() * 3, s = 1.5 + r() * 4, g = (s * 0.45 + 0.6) / Math.hypot(gx / 2, 1, gz / 2); o.position.set(x + gx / 2 * g, terrainY(x, z) - g, z + gz / 2 * g); o.rotation.set(rx, ry, rz);   // yamaca dik gömülür
+       o.scale.set(s * (0.8 + r() * 0.6), s * (0.7 + r() * 0.8), s); o.updateMatrix(); ref.current?.setMatrixAt(k++, o.matrix); }
     if (ref.current) { ref.current.count = k; ref.current.instanceMatrix.needsUpdate = true; ref.current.computeBoundingSphere(); } }, [n]);
   return <instancedMesh ref={ref} args={[geo, m.rubble, n]} castShadow receiveShadow />;
 }

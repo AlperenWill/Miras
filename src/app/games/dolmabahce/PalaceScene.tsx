@@ -98,7 +98,7 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
   const cols = useMemo(() => {
     const pts = COLUMNS;
     const shaft = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.42, 0.46, 10.6, 18), M.scag, pts.length), cap = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.62, 0.42, 0.7, 18), gold(), pts.length * 2), M4 = new THREE.Matrix4();
-    pts.forEach(([x, z], i) => { shaft.setMatrixAt(i, M4.makeTranslation(x, 0.5 + 5.3, z)); cap.setMatrixAt(i * 2, M4.makeTranslation(x, 11.15, z)); cap.setMatrixAt(i * 2 + 1, M4.makeTranslation(x, 0.25, z)); });
+    pts.forEach(([x, z], i) => { shaft.setMatrixAt(i, M4.makeTranslation(x, 0.5 + 5.3, z)); cap.setMatrixAt(i * 2, M4.makeTranslation(x, 11.15, z)); cap.setMatrixAt(i * 2 + 1, M4.makeRotationX(Math.PI).setPosition(x, 0.3, z)); });   // kaide: başlığın tersi, geniş ucu yerde
     return { shaft, cap, n: pts.length };
   }, [mu, M.scag]);
   // dairesel delikli tavan halkası (kubbe oturur)
@@ -158,7 +158,7 @@ export function PalaceScene({ plan, reflector }: { plan: Plan; reflector: 'medha
       <Coffers r={me} y={me.h} />
       <Windows side="w" r={me} at={me.x0} count={3} h={5} skip={[5.5, 8.5]} /><Windows side="e" r={me} at={me.x1} count={3} h={5} skip={[3.5, 6.5]} />
       <group position={[me.x0 + 0.08, 0, 7]}>
-        <mesh position={[0, 3.2, 0]} rotation-y={Math.PI / 2}><planeGeometry args={[2.2, 3.4]} /><meshStandardMaterial color="#c8d4dc" metalness={1} roughness={0.04} /></mesh>
+        <mesh position={[0, 3.2, 0]} rotation-y={Math.PI / 2}><circleGeometry args={[1.5, 40]} /><meshStandardMaterial color="#c8d4dc" metalness={1} roughness={0.04} /></mesh>
         <mesh position={[0.05, 3.2, 0]} rotation-y={Math.PI / 2} material={gold()}><torusGeometry args={[1.5, 0.12, 6, 32]} /></mesh>
         <mesh position={[0.35, 0.9, 0]} material={gold()}><boxGeometry args={[0.6, 0.12, 2.4]} /></mesh>
         {[-1, 1].map((s) => <mesh key={s} position={[0.35, 0.45, s * 1]} material={gold()}><cylinderGeometry args={[0.05, 0.08, 0.9, 8]} /></mesh>)}

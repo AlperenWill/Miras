@@ -147,15 +147,42 @@ const GOODS: Record<Trade, { geo: () => THREE.BufferGeometry; colors: string[]; 
   antikaci: { geo: () => new THREE.BoxGeometry(0.22, 0.2, 0.16), colors: ['#5a3a22', '#7a6a4a', '#3a3a30', '#8a7a5a'], per: 6 },
   kumasci: { geo: () => new THREE.CylinderGeometry(0.08, 0.08, 0.7, 10).rotateZ(Math.PI / 2), colors: ['#c23b6b', '#2f8a8a', '#e8c86a', '#5a3a8a', '#e6e0d2', '#b5452f'], per: 9 },
 };
+/** Dükkân içleri: köşedeki dükkânın yan duvarı, dik sokaktaki komşuyla köşegen çizgide buluşur (kutular birbirinin içine girmesin). Taban sokak taşından 2 cm yukarıda */
+function innerGeometry(L: Layout) {
+  const P: number[] = [], N: number[] = [], half = (id: number) => Math.max(...L.edges.filter((e) => e.b >= 0 && (e.a === id || e.b === id)).map((e) => e.w)) / 2, X = SHOP_W / 2 - 0.15, y0 = 0.02, y1 = OPEN_H + 0.2;
+  for (const s of L.shops) {
+    const e = L.edges[s.edge], A = L.nodes[e.a]!, B = L.nodes[e.b]!, t = (s.center[0] - A.x) * s.along[0] + (s.center[1] - A.z) * s.along[1], len = Math.hypot(B.x - A.x, B.z - A.z);
+    const sol = half(e.a) + 0.05 - t, sag = len - half(e.b) - 0.05 - t, D = Math.min(SHOP_D, (sag - sol - 0.5) / 2);   // d derinliğinde yan sınırlar: sol + d, sag − d
+    const p: V2[] = [[-X, 0], [-X, Math.min(D, Math.max(0, -X - sol))], [Math.max(-X, sol + D), D], [Math.min(X, sag - D), D], [X, Math.min(D, Math.max(0, sag - X))], [X, 0]];
+    const W = ([x, d]: V2, y: number) => [s.center[0] + s.along[0] * x + s.normal[0] * (d - SHOP_D / 2), y, s.center[1] + s.along[1] * x + s.normal[1] * (d - SHOP_D / 2)];
+    const tri = (a: number[], b: number[], c: number[], inn: number[]) => { const u = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).cross(new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2])); if (u.lengthSq() < 1e-9) return; const ok = u.x * (inn[0] - a[0]) + u.y * (inn[1] - a[1]) + u.z * (inn[2] - a[2]) > 0; if (!ok) u.negate(); u.normalize(); P.push(...a, ...(ok ? b : c), ...(ok ? c : b)); for (let i = 0; i < 3; i++) N.push(u.x, u.y, u.z); };
+    const o = W([0, 0.6], 1.5);
+    for (let i = 0; i < 5; i++) { const a = W(p[i], y0), b = W(p[i + 1], y0), c = W(p[i + 1], y1), d = W(p[i], y1); tri(a, b, c, o); tri(a, c, d, o); if (i) for (const y of [y0, y1]) tri(W(p[0], y), W(p[i], y), W(p[i + 1], y), o); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return g;
+}
+/** Malın merkezinden altına uzaklığı: tezgâhın üstüne tam otursun */
+const ALT: Partial<Record<Trade, number>> = { kuyumcu: 0.025, baharatci: 0.16, antikaci: 0.1 };
+/** Malların durduğu ahşap: [x, genişlik, alt, üst, ön, arka]; basamaklı tezgâh, askı çubuğu, tabak panosu, lamba teli */
+function woodLayout(trade: Trade): [number, number, number, number, number, number][] {
+  const w = SHOP_W - 0.8;
+  switch (trade) {
+    case 'halici': return [[0, w + 0.2, 2.3, 2.36, 1.57, 1.63]];
+    case 'lambaci': return Array.from({ length: GOODS.lambaci.per }, (_, i) => { const [x, y, d] = goodsLayout('lambaci', i); return [x, 0.015, y, OPEN_H + 0.2, d - 0.007, d + 0.007]; });
+    case 'cinici': return [[0, w, 0, 2.3, 1.22, 1.28]];
+    case 'kumasci': return [[0, 1.5, 0, 0.72, 1.15, 1.9]];
+    default: return [[0, w, 0, 0.92, 0.65, 1.15], [0, w, 0, 1.37, 1.15, 1.65]];
+  }
+}
 /** Mal yerleşimi: dükkânın içinde, vitrine yakın raflarda; her zanaatın kendi düzeni */
-function goodsLayout(trade: Trade, k: number, i: number): [number, number, number, number] {   // x (genişlik), y, derinlik, dönüş
+function goodsLayout(trade: Trade, i: number): [number, number, number, number] {   // x (genişlik), y, derinlik, dönüş
   const w = SHOP_W - 0.8;
   switch (trade) {
     case 'halici': return [-w / 2 + 0.45 + i * 0.9, 1.55, 1.6, 0];
     case 'lambaci': return [-w / 2 + 0.3 + (i % 5) * (w - 0.6) / 4, 2.65 - Math.floor(i / 5) * 0.35 - (i % 2) * 0.18, 0.6 + Math.floor(i / 5) * 0.8, 0];
-    case 'cinici': return [-w / 2 + 0.3 + (i % 4) * (w - 0.6) / 3, 1.3 + Math.floor(i / 4) * 0.55, 2.2, 0];
-    case 'kumasci': return [(i % 3 - 1) * 0.15, 0.8 + Math.floor(i / 3) * 0.2, 1.4 + (i % 3) * 0.1, 0];
-    default: return [-w / 2 + 0.25 + (i % 5) * (w - 0.5) / 4, 0.95 + Math.floor(i / 5) * 0.45 + (k % 3) * 0.02, 0.9 + Math.floor(i / 5) * 0.5, i * 0.7];
+    case 'cinici': return [-w / 2 + 0.3 + (i % 4) * (w - 0.6) / 3, 1.3 + Math.floor(i / 4) * 0.55, 1.2, 0];
+    case 'kumasci': return [(i % 3 - 1) * 0.15, 0.8 + Math.floor(i / 3) * 0.16, 1.35 + (i % 3) * 0.17, 0];
+    default: return [-w / 2 + 0.25 + (i % 5) * (w - 0.5) / 4, 0.92 + Math.floor(i / 5) * 0.45 + (ALT[trade] ?? 0), 0.9 + Math.floor(i / 5) * 0.5, i * 0.7];
   }
 }
 
@@ -171,7 +198,7 @@ export function Architecture({ L, night, hi, lodRadius }: { L: Layout; night: bo
   // dükkân modülleri (instanced)
   const M = useMemo(() => {
     const n = L.shops.length, M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
-    const inner = new THREE.InstancedMesh(new THREE.BoxGeometry(SHOP_W - 0.3, OPEN_H + 0.2, SHOP_D), new THREE.MeshStandardMaterial({ color: '#b98a5a', roughness: 0.9, side: THREE.BackSide, emissive: '#3a2410', emissiveIntensity: night ? 0.05 : 0.6 }), n);
+    const inner = new THREE.Mesh(innerGeometry(L), new THREE.MeshStandardMaterial({ color: '#b98a5a', roughness: 0.9, side: THREE.DoubleSide, emissive: '#3a2410', emissiveIntensity: night ? 0.05 : 0.6 }));
     const pil = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, OPEN_H, 0.5), new THREE.MeshStandardMaterial({ color: '#d8c9a8', roughness: 0.8 }), n + L.edges.length * 2);
     const archG = (() => { const s = new THREE.Shape(), o = (SHOP_W - 0.4) / 2; s.moveTo(-o - 0.2, 0); s.lineTo(o + 0.2, 0); s.lineTo(o + 0.2, 0.95); s.lineTo(-o - 0.2, 0.95); s.lineTo(-o - 0.2, 0); const h = new THREE.Path(); h.moveTo(-o, 0); h.lineTo(o, 0); h.quadraticCurveTo(o, 0.62, 0, 0.72); h.quadraticCurveTo(-o, 0.62, -o, 0); s.holes.push(h); return new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: false, curveSegments: 8 }); })();
     const arch = new THREE.InstancedMesh(archG, new THREE.MeshStandardMaterial({ color: '#a8442e', roughness: 0.7 }), n);
@@ -185,7 +212,6 @@ export function Architecture({ L, night, hi, lodRadius }: { L: Layout; night: bo
     L.shops.forEach((s, i) => {
       const yaw = Math.atan2(s.normal[0], s.normal[1]) + Math.PI, fx = s.center[0] - s.normal[0] * (SHOP_D / 2), fz = s.center[1] - s.normal[1] * (SHOP_D / 2);   // cephe çizgisi
       q.setFromAxisAngle(Y, yaw);
-      inner.setMatrixAt(i, M4.compose(new THREE.Vector3(s.center[0], (OPEN_H + 0.2) / 2, s.center[1]), q, one));
       pil.setMatrixAt(i, M4.compose(new THREE.Vector3(fx + s.along[0] * (SHOP_W / 2), OPEN_H / 2, fz + s.along[1] * (SHOP_W / 2)), q, one));
       arch.setMatrixAt(i, M4.compose(new THREE.Vector3(fx - s.normal[0] * 0.02, OPEN_H - 0.02, fz - s.normal[1] * 0.02), q, one));
       sign.setMatrixAt(i, M4.compose(new THREE.Vector3(fx - s.normal[0] * 0.16, OPEN_H + 0.62, fz - s.normal[1] * 0.16), q, one)); sAttr.setXY(i, i % G.atlas.cols, G.atlas.rows - 1 - Math.floor(i / G.atlas.cols));
@@ -203,20 +229,28 @@ export function Architecture({ L, night, hi, lodRadius }: { L: Layout; night: bo
     const out: { trade: Trade; mesh: THREE.InstancedMesh; owners: number[]; mats: THREE.Matrix4[] }[] = [];
     for (const trade of Object.keys(GOODS) as Trade[]) {
       const spec = GOODS[trade], list = L.shops.filter((s) => s.trade === trade); if (!list.length) continue;
-      const mat = new THREE.MeshStandardMaterial({ roughness: trade === 'kuyumcu' ? 0.25 : 0.7, metalness: trade === 'kuyumcu' || trade === 'bakirci' ? 0.85 : 0, side: trade === 'halici' ? THREE.DoubleSide : THREE.FrontSide, emissive: spec.emissive ? '#ffffff' : '#000000', emissiveIntensity: spec.emissive ? (trade === 'lambaci' ? 0.9 : 0.12) : 0 });
+      const mat = trade === 'lambaci' ? new THREE.MeshBasicMaterial() : new THREE.MeshStandardMaterial({ roughness: trade === 'kuyumcu' ? 0.25 : 0.7, metalness: trade === 'kuyumcu' || trade === 'bakirci' ? 0.85 : 0, side: trade === 'halici' ? THREE.DoubleSide : THREE.FrontSide, emissive: spec.emissive ? '#ffffff' : '#000000', emissiveIntensity: spec.emissive ? 0.12 : 0 });
       const mesh = new THREE.InstancedMesh(spec.geo(), mat, list.length * spec.per), owners: number[] = [], mats: THREE.Matrix4[] = [], c = new THREE.Color(), q = new THREE.Quaternion(), M4 = new THREE.Matrix4();
       let k = 0;
       for (const s of list) {
         const yaw = Math.atan2(s.normal[0], s.normal[1]) + Math.PI, fx = s.center[0] - s.normal[0] * (SHOP_D / 2), fz = s.center[1] - s.normal[1] * (SHOP_D / 2);
         for (let i = 0; i < spec.per; i++) {
-          const [lx, ly, ld, rot] = goodsLayout(trade, s.id, i), p = new THREE.Vector3(fx + s.along[0] * lx + s.normal[0] * ld, ly, fz + s.along[1] * lx + s.normal[1] * ld);
+          const [lx, ly, ld, rot] = goodsLayout(trade, i), p = new THREE.Vector3(fx + s.along[0] * lx + s.normal[0] * ld, ly, fz + s.along[1] * lx + s.normal[1] * ld);
           q.setFromAxisAngle(Y, yaw + rot); const m = M4.compose(p, q, new THREE.Vector3(1, 1, 1)).clone(); mats.push(m); owners.push(s.id); mesh.setMatrixAt(k, m);
           mesh.setColorAt(k, c.set(spec.colors[(s.id * 7 + i * 3) % spec.colors.length])); k++;
         }
       }
-      mesh.count = k; out.push({ trade, mesh, owners, mats });
+      mesh.count = k; mesh.computeBoundingSphere();   // LOD'un sıfırladığı matrislerle hesaplanırsa mallar kırpılıp kayboluyor
+      out.push({ trade, mesh, owners, mats });
     }
     return out;
+  }, [L]);
+  const wood = useMemo(() => {
+    const B = L.shops.flatMap((s) => woodLayout(s.trade).map((b) => ({ s, b }))), M4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#5d3a20', roughness: 0.75 }), B.length);
+    B.forEach(({ s, b: [x, w, y0, y1, d0, d1] }, i) => { const d = (d0 + d1) / 2 - SHOP_D / 2; q.setFromAxisAngle(Y, Math.atan2(s.normal[0], s.normal[1]) + Math.PI);
+      mesh.setMatrixAt(i, M4.compose(new THREE.Vector3(s.center[0] + s.along[0] * x + s.normal[0] * d, (y0 + y1) / 2, s.center[1] + s.along[1] * x + s.normal[1] * d), q, new THREE.Vector3(w, y1 - y0, d1 - d0))); });
+    return mesh;
   }, [L]);
   const { camera } = useThree(), last = useRef(-1), zero = useMemo(() => new THREE.Matrix4().makeScale(0, 0, 0), []);
   useFrame(({ clock }) => {
@@ -230,7 +264,7 @@ export function Architecture({ L, night, hi, lodRadius }: { L: Layout; night: bo
       <mesh rotation-x={-Math.PI / 2} position={[(L.bounds.x0 + L.bounds.x1) / 2, 0, (L.bounds.z0 + L.bounds.z1) / 2]} material={G.floorM} receiveShadow><planeGeometry args={[W, D]} /></mesh>
       <mesh geometry={G.walls} material={G.wallM} />
       <mesh geometry={G.vault} material={vm} />
-      <primitive object={M.inner} /><primitive object={M.pil} /><primitive object={M.arch} /><primitive object={M.sign} />
+      <primitive object={M.inner} /><primitive object={M.pil} /><primitive object={M.arch} /><primitive object={M.sign} /><primitive object={wood} />
       {!night && <primitive object={M.bulbs} />}
       {night && <primitive object={M.shut} />}
       {goods.map((g) => <primitive key={g.trade} object={g.mesh} visible={!night || g.trade === 'lambaci'} />)}

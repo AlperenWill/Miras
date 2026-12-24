@@ -9,7 +9,7 @@ LAMBA = [(8.25, 5, -36.25, 260, W_, .4)] + [(NX, 5.2, z, 250, W_, .4) for z in Z
 A = 2.9; YB = 4.2
 def ic():
     NK = 'img:nakis'; B = Builder(); kp = lambda c, w=1.4, h=2.3, b='kemer': dict(x0=c - w / 2, x1=c + w / 2, y0=0, y1=h, b=b); al = ('cini', 1.1)
-    G = lambda x, z, yan, pan='img:nakis', kub='img:nakis', **k: goz(B, x, z, A, YB, 'siva', kub, yan, .35, yari=(P_ / 2, P_ / 2), pan=pan, kalip='img:nakis', **k)
+    G = lambda x, z, yan, pan='img:nakis', kub='img:nakis', **k: goz(B, x, z, A, YB, 'siva', kub, yan, .35, yari=(P_ / 2, P_ / 2), pan=pan, kalip='img:nakis', kal=.2, **k)
     pen = lambda c, y=1.0, w=1.2, h=1.5: dict(x0=c - w / 2, x1=c + w / 2, y0=y, y1=y + h)
     G(NX, -36.25, {'s': [kp(A)], 'n': [kp(A, 1.5)], 'e': [pen(A)]}, kub='siva')                                        # tilavet odası
     G(NX, ZS[0], {'s': [kp(A, 1.5)], 'n': 'acik', 'e': 'acik', 'w': [kp(A - .4, 1.2, 2.1)]}); G(NX, ZS[1], {'s': 'acik', 'n': 'acik', 'e': 'acik'}); G(NX, ZS[2], {'s': 'acik', 'e': 'acik', 'w': 'acik', 'n': [pen(A)]})
@@ -24,7 +24,7 @@ def ic():
     oda(B, X - 8.75, X + 8.75, Z - 8.75, Z + 8.75, 0, h, 'siva', 'parke', 'siva', W4); [(B.push(cerceve(p, q)[0]), [aydinlik(B, o) for o in W4[k] if o['y0'] > .1], B.pop()) for k, p, q in (('n', (X - 8.75, Z - 8.75), (X + 8.75, Z - 8.75)), ('w', (X - 8.75, Z + 8.75), (X - 8.75, Z - 8.75)))]
     for zz, k in ((-1, 'n'), (1, 's')): pass
     B.lathe('eski-ahsap', [(5.6, .015), (5.5, .02)], (X, 0, Z), 48)
-    for s in (-1, 1): [B.box('cini-mozaik', (X + s * 7.02, 3.2, Z + t * 5.9), (.05, .5, 2.0)) for t in (-1, 1)]                 # ayak kuşakları
+    for s in (-1, 1): [(B.box('cini-mozaik', (X + s * 7.87, 3.2, Z + t * 6.985), (1.72, .5, .05)), B.box('cini-mozaik', (X + s * 6.985, 3.2, Z + t * 7.87), (.05, .5, 1.72))) for t in (-1, 1)]                 # ayak kuşakları
     for (cx, cz, L, yaw) in ((X, Z - 7.9, 14, 0), (X - 7.9, Z, 14, pi / 2)):                                                                 # ahşap mahfiller
         B.push(yercer(cx, cz, yaw)); B.box('ahsap', (0, 3.0, 0), (L, .16, 1.6)); [B.box('eski-ahsap', (q, 1.5, .7), (.16, 3, .16)) for q in np.linspace(-L / 2 + .2, L / 2 - .2, 6)]; B.box('kalem-isi', (0, 2.8, .74), (L, .28, .06)); [B.box('ahsap', (q, 3.55, .74), (.05, .95, .05)) for q in np.arange(-L / 2, L / 2 + .1, .28)]; B.box('ahsap', (0, 4.05, .74), (L, .08, .1)); B.pop()
     B.box('ahsap', (X + 7.6, .55, Z + 4.4), (1.2, 1.1, 1.2)); B.box('ahsap', (X + 7.05, 1.5, Z + 4.4), (.08, .8, 1.2)); merdiven(B, 'ahsap', X + 7.1, X + 8.1, Z + 6.2, Z + 5.0, 0, 1.1)          # na't kürsüsü
@@ -54,6 +54,10 @@ def ic():
     for z in ZS[:3] + [-36.25]: kandillik(B, NX, z, 4.6, .8, 8, 4)
     [kandillik(B, SX, z, 4.4, .7, 8, 4) for z in ZS]; [B.box('kufi', (NX + 2.86, 3.6, -36.25 + q), (.05, .8, 1.3)) for q in (-2, 2)]
     return B
+def davlumbaz(B, x, z):
+    """Kutunun üstüne oturan, tavana daralan ocak davlumbazı"""
+    A = [(x - 1.7, 3.6, z), (x - 1.7, 3.6, z - 1.2), (x + 1.7, 3.6, z - 1.2), (x + 1.7, 3.6, z)]; U = [(x - .8, 4.6, z), (x - .8, 4.6, z - .7), (x + .8, 4.6, z - .7), (x + .8, 4.6, z)]
+    for i, t in enumerate((V(x - 99, 9, z), V(x, 9, z - 99), V(x + 99, 9, z))): B.face('siva', [A[i], A[i + 1], U[i + 1], U[i]], toward=t)
 def hucre():
     """Üç derviş hücresi ve mutfak: içleri"""
     B = Builder()
@@ -64,7 +68,7 @@ def hucre():
         B.box('ahsap', (x - 1.35, .2, z + .3), (.75, .4, 2.4)); B.box(('kirmizi', 'yesil', 'mavi')[i], (x - 1.35, .44, z + .3), (.72, .1, 2.3)); B.box('ahsap', (x + .4, .3, z + 1.1), (.8, .06, .45)); [B.box('ahsap', (x + .4 + s * .32, .15, z + 1.1), (.05, .3, .4)) for s in (-1, 1)]; B.box('krem', (x + .4, .36, z + 1.1), (.5, .05, .34)); [B.lathe('krem', [(.12, 0), (.14, .16), (.1, .34), (0, .36)], (x - 1.55, 1.45 + 0, z - 1.2 + k * .5), 12) for k in range(2)]; B.box('ahsap', (x - 1.6, 1.42, z - .95), (.3, .04, 1.2))
     # matbah-ı şerif: iki ocaklı mutfak
     x0, x1, z0, z1 = 9.05, 22, -8.6, -1; oda(B, x0, x1, z0, z1, 0, 4.6, 'siva', 'doseme', 'ahsap', {'n': [dict(x0=2.15, x1=3.55, y0=0, y1=2.1, b='kemer')] + [dict(x0=q - .05, x1=q + .95, y0=1.1, y1=2.5) for q in (5.4, 8, 10.6)]}); [B.box('eski-ahsap', (x, 4.45, (z0 + z1) / 2), (.22, .28, z1 - z0)) for x in np.arange(x0 + .8, x1, 1.3)]
-    for x in (13, 18): B.box('siva', (x, 3.1, z1 - .6), (3.4, 1.0, 1.2)); B.lathe('siva', [(1.9, 3.4), (.9, 4.6)], (x, 0, z1 - .4), 12); [B.box('kesme', (x + s * 1.55, 1.3, z1 - .5), (.3, 2.6, 1.0)) for s in (-1, 1)]; B.box('kesme', (x, .2, z1 - .55), (2.8, .4, 1.1)); B.face('siyah', [(x - 1.4, .4, z1 - .03), (x + 1.4, .4, z1 - .03), (x + 1.4, 2.6, z1 - .03), (x - 1.4, 2.6, z1 - .03)], toward=V(x, 1, -99)); [B.lathe('bakir', [(0, 0), (.3, .02), (.42, .2), (.4, .5), (.46, .54), (.36, .5), (.3, .12), (0, .1)], (x + q, .42, z1 - .6), 18) for q in (-.65, .55)]
+    for x in (13, 18): B.box('siva', (x, 3.1, z1 - .6), (3.4, 1.0, 1.2)); davlumbaz(B, x, z1); [B.box('kesme', (x + s * 1.55, 1.3, z1 - .5), (.3, 2.6, 1.0)) for s in (-1, 1)]; B.box('kesme', (x, .2, z1 - .55), (2.8, .4, 1.1)); B.face('siyah', [(x - 1.4, .4, z1 - .03), (x + 1.4, .4, z1 - .03), (x + 1.4, 2.6, z1 - .03), (x - 1.4, 2.6, z1 - .03)], toward=V(x, 1, -99)); [B.lathe('bakir', [(0, 0), (.3, .02), (.42, .2), (.4, .5), (.46, .54), (.36, .5), (.3, .12), (0, .1)], (x + q, .42, z1 - .6), 18) for q in (-.65, .55)]
     B.box('ahsap', (11, .06, -5.2), (1.6, .12, 1.6)); B.cyl('demir', (11, .16, -5.2), .02, .1); B.box('kirmizi', (19.8, .05, -6.8), (1.1, .08, 1.4)); [B.lathe('eski-ahsap', [(.55, 0), (.6, .3), (.55, .34), (0, .34)], (x, 0, -6.2), 20) for x in (15, 17.4)]; [[B.lathe('bakir', [(0, .34), (.1, .35), (.16, .42), (.14, .42), (.08, .37), (0, .37)], (x + cos(a) * .36, 0, -6.2 + sin(a) * .36), 10) for a in (0, 1.6, 3.1, 4.7)] for x in (15, 17.4)]
     B.push(tr(11.9 + 0, 0, z0) @ ry(pi)); o = dict(x0=-.7, x1=.7, y0=0, y1=2.1, b='kemer'); soge(B, 'mermer', o, .6, z=.6, esik=False); B.pop(); return B
 def dis():
@@ -80,7 +84,7 @@ def dis():
         Q = [(cx - a, cz + a), (cx + a, cz + a), (cx + a, cz - a), (cx - a, cz - a)]; yuz(Q, y1, {i: [dict(o) for o in O] for i in range(4)}, y0)
     govde(-3.75, -55.75, 9.6, 7.1, 12.6, [w(9.6 + q, 7.9, 1.2, 2.2) for q in (-3.15, 0, 3.15)]); govde(-1.6, -40.4, 6.2, 7.1, 9.8)
     for x, z in ((-12.6, -47), (-12.6, -64.8), (5.0, -64.8)): B.box(KS, (x, 3, z), (2.2, 8.4, 2.6))
-    catiduz(B, 'kursun', 4.4, 18.4, -65.9, -58.8, 7.12) if 0 else catiduz(B, 'kursun', 4.6, 11.5, -65.9, -59, 7.12); catiduz(B, 'kursun', -13.6, -8, -46.95, -46.3, 7.12); catiduz(B, 'kursun', 4.4, 5.0, -59, -32.6, 7.11)
+    catiduz(B, 'kursun', 4.4, 18.4, -65.9, -58.8, 7.12) if 0 else catiduz(B, 'kursun', 5.1, 11.5, -65.9, -59, 7.12); catiduz(B, 'kursun', -13.6, -8, -46.95, -46.3, 7.12); catiduz(B, 'kursun', 4.4, 5.0, -46.9, -32.6, 7.11)
     # Yeşil Kubbe
     B.push(tr(SX, 0, ZS[2])); [(B.push(cerceve(*q)[0]), duvar(B, KS, 6.6, 7.0, 11.4), B.pop()) for q in (((-3.3, 3.3), (3.3, 3.3)), ((3.3, 3.3), (3.3, -3.3)), ((3.3, -3.3), (-3.3, -3.3)), ((-3.3, -3.3), (-3.3, 3.3)))]; catiduz(B, 'kursun', -3.4, 3.4, -3.4, 3.4, 11.4); B.lathe(KS, [(3.9, 11.4), (3.3, 12.2)], (0, 0, 0), 16); B.pop(); dilimli(B, 'cini', SX, ZS[2], 11.8, 18.2, 3.15, 6.2, 16, 6, 'kufi')
     # tilavet cephesi: kapı, levha, geniş ahşap saçak
@@ -121,7 +125,7 @@ def dis():
         for o in O: soveler(B, 'mermer', dict(o, y0=max(0, o['y0'])), .12, .04, alt=False); (pencere(B, o, d=.25, sove=None) if o['y0'] > .1 else (B.face('ahsap', [(o['x0'], 0, -.2), (o['x1'], 0, -.2), (o['x1'], 1.9, -.2), (o['x0'], 1.9, -.2)], toward=V(o['x0'], 1, 99)), soge(B, 'mermer', dict(o, y0=0), .2)))
         B.pop(); [(B.lathe('kursun', [(2.0, 0), (2.0, .3)] + [(1.9 * cos(t), .3 + 1.7 * sin(t)) for t in [k / 8 * pi / 2 for k in range(9)]], (x0 + (i + .5) * L / n, 3.8, -2.3), 24), B.box(KS, (x0 + (i + .15) * L / n, 4.4, -1), (.7, 1.3, .7)), B.lathe(KS, [(.34, 5.0), (.28, 6.8), (.4, 6.9), (.4, 7.05), (0, 7.9)], (x0 + (i + .15) * L / n, 0, -1), 8)) for i in range(n)]
     catiduz(B, 'kursun', -30.6, -1.6, -4.6, 0, 3.82); catiduz(B, 'kursun', -1.6, 1.6, -4.6, 0, 4.4); catiduz(B, 'kursun', 1.6, 9, -4.6, 0, 3.82); B.face('siva', [(-1.6, 2.6, -4.6), (1.6, 2.6, -4.6), (1.6, 4.4, -4.6), (-1.6, 4.4, -4.6)], toward=V(0, 3, -99)) if 0 else (B.push(tr(0, 0, -4.6) @ ry(pi)), duvar(B, 'siva', 3.2, 2.6, 4.4, [dict(x0=-1.6, x1=1.6, y0=2.6, y1=2.6, b='sivri')], x0=-1.6, adim=.4), B.pop())
-    M, L = cerceve((22.6, -9.2), (9, -9.2)); O = [dict(x0=22.6 - 11.9 - .7, x1=22.6 - 11.9 + .7, y0=T, y1=2.1, b='kemer')] + [dict(x0=22.6 - 9 - q - 1, x1=22.6 - 9 - q, y0=1.1, y1=2.5) for q in (5.4, 8, 10.6)]; B.push(M); duvar(B, KS, L, T, 5.2, O); [soveler(B, 'mermer', dict(o, y0=max(0, o['y0'])), .16, .05, alt=False) for o in O]; [soge(B, 'mermer', o, .55) for o in O[1:]]; B.pop()
+    M, L = cerceve((22.6, -9.2), (9, -9.2)); O = [dict(x0=22.6 - 11.9 - .7, x1=22.6 - 11.9 + .7, y0=T, y1=2.1, b='kemer')] + [dict(x0=22.6 - 9 - q - 1, x1=22.6 - 9 - q, y0=1.1, y1=2.5) for q in (5.4, 8, 10.6)]; B.push(M); duvar(B, KS, L, T, 5.2, O); [soveler(B, 'mermer', dict(o, y0=max(0, o['y0'])), .16, .05, alt=False) for o in O]; [soge(B, 'mermer', o, .6) for o in O[1:]]; B.pop()
     for a, b in (((9, -9.2), (9, 0)), ((22.6, 0), (22.6, -9.2))): M, L = cerceve(a, b); B.push(M); duvar(B, KS, L, T, 5.2, []); B.pop()
     M, L = cerceve((9, 0), (22.6, 0)); B.push(M); duvar(B, KS, L, 4.0, 5.2, []); B.pop(); kirma(B, 9, 22.6, -9.2, 0, 5.2, 2.4, .5, mat='kursun'); [(B.box(KS, (x, 7.4, -1.4), (1.3, 3.0, 1.3)), B.lathe(KS, [(.6, 8.9), (.5, 10.6), (.66, 10.7), (.66, 10.9), (0, 12)], (x, 0, -1.4), 8)) for x in (13, 18)]
     # avlu: döşeme, şadırvan, havuz, selsebil, bahçeler
@@ -145,7 +149,7 @@ def araziKes(x, z): return ((x > -30.4) & (x < 29.8) & (z > -46) & (z < 29.5)) |
 ARAZI = dict(cx=0, cz=0, yari=80, R=1000, n=180)
 def model():
     U = Builder(); f = lambda r: (lambda x, z: None if (abs(x) < 72 and -115 < z < 140) else (x, z))(r.uniform(-1, 1) * 380, r.uniform(-380, 400)); kent(U, 170, 5, f, zemin, (3, 6), .85)
-    S = Builder(); mm = 'kesme'                                                                      # Selimiye Camii (16. yüzyıl), sadeleştirilmiş
+    S = Builder(); S.push(tr(0, -.45, 0)); mm = 'kesme'                                                                      # Selimiye Camii (16. yüzyıl), sadeleştirilmiş
     S.box(mm, (0, 5.5, 88), (26, 13, 24)); S.box(mm, (0, 13, 88), (18, 4, 18)); kubbe(S, 'kursun', 0, 88, 15, 7.6, kasnak=2.4, kmat=mm); [kubbe(S, 'kursun', x, 71.5, 7.4, 2.0, kasnak=.4, seg=20) for x in (-10.5, -6.3, -2.1, 2.1, 6.3, 10.5)]; S.box(mm, (0, 6.8, 71.5), (26, 1.2, 5)); [sutun(S, 'mermer', x, 69.4, 0, 6.2, .3, 'mukarnas') for x in np.linspace(-12.4, 12.4, 7)]; [minare(S, mm, x, 76, 0, 32, 1.15, 3.6, 13, serefe=(.7,)) for x in (-15, 15)]
     [[S.box('koyu', (x, y, 75.95), (1.4, 2.4, .1)) for x in (-9, -5.4, 5.4, 9)] for y in (3, 9)]; S.box('koyu', (0, 2.2, 75.95), (2.2, 4.4, .1))
     return {'ic': ic(), 'hucre': hucre(), 'dis': dis(), 'uzak-kent': U, 'uzak-selimiye': S}

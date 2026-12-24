@@ -10,11 +10,10 @@ def ic():
     # duvarlar: altta firuze altıgen çini, üstte mozaik kuşak ve sıva; köşelerde beş üçgenli geçiş
     D = {'w': [yo(6, 5.6, 2.8)], 's': [yo(1.5, 1.2, 2.0), yo(6, 1.3, 2.1), yo(10.6, 1.0, 2.0)], 'n': [yo(1.5, 1.2, 2.0), yo(6, 1.3, 2.1), yo(10.6, 1.0, 2.0)], 'e': [yo(10.8, 1.2, 2.1)]}
     for k, a, b in (('w', (-A, -A), (A, -A)), ('s', (-A, A), (-A, -A)), ('n', (A, -A), (A, A)), ('e', (A, A), (-A, A))):
-        M, L = cerceve(a, b); B.push(M); O = D[k]; k2 = lambda y0, y1: [o for o in O if ust(o, (o['x0'] + o['x1']) / 2) > y0]; alt = 2.5
-        duvar(B, 'cini', L, 0, alt, [dict(o, y1=min(o['y1'], alt), b=o['b'] if o['y1'] + .8 < alt else 'duz') for o in O]); duvar(B, 'cini-mozaik', L, alt, alt + .42, [dict(o, y0=alt, y1=max(alt, o['y1'])) for o in O if ust(o, (o['x0'] + o['x1']) / 2) > alt + .05])
-        duvar(B, 'siva', L, alt + .42, lambda x: Y0 + 0 * x, [dict(o, y0=alt + .42, y1=max(alt + .42, o['y1'])) for o in O if ust(o, (o['x0'] + o['x1']) / 2) > alt + .5])
+        M, L = cerceve(a, b); B.push(M); O = D[k]; alt = 2.5
+        duvar(B, 'cini', L, 0, alt, O); duvar(B, 'cini-mozaik', L, alt, alt + .42, O); duvar(B, 'siva', L, alt + .42, Y0, O)
         orta = 6 * math.tan(pi / 24); q = [(0, Y0, 0), (L, Y0, 0), (L / 2 + orta, Y1, 0), (L / 2 - orta, Y1, 0)]
-        O2 = [o for o in O if ust(o, 6) > Y0]; kx = lambda x: max([Y0] + [ust(dict(o, y1=alt + .42), x) for o in O2 if o['x0'] < x < o['x1']]); duvar(B, 'cini-mozaik' if O2 else 'siva', L, kx, lambda x: Y0 + max(0, min(1, (min(x, L - x)) / (L / 2 - orta))) * (Y1 - Y0), adim=.3)   # alt kenar eyvan kemerini izler
+        O2 = [o for o in O if ust(o, 6) > Y0]; duvar(B, 'cini-mozaik' if O2 else 'siva', L, Y0, lambda x: Y0 + max(0, min(1, (min(x, L - x)) / (L / 2 - orta))) * (Y1 - Y0), O2, adim=.3)   # alt kenar eyvan kemerini izler
         for o in O: soge(B, 'cini' if o['x1'] - o['x0'] > 3 else KS, o, .9, 0, esik=False); soveler(B, 'cini-mozaik' if o['x1'] - o['x0'] > 3 else 'mermer', o, .34 if o['x1'] - o['x0'] > 3 else .16, .04, alt=False)
         B.pop()
     V24 = [(R / cos(pi / 24) * cos(pi / 24 + i * pi / 12), R / cos(pi / 24) * sin(pi / 24 + i * pi / 12)) for i in range(24)]

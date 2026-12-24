@@ -51,6 +51,7 @@ def cami():
     for M, w, h, d in ((tr(0, 0, Z1), 1.9, 2.95, 1.9), (tr(XI, 0, -19.45) @ ry(-pi / 2), 1.7, 2.9, 1.5)):
         B.push(M @ ry(pi)); k = dict(x0=-w / 2, x1=w / 2, y0=0, y1=h); soge(B, KT, k, d, 0); soveler(B, KT, k, .28, .1, 0, alt=False); B.pop()
     B.push(tr(0, 0, Z1 - .02)); [(B.push(tr(s * .93, 0, -.02) @ ry(s * -.12)), B.box('eski-ahsap', (0, 1.45, -.45), (.08, 2.9, .92)), B.pop()) for s in (-1, 1)]; B.pop()
+    yatay(B, 'doseme', [(-.95, Z1), (.95, Z1), (.95, .5), (-.95, .5)], 0); yatay(B, 'doseme', [(XI, -20.3), (XI + 1.55, -20.3), (XI + 1.55, -18.6), (XI, -18.6)], 0)   # geçitlerin döşemesi
     # sütunlar, kemerler, tonozlar
     for i, x in enumerate(SX[1:-1]):
         for j, z in enumerate(SZ[1:-1]): kalin = i in (1, 2) and j in (0, 1, 2, 3) and x > 0; r = .62 if kalin else .48; sutun(B, KT, x, z, 0, 4.9, r, 'mukarnas' if (i + j) % 2 else 'korint', seg=8 if (i + j) % 3 else 12); [B.lathe(KT, [(r * 1.08, y), (r * 1.2, y + .05), (r * 1.08, y + .1)], (x, 0, z), 12) for y in (.7, 3.35)]
@@ -78,7 +79,7 @@ def cami():
     B.lathe(KT, [(3.6, 0), (3.6, 1.2), (1.3, 2.6), (1.3, 3.1)], (0, 11.6, cz), 8, (0, pi / 8, 0), inward=True); B.lathe('isik-beyaz', [(1.3, 0), (0, .02)], (0, 14.6, cz), 8, (0, pi / 8, 0), inward=True)
     B.lathe('doseme', [(1.9, 0), (1.9, .16), (1.6, .16), (1.6, .02), (0, .02)], (0, 0, cz), 8, (0, pi / 8, 0))
     # mihrap: dev palmetler, iç içe nişler
-    B.push(tr(0, 0, ZM + .7)); o, z = kademe(B, KT, 7.0, 9.4, .7, 4.6, 2.2, 3.3, 4, 1.2, boru=.12); apsis(B, KT, 0, .95, 3.0, z=-.7, seg=18); yatay(B, 'doseme', [(-.95 * cos(q), -.7 - .95 * sin(q)) for q in np.linspace(0, pi, 14)], .004)
+    B.push(tr(0, 0, ZM + .7)); o, z = kademe(B, KT, 7.0, 9.4, .7, 4.6, 2.2, 3.3, 4, 1.2, boru=.12); apsis(B, KT, 0, .95, 3.0, z=-.7, seg=18); yatay(B, 'doseme', [(.95, -.5), (-.95, -.5)] + [(-.95 * cos(q), -.7 - .95 * sin(q)) for q in np.linspace(0, pi, 14)], .004)
     for s in (-1, 1):
         for y in (1.4, 3.4, 5.6, 7.7):
             for q in range(5): a = -1.1 + q * .55; B.push(tr(s * 2.95 + sin(a) * .42, y + cos(a) * .5 - .15, .1) @ rz(-a)); B.lathe(KT, [(0, -.4), (.13, -.15), (.16, .1), (0, .42)], (0, 0, 0), 8); B.pop()
@@ -106,7 +107,7 @@ def silme_(B, x, z, y, r0, r1, n=48):   # kubbe eteğindeki taş silme: çember 
     P = lambda r, i, h=0: (x + r * cos(i / n * 2 * pi), y + h, z + r * sin(i / n * 2 * pi))
     for i in range(n): B.face(KT, [P(r0, i), P(r0, i + 1), P(r1, i + 1), P(r1, i)], toward=V(x, -999, z)); B.face(KT, [P(r0, i), P(r0, i + 1), P(r0, i + 1, .2), P(r0, i, .2)], toward=V(x, y, z)); B.face(KT, [P(r0, i, .2), P(r0, i + 1, .2), P(r1, i + 1, .2), P(r1, i, .2)], toward=V(x, 999, z))
 def dam(B, y=11.35):   # düz dam; fenerlik ve kubbelerin altı açık kalır
-    K_ = [(1.2, -52, 3.4), (0, -34.4, 4.95), (0, -19.4, 3.85)]; z = -64
+    K_ = [(1.2, -52, 3.4), (0, -34.4, 4.95), (0, -19.4, 4.3)]; z = -64
     for x, c, r in K_:
         a = r + .05; catiduz(B, 'kursun', -16, 16, z, c - a, y); catiduz(B, 'kursun', -16, x - a, c - a, c + a, y); catiduz(B, 'kursun', x + a, 16, c - a, c + a, y); z = c + a; n = 24
         for i in range(n): P = [(x + r * cos(q), c + r * sin(q)) for q in (i / n * 2 * pi, (i + 1) / n * 2 * pi)]; k = lambda p: (lambda u, v: (x + u * a / max(abs(u), abs(v)), c + v * a / max(abs(u), abs(v))))(p[0] - x, p[1] - c); yatay(B, 'kursun', [P[0], P[1], k(P[1]), k(P[0])], y)

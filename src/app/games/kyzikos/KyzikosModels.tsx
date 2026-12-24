@@ -139,7 +139,7 @@ export function Mound({ m }: { m: Mats }) {
 }
 export function Kiln({ m }: { m: Mats }) {
   const g = useMemo(() => { const [kx, kz] = KILN.c, R = KILN.r, w = new Buf(), rim = new Buf(true); for (let k = 0; k < 32; k++) { const a = (k / 32) * 2 * PI, c = ((k + 1) / 32) * 2 * PI, sq = (q: number): [number, number] => { const s = 2 / max(abs(sin(q)), abs(cos(q))); return [kx + sin(q) * s, kz + cos(q) * s]; }, P = (q: number, d: number, y: number): P3 => [kx + sin(q) * d, y, kz + cos(q) * d], h = (a + c) / 2, n: P3 = [-sin(h), 0, -cos(h)], [ax, az] = sq(a), [cx, cz] = sq(c), p1 = P(c, R + 0.3, 0), p0 = P(a, R + 0.3, 0); rim.tint = [0.95, 0.9, 0.8]; rim.quad([ax, 0, az], [cx, 0, cz], p1, p0, [0, 1, 0], [ax / 2.4, az / 2.4, cx / 2.4, cz / 2.4, p1[0] / 2.4, p1[2] / 2.4, p0[0] / 2.4, p0[2] / 2.4]); const y = 0.2 + 0.12 * n2(k * 0.7, 2); w.quad(P(a, R + 0.42, -0.05), P(c, R + 0.42, -0.05), P(c, R + 0.34, 0.24), P(a, R + 0.34, 0.24), [-n[0], 0, -n[2]], [a, 0, c, 0, c, 0.1, a, 0.1]); w.quad(P(a, R + 0.34, 0.24), P(c, R + 0.34, 0.24), P(c, R, y), P(a, R, y), [0, 1, 0], [a, 0.1, c, 0.1, c, 0.25, a, 0.25]); w.quad(P(a, R, -KILN.depth), P(c, R, -KILN.depth), P(c, R, y), P(a, R, y), n, [a / 1.8, 0, c / 1.8, 0, c / 1.8, 0.9, a / 1.8, 0.9]); } const R2 = rim.geo(), q = R2.attributes.position, L: number[] = [], M: number[] = []; for (let i = 0; i < q.count; i++) { const e = max(abs(q.getX(i) - kx), abs(q.getZ(i) - kz)); L.push(q.getY(i)); M.push(e > 1.99 ? 0 : 0.95, 0, 0); } R2.setAttribute('aL', new THREE.Float32BufferAttribute(L, 1)); R2.setAttribute('aM', new THREE.Float32BufferAttribute(M, 3)); return { w: w.geo(), rim: R2 }; }, []);
-  return <group><mesh geometry={g.w} material={m.moloz} /><mesh geometry={g.rim} material={m.zemin} /><mesh position={[KILN.c[0], -KILN.depth, KILN.c[1]]} rotation-x={-PI / 2}><circleGeometry args={[KILN.r, 28]} /><meshStandardMaterial color="#b9b2a4" roughness={1} /></mesh></group>;
+  return <group><mesh geometry={g.w} material={m.moloz} /><mesh geometry={g.rim} material={m.zemin} /><mesh position={[KILN.c[0], -KILN.depth, KILN.c[1]]} rotation-x={-PI / 2}><circleGeometry args={[KILN.r, 28]} /><meshStandardMaterial color="#6b6252" roughness={1} /></mesh></group>;
 }
 
 /* ===================== mermer parçalar ===================== */
@@ -175,7 +175,7 @@ export function Marbles({ m }: { m: Mats }) {
   return <group>
     {[L.a, L.b, L.c].map((l, i) => <Inst key={i} geo={g.blok[i]} mat={m.mermer} list={l} />)}<Inst geo={g.drum} mat={m.mermer} list={L.drum} /><Inst geo={g.pan} mat={m.silme} list={L.pan} />
     <mesh geometry={g.cap} material={m.mermerCift} position={[cx - 0.15, y + 2.34, cz]} rotation={[PI + 0.13, 0.5, 0.17]} />
-    <mesh position={[cx, y - 0.42, cz]} material={m.yigin}><sphereGeometry args={[2.3, 24, 10, 0, PI * 2, 0, 0.75]} /></mesh>
+    <mesh position={[cx, y - 1.8, cz]} material={m.yigin}><sphereGeometry args={[2.3, 24, 10, 0, PI * 2, 0, 0.75]} /></mesh>
     <group position={[dx, terrainY(dx, dz), dz]} rotation-y={0.35}><mesh geometry={g.big} material={m.mermer} position={[-1.15, 0.98, 0]} rotation={[0, 0, -PI / 2]} /></group>
     <mesh geometry={g.kaide} material={m.mermer} position={[lx, terrainY(lx, lz) + 0.72, lz]} scale={[2.3, 1.5, 1.05]} /><mesh geometry={g.lion} material={m.mermerCift} position={[lx, terrainY(lx, lz) + 0.92, lz - 0.62]} scale={0.44} /><mesh material={m.kara} position={[lx, terrainY(lx, lz) + 0.73, lz - 0.92]} scale={[0.09, 0.045, 0.06]}><sphereGeometry args={[1, 12, 8]} /></mesh>
   </group>;

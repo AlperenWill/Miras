@@ -92,7 +92,7 @@ def uzak():
             x, z = q.uniform(-300, 300), 108 + 230 * q.random() ** 1.4
             if z1(x, z) < 90 and float(kiyi(np.array(x), np.array(z))) > 9: return x, z
         return 0, 240
-    kent(U, 420, 6, yr, zemin, (2, 6), .3, ('krem', 'siva', boya('#e6cda0'), boya('#dfe5e2'), boya('#e2b9a0'), 'gri')); [tekne(U, *q, .15, 9, c, False, True) for q, c in (((-70, 60, 2.2), '#2f6f8f'), ((66, 66, .4), '#a63a2f'), ((-110, -10, 1), '#e6e2d6'), ((130, -30, 2.6), '#3f7d53'))]; bayrak(U, 24, 30, -104, 12, 7.5); return U
+    kent(U, 420, 6, yr, zemin, (2, 6), .3, ('krem', 'siva', boya('#e6cda0'), boya('#dfe5e2'), boya('#e2b9a0'), 'gri')); [tekne(U, *q, .15, 9, c, False, True) for q, c in (((-70, 60, 2.2), '#2f6f8f'), ((66, 66, .4), '#a63a2f'), ((-110, -10, 1), '#e6e2d6'), ((130, -30, 2.6), '#3f7d53'))]; bayrak(U, 24, z1(24, -104) - .3, -104, 14, 7.5); return U
 def model(): return {'sur': sur(), 'ev': evler(), 'ic': ic(), 'kiyi': kiyi_(), 'yol': yol(), 'uzak-kent': uzak()}
 def serp(r):
     L = []; ac = lambda x, z: float(yolu(np.array(x), np.array(z))); L += [(11, -4.6, 9, 8, .9), (12, 5.6, 20, 7, .9), (14, -36, 12, 8, .9), (14, 36, 2, 7, .9), (4, -5.4, -11, 6, 1), (11, 13, -47, 7, .9)]

@@ -67,7 +67,7 @@ export function House({ m, tier }: { m: Mats; tier: Tier }) {
   const roof = useMemo(() => { const B = HOUSE, t = WALL_T, w = B.x1 - B.x0 + 2 * t + 3.6, d = B.z1 - B.z0 + 2 * t + 3.6, g = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1); g.rotateY(Math.PI / 4); g.translate(0, 0.5, 0); g.scale(w, 3.4, d); return g; }, []);
   const interior = useMemo(() => { const p: Parts = [], q: Parts = [], dk: Parts = [];
     // vitrinler: ahşap gövde + cam kapak
-    for (const c of CASES) { const cx = (c.x0 + c.x1) / 2, cz = (c.z0 + c.z1) / 2, w = c.x1 - c.x0, d = c.z1 - c.z0; p.push(bx(w, 0.9, d, 1.5).translate(cx, F + 0.45, cz)); q.push(new THREE.BoxGeometry(w - 0.1, 1.2, d - 0.1).translate(cx, F + 1.5, cz)); p.push(bx(w, 0.06, d, 1).translate(cx, F + 2.13, cz)); }
+    for (const c of CASES) { const cx = (c.x0 + c.x1) / 2, cz = (c.z0 + c.z1) / 2, w = c.x1 - c.x0, d = c.z1 - c.z0; p.push(bx(w, 0.9, d, 1.5).translate(cx, F + 0.45, cz)); q.push(new THREE.BoxGeometry(w - 0.1, 1.2, d - 0.1).translate(cx, F + 1.5, cz)); p.push(bx(w, 0.06, d, 1).translate(cx, F + 2.13, cz)); for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.push(bx(0.06, 1.2, 0.06, 1).translate(cx + sx * (w / 2 - 0.03), F + 1.5, cz + sz * (d / 2 - 0.03))); }
     // merdiven: iki yan tahta (eğik), basamaklar ve korkuluk; üst kata (tavandaki açıklığa) çıkar
     const S = STAIRS, n = 9, rise = H1 / n, run = (S.z1 - S.z0) / n, sw = S.x1 - S.x0;
     for (let i = 0; i < n; i++) { const z = S.z1 - (i + 0.5) * run; p.push(bx(sw - 0.3, 0.06, run + 0.05, 1).translate((S.x0 + S.x1) / 2, F + (i + 1) * rise, z)); p.push(bx(sw - 0.3, rise, 0.04, 1).translate((S.x0 + S.x1) / 2, F + (i + 0.5) * rise, z + run / 2)); }

@@ -18,16 +18,16 @@ def _sil(x, y, z, r, g, b):
     s = np.zeros(len(x), bool); P = np.stack([x, y, z, np.ones_like(x)])
     for ad, *_ in KY: u, v, w, _ = np.linalg.inv(YM[ad]) @ P; s |= (np.abs(u) < 1.62) & (v > -.05) & (v < 3.5) & (w > -1.5) & (w < (2.7 if ad in ('yemekhane', 'yilanli') else 1.0)); g, h = dict(yemekhane=(2.7, 3.2), yilanli=(2.4, 4.4)).get(ad, (4.6, 5.8)); s |= (np.abs(u) < g) & (v > -.4) & (v < h) & (w > -12.2) & (w < -1.4)   # yalnız odanın içi: üstteki kaya kesilmesin
     return s
-_satis = lambda x, y, z: (x > -85) & (x < -77) & (z > 14.2) & (z < 19.6) & (y > .95) | (x > -81) & (x < -73.5) & (z > 17) & (z < 28) & (y > .75)   # taramada erimiş görünen çadır ve satış arabası
+_satis = lambda x, y, z: (x > -84.4) & (x < -76) & (z > 14.4) & (z < 20) | (x > -81) & (x < -72) & (z > 17) & (z < 35.5) | (x > -86) & (x < -73.6) & (z > 2.6 - 1.0625 * (x + 75)) & (z < 14.6)   # taramada erimiş görünen çadır, satış arabası ve duvar dibindeki tezgâhlar: zemine bastırılır
 _M = [[1, 0, 0, -64.17], [0, 1, 0, -42], [0, 0, 1, -1184.51], [0, 0, 0, 1]]
-TARAMA_KUR = dict(vadiA=dict(M=_M, ucgen=110000, doku=4096, mesafe=.3, sil=lambda x, y, z, r, g, b: _sil(x, y, z, r, g, b) | (x > 0) | _satis(x, y, z)), vadiB=dict(M=_M, ucgen=110000, doku=4096, mesafe=.3, sil=lambda x, y, z, r, g, b: _sil(x, y, z, r, g, b) | (x <= 0)),
+TARAMA_KUR = dict(vadiA=dict(M=_M, ucgen=110000, doku=4096, mesafe=.3, sil=lambda x, y, z, r, g, b: _sil(x, y, z, r, g, b) | (x > 0), yassi=_satis), vadiB=dict(M=_M, ucgen=110000, doku=4096, mesafe=.3, sil=lambda x, y, z, r, g, b: _sil(x, y, z, r, g, b) | (x <= 0)),
     meryem=dict(M=(YM['meryem'] @ tr(.85, -.14, -G_ - 2.45) @ np.diag([K_, K_, K_, 1])).tolist(), ucgen=90000, doku=4096, mesafe=.05, kirinti=200, sil=lambda x, y, z, r, g, b: (lambda u, v, w: ((np.abs(u) < .62) & (v < 2.0) & (v > -.05) & (w > -G_ - .9)) | (w > -G_ + .15) | (v < -.6))(*(np.linalg.inv(YM['meryem']) @ np.stack([x, y, z, np.ones_like(x)]))[:3])))
 def egim(x, z):   # taramanın dik yüzleri: arazi oralarda aşağıda kalır, oyuklardan taşmaz
     i, j = np.clip(((x - _x0) / _s).astype(int), 2, _F.shape[1] - 3), np.clip(((z - _z0) / _s).astype(int), 2, _F.shape[0] - 3); return _E[j, i]
 def zemin(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float); a, b = (x - _x0) / _s, (z - _z0) / _s; i, j = np.clip(np.floor(a).astype(int), 0, _F.shape[1] - 2), np.clip(np.floor(b).astype(int), 0, _F.shape[0] - 2); u, v = np.clip(a - i, 0, 1), np.clip(b - j, 0, 1); q = lambda F: F[j, i] * (1 - u) * (1 - v) + F[j, i + 1] * u * (1 - v) + F[j + 1, i] * (1 - u) * v + F[j + 1, i + 1] * u * v
     d = np.maximum(np.abs(x - 17) - 150, np.abs(z - 5) - 140); k = yumusak(d / 45); uz = np.hypot(x, z); tepe = 6 + 26 * fgur(x * .0052, z * .0052, 0, 3) + 9 * np.abs(fgur(x * .017, z * .017, 0, 5)) + 90 * yumusak((uz - 700) / 1200) * (.6 + .6 * fgur(x * .0015, z * .0015, 0, 8))
-    h = q(_F) - .35 - 2.6 * q(_I.astype(float)); m = yumusak((np.maximum(np.abs(x - 17) - 128, np.abs(z - 5) - 118)) / 25); ic = yumusak(-d / 12); h = np.where((x > -87) & (x < -72) & (z > 13) & (z < 29), np.minimum(h, .62 - .055 * (z - 14)), h); h = h - 1.6 * ic * yumusak((egim(x, z) - .5) / .6); return h * (1 - k) + tepe * k + m * (1 - k) * 2.2 * fgur(x * .05, z * .05, 0, 5)
+    h = q(_F) - .35 - 2.6 * q(_I.astype(float)); m = yumusak((np.maximum(np.abs(x - 17) - 128, np.abs(z - 5) - 118)) / 25); ic = yumusak(-d / 12); h = h - 1.6 * ic * yumusak((egim(x, z) - .5) / .6); return h * (1 - k) + tepe * k + m * (1 - k) * 2.2 * fgur(x * .05, z * .05, 0, 5)
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 def araziKes(x, z):   # kaya kiliselerin içinden geçen arazi hücreleri
     s = np.zeros(np.shape(x), bool); h = zemin(x, z)
@@ -43,7 +43,8 @@ def balon(U, x, y, z, r, a, b):
     for i in range(n):
         for s, t in zip(T_, T_[1:]): U.face(a if (i // 2) % 2 else b, [P(i, s), P(i + 1, s), P(i + 1, t), P(i, t)], out=V(x, y, z), smooth=True)
     U.box('eski-ahsap', (x, y - r * 1.95, z), (1.6, 1.2, 1.6)); [U.tube('koyu', [(x + sx * .75, y - r * 1.95 + .6, z + sz * .75), (x + sx * r * .16, y - r * 1.4, z + sz * r * .16)], .04, 4) for sx in (-1, 1) for sz in (-1, 1)]
-KAYA = boya('#bdb2a8', 'siva')   # yontulmuş cepheler taramadaki gri tüfün renginde
+KAYA = boya('#b3aca6', 'siva')   # yontulmuş cepheler taramadaki gri tüfün renginde
+ACIK = boya('#cfc4b4', 'siva')   # Meryem Ana taramasının sıva rengi: kesik kenarın arkası sırıtmasın
 KOYU = boya('#85807d', 'siva')   # yemekhanenin çevresindeki kaya daha koyu
 def model():
     A, B, U, P = Builder(), Builder(), Builder(), Builder()
@@ -54,7 +55,7 @@ def model():
         C.push(tr(0, 0, -G_))
         if ad == 'yemekhane': yemekhane(C)
         elif ad == 'yilanli': kilise1(C, 3.4, 7.4, 2.3)
-        elif ad == 'meryem': oda(C, -2.7, 4.7, -9.5, 0, 0, 5.4, 'tuf-oda', 'tuf-oda', 'tuf-oda', {'s': [dict(x0=4.7 - .55, x1=4.7 + .55, y0=0, y1=1.4, b='kemer')]})
+        elif ad == 'meryem': oda(C, -2.7, 4.7, -9.5, 0, 0, 5.4, ACIK, ACIK, ACIK, {'s': [dict(x0=4.7 - .55, x1=4.7 + .55, y0=0, y1=1.4, b='kemer')]})
         else: C.push(tr(0, 0, -3.75)); kilise4(C, *(('fresk-asi',) * 3 if ad == 'barbara' else ())); C.pop()
         C.pop(); C.pop()
     r = random.Random(8); R_ = ['b-kirmizi', 'b-sari', 'b-mavi', 'b-krem', 'b-yesil', 'b-mor']

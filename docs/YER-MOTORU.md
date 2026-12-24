@@ -7,7 +7,7 @@
 1. `scripts/yer_ozel_doku.py YER CALISMA`: yalnız o yere ait resimler (`img:` malzemeleri). Aynı adda işlev yoksa atlanır.
 2. `scripts/blender/yer_tarama.py`: varsa taramayı yerleştirir, keser, küçültür. Lisans kuralı: `docs/TARAMALAR.md`.
 3. `scripts/blender/yer_pisir.py YER CALISMA public/yer/doku tam`: modeli kurar; ışık haritasını, araziyi, ağaçları, yürüme haritasını ve krokiyi üretir.
-4. `scripts/yer_paket.py YER CALISMA`: sonucu `public/yer/<id>/` klasörüne sıkıştırır. Ardından `scripts/yer_kucuk.py <id>` ışık haritasının yarı boyunu yazar (orta ve düşük kalite bunu kullanır).
+4. `scripts/yer_paket.py YER CALISMA`: sonucu `public/yer/<id>/` klasörüne sıkıştırır. Ardından `scripts/yer_kucuk.py <id>` ışık haritasının yarı boyunu yazar (orta ve düşük kalite bunu kullanır). Komutlar depo kökünden çalıştırılır.
 
 `taslak` hızlı deneme ışığıdır. `nav` yalnız araziyi, ağaçları, yürüme haritasını ve krokiyi yeniler. `bak` belirli noktalardan görüntü alır. `CALISMA` depo dışında bir klasördür.
 
@@ -22,6 +22,11 @@ Sık yapılan hatalar:
 - Üst üste binen yüzler siyah çıkar; birini 2–4 cm öne al.
 - Kapı 1,1 m'den darsa oyuncu geçemeyebilir. Basamak en çok 46 cm, geçiş yüksekliği en az 1,72 m olmalı.
 - Lamba duvarın içinde ya da odanın dışında kalırsa oda siyah olur.
+- Aynı düzlemde farklı malzemeli iki yüz titrer. Kalan küçük çakışmaları `yer_kit.ayir()` pişirmeden önce ayırır.
+- Kubbe ya da yarım kubbe ile altındaki açıklık aynı sayıda kirişe (`k`) bölünmeli; bölünmezse arada ince gök çizgisi görünür.
+- `B.push(...)` satırındaki `B.pop()` yorumun arkasında kalırsa sonraki bütün parçalar havaya kayar. `push` dışında, yerel ölçüyle çizilen parça da öyle. `scripts/blender/yer_denetle.py YER` ikisini de bulur; pişirmeden önce çalıştır.
+- Arazi işlevi uzakta hem yükselirken hem alçalırken sınırlanmalı. `yer.ts` içindeki `ufuk.taban` o uzaklıktaki araziden aşağıda olmalı; değilse ufukta beyaz şerit çıkar.
+- Işık haritasının yerleşimini `yer_pisir.py` içindeki `yerlestir()` yapar: aynı düzlemde bitişik yüzler tek adadır, küçük ve ince yüzler 4×4 piksellik gözelere iner. Günlükteki “piksel/m” değeri 5'in altındaysa duvarda leke görünür.
 - Işık haritası `SCALE = 2` ile saklanır; `YerSahne.tsx` içindeki `LIGHT_SCALE` aynı olmalıdır.
 
 ## Metin dosyası
@@ -43,3 +48,11 @@ Bir durağa `etkinlik` bileşeni verilirse bilgi kartının içinde küçük bir
 Yürüme yüzeyi modelden çıkarılmış haritadır (`nav.bin`, 20 cm ızgara, birden çok kat). Bu yüzden kapı, merdiven ve kat geçişi kararmadan çalışır. Yaklaşınca “İncele … E” istemi çıkar; kart ancak basınca açılır. M krokiyi açar. Telefonda joystick ve dokunma vardır; kare hızı düşerse kalite kendiliğinden iner.
 
 Gerçek telefonda ve Quest'te kare hızı ölçülmedi.
+
+## Sık çıkan model hataları
+
+- **Aynı düzlemde iki yüz:** Titreşmeyi motor önler (`YerSahne.tsx`, `GERI` ve `KATLAR`): süs öğesi önde, duvar taşı arkada, sırtı dönük yüz en arkada çizilir. Bu yalnız birkaç milimetreyi çözer. Duvarda açılan boşluğun iki yüzünde de aynı ölçüde olması gerekir; yoksa arkadaki siyah yüz görünür.
+- **Kaya (`kayac`):** Alt yarısı toprağa inen etektir. Merkezi zeminin çok üstüne koyma. Çalı için malzeme `yesil` verilir, o yuvarlak kalır.
+- **İri taş sırası (`iritas`):** Zemini `(x, z)` işlevi olarak ver; en alt sıra taşın köşelerindeki en alçak zemine iner. Düz zemin sayısı verilecekse `kok` ile kaç metre ineceğini yaz.
+- **Döşeme parçaları:** Komşu iki parçanın kenarı aynı sayı olmalı. 2 cm'lik aralıktan bile çimen görünür.
+- **Yamaçtan inen su:** Eğim 0,06'yı geçince yüzey kendiliğinden köpüklü akar.

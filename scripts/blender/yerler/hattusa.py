@@ -30,7 +30,7 @@ def kapi_(B, mat, der, tepe, ustx, ust_ok, kemerli=True, yuks=2.1):
     for s in (-1, 1):
         for z in (der / 2, -der / 2):
             Y_ = [0, .8, 1.6, 2.4, 3.0, tepe]; P = [(s * (e(y) + (.5 if y == 0 and 0 else 0)), y - .3 if y == 0 else y) for y in Y_] + [(s * 2.9, tepe * .96), (s * 3.0, -.3)]; kesit(B, mat, P, z - .55, z + .55)
-        x0, x1 = s * 2.9, s * 9.5; iri = lambda a, b, h, t: iritas(B, mat, a, b, h, 1.3, t, 0, 3, 1.6, .5); iri((x0, der / 2 + .2), (x1, der / 2 + .2), yuks, 3 + s); iri((x0, -der / 2 - .2), (x1, -der / 2 - .2), yuks, 5 + s); iri((s * 9.2, -der / 2), (s * 9.2, der / 2), yuks * .8, 7 + s); iri((s * 3.2, -der / 2 + .6), (s * 3.2, der / 2 - .6), yuks, 9 + s)
+        x0, x1 = s * 2.9, s * 9.5; iri = lambda a, b, h, t: iritas(B, mat, a, b, h, 1.3, t, 0, 3, 1.6, .5, 1.6); iri((x0, der / 2 + .2), (x1, der / 2 + .2), yuks, 3 + s); iri((x0, -der / 2 - .2), (x1, -der / 2 - .2), yuks, 5 + s); iri((s * 9.2, -der / 2), (s * 9.2, der / 2), yuks * .8, 7 + s); iri((s * 3.2, -der / 2 + .6), (s * 3.2, der / 2 - .6), yuks, 9 + s)
         B.box('tas', (s * 5.6, -1.52, 0), (8.0, 3.0, der + 1.4))   # temel: yamaçta duvar havada kalmasın
         B.box('toprak', (s * 6.2, yuks * .25, 0), (5.6, yuks * .6, der - .4))
     B.box('doseme', (0, -.48, 0), (3.4, 1.0, der + 1.6))
@@ -41,7 +41,7 @@ def kapilar():
     koy(B, A2); kapi_(B, 'tas', 9, 4.2, 0, True, yuks=2.4); B.push(tr(-2.45, .25, -3.93 - 1.13) @ ry(pi)); B.pop(); B.push(tr(1.55, .35, -3.0) @ ry(-pi / 2)); B.pop()
     # tanrı kabartması iç geçidin kente bakan yüzünde
     B.push(tr(2.5, .25, -5.08) @ ry(pi)); B.box('tas', (0, 1.35, -.06), (1.25, 2.9, .1)); kabart(B, 'tas', 1.2, 2.45, 60, 118, SAVASCI, uv=1); B.pop(); B.pop()
-    koy(B, 0); kapi_(B, 'tas', 8, 3.0, 0, True, yuks=1.5); [(B.push(tr(s * 2.3, 0, -4.58) @ ry(pi)), sfenks(B, 'tas'), B.pop()) for s in (-1, 1)]; B.pop()
+    koy(B, 0); kapi_(B, 'tas', 8, 3.0, 0, True, yuks=1.5); [(B.push(tr(s * 2.3, 0, -4.58) @ ry(pi)), sfenks(B, 'tas'), B.box('tas', (0, -1.5, .22), (1.44, 3.0, 1.06)), B.pop()) for s in (-1, 1)]; B.pop()
     # sur kalıntısı: yay boyunca çift sıra taş, kule çıkmaları
     n = 60; TH = [-1.95 + 3.9 * i / n for i in range(n + 1)]
     for i, (a, b) in enumerate(zip(TH, TH[1:])):
