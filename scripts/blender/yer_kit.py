@@ -409,7 +409,7 @@ def aydinlik(B, o, d=.34, bol=2, kasa='ahsap'):
     """İçeriden bakılan pencere: pervaz, gün ışığı, kayıtlar"""
     soge(B, 'siva', o, d); K = kenar(o); B.face('isik-beyaz', [(o['x0'], o['y0'], -d)] + [(x, ust(o, x), -d) for x in K] + [(o['x1'], o['y0'], -d)], toward=V((o['x0'] + o['x1']) / 2, o['y0'], 99)); w, h = o['x1'] - o['x0'], o['y1'] - o['y0']
     [B.box(kasa, (o['x0'] + w * i / bol, o['y0'] + h / 2, -d + .04), (.05, h, .05)) for i in range(bol + 1)]; n = max(2, round(h / .6)); [B.box(kasa, ((o['x0'] + o['x1']) / 2, o['y0'] + h * i / n, -d + .04), (w, .05, .05)) for i in range(n + 1)]
-def goz(B, cx, cz, a, y, ic='siva', kub='siva', yan={}, d=.35, dis='kursun', kasnak=.6, y0=0, yari=None, seg=40, pan=None, kmat=None, alem=True, kalip='siva', alt=None):
+def goz(B, cx, cz, a, y, ic='siva', kub='siva', yan={}, d=.35, dis='kursun', kasnak=.6, y0=0, yari=None, seg=40, pan=None, kmat=None, alem=True, kalip='siva', alt=None, kal=.35):
     """Pandantifli kubbeyle örtülü kare göz (yarı kenar a, kemer üzengisi y; kubbe eteği y + a). yan[n|s|w|e]: 'acik' = komşu göze kemerle açık, liste = açıklıklı duvar, yok = sağır duvar.
     alt: (malzeme, yükseklik) duvar eteği kaplaması"""
     for k, p, q in (('n', (cx - a, cz - a), (cx + a, cz - a)), ('s', (cx + a, cz + a), (cx - a, cz + a)), ('w', (cx - a, cz + a), (cx - a, cz - a)), ('e', (cx + a, cz - a), (cx + a, cz + a))):
@@ -421,7 +421,7 @@ def goz(B, cx, cz, a, y, ic='siva', kub='siva', yan={}, d=.35, dis='kursun', kas
             else: duvar(B, ic, L, y0, f, O, adim=a / 7)
             [aydinlik(B, o) for o in O if o['y0'] > y0 + .1]
         B.pop()
-    pandantif(B, pan or ic, cx, cz, y, a); kubbe(B, dis, cx, cz, y + a, a, ic=kub, kasnak=kasnak, kmat=kmat, seg=seg, alem=alem)
+    pandantif(B, pan or ic, cx, cz, y, a); kubbe(B, dis, cx, cz, y + a, a, ic=kub, kasnak=kasnak, kmat=kmat, seg=seg, alem=alem, kal=kal)
     if yari: damgoz(B, dis, cx, cz, yari[0], yari[1], a + .3, y + a + .02)
 def dilimli(B, mat, x, z, y0, y1, R, h, n=16, k=6, kusak=None):
     """Dilimli yüksek kasnak ve dilimli külah"""
