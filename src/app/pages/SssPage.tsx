@@ -5,35 +5,34 @@ import { OKUL } from '../lib/okul';
 
 const YER = NORMAL_PLAYABLES.length, IL = new Set(NORMAL_PLAYABLES.map((p) => p.province)).size, VR = new Set(PLAYABLES.filter((p) => p.vr).map((p) => p.id.replace(/-vr$/, ''))).size;
 
-/** Tarih: aracın projede ilk kullanıldığı ay (başlangıç: Eylül 2026, proje sahibinin bilgisi) */
-const ARACLAR: [ad: string, is: string, surum: string, tarih: string][] = [
-  ['TypeScript', 'programlama dili', '5.6.3', 'Eylül 2026'],
-  ['React', 'arayüz', '18.3.1', 'Eylül 2026'],
-  ['Three.js', '3B grafik', '0.169', 'Eylül 2026'],
-  ['React Three Fiber / Drei', '3B sahneler', '8.17.10 / 9.114.0', 'Eylül 2026'],
-  ['Zustand', 'oyun durumu', '4.5.5', 'Eylül 2026'],
-  ['Vite', 'derleme', '5.4.10', 'Eylül 2026'],
-  ['Vitest', 'otomatik test', '2.1.4', 'Eylül 2026'],
-  ['Tailwind CSS', 'görünüm', '3.4.14', 'Eylül 2026'],
-  ['React Router', 'sayfa geçişleri', '6.28.0', 'Eylül 2026'],
-  ['Blender', '3B modelleme', '5.3.1', 'Aralık 2026'],
-  ['Python', 'Blender betikleri', '3.13', 'Aralık 2026'],
-  ['Firebase Firestore', 'yorumlar ve gezginler', 'bulut', 'Aralık 2026'],
-  ['GitHub', 'kod deposu', 'bulut', 'Kasım 2026'],
-  ['Claude Code', 'yapay zekâ destekli kodlama', 'bulut', 'Eylül 2026'],
-  ['Vercel', 'yayın', 'bulut', 'Eylül 2026'],
+const ARACLAR: [ad: string, is: string, surum: string][] = [
+  ['TypeScript', 'programlama dili', '5.6.3'],
+  ['React', 'arayüz', '18.3.1'],
+  ['Three.js', '3B grafik', '0.169'],
+  ['React Three Fiber / Drei', '3B sahneler', '8.17.10 / 9.114.0'],
+  ['Zustand', 'oyun durumu', '4.5.5'],
+  ['Vite', 'derleme', '5.4.10'],
+  ['Vitest', 'otomatik test', '2.1.4'],
+  ['Tailwind CSS', 'görünüm', '3.4.14'],
+  ['React Router', 'sayfa geçişleri', '6.28.0'],
+  ['Blender', '3B modelleme', '5.3.1'],
+  ['Python', 'Blender betikleri', '3.13'],
+  ['Firebase Firestore', 'yorumlar ve gezginler', 'bulut'],
+  ['GitHub', 'kod deposu', 'bulut'],
+  ['Claude Code', 'yapay zekâ destekli kodlama', 'bulut'],
+  ['Vercel', 'yayın', 'bulut'],
 ];
 const UNESCO = ['İstanbul’un Tarihî Alanları', 'Cumalıkızık', 'Troya', 'Kapadokya', 'Çatalhöyük', 'Divriği', 'Afrodisias', 'Bergama', 'Efes', 'Pamukkale', 'Nemrut', 'Ani', 'Hattuşa', 'Mahmut Bey Camii', 'Diyarbakır Surları', 'Arslantepe', 'Safranbolu', 'Selimiye'];
 const bag = 'font-medium text-brand underline';
 
 const SORULAR: { s: string; c: React.ReactNode }[] = [
   { s: 'Koca Anadolu’yu tarayıcıya sığdıran bu projeyi kim yaptı?', c: <p><strong className="text-ink">{OKUL}</strong> yaptı! Rize’den yola çıktık, {IL} ilde {YER} tarihî yeri 3 boyutlu gezilebilir hâle getirdik. Bilet yok, kuyruk yok, indirme yok: haritayı aç, kapıdan gir.</p> },
-  { s: 'Bu dünyayı kurmak için hangi araçlar, hangi sürümler, hangi tarihte devreye girdi?', c: (
+  { s: 'Bu dünyayı kurmak için ne zaman yola çıkıldı, hangi araçlar kullanıldı?', c: (
     <>
-      <p>Koca bir alet çantası! {ARACLAR.length} araç omuz omuza çalıştı. Tarih, aracın projede ilk kullanıldığı zamandır; hepsi bugün de kullanılıyor.</p>
+      <p>Yolculuk <strong className="text-ink">Eylül 2026</strong>’da başladı! O günden bugüne koca bir alet çantası doldu; {ARACLAR.length} araç omuz omuza çalıştı.</p>
       <table className="mt-3 w-full text-left text-sm">
-        <thead><tr className="border-b border-line text-ink"><th className="py-2 pr-2 font-semibold">Araç</th><th className="py-2 pr-2 font-semibold">Sürüm</th><th className="py-2 font-semibold">İlk kullanım</th></tr></thead>
-        <tbody>{ARACLAR.map(([ad, is, surum, tarih]) => <tr key={ad} className="border-b border-line align-top last:border-0"><td className="py-2 pr-2"><span className="font-medium text-ink">{ad}</span><span className="block text-xs">{is}</span></td><td className="py-2 pr-2">{surum}</td><td className="py-2">{tarih}</td></tr>)}</tbody>
+        <thead><tr className="border-b border-line text-ink"><th className="py-2 pr-2 font-semibold">Araç</th><th className="py-2 font-semibold">Sürüm</th></tr></thead>
+        <tbody>{ARACLAR.map(([ad, is, surum]) => <tr key={ad} className="border-b border-line align-top last:border-0"><td className="py-2 pr-2"><span className="font-medium text-ink">{ad}</span><span className="block text-xs">{is}</span></td><td className="py-2">{surum}</td></tr>)}</tbody>
       </table>
     </>) },
   { s: 'Dünyanın “insanlığın ortak mirası” dediği yerlerden kaçı burada?', c: (
@@ -42,7 +41,7 @@ const SORULAR: { s: string; c: React.ReactNode }[] = [
       <p className="mt-2">{UNESCO.join(', ')}.</p>
       <p className="mt-2">Kaynak: <a className={bag} href="https://whc.unesco.org/en/statesparties/tr" target="_blank" rel="noreferrer">UNESCO Türkiye sayfası</a> (Aralık 2026).</p>
     </>) },
-  { s: 'Bu kadar yer nasıl ayakta duruyor, kaç teknik testten geçti?', c: <p>Her değişiklik bir sınavdan geçiyor! <strong className="text-ink">440’tan fazla otomatik test</strong> var ve hepsi başarılı. Testler Eylül 2026’da başladı, Aralık 2026’ya kadar büyüdü. İl sınırlarından oyunların kurallarına kadar her şeyi denetliyorlar.</p> },
+  { s: 'Bu kadar yer nasıl ayakta duruyor, kaç teknik testten geçti?', c: <p>Her değişiklik bir sınavdan geçiyor! <strong className="text-ink">440’tan fazla otomatik test</strong> var ve hepsi başarılı. Eylül 2026’da başlayan projeyle birlikte testler de büyüdü. İl sınırlarından oyunların kurallarına kadar her şeyi denetliyorlar.</p> },
   { s: 'Sanal gerçeklik gözlüğünü takıp tarihin içine adım atabilir miyim?', c: <p>Evet, hem de neredeyse her yerde! {YER} yerin <strong className="text-ink">{VR} tanesinin VR sürümü</strong> var. Gözlüğünün tarayıcısında haritayı aç, VR modunu seç ve içeri gir.</p> },
   { s: 'Perde arkasında ne var: hangi dil, hangi 3B motor, hangi uygulamalar?', c: (
     <ul className="list-disc space-y-1 pl-5">
