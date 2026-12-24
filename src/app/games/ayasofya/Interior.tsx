@@ -290,12 +290,13 @@ function pendentiveGeometry(n: number) {
  *  açık renkli kenar çizgileri kaldırıldı (uzakta ve hareket hâlinde moiré yapıyordu); saf çizgisi korunur. */
 function carpetMaterial() {
   const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d')!;
-  g.fillStyle = '#1b6c65'; g.fillRect(0, 0, S, S);
   let sd = 21; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-  // hav: bulanık, düşük kontrastlı lekeler (tekrarlı ince piksel deseni yürürken kıpırdar)
-  g.filter = 'blur(6px)';
-  for (let i = 0; i < 260; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.025)' : 'rgba(0,30,28,.035)'; g.beginPath(); g.ellipse(r() * S, r() * S, 20 + r() * 50, 10 + r() * 30, r() * 3, 0, 6.283); g.fill(); }
-  g.filter = 'none';
+  // hav: bulanık, düşük kontrastlı lekeler (tekrarlı ince piksel deseni yürürken kıpırdar). Küçük tuvale çizilip büyütülür:
+  // leke başına `filter: blur` açılışı 3–4 sn donduruyordu
+  const K = 128, k = document.createElement('canvas'); k.width = k.height = K; const f = k.getContext('2d')!;
+  f.fillStyle = '#1b6c65'; f.fillRect(0, 0, K, K); f.scale(K / S, K / S);
+  for (let i = 0; i < 260; i++) { f.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.025)' : 'rgba(0,30,28,.035)'; f.beginPath(); f.ellipse(r() * S, r() * S, 20 + r() * 50, 10 + r() * 30, r() * 3, 0, 6.283); f.fill(); }
+  g.imageSmoothingQuality = 'high'; g.drawImage(k, 0, 0, S, S);
   g.setTransform(0, 2, -2, 0, S, 0);   // desen 90° döner (512 birimlik çizim 1024'e ölçeklenir): nişlerin ucu +x (doğu, kıble), saf çizgileri kuzey–güney
   g.fillStyle = 'rgba(10,58,54,.55)'; g.fillRect(0, 0, 512, 7); g.fillStyle = 'rgba(214,182,104,.32)'; g.fillRect(0, 8, 512, 2);   // saf çizgisi
   for (let x = 0; x < 512; x += 64) {   // her namaz yeri: sivri kemerli niş, yalnızca biraz koyu iç (kenar çizgisi yok)
