@@ -5,6 +5,7 @@
  * ölçek kat aralığı ~3 m olacak biçimde kestirildi. Brandanın kapattığı kilise cephesi, avlu ve su kemeri fotoğraflara göre modellendi (docs/SUMELA.md).
  * Yol: orman patikası → su kemerinin yanındaki uzun merdiven → kapı → sahanlık → avluya inen merdiven → avlu → set → kaya kilisesinin içi. Hiçbir yerde geçiş ekranı yok.
  */
+import { boy } from '../shared/boy';
 export type V2 = [number, number];
 export type V3 = [number, number, number];
 const smooth = (a: number, b: number, t: number) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
@@ -20,8 +21,8 @@ export const GATE: Way = { w: 1.9, pts: [[-31.6, 23.6, 11.6], [-28.6, 23.6, 11.6
 /** Avluya inen merdiven (gerçekte de kapıdan sonra aşağı inilir) */
 export const DESC: Way = { w: 2.4, pts: [[-27.6, 20.4, 11.6], [-26.8, 19, 11.6], [-22.9, 12, 5.35], [-21.5, 11.2, 5.35], [-17.6, 11.2, 2.3], [-16.3, 10.6, 2.3], [-14.1, 8.6, 0]] };
 export function onWay(w: Way, x: number, z: number): { d: number; y: number; t: number } {
-  let best = { d: Infinity, y: 0, t: 0 };
-  w.pts.slice(1).forEach((b, i) => { const a = w.pts[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))), d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); if (d < best.d) best = { d, y: mix(a[2], b[2], t), t: i + t }; });
+  const P = w.pts, best = { d: Infinity, y: 0, t: 0 };
+  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))), d = boy(x - a[0] - dx * t, z - a[1] - dz * t); if (d < best.d) { best.d = d; best.y = mix(a[2], b[2], t); best.t = i - 1 + t; } }
   return best;
 }
 

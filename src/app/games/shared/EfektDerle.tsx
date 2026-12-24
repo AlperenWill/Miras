@@ -3,7 +3,7 @@
  * Yoksa three.js hepsini ilk karede tek tek bekler ve sayfa o sırada donar. Sahnenin malzemelerini Akici.tsx derletir.
  * Kullanım: <EffectComposer ref={efektRef}>…</EffectComposer><EfektDerle efekt={efektRef} />
  */
-import { useEffect, type RefObject } from 'react';
+import { useLayoutEffect, type RefObject } from 'react';
 import { BufferGeometry, Camera, Float32BufferAttribute, HalfFloatType, Material, Mesh, Scene, WebGLRenderTarget } from 'three';
 import { useThree } from '@react-three/fiber';
 import type { EffectComposer } from 'postprocessing';
@@ -21,7 +21,7 @@ function malzemeler(o: object, M: Set<Material>, derinlik = 0) {
 
 export function EfektDerle({ efekt }: { efekt: RefObject<EffectComposer | null> }) {
   const gl = useThree((s) => s.gl), scene = useThree((s) => s.scene), camera = useThree((s) => s.camera);
-  useEffect(() => {
+  useLayoutEffect(() => {   // useEffect ilk çizimden sonra çalışabiliyor, o zaman geç kalır
     const E = efekt.current; if (!E) return;
     const ciz = E.render; let saat = 0; const ac = () => { clearTimeout(saat); E.render = ciz; };
     E.render = () => {};

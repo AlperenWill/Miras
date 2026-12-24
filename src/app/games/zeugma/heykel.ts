@@ -1,14 +1,19 @@
 /** Heykeller: yumuşak birleşimli uzaklık alanından üretilen ağlar (temsilî; fotoğraflardaki duruşa göre) */
 import * as THREE from 'three';
 type P = [number, number, number];
-const L = Math.hypot, mix = (a: number, b: number, k: number) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+const L = (x: number, y: number, z: number) => Math.sqrt(x * x + y * y + z * z), mix = (a: number, b: number, k: number) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
 const cap = (p: P, a: P, b: P, ra: number, rb = ra) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [p[0] - a[0], p[1] - a[1], p[2] - a[2]], t = Math.max(0, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / (u[0] ** 2 + u[1] ** 2 + u[2] ** 2))); return L(w[0] - u[0] * t, w[1] - u[1] * t, w[2] - u[2] * t) - (ra + (rb - ra) * t); };
-const ell = (p: P, c: P, r: P) => { const x = (p[0] - c[0]) / r[0], y = (p[1] - c[1]) / r[1], z = (p[2] - c[2]) / r[2], k = L(x, y, z); return (k - 1) * Math.min(...r); };
-const box = (p: P, c: P, h: P, r = 0.02) => { const q = [Math.abs(p[0] - c[0]) - h[0], Math.abs(p[1] - c[1]) - h[1], Math.abs(p[2] - c[2]) - h[2]]; return L(Math.max(q[0], 0), Math.max(q[1], 0), Math.max(q[2], 0)) + Math.min(Math.max(...q), 0) - r; };
+const ell = (p: P, c: P, r: P) => { const x = (p[0] - c[0]) / r[0], y = (p[1] - c[1]) / r[1], z = (p[2] - c[2]) / r[2], k = L(x, y, z); return (k - 1) * Math.min(r[0], r[1], r[2]); };
+const box = (p: P, c: P, h: P, r = 0.02) => { const q = [Math.abs(p[0] - c[0]) - h[0], Math.abs(p[1] - c[1]) - h[1], Math.abs(p[2] - c[2]) - h[2]]; return L(Math.max(q[0], 0), Math.max(q[1], 0), Math.max(q[2], 0)) + Math.min(Math.max(q[0], q[1], q[2]), 0) - r; };
 /** Yüzey ağı (naive surface nets): f<0 içerisi */
 export function yuzey(f: (p: P) => number, lo: P, hi: P, s: number) {
   const n = [0, 1, 2].map((i) => Math.ceil((hi[i] - lo[i]) / s) + 1), [X, Y] = n, at = (i: number, j: number, k: number) => i + X * (j + Y * k), v = new Float32Array(n[0] * n[1] * n[2]);
-  for (let k = 0; k < n[2]; k++) for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) v[at(i, j, k)] = f([lo[0] + i * s, lo[1] + j * s, lo[2] + k * s]);
+  // önce iri kutu: ortası yüzeyden kutunun yarıçapından (kumaş kıvrımı payıyla) uzaksa içinde yüzey olamaz, yalnız işareti yazılır
+  const B = 4, esik = B * s * 0.5 * Math.sqrt(3) * 1.3 + 0.06;
+  for (let K = 0; K < n[2]; K += B) for (let J = 0; J < Y; J += B) for (let I = 0; I < X; I += B) {
+    const o = f([lo[0] + (I + 1.5) * s, lo[1] + (J + 1.5) * s, lo[2] + (K + 1.5) * s]), bos = Math.abs(o) > esik;
+    for (let k = K; k < Math.min(K + B, n[2]); k++) for (let j = J; j < Math.min(J + B, Y); j++) for (let i = I; i < Math.min(I + B, X); i++) v[at(i, j, k)] = bos ? o : f([lo[0] + i * s, lo[1] + j * s, lo[2] + k * s]);
+  }
   const id = new Int32Array(v.length).fill(-1), pos: number[] = [], ix: number[] = [];
   for (let k = 0; k < n[2] - 1; k++) for (let j = 0; j < Y - 1; j++) for (let i = 0; i < X - 1; i++) { let c = 0, x = 0, y = 0, z = 0;
     for (const [a, b] of KEN) { const A = [i + (a & 1), j + ((a >> 1) & 1), k + (a >> 2)], B = [i + (b & 1), j + ((b >> 1) & 1), k + (b >> 2)], va = v[at(A[0], A[1], A[2])], vb = v[at(B[0], B[1], B[2])]; if (va < 0 === vb < 0) continue; const t = va / (va - vb); x += A[0] + (B[0] - A[0]) * t; y += A[1] + (B[1] - A[1]) * t; z += A[2] + (B[2] - A[2]) * t; c++; }
@@ -18,7 +23,7 @@ export function yuzey(f: (p: P) => number, lo: P, hi: P, s: number) {
     if (a !== v[at(i + 1, j, k)] < 0) q(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j, k)], id[at(i, j - 1, k)], !a);
     if (a !== v[at(i, j + 1, k)] < 0) q(id[at(i - 1, j, k - 1)], id[at(i - 1, j, k)], id[at(i, j, k)], id[at(i, j, k - 1)], !a);
     if (a !== v[at(i, j, k + 1)] < 0) q(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i, j, k)], id[at(i - 1, j, k)], !a); }
-  const nr: number[] = [], e = s * 0.5; for (let i = 0; i < pos.length; i += 3) { const [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]], g = [f([x + e, y, z]) - f([x - e, y, z]), f([x, y + e, z]) - f([x, y - e, z]), f([x, y, z + e]) - f([x, y, z - e])], l = L(...g) || 1; nr.push(g[0] / l, g[1] / l, g[2] / l); }
+  const nr: number[] = [], e = s * 0.5; for (let i = 0; i < pos.length; i += 3) { const [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]], g = [f([x + e, y, z]) - f([x - e, y, z]), f([x, y + e, z]) - f([x, y - e, z]), f([x, y, z + e]) - f([x, y, z - e])], l = L(g[0], g[1], g[2]) || 1; nr.push(g[0] / l, g[1] / l, g[2] / l); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3)); g.setIndex(ix); return g;
 }
 const KEN = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];

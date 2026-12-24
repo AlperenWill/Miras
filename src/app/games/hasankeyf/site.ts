@@ -8,6 +8,7 @@
  * Mekanik: türbe tekerlekli taşıyıcının (SPMT) üstündedir; oyuncu gerçek güzergâhın ilk ve son bölümünü sürer, arası atlanır. Yokuşta hızlı
  * gidilirse sarsıntı artar. Türbe yerine konunca göl 525 m kotuna yükselir.
  */
+import { boy } from '../shared/boy';
 import veri from './arazi.json';
 import { dec, n2, sample, sm } from '../shared/grid';
 export type V2 = [number, number];
@@ -23,7 +24,7 @@ export const LAKE_Y = 60;
 /** Kırık çizgiye uzaklık; yan > 0: akış yönünün solu (kuzey yaka) */
 export function nearestOn(L: V2[], x: number, z: number): { d: number; s: number; dir: V2; yan: number } {
   let best = { d: Infinity, s: 0, dir: [0, -1] as V2, yan: 0 }, acc = 0;
-  for (let i = 0; i < L.length - 1; i++) { const [ax, az] = L[i], [bx, bz] = L[i + 1], vx = bx - ax, vz = bz - az, l = hypot(vx, vz), t = max(0, min(1, ((x - ax) * vx + (z - az) * vz) / (l * l))), d = hypot(x - ax - vx * t, z - az - vz * t);
+  for (let i = 0; i < L.length - 1; i++) { const [ax, az] = L[i], [bx, bz] = L[i + 1], vx = bx - ax, vz = bz - az, l = boy(vx, vz), t = max(0, min(1, ((x - ax) * vx + (z - az) * vz) / (l * l))), d = boy(x - ax - vx * t, z - az - vz * t);
     if (d < best.d) best = { d, s: acc + t * l, dir: [vx / l, vz / l], yan: vz * (x - ax) - vx * (z - az) }; acc += l; }
   return best;
 }

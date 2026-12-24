@@ -3,6 +3,7 @@
  * Uzak ve orta arazi gerçek sayısal yükseklik verisidir (arazi.json, scripts/nemrut/varlik.py). Tümülüs, teraslar ve yollar yayımlanmış
  * planlardan ölçülen yerlerine kurulur; ayrıntı ve kaynaklar: docs/NEMRUT.md
  */
+import { boy } from '../shared/boy';
 import ARAZI from './arazi.json';
 import { dec, n2, sample, sm } from '../shared/grid';
 const { hypot, max, min, sqrt } = Math;
@@ -32,7 +33,8 @@ export const ROADS: Record<'kuzey' | 'merdiven' | 'guney', P[]> = {
 };
 export const ROAD_W = 2.6;
 /** Bir noktanın en yakın yol eksenine uzaklığı */
-export function roadDist(x: number, z: number): number { let m = Infinity; for (const p of Object.values(ROADS)) for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], [bx, bz] = p[i], ux = bx - ax, uz = bz - az, t = max(0, min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz))); m = min(m, hypot(x - ax - ux * t, z - az - uz * t)); } return m; }
+const YOL = Object.values(ROADS);
+export function roadDist(x: number, z: number): number { let m = Infinity; for (const p of YOL) for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], [bx, bz] = p[i], ux = bx - ax, uz = bz - az, t = max(0, min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz))); m = min(m, boy(x - ax - ux * t, z - az - uz * t)); } return m; }
 /** Kuzey terası: stel sırasının önündeki düzlük */
 export const KUZEY: V2[] = [[-30, -73], [30, -73], [52, -62], [46, -84], [37, -89], [-29, -80.5]];
 
