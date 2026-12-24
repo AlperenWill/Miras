@@ -50,7 +50,7 @@ export function Terrain({ tier }: { tier: Tier }) {
     const grass = new THREE.Color('#8e9a58'), dry = new THREE.Color('#b0a46a'), rock = new THREE.Color('#5d5348'), rock2 = new THREE.Color('#7a6c5c'), bed = new THREE.Color('#7f8a5a'), path = new THREE.Color('#9a8a6c');
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i), y = terrainY(x, z); p.setY(i, y); uv.setXY(i, x / S + 0.5, -z / S + 0.5);
-      const gx = terrainY(x + 1, z) - terrainY(x - 1, z), gz = terrainY(x, z + 1) - terrainY(x, z - 1), slope = Math.hypot(gx, gz) / 2;
+      const slope = Math.hypot(terrainY(x + 1, z) - y, terrainY(x, z + 1) - y);
       c.copy(grass).lerp(dry, 0.35 + 0.3 * Math.sin(x * 0.03 + z * 0.025)).lerp(rock, smooth(0.6, 1.4, slope)).lerp(rock2, smooth(1.6, 3, slope) * 0.5 * r());
       if (y < 4) c.lerp(bed, 0.6);
       if (pathAt(x, z).d < PATH_W / 2 + 1) c.lerp(path, 0.75);

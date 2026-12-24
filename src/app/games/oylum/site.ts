@@ -7,6 +7,7 @@
  *
  * Mekanik: kazı yukarıdan aşağı ilerler; üstteki katman açılmadan alttakine geçilmez. Dört katmandan sonra kesit panosunda dönemler dizilir.
  */
+import { boy } from '../shared/boy';
 import veri from './arazi.json';
 import { dec, n2, sample, sm } from '../shared/grid';
 export type V2 = [number, number];
@@ -19,7 +20,7 @@ export const YOLLAR = veri.yol as [number, V2[]][];
 
 export function nearestOn(L: V2[], x: number, z: number, kapali = false): { d: number; s: number } {
   let d = Infinity, s = 0, acc = 0; const n = L.length;
-  for (let i = 0; i < (kapali ? n : n - 1); i++) { const [ax, az] = L[i], [bx, bz] = L[(i + 1) % n], vx = bx - ax, vz = bz - az, l = hypot(vx, vz) || 1e-6, t = max(0, min(1, ((x - ax) * vx + (z - az) * vz) / (l * l))), e = hypot(x - ax - vx * t, z - az - vz * t); if (e < d) { d = e; s = acc + t * l; } acc += l; }
+  for (let i = 0; i < (kapali ? n : n - 1); i++) { const [ax, az] = L[i], [bx, bz] = L[(i + 1) % n], vx = bx - ax, vz = bz - az, l = boy(vx, vz) || 1e-6, t = max(0, min(1, ((x - ax) * vx + (z - az) * vz) / (l * l))), e = boy(x - ax - vx * t, z - az - vz * t); if (e < d) { d = e; s = acc + t * l; } acc += l; }
   return { d, s };
 }
 export function icinde(P: V2[], x: number, z: number) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > z !== P[j][1] > z && x < ((P[j][0] - P[i][0]) * (z - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }

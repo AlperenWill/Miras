@@ -89,7 +89,7 @@ function araziGeo(tier: Tier) {
   const orman = new THREE.Color('#2f4224'), yosun = new THREE.Color('#55683a'), toprak = new THREE.Color('#6d5d45'), tas = new THREE.Color('#56584a'), n = new THREE.Vector3();
   for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) {
     const u = (i / nx) * 2 - 1, v = (j / nz) * 2 - 1, x = -50 + isinla(u, 110, 780), z = v < 0 ? 50 + v * 80 : 50 + isinla(v, 80, 1080), y = terrainY(x, z), e = 1.2;
-    P.set([x, y, z], k * 3); U.set([x / 4, z / 4], k * 2); n.set(terrainY(x - e, z) - terrainY(x + e, z), 2 * e, terrainY(x, z - e) - terrainY(x, z + e)).normalize();
+    P.set([x, y, z], k * 3); U.set([x / 4, z / 4], k * 2); n.set(y - terrainY(x + e, z), e, y - terrainY(x, z + e)).normalize();
     const w = 0.5 + 0.25 * Math.sin(x * 0.21 + 2 * Math.sin(z * 0.13)) + 0.25 * Math.sin(z * 0.17 + 1.7 * Math.sin(x * 0.19)), g = 0.5 + 0.5 * Math.sin(x * 0.63 + 1.9 * Math.sin(z * 0.47)) * Math.sin(z * 0.59 + 1.3 * Math.sin(x * 0.41)), d = Math.min(onWay(PATH, x, z).d, onWay(STAIR, x, z).d);
     c.copy(orman).lerp(yosun, w * 0.8).lerp(toprak, smooth(0.55, 0.9, 1 - w) * 0.55 + (1 - smooth(1.4, 4.5, d)) * 0.7).lerp(tas, smooth(0.72, 0.5, n.y) * 0.8);
     c.multiplyScalar((0.62 + 0.75 * Math.max(0, n.dot(SUN_DIR))) * (0.66 + 0.5 * smooth(0.25, 0.75, g))).multiplyScalar(z > 200 ? 0.8 : 1); C.set([c.r, c.g, c.b], k * 3);   // ağaç altı alaca gölge

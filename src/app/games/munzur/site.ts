@@ -5,6 +5,7 @@
  * Eksenler: +x vadi aşağısı (çayın aktığı yön), −x gözeler (vadinin başı). Yürüyüş yolu kuzey kıyıdan gözelere çıkar, köprüyle güney
  * kıyıya geçer ve ikinci köprüden döner. Vadi biçimi, göze sayısı/yeri ve yol düzeni TEMSİLÎDİR (docs/MUNZUR.md).
  */
+import { boy } from '../shared/boy';
 export type V2 = [number, number];
 const smooth = (a: number, b: number, t: number) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
 
@@ -18,7 +19,7 @@ export const riverW = (x: number) => 5 + 3 * smooth(RIVER_X0, 120, x);
 /** Gözeler: dağ eteğinden çıkan kaynaklar (sayı ve yer temsilî) ve çaya inen kısa kolları */
 export const HEAD_X = -86;
 export const SPRINGS: V2[] = [-24, -18, -12, -7, -2, 3, 8, 13, 19, 24].map((z, i) => [HEAD_X + 2 + Math.abs(Math.sin(i * 1.7)) * 3, z]);
-const segD = (x: number, z: number, a: V2, b: V2) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)); return { d: Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), t }; };
+const segD = (x: number, z: number, a: V2, b: V2) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)); return { d: boy(x - a[0] - dx * t, z - a[1] - dz * t), t }; };
 /** Gözeden çaya inen kolun uzaklığı */
 export function springDist(x: number, z: number): number { let m = Infinity; for (const s of SPRINGS) m = Math.min(m, segD(x, z, s, [RIVER_X0, riverZ(RIVER_X0)]).d); return m; }
 /** Çayın uzaklığı (orta çizgiden) */

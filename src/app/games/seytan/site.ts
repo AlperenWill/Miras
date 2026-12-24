@@ -6,6 +6,7 @@
  * Oyuncu yayladan patikayla boyuna yürür, kapıdan girer, kayalığın üstünde serbestçe dolaşır.
  * Kanyon derinliği, kayalığın biçimi, sur ve yapıların yerleri TEMSİLÎDİR (docs/SEYTAN-KALESI.md).
  */
+import { boy } from '../shared/boy';
 export type V2 = [number, number];
 const smooth = (a: number, b: number, t: number) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
 
@@ -22,7 +23,7 @@ const wob = (x: number, z: number) => { const t = Math.atan2(z, x); return 0.04 
 export const STREAM: V2[] = (() => { const out: V2[] = []; for (let i = 0; i <= 64; i++) { const t = NECK_T + NECK_W + (i / 64) * (Math.PI * 2 - 2 * NECK_W), c = Math.cos(t), s = Math.sin(t), r = 1.36 / Math.sqrt((c / ROCK.a) ** 2 + (s / ROCK.b) ** 2); out.push([c * r, s * r]); }
   // uçlar boyunun iki yanından kanyon boyunca uzaklaşır
   const a = out[0], b = out[out.length - 1]; return [[a[0] - 260, a[1] + 150], [a[0] - 110, a[1] + 60], ...out, [b[0] + 110, b[1] + 60], [b[0] + 260, b[1] + 150]]; })();   // boyunun iki yanından uzaklaşan kanyon kolları
-export function streamDist(x: number, z: number): number { let m = Infinity; for (let i = 0; i < STREAM.length - 1; i++) { const a = STREAM[i], b = STREAM[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)); m = Math.min(m, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return m; }
+export function streamDist(x: number, z: number): number { let m = Infinity; for (let i = 0; i < STREAM.length - 1; i++) { const a = STREAM[i], b = STREAM[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)); m = Math.min(m, boy(x - a[0] - dx * t, z - a[1] - dz * t)); } return m; }
 /** Kayalığın üstü: kuzey uca (−z) doğru alçalır (kilise alt kısımdadır) */
 const topY = (x: number, z: number) => 57 + 6 * smooth(-ROCK.b, ROCK.b * 0.6, z) + Math.sin(x * 0.09) * 0.4 + Math.cos(z * 0.11) * 0.3;
 /** Kanyon kesiti (e: elips koordinatı): kayalık → uçurum → dere yatağı → uçurum → yayla */
@@ -64,7 +65,7 @@ export function pathAt(x: number, z: number): { d: number; y: number } {
   const ds: number[] = [], ys: number[] = []; let dmin = Infinity;
   for (let i = 0; i < PATH_PTS.length - 1; i++) {
     const a = PATH_PTS[i], b = PATH_PTS[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz;
-    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)), d = Math.hypot(x - (a[0] + dx * t), z - (a[1] + dz * t));
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)), d = boy(x - (a[0] + dx * t), z - (a[1] + dz * t));
     ds.push(d); ys.push(PY[i] + (PY[i + 1] - PY[i]) * t); dmin = Math.min(dmin, d);
   }
   let w = 0, y = 0; for (let i = 0; i < ds.length; i++) { const k = Math.exp(-((ds[i] - dmin) ** 2) / 4); w += k; y += k * ys[i]; }

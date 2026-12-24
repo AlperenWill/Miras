@@ -8,6 +8,7 @@
  * Mekanik: üç yerde eksik tuğlalar yapının kendi örgüsüne göre döndürülüp yerine konur (düz sıra, V örgü, halka örgü).
  * Eksik tuğlaların yerleri TEMSİLÎDİR. Belirsizlikler: docs/CIZRE.md.
  */
+import { boy } from '../shared/boy';
 import veri from './arazi.json';
 import { dec, sample, sm } from '../shared/grid';
 export type V2 = [number, number];
@@ -18,7 +19,7 @@ export const UZAK = dec(veri.uzak, 10), GENIS = dec(veri.genis, 10), ORTA = dec(
 export const EVLER = veri.ev as [number, number, number, number, number][];
 export const YOLLAR = veri.yol as [number, V2[]][];
 export function nearestOn(L: V2[], x: number, z: number): number {
-  let d = Infinity; for (let i = 0; i < L.length - 1; i++) { const [ax, az] = L[i], [bx, bz] = L[i + 1], vx = bx - ax, vz = bz - az, l = vx * vx + vz * vz || 1e-6, t = max(0, min(1, ((x - ax) * vx + (z - az) * vz) / l)); d = min(d, hypot(x - ax - vx * t, z - az - vz * t)); } return d;
+  let d = Infinity; for (let i = 0; i < L.length - 1; i++) { const [ax, az] = L[i], [bx, bz] = L[i + 1], vx = bx - ax, vz = bz - az, l = vx * vx + vz * vz || 1e-6, t = max(0, min(1, ((x - ax) * vx + (z - az) * vz) / l)); d = min(d, boy(x - ax - vx * t, z - az - vz * t)); } return d;
 }
 
 /* ===================== yapı ===================== */
