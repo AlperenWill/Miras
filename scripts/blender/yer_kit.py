@@ -524,7 +524,7 @@ def iritas(B, mat, a, b, h, w=1.2, tohum=0, y=0, sira=2, boy=1.3, kir=.35, kok=0
         while s < L:
             g = r.uniform(.6, 1.35) * boy; x0, x1 = max(0, s), min(L, s + g); s += g
             if x1 - x0 < .25 or (k == sira - 1 and r.random() < kir): continue
-            c = (x0 + x1) / 2; p = M @ V(c, 0, 0, 1); yy = yf(p[0], p[2]) - .15; q = hh * r.uniform(.86, 1.1); in_ = 0 if k else max(kok, max(yy + .1 - yf(*(M @ V(u, 0, v, 1))[[0, 2]]) for u in (x0, x1) for v in (-w / 2, w / 2))) if callable(y) else kok; B.push(tr(p[0], yy + k * hh + q / 2, p[2]) @ np.block([[M[:3, :3], np.zeros((3, 1))], [np.zeros((1, 3)), np.ones((1, 1))]])); B.box(mat, (0, -in_ / 2, r.uniform(-.05, .05)), (x1 - x0 - .03, q + .1 + in_, w * r.uniform(.9, 1.06)), (r.uniform(-.02, .02), r.uniform(-.02, .02), r.uniform(-.015, .015))); B.pop()
+            c = (x0 + x1) / 2; p = M @ V(c, 0, 0, 1); yy = yf(p[0], p[2]) - .15; q = hh * r.uniform(.86, 1.1); in_ = 0 if k else max(kok, .3 + max(yy + .1 - yf(*(M @ V(u, 0, v, 1))[[0, 2]]) for u in (x0, x1) for v in (-w / 2, w / 2))) if callable(y) else kok; B.push(tr(p[0], yy + k * hh + q / 2, p[2]) @ np.block([[M[:3, :3], np.zeros((3, 1))], [np.zeros((1, 3)), np.ones((1, 1))]])); B.box(mat, (0, -in_ / 2, r.uniform(-.05, .05)), (x1 - x0 - .03, q + .1 + in_, w * r.uniform(.9, 1.06)), (r.uniform(-.02, .02), r.uniform(-.02, .02), r.uniform(-.015, .015))); B.pop()
 # ---- kayaya oyulmuş mekânlar (yerel: kapı +z'de, apsis -z'de)
 def apsis(B, mat, x, r, y, y0=0, z=0, seg=14, ton=None, zem=None):
     """Duvar düzleminden (yerel z) içeri yarım daire niş; duvarda aynı ölçüde 'kemer' açıklık bırakılır. zem: niş tabanının malzemesi"""

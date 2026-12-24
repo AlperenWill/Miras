@@ -41,7 +41,7 @@ def kapilar():
     koy(B, A2); kapi_(B, 'tas', 9, 4.2, 0, True, yuks=2.4); B.push(tr(-2.45, .25, -3.93 - 1.13) @ ry(pi)); B.pop(); B.push(tr(1.55, .35, -3.0) @ ry(-pi / 2)); B.pop()
     # tanrı kabartması iç geçidin kente bakan yüzünde
     B.push(tr(2.5, .25, -5.08) @ ry(pi)); B.box('tas', (0, 1.35, -.06), (1.25, 2.9, .1)); kabart(B, 'tas', 1.2, 2.45, 60, 118, SAVASCI, uv=1); B.pop(); B.pop()
-    koy(B, 0); kapi_(B, 'tas', 8, 3.0, 0, True, yuks=1.5); [(B.push(tr(s * 2.3, 0, -4.58) @ ry(pi)), sfenks(B, 'tas'), B.pop()) for s in (-1, 1)]; B.pop()
+    koy(B, 0); kapi_(B, 'tas', 8, 3.0, 0, True, yuks=1.5); [(B.push(tr(s * 2.3, 0, -4.58) @ ry(pi)), sfenks(B, 'tas'), B.box('tas', (0, -.62, .22), (1.44, 1.24, 1.06)), B.pop()) for s in (-1, 1)]; B.pop()
     # sur kalıntısı: yay boyunca çift sıra taş, kule çıkmaları
     n = 60; TH = [-1.95 + 3.9 * i / n for i in range(n + 1)]
     for i, (a, b) in enumerate(zip(TH, TH[1:])):
