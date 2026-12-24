@@ -53,7 +53,9 @@ function malzeme(ad: string, o: Secenek) {
         .replace('#include <opaque_fragment>', su ? `{ vec3 V = normalize(cameraPosition - vWp); float dd = distance(cameraPosition, vWp), kk = 1.0 / (1.0 + dd * 0.012); vec2 p = vWp.xz; float tt = uT; vec2 g = vec2(0.0);
             for (int i = 0; i < 5; i++) { float f = 0.35 * pow(1.9, float(i)), an = float(i) * 2.1 + 0.4; vec2 d = vec2(cos(an), sin(an)); g += d * cos(dot(p, d) * f + tt * (0.6 + 0.35 * float(i)) + sin(dot(p.yx, d) * f * 0.6)) * 0.055; }
             vec3 N = normalize(vec3(-g.x * kk * ${ad === 'su' ? '0.45' : '1.0'}, 1.0, -g.y * kk * ${ad === 'su' ? '0.45' : '1.0'})), R = reflect(-V, N); R.y = abs(R.y); float F = 0.03 + 0.97 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
-            outgoingLight = mix(diffuseColor.rgb * (0.55 + 0.5 * N.x + 0.45), gokYansi(R) * 0.95, clamp(F, 0.0, 0.85)) + vec3(1.0, 0.92, 0.78) * pow(max(dot(R, normalize(${G})), 0.0), 260.0) * 1.6; }\n#include <opaque_fragment>`
+            outgoingLight = mix(diffuseColor.rgb * (0.55 + 0.5 * N.x + 0.45), gokYansi(R) * 0.95, clamp(F, 0.0, 0.85)) + vec3(1.0, 0.92, 0.78) * pow(max(dot(R, normalize(${G})), 0.0), 260.0) * 1.6;
+            float eg = smoothstep(0.06, 0.4, length(vWn.xz)); if (eg > 0.0) { vec2 ak = normalize(vWn.xz + 1e-5); float en = dot(p, vec2(-ak.y, ak.x)), dus = vWp.y * 0.8 + tt * 1.8, kp = 0.5 + 0.22 * sin(en * 7.0 + 1.7 * sin(dus * 0.7 + en * 2.3)) + 0.18 * sin(dus * 2.3 + 2.0 * sin(en * 4.1)) + 0.14 * sin(dus * 5.1 + en * 9.0);
+              outgoingLight = mix(outgoingLight, mix(vec3(0.34, 0.49, 0.52), vec3(0.86, 0.91, 0.93), smoothstep(0.25, 0.95, kp)), eg); } }\n#include <opaque_fragment>`
           : `{ vec3 V = normalize(cameraPosition - vWp), N = normalize(vWn); if (dot(N, V) < 0.0) N = -N; vec3 R = reflect(-V, N); float F = pow(1.0 - max(dot(N, V), 0.0), 3.0), L = 1.0;
             #ifdef USE_LIGHTMAP
               L = clamp(dot(texture2D(lightMap, vLightMapUv).rgb, vec3(0.9)), 0.0, 1.2);
