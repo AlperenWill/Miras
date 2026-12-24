@@ -23,9 +23,9 @@ def duvar(B, mat, L, y0, y1, acik=(), x0=0, uv=None, z=0, arka=None, adim=2.5):
     if callable(y1) and min(f1(x0 + L * 1e-4) - f1(x0), f1(x0 + L * (1 - 1e-4)) - f1(x0 + L)) > 6e-4 * L: X |= {round(x0 + L * (.5 - .5 * cos(pi * i / 28)), 4) for i in range(29)}   # tonoz altı alın: kavis tonozdan sık bölünür, arada yarık kalmaz
     for o in acik:   # kemer, duvar kuşağının alt ya da üst çizgisini kestiği yerde de bölünür
         if o.get('b', 'duz') != 'duz': K = kenar(o); U = [ust(o, x) for x in K]; X |= {round(a + (c - a) * (y - u) / (v - u), 4) for a, c, u, v in zip(K, K[1:], U, U[1:]) for y in (y0, y1) if not callable(y) and min(u, v) < y < max(u, v)}
-    X = sorted(x for x in X if x0 - 1e-3 <= x <= x0 + L + 1e-3)
+    X = sorted(x for x in X if x0 - 1e-3 <= x <= x0 + L + 1e-3); T = {round(x0, 4), round(x0 + L, 4)} | {round(x, 4) for o in acik for x in kenar(o)}
+    X = [x for x in X if x in T or all(abs(x - t) >= 1e-3 for t in T)]; X = [x for i, x in enumerate(X) if not i or i == len(X) - 1 or x - X[i - 1] >= 1e-3]   # 1 mm'den dar dilim çizilmez, komşusuna katılır: duvarda kıl yarık kalmaz
     for a, b in zip(X, X[1:]):
-        if b - a < 1e-3: continue
         c = (a + b) / 2; S = sorted((o for o in acik if o['x0'] < c < o['x1']), key=lambda o: o['y0']); la, lb = f0(a), f0(b)
         for o in S + [None]:
             ha, hb = (min(o['y0'], f1(a)), min(o['y0'], f1(b))) if o else (f1(a), f1(b))   # kuşağın üstündeki açıklık bu kuşağı uzatmaz (üst üste iki yüz olmasın)
@@ -35,7 +35,7 @@ def duvar(B, mat, L, y0, y1, acik=(), x0=0, uv=None, z=0, arka=None, adim=2.5):
 def soge(B, mat, o, d, z=0, esik=True):
     """Açıklığın iç yüzleri: z'den içeri d kadar"""
     K = kenar(o); m = V((o['x0'] + o['x1']) / 2, (o['y0'] + o['y1']) / 2, z - d / 2); R = [(o['x0'], o['y0'])] + [(x, ust(o, x)) for x in K] + [(o['x1'], o['y0'])]
-    if esik: e = o['y0'] - .005; R += [(o['x1'], e), (o['x0'], e)]   # eşik hafif aşağıda: üstüne serilen döşemeyle çakışmasın
+    if esik: e = o['y0'] - .005; R[0] = (o['x0'], e); R[-1] = (o['x1'], e); R += [(o['x0'], e)]   # eşik hafif aşağıda: üstüne serilen döşemeyle çakışmasın
     s = 0
     for (a, ya), (b, yb) in zip(R, R[1:]):
         l = math.hypot(b - a, yb - ya)
