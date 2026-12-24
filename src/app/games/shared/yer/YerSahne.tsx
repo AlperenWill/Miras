@@ -32,8 +32,11 @@ const BOS: string[] = [];
 
 function yaziDoku(s: string) { const c = document.createElement('canvas'); c.width = 768; c.height = 322; const g = c.getContext('2d')!; g.fillStyle = '#4a1f1c'; g.fillRect(0, 0, 768, 322); g.fillStyle = '#f1ece2'; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = s.split('|'); let b = 78; do { g.font = `600 ${b}px system-ui, sans-serif`; b -= 4; } while (L.some((l) => g.measureText(l).width > 700) && b > 20); L.forEach((l, i) => g.fillText(l, 384, 161 + (i - (L.length - 1) / 2) * (b + 22))); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; }
 interface Secenek { map: THREE.Texture | null; isik?: THREE.Texture; kose?: boolean; renk: THREE.Color; gunes: V3; seffaf?: boolean }
-/** Sırt sırta aynı düzlemde duran iki duvar titreşmesin: arkası dönük yüz bakış doğrultusunda birkaç mm geride çizilir */
-const ARKA_GERI = '{ vec4 w = modelMatrix * vec4(transformed, 1.0); float d = length(mvPosition.xyz); if (dot(mat3(modelMatrix) * normal, cameraPosition - w.xyz) < 0.0) { vec4 q = projectionMatrix * vec4(mvPosition.xyz * (1.0004 + 0.004 / d), 1.0); gl_Position.z = q.z / q.w * gl_Position.w; } }';
+/** Aynı düzleme düşen iki yüz titreşmesin: arkası dönük yüz birkaç mm, malzemesi daha geride olan (süs, ahşap, sıva, taş, moloz sırasıyla) milimetrenin altında geride çizilir */
+const GERI = '{ vec4 w = modelMatrix * vec4(transformed, 1.0); float d = length(mvPosition.xyz), g = uKat * (0.0005 + 0.00006 * d) + (dot(mat3(modelMatrix) * normal, cameraPosition - w.xyz) < 0.0 ? 0.004 + 0.0004 * d : 0.0); vec4 q = projectionMatrix * vec4(mvPosition.xyz * (1.0 + g / d), 1.0); gl_Position.z = q.z / q.w * gl_Position.w; }';
+const KATLAR = [/^(img:|hali|kilim|cini|fresk|kalem-isi|kufi|altin|turkuaz)/, /^(ahsap|koyuahsap|mermer$|cam|demir)/, /^(eski-ahsap|siva|beyaz|krem|kursun|kiremit|doseme|mermer-doseme|parke)/, /./];
+/** Malzemenin geride kalma sırası; '@renk' çeşitleri de birbirinden ayrılır */
+export const katSira = (ad: string) => { const [a, r] = ad.split('@'), k = /^moloz/.test(a) ? 4 : KATLAR.findIndex((q) => q.test(a)); return k + (r ? 0.1 + (parseInt(r, 16) % 9) * 0.1 : 0); };
 /** Ada göre ışıksız malzeme: doku, ışık haritası, tekrarsız karışım, parlama, su */
 function malzeme(ad: string, o: Secenek) {
   const su = ad === 'su' || ad === 'deniz', kayalik = ad.startsWith('kayalik'), lamba = ad.startsWith('isik-'), m = new THREE.MeshBasicMaterial({ name: ad, map: o.map, color: kayalik ? o.renk : ad.includes('@') ? new THREE.Color('#' + ad.split('@')[1]).multiplyScalar(1.3) : o.map ? '#ffffff' : o.renk, vertexColors: !!o.kose && !su && !lamba, side: ad.startsWith('ic-') ? THREE.FrontSide : THREE.DoubleSide });
@@ -41,7 +44,7 @@ function malzeme(ad: string, o: Secenek) {
   if (lamba) { m.color.multiplyScalar(2.2); m.toneMapped = false; return m; }
   const te = o.map ? TEKRARSIZ[kayalik ? 'kaya' : ad] : undefined, pa = PARLAK[ad], G = `vec3(${o.gunes.map((v) => v.toFixed(3)).join(',')})`;
   m.onBeforeCompile = (s) => {
-    if (!su) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n${ARKA_GERI}`);
+    if (!su) { s.uniforms.uKat = { value: katSira(ad) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uKat;').replace('#include <project_vertex>', `#include <project_vertex>\n${GERI}`); }
     if (te !== undefined) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `{ vec2 u = vMapUv${kayalik ? ` / ${KAYA_BOY}` : ''}; vec3 O = vec3(${te}); vec3 a = texture2D(map, u).rgb / O, b = texture2D(map, mat2(0.8, 0.6, -0.6, 0.8) * u * 0.31 + 0.37).rgb / O, c = texture2D(map, mat2(0.6, -0.8, 0.8, 0.6) * u * 0.083 + 0.71).rgb / O; float y = clamp(length(fwidth(u)) * 7.0, 0.0, 1.0); a = mix(a, vec3(dot(a, vec3(0.333))) , 0.3); vec3 t = mix(a, vec3(1.0), y * 0.8) * mix(vec3(1.0), b, 0.6) * mix(vec3(1.0), c, 0.6); diffuseColor.rgb *= t${o.kose || kayalik ? '' : ' * O'}; }`);
     if (pa || su) {
       s.uniforms.uT = zaman;

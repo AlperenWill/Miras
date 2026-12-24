@@ -493,10 +493,10 @@ def kayalik(B, mat, poly, y0, h, tohum=0, amp=.6, olcek=.35, ic=.12, dip=0, ad=.
         for i in range(m): j = (i + 1) % m; B.face(mat, [A[i], A[j], Q[j], Q[i]], toward=V(A[i][0], 9999, A[i][2]), smooth=True)
     o = hal[-1].mean(0); [B.face(mat, [hal[-1][i], hal[-1][(i + 1) % m], o], toward=V(o[0], 9999, o[2]), smooth=True) for i in range(m)]
 def kayac(B, mat, x, y, z, r, h=None, tohum=0, k=10):
-    """Tek kaya parçası (gürültülü küre)"""
-    h = h or r * .8; n = k; P = {}
+    """Tek kaya parçası: üst yarısı gürültülü küre, alt yarısı toprağa inen etek (küre olsaydı altı boşta görünürdü)"""
+    h = h or r * .8; n = k; P = {}; kok = max(h, 1.1 * r) if r >= .4 else h
     for i in range(n // 2 + 1):
-        for j in range(n): a, b = i / (n // 2) * pi, j / n * 2 * pi; d = V(sin(a) * cos(b), cos(a), sin(a) * sin(b)); f = 1 + .28 * float(gur(d[0] * 1.7 + x, d[1] * 1.7 + y, d[2] * 1.7 + z, tohum)); P[i, j] = (x + d[0] * r * f, y + d[1] * h * f, z + d[2] * r * f)
+        for j in range(n): a, b = i / (n // 2) * pi, j / n * 2 * pi; d = V(sin(a) * cos(b), cos(a), sin(a) * sin(b)); f = 1 + .28 * float(gur(d[0] * 1.7 + x, max(d[1], 0) * 1.7 + y, d[2] * 1.7 + z, tohum)); e = 1 if d[1] >= -.01 or sin(a) < .01 else (1 + .05 * -d[1]) / sin(a); P[i, j] = (x + d[0] * e * r * f, y + (d[1] * h * f if d[1] >= 0 else d[1] * kok), z + d[2] * e * r * f)
     for i in range(n // 2):
         for j in range(n): q = [P[i, j], P[i, (j + 1) % n], P[i + 1, (j + 1) % n], P[i + 1, j]]; q = q[:1] + q[2:] if i == 0 else q[:3] if i == n // 2 - 1 else q; B.face(mat, q, out=V(x, y, z), smooth=True)
 def kabart(B, mat, W, H, nx, ny, K, bos=False, uv=None):
@@ -516,15 +516,15 @@ def kesit(B, mat, poly, z0, z1, arka=True):
     """(x, y) çokgenini z0..z1 arasında kalınlaştırır (dışbükey ya da hafif içbükey parça)"""
     c = V(*np.mean(poly, 0), 0); B.face(mat, [(x, y, z1) for x, y in poly], toward=V(c[0], c[1], 999)); arka and B.face(mat, [(x, y, z0) for x, y in poly], toward=V(c[0], c[1], -999))
     for a, b in zip(poly, poly[1:] + poly[:1]): d = V(b[0] - a[0], b[1] - a[1], 0); n = V(d[1], -d[0], 0); m = V((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0); al = sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in range(len(poly))); n = n if al > 0 else -n; B.face(mat, [(a[0], a[1], z0), (b[0], b[1], z0), (b[0], b[1], z1), (a[0], a[1], z1)], toward=V(*(m + n * 99)) + V(0, 0, (z0 + z1) / 2))
-def iritas(B, mat, a, b, h, w=1.2, tohum=0, y=0, sira=2, boy=1.3, kir=.35):
-    """İri taşlardan duvar kalıntısı (a→b, zemini y: sayı ya da (x, z) işlevi); kir: üst sıradaki eksilme"""
+def iritas(B, mat, a, b, h, w=1.2, tohum=0, y=0, sira=2, boy=1.3, kir=.35, kok=0.):
+    """İri taşlardan duvar kalıntısı (a→b, zemini y: sayı ya da (x, z) işlevi); kir: üst sıradaki eksilme; en alt sıra eğimde boşta kalmasın diye taşın köşelerindeki en alçak zemine (sayı verilirse kok kadar aşağı) iner"""
     r = random.Random(tohum); M, L = cerceve(a, b); yf = y if callable(y) else (lambda x, z: y); hh = h / sira
     for k in range(sira):
         s = -r.random() * boy * .5
         while s < L:
             g = r.uniform(.6, 1.35) * boy; x0, x1 = max(0, s), min(L, s + g); s += g
             if x1 - x0 < .25 or (k == sira - 1 and r.random() < kir): continue
-            c = (x0 + x1) / 2; p = M @ V(c, 0, 0, 1); yy = yf(p[0], p[2]) - .15; q = hh * r.uniform(.86, 1.1); B.push(tr(p[0], yy + k * hh + q / 2, p[2]) @ np.block([[M[:3, :3], np.zeros((3, 1))], [np.zeros((1, 3)), np.ones((1, 1))]])); B.box(mat, (0, 0, r.uniform(-.05, .05)), (x1 - x0 - .03, q + .1, w * r.uniform(.9, 1.06)), (r.uniform(-.02, .02), r.uniform(-.02, .02), r.uniform(-.015, .015))); B.pop()
+            c = (x0 + x1) / 2; p = M @ V(c, 0, 0, 1); yy = yf(p[0], p[2]) - .15; q = hh * r.uniform(.86, 1.1); in_ = 0 if k else max(kok, max(yy + .1 - yf(*(M @ V(u, 0, v, 1))[[0, 2]]) for u in (x0, x1) for v in (-w / 2, w / 2))) if callable(y) else kok; B.push(tr(p[0], yy + k * hh + q / 2, p[2]) @ np.block([[M[:3, :3], np.zeros((3, 1))], [np.zeros((1, 3)), np.ones((1, 1))]])); B.box(mat, (0, -in_ / 2, r.uniform(-.05, .05)), (x1 - x0 - .03, q + .1 + in_, w * r.uniform(.9, 1.06)), (r.uniform(-.02, .02), r.uniform(-.02, .02), r.uniform(-.015, .015))); B.pop()
 # ---- kayaya oyulmuş mekânlar (yerel: kapı +z'de, apsis -z'de)
 def apsis(B, mat, x, r, y, y0=0, z=0, seg=14, ton=None, zem=None):
     """Duvar düzleminden (yerel z) içeri yarım daire niş; duvarda aynı ölçüde 'kemer' açıklık bırakılır. zem: niş tabanının malzemesi"""
