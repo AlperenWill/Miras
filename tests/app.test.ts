@@ -41,3 +41,15 @@ describe('AI asistan — il adı önceliği', () => {
     expect(localAnswer('Ankara Kalesi nedir').text.startsWith('Ankara Kalesi')).toBe(true);
   });
 });
+
+describe('AI asistan — genel miras bilgileri', () => {
+  it('sözleşme, bakanlık ve ebru sorularını yanıtlar', () => {
+    expect(localAnswer('Dünya Mirası Sözleşmesi hangi kuruluş tarafından kabul edildi?').text).toContain('1972');
+    expect(localAnswer('Türkiye’de müzelerin korunmasından hangi kurum sorumludur?').text).toContain('Kültür ve Turizm Bakanlığı');
+    expect(localAnswer('Ebru sanatı hangi miras türüdür?').text).toContain('somut olmayan');
+  });
+  it('yer sorularını bozmaz', () => {
+    expect(localAnswer('UNESCO alanları').text).toContain('Dünya Mirası alanı var');
+    expect(localAnswer('Zeugma Mozaik Müzesi').text).toContain('Gaziantep');
+  });
+});
