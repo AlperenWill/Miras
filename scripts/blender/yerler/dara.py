@@ -158,4 +158,4 @@ def serp(r):
         L.append((r.choice(('ot', 'ot', 'kuruot', 'kuruot', 'cicek')), x, z, r.uniform(.2, .6), r.uniform(.85, 1.08)))
     return L
 BAS = (4, z1(4, 38), 38, .06)
-DURAK = [('nekropol', 1.6, z1(1.6, 16), 16), ('mezar', -17, 0, -8.6), ('galeri', -1.2, 0, -10.6), ('ust', 0, 3.3, -18.4), ('kabartma', -4.6, 3.3, -6.2), ('cadde', 54.6, .1, 13), ('kopru', 66, .8, 7.5), ('sarnic', 51, CY, -36)]
+DURAK = [('nekropol', 1.6, z1(1.6, 16), 16), ('mezar', -17, 0, -8.6), ('galeri', -1.2, 0, -10.6), ('ust', 0, 3.3, -18.4), ('kabartma', -4.6, 0, -1), ('cadde', 54.6, .1, 13), ('kopru', 66, .8, 7.5), ('sarnic', 51, CY, -36)]
