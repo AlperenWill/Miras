@@ -1,9 +1,10 @@
 import { create } from 'zustand';
 import { NORMAL_PLAYABLES, PLAYABLES, type Playable } from '../data/playables';
 import { REGION_OF_PROVINCE } from '../data/regions';
+import { SECIM } from './secim';
 
 const KEY = 'miras-vr-mod';
-const read = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } };
+const read = () => { if (SECIM) return false; try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } };
 
 /** Haritadaki VR modu: açıkken yalnızca `vrOnly` (VR'a özel) oyunlar görünür. Oyundan dönünce korunur (sessionStorage). */
 export const useVrMode = create<{ on: boolean; toggle: () => void }>()((set, get) => ({

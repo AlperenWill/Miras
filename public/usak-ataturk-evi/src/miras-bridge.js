@@ -1,4 +1,5 @@
 /* Miras. Haritası ortak arayüzü (public/miras-ui) ile oyunun arasındaki köprü. */
+import {quests} from './content.js';
 const MU=window.MirasUI;
 if(MU){
   const $=s=>document.querySelector(s);
@@ -30,4 +31,5 @@ if(MU){
     const p=$('#prompt');MU.prompt(p&&!p.hidden&&p.textContent.trim()?p.textContent.trim().replace(/^E\s*[·\-]?\s*/,''):null,()=>g.interact());
   }
   setInterval(hud,250);
+  const adim=[...new Set(quests.flatMap(q=>q.ids))];setInterval(()=>{const g=G();if(g?.started)MU.progress?.(adim.filter(a=>g.seen.includes(a)).length,adim.length);},1000);   // yerin bütün görevleri (ekranda görünmez)
 }

@@ -1,9 +1,10 @@
-import { MapPin, Play, X } from 'lucide-react';
+import { Check, MapPin, Play, X } from 'lucide-react';
 import { useStore } from '../state/store';
 import { displayProvince } from '../data/regions';
 import { PLAYABLE_BY_ID } from '../data/playables';
 import { useWikiImage } from './useWikiImage';
 import { openPlayable } from './PlayButton';
+import { SECIM } from '../state/secim';
 
 /**
  * Seçilen noktanın oyun kartı: fotoğraf, kısa bilgi ve büyük "Oyna" düğmesi.
@@ -26,7 +27,7 @@ export function GameCard() {
         <h2>{site.name}</h2>
         <p className="game-title">{p.title}</p>
         <p className="game-blurb">{p.blurb}</p>
-        <button className="pill-btn primary big-play" onClick={() => openPlayable(p)}><Play size={16} fill="currentColor" aria-hidden /> Oyna</button>
+        <button className="pill-btn primary big-play" onClick={() => openPlayable(p)}>{SECIM ? <><Check size={16} aria-hidden /> Bu yeri seç</> : <><Play size={16} fill="currentColor" aria-hidden /> Oyna</>}</button>
         <details className="game-more">
           <summary>Bu yer hakkında</summary>
           <p>{site.summary}</p>

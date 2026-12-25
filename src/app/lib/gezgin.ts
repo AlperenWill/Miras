@@ -7,12 +7,12 @@
  */
 import { useSyncExternalStore } from 'react';
 import { NORMAL_PLAYABLES, PLAYABLES, type Playable } from '../../data/playables';
-import { FIREBASE_PROJE, KOK, belgeler, iste } from './gorus';
+import { FIREBASE_PROJE, KOK, basHarf, belgeler, iste, type YonetSonuc } from './gorus';
 
-export const AD_EN_AZ = 3, AD_EN_COK = 20, YASAK = ['yonetici', 'admin', 'miras'];
+export const AD_EN_AZ = 3, AD_EN_COK = 35, YASAK = ['yonetici', 'admin', 'miras'];
 export interface Gezgin { id: string; ad: string; sayi: number; son: Date; yerler: { p: Playable; zaman: Date }[] }
 export interface Ziyaret { p: Playable; sayi: number; son: Date; gezgin: string }
-type Hesap = { ad: string; anahtar: string };
+export type Hesap = { ad: string; anahtar: string };
 type Defter = { aktif: string; adlar: Record<string, Hesap> };
 
 /** Büyük-küçük harf ve Türkçe harf farkı ayrı ad sayılmaz: "Işık" = "isik" (firestore.rules'taki sade ile aynı) */
@@ -24,6 +24,8 @@ export function adDenetle(ad: string): string | null {
 }
 
 /* ---- bu tarayıcıdaki hesaplar ---- */
+/** Yönetici oturumunun yenileme belgesi (yonetici.ts); çıkışta silinir */
+export const YONETICI_OTURUM = 'miras-yonetici';
 const DEFTER = 'miras-gezgin', KUYRUK = 'miras-ziyaret-kuyruk', dinleyen = new Set<() => void>();
 const oku = <T,>(k: string, bos: T): T => { try { return (JSON.parse(localStorage.getItem(k) ?? 'null') as T) ?? bos; } catch { return bos; } };
 const yaz = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -31,24 +33,32 @@ const defter = () => oku<Defter>(DEFTER, { aktif: '', adlar: {} });
 const defterYaz = (d: Defter) => { const t = yaz(DEFTER, d); dinleyen.forEach((f) => f()); return t; };
 export const aktifGezgin = (): Hesap | undefined => { const d = defter(); return d.adlar[d.aktif]; };
 /** Giriş yapan gezginin adı; yoksa '' */
-export const useGezgin = () => useSyncExternalStore((f) => { dinleyen.add(f); return () => { dinleyen.delete(f); }; }, () => aktifGezgin()?.ad ?? '');
+export const useGezgin = () => useSyncExternalStore((f) => { dinleyen.add(f); return () => { dinleyen.delete(f); }; }, () => basHarf(aktifGezgin()?.ad ?? ''));
 /** Ad bu tarayıcıda daha önce alınmış mı? */
 export const kayitliMi = (ad: string) => sade(ad) in defter().adlar;
 /** Ad bu tarayıcıda kalır: aynı adı yazan yeniden girer */
-export const cikis = () => { defterYaz({ ...defter(), aktif: '' }); };
+export const cikis = () => { try { localStorage.removeItem(YONETICI_OTURUM); } catch { /* depolama kapalı */ } defterYaz({ ...defter(), aktif: '' }); };
 
-const AN = 'REQUEST_TIME', saat = (fieldPath: string) => ({ fieldPath, setToServerValue: AN }), metin = (stringValue: string) => ({ stringValue });
-const commit = (writes: unknown[], proje: string, kok: string, belge = '') => iste(`${kok}${belgeler(proje)}:commit`, { writes }, belge);
+const AN = 'REQUEST_TIME';
+export const saat = (fieldPath: string) => ({ fieldPath, setToServerValue: AN });
+const metin = (stringValue: string) => ({ stringValue });
+export const commit = (writes: unknown[], proje: string, kok: string, belge = '') => iste(`${kok}${belgeler(proje)}:commit`, { writes }, belge);
 
 const onalti = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
 const rastgele = () => onalti(crypto.getRandomValues(new Uint8Array(24)));
 const kanit = async (anahtar: string, an: string) => onalti(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(anahtar + an))));
 
+/** Adın bu tarayıcıya ait olduğunu kanıtlayan yazma; aynı commit'teki öbür yazmalara izin verdirir */
+export async function kanitYaz(h: Hesap, proje: string) {
+  const an = rastgele();
+  return { update: { name: `${belgeler(proje)}/gezgin_anahtar/${sade(h.ad)}`, fields: { an: metin(an), kanit: metin(await kanit(h.anahtar, an)) } }, updateMask: { fieldPaths: ['an', 'kanit'] }, updateTransforms: [saat('son')], currentDocument: { exists: true } };
+}
+
 /** Kayıt ya da giriş. 'dolu': adı başka biri almış */
 export async function girisAd(ad: string, proje = FIREBASE_PROJE, kok = KOK): Promise<'tamam' | 'dolu' | 'kapali' | 'hata'> {
   const id = sade(ad), d = defter(), k = belgeler(proje);
   if (d.adlar[id]) return defterYaz({ ...d, aktif: id }) ? 'tamam' : 'hata';
-  const h = { ad, anahtar: rastgele() };
+  ad = basHarf(ad); const h = { ad, anahtar: rastgele() };
   // önce deftere yazılır: kayıt olup anahtar kaybolursa ad bir daha kullanılamaz
   if (!yaz(DEFTER, { ...d, adlar: { ...d.adlar, [id]: h } })) return 'hata';
   const geri = () => { yaz(DEFTER, d); };
@@ -66,6 +76,9 @@ export async function girisAd(ad: string, proje = FIREBASE_PROJE, kok = KOK): Pr
 }
 
 /* ---- ziyaret yazma ---- */
+/** Bir yer ancak görevlerinin en az yarısı bitince gezilmiş sayılır (arka plan kuralı, ekranda gösterilmez). public/miras-ui/miras-ui.js aynı oranı kullanır */
+export const ORAN = 0.5;
+export const yeterli = (done: number, total: number) => total > 0 && done / total >= ORAN;
 /** Adresin karşılaştırma adı: 'oyun/efes?vr=1' → 'oyun-efes', 'x/index.html?mekan=perge' → 'x-perge' */
 const adresAdi = (adres: string) => { const [yol, sorgu] = adres.split('?'); return `${yol.replace('index.html', '')}-${new URLSearchParams(sorgu).get('mekan') ?? ''}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
 const asil = (p: Playable) => NORMAL_PLAYABLES.find((n) => n.id === p.id.replace(/-vr$/, '')) ?? p;
@@ -77,9 +90,9 @@ export const yerBul = (adres: string) => YER.get(adresAdi(adres));
 async function ziyaretGonder(h: Hesap, yer: string, proje: string, kok: string): Promise<'tamam' | 'yok' | 'hata' | 'red'> {
   const id = sade(h.ad), k = belgeler(proje), r = await fetch(`${kok}${k}/gezginler/${id}`);
   if (r.status === 404) return 'yok'; if (!r.ok) return r.status === 403 ? 'red' : 'hata';
-  const eski = ((await r.json()) as Belge).fields.yerler?.mapValue?.fields ?? {}, an = rastgele();
+  const eski = ((await r.json()) as Belge).fields.yerler?.mapValue?.fields ?? {};
   const s = await commit([
-    { update: { name: `${k}/gezgin_anahtar/${id}`, fields: { an: metin(an), kanit: metin(await kanit(h.anahtar, an)) } }, updateMask: { fieldPaths: ['an', 'kanit'] }, updateTransforms: [saat('son')], currentDocument: { exists: true } },
+    await kanitYaz(h, proje),
     { update: { name: `${k}/gezginler/${id}`, fields: { sonYer: metin(yer) } }, updateMask: { fieldPaths: ['sonYer'] }, updateTransforms: [saat(`yerler.\`${yer}\``), saat('son'), ...(eski[yer] ? [] : [{ fieldPath: 'sayi', increment: { integerValue: '1' } }])], currentDocument: { exists: true } },
     { update: { name: `${k}/ziyaretler/${yer}`, fields: { gezgin: metin(h.ad) } }, updateMask: { fieldPaths: ['gezgin'] }, updateTransforms: [{ fieldPath: 'sayi', increment: { integerValue: '1' } }, saat('son')] },
   ], proje, kok);
@@ -117,14 +130,14 @@ async function enCok(koleksiyon: string, kac: number, proje: string, kok: string
 }
 /** En çok farklı yer gezenler; eşitlikte bu sayıya önce ulaşan üstte */
 export const gezginleriAl = async (kac = 20, proje = FIREBASE_PROJE, kok = KOK): Promise<Gezgin[]> => (await enCok('gezginler', kac, proje, kok)).map((b) => ({
-  id: ad_(b), ad: b.fields.ad?.stringValue ?? '', sayi: Number(b.fields.sayi?.integerValue ?? 0), son: tarih(b.fields.son),
+  id: ad_(b), ad: basHarf(b.fields.ad?.stringValue ?? ''), sayi: Number(b.fields.sayi?.integerValue ?? 0), son: tarih(b.fields.son),
   yerler: Object.entries(b.fields.yerler?.mapValue?.fields ?? {}).flatMap(([y, z]) => { const p = YERID.get(y); return p ? [{ p, zaman: tarih(z) }] : []; }).sort((x, y) => +y.zaman - +x.zaman),
 })).sort((a, b) => b.sayi - a.sayi || +a.son - +b.son);
 /** En çok gezilen yerler, çoktan aza */
 export const ziyaretleriAl = async (kac: number, proje = FIREBASE_PROJE, kok = KOK): Promise<Ziyaret[]> => (await enCok('ziyaretler', kac, proje, kok)).flatMap((b) => {
-  const p = YERID.get(ad_(b)); return p ? [{ p, sayi: Number(b.fields.sayi?.integerValue ?? 0), son: tarih(b.fields.son), gezgin: b.fields.gezgin?.stringValue ?? '' }] : [];
+  const p = YERID.get(ad_(b)); return p ? [{ p, sayi: Number(b.fields.sayi?.integerValue ?? 0), son: tarih(b.fields.son), gezgin: basHarf(b.fields.gezgin?.stringValue ?? '') }] : [];
 });
 /** Yönetici: uygunsuz adı siler. Anahtar belgesi kaldığı için ad yeniden alınamaz */
-export async function gezginSil(id: string, belge: string, proje = FIREBASE_PROJE, kok = KOK): Promise<'tamam' | 'oturum' | 'hata'> {
-  try { const r = await commit([{ delete: `${belgeler(proje)}/gezginler/${id}` }], proje, kok, belge); return r.ok ? 'tamam' : r.status === 401 || r.status === 403 ? 'oturum' : 'hata'; } catch { return 'hata'; }
+export async function gezginSil(id: string, belge: string, proje = FIREBASE_PROJE, kok = KOK): Promise<YonetSonuc> {
+  try { const r = await commit([{ delete: `${belgeler(proje)}/gezginler/${id}` }], proje, kok, belge); return r.ok ? 'tamam' : r.status === 401 ? 'oturum' : r.status === 403 ? 'kural' : 'hata'; } catch { return 'hata'; }
 }

@@ -1,10 +1,11 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BookOpen, CircleHelp, Home, Map, Menu, MessageSquare, Settings, Trophy, UserRound, X } from 'lucide-react';
+import { BookOpen, CircleHelp, Home, Map, Menu, MessageSquare, Settings, ShieldCheck, Trophy, UserRound, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { AssistantWidget } from './AssistantWidget';
 import { oyunYaz } from '../lib/sonOyun';
-import { kuyrukGonder, useGezgin, ziyaretYaz } from '../lib/gezgin';
+import { kuyrukGonder, useGezgin } from '../lib/gezgin';
+import { useYonetici } from '../lib/yonetici';
 
 const NAV = [
   { to: '/', label: 'Anasayfa', icon: Home, end: true },
@@ -39,7 +40,7 @@ function NavItem({ to, label, icon: Icon, end, onClick }: { to: string; label: s
 }
 
 function SidebarContent({ onNavigate, drawer }: { onNavigate?: () => void; drawer?: boolean }) {
-  const gezgin = useGezgin();
+  const gezgin = useGezgin(), yonetici = useYonetici();
   return (
     <div className="flex h-full flex-col">
       <div className={`px-3 pb-5 pt-4 ${drawer ? 'pr-16' : ''}`}>
@@ -51,6 +52,7 @@ function SidebarContent({ onNavigate, drawer }: { onNavigate?: () => void; drawe
         {NAV.map((n) => <NavItem key={n.to} {...n} onClick={onNavigate} />)}
       </nav>
       <div className="border-t border-line px-3 py-3">
+        {yonetici && <NavItem to="/yonetici" label="Yönetici paneli" icon={ShieldCheck} onClick={onNavigate} />}
         <NavItem to="/giris" label={gezgin || 'Kayıt ol'} icon={UserRound} onClick={onNavigate} />
         <NavItem to="/ayarlar" label="Ayarlar" icon={Settings} onClick={onNavigate} />
       </div>
@@ -64,7 +66,7 @@ export function Layout() {
   const fullBleed = pathname === '/harita' || pathname.startsWith('/anit/');   // 3D harita içerik alanının tamamını kaplar
   // bağımsız oyunlar tüm ekranı kullanır: menü, üst bar ve asistan gizlenir (çıkış oyunun kendi düğmesinde)
   const immersive = pathname.startsWith('/oyun/');
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0); if (/^\/(oyun|anit)\//.test(pathname)) { oyunYaz(pathname); ziyaretYaz(pathname); } }, [pathname]);
+  useEffect(() => { setOpen(false); window.scrollTo(0, 0); if (/^\/(oyun|anit)\//.test(pathname)) oyunYaz(pathname); }, [pathname]);
   useEffect(() => { kuyrukGonder(); }, []);   // zip oyunlarından dönünce bekleyen ziyaretler
   if (immersive) return <Suspense fallback={null}><Outlet /></Suspense>;
 

@@ -240,7 +240,7 @@ function Game({ onExit }: { onExit: () => void }) {
         </Suspense>
       </Canvas>
 
-      <TopRow onExit={onExit} objective={objective ? <Objective icon={objective.icon} label={objective.label} done={objective.done} total={objective.total} /> : undefined}
+      <TopRow onExit={onExit} objective={objective ? <Objective icon={objective.icon} label={objective.label} done={objective.done} total={objective.total} ilerleme={[KAT_ESER.filter((i) => g.floorSeen.includes(i)).length + g.viewed.length, KAT_ESER.length + VIEWPOINTS.length]} /> : undefined}
         right={<GameMenu onPause={setPaused} help={<Controls items={CONTROLS} />} onRestart={() => { g.restart(); go('meydan'); }} onExit={onExit}
           extra={(close) => <div className="grid grid-cols-2 gap-2" data-ui>{([['meydan', 'Meydan'], ['kat', 'Katlar'], ['teras', 'Teras']] as [Chapter, string][]).map(([c, l]) => <button key={c} onClick={() => { close(); go(c); }} className={`h-11 rounded-xl text-sm font-semibold ring-1 ring-black/10 ${g.chapter === c ? 'bg-[#1f1b17] text-white' : 'bg-white text-[#1f1b17]'}`}>{l}</button>)}<a href="https://sketchfab.com/3d-models/f8cf2b1df2764cabb1ae0f4a744515fc" target="_blank" rel="noreferrer" className="col-span-2 text-center text-[11px] text-black/50 underline">Kule modeli: mikaillbayramm18 · CC BY 4.0</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="col-span-2 -mt-1 text-center text-[11px] text-black/50 underline">Şehir verisi: © OpenStreetMap katkıcıları · Overture Maps · ODbL</a></div>} />} />
       {g.chapter !== 'giris' && <LookCrosshair locked={look.locked} />}
@@ -324,6 +324,8 @@ function EndCard({ items, views, onReplay, onExit }: { items: number; views: num
 
 const FOG: [number, number] = [350, 4300];
 const THEME = { accent: '#b5582f' };
+/** Kuledeki bütün incelenebilir eserler (ziyaret sayımı bütün katlara bakar) */
+const KAT_ESER = FLOORS.flatMap((f) => f.items.filter((x) => x.kind !== 'kapi' && !x.decor).map((x) => x.id));
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <><b>WASD</b> ya da oklar: yürü · telefonda sol joystick</> },
   { icon: <MousePointer2 size={16} />, text: <>Fareyle basılı tutup sürükle: 360° bak · telefonda ekranı sürükle</> },

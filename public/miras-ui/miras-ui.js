@@ -1,6 +1,7 @@
 /* Miras. Haritası ortak oyun arayüzü (saf JS) — Hud.tsx'in zip oyunları için karşılığı. Stil: miras-ui.css.
  *
  *   MirasUI.init({ accent, home })                    sağ üstte ≡ ve üstte görev rozeti katmanını kurar
+ *   MirasUI.progress(done, total)                      yerin bütün görevlerinin ilerlemesi (ekranda görünmez): yarısı bitince ziyaret sayılır. Sayaçlı objective() bunu kendisi yapar
  *   MirasUI.objective({ label, sub, done, total })     görev rozeti (null: gizle); rozette "Sadece gez" düğmesi var
  *   MirasUI.free.get() / set(bool) / on(fn)             serbest gezinti (görev gizli); sessionStorage "miras-serbest", olay "miras:serbest"
  *   MirasUI.topButton({ label, html, aria, run })       oyuna özel düğme (≡'in soluna)
@@ -71,11 +72,17 @@
   /* ---- görüş daveti: görev sayacı oyun içinde dolunca üstte bir kez çıkar; haritaya dönünceki daveti MapPage gösterir ---- */
   var SON = 'miras-son-oyun', eksikti = false, sorulduMu = false;
   try { sessionStorage.setItem(SON, location.pathname + location.search); } catch (e) { /* gizli sekme */ }
-  /* ---- gezgin girişi yapılmışsa ziyaret kuyruğa yazılır; siteye dönünce src/app/lib/gezgin.ts gönderir ---- */
-  try {
-    var KUYRUK = 'miras-ziyaret-kuyruk';
-    if ((JSON.parse(localStorage.getItem('miras-gezgin') || '{}')).aktif) localStorage.setItem(KUYRUK, JSON.stringify((JSON.parse(localStorage.getItem(KUYRUK)) || []).concat(location.pathname + location.search).slice(-50)));
-  } catch (e) { /* depolama kapalı */ }
+  /* ---- yerin görevlerinin yarısı bitince (gezgin girişi yapılmışsa) ziyaret bir kez kuyruğa yazılır; siteye dönünce src/app/lib/gezgin.ts gönderir.
+     Arka plan kuralıdır, ekranda gösterilmez. Oran gezgin.ts'teki ORAN ile aynı ---- */
+  var yazildi = false;
+  function progress(done, total) {
+    if (yazildi || !(total > 0) || !(done / total >= 0.5)) return;
+    try {
+      if (!JSON.parse(localStorage.getItem('miras-gezgin') || '{}').aktif) return;
+      var KUYRUK = 'miras-ziyaret-kuyruk'; yazildi = true;
+      localStorage.setItem(KUYRUK, JSON.stringify((JSON.parse(localStorage.getItem(KUYRUK)) || []).concat(location.pathname + location.search).slice(-50)));
+    } catch (e) { /* depolama kapalı */ }
+  }
   function davet() {
     sorulduMu = true; var d = $('div', 'mu-davet mu-solid', '<p>Deneyimlerinizi bizimle paylaşır mısınız?</p>'), git = $('button', 'mu-primary', 'Görüş yaz'), x = $('button', 'mu-x', I.x);
     var sil = function () { try { sessionStorage.removeItem(SON); } catch (e) { /* */ } }; d.setAttribute('role', 'status'); git.type = x.type = 'button'; x.setAttribute('aria-label', 'Daveti kapat');
@@ -84,6 +91,7 @@
     x.addEventListener('click', function () { sil(); d.remove(); }); d.appendChild(git); d.appendChild(x); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 20000);
   }
   function objective(o) {
+    if (o) progress(o.done, o.total);
     if (!S.obj) return;
     if (o && o.total > 0 && o.done != null) { if (o.done < o.total) eksikti = true; else if (eksikti && !sorulduMu) davet(); }
     S.lastObj = o;
@@ -215,5 +223,5 @@
   }
   setInterval(function () { if (S.layer) S.layer.classList.toggle('mu-hide', menu.isOpen() || panelOpen()); }, 200);
 
-  window.MirasUI = { init: init, objective: objective, free: free, topButton: topButton, menu: menu, sheet: sheet, closeSheet: closeSheet, start: start, closeStart: closeStart, toast: toast, prompt: prompt, settings: settings, icons: I };
+  window.MirasUI = { init: init, objective: objective, progress: progress, free: free, topButton: topButton, menu: menu, sheet: sheet, closeSheet: closeSheet, start: start, closeStart: closeStart, toast: toast, prompt: prompt, settings: settings, icons: I };
 })();

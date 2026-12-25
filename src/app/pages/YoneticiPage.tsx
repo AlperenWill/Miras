@@ -1,75 +1,119 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { YorumKarti } from '../components/Yorumlar';
-import { gezginSil, gezginleriAl, type Gezgin } from '../lib/gezgin';
-import { girisYap, yonet, yorumlariAl, type Yorum } from '../lib/gorus';
+import { gezginSil, gezginleriAl, useGezgin, type Gezgin } from '../lib/gezgin';
+import { GERI_SAAT, geriYukle, sil, silinenleriAl, yonet, yorumlariAl, type Silinen, type Yorum, type YonetSonuc } from '../lib/gorus';
+import { KURUCU, oturumAc, yetkiYaz, yoneticileriAl, type Oturum, type OturumHata } from '../lib/yonetici';
+import NotFound from './NotFound';
 
-const GIRIS_HATA = { kapali: 'Yönetici girişi henüz kurulmadı. Adımlar docs/GORUS.md dosyasında.', sifre: 'Şifre yanlış.', cok: 'Çok fazla deneme yapıldı. Birkaç dakika sonra yeniden dene.', hata: 'Giriş yapılamadı. İnternetini kontrol edip yeniden dene.' };
-const DUGME = 'h-11 px-4 text-sm disabled:opacity-60';
+const ACILMADI: Record<Exclude<OturumHata, 'yetkisiz'>, string> = {
+  kapali: "Firebase'de isimsiz giriş (Anonymous) kapalı. Adımlar docs/GORUS.md dosyasında.",
+  kural: 'Firebase izin vermedi. Güncel firestore.rules henüz yayımlanmamış olabilir (docs/GORUS.md).',
+  hata: 'Bağlanılamadı. İnternetini kontrol edip yeniden dene.',
+};
+const KURAL = 'Firebase bu işleme izin vermedi. Güncel firestore.rules henüz yayımlanmamış olabilir (docs/GORUS.md).';
+const kalanYaz = (ms: number) => ms >= 3600e3 ? `${Math.floor(ms / 3600e3)} saat` : `${Math.max(1, Math.floor(ms / 60e3))} dakika`;
+const DUGME = 'h-11 px-4 text-sm disabled:opacity-60', SEC = 'flex h-11 cursor-pointer items-center gap-2 px-1 text-sm font-medium', KUTU = 'h-5 w-5 accent-brand';
 
-/** /yonetici — yorum onayı. Yetkiyi firestore.rules denetler; bu sayfa yalnız arayüzdür. Oturum bellekte durur, sayfa yenilenince kapanır */
+/** /yonetici — yalnız yönetici gezginlere açılır, başkası "sayfa bulunamadı" görür. Yetkiyi firestore.rules denetler; bu sayfa yalnız arayüzdür */
 export default function YoneticiPage() {
-  const [belge, setBelge] = useState(''), [sifre, setSifre] = useState(''), [hata, setHata] = useState(''), [bekle, setBekle] = useState(false);
-  const girisEt = async (e: React.FormEvent) => {
-    e.preventDefault(); if (!sifre) { setHata('Şifreni yaz.'); return; }
-    setBekle(true); setHata(''); const s = await girisYap(sifre); setBekle(false); setSifre(''); if ('belge' in s) setBelge(s.belge); else setHata(GIRIS_HATA[s.hata]);
-  };
-  const cik = useCallback((neden = '') => { setBelge(''); setHata(neden); }, []);
+  const gezgin = useGezgin(), son = useRef(0);
+  const [oturum, setOturum] = useState<Oturum | null>(null), [hata, setHata] = useState<OturumHata | ''>('');
+  const ac = useCallback(async () => {
+    son.current = Date.now(); const s = await oturumAc();
+    if ('hata' in s) { setHata(s.hata); if (s.hata !== 'hata') setOturum(null); } else { setHata(''); setOturum(s); }
+  }, []);
+  useEffect(() => {
+    setOturum(null); setHata(''); ac(); const t = window.setInterval(ac, 45 * 60e3);   // Firebase belgesi bir saatte biter
+    return () => clearInterval(t);
+  }, [ac, gezgin]);
+  /** Firebase isteği reddetti: oturum bir kez kendiliğinden yenilenir, hemen ardından yine reddedilirse kapanır */
+  const yenile = useCallback(() => { if (Date.now() - son.current > 60e3) ac(); else { setOturum(null); setHata('kural'); } }, [ac]);
+  if (hata === 'yetkisiz') return <NotFound />;
+  if (!oturum && !hata) return <div role="status" aria-label="Yükleniyor" className="grid min-h-[40vh] place-items-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-brand" /></div>;
   return (
     <div className="mx-auto max-w-2xl animate-fade-up">
-      <header className="mb-6 flex items-center justify-between gap-3"><h1 className="text-3xl font-semibold">Yorum yönetimi</h1>{belge && <button type="button" onClick={() => cik()} className={`btn-ghost ${DUGME}`}>Çıkış yap</button>}</header>
-      {belge ? <Panel belge={belge} cik={cik} /> : (
-        <form onSubmit={girisEt} noValidate className="card max-w-sm p-5 sm:p-6">
-          <label className="block text-sm font-medium">Yönetici şifresi
-            <input type="password" value={sifre} onChange={(e) => { setSifre(e.target.value); setHata(''); }} autoComplete="current-password" aria-invalid={!!hata} aria-describedby="giris-hata" className="mt-2 h-11 w-full rounded-xl border border-line bg-white px-3 text-base font-normal text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" />
-          </label>
-          <p id="giris-hata" role="alert" className="mt-3 min-h-[1.25rem] text-sm font-medium text-red-700">{hata}</p>
-          <button type="submit" disabled={bekle} className="btn-primary mt-1 h-11 px-5 disabled:opacity-60">{bekle ? 'Giriliyor…' : 'Giriş yap'}</button>
-        </form>)}
+      <h1 className="mb-6 text-3xl font-semibold">Yönetici paneli</h1>
+      {oturum ? <Panel oturum={oturum} yenile={yenile} /> : hata && <div className="card p-5 sm:p-6">
+        <p role="alert" className="text-sm font-medium text-red-700">{ACILMADI[hata]}</p>
+        <button type="button" onClick={() => { setHata(''); ac(); }} className={`btn-ghost mt-4 ${DUGME}`}>Yeniden dene</button>
+      </div>}
     </div>
   );
 }
 
-function Panel({ belge, cik }: { belge: string; cik: (neden?: string) => void }) {
-  const [bekleyen, setBekleyen] = useState<Yorum[] | null>(null), [yayinda, setYayinda] = useState<Yorum[]>([]), [is, setIs] = useState(''), [hata, setHata] = useState('');
+function Panel({ oturum, yenile }: { oturum: Oturum; yenile: () => void }) {
+  const { belge } = oturum;
+  const [bekleyen, setBekleyen] = useState<Yorum[] | null>(null), [yayinda, setYayinda] = useState<Yorum[]>([]), [silinen, setSilinen] = useState<Silinen[]>([]), [secili, setSecili] = useState<string[]>([]), [is, setIs] = useState(false), [hata, setHata] = useState('');
   const oku = useCallback(async () => {
-    setHata(''); try { const [b, y] = await Promise.all([yorumlariAl(undefined, undefined, false, belge), yorumlariAl(undefined, undefined, true, belge)]); setBekleyen(b); setYayinda(y); }
-    catch (e) { if (/\((401|403)\)/.test(String(e))) cik('Oturum kapandı ya da hesabın yetkisi yok. Yeniden giriş yap.'); else { setBekleyen((b) => b ?? []); setHata('Yorumlar yüklenemedi.'); } }
-  }, [belge, cik]);
+    setHata(''); try { const [b, y, s] = await Promise.all([yorumlariAl(undefined, undefined, false, belge), yorumlariAl(undefined, undefined, true, belge), silinenleriAl(belge)]); setBekleyen(b); setYayinda(y); setSilinen(s); setSecili((l) => l.filter((i) => [...b, ...y].some((q) => q.id === i))); }
+    catch (e) { if (/\((401|403)\)/.test(String(e))) yenile(); else { setBekleyen((b) => b ?? []); setHata('Yorumlar yüklenemedi.'); } }
+  }, [belge, yenile]);
   useEffect(() => { oku(); }, [oku]);
-  const yap = async (y: Yorum, islem: 'onayla' | 'gizle' | 'sil') => {
-    if (islem === 'sil' && !window.confirm('Bu yorum kalıcı olarak silinsin mi?')) return;
-    setIs(y.id); setHata(''); const s = await yonet(y.id, islem, belge); setIs('');
-    if (s === 'oturum') cik('Oturum kapandı. Yeniden giriş yap.'); else if (s === 'hata') setHata('İşlem yapılamadı. Yeniden dene.'); else await oku();
+  const yap = async (islem: () => Promise<YonetSonuc>) => {
+    setIs(true); setHata(''); const s = await islem();
+    if (s === 'oturum') yenile(); else await oku();   // yarıda kalan toplu silmede liste de tazelenir
+    if (s !== 'tamam') setHata(s === 'oturum' ? 'Oturum yenilendi. Yeniden dene.' : s === 'kural' ? KURAL : 'İşlem yapılamadı. Yeniden dene.');
+    setIs(false);
   };
-  const liste = (id: string, baslik: string, bos: string, l: Yorum[], ana: 'onayla' | 'gizle') => (
+  const silSor = (l: Yorum[]) => { if (window.confirm(`${l.length === 1 ? 'Bu yorum' : `Seçilen ${l.length} yorum`} silinsin mi? ${GERI_SAAT} saat içinde Silinenler bölümünden geri yükleyebilirsin.`)) yap(() => sil(l, belge)); };
+  const liste = (id: string, baslik: string, bos: string, l: Yorum[], ana: 'onayla' | 'gizle') => {
+    const sec = l.filter((y) => secili.includes(y.id)), hepsi = sec.length === l.length;
+    return (
     <section aria-labelledby={id} className="mb-10"><h2 id={id} className="text-xl font-semibold">{baslik} ({l.length})</h2>
-      {l.length ? <ul className="mt-4 grid gap-3">{l.map((y) => <YorumKarti key={y.id} y={y}>
-        <button type="button" disabled={!!is} onClick={() => yap(y, 'sil')} className={`btn-ghost ${DUGME} !text-red-700`}>Sil</button>
-        <button type="button" disabled={!!is} onClick={() => yap(y, ana)} className={`${ana === 'onayla' ? 'btn-primary' : 'btn-ghost'} ${DUGME}`}>{ana === 'onayla' ? 'Onayla' : 'Gizle'}</button>
-      </YorumKarti>)}</ul> : <p className="mt-3 text-ink-muted">{bos}</p>}
+      {l.length ? <>
+        <div className="mt-3 flex min-h-11 flex-wrap items-center justify-between gap-2">
+          <label className={SEC}><input type="checkbox" checked={hepsi} disabled={is} ref={(e) => { if (e) e.indeterminate = !!sec.length && !hepsi; }} onChange={() => setSecili((s) => [...s.filter((i) => !l.some((y) => y.id === i)), ...(hepsi ? [] : l.map((y) => y.id))])} className={KUTU} /> Tümünü seç</label>
+          {!!sec.length && <button type="button" disabled={is} onClick={() => silSor(sec)} className={`btn-ghost ${DUGME} !text-red-700`}>Seçilenleri sil ({sec.length})</button>}
+        </div>
+        <ul className="mt-3 grid gap-3">{l.map((y) => <YorumKarti key={y.id} y={y}>
+          <label className={SEC}><input type="checkbox" checked={secili.includes(y.id)} disabled={is} onChange={() => setSecili((s) => s.includes(y.id) ? s.filter((i) => i !== y.id) : [...s, y.id])} aria-label={`${y.ad || 'Ziyaretçi'} yorumunu seç`} className={KUTU} /> Seç</label>
+          <button type="button" disabled={is} onClick={() => silSor([y])} className={`btn-ghost ${DUGME} !text-red-700`}>Sil</button>
+          <button type="button" disabled={is} onClick={() => yap(() => yonet(y.id, ana, belge))} className={`${ana === 'onayla' ? 'btn-primary' : 'btn-ghost'} ${DUGME}`}>{ana === 'onayla' ? 'Onayla' : 'Gizle'}</button>
+        </YorumKarti>)}</ul></> : <p className="mt-3 text-ink-muted">{bos}</p>}
     </section>);
+  };
   if (!bekleyen) return <p role="status" className="text-ink-muted">Yorumlar yükleniyor…</p>;
   return <>
     <p role="alert" className="text-sm font-medium text-red-700">{hata}</p>
     {hata && <button type="button" onClick={oku} className={`btn-ghost my-3 ${DUGME}`}>Yeniden yükle</button>}
     {liste('bekleyen', 'Onay bekleyenler', 'Onay bekleyen yorum yok.', bekleyen, 'onayla')}
     {liste('yayinda', 'Yayında', 'Yayında yorum yok.', yayinda, 'gizle')}
-    <Gezginler belge={belge} cik={cik} />
+    <section aria-labelledby="silinen" className="mb-10"><h2 id="silinen" className="text-xl font-semibold">Silinenler ({silinen.length})</h2>
+      <p className="mt-1 text-sm text-ink-muted">Silinen yorum {GERI_SAAT} saat burada durur, sonra geri yüklenemez.</p>
+      {silinen.length ? <ul className="mt-4 grid gap-3">{silinen.map((y) => <YorumKarti key={y.id} y={y}>
+        <span className="flex h-11 items-center text-sm text-ink-muted">{kalanYaz(y.kalan)} kaldı</span>
+        <button type="button" disabled={is} onClick={() => yap(() => geriYukle(y, belge))} className={`btn-ghost ${DUGME}`}>Geri yükle</button>
+      </YorumKarti>)}</ul> : <p className="mt-3 text-ink-muted">Son {GERI_SAAT} saatte silinen yorum yok.</p>}
+    </section>
+    <Gezginler oturum={oturum} yenile={yenile} />
   </>;
 }
 
-/** Uygunsuz kullanıcı adını silmek için; silinen ad yeniden alınamaz */
-function Gezginler({ belge, cik }: { belge: string; cik: (neden?: string) => void }) {
-  const [liste, setListe] = useState<Gezgin[]>([]), [hata, setHata] = useState('');
-  useEffect(() => { gezginleriAl(200).then(setListe).catch(() => setHata('Gezginler yüklenemedi.')); }, []);
-  const sil = async (g: Gezgin) => {
-    if (!window.confirm(`${g.ad} kalıcı olarak silinsin mi? Bu ad bir daha alınamaz.`)) return;
-    setHata(''); const s = await gezginSil(g.id, belge);
-    if (s === 'oturum') cik('Oturum kapandı. Yeniden giriş yap.'); else if (s === 'hata') setHata('Silinemedi. Yeniden dene.'); else setListe((l) => l.filter((x) => x.id !== g.id));
+/** Uygunsuz kullanıcı adı burada silinir (ad yeniden alınamaz). Kurucu, gezginlere yöneticilik verir ve geri alır */
+function Gezginler({ oturum: { belge, kurucu }, yenile }: { oturum: Oturum; yenile: () => void }) {
+  const [liste, setListe] = useState<Gezgin[]>([]), [yetkili, setYetkili] = useState<string[]>([]), [is, setIs] = useState(false), [hata, setHata] = useState('');
+  useEffect(() => { Promise.all([gezginleriAl(200), yoneticileriAl(belge)]).then(([g, y]) => { setListe(g); setYetkili(y); }).catch(() => setHata('Gezginler yüklenemedi.')); }, [belge]);
+  const yap = async (soru: string, islem: () => Promise<YonetSonuc>, bitti: () => void) => {
+    if (!window.confirm(soru)) return;
+    setIs(true); setHata(''); const s = await islem(); setIs(false);
+    if (s === 'tamam') bitti(); else if (s === 'oturum') { yenile(); setHata('Oturum yenilendi. Yeniden dene.'); } else setHata(s === 'kural' ? KURAL : 'İşlem yapılamadı. Yeniden dene.');
   };
   return (
     <section aria-labelledby="gezginler" className="mb-10"><h2 id="gezginler" className="text-xl font-semibold">Gezginler ({liste.length})</h2>
+      {kurucu && <p className="mt-1 text-sm text-ink-muted">Yönetici yaptığın gezgin, kayıt olduğu tarayıcıda bu paneli şifresiz açar.</p>}
       <p role="alert" className="text-sm font-medium text-red-700">{hata}</p>
-      {liste.length ? <ul className="card mt-4 divide-y divide-line">{liste.map((g) => <li key={g.id} className="flex items-center justify-between gap-3 px-4 py-2"><span className="min-w-0 break-words"><strong>{g.ad}</strong> <span className="text-sm text-ink-muted">{g.sayi} yer</span></span><button type="button" onClick={() => sil(g)} aria-label={`${g.ad} adlı gezgini sil`} className={`btn-ghost ${DUGME} !text-red-700`}>Sil</button></li>)}</ul> : !hata && <p className="mt-3 text-ink-muted">Kayıtlı gezgin yok.</p>}
+      {liste.length ? <ul className="card mt-4 divide-y divide-line">{liste.map((g) => {
+        const y = yetkili.includes(g.id), k = g.id === KURUCU;
+        return (
+        <li key={g.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2">
+          <span className="min-w-0 break-words py-2"><strong>{g.ad}</strong> <span className="text-sm text-ink-muted">{g.sayi} yer{k ? ' · Kurucu' : y ? ' · Yönetici' : ''}</span></span>
+          {!k && <span className="ml-auto flex gap-2">
+            {kurucu && <button type="button" disabled={is} aria-label={y ? `${g.ad} adlı gezginin yöneticiliğini al` : `${g.ad} adlı gezgini yönetici yap`} className={`btn-ghost ${DUGME}`}
+              onClick={() => yap(y ? `${g.ad} artık yönetici olmasın mı?` : `${g.ad} yönetici olsun mu? Yorumları onaylayıp silebilir, gezgin silebilir.`, () => yetkiYaz(g.id, !y, belge), () => setYetkili((l) => y ? l.filter((i) => i !== g.id) : [...l, g.id]))}>{y ? 'Yöneticiliği al' : 'Yönetici yap'}</button>}
+            {!y && <button type="button" disabled={is} aria-label={`${g.ad} adlı gezgini sil`} className={`btn-ghost ${DUGME} !text-red-700`}
+              onClick={() => yap(`${g.ad} kalıcı olarak silinsin mi? Bu ad bir daha alınamaz.`, () => gezginSil(g.id, belge), () => setListe((l) => l.filter((x) => x.id !== g.id)))}>Sil</button>}
+          </span>}
+        </li>);
+      })}</ul> : !hata && <p className="mt-3 text-ink-muted">Kayıtlı gezgin yok.</p>}
     </section>);
 }

@@ -1,10 +1,12 @@
 import { PLAYABLE_BY_ID, playableUrl, type Playable } from '../data/playables';
+import { SECIM, yerBildir } from '../state/secim';
 
 /**
  * Oyunu açar. 3D harita ana uygulamada iframe içinde çalışır; uygulama içi oyunlar üst pencerede açılır
  * (oyunun "geri" düğmesi haritaya döner), public/ altındaki bağımsız oyunlar da aynı sekmede açılır.
  */
 export function openPlayable(p: Playable) {
+  if (SECIM) { yerBildir(p); return; }
   const url = playableUrl(p, import.meta.env.BASE_URL);
   try { (window.top ?? window).location.href = url; } catch { window.location.href = url; }
 }
@@ -15,7 +17,7 @@ export function PlayButton({ siteId, className = '' }: { siteId: string; classNa
   if (!p) return null;
   return (
     <button type="button" className={`pill-btn primary play-btn ${className}`} onClick={() => openPlayable(p)}>
-      ▶ Oyna: {p.title}
+      {SECIM ? 'Seç' : '▶ Oyna'}: {p.title}
     </button>
   );
 }

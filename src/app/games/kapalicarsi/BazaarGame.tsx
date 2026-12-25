@@ -168,7 +168,7 @@ function Game({ onExit }: { onExit: () => void }) {
         </Suspense>
       </Canvas>
 
-      <TopRow onExit={onExit} objective={S.phase !== 'title' ? <Objective icon={<Search size={15} />} label={`Kayıp: ${p.item.name} · ${S.clues.length} ipucu · ${S.visited.length} dükkân`} /> : undefined}
+      <TopRow onExit={onExit} objective={S.phase !== 'title' ? <Objective icon={<Search size={15} />} label={`Kayıp: ${p.item.name} · ${S.clues.length} ipucu · ${S.visited.length} dükkân`} ilerleme={[S.phase === 'won' ? 4 : Math.min(S.clues.length, 2) + Math.min(S.visited.length, 1), 4]} /> : undefined}
         right={<>{S.phase !== 'title' && <IconButton label="Defter" active={S.notebook} onClick={() => S.set({ notebook: !S.notebook })}><BookOpen size={18} /></IconButton>}<GameMenu onPause={(v) => { pause.on = v; }} help={<Controls items={CONTROLS} />} onRestart={() => newBazaar()} onExit={onExit} /></>} />
       {S.phase === 'street' && <div className="pointer-events-none absolute inset-x-0 top-[176px] z-20 flex justify-center sm:top-[68px]"><Compass /></div>}
       {S.notebook && S.phase !== 'title' && <Notebook onClose={() => S.set({ notebook: false })} />}

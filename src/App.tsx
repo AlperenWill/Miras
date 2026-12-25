@@ -8,6 +8,7 @@ import { VrToggle } from './ui/VrToggle';
 import { GameCard } from './ui/GameCard';
 import { HoverTip, Intro, Toast } from './ui/Overlays';
 import { useStore } from './state/store';
+import { SECIM } from './state/secim';
 
 export default function App() {
   const level = useStore((s) => s.level);
@@ -43,10 +44,10 @@ export default function App() {
       <div className="ui" data-level={level}>
         <TopBar />
         <Dock />
-        <VrToggle />
+        {!SECIM && <VrToggle />}
         <GameCard />
         <Toast />
-        <Intro />
+        {!SECIM && <Intro />}
       </div>
       <HoverTip />
     </>

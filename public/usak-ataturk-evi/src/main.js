@@ -170,7 +170,7 @@ function launch(){
     renderer.render(scene,camera);
     requestAnimationFrame(frame);
   }
-  window.__miras={handle,ui,interact,settings,get mode(){return mode},get saved(){return Boolean(saved)}};
+  window.__miras={handle,ui,interact,settings,get mode(){return mode},get saved(){return Boolean(saved)},get seen(){return data.seen},get started(){return started}};
   quality();show('home');requestAnimationFrame(frame);
 }
 
