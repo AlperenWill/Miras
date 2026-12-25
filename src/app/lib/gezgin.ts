@@ -9,7 +9,7 @@ import { useSyncExternalStore } from 'react';
 import { NORMAL_PLAYABLES, PLAYABLES, type Playable } from '../../data/playables';
 import { FIREBASE_PROJE, KOK, belgeler, iste } from './gorus';
 
-export const AD_EN_AZ = 3, AD_EN_COK = 20, YASAK = ['yonetici', 'admin', 'miras'];
+export const AD_EN_AZ = 3, AD_EN_COK = 35, YASAK = ['yonetici', 'admin', 'miras'];
 export interface Gezgin { id: string; ad: string; sayi: number; son: Date; yerler: { p: Playable; zaman: Date }[] }
 export interface Ziyaret { p: Playable; sayi: number; son: Date; gezgin: string }
 type Hesap = { ad: string; anahtar: string };

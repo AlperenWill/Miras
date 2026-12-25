@@ -8,7 +8,7 @@ export const FIREBASE_PROJE: string = 'miras-yorum';
 export const FIREBASE_ANAHTAR: string = 'AIzaSyA7CuQ3e3-dXXdtKTZvu2HG1eyO-Cd60XM';
 /** Yönetici hesabı. Şifresi yalnız Firebase'de durur; firestore.rules aynı adresi arar */
 export const YONETICI = 'yonetici@miras-yorum.firebaseapp.com';
-export const EN_AZ = 5, EN_COK = 1000, EN_COK_AD = 40, SAYFA = 100, EN_BEGENILEN = 3;
+export const EN_AZ = 5, EN_COK = 1000, EN_COK_AD = 35, SAYFA = 100, EN_BEGENILEN = 3;
 /** Silinen yorum bu süre içinde geri yüklenebilir; firestore.rules kalıcı silmeye bundan önce izin vermez */
 export const GERI_SAAT = 24;
 export interface Gorus { metin: string; ad: string; /** hangi oyun ya da sayfa */ yer: string; /** gizli tuzak alan: insanlar boş bırakır */ web: string }

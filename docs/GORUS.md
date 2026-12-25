@@ -2,6 +2,8 @@
 
 `/gorus` sayfasında yorum formu ve yorumların listesi vardır (`GorusPage.tsx`, `Gorus.tsx`, `Yorumlar.tsx`). Oyun bitince ve oyundan haritaya dönünce üstte "Deneyimlerinizi bizimle paylaşır mısınız?" daveti çıkar (`GorusDaveti.tsx`; zip oyunlarında `miras-ui.js`). Davetten gelince oyunun adı formda seçili olur.
 
+Formda ad sorulmaz: giriş yapan kişinin gezgin adı otomatik yazılır, giriş yoksa yorum "Ziyaretçi" olarak görünür. Ad en çok 35 karakterdir.
+
 Yorumlar Firebase Firestore'da durur. Vercel erişimi gerekmez.
 
 ## Bir kez yapılacak kurulum

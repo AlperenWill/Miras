@@ -12,7 +12,7 @@ service cloud.firestore {
       allow read: if resource.data.onay == true || yonetici();
       allow create: if request.resource.data.keys().hasOnly(['metin', 'ad', 'yer', 'onay', 'zaman', 'begeni'])
         && request.resource.data.metin is string && request.resource.data.metin.size() >= 5 && request.resource.data.metin.size() <= 1000
-        && request.resource.data.ad is string && request.resource.data.ad.size() <= 40
+        && request.resource.data.ad is string && request.resource.data.ad.size() <= 35
         && request.resource.data.yer is string && request.resource.data.yer.size() <= 80
         && request.resource.data.onay == false
         && request.resource.data.begeni == 0
@@ -45,7 +45,7 @@ service cloud.firestore {
     match /gezginler/{id} {
       allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(['ad', 'sayi', 'yerler', 'sonYer', 'kayit', 'son'])
-        && request.resource.data.ad is string && request.resource.data.ad.matches('^[A-Za-zÇĞİÖŞÜçğıöşü0-9_-]{3,20}$')
+        && request.resource.data.ad is string && request.resource.data.ad.matches('^[A-Za-zÇĞİÖŞÜçğıöşü0-9_-]{3,35}$')
         && sade(request.resource.data.ad) == id && !(id in ['yonetici', 'admin', 'miras'])
         && request.resource.data.sayi == 0 && request.resource.data.yerler == {} && request.resource.data.sonYer == ''
         && request.resource.data.kayit == request.time && request.resource.data.son == request.time && sahibi(id);

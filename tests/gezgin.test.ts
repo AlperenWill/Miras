@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NORMAL_PLAYABLES, PLAYABLES } from '../src/data/playables';
-import { adDenetle, aktifGezgin, cikis, girisAd, kuyrukGonder, sade, yerBul, ziyaretYaz } from '../src/app/lib/gezgin';
+import { AD_EN_COK, AD_EN_AZ, adDenetle, aktifGezgin, cikis, girisAd, kuyrukGonder, sade, yerBul, ziyaretYaz } from '../src/app/lib/gezgin';
 
 const depo = () => { const d = new Map<string, string>(); return { getItem: (k: string) => d.get(k) ?? null, setItem: (k: string, v: string) => { d.set(k, v); } }; };
 const cevapla = (kod: number) => { const f = vi.fn(async (..._a: unknown[]) => new Response(JSON.stringify({ name: 'x', fields: {} }), { status: kod })); vi.stubGlobal('fetch', f); return f; };
@@ -10,7 +10,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('gezginler', () => {
   it('ad kuralları ve aynı sayılan adlar', () => {
     expect(['Işık', 'ISIK', 'ışık', 'İSİK'].map(sade)).toEqual(Array(4).fill('isik'));
-    expect(adDenetle('Ayşe_1')).toBeNull(); for (const k of ['ab', 'a'.repeat(21), 'a b c', '<b>x', 'Admin', 'yönetici']) expect(adDenetle(k), k).toBeTruthy();
+    expect(adDenetle('Ayşe_1')).toBeNull(); expect(adDenetle('a'.repeat(AD_EN_COK))).toBeNull(); for (const k of ['ab', 'a'.repeat(AD_EN_COK + 1), 'a b c', '<b>x', 'Admin', 'yönetici']) expect(adDenetle(k), k).toBeTruthy();
   });
   it('her yerin adresini bulur, VR sürümünü asıl yere bağlar; kimlikler kurala uyar', () => {
     for (const p of NORMAL_PLAYABLES) { expect(yerBul('/' + p.path)?.id).toBe(p.id); expect(p.id).toMatch(/^[a-z0-9-]{2,60}$/); }
@@ -27,5 +27,5 @@ describe('gezginler', () => {
     f = cevapla(500); await ziyaretYaz('/oyun/efes'); expect(localStorage.getItem('miras-ziyaret-kuyruk')).toContain('/oyun/efes');
     f = cevapla(200); await kuyrukGonder(); expect(f).toHaveBeenCalledTimes(2); await ziyaretYaz('/oyun/efes'); expect(f).toHaveBeenCalledTimes(2);
   });
-  it('sunucu kuralları koddakiyle aynı', () => { const k = readFileSync('firestore.rules', 'utf8'); expect(k).toContain("{3,20}$'"); expect(k).toContain("['yonetici', 'admin', 'miras']"); });
+  it('sunucu kuralları koddakiyle aynı', () => { const k = readFileSync('firestore.rules', 'utf8'); expect(k).toContain(`{${AD_EN_AZ},${AD_EN_COK}}$'`); expect(k).toContain("['yonetici', 'admin', 'miras']"); });
 });
