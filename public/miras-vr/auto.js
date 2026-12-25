@@ -147,7 +147,7 @@
   function script(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   function load() {
     if (loading) return; loading = true;
-    var need = window.THREE && window.THREE.Group ? Promise.resolve() : script(url('../sanliurfa-oyun/vendor/three-global.js'));
+    var need = window.THREE && window.THREE.Group ? Promise.resolve() : script(url('vendor/three-global.js'));
     need.then(function () { return window.MirasVR ? null : script(url('miras-vr.js')); }).then(attach).catch(function (e) { console.error('Miras VR yüklenemedi', e); });
   }
   function attach() {

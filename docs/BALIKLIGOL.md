@@ -1,6 +1,6 @@
 # Balıklıgöl
 
-Rota: `oyun/balikligol` · Kod: `src/app/games/balikligol/` · Test: `tests/balikligol.test.ts` · Derinlik: detaylı. Eski iki sayfanın (`public/sanliurfa-oyun`, `public/sanliurfa-vr`) yerine sıfırdan yapıldı; `sanliurfa-oyun/vendor` klasörünü `public/miras-vr/auto.js` kullandığı için dosyalar duruyor, haritadan bağlantı kalktı.
+Rota: `oyun/balikligol` · Kod: `src/app/games/balikligol/` · Test: `tests/balikligol.test.ts` · Derinlik: detaylı. Eski iki sayfanın (`public/sanliurfa-oyun`, `public/sanliurfa-vr`) yerine sıfırdan yapıldı; eski sayfalar silindi, VR'ın kullandığı three.js `public/miras-vr/vendor` klasörüne taşındı.
 
 ## Oyun
 - **Yürünen yer:** göl çevresi, Rızvaniye Camii'nin içi ve medrese avlusu, park, Aynzeliha. Kent, kale ve Mevlid-i Halil Camii yalnızca uzaktan görünür.

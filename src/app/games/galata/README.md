@@ -60,7 +60,7 @@ Kısa tutulan nefes cezasız tekrarlanır. Kaydıramayanlar için ekranda "basam
 - Meydanın telefondaki performansı (kalabalık, cepheler) **ölçülmedi**.
 
 ## Şanlıurfa ile tutarlılık
-| | Şanlıurfa (`public/sanliurfa-oyun`) | Galata |
+| | Şanlıurfa (eski oyun, kaldırıldı) | Galata |
 |---|---|---|
 | Bağımsız oyun, kendi döngüsü | ✓ | ✓ |
 | Şiddetsiz, sakin keşif; toplama | ✓ 3 hatıra taşı | ✓ katlardaki eşyalar, 4 manzara |
