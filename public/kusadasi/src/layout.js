@@ -7,12 +7,12 @@ export const inn = { x:47, z:25, width:43.63, depth:51 };
 export const keep = { x:-137,z:-78, width:15.7,depth:17.35 };
 export const plaza = [[-3,-7],[12,-7],[12,5],[-2,5]].map(([x,z])=>[x+82,z+62]);
 export const shops = [
-  {id:'kahve',name:'Kıyı Kahvesi',type:'Kahveci',menu:'Türk kahvesi · Filtre kahve · Limonata', accents:[.31,.41,.34]},
-  {id:'lokanta',name:'İskele Sofrası',type:'Küçük restoran',menu:'Zeytinyağlı tabağı · Balık · Mevsim salatası',accents:[.50,.27,.22]},
-  {id:'dondurma',name:'Sakız & Limon',type:'Dondurmacı',menu:'Sakız · Limon · Böğürtlen',accents:[.51,.43,.56]},
-  {id:'hediyelik',name:'Ada Hatırası',type:'Hediyelik eşya',menu:'Seramikler · Kartpostallar · Küçük dokumalar',accents:[.27,.39,.50]},
-  {id:'butik',name:'Keten Rüzgârı',type:'Butik',menu:'Keten gömlekler · Dokuma çantalar',accents:[.45,.32,.27]},
-  {id:'kitap',name:'Kıyı Defteri',type:'Kitap ve tasarım',menu:'Gezi defterleri · Baskılar · Öyküler',accents:[.30,.39,.28]},
+  {id:'kahve',name:'Kafe',type:'Kahveci',menu:'Türk kahvesi · Filtre kahve · Limonata', accents:[.31,.41,.34]},
+  {id:'lokanta',name:'Lokanta',type:'Küçük restoran',menu:'Zeytinyağlı tabağı · Balık · Mevsim salatası',accents:[.50,.27,.22]},
+  {id:'dondurma',name:'Dondurmacı',type:'Dondurmacı',menu:'Sakız · Limon · Böğürtlen',accents:[.51,.43,.56]},
+  {id:'hediyelik',name:'Hediyelik',type:'Hediyelik eşya',menu:'Seramikler · Kartpostallar · Küçük dokumalar',accents:[.27,.39,.50]},
+  {id:'butik',name:'Butik',type:'Butik',menu:'Keten gömlekler · Dokuma çantalar',accents:[.45,.32,.27]},
+  {id:'kitap',name:'Kitabevi',type:'Kitap ve tasarım',menu:'Gezi defterleri · Baskılar · Öyküler',accents:[.30,.39,.28]},
 ];
 
 const definitions = [

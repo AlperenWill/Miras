@@ -6,7 +6,7 @@
  * (sıva duvar, atlas [pencere/kepenk/vitrin/tabela/tente/korkuluk], kiremit, eşya, zemin, uzak dolgu blokları).
  * Kalabalık 5 InstancedMesh + gölge lekesi. Dokular prosedürel (dosya indirilmez).
  * Bina renkleri, kat sayıları, sokak genişlikleri kullanıcının fotoğraflarından TAHMİNDİR (ölçülmedi).
- * Dükkânlar kulenin çevresindeki gerçek işletmelerdir (ad, tür, sıra); cephe ve vitrinleri temsilîdir.
+ * Dükkânların adı geneldir ("Kafe", "Büfe"); cephe ve vitrinleri temsilîdir.
  */
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -315,7 +315,7 @@ function drawBuilding(b: Bld, B: Builders, A: MeydanAtlas, lite: boolean) {
     const nb = Math.max(1, Math.round(rem / 3.6));
     for (let k = 0; k < nb; k++) bays.push({ b0: x0 + (rem * k) / nb + 0.18, b1: x0 + (rem * (k + 1)) / nb - 0.18 });
   }
-  // zemin kat duvarı: gerçek dükkânların yeri açık bırakılır (içini Shopfronts doldurur)
+  // zemin kat duvarı: dükkânların yeri açık bırakılır (içini Shopfronts doldurur)
   const open3d = bays.filter((q) => q.shop && isStore(q.shop)).sort((p, q) => p.b0 - q.b0);
   let px = a0; for (const q of [...open3d, { b0: a1, b1: a1 }]) { if (q.b0 - px > 0.08) { wall.box(px + (px > a0 ? KENAR : 0), q.b0 - (q.b0 < a1 ? KENAR : 0), 0, ACIK, -0.35, 0, dark, 4, 'bd'); wall.box(px, q.b0, 0, 0.5, 0, 0.06, STONE, 4, 'bd'); } px = q.b1; }
   wall.box(a0, a0 + 0.06, 0, ACIK, -D, -0.35, col, 4, 'bd'); wall.box(a1 - 0.06, a1, 0, ACIK, -D, -0.35, col, 4, 'bd');
