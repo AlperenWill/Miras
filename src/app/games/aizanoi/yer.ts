@@ -29,7 +29,7 @@ const yer: Yer = {
   ],
   giris: { kicker: 'Kütahya · Çavdarhisar', title: 'Aizanoi', intro: 'Tapınağa çık, altına in, tiyatrodan stadyuma geç, köprünün ötesinde fiyat listesini oku.', note: 'Bilgiler kazı ekibinin üniversite sayfaları, UNESCO ve ansiklopedilerden alındı. Yapılar arasındaki uzaklıklar kısaltıldı; yükseklikler, bezemeler ve yazılar temsilîdir.', cta: 'Tapınağa yürü' },
   gorev: 'Kentin on iki durağını gör', son: { title: 'Bin metrede bir kent', text: 'Zeus ile Kybele, oyuncu ile koşucu, imparator ile pazarcı: hepsi aynı taşların arasından geçti.', kal: 'Kentte kal' },
-  hava: { sis: '#e2e4da', yakin: 170, uzak: 2100, pozlama: 1.0 },
+  hava: { sis: '#e2e4da', yakin: 240, uzak: 2400, pozlama: 0.9 },
   ufuk: { sirt: [[2200, 200, '#93a08c']], taban: -5 },
   insan: [7, 7], ses: { freq: 210, gain: 0.05 },
 };

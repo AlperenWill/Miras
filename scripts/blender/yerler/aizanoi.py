@@ -2,9 +2,9 @@
 Kaynak: docs/AIZANOI.md. Kaynaklı: 8 × 15 İyon sütunu, 35 × 53 m podyum, sella altındaki tonozlu mekân, bitişik tiyatro–stadyum, macellum tholosunun 13,27 m çapı, caddenin yivsiz sütunları ile İyon başlıkları.
 Yapılar arasındaki uzaklıklar ve stadyumun boyu kısaltıldı; ayakta duran sütunların yeri, yükseklikler, köprünün göz sayısı ve bezemeler temsilîdir."""
 from yer_kit import *
-MR = boya('#f6f0e4', 'mermer'); KS = boya('#fff7e8', 'kesme'); KT = boya('#fbf5e8', 'kirectasi'); MD = boya('#f4eee2', 'mermer-doseme'); ML = boya('#f4ead8', 'moloz')
+MR = boya('#dfd8ca', 'mermer'); KS = boya('#e9dfcc', 'kirectasi'); KT = boya('#e2dbcd', 'kirectasi'); MD = boya('#dcd5c8', 'mermer-doseme'); ML = boya('#e6dcc8', 'moloz')
 for _a in ('cavdar', 'ferman', 'mozaik'): gy.TILE['img:' + _a] = 1.0; gy.MATS['img:' + _a] = ('#cfc6b4', .9, 0)
-P, S = 3.0, 3.9; PX, PZ = 17.5, 26.5; SX, SZ = 11.5, 19.3; CXA, CZ0, CZ1 = 5.6, -12.4, 10.4; DX, DZ = 2.95, 2.6; W_ = (1, .88, .7); BY, HB = -2.3, -1.2
+P, S = 3.0, 3.9; PX, PZ = 17.5, 26.5; SX, SZ = 11.5, 19.3; CXA, CZ0, CZ1 = 5.6, -12.4, 10.4; DX, DZ = 2.95, 2.6; W_ = (1, .88, .7); BY, HB = -2.3, -1.75
 BAS = (9, 0, 60, .12); SINIR = [(-63, 66), (28, 66), (72, 48), (72, -42), (30, -56), (-63, -56)]; TX, TZ, TR, TN = -44, -27, 8.6, 15; ST0, ST1, SW = -8, 58, 7.6; NX = lambda z: 40 + 1.2 * np.sin(np.asarray(z, float) * .04)
 ISIK = {'tapinak': (3072, 32), 'tiyatro': (2560, 28), 'kent': (2560, 28)}; GUNES = ((.5, .62, .55), 3.1, (1, .94, .84)); TAVAN = 200; ADIM = .22; YASAK = {'koyu', 'su'}
 MZX, MZZ = 13, -42; MAC = (60, 22)
