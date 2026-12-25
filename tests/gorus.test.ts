@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { EN_AZ, EN_COK, EN_COK_AD, FIREBASE_PROJE, YONETICI, begen, denetle, enBegenilen, girisYap, gonder, yonet, yorumlariAl, type Yorum } from '../src/app/lib/gorus';
+import { EN_AZ, EN_COK, EN_COK_AD, FIREBASE_PROJE, YONETICI, GERI_SAAT, begen, denetle, enBegenilen, girisYap, geriYukle, gonder, sil, silinenleriAl, yonet, yorumlariAl, type Yorum } from '../src/app/lib/gorus';
 
 const G = { metin: ' Kapı açılmıyor ', ad: 'Ada', yer: 'Galata Kulesi', web: '' };
 const cevapla = (kod: number, veri: unknown = {}) => { const f = vi.fn(async (..._a: unknown[]) => new Response(JSON.stringify(veri), { status: kod })); vi.stubGlobal('fetch', f); return f; };
@@ -23,7 +23,19 @@ describe('ziyaretçi yorumları', () => {
     expect(await girisYap('x', '')).toEqual({ hata: 'kapali' }); cevapla(200, { idToken: 'b' }); expect(await girisYap('x', 'k')).toEqual({ belge: 'b' });
     for (const [m, h] of [['INVALID_LOGIN_CREDENTIALS', 'sifre'], ['TOO_MANY_ATTEMPTS_TRY_LATER : x', 'cok'], ['OPERATION_NOT_ALLOWED', 'kapali'], ['X', 'hata']]) { cevapla(400, { error: { message: m } }); expect(await girisYap('x', 'k')).toEqual({ hata: h }); }
   });
-  it('yönetici işlemi belgeyi başlıkta yollar, yetkisizde oturumu kapattırır', async () => { const f = cevapla(200); expect(await yonet('1', 'onayla', 'b', 'p')).toBe('tamam'); expect((f.mock.calls[0] as [string, { headers: Record<string, string> }])[1].headers.Authorization).toBe('Bearer b'); cevapla(403); expect(await yonet('1', 'sil', 'b', 'p')).toBe('oturum'); });
+  it('yönetici işlemi belgeyi başlıkta yollar, yetkisizde oturumu kapattırır', async () => { const f = cevapla(200); expect(await yonet('1', 'onayla', 'b', 'p')).toBe('tamam'); expect((f.mock.calls[0] as [string, { headers: Record<string, string> }])[1].headers.Authorization).toBe('Bearer b'); cevapla(401); expect(await yonet('1', 'gizle', 'b', 'p')).toBe('oturum'); cevapla(403); expect(await yonet('1', 'gizle', 'b', 'p')).toBe('kural'); });
+  it('toplu siler ve eski durumuyla geri yükler', async () => {
+    const yazilan = (f: ReturnType<typeof cevapla>, i = 0) => JSON.parse((f.mock.calls[i] as [string, { body: string }])[1].body).writes, y = (id: string, onay: boolean) => ({ id, onay }) as Yorum;
+    const f = cevapla(200); expect(await sil([y('1', true), y('2', false)], 'b', 'p')).toBe('tamam'); expect(f).toHaveBeenCalledTimes(1);
+    const w = yazilan(f); expect(w).toHaveLength(2); expect(w[0]).toMatchObject({ update: { fields: { onceki: { booleanValue: true } } }, updateMask: { fieldPaths: ['onay', 'onceki'] }, updateTransforms: [{ fieldPath: 'silindi', setToServerValue: 'REQUEST_TIME' }] }); expect(w[0].update.fields.onay).toBeUndefined();
+    const g = cevapla(200); await geriYukle(y('1', true), 'b', 'p'); expect(yazilan(g)[0].update.fields).toEqual({ onay: { booleanValue: true } });
+  });
+  it('silinenlerde süresi dolanı sunucu saatine göre kalıcı siler', async () => {
+    const b = (id: string, silindi: string) => ({ readTime: '2020-01-02T12:00:00Z', document: { name: `a/yorumlar/${id}`, fields: { onceki: { booleanValue: true }, silindi: { timestampValue: silindi } } } });
+    const f = cevapla(200); f.mockImplementationOnce(async () => new Response(JSON.stringify([b('yeni', '2020-01-02T11:00:00Z'), b('eski', '2020-01-01T11:00:00Z')])));
+    const l = await silinenleriAl('b', 'p'); expect(l).toMatchObject([{ id: 'yeni', onay: true, kalan: 23 * 3600e3 }]);
+    expect(JSON.parse((f.mock.calls[1] as [string, { body: string }])[1].body).writes).toEqual([{ delete: 'projects/p/databases/(default)/documents/yorumlar/eski' }]); expect(readFileSync('firestore.rules', 'utf8')).toContain(`duration.value(${GERI_SAAT}, 'h')`);
+  });
 });
 
 describe('görüş daveti', () => {

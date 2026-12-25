@@ -29,7 +29,13 @@ Proje kimliği boşken form "Yorumlar şu an kapalı" der ve yazılanı kaydetme
 
 ## Onaylamak, gizlemek ve silmek
 
-`/gorus` sayfasının altındaki **Yönetici girişi** bağlantısı `/yonetici` sayfasını açar. Yeni yorum `onay: false` ile gelir ve onaylanana kadar yalnız yönetici görür. Yayındaki yorum gizlenebilir ya da silinebilir. Yetkiyi sayfa değil `firestore.rules` denetler. Oturum bellekte durur; sayfa yenilenince ya da yaklaşık bir saat sonra yeniden giriş gerekir.
+`/gorus` sayfasının altındaki **Yönetici girişi** bağlantısı `/yonetici` sayfasını açar. Yeni yorum `onay: false` ile gelir ve onaylanana kadar yalnız yönetici görür. Yayındaki yorum gizlenebilir ya da silinebilir. Kutularla birden çok yorum seçilip birlikte silinebilir.
+
+Silinen yorum hemen siteden kalkar ve 24 saat **Silinenler** bölümünde durur. **Geri yükle** onu eski durumuna (yayında ya da bekliyor) döndürür; beğenileri korunur. 24 saati dolan yorum artık geri yüklenemez ve yönetici sayfası bir sonraki açılışta onu veritabanından siler; zamanlanmış bir görev yoktur.
+
+`firestore.rules` değişince Firebase konsolunda **Firestore → Rules** sekmesinden yeniden yayımlanmalıdır. Yoksa silme ve geri yükleme "Firebase bu işleme izin vermedi" der.
+
+Yetkiyi sayfa değil `firestore.rules` denetler. Oturum bellekte durur; sayfa yenilenince ya da yaklaşık bir saat sonra yeniden giriş gerekir.
 
 ## Beğeni
 

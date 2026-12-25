@@ -7,6 +7,7 @@ service cloud.firestore {
     }
     function degisen() { return request.resource.data.diff(resource.data).affectedKeys(); }
     // Ziyaretçi yorumları: herkes yazabilir, yalnız onaylananlar görünür. Onaylama, gizleme ve silme yalnız yöneticinindir.
+    // Silinen yorumda onay alanı kalkar, silindi ve onceki gelir; 24 saat geri yüklenebilir, kalıcı silme ancak ondan sonra olur (GERI_SAAT)
     match /yorumlar/{id} {
       allow read: if resource.data.onay == true || yonetici();
       allow create: if request.resource.data.keys().hasOnly(['metin', 'ad', 'yer', 'onay', 'zaman', 'begeni'])
@@ -17,10 +18,14 @@ service cloud.firestore {
         && request.resource.data.begeni == 0
         && request.resource.data.zaman == request.time;
       // Beğeni: yayındaki yorumda sayı yalnız 1 artar ya da 1 azalır, başka alan değişmez
-      allow update: if (yonetici() && degisen().hasOnly(['onay']) && request.resource.data.onay is bool)
+      allow update: if (yonetici() && 'onay' in resource.data && degisen().hasOnly(['onay']) && request.resource.data.onay is bool)
+        || (yonetici() && 'onay' in resource.data && degisen().hasOnly(['onay', 'onceki', 'silindi']) && !('onay' in request.resource.data)
+          && request.resource.data.onceki == resource.data.onay && request.resource.data.silindi == request.time)
+        || (yonetici() && 'silindi' in resource.data && degisen().hasOnly(['onay', 'onceki', 'silindi']) && !('silindi' in request.resource.data) && !('onceki' in request.resource.data)
+          && request.resource.data.onay == resource.data.onceki)
         || (resource.data.onay == true && degisen().hasOnly(['begeni']) && request.resource.data.begeni is int && request.resource.data.begeni >= 0
           && request.resource.data.begeni - resource.data.get('begeni', 0) in [1, -1]);
-      allow delete: if yonetici();
+      allow delete: if yonetici() && resource.data.silindi <= request.time - duration.value(24, 'h');
     }
     // Gezginler: şifresiz kayıt. Adın sahibi, kaydı yapan tarayıcıdaki anahtarla belli olur (src/app/lib/gezgin.ts)
     function sade(ad) {
