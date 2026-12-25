@@ -1,10 +1,11 @@
-import { Play } from 'lucide-react';
+import { Check, Play } from 'lucide-react';
 import { useState } from 'react';
 import { useStore } from '../state/store';
 import { REGIONS, REGION_BY_ID, REGION_OF_PROVINCE, displayProvince } from '../data/regions';
 import { useVisible } from '../state/vrMode';
 import { loadRegionSites } from '../data/heritage';
 import { openPlayable } from './PlayButton';
+import { SECIM } from '../state/secim';
 
 
 /**
@@ -72,7 +73,7 @@ export function Dock() {
                 <span className="site-meta">{p.title}{p.depth === 'kisa' ? ' · kısa oyun' : ''}</span>
               </span>
             </button>
-            <button className="pill-btn primary game-play" onClick={() => openPlayable(p)} aria-label={`${p.name} oyununu oyna`}><Play size={14} fill="currentColor" aria-hidden /> Oyna</button>
+            <button className="pill-btn primary game-play" onClick={() => openPlayable(p)} aria-label={SECIM ? `${p.name} yerini seç` : `${p.name} oyununu oyna`}>{SECIM ? <><Check size={14} aria-hidden /> Seç</> : <><Play size={14} fill="currentColor" aria-hidden /> Oyna</>}</button>
           </li>
         ))}
       </ul>

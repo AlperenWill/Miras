@@ -1,4 +1,5 @@
 /* Miras. Haritası ortak arayüzü (public/miras-ui) ile oyunun arasındaki köprü. */
+import {quests} from './progress.js';
 const MU=window.MirasUI;
 if(MU){
   const $=id=>document.getElementById(id);
@@ -37,5 +38,6 @@ if(MU){
   new MutationObserver(screen).observe($('error'),opt);
   for(const id of ['hud','prompt','objective','area'])new MutationObserver(hud).observe($(id),opt);
   const n=$('notification');new MutationObserver(()=>{if(!n.hidden&&n.textContent)MU.toast(n.textContent,'',3200);}).observe(n,opt);
+  const adim=[...new Set(quests.flatMap(q=>q.steps))];setInterval(()=>{const g=G();if(g?.inGame)MU.progress?.(adim.filter(a=>g.save.marks.has(a)).length,adim.length);},1000);   // yerin bütün görevleri (ekranda görünmez)
   setTimeout(screen,0);
 }

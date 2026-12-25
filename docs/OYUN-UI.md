@@ -16,6 +16,7 @@ Zip'ten gelen bağımsız oyunlar (React dışında) aynı arayüzü saf CSS/JS 
 - Oyunun kendi kodu ile köprü: oyun kendi görev metnini DOM'a yazmaya devam eder; küçük bir `MutationObserver` bunu `MirasUI.objective()` ve `MirasUI.prompt()` çağrılarına çevirir. Duraklatma da oyunun kendi `pause()` işlevi yerine `MirasUI.menu.open()` çağırır.
 - Serbest gezinti (görev dışı): görev rozetinde her oyunda "Sadece gez / Göreve dön" düğmesi vardır (`Objective` ve `MirasUI.objective`, VR panelinde de). Açıkken rozet "Serbest gezinti" yazar. Durum sekme boyunca ortaktır: `sessionStorage["miras-serbest"]`, değişince `miras:serbest` olayı. Oyun kendi yön oklarını/hedef işaretlerini de gizlemek isterse `useFreeRoam()` (React) ya da `MirasUI.free.get()` (zip) ile okur; örnek: Perge (`public/antalya-kayip-kayitlar/game.js`, `freeRoam()`).
 - Yeni bir zip oyunu eklerken: `index.html`'e `../miras-ui/miras-ui.css` ve `miras-ui.js` ekle, oyunun kendi üst çubuğunu gizle, duraklatmayı `MirasUI.menu`'ya bağla, görevi `MirasUI.objective()`'a ver. Örnek: `public/sehir-atlasi-adana/`.
+- Ziyaret sayımı: yer, görevlerinin yarısı bitince gezilmiş sayılır (`docs/GEZGINLER.md`). Her yeni oyun ilerlemesini bildirmelidir: hedefte `done/total` varsa kendiliğinden olur; yoksa React'te `Objective`'e `ilerleme={[biten, toplam]}`, zip oyununda `MirasUI.progress(biten, toplam)` ver. Bu kural ekranda anlatılmaz.
 
 ## Yerleşim (önce telefon, dikey ekran)
 | Yer | Bileşen | Ne |

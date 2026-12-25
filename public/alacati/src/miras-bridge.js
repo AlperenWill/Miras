@@ -1,4 +1,5 @@
 /* Miras. Haritası ortak arayüzü (public/miras-ui) ile oyunun arasındaki köprü. */
+import {quests} from './story-data.js';
 const MU=window.MirasUI;
 if(MU)setTimeout(()=>{
   const $=s=>document.querySelector(s);
@@ -30,5 +31,6 @@ if(MU)setTimeout(()=>{
   new MutationObserver(screen).observe(menu,{attributes:true,attributeFilter:['hidden']});
   setInterval(()=>{screen();hud();skin();},300);
   const h=()=>$('#control-hint');let ht='';setInterval(()=>{const t=h()?.textContent;if(t&&t!==ht)MU.toast(t,'',3500);ht=t||'';},400);
+  const adim=[...new Set(quests.flatMap(q=>q.keys))];setInterval(()=>{const s=window.alacati?.adventure?.store;if(s&&started)MU.progress?.(adim.filter(a=>s.has(a)).length,adim.length);},1000);   // yerin bütün görevleri (ekranda görünmez)
   setTimeout(screen,0);
 },0);

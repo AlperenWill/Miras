@@ -1,9 +1,26 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Yönetici: Firebase Authentication'da bu adresle açılmış tek hesap (src/app/lib/gorus.ts, YONETICI)
-    function yonetici() {
-      return request.auth != null && request.auth.token.email == 'yonetici@miras-yorum.firebaseapp.com' && request.auth.token.firebase.sign_in_provider == 'password';
+    // Yönetici: kurucu gezgin (src/app/lib/yonetici.ts, KURUCU) ve onun yetki verdikleri. Şifre yoktur: gezgin, adının anahtarını kanıtlayarak
+    // iki saatlik yönetici oturumu açar (yonetici_oturum). Yetki geri alınınca oturum da o anda geçersiz olur
+    function yetkili(id) { return id == 'alperenwl' || exists(/databases/$(database)/documents/yoneticiler/$(id)); }
+    function oturum() { return get(/databases/$(database)/documents/yonetici_oturum/$(request.auth.uid)).data; }
+    function acik() { return request.auth != null && oturum().son > request.time - duration.value(2, 'h'); }
+    function yonetici() { return acik() && yetkili(oturum().gezgin); }
+    function kurucu() { return acik() && oturum().gezgin == 'alperenwl'; }
+    match /yonetici_oturum/{uid} {
+      allow read, delete: if false;
+      allow create, update: if request.auth != null && request.auth.uid == uid && request.resource.data.keys().hasOnly(['gezgin', 'son'])
+        && request.resource.data.gezgin is string && request.resource.data.gezgin.matches('^[a-z0-9_-]{3,35}$')
+        && request.resource.data.son == request.time && sahibi(request.resource.data.gezgin) && yetkili(request.resource.data.gezgin);
+    }
+    // Yetki verilenler: yalnız kurucu ekler ve çıkarır. Tek belge herkese okunur; sitedeki menü yönetici satırını ona göre gösterir
+    match /yoneticiler/{id} {
+      allow get: if true;
+      allow list: if yonetici();
+      allow create: if kurucu() && id != 'alperenwl' && request.resource.data.keys().hasOnly(['son']) && request.resource.data.son == request.time
+        && exists(/databases/$(database)/documents/gezginler/$(id));
+      allow delete: if kurucu();
     }
     function degisen() { return request.resource.data.diff(resource.data).affectedKeys(); }
     // Ziyaretçi yorumları: herkes yazabilir, yalnız onaylananlar görünür. Onaylama, gizleme ve silme yalnız yöneticinindir.
@@ -54,7 +71,8 @@ service cloud.firestore {
         && request.resource.data.sonYer.matches('^[a-z0-9-]{2,60}$') && request.resource.data.yerler[request.resource.data.sonYer] == request.time
         && request.resource.data.yerler.diff(resource.data.yerler).affectedKeys().hasOnly([request.resource.data.sonYer])
         && request.resource.data.sayi == request.resource.data.yerler.size() && request.resource.data.sayi <= 300;
-      allow delete: if yonetici();
+      // Kurucu ve yöneticiler silinemez; önce yetki alınır
+      allow delete: if yonetici() && !yetkili(id);
     }
     // Yer başına ziyaret sayısı: yalnız o yazışta orayı gezen gezgin 1 artırır
     match /ziyaretler/{yer} {

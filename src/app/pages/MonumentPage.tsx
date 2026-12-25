@@ -70,14 +70,16 @@ export default function MonumentPage() {
   );
 }
 
+/** Bayrak görevi: al, lahde ser */
+const QUEST_ADIM = ['start', 'carrying', 'done'];
 function TopBar({ data, vr }: { data: MonumentData; vr: boolean }) {
-  const navigate = useNavigate(), G = useSettings();
+  const navigate = useNavigate(), G = useSettings(), quest = useMonumentStore((s) => s.quest);
   // ortak ayarlar (≡ Menü › Ayarlar) anıt görüntüleyicisinin kalite ve pil ayarına yansır
   useEffect(() => { const st = useMonumentStore.getState(); st.setBatterySaver(G.battery); st.setQuality(G.quality === 'auto' ? autoTier() : G.quality); }, [G.quality, G.battery]);
   const [menu, setMenu] = useState(false);   // menü açıkken üst katman öne gelir: alttaki düğmeler ve görev şeridi pencereyi örtmez
   return (
     <div className={menu ? 'pointer-events-none absolute inset-0 z-[60]' : 'contents'}><HudTheme theme={{ accent: '#f04448' }}>
-      <TopRow onExit={() => navigate('/harita')} objective={<Objective icon={<Landmark size={15} />} label={`${data.metadata.name}${vr ? ' VR' : ''} · ${data.metadata.city} · ${data.metadata.built}`} />}
+      <TopRow onExit={() => navigate('/harita')} objective={<Objective icon={<Landmark size={15} />} label={`${data.metadata.name}${vr ? ' VR' : ''} · ${data.metadata.city} · ${data.metadata.built}`} ilerleme={[QUEST_ADIM.indexOf(quest), 2]} />}
         right={<GameMenu tts={false} help={<HudControls items={[
           { icon: <Plane size={16} />, text: <>Kuşbakışı: sürükle döndür, iki parmak ya da tekerlek yakınlaştır</> },
           { icon: <Footprints size={16} />, text: <>Yürü: joystick ya da <b>WASD</b>; bir şeyin yanında <b>E</b>: incele · bakış: fareyle sürükle (Ayarlar’dan <b>İmleç kilidi</b> açılabilir) · Misak-ı Millî Kulesi'nden müzeye gir</> },

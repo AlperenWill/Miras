@@ -14,6 +14,7 @@
  * Oyuna özgü tek şey VURGU rengidir (accent): ana düğme, ilerleme, başlık üstü etiket.
  */
 import { useSettings, urlQuality, type Quality } from './settings';
+import { yeterli, ziyaretYaz } from '../../../lib/gezgin';
 import { GorusDaveti } from '../../../components/GorusDaveti';
 import { photoSrc, type Photo } from '../photo';
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -75,9 +76,13 @@ export function useFreeRoam(): [boolean, (on: boolean) => void] {
   return [on, setFreeRoam];
 }
 
-/** Görev rozeti: şimdiki hedef + ilerleme (8'e kadar bölmeli, daha fazlasında tek çubuk; telefonda dar ekrana sığsın). Sağında "Sadece gez" düğmesi. */
-export function Objective({ label, done, total, icon }: { label: ReactNode; done?: number; total?: number; icon?: ReactNode }) {
+/** Görev rozeti: şimdiki hedef + ilerleme (8'e kadar bölmeli, daha fazlasında tek çubuk; telefonda dar ekrana sığsın). Sağında "Sadece gez" düğmesi.
+ * Yerin görevleri yarılanınca ziyaret sayılır (arka plan kuralı; ekranda söylenmez). done/total yerin bütününü saymıyorsa (bölüm bölüm ilerleyen oyun)
+ * ya da hiç yoksa bütünün ilerlemesi `ilerleme` ile verilir; o ekranda görünmez. */
+export function Objective({ label, done, total, icon, ilerleme }: { label: ReactNode; done?: number; total?: number; icon?: ReactNode; ilerleme?: [number, number] }) {
   const t = useTheme(), [free, setFree] = useFreeRoam();
+  const gezildi = yeterli(...(ilerleme ?? [done ?? 0, total ?? 0]));
+  useEffect(() => { if (gezildi) ziyaretYaz(location.pathname + location.search); }, [gezildi]);
   const toggle = (
     <button type="button" onPointerDown={stop} onClick={(e) => { e.currentTarget.blur(); setFree(!free); }}
       className="pointer-events-auto min-h-8 shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px] font-semibold ring-1 ring-black/10"

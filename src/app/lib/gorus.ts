@@ -4,10 +4,8 @@
  */
 /** Firebase proje kimliği (gizli değildir). Boşsa form ve liste "kapalı" der. */
 export const FIREBASE_PROJE: string = 'miras-yorum';
-/** Firebase web API anahtarı. Gizli değildir; projeyi tanıtır, yetki vermez. Boşsa yönetici girişi "kurulmadı" der. */
+/** Firebase web API anahtarı. Gizli değildir; projeyi tanıtır, yetki vermez. Boşsa yönetici paneli açılmaz. */
 export const FIREBASE_ANAHTAR: string = 'AIzaSyA7CuQ3e3-dXXdtKTZvu2HG1eyO-Cd60XM';
-/** Yönetici hesabı. Şifresi yalnız Firebase'de durur; firestore.rules aynı adresi arar */
-export const YONETICI = 'yonetici@miras-yorum.firebaseapp.com';
 export const EN_AZ = 5, EN_COK = 1000, EN_COK_AD = 35, SAYFA = 100, EN_BEGENILEN = 3;
 /** Silinen yorum bu süre içinde geri yüklenebilir; firestore.rules kalıcı silmeye bundan önce izin vermez */
 export const GERI_SAAT = 24;
@@ -64,19 +62,15 @@ const DEFTER = 'miras-begeni';
 export const begendiklerim = (): string[] => { try { const l = JSON.parse(localStorage.getItem(DEFTER) ?? '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
 export const begeniYaz = (l: string[]) => { try { localStorage.setItem(DEFTER, JSON.stringify(l)); } catch { /* depolama kapalı: beğeni yalnız bu açılışta hatırlanır */ } };
 
-/** Yönetici girişi: şifreyi Firebase denetler. Dönen belge yaklaşık bir saat geçerlidir, yalnız bellekte tutulur */
-export async function girisYap(sifre: string, anahtar = FIREBASE_ANAHTAR, kok = 'https://identitytoolkit.googleapis.com/v1/'): Promise<{ belge: string } | { hata: 'kapali' | 'sifre' | 'cok' | 'hata' }> {
-  if (!anahtar) return { hata: 'kapali' };
-  try {
-    const r = await iste(`${kok}accounts:signInWithPassword?key=${anahtar}`, { email: YONETICI, password: sifre, returnSecureToken: true }), j = (await r.json()) as { idToken?: string; error?: { message?: string } }, m = j.error?.message ?? '';
-    if (r.ok && j.idToken) return { belge: j.idToken };
-    return { hata: m.startsWith('TOO_MANY') ? 'cok' : /^(INVALID_LOGIN|INVALID_PASSWORD|MISSING_PASSWORD)/.test(m) ? 'sifre' : /^(EMAIL_NOT_FOUND|OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED|CONFIGURATION_NOT_FOUND)/.test(m) ? 'kapali' : 'hata' };
-  } catch { return { hata: 'hata' }; }
-}
 export type YonetSonuc = 'tamam' | 'oturum' | 'kural' | 'hata';
-/** Yazmaların hepsi birlikte olur ya da hiçbiri olmaz. 401: oturum bitti, 403: firestore.rules izin vermedi */
+/** Kural, yazma başına en çok iki belge okur; Firestore bir istekte 20 belgeye izin verdiği için yazmalar onarlı gider */
+const PARCA = 10;
+/** 401: oturum bitti, 403: firestore.rules izin vermedi. Hata olursa kalan parçalar gönderilmez; önceki parçalar yazılmış olabilir */
 async function yaz(writes: unknown[], belge: string, proje: string, kok: string): Promise<YonetSonuc> {
-  try { const r = await iste(`${kok}${belgeler(proje)}:commit`, { writes }, belge); return r.ok ? 'tamam' : r.status === 401 ? 'oturum' : r.status === 403 ? 'kural' : 'hata'; } catch { return 'hata'; }
+  try {
+    for (let i = 0; i < writes.length; i += PARCA) { const r = await iste(`${kok}${belgeler(proje)}:commit`, { writes: writes.slice(i, i + PARCA) }, belge); if (!r.ok) return r.status === 401 ? 'oturum' : r.status === 403 ? 'kural' : 'hata'; }
+    return 'tamam';
+  } catch { return 'hata'; }
 }
 const adi = (proje: string, id: string) => `${belgeler(proje)}/yorumlar/${id}`, VAR = { currentDocument: { exists: true } };
 /** Yönetici işlemi: onayla ya da gizle */
