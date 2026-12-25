@@ -127,6 +127,9 @@ while q:
         if yy is None or abs(yy - y) > .46 or (K and any(abs(k - yy) < .75 for k in K)): continue
         kat.setdefault((a, b), []).append(yy); q.append((a, b, yy)); say += 1
     if say > 900000: break
+for nk in filter(None, os.environ.get('NAVBAK', '').split()):   # tıkanık yeri bulmak için: NAVBAK="x,z,y …" zemini, tavanı ve yandaki engeli yazar
+    x, z, y = map(float, nk.split(',')); h = ray(Vector((x, y + .62, z)), ASAGI, 3); u = ray(Vector((x, y + .5, z)), YUKARI, 3)
+    print('NAVBAK', nk, 'zemin', h[0] and (round(h[0].y, 2), round(h[1].y, 2), M_[h[2]]), 'üst', u[0] and (round(u[0].y, 2), M_[u[2]]), 'yan', [(k, round(g[3], 2), M_[g[2]]) for k in (.5, 1.25) for d in YON for g in [ray(Vector((x, y + k, z)), d, YC)] if g[0] is not None], 'yürünür', zem(x, z, y), 'ağda', [round(v, 2) for v in kat.get(hucre(x, z), [])])
 KM = max(len(v) for v in kat.values()); i0, i1, j0, j1 = min(k[0] for k in kat), max(k[0] for k in kat), min(k[1] for k in kat), max(k[1] for k in kat); GW2, GH2 = i1 - i0 + 1, j1 - j0 + 1; Hh = np.full((KM, GH2, GW2), -32768, np.int16)
 for (i, j), v in kat.items():
     for k, y in enumerate(sorted(v)): Hh[k, j - j0, i - i0] = round(y * 100)
