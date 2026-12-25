@@ -4,30 +4,32 @@ import * as THREE from 'three';
 import { useLoader } from '@react-three/fiber';
 import { rng } from '../shared/walkKit';
 
-/** Urfa kireçtaşının sıcak, hafif pembe tonu (gündüz fotoğraflarındaki cephe rengine göre) */
-const STONE = '#dfc3c0';
+/** Urfa kireçtaşının sıcak bal-bej tonu (gündüz fotoğraflarındaki cephe rengine göre) */
+const STONE = '#f2dcc4';
 const URL_B = `${import.meta.env.BASE_URL}balikligol/`;
 export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D, r: () => number) => void, srgb = true, seed = 5) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')!, rng(seed)); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
 }
 /** Yaşlanma: geniş ton dalgası, üst taşlarda kararma ve aşağı akan yağmur izleri (envanterdeki "üst sıra taşlarında kararma") */
-function patina<M extends THREE.MeshStandardMaterial>(m: M, k: number, streak = 0, grain = 0): M {
+function patina<M extends THREE.MeshStandardMaterial>(m: M, k: number, streak = 0, grain = 0, even = 0): M {
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vUp;').replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz; vUp = normalize(mat3(modelMatrix) * objectNormal).y;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vW; varying float vUp;
 float ph(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float pn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(ph(i),ph(i+vec3(1,0,0)),f.x),mix(ph(i+vec3(0,1,0)),ph(i+vec3(1,1,0)),f.x),f.y),mix(mix(ph(i+vec3(0,0,1)),ph(i+vec3(1,0,1)),f.x),mix(ph(i+vec3(0,1,1)),ph(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
+      .replace('#include <map_fragment>', `#include <map_fragment>${even ? `
+// taşlar arasındaki renk sıçramasını yumuşat: ton bir, yalnız açıklık değişir
+float tl = dot(sampledDiffuseColor.rgb, vec3(.36,.44,.2)) / .43; diffuseColor.rgb = diffuse * mix(sampledDiffuseColor.rgb, vec3(.60,.445,.29) * mix(1., tl, .72), ${even.toFixed(2)});` : ''}
 float pa = pn(vW*vec3(.17,.24,.17))*.55 + pn(vW*vec3(.8,.4,.8))*.45;
 diffuseColor.rgb *= ${(1 - k * 0.55).toFixed(3)} + ${k.toFixed(3)}*pa;
 float iz = smoothstep(.52,.86,pn(vec3(vW.x*2.3,vW.y*.22,vW.z*2.3))) * ${streak.toFixed(2)};
-iz += smoothstep(.35,.95,vUp) * ${(streak * 0.55).toFixed(2)} * (0.5 + pa);
+iz *= 1. - smoothstep(.2,.6,abs(vUp)); iz += smoothstep(.5,.95,vUp) * ${(streak * 0.3).toFixed(2)} * (.6 + .5*pa);
 diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.52,.5,.47), clamp(iz,0.,.75));
 diffuseColor.rgb *= mix(.78, 1., smoothstep(-.5,.5,vW.y));${grain ? `
 float gr = pn(vW*3.1)*.4 + pn(vW*13.)*.35 + pn(vW*47.)*.25; diffuseColor.rgb *= ${(1 - grain * 0.52).toFixed(3)} + ${grain.toFixed(3)}*gr; diffuseColor.rgb *= 1. - ${(grain * 0.2).toFixed(3)}*smoothstep(.66,.84,pn(vW*21.)*.6+pn(vW*6.)*.4);` : ''}`);
   };
-  m.customProgramCacheKey = () => `urfa${k}-${streak}-${grain}`; return m;
+  m.customProgramCacheKey = () => `urfa${k}-${streak}-${grain}-${even}`; return m;
 }
 export type Mats = ReturnType<typeof useMats>;
 export function useMats() {
@@ -44,10 +46,10 @@ export function useMats() {
     // şerefe korkuluğu: geçme oyma
     const lattice = canvasTex(128, 128, (g) => { g.fillStyle = '#c9a581'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#4a3b28'; for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { const a = x * 64 + 32, b = y * 64 + 32; for (let k = 0; k < 6; k++) { const t = (k / 6) * 6.283; g.beginPath(); g.ellipse(a + Math.cos(t) * 17, b + Math.sin(t) * 17, 8, 4, t, 0, 7); g.fill(); } g.beginPath(); g.arc(a, b, 5, 0, 7); g.fill(); } g.strokeStyle = '#a98f66'; g.lineWidth = 4; g.strokeRect(0, 0, 128, 128); });
     return {
-      stone: patina(S({ map: T[0], normalMap: T[1], normalScale: nn(0.8), vertexColors: true, color: STONE }), 0.3, 0.4),
-      sur: patina(S({ map: T[0], normalMap: T[1], normalScale: nn(1), vertexColors: true, color: '#e6cbb6' }), 0.5, 0),
-      inner: S({ map: T[0], normalMap: T[1], normalScale: nn(0.35), color: '#eadcd2', vertexColors: true, side: THREE.DoubleSide }),
-      plain: patina(S({ vertexColors: true, roughness: 0.9, color: '#cbb09a' }), 0.34, 0.5, 0.5),
+      stone: patina(S({ map: T[0], normalMap: T[1], normalScale: nn(0.8), vertexColors: true, color: STONE }), 0.14, 0.24, 0, 0.78),
+      sur: patina(S({ map: T[0], normalMap: T[1], normalScale: nn(1), vertexColors: true, color: '#f0dcc2' }), 0.2, 0.15, 0, 0.85),
+      inner: patina(S({ map: T[0], normalMap: T[1], normalScale: nn(0.35), color: '#fff0e0', vertexColors: true, side: THREE.DoubleSide }), 0.12, 0, 0, 0.8),
+      plain: patina(S({ vertexColors: true, roughness: 0.9, color: '#d6bda2' }), 0.2, 0.32, 0.3),
       paving: patina(S({ color: '#f6e6d4', map: T[2], normalMap: T[3], normalScale: nn(0.6), vertexColors: true, roughness: 0.82 }), 0.28, 0),
       lead: S({ color: '#7f8b95', roughness: 0.5, metalness: 0.45 }), metal: S({ color: '#4c4438', roughness: 0.45, metalness: 0.7 }), wood: S({ color: '#6b4426', roughness: 0.8 }),
       win: S({ map: win, roughness: 0.55 }), door: S({ map: door, roughness: 0.7 }), carpet: S({ map: carpet, roughness: 1 }), lattice: S({ map: lattice, bumpMap: lattice, bumpScale: 3 }), water: S({ color: '#43512f', roughness: 0.07, metalness: 0.1 }), light: new THREE.MeshBasicMaterial({ color: '#f6f1e2' }), dark: S({ color: '#1a1613', roughness: 1 }),

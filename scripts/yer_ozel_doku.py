@@ -332,4 +332,49 @@ def ihlara():
             f = n * 2.1 + i; P = [(x + (128 - 40 * u) * sin(f + u * 7.5) * (1 if n % 2 else -1), H - 84 - u * 400) for u in np.linspace(0, 1, 70)]; d.line(P, fill=K, width=34, joint='curve'); d.line(P, fill=('#5c6b38', '#8a6a2c', '#6a4a30')[n], width=23, joint='curve'); [d.ellipse([a - 4, b_ - 4, a + 4, b_ + 4], fill='#e0c98a') for a, b_ in P[3::5]]
             a, b_ = P[-1]; d.ellipse([a - 27, b_ - 20, a + 27, b_ + 20], fill=('#5c6b38', '#8a6a2c', '#6a4a30')[n], outline=K, width=5); d.ellipse([a - 5, b_ - 10, a + 5, b_], fill='#f0e4cc'); d.line([(a + 24, b_), (a + 48, b_ - 6)], fill='#a8322a', width=5)
     im = dokuk(im, .95, 31, (.78, .68, .52)); bitir('ihlara-yilan', im, 1536, 555, .18, .1, 88)
+def mozaik_zemin(ad, W, H, tohum=1, ana=('#e6dcc6', '#8c3b2a', '#2f4a56', '#b58a3e', '#39342e'), desen='daire', delik=.1, bordur=1):
+    """Geç antik taban mozaiği: tessera ızgarası, örgü bordür ve geometrik dolgu; desen: daire | yildiz | balik. Desenler temsilîdir"""
+    A, K, M_, S_, D_ = ana; im = Image.new('RGB', (W, H), A); d = ImageDraw.Draw(im); b = int(min(W, H) * .11) * bordur; m = max(W, H) // 9
+    X0, Y0, X1, Y1 = b, b, W - b, H - b; nx, ny = max(1, round((X1 - X0) / m)), max(1, round((Y1 - Y0) / m)); mx, my = (X1 - X0) / nx, (Y1 - Y0) / ny
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            c = (X0 + (i + .5) * mx, Y0 + (j + .5) * my); e = (X0 + i * mx, Y0 + j * my); q = (i + j) % 3
+            if desen == 'daire': [d.ellipse([e[0] - r * mx, e[1] - r * my, e[0] + r * mx, e[1] + r * my], outline=f, width=w) for r, f, w in ((.70, D_, 7), (.66, (K, M_, S_)[q], 13), (.60, D_, 4))]; d.polygon(yildizp(c, mx * .2, mx * .09, 4, pi / 4), fill=(M_, K, S_)[q])
+            elif desen == 'yildiz': d.polygon(yildizp(c, mx * .5, mx * .3, 8, pi / 8), outline=D_, fill=(K, M_, S_)[q]); d.polygon(yildizp(c, mx * .36, mx * .2, 8, pi / 8), fill=A, outline=D_); d.polygon(cokgen(c, mx * .13, 8), fill=(S_, K, M_)[q]); d.polygon(cokgen(e, mx * .16, 4), fill=M_, outline=D_)
+            else: d.arc([e[0] - mx * .6, e[1] - my * .3, e[0] + mx * .6, e[1] + my * .9], 200, 340, fill=M_, width=7); s = 1 if (i + j) % 2 else -1; L = mx * .33; d.ellipse([c[0] - L, c[1] - L * .36, c[0] + L, c[1] + L * .36], fill=(K, S_, M_)[q], outline=D_, width=4); d.polygon([(c[0] - s * L * .85, c[1]), (c[0] - s * L * 1.4, c[1] - L * .4), (c[0] - s * L * 1.4, c[1] + L * .4)], fill=(K, S_, M_)[q], outline=D_); d.ellipse([c[0] + s * L * .6 - 5, c[1] - 9, c[0] + s * L * .6 + 5, c[1] + 1], fill=A)
+    if bordur:
+        for R in ([0, 0, W, b], [0, H - b, W, H], [0, 0, b, H], [W - b, 0, W, H]): d.rectangle(R, fill=A)
+        for o, f, w in ((b * .08, D_, 8), (b * .22, K, 14), (b * .92, D_, 9)): d.rectangle([o, o, W - o, H - o], outline=f, width=w)
+        for yat in (1, 0):   # örgü
+            L = (W if yat else H) - 2 * b * .6; n = round(L / (b * .7)) * 2
+            for y0 in (b * .57, (H if yat else W) - b * .57):
+                for f, w in ((D_, 24), (None, 14)):
+                    for k in (0, 1): P = [((b * .6 + L * t, y0 + (1 - 2 * k) * b * .2 * sin(t * n * pi / 2)) if yat else (y0 + (1 - 2 * k) * b * .2 * sin(t * n * pi / 2), b * .6 + L * t)) for t in np.linspace(0, 1, 400)]; d.line(P, fill=f or (S_, M_)[k], width=w, joint='curve')
+    a = np.asarray(im, np.float32) / 255; t = 9; r = np.random.default_rng(tohum); gy, gx = np.mgrid[0:H, 0:W]; sx = fbm(256, 256, 5, tohum, 4, .5); sx = np.asarray(Image.fromarray(sx.astype(np.float32)).resize((W, H))); sx = (sx - sx.min()) / (np.ptp(sx) + 1e-6)
+    u, v = gx + 5 * sin(gy / 61.) + 9 * sx, gy + 5 * sin(gx / 73.) + 9 * sx; iu, iv = (u // t).astype(int), (v // t).astype(int); c = a[np.clip(iv * t + 4, 0, H - 1), np.clip(iu * t + 4, 0, W - 1)]; f = r.normal(1, .075, (H // t + 6, W // t + 6))[np.clip(iv, 0, H // t + 5), np.clip(iu, 0, W // t + 5)]
+    c = c * f[..., None]; der = (np.minimum(u % t, v % t) < 1.5)[..., None]; c = np.where(der, c * .45 + np.array([.62, .57, .48]) * .4, c); ys = np.asarray(Image.fromarray(fbm(512, 512, 5, tohum + 9, 5, .55).astype(np.float32)).resize((W, H))); ys = (ys - ys.min()) / (np.ptp(ys) + 1e-6); k = np.clip((ys - (1 - delik * 1.6)) / .03, 0, 1)[..., None]; c = c * (1 - k) + k * np.array([.70, .62, .49]) * (.85 + .25 * r.random((H, W, 1)))
+    bitir(ad, Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)), W, H, .1, .1, 88)
+def kizkalesi(): mozaik_zemin('mozaik', 1152, 1792, 3, desen='daire', delik=.3)
+def perge(): mozaik_zemin('mozaik', 1280, 1536, 5, ana=('#e4dccb', '#7d3a2c', '#38474d', '#a98548', '#33302c'), desen='yildiz', delik=.25)
+def kibyra():
+    """Odeon orkestrası: Medusa başlı, taç yapraklı mermer kakma (opus sectile). Elle çizildi; ayrıntılar temsilîdir"""
+    mozaik_zemin('mozaik', 1280, 1024, 8, ana=('#e2dac8', '#8a4a38', '#3b4a52', '#a78a52', '#34302c'), desen='daire', delik=.12)
+    W = 2048; im = Image.new('RGB', (W, W), '#8d837a'); d = ImageDraw.Draw(im); r = np.random.default_rng(4); c = W / 2; N = 44; q = 1.128; R = [W * .152]; RK = [(150, 74, 78), (214, 205, 194), (74, 72, 78), (122, 104, 100), (196, 176, 160), (96, 58, 60)]
+    while R[-1] < W * .52: R.append(R[-1] * q)
+    for k in range(len(R) - 2, -1, -1):
+        for i in range(N):
+            t = (i + .5 * (k % 2)) * 2 * pi / N; h = pi / N; a, b = R[k], R[k + 1] * q * .985; P = [(c + a * cos(t), c + a * sin(t))] + [(c + ((a + b) / 2 + u * (b - a) / 2) * cos(t + s_ * h * .99 * (1 - u * u) ** .6), c + ((a + b) / 2 + u * (b - a) / 2) * sin(t + s_ * h * .99 * (1 - u * u) ** .6)) for s_, U in ((1, np.linspace(-1, 1, 9)), (-1, np.linspace(1, -1, 9))) for u in U]
+            for yari in (0, 1): f = np.array(RK[(i * 2 + k + yari * 3) % 6]) * r.uniform(.86, 1.1); Q = P[1:10] if not yari else P[10:]; d.polygon(Q, fill=tuple(int(min(255, x)) for x in f), outline=(48, 44, 44), width=2)
+    m = W * .158; d.ellipse([c - m, c - m, c + m, c + m], fill=(92, 98, 96), outline=(40, 38, 40), width=7); m *= .93; d.ellipse([c - m, c - m, c + m, c + m], fill=(168, 128, 124)); S = m / 100; P_ = lambda *a: [(c + x * S, c + y * S) for x, y in a]
+    for i in range(34):   # dalgalı saç
+        t = pi * (.06 + i / 33 * .88) + pi; L = [(c + (38 + j * 6) * S * cos(t + .16 * sin(j * .9 + i)), c + (-4 + (38 + j * 6) * sin(t + .16 * sin(j * .9 + i))) * S) for j in range(10)]; d.line(L, fill=((214, 196, 186), (140, 78, 82), (188, 150, 144), (96, 62, 68))[i % 4], width=int(6 * S), joint='curve')
+        s_ = 1 if i % 2 else -1; L = [(c + s_ * (44 + 7 * sin(j * .8 + i) + (i % 6) * 6) * S, c + (-14 + j * 8) * S) for j in range(9)]; d.line(L, fill=((206, 184, 174), (132, 76, 80), (176, 140, 136))[i % 3], width=int(5 * S), joint='curve')
+    d.ellipse([c - 40 * S, c - 46 * S, c + 40 * S, c + 62 * S], fill=(196, 158, 146), outline=(70, 48, 50), width=5); d.polygon(P_((-40, 8), (-34, 44), (-12, 62), (-16, 30), (-26, 6)), fill=(158, 112, 108)); d.polygon(P_((-5, -14), (6, -14), (13, 20), (0, 25), (-11, 20)), fill=(176, 130, 122), outline=(84, 56, 58))
+    for s_ in (-1, 1):
+        d.line(P_((s_ * 8, -20), (s_ * 20, -29), (s_ * 34, -22)), fill=(92, 50, 56), width=int(5 * S), joint='curve'); d.ellipse([c + (s_ * 20 - 12) * S, c - 18 * S, c + (s_ * 20 + 12) * S, c - 2 * S], fill=(232, 226, 214), outline=(110, 40, 46), width=int(2.4 * S)); d.ellipse([c + (s_ * 18 - 6) * S, c - 17 * S, c + (s_ * 18 + 6) * S, c - 4 * S], fill=(120, 128, 134), outline=(40, 40, 46), width=4); d.ellipse([c + (s_ * 18 - 2.4) * S, c - 13 * S, c + (s_ * 18 + 2.4) * S, c - 8 * S], fill=(26, 24, 28))
+        d.line([(c + s_ * (6 + j * 4.4) * S, c + (72 + 6 * sin(j * 1.1)) * S) for j in range(12)], fill=(72, 124, 118), width=int(6 * S), joint='curve'); d.polygon(P_((s_ * 4, -58), (s_ * 40, -84), (s_ * 30, -66), (s_ * 44, -66), (s_ * 26, -54)), fill=(206, 196, 184), outline=(70, 60, 62))   # yılan ve küçük kanat
+    d.polygon(P_((-17, 36), (-6, 31), (0, 34), (6, 31), (17, 36), (0, 39)), fill=(140, 52, 60)); d.polygon(P_((-16, 38), (0, 40), (16, 38), (0, 48)), fill=(168, 74, 78))
+    a = np.asarray(im, np.float32) / 255; f = fbm(512, 512, 5, 3, 5, .55); f = np.asarray(Image.fromarray(f.astype(np.float32)).resize((W, W))); f = (f - f.min()) / (np.ptp(f) + 1e-6); a = a * (.82 + .3 * f[..., None]); e = np.asarray(Image.fromarray(fbm(512, 512, 26, 8, 3, .6).astype(np.float32)).resize((W, W))); e = np.abs(e - np.median(e)); k = (e < .006)[..., None]; a = np.where(k, a * .55, a); bitir('medusa', Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)), W, W, .05, .06, 86)
+def kremna(): mozaik_zemin('mozaik', 1024, 1664, 11, ana=('#e4dcc9', '#7d4334', '#39464c', '#a88c58', '#37322d'), desen='daire', delik=.35)
+def pisidia_antiokheia(): mozaik_zemin('mozaik', 1984, 576, 21, ana=('#e4dcca', '#8a4634', '#3c4b55', '#ab8a50', '#38332d'), desen='yildiz', delik=.3)
 if __name__ == '__main__': globals()[YER.replace('-', '_')]()

@@ -9,6 +9,8 @@ Bölgenin sekiz ili: Antalya (daha önce eklenen `antalya-kayip-kayitlar`: Perge
 ## Haritada
 Her bölüm haritada ayrı nokta ve `?mekan=<id>` ile kendi bölümünü doğrudan açar (giriş penceresi çıkar, "Yürüyüşe başla" ile oynanır).
 
+Not (25.12.2026): Mersin ve Burdur noktaları ile Antalya'nın Perge, Side ve Aspendos noktaları artık bu zip oyunlarını açmaz; yeniden yapılan yer oyunlarını açar (`docs/YENILEME-AKDENIZ.md`). Zip klasörleri duruyor.
+
 | İl | Haritadaki noktalar |
 |---|---|
 | Burdur | Kibyra, Kremna (Sagalassos: uygulama içi oyun var, ayrı nokta açılmadı) |

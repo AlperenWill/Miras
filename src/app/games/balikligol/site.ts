@@ -86,7 +86,7 @@ export const BOXES: Box[] = [
   B(C.north.x0, C.north.x1, C.north.z0, C.north.z1), B(C.east.x0, C.east.x1, C.east.z0, C.east.z1), B(C.west.x0, C.west.x1, C.west.z0, C.west.z1), B(C.dershane.x - C.dershane.w / 2, C.dershane.x + C.dershane.w / 2, C.north.z1, C.dershane.z), B(C.pool.x - C.pool.hw, C.pool.x + C.pool.hw, C.pool.z - C.pool.hd, C.pool.z + C.pool.hd),
   B(102.2, 103.2, C.east.z1, C.gate.z - C.gate.hw), B(102.2, 103.2, C.gate.z + C.gate.hw, 9.4), B(-31.5, 37, -29.4, -28.4), B(KIOSK.x - KIOSK.h, KIOSK.x + KIOSK.h, KIOSK.z - KIOSK.h, KIOSK.z + KIOSK.h), B(-53.6, -31.5, -29.4, -19.6),
   // batı: medrese ve Halilürrahman Camii
-  seg(WEST.a, WEST.b, WEST.w, 3), seg([-59.6, 10.7], WEST.c, 7.6, 3.8), HB(0, HALIL.w, 0, HALIL.d), HB(-7, 0.2, 2.9, 11.6), HB(-4.4, 0.2, 11.4, 15.4),
+  seg(WEST.a, WEST.b, WEST.w, 3), seg([-59.6, 10.7], WEST.c, 7.6, 3.8), HB(0, HALIL.w, 0, HALIL.d), HB(-7, 0.2, 2.9, 11.6), HB(-4.4, 0.2, 11.4, 15.4), HB(-8.4, -6.8, 8, 11.6),
   // güney kıyısı
   { ...PAVILION }, B(-19.7, -8.5, 24.7, 29.7), seg(EAST_ARC[0], EAST_ARC[1], 0.7), { x: STAND[0], z: STAND[1], hu: 1.1, hv: 0.55, ux: 0.99, uz: 0.13 }, B(28.7, 50, 143, 156),
 ];

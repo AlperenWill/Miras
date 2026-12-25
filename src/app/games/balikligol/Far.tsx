@@ -10,6 +10,7 @@ import { Buf, noise, type P3 } from '../shared/archgeo';
 import { rng, type Tier } from '../shared/walkKit';
 import { CASTLE, COLUMNS, CORE, FAR_BUILDINGS, GRID, ROADS, inPoly, segDist, terrain, type V2 } from './site';
 import { canvasTex, type Mats } from './mats';
+import { grassTex } from './Nature';
 import { domeProf, prism } from './Buildings';
 
 const { min, max, hypot, floor, abs, PI, sin, cos } = Math;
@@ -20,16 +21,26 @@ const n2 = (x: number, z: number) => noise(x * 0.9 + noise(z * 0.7) * 3) * 0.5 +
 export function rock(x: number, z: number) { const h = terrain(x, z), e = min(1, max(0, (x - HILL.x0) / 60), max(0, (HILL.x1 - x) / 60)) * min(1, max(0, (z - HILL.z0) / 25), max(0, (HILL.z1 - z) / 30)); let d = Infinity; if (!inPoly(CASTLE, x, z)) for (let i = 0; i < CASTLE.length; i++) d = min(d, segDist(CASTLE[i], CASTLE[(i + 1) % CASTLE.length], x, z)); else d = 0; const c = max(0, 1 - d / 42), k = max(0, 1 - d / 17); return h + e * (c * c * 5 + k * k * (3 - 2 * k) * 6 + (n2(x * 0.12, z * 0.12) - 0.5) * 6 * min(1, c + 0.25) + (n2(x * 0.45, z * 0.45) - 0.5) * 2.2 * c); }
 
 /** Yamaç: dik yüzlerde sıcak gri-turuncu kireçtaşı, yatık yerlerde bahar otu ve sarı çiçek lekeleri */
+const GRASS = `vec3 gc = texture2D(uGrass, vW.xz*.31).rgb * (.62 + .75*texture2D(uGrass, vW.xz*.043).g); gc = mix(gc, gc*vec3(1.28,1.08,.72), smoothstep(.45,.8,pn(vW*.13))*.6);`;
 function hillMat(t: THREE.Texture) {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
-  m.onBeforeCompile = (sh) => { sh.uniforms.tT = { value: t }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', WORLD);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform sampler2D tT;\n${NOISE}`).replace('#include <map_fragment>', `
+  m.onBeforeCompile = (sh) => { sh.uniforms.tT = { value: t }; sh.uniforms.uGrass = { value: grassTex() }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', WORLD);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform sampler2D tT, uGrass;\n${NOISE}`).replace('#include <map_fragment>', `
 vec3 gn = normalize(cross(dFdx(vW), dFdy(vW))), fn = pow(abs(gn), vec3(4.)); fn /= fn.x+fn.y+fn.z; vec3 q = vW/11.;
 vec3 tx = texture2D(tT, q.zy).rgb*fn.x + texture2D(tT, q.xz).rgb*fn.y + texture2D(tT, q.xy).rgb*fn.z; float l = dot(tx, vec3(.33)) * 7.5;
 vec3 kaya = mix(vec3(.50,.40,.29), vec3(.56,.36,.21), smoothstep(.4,.75,pn(vW*.09))) * clamp(l, .35, 1.7); kaya *= .72 + .5*pn(vW*vec3(.35,.9,.35));
 vec3 ot = mix(vec3(.17,.20,.075), vec3(.30,.27,.12), pn(vW*.16)) * (.6 + .7*pn(vW*1.3)); ot = mix(ot, vec3(.62,.50,.10), smoothstep(.72,.86,pn(vW*.9))*.5);
+${GRASS} ot = mix(gc, ot, smoothstep(162., 200., vW.z + (pn(vW*.06)-.5)*26.));
 float g = smoothstep(.70,.90, abs(gn.y) + (pn(vW*.22)-.5)*.34); diffuseColor.rgb *= mix(kaya, ot, g);`); };
   m.customProgramCacheKey = () => 'urfa-yamac'; return m;
+}
+/** Düz arazi: haritadaki yeşil yerlerde gezilen alandaki çimin aynısı sürer */
+function landMat(map: THREE.Texture) {
+  const m = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 1 });
+  m.onBeforeCompile = (sh) => { sh.uniforms.uGrass = { value: grassTex() }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', WORLD);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform sampler2D uGrass;\n${NOISE}`).replace('#include <map_fragment>', `#include <map_fragment>
+${GRASS} diffuseColor.rgb = mix(diffuseColor.rgb * (.8 + .4*pn(vW*.35)), gc, smoothstep(0., .03, diffuseColor.g - diffuseColor.r));`); };
+  m.customProgramCacheKey = () => 'urfa-arazi'; return m;
 }
 function Land({ tier }: { tier: Tier }) {
   const kaya = useLoader(THREE.TextureLoader, `${import.meta.env.BASE_URL}diyarbakir/kaya.webp`);
@@ -40,7 +51,7 @@ function Land({ tier }: { tier: Tier }) {
     const mk = (x0: number, x1: number, z0: number, z1: number, s: number, f: (x: number, z: number) => number, skip: (x: number, z: number) => boolean, rocky: boolean) => { const nx = Math.round((x1 - x0) / s), nz = Math.round((z1 - z0) / s), pos: number[] = [], uv: number[] = [], col: number[] = [], id: number[] = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * s, z = z0 + j * s; pos.push(x, f(x, z), z); uv.push((x - G.x0) / ((G.nx - 1) * G.s), (z - G.z0) / ((G.nz - 1) * G.s)); const v = rocky ? 0.78 + 0.45 * n2(x * 0.3, z * 0.3) : 1; col.push(v, v * 0.99, v * 0.97); }
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { if (skip(x0 + (i + 0.5) * s, z0 + (j + 0.5) * s)) continue; const a = j * (nx + 1) + i; id.push(a, a + nx + 1, a + 1, a + 1, a + nx + 1, a + nx + 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(id); g.computeVertexNormals(); return g; };
     const land = mk(G.x0, G.x0 + (G.nx - 1) * G.s, G.z0, G.z0 + (G.nz - 1) * G.s, G.s, terrain, (x, z) => (x > CORE.x0 && x < CORE.x1 && z > CORE.z0 && z < CORE.z1) || inHill(x, z), false), hill = mk(HILL.x0, HILL.x1, HILL.z0, HILL.z1, tier === 'low' ? 10 : 4, rock, () => false, true);
-    return { land, hill, mat: new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 1 }), flat: hillMat(kaya) }; }, [tier, kaya]);
+    return { land, hill, mat: landMat(map), flat: hillMat(kaya) }; }, [tier, kaya]);
   useEffect(() => () => { o.land.dispose(); o.hill.dispose(); o.mat.map?.dispose(); o.mat.dispose(); o.flat.dispose(); }, [o]);
   return <group><mesh geometry={o.land} material={o.mat} /><mesh geometry={o.hill} material={o.flat} /></group>;
 }
@@ -59,14 +70,20 @@ function City({ tier }: { tier: Tier }) {
 const MH: V2 = [200, 168];
 /** Kale duvarları, kuleler, bayrak ve iki sütun */
 function Castle({ m }: { m: Mats }) {
-  const o = useMemo(() => { const b = new Buf(true), p = new Buf(true), P = CASTLE, r = rng(19); let acc = 0;
-    P.forEach((a, i) => { const c = P[(i + 1) % P.length], l = hypot(c[0] - a[0], c[1] - a[1]); if (l < 0.4) return; const ux = (c[0] - a[0]) / l, uz = (c[1] - a[1]) / l, n = max(1, Math.ceil(l / 2.4)); let nx = -uz, nz = ux; if (inPoly(P, (a[0] + c[0]) / 2 + nx, (a[1] + c[1]) / 2 + nz)) { nx = -nx; nz = -nz; }
-      for (let j = 0; j < n; j++) { const at = (s: number): [V2, number, number] => { const q: V2 = [a[0] + ux * s, a[1] + uz * s], g = rock(q[0], q[1]), w = Math.round(noise(floor((acc + s) / 9) * 1.7) * 5) * 0.7; return [q, g - 5, g + 9 + w]; }, [A, a0, a1] = at((j * l) / n), [B, b0, b1] = at(((j + 1) * l) / n), t = 1.5, v = 0.82 + r() * 0.2; b.tint = [v, v * 0.98, v * 0.95]; const S = 6, u0 = (acc + (j * l) / n) / S, u1 = (acc + ((j + 1) * l) / n) / S;
-        b.quad([A[0], a0, A[1]], [B[0], b0, B[1]], [B[0], b1, B[1]], [A[0], a1, A[1]], [nx, 0, nz], [u0, a0 / S, u1, b0 / S, u1, b1 / S, u0, a1 / S]); b.quad([A[0] - nx * t, a0, A[1] - nz * t], [B[0] - nx * t, b0, B[1] - nz * t], [B[0] - nx * t, b1, B[1] - nz * t], [A[0] - nx * t, a1, A[1] - nz * t], [-nx, 0, -nz], [u0, a0 / S, u1, b0 / S, u1, b1 / S, u0, a1 / S]); b.quad([A[0], a1, A[1]], [B[0], b1, B[1]], [B[0] - nx * t, b1, B[1] - nz * t], [A[0] - nx * t, a1, A[1] - nz * t], [0, 1, 0], [u0, 0, u1, 0, u1, 0.25, u0, 0.25]); } acc += l; });
-    // kuleler: çevre boyunca ~26 m'de bir
-    let s = 12; acc = 0; P.forEach((a, i) => { const c = P[(i + 1) % P.length], l = hypot(c[0] - a[0], c[1] - a[1]); while (s < acc + l) { const t = (s - acc) / l, x = a[0] + (c[0] - a[0]) * t, z = a[1] + (c[1] - a[1]) * t, g = rock(x, z), v = 0.86 + r() * 0.16; b.tint = [v, v * 0.98, v * 0.94]; b.box(x, z, g - 6, 6 + 11 + r() * 4, 2.6 + r() * 0.8, 2.4, (c[0] - a[0]) / l, (c[1] - a[1]) / l, 6); s += 24 + r() * 8; } acc += l; });
-    // iki sütun: kaide, tamburlar, Korint başlık (17,25 m)
-    p.tint = [0.9, 0.84, 0.72]; for (const [x, z] of COLUMNS) { const g = rock(x, z) - 0.3; p.box(x, z, g, 1.3, 1.25, 1.25, 1, 0, 4); const prof: [number, number][] = [[1.05, g + 1.3], [1.08, g + 1.5], [0.86, g + 1.7]]; for (let i = 0; i <= 13; i++) { const y = g + 1.7 + i; prof.push([0.82 - i * 0.008, y], [0.82 - i * 0.008, y + 0.96], [0.78 - i * 0.008, y + 0.98]); } prof.push([0.76, g + 15.6], [0.86, g + 15.8], [0.8, g + 16], [0.95, g + 16.6], [1.15, g + 17]); p.lathe(x, z, prof, 16, 4); for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * PI; p.box(x + sin(a) * 0.95, z + cos(a) * 0.95, g + 16 + (i % 2) * 0.35, 0.5, 0.14, 0.12, cos(a), -sin(a), 4, true); } p.box(x, z, g + 17, 0.25, 1.15, 1.15, 1, 0, 4, true); }
+  const o = useMemo(() => { const b = new Buf(true), p = new Buf(true), P = CASTLE, r = rng(19), S = 6, T = 1.6;
+    const edges = P.map((a, i) => { const c = P[(i + 1) % P.length], l = hypot(c[0] - a[0], c[1] - a[1]); return { a, l, u: [(c[0] - a[0]) / (l || 1), (c[1] - a[1]) / (l || 1)] as V2 }; }).filter((e) => e.l > 0.4), total = edges.reduce((s, e) => s + e.l, 0);
+    // sur 20-28 m'lik düz üstlü bölümlere ayrılır; bölüm değişiminde kule durur
+    const at = (s: number): V2 => { let q = ((s % total) + total) % total; for (const e of edges) { if (q <= e.l) return [e.a[0] + e.u[0] * q, e.a[1] + e.u[1] * q]; q -= e.l; } return edges[0].a; };
+    const cut = [0]; while (cut[cut.length - 1] < total - 34) cut.push(cut[cut.length - 1] + 20 + r() * 8); const tops = cut.map((s, i) => { const e = cut[i + 1] ?? total; let m = 0; for (let k = 0; k <= 6; k++) m += rock(...at(s + ((e - s) * k) / 6)) / 7; return Math.round((m + 8.6 + r() * 1.6) / 0.6) * 0.6; }), sec = (s: number) => { let i = 0; while (i < cut.length - 1 && cut[i + 1] <= s) i++; return i; };
+    let acc = 0; for (const { a, l, u } of edges) { const n = max(1, Math.ceil(l / 2.2)); let nx = -u[1], nz = u[0]; if (inPoly(P, a[0] + u[0] * l / 2 + nx, a[1] + u[1] * l / 2 + nz)) { nx = -nx; nz = -nz; }
+      for (let j = 0; j < n; j++) { const s0 = (j * l) / n, s1 = ((j + 1) * l) / n, A: V2 = [a[0] + u[0] * s0, a[1] + u[1] * s0], B: V2 = [a[0] + u[0] * s1, a[1] + u[1] * s1], g = min(rock(...A), rock(...B)) - 5, y = max(g + 8, tops[sec(acc + (s0 + s1) / 2)] - (r() < 0.16 ? 0.5 + r() * 0.8 : 0)), v = 0.9 + r() * 0.1; b.tint = [v, v * 0.985, v * 0.96]; const u0 = (acc + s0) / S, u1 = (acc + s1) / S, I = (q: V2): V2 => [q[0] - nx * T, q[1] - nz * T], [Ai, Bi] = [I(A), I(B)];
+        for (const [p0, p1, e] of [[A, B, 1], [Ai, Bi, -1]] as [V2, V2, number][]) b.quad([p0[0], g, p0[1]], [p1[0], g, p1[1]], [p1[0], y, p1[1]], [p0[0], y, p0[1]], [nx * e, 0, nz * e], [u0, g / S, u1, g / S, u1, y / S, u0, y / S]);
+        b.quad([A[0], y, A[1]], [B[0], y, B[1]], [Bi[0], y, Bi[1]], [Ai[0], y, Ai[1]], [0, 1, 0], [u0, 0, u1, 0, u1, T / S, u0, T / S]); for (const [p0, p1, e] of [[A, Ai, -1], [B, Bi, 1]] as [V2, V2, number][]) b.quad([p0[0], y - 6, p0[1]], [p1[0], y - 6, p1[1]], [p1[0], y, p1[1]], [p0[0], y, p0[1]], [u[0] * e, 0, u[1] * e], [0, (y - 6) / S, T / S, (y - 6) / S, T / S, y / S, 0, y / S]); } acc += l; }
+    // kare burçlar: komşu duvardan biraz yüksek, dışa taşkın
+    cut.forEach((s, i) => { const [x, z] = at(s), q = at(s + 1), d = hypot(q[0] - x, q[1] - z) || 1, u: V2 = [(q[0] - x) / d, (q[1] - z) / d], g = rock(x, z) - 6, y = max(tops[i], tops[(i + cut.length - 1) % cut.length]) + 1.2 + r() * 1.2, v = 0.93 + r() * 0.1, h = 2.9 + r() * 0.8; b.tint = [v, v * 0.985, v * 0.96]; b.box(x, z, g, y - g, h, 2.9, u[0], u[1], S); });
+    // iki sütun: sur üstü düzeyindeki taş kaide, tamburlar, Korint başlık (17,25 m)
+    p.tint = [0.96, 0.9, 0.79]; for (const [x, z] of COLUMNS) { const g0 = rock(x, z) - 3, g = max(rock(x, z), wallNear(x, z)); b.tint = [0.98, 0.965, 0.94]; b.box(x, z, g0, g - g0, 2.1, 2.1, 1, 0, S); p.box(x, z, g, 1.3, 1.25, 1.25, 1, 0, 4); const prof: [number, number][] = [[1.05, g + 1.3], [1.08, g + 1.5], [0.86, g + 1.7]]; for (let i = 0; i <= 13; i++) { const y = g + 1.7 + i; prof.push([0.82 - i * 0.008, y], [0.82 - i * 0.008, y + 0.96], [0.78 - i * 0.008, y + 0.98]); } prof.push([0.76, g + 15.6], [0.86, g + 15.8], [0.8, g + 16], [0.95, g + 16.6], [1.15, g + 17]); p.lathe(x, z, prof, 16, 4); for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * PI; p.box(x + sin(a) * 0.95, z + cos(a) * 0.95, g + 16 + (i % 2) * 0.35, 0.5, 0.14, 0.12, cos(a), -sin(a), 4, true); } p.box(x, z, g + 17, 0.25, 1.15, 1.15, 1, 0, 4, true); }
+    function wallNear(x: number, z: number) { let d = Infinity, y = 0; for (let s = 0; s < total; s += 2) { const q = at(s), e = hypot(q[0] - x, q[1] - z); if (e < d) { d = e; y = tops[sec(s)]; } } return y - 0.6; }
     return { b: b.geo(), p: p.geo() }; }, []);
   const [fx, fz] = [58, 246], fy = rock(fx, fz);
   return <group><mesh geometry={o.b} material={m.sur} /><mesh geometry={o.p} material={m.plain} /><Flag at={[fx, fy, fz]} /></group>;

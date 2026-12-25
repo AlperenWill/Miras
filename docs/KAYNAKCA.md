@@ -976,6 +976,60 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [Çağlayan ve Tanyeli, mimar.ist 2016/1](https://www.researchgate.net/publication/322520279) (tarih ve planların okunması)
 - [EOxCloudless](https://cloudless.eox.at) (uydu zemini, Copernicus Sentinel 2016, CC BY 4.0)
 
+### Kızkalesi (Mersin)
+
+- [Mersin Valiliği: Kızkalesi](https://www.mersin.gov.tr/kizkalesi)
+- [Kültür Portalı: Kızkalesi (Deniz Kalesi)](https://kulturportali.gov.tr/turkiye/mersin/gezilecekyer/kizkalesi-deniz-kalesi)
+- [Türkiye Turizm Ansiklopedisi: Korykos (Kızkalesi) Antik Kenti](https://turkiyeturizmansiklopedisi.com/korykos-kizkalesi-antik-kenti)
+- [UNESCO Geçici Liste: Korykos](https://whc.unesco.org/fr/listesindicatives/5909/)
+
+### Cennet ve Cehennem Obrukları (Mersin)
+
+- [muze.gov.tr: Cennet Cehennem Örenyeri](https://muze.gov.tr/muze-detay?SectionId=CCO01&DistId=CCO)
+- [Türkiye Turizm Ansiklopedisi: Cennet-Cehennem Obrukları (Korykion Antron)](https://turkiyeturizmansiklopedisi.com/cennet-cehennem-obruklari-korykion-antron)
+- [Turkish Museums: Mersin Cennet-Cehennem](https://www.turkishmuseums.com/museum/detail/2161-mersin-cennet-cehennem/2161/1)
+
+### Soli Pompeipolis (Mersin)
+
+- [Çeşm-i Cihan (DergiPark): Soloi-Pompeiopolis Liman Caddesi](https://dergipark.org.tr/tr/pub/cesmicihan/article/320451)
+- [ODTÜ Mimarlık Fakültesi Dergisi: Soli Pompeiopolis](https://open.metu.edu.tr/bitstream/handle/11511/118500/metujfa2025201.pdf)
+- [Soli Pompeiopolis Antik Şehri (kazı sitesi)](https://www.yumuktepe.com/soli-pompeipolis-antik-sehir/)
+- [Turkish Archaeological News: Soli/Pompeiopolis](https://turkisharchaeonews.net/site/solipompeiopolis)
+
+### Aspendos (Antalya)
+
+- [Antik Tarih: Aspendos Tiyatrosu](http://www.antiktarih.com/2018/05/16/aspendos-tiyatrosu/)
+- [Koç Üniversitesi: Aspendos](https://libguides.ku.edu.tr/pamphylia/aspendos)
+- [Kültür Varlıkları ve Müzeler Genel Müdürlüğü: Aspendos](http://www.kulturvarliklari.gov.tr/yazdir?6A5FF197CC85C30457530C2DBC8DFBA8)
+- [Kumbara Dergisi: Aspendos](https://kumbaradergisi.com/icerikler/aspendos/)
+
+### Perge (Antalya), yeni model
+
+- [Türkiye Müzeleri: Perge Örenyeri](https://muze.gov.tr/muze-detay?SectionId=PRG01&DistId=PRG)
+- [Türkiye Turizm Ansiklopedisi: Perge Örenyeri](https://turkiyeturizmansiklopedisi.com/perge-orenyeri)
+- [Arkeogezi: Perge](https://arkeogezi.com/2019/03/07/perge/)
+- [Turkish Museums: Antalya Perge Örenyeri](https://turkishmuseums.com/museum/detail/1969-antalya-perge-orenyeri/1969/1)
+
+### Side (Antalya)
+
+- [Türkiye Turizm Ansiklopedisi: Side Antik Kenti](http://turkiyeturizmansiklopedisi.com/side-antik-kenti)
+- [Türkiye Müzeleri: Side Örenyeri](https://muze.gov.tr/muze-detay?sectionId=SDO01&distId=SDO)
+- [Turkish Archaeological News: Side tapınakları ve bazilikası](https://turkisharchaeonews.net/object/ancient-temples-and-byzantine-basilica-side)
+- [Belleten: Side Vespasianus Anıtı](https://belleten.gov.tr/tam-metin/2978/tur)
+
+### Kibyra (Burdur)
+
+- [Kibyra kazısı: Kibyra Antik Kenti](https://kibyratis.com/kibyra-antik-kent/)
+- [Türkiye Turizm Ansiklopedisi: Kibyra Antik Kenti](https://turkiyeturizmansiklopedisi.com/kibyra-antik-kenti)
+- [Ancient Routes Türkiye: Kibyra](https://ancientroutesturkiye.com/tr/kibyra)
+
+### Kremna (Burdur)
+
+- [Türkiye Turizm Ansiklopedisi: Kremna Antik Kenti](https://turkiyeturizmansiklopedisi.com/kremna-antik-kenti)
+- [Türkiye Turizm Ansiklopedisi: Kremna “Q” Yapısı](https://turkiyeturizmansiklopedisi.com/kremna-antik-kenti-imparatorluk-kutuphane-hamam-yapisi-veya-q-yapisi)
+- [Pisidia Heritage Trail: Cremna](https://pisidiaheritagetrail.com/en/ancient-cities/cremna)
+- [Sagalassos Vakfı: Kremna Antik Kenti](http://www.sagalassosvakfi.org/kremna-antik-kenti/)
+
 ## İnceleme notları
 
 Kaynakların çoğu resmî kurum (Kültür ve Turizm Bakanlığı ve il müdürlükleri, müze siteleri, UNESCO), akademik yayın (DergiPark, üniversite arşivleri, TDV İslâm Ansiklopedisi, Belleten) ve Vikipedi. Gözden geçirilmesi gerekenler:
