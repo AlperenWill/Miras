@@ -398,13 +398,13 @@ def kent(U, sayi, tohum, yer_, zemin, kat=(3, 6), duz=.8, mat=('krem', 'siva', '
 def yumusak(t): t = np.clip(t, 0, 1); return t * t * (3 - 2 * t)
 def linr(h): return [(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)]
 def karis(a, b, k): return tuple(p * (1 - k) + q * k for p, q in zip(a, b))
-def damgoz(B, mat, cx, cz, bx, bz, r, y, n=32):
-    """Ortası yuvarlak delikli dikdörtgen dam (kubbe için)"""
-    P = []
+def damgoz(B, mat, cx, cz, bx, bz, r, y, n=32, alt=False):
+    """Ortası yuvarlak delikli dikdörtgen dam (kubbe için); alt: aşağı bakan tavan"""
+    P = []; ty = y - 999 if alt else y + 999
     for i in range(n): a = (i + .5) / n * 2 * pi; c, s = cos(a), sin(a); m = min(bx / max(1e-6, abs(c)), bz / max(1e-6, abs(s))); P.append(((cx + r * c, y, cz + r * s), (cx + m * c, y, cz + m * s), a))
     for i in range(n):
-        (p, q, a), (p2, q2, a2) = P[i], P[(i + 1) % n]; B.face(mat, [p, p2, q2, q], toward=V(cx, y + 999, cz))
-        if abs(q[0] - q2[0]) > 1e-4 and abs(q[2] - q2[2]) > 1e-4: k = (cx + math.copysign(bx, q[0] + q2[0] - 2 * cx), y, cz + math.copysign(bz, q[2] + q2[2] - 2 * cz)); B.face(mat, [q, q2, k], toward=V(cx, y + 999, cz))
+        (p, q, a), (p2, q2, a2) = P[i], P[(i + 1) % n]; B.face(mat, [p, p2, q2, q], toward=V(cx, ty, cz))
+        if abs(q[0] - q2[0]) > 1e-4 and abs(q[2] - q2[2]) > 1e-4: k = (cx + math.copysign(bx, q[0] + q2[0] - 2 * cx), y, cz + math.copysign(bz, q[2] + q2[2] - 2 * cz)); B.face(mat, [q, q2, k], toward=V(cx, ty, cz))
 def aydinlik(B, o, d=.34, bol=2, kasa='ahsap'):
     """İçeriden bakılan pencere: pervaz, gün ışığı, kayıtlar"""
     soge(B, 'siva', o, d); K = kenar(o); B.face('isik-beyaz', [(o['x0'], o['y0'], -d)] + [(x, ust(o, x), -d) for x in K] + [(o['x1'], o['y0'], -d)], toward=V((o['x0'] + o['x1']) / 2, o['y0'], 99)); w, h = o['x1'] - o['x0'], o['y1'] - o['y0']

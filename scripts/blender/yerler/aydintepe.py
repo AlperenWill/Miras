@@ -41,7 +41,7 @@ def alt():
                 Q = [(x0 + a, ya, z0), (x0 + b, yb, z0), (x0 + b, yb, z1_), (x0 + a, ya, z1_)] if ek == 'z' else [(x0, ya, z0 + a), (x0, yb, z0 + b), (x1, yb, z0 + b), (x1, ya, z0 + a)]; B.face(T, Q, toward=V((x0 + x1) / 2, F + .6, (z0 + z1_) / 2), smooth=True)
         yatay(B, T2, [(x0, z0), (x1, z0), (x1, z1_), (x0, z1_)], F)
     # gözetleme odası: düz tavanda konik havalandırma deliği
-    x0, x1, z0, z1_, *_ = M_['nobet']; cx, cz, y = (x0 + x1) / 2, (z0 + z1_) / 2, F + 2.35; B.push(tr(0, 2 * y, 0) @ np.diag([1., -1., 1., 1.])); damgoz(B, T, cx, cz, (x1 - x0) / 2, (z1_ - z0) / 2, .62, y); B.pop(); B.lathe(T, [(.62, 0), (.2, -y + .02)], (cx, y, cz), 32, inward=True); B.lathe('isik-gun', [(.2, 0), (0, .001)], (cx, .0, cz), 20, inward=True); B.box(T2, (x0 + .32, F + .22, cz), (.6, .44, 2.4))
+    x0, x1, z0, z1_, *_ = M_['nobet']; cx, cz, y = (x0 + x1) / 2, (z0 + z1_) / 2, F + 2.35; damgoz(B, T, cx, cz, (x1 - x0) / 2, (z1_ - z0) / 2, .62, y, alt=True); B.lathe(T, [(.62, 0), (.2, -y + .02)], (cx, y, cz), 32, inward=True); B.face('isik-gun', [(cx + .2 * cos(k * pi / 10), 0, cz + .2 * math.sin(k * pi / 10)) for k in range(20)], toward=V(cx, -999, cz)); B.box(T2, (x0 + .32, F + .22, cz), (.6, .44, 2.4))
     # kiler: küpler
     [kup(B, x, z, F, h, h * .38) for x, z, h in ((3.8, -8.1, 1.05), (3.75, -6.5, .9), (3.1, -8.2, .75), (2.4, -8.25, .6))]
     for i, z in enumerate((-13.3, -17.2, -21.1)):                                            # odalarda sekiler
