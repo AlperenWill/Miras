@@ -34,8 +34,17 @@ const siteKeys = SITES.map((s) => {
   return { s, keys: [base, ...(ok ? [first] : [])] };
 });
 
+/** Yer ve il adından bağımsız genel miras bilgileri; yer aramasından önce bakılır */
+const GENEL: { re: RegExp; text: string }[] = [
+  { re: /miras\w* sozlesme|sozlesme\w*.*(unesco|miras)|unesco.*sozlesme/, text: 'Dünya Mirası Sözleşmesi 1972’de UNESCO tarafından kabul edildi.' },
+  { re: /(^|[^a-z])ebru/, text: 'Ebru sanatı somut olmayan kültürel mirastır. Bina gibi elle tutulan bir eser değil, kuşaktan kuşağa aktarılan bir gelenektir. 2014’te UNESCO listesine girdi.' },
+  { re: /bakanlig|(kim|hangi kurum).*(muze|kultur varli).*(koru|sorumlu)|(muze|kultur varli).*(kim|hangi kurum).*(koru|sorumlu)/, text: 'Türkiye’de müzelerin ve kültür varlıklarının korunmasından Kültür ve Turizm Bakanlığı sorumludur.' },
+];
+
 export function localAnswer(input: string): ChatMessage {
   const t = norm(input);
+  const genel = GENEL.find(({ re }) => re.test(t));
+  if (genel) return { role: 'assistant', text: genel.text, links: [{ label: 'Sıkça sorulan sorular', to: '/sss' }] };
   // Kelime başında eşleşme: "Kars'ta", "Vanda" yakalanır; "vanilya" gibi kelime içi eşleşmeler yakalanmaz
   const has = (k: string) => new RegExp(`(^|[^a-z])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z]{4})`).test(t);
 
