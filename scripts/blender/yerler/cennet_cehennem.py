@@ -38,7 +38,7 @@ def duvarlar():
     global AGIZ; AGIZ = G[0].copy()
     # Cehennem: aşağı doğru genişleyen kapalı kuyu
     Q = CP + CP[:1]; yar(B, KM, [tuple(q) for q in Q[::1]], -50, 48.2, 9, amp=1.3, egim=-.10, ad=2.0, tepe=9, dip=1); return B
-def araziKes(x, z): return (np.abs(x - xo(z)) < yari_(z) + 1.4) & (z > ZS + .6) & (z < 78)   # mağaranın içinde arazi yok, tabanı magara() çizer
+def araziKes(x, z): return (np.abs(x - xo(z)) < yari_(z) + 3.4) & (z > ZS + .6) & (z < 72.4)   # mağaranın içinde arazi yok, tabanı magara() çizer
 def magara():
     B = Builder(); n, Z_ = 34, np.arange(ZS, 68.1, 1.6); A = np.linspace(-.12, pi + .12, n + 1); G = []
     for k, z in enumerate(Z_):
@@ -48,10 +48,10 @@ def magara():
     for p, q, z in zip(G, G[1:], Z_):
         for i in range(n): m = (p[i] + q[i + 1]) / 2; B.face(KM, [p[i], p[i + 1], q[i + 1], q[i]], [(i * .9, z), (i * .9 + .9, z), (i * .9 + .9, z + 1.6), (i * .9, z + 1.6)], toward=V(float(xo(z)), m[1] - 30 if A[i] > .6 and A[i] < pi - .6 else z1(float(xo(z)), min(z, 65)) + 4, z), smooth=True)
     c = V(0, z1(0, 64) + 2, 68.6); [B.face(KM, [G[-1][i], G[-1][i + 1], c], toward=V(0, c[1], 0), smooth=True) for i in range(n)]
-    X_, Z2 = np.arange(-20, 20.1, 1.0), np.arange(ZS - 1, 70.1, 1.0); XX, ZZ = np.meshgrid(X_, Z2); HH = zemin(XX, ZZ) + .05   # mağaranın toprak-kaya tabanı (çim dokusunu örter)
+    X_, Z2 = np.arange(-23, 23.1, 1.0), np.arange(ZS - 1, 74.1, 1.0); XX, ZZ = np.meshgrid(X_, Z2); HH = zemin(XX, ZZ) + .05   # mağaranın toprak-kaya tabanı (çim dokusunu örter)
     for j in range(len(Z2) - 1):
         for i in range(len(X_) - 1):
-            if abs(X_[i] + .5 - float(xo(Z2[j]))) < float(yari_(Z2[j])) + 2.5: Q = [(j, i), (j + 1, i), (j + 1, i + 1), (j, i + 1)]; B.face(TZ, [V(X_[b], HH[a, b], Z2[a]) for a, b in Q], [(X_[b] / 2, Z2[a] / 2) for a, b in Q], toward=V(X_[i], 99, Z2[j]), smooth=True)
+            if abs(X_[i] + .5 - float(xo(Z2[j]))) < float(yari_(Z2[j])) + 5.2: Q = [(j, i), (j + 1, i), (j + 1, i + 1), (j, i + 1)]; B.face(TZ, [V(X_[b], HH[a, b], Z2[a]) for a, b in Q], [(X_[b] / 2, Z2[a] / 2) for a, b in Q], toward=V(X_[i], 99, Z2[j]), smooth=True)
     r = random.Random(5)
     for i in range(46):   # sarkıtlar
         z = r.uniform(ZS + 8, 64); k = int((z - ZS) / 1.6); j = r.randint(8, n - 8); p = G[k][j]; l = r.uniform(.6, 2.6); R = l * .17; B.lathe(boya('#a8967a', 'kayalik'), [(R * 1.5, .35), (R, -.1), (R * .55, -l * .5), (.02, -l)], (p[0], p[1], p[2]), 8)
