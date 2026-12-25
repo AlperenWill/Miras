@@ -7,7 +7,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { NORMAL_PLAYABLES, PLAYABLES, type Playable } from '../../data/playables';
-import { FIREBASE_PROJE, KOK, belgeler, iste } from './gorus';
+import { FIREBASE_PROJE, KOK, basHarf, belgeler, iste } from './gorus';
 
 export const AD_EN_AZ = 3, AD_EN_COK = 35, YASAK = ['yonetici', 'admin', 'miras'];
 export interface Gezgin { id: string; ad: string; sayi: number; son: Date; yerler: { p: Playable; zaman: Date }[] }
@@ -31,7 +31,7 @@ const defter = () => oku<Defter>(DEFTER, { aktif: '', adlar: {} });
 const defterYaz = (d: Defter) => { const t = yaz(DEFTER, d); dinleyen.forEach((f) => f()); return t; };
 export const aktifGezgin = (): Hesap | undefined => { const d = defter(); return d.adlar[d.aktif]; };
 /** Giriş yapan gezginin adı; yoksa '' */
-export const useGezgin = () => useSyncExternalStore((f) => { dinleyen.add(f); return () => { dinleyen.delete(f); }; }, () => aktifGezgin()?.ad ?? '');
+export const useGezgin = () => useSyncExternalStore((f) => { dinleyen.add(f); return () => { dinleyen.delete(f); }; }, () => basHarf(aktifGezgin()?.ad ?? ''));
 /** Ad bu tarayıcıda daha önce alınmış mı? */
 export const kayitliMi = (ad: string) => sade(ad) in defter().adlar;
 /** Ad bu tarayıcıda kalır: aynı adı yazan yeniden girer */
@@ -48,7 +48,7 @@ const kanit = async (anahtar: string, an: string) => onalti(new Uint8Array(await
 export async function girisAd(ad: string, proje = FIREBASE_PROJE, kok = KOK): Promise<'tamam' | 'dolu' | 'kapali' | 'hata'> {
   const id = sade(ad), d = defter(), k = belgeler(proje);
   if (d.adlar[id]) return defterYaz({ ...d, aktif: id }) ? 'tamam' : 'hata';
-  const h = { ad, anahtar: rastgele() };
+  ad = basHarf(ad); const h = { ad, anahtar: rastgele() };
   // önce deftere yazılır: kayıt olup anahtar kaybolursa ad bir daha kullanılamaz
   if (!yaz(DEFTER, { ...d, adlar: { ...d.adlar, [id]: h } })) return 'hata';
   const geri = () => { yaz(DEFTER, d); };
@@ -117,12 +117,12 @@ async function enCok(koleksiyon: string, kac: number, proje: string, kok: string
 }
 /** En çok farklı yer gezenler; eşitlikte bu sayıya önce ulaşan üstte */
 export const gezginleriAl = async (kac = 20, proje = FIREBASE_PROJE, kok = KOK): Promise<Gezgin[]> => (await enCok('gezginler', kac, proje, kok)).map((b) => ({
-  id: ad_(b), ad: b.fields.ad?.stringValue ?? '', sayi: Number(b.fields.sayi?.integerValue ?? 0), son: tarih(b.fields.son),
+  id: ad_(b), ad: basHarf(b.fields.ad?.stringValue ?? ''), sayi: Number(b.fields.sayi?.integerValue ?? 0), son: tarih(b.fields.son),
   yerler: Object.entries(b.fields.yerler?.mapValue?.fields ?? {}).flatMap(([y, z]) => { const p = YERID.get(y); return p ? [{ p, zaman: tarih(z) }] : []; }).sort((x, y) => +y.zaman - +x.zaman),
 })).sort((a, b) => b.sayi - a.sayi || +a.son - +b.son);
 /** En çok gezilen yerler, çoktan aza */
 export const ziyaretleriAl = async (kac: number, proje = FIREBASE_PROJE, kok = KOK): Promise<Ziyaret[]> => (await enCok('ziyaretler', kac, proje, kok)).flatMap((b) => {
-  const p = YERID.get(ad_(b)); return p ? [{ p, sayi: Number(b.fields.sayi?.integerValue ?? 0), son: tarih(b.fields.son), gezgin: b.fields.gezgin?.stringValue ?? '' }] : [];
+  const p = YERID.get(ad_(b)); return p ? [{ p, sayi: Number(b.fields.sayi?.integerValue ?? 0), son: tarih(b.fields.son), gezgin: basHarf(b.fields.gezgin?.stringValue ?? '') }] : [];
 });
 /** Yönetici: uygunsuz adı siler. Anahtar belgesi kaldığı için ad yeniden alınamaz */
 export async function gezginSil(id: string, belge: string, proje = FIREBASE_PROJE, kok = KOK): Promise<'tamam' | 'oturum' | 'hata'> {

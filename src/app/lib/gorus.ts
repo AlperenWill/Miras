@@ -15,6 +15,8 @@ export interface Gorus { metin: string; ad: string; /** hangi oyun ya da sayfa *
 export interface Yorum { id: string; metin: string; ad: string; yer: string; zaman: Date; begeni: number; /** yayında mı; silinmişse silinmeden önce yayında mıydı */ onay: boolean }
 export interface Silinen extends Yorum { /** kalıcı silinmeye kalan süre (ms) */ kalan: number }
 export type Sonuc = 'tamam' | 'kapali' | 'cok' | 'hata';
+/** Adın baş harflerini büyütür (Türkçe: i → İ): "ayşe-nur" → "Ayşe-Nur". Eski küçük harfli adlar da okunurken düzelir */
+export const basHarf = (ad: string) => ad.replace(/(^|[\s_-])(\p{L})/gu, (_, o: string, h: string) => o + h.toLocaleUpperCase('tr'));
 export function denetle(g: Gorus): string | null {
   const n = g.metin.trim().length;
   if (n < EN_AZ) return `Lütfen en az ${EN_AZ} karakter yaz.`;
@@ -33,7 +35,7 @@ export async function gonder(g: Gorus, proje = FIREBASE_PROJE, kok = KOK): Promi
   const y = (s: string) => ({ stringValue: s.trim() }), d = belgeler(proje);
   try {
     const r = await iste(`${kok}${d}:commit`, { writes: [{
-      update: { name: `${d}/yorumlar/${yeniAd()}`, fields: { metin: y(g.metin), ad: y(g.ad), yer: y(g.yer), onay: { booleanValue: false }, begeni: { integerValue: '0' } } },
+      update: { name: `${d}/yorumlar/${yeniAd()}`, fields: { metin: y(g.metin), ad: y(basHarf(g.ad)), yer: y(g.yer), onay: { booleanValue: false }, begeni: { integerValue: '0' } } },
       updateTransforms: [{ fieldPath: 'zaman', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false },
     }] });
     return r.ok ? 'tamam' : r.status === 429 ? 'cok' : 'hata';
@@ -41,7 +43,7 @@ export async function gonder(g: Gorus, proje = FIREBASE_PROJE, kok = KOK): Promi
 }
 type Alan = { stringValue?: string; timestampValue?: string; integerValue?: string; booleanValue?: boolean };
 type Belge = { name: string; fields: Record<string, Alan> };
-const yorumYap = (b: Belge): Yorum => { const m = (k: string) => b.fields[k]?.stringValue ?? ''; return { id: b.name.split('/').pop()!, metin: m('metin'), ad: m('ad'), yer: m('yer'), zaman: new Date(b.fields.zaman?.timestampValue ?? 0), begeni: Number(b.fields.begeni?.integerValue ?? 0), onay: (b.fields.onay ?? b.fields.onceki)?.booleanValue === true }; };
+const yorumYap = (b: Belge): Yorum => { const m = (k: string) => b.fields[k]?.stringValue ?? ''; return { id: b.name.split('/').pop()!, metin: m('metin'), ad: basHarf(m('ad')), yer: m('yer'), zaman: new Date(b.fields.zaman?.timestampValue ?? 0), begeni: Number(b.fields.begeni?.integerValue ?? 0), onay: (b.fields.onay ?? b.fields.onceki)?.booleanValue === true }; };
 /** Yorumlar, en yeni önce. onay: false olanları yalnız yönetici belgesiyle okunur */
 export async function yorumlariAl(proje = FIREBASE_PROJE, kok = KOK, onay = true, belge = ''): Promise<Yorum[]> {
   const r = await iste(`${kok}${belgeler(proje)}:runQuery`, { structuredQuery: { from: [{ collectionId: 'yorumlar' }], where: { fieldFilter: { field: { fieldPath: 'onay' }, op: 'EQUAL', value: { booleanValue: onay } } }, limit: SAYFA } }, belge);

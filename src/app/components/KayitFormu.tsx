@@ -14,7 +14,7 @@ export function KayitFormu({ className = '' }: { className?: string }) {
   return (
     <form onSubmit={gonder} noValidate className={className}>
       <label className="block text-sm font-medium">{giris ? 'Kullanıcı adın' : 'Kendine bir gezgin adı seç'}
-        <input value={ad} onChange={(e) => { setAd(e.target.value); setHata(''); }} maxLength={AD_EN_COK} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-invalid={!!hata} aria-describedby={`${id}-hata ${id}-not`} className="mt-2 h-11 w-full rounded-xl border border-line bg-white px-4 text-base font-normal" />
+        <input value={ad} onChange={(e) => { setAd(e.target.value); setHata(''); }} maxLength={AD_EN_COK} autoComplete="off" autoCapitalize="words" spellCheck={false} aria-invalid={!!hata} aria-describedby={`${id}-hata ${id}-not`} className="mt-2 h-11 w-full rounded-xl border border-line bg-white px-4 text-base font-normal" />
       </label>
       <p id={`${id}-hata`} role="alert" className="mt-2 min-h-[1.25rem] text-sm font-medium text-red-700">{hata}</p>
       <button type="submit" disabled={bekle} className="btn-primary mt-1 h-11 w-full px-5 disabled:opacity-60">{bekle ? 'Bekle…' : giris ? 'Giriş yap' : 'Kayıt ol'}</button>

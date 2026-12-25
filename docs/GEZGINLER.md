@@ -6,7 +6,7 @@
 
 Harita açılınca, giriş yapmamış ziyaretçiye kayıt penceresi çıkar (`KayitDaveti.tsx`). Kapatılınca aynı sekmede bir daha çıkmaz. Oyundan dönüşte yerine görüş daveti görünür.
 
-Ad 3–35 karakterdir. Şifre yoktur. Kayıtta tarayıcı rastgele bir anahtar üretir ve saklar (`localStorage`, `miras-gezgin`). Her yazışta bu anahtardan üretilen bir kanıt gider, `firestore.rules` onu denetler. Bu yüzden:
+Ad 3–35 karakterdir, baş harfleri kendiliğinden büyür (eski kayıtlarda da böyle görünür). Şifre yoktur. Kayıtta tarayıcı rastgele bir anahtar üretir ve saklar (`localStorage`, `miras-gezgin`). Her yazışta bu anahtardan üretilen bir kanıt gider, `firestore.rules` onu denetler. Bu yüzden:
 
 - Alınan adı başka biri kullanamaz. Büyük-küçük harf ve Türkçe harf farkı ayrı ad sayılmaz ("Işık" ve "isik" aynıdır).
 - Ad yalnız kaydın yapıldığı tarayıcıda çalışır. Tarayıcı verisi silinirse ad geri alınamaz.
