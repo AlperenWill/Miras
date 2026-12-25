@@ -204,6 +204,12 @@ const sites: HeritageSite[] = [
     didYouKnow: 'Seyyah Marco Polo’nun da Bayburt’tan geçtiği bilinir.',
   },
   {
+    id: 'aydintepe', name: 'Aydıntepe Yeraltı Şehri', province: 'Bayburt', category: 'arkeoloji', period: 'bizans',
+    coord: [40.1506, 40.3883], wiki: 'Aydıntepe Yeraltı Şehri',
+    summary: 'İlçe merkezinin 2–2,5 metre altında, tüf kayaya oyulmuş tonozlu galeriler ve odalar.',
+    didYouKnow: 'Kimin, ne zaman oyduğu hâlâ tartışılıyor; koni biçimli delikler içeriye hava ve ışık getirir.',
+  },
+  {
     id: 'dede-korkut', name: 'Dede Korkut Mirası', province: 'Bayburt', category: 'somut-olmayan', period: 'yasayan',
     coord: [40.1500, 40.2000], wiki: 'Dede Korkut',
     summary: 'Dede Korkut destanları, anlatıları ve müziği; 2018’de çok uluslu dosyayla UNESCO listesine girdi. Bayburt’ta her yıl Dede Korkut Şöleni yapılır.',

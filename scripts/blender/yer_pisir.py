@@ -7,7 +7,7 @@ Yer dosyası: scripts/blender/yerler/<YER>.py. Verdikleri:
   SINIR = [(x, z), …]                       oyuncunun çıkamayacağı çokgen
   model() → {ad: Builder}                   'uzak' ile başlayanlar köşe ışıklı, 'yok' ile başlayanlar görünmez duvar, ötekiler ışık haritalı
   isteğe bağlı: ISIK = {ad: (boyut, örnek)}, zemin(x, z) (numpy), renk(x, z, y, ny) → (r, g, b) doğrusal, ARAZI = dict(cx, cz, yari, R, n), serp(r) → ağaç ve ot listesi,
-  LAMBA = [(x, y, z, güç, renk, yarıçap)], GUNES = (yön, güç, renk), GOK = (renk, güç), TARAMA = [ad…], GECIR = {malzeme…}, KROKI = (x0, x1, z0, z1)"""
+  LAMBA = [(x, y, z, güç, renk, yarıçap)], GUNES = (yön, güç, renk), GOK = (renk, güç), TARAMA = [ad…], GECIR = {malzeme…}, KROKI = (x0, x1, z0, z1), ISIKGECER = {ad…}: ışığı kesmeyen parçalar (gergi örtü)"""
 import bpy, gzip, importlib, json, math, os, random, struct, sys, time
 from collections import deque
 import numpy as np
@@ -77,6 +77,8 @@ def uzakisik(o):
         nn = pl.normal; nn = (nn.x, nn.z, -nn.y); c = pl.center
         for vi in pl.vertices:
             q = me.vertices[vi].co; q = q + (c - q) * .08; C[vi] = koseisik((q.x, q.z, -q.y), nn, True, 25)
+    if o.name in al('ISIKGECER', ()):
+        for v, k in zip(me.vertices, C): k[:] = 1.05 if v.normal.z > 0 else .82   # gergi örtü ışığı geçirir: altı da aydınlık
     yaz_renk(me, np.clip(C ** .85 * poz, 0, 1.8))
 def disa(o, f):
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.export_scene.gltf(filepath=f'{OUT}/{f}.glb', use_selection=True, export_format='GLB', export_yup=True, export_materials='EXPORT', export_normals=True, export_texcoords=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_image_format='NONE')
@@ -200,7 +202,7 @@ w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree
 l = bpy.data.lights.new('g', 'SUN'); l.energy = gg; l.color = gr; l.angle = .03; o = bpy.data.objects.new('g', l); sc.collection.objects.link(o); o.rotation_euler = Vector((-gd[0], gd[2], -gd[1])).to_track_quat('-Z', 'Y').to_euler()
 for x, y, z, e, c, rr in al('LAMBA', []): d = bpy.data.lights.new('i', 'POINT'); d.energy = e; d.color = c; d.shadow_soft_size = rr; o = bpy.data.objects.new('i', d); o.location = (x, -z, y); sc.collection.objects.link(o)
 for ad in N:
-    if ad.startswith('yok'): N[ad].hide_render = True
+    if ad.startswith('yok') or ad in al('ISIKGECER', ()): N[ad].hide_render = True
 if MOD == 'bak':   # ışık pişmeden önizleme: sys.argv[5] = 'ad:x,z,yaw,pitch[,y]' boşlukla ayrılmış; OUT/bak-<ad>.png
     sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = .1; sc.render.resolution_x, sc.render.resolution_y = 640, 420; sc.cycles.samples = 14; sc.cycles.max_bounces = 3; sc.render.image_settings.file_format = 'PNG'; cd = bpy.data.cameras.new('k'); cd.angle = math.radians(78); cd.clip_end = 5000; ko = bpy.data.objects.new('k', cd); sc.collection.objects.link(ko); sc.camera = ko
     for m in bpy.data.materials:

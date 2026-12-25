@@ -1030,6 +1030,40 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [Pisidia Heritage Trail: Cremna](https://pisidiaheritagetrail.com/en/ancient-cities/cremna)
 - [Sagalassos Vakfı: Kremna Antik Kenti](http://www.sagalassosvakfi.org/kremna-antik-kenti/)
 
+### Göbeklitepe (Şanlıurfa)
+
+- [Taş Tepeler: Göbeklitepe, D yapısı](https://www.tastepeler.net/sites/gobekli-tepe/structures/enclosure-d/)
+- [Alman Arkeoloji Enstitüsü: Fotoğraflarla Göbekli Tepe](https://www.dainst.org/blogs/goebekli-tepe-in-images/594)
+- [Alman Arkeoloji Enstitüsü: Göbekli Tepe’de jeofizik araştırma](https://www.dainst.org/blogs/looking-beneath-the-surface-geophysical-surveys-at-goebekli-tepe/564)
+- [Tepe Telegrams (kazı ekibi): Hayvanlar ve başsız adam, 43 numaralı dikilitaş](https://tepetelegrams.wordpress.com/2016/10/14/of-animals-and-a-headless-man-gobekli-tepe-pillar-43/)
+- [Vikipedi (İngilizce): Göbekli Tepe](https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe)
+- [Anadolu Ajansı: Göbeklitepe'de 30 yıldır süren kazılar](https://www.aa.com.tr/tr/kultur/gobeklitepede-30-yildir-suren-kazilarla-tarihin-sirlari-gun-yuzune-cikariliyor/3740643)
+
+### Aizanoi (Kütahya)
+
+- [Dumlupınar Üniversitesi, Aizanoi: Zeus Tapınağı](https://aizanoi.dpu.edu.tr/tr/index/sayfa/13865/zeus-tapinagi)
+- [Dumlupınar Üniversitesi, Aizanoi: Tiyatro–Stadion Yapı Kompleksi](https://aizanoi.dpu.edu.tr/tr/index/sayfa/13866/tiyatro-stadion-yapi-kompleksi)
+- [Dumlupınar Üniversitesi, Aizanoi: Mozaikli Hamam](https://aizanoi.dpu.edu.tr/tr/index/sayfa/13870/mozaikli-hamam)
+- [Dumlupınar Üniversitesi, Aizanoi: Sütunlu Cadde](https://aizanoi.dpu.edu.tr/tr/index/sayfa/13871/sutunlu-cadde)
+- [Dumlupınar Üniversitesi, Aizanoi: Macellum / Borsa](https://aizanoi.dpu.edu.tr/tr/index/sayfa/13872/macellum-borsa)
+- [Dumlupınar Üniversitesi, Aizanoi: Penkalas ve köprüler](https://aizanoi.dpu.edu.tr/tr/index/sayfa/13880/penkalas-ve-kopruler)
+- [UNESCO Geçici Liste: Aizanoi Antik Kenti](https://whc.unesco.org/en/tentativelists/5724/)
+- [Türkiye Turizm Ansiklopedisi: Aizanoi](https://turkiyeturizmansiklopedisi.com/aizanoi)
+
+### Dara (Mardin)
+
+- [Mardin Valiliği: Dara Antik Kenti](https://www.mardin.gov.tr/dara-antik-kenti)
+- [Türkiye Müzeleri: Mardin Dara Örenyeri](https://www.turkishmuseums.com/museum/detail/22330-mardin-dara-orenyeri/22330/1)
+- [DergiPark: Dara kazıları ve Büyük Galerili Mezar](https://dergipark.org.tr/en/download/article-file/3034420)
+
+### Aydıntepe Yeraltı Şehri (Bayburt)
+
+- [Aydıntepe Belediyesi: Yeraltı Şehri](https://www.aydintepe.bel.tr/sayfa/yeralti-sehri)
+- [DergiPark, Amisos: Aydıntepe Yeraltı Şehri](https://dergipark.org.tr/tr/pub/amisos/article/1257965)
+- [Küre Ansiklopedisi: Aydıntepe Yeraltı Şehri](https://kureansiklopedi.com/tr/detay/aydintepe-yeralti-sehri-4d44c)
+- [karadeniz.gov.tr: Aydıntepe Yer Altı Şehri](https://karadeniz.gov.tr/aydintepe-yer-alti-sehri-2/)
+- [Anadolu Ajansı: Göçükler nedeniyle kapanan yer altı şehri](https://www.aa.com.tr/tr/yasam/gocukler-nedeniyle-kapanan-aydintepe-yer-alti-sehri-yeniden-ayaga-kaldirilacak/2647591)
+
 ## İnceleme notları
 
 Kaynakların çoğu resmî kurum (Kültür ve Turizm Bakanlığı ve il müdürlükleri, müze siteleri, UNESCO), akademik yayın (DergiPark, üniversite arşivleri, TDV İslâm Ansiklopedisi, Belleten) ve Vikipedi. Gözden geçirilmesi gerekenler:
