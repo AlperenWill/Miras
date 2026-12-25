@@ -61,7 +61,7 @@ uzaklıkla söner. Uzakta (25–45 m) rastgele konumlarda yankılı ayak sesleri
 Medusa'ya bakınca derin bas. 3,5 sn'lik sentetik yankı. Dinleyici her karede kamerayla güncellenir.
 
 ## Şanlıurfa ile tutarlılık
-| | Şanlıurfa (`public/sanliurfa-oyun`) | Yerebatan |
+| | Şanlıurfa (eski oyun, kaldırıldı) | Yerebatan |
 |---|---|---|
 | Bağımsız oyun | ✓ | ✓ |
 | Birinci şahıs, fare / parmakla bakış | ✓ | ✓ (+ ±45° sınırı, ayarlanabilir hassasiyet) |

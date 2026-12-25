@@ -62,7 +62,7 @@ vapurun burnu (hızla orantılı, burnun önü ve gövdenin ilk ~10 m'si) ve ada
 Orta kademede 160×160 (~51k üçgen), düşük kademede 96×96.
 
 ## Şanlıurfa ile tutarlılık
-| | Şanlıurfa (`public/sanliurfa-oyun`) | Kız Kulesi |
+| | Şanlıurfa (eski oyun, kaldırıldı) | Kız Kulesi |
 |---|---|---|
 | Bağımsız oyun | ✓ | ✓ |
 | Rehber NPC ve diyalog | Rehberle konuşma (E / el düğmesi), Devam düğmesi | Can sürekli yanında; daktilo + sesli okuma; el düğmesi / Boşluk ile geç |
