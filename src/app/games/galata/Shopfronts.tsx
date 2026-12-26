@@ -1,9 +1,9 @@
 /**
- * Meydandaki gerçek işletmelerin 3B dükkânları. Parçalar Blender'da modellenir (scripts/blender/galata_dukkan.py):
+ * Meydandaki 3B dükkânlar. Parçalar Blender'da modellenir (scripts/blender/galata_dukkan.py):
  *   cephe.glb   ortak dış parçalar: dört cephe biçimi, tente, masa, saksı, menü panosu, kartpostal standı ("boya" dükkâna göre renklenir)
  *   ic-*.glb    42 mağaza içi, ışığı önceden hesaplanmış tek dokulu; yalnız yakındaki dükkânlar için ve ilk gerektiğinde yüklenir
  *   onden.webp  aynı mağazaların önden görüntüsü: uzaktaki dükkânlarda içeriyi tek dörtgen gösterir
- * Hangi işletmenin hangi iç, cephe ve renkle gösterileceğini dukkanPlani.ts tekrarsız dağıtır (tür doğru, tasarım temsilî).
+ * Hangi dükkânın hangi iç, cephe ve renkle gösterileceğini dukkanPlani.ts tekrarsız dağıtır (tasarım temsilî).
  */
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';

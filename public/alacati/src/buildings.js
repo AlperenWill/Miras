@@ -87,7 +87,7 @@ export function createBuilding(scene,m,b){const a=architecture(b),root=new T.Gro
   const door={...a.door,x:-a.door.x};const openings=[door,{x:-1,bottom:.7,top:2.65,width:3,kind:'display'},...[-6,6].map(x=>({x,bottom:a.floorHeight+.85,top:a.wallHeight-.4,width:1.3,kind:'window'}))];
   for(const p of wallPanels(a.width,a.wallHeight,openings))box(rear,wallMat,p.x,p.y,-WALL/2,p.w,p.h,WALL);
   doorFrame(rear,m,door,{paint:m.wood,open:true});for(const o of openings.filter(o=>o.kind!=='door'))windowFrame(rear,m,o,{paint:m.wood,panjurs:o.kind!=='display'});
-  label(rear,'Mavi Fincan · Meydan',0,3.2,.35,m,4.5);box(rear,m.wood,0,2.94,.8,7,.12,1.55);
+  label(rear,'Kafe · Meydan',0,3.2,.35,m,4.5);box(rear,m.wood,0,2.94,.8,7,.12,1.55);
   const hall=new T.Group();hall.position.z=a.front-6;root.add(hall);for(const p of wallPanels(a.roomWidth,a.floorHeight,[a.door]))box(hall,m.interior,p.x,p.y,0,p.w,p.h,.18);
   for(const side of [-1,1])box(hall,m.wood,a.door.x+side*(a.door.width/2+.05),1.4,.03,.1,2.8,.24);
  }

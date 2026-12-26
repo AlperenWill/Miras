@@ -1,6 +1,6 @@
 # Yer motoru: Karadeniz ve İç Anadolu oyunları
 
-32 yer aynı motoru kullanır. Bir yer iki dosyadan oluşur: Blender modeli (`scripts/blender/yerler/<id>.py`) ve metni (`src/app/games/<klasör>/yer.ts`). Kimlikteki tire Python dosyasında alt çizgi olur (`sinop-cezaevi` → `sinop_cezaevi.py`).
+36 yer aynı motoru kullanır. Bir yer iki dosyadan oluşur: Blender modeli (`scripts/blender/yerler/<id>.py`) ve metni (`src/app/games/<klasör>/yer.ts`). Kimlikteki tire Python dosyasında alt çizgi olur (`sinop-cezaevi` → `sinop_cezaevi.py`).
 
 ## Akış
 

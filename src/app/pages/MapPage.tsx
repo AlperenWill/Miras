@@ -7,7 +7,7 @@ import { oyunOku, oyunSil } from '../lib/sonOyun';
 /**
  * Ana harita: mevcut 3D Anadolu Mirası haritası (/3d/) sayfaya gömülür.
  * 3D harita ayrı bir giriş noktasıdır (kendi CSS'i ve WebGL sahnesi), bu yüzden iframe ile
- * yalıtılır; sidebar ve AI asistan çevresinde çalışmaya devam eder.
+ * yalıtılır; sidebar ve Keşif Asistanı çevresinde çalışmaya devam eder.
  *
  * Adres eşlemesi: /harita?bolge=karadeniz&il=rize gibi bir adres iframe'e aktarılır ve harita
  * o bölgede açılır; haritada seçim değiştikçe iframe yeni sorguyu bildirir, bu sayfanın adresi

@@ -2,7 +2,7 @@
  * Hangi dükkân hangi mağaza içi, cephe, renk ve tenteyle gösterilir (saf; test edilir). Amaç tekrarı önlemek:
  *   - aynı türün tasarımları eşit sayıda kullanılır; yan yana (ve olabildiğince karşılıklı) iki dükkânın içi, cephe rengi aynı olmaz
  *   - aynı içi kullanan dükkânlar ayna, ton, cephe biçimi ve renkle ayrılır; iç + ayna + cephe + renk bileşimi hiçbir iki dükkânda aynı değildir
- * Tür gerçektir, tasarımlar temsilîdir.
+ * Tasarımlar temsilîdir.
  */
 import { SHOPS, type Shop } from './meydan';
 
@@ -35,7 +35,7 @@ const karsi = (a: Shop, b: Shop) => a.street === b.street && a.street !== 'meyda
 
 export function dukkanPlani(shops: Shop[] = SHOPS): Plan[] {
   const L = shops.filter(isStore).sort((a, b) => (a.street < b.street ? -1 : a.street > b.street ? 1 : a.side - b.side || a.s - b.s)), out: Plan[] = [], say = new Map<string, number>(), n = (k: string) => say.get(k) ?? 0, art = (k: string) => say.set(k, n(k) + 1);
-  /** En az cezalı seçenek; eşitlikte işletmenin kimliği belirler (her açılışta aynı) */
+  /** En az cezalı seçenek; eşitlikte dükkânın kimliği belirler (her açılışta aynı) */
   const sec = <T,>(list: readonly T[], h: number, ceza: (x: T, i: number) => number) => { let best = 0, bv = Infinity; for (let k = 0; k < list.length; k++) { const i = (k + h) % list.length, v = ceza(list[i], i); if (v < bv - 1e-9) { bv = v; best = i; } } return best; };
   for (const sh of L) {
     const h = hashOf(sh.id), [ics, cs] = DUZEN[sh.kind], yan = out.filter((p) => yanYana(p.sh, sh)), kars = out.filter((p) => karsi(p.sh, sh)), sonuncu = yan[yan.length - 1];
