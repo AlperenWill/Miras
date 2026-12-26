@@ -9,6 +9,7 @@ Bu belge sitedeki oyunların, bilgi kartlarının ve haritanın dayandığı kay
 ## Genel kaynaklar
 
 Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar:
+- [TÜİK: Adrese Dayalı Nüfus Kayıt Sistemi Sonuçları, 2025](https://veriportali.tuik.gov.tr/en/press/53899) (Keşif Asistanı’nın nüfus yanıtı)
 
 - [T.C. Kültür ve Turizm Bakanlığı](https://www.ktb.gov.tr)
 - [Türkiye Kültür Portalı](https://www.kulturportali.gov.tr)
