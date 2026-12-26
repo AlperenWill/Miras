@@ -26,4 +26,9 @@ Nekropol, cadde ve sarnıç arasındaki uzaklık, mezar ağızlarının sırası
 - **Alt kattaki kemikler:** Valilik ve Türkiye Müzeleri sayfaları 2009 kazısında yüzlerce insana ait kemik bulunduğunu yazıyor; toplanma nedeni bir yorumdur.
 
 ## 3B model
-Sketchfab'da CC BY lisanslı bir tarama var: [Dara Nekropol Alanı (sidarall)](https://sketchfab.com/3d-models/dara-nekropol-alan-mardin-2765b250d17c4b2cade67e51b0d9ee42). İndirmek için oturum gerekiyor; henüz kullanılmadı.
+Nekropolün kaya cephesi taramadır: [Dara Nekropol Alanı (Sidar Alışık, sidarall)](https://sketchfab.com/3d-models/dara-nekropol-alan-mardin-2765b250d17c4b2cade67e51b0d9ee42), CC BY 4.0.
+
+- **Ölçek:** Dosyada ölçek yok. Birim × 4 (cephe yaklaşık 50 m uzunlukta, 7–8 m yüksek) kapı boylarına göre **tahmin edildi, doğrulanmadı**.
+- **Yerleşim:** Taramadaki çift kemerli kabartmalı kapı, elle yapılan Büyük Galerili Mezar'ın üst kapısının üstüne oturtuldu. Bu kapının o mezara ait olduğu biçiminden çıkarıldı.
+- **Hazırlama:** `scripts/blender/yer_tarama.py dara … yamac`. Taramada doku yok, renkler köşelerde; betik bunları dokuya pişirir. Gökyüzü parçaları, boşta duran kütleler ve ön bölüm kesildi, işlenmiş sert gölge açıldı.
+- **Elle yapılanlar:** iki uçtaki kayalık, girilebilen dört kapı ve mezarların içi, merdiven, kent, köprü ve sarnıç.

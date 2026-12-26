@@ -91,12 +91,12 @@ def korkuluk(B, pts, h=1.0, ara=1.6):
         for y in (h, h * .16): m = (a + b) / 2; B.push(tr(m[0], m[1] + y, m[2]) @ ry(yaw) @ rz(eg)); B.box('ahsap', (0, 0, 0), (L, .07, .085)); B.pop()
         k = max(1, int(L / .19))
         for i in range(k): p = a + (b - a) * (i + .5) / k; B.box('ahsap', (p[0], p[1] + h * .57, p[2]), (.035, h * .8, .035), (0, yaw, 0), skip='tb')
-def basamak(B, a, b, w, mat='doseme', yuk=.175, dip=1.2, yan=True):
+def basamak(B, a, b, w, mat='doseme', yuk=.175, dip=1.2, yan=True, on='kesme'):
     """a, b: (x, z, y) uç noktalar; yüksekten alçağa"""
     if a[2] < b[2]: a, b = b, a
     M, L = cerceve(a[:2], b[:2]); n = max(1, round((a[2] - b[2]) / yuk)); r = (a[2] - b[2]) / n; t = L / n; B.push(M)
     for i in range(n):
-        y = a[2] - r * i; x = t * i; B.face(mat, [(x, y, -w / 2), (x + t, y, -w / 2), (x + t, y, w / 2), (x, y, w / 2)], [(x * 1.0, -w / 2), (x + t, -w / 2), (x + t, w / 2), (x, w / 2)], toward=V(x, 99, 0)); j = i * .37; B.face('kesme', [(x + t, y - r, -w / 2), (x + t, y - r, w / 2), (x + t, y, w / 2), (x + t, y, -w / 2)], [(j, 0), (j + w, 0), (j + w, r), (j, r)], toward=V(x + 99, y, 0))
+        y = a[2] - r * i; x = t * i; B.face(mat, [(x, y, -w / 2), (x + t, y, -w / 2), (x + t, y, w / 2), (x, y, w / 2)], [(x * 1.0, -w / 2), (x + t, -w / 2), (x + t, w / 2), (x, w / 2)], toward=V(x, 99, 0)); j = i * .37; B.face(on, [(x + t, y - r, -w / 2), (x + t, y - r, w / 2), (x + t, y, w / 2), (x + t, y, -w / 2)], [(j, 0), (j + w, 0), (j + w, r), (j, r)], toward=V(x + 99, y, 0))
         if yan:
             for s in (-1, 1): B.face('koyutas', [(x, y - dip, s * w / 2), (x + t, y - dip, s * w / 2), (x + t, y, s * w / 2), (x, y, s * w / 2)], [(x, y - dip), (x + t, y - dip), (x + t, y), (x, y)], toward=V(x, y, s * 99))
     B.pop()

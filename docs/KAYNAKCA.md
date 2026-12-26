@@ -1032,6 +1032,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Göbeklitepe (Şanlıurfa)
 
+- [Sketchfab: Göbekli Tepe taraması (rmark, CC BY 4.0)](https://sketchfab.com/3d-models/gobekli-tepe-5a4d25c355ff48d59ab76c36812b9cf3)
 - [Taş Tepeler: Göbeklitepe, D yapısı](https://www.tastepeler.net/sites/gobekli-tepe/structures/enclosure-d/)
 - [Alman Arkeoloji Enstitüsü: Fotoğraflarla Göbekli Tepe](https://www.dainst.org/blogs/goebekli-tepe-in-images/594)
 - [Alman Arkeoloji Enstitüsü: Göbekli Tepe’de jeofizik araştırma](https://www.dainst.org/blogs/looking-beneath-the-surface-geophysical-surveys-at-goebekli-tepe/564)
@@ -1052,6 +1053,7 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Dara (Mardin)
 
+- [Sketchfab: Dara nekropol taraması (Sidar Alışık, CC BY 4.0)](https://sketchfab.com/3d-models/dara-nekropol-alan-mardin-2765b250d17c4b2cade67e51b0d9ee42)
 - [Mardin Valiliği: Dara Antik Kenti](https://www.mardin.gov.tr/dara-antik-kenti)
 - [Türkiye Müzeleri: Mardin Dara Örenyeri](https://www.turkishmuseums.com/museum/detail/22330-mardin-dara-orenyeri/22330/1)
 - [DergiPark: Dara kazıları ve Büyük Galerili Mezar](https://dergipark.org.tr/en/download/article-file/3034420)

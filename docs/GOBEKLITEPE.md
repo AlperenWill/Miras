@@ -17,7 +17,7 @@ Rota: `oyun/gobeklitepe` · Metin: `src/app/games/gobeklitepe/yer.ts` · Model: 
 D yapısının ovali yaklaşık 14 m, merkez dikilitaşlar yaklaşık 5,5 m; çevrede 11 dikilitaş ve taş seki. Kabartmalar (`d18`, `d31`, `d33`, `d43`, `d20`, `d38`, `aslan`) elle yeniden çizildi (`scripts/yer_ozel_doku.py`, `gobeklitepe()`).
 
 ## Temsilî olanlar
-Taşların sırası ve açıları, kabartmaların ayrıntısı, merdiven, C ve B yapılarının görünen bölümü, aslanlı yapının yeri ve ölçüsü, taş ocağının uzaklığı. Gerçekte ziyaretçiler yapının içine inmez; oyunda bu bir özgürlüktür ve durak metninde yazılıdır.
+Yürüyüş yolunun ve çatının biçimi, kuzey merdiveni ve iskele, 18 ve 43 numaralı taşların kopyaları ile kabartmalarının ayrıntısı, aslanlı yapının yeri ve ölçüsü, taş ocağının uzaklığı. Gerçekte ziyaretçiler yapının içine girmez; durak metninde yazılıdır.
 
 ## Tartışmalı ya da doğrulanmamış bilgiler
 - **P18 ve P31'in boyu:** kaynaklarda 5,3–5,5 m; oyunda yuvarlandı.
@@ -25,4 +25,9 @@ Taşların sırası ve açıları, kabartmaların ayrıntısı, merdiven, C ve B
 - **43 numaralı taşın anlamı:** kazı ekibi birkaç yorum sayıyor ve kesin karar vermiyor; oyunda da öyle yazıldı.
 
 ## 3B model
-Sketchfab'da CC BY lisanslı bir tarama var: [Göbekli Tepe (rmark)](https://sketchfab.com/3d-models/gobekli-tepe-5a4d25c355ff48d59ab76c36812b9cf3). İndirmek için oturum gerekiyor; henüz kullanılmadı.
+Ana kazı alanı (A, B, C ve D yapıları) taramadır: [Göbekli Tepe (rmark)](https://sketchfab.com/3d-models/gobekli-tepe-5a4d25c355ff48d59ab76c36812b9cf3), CC BY 4.0. Tarama tamamen elle yapılmış D, C ve B yapılarının yerini aldı.
+
+- **Ölçek ve yön:** Sketchfab dosyasında ölçek yok, alan da yaklaşık 10° eğik duruyor. Dikey, dikilitaşların ve duvarların yönünden hesaplandı. Ölçek D yapısının yaklaşık 5,5 m'lik orta taşlarından alındı (birim × 0,165). Tarama +x = kuzey; bu, yapıların birbirine göre yerinden çıkarıldı.
+- **Hazırlama:** `scripts/blender/yer_tarama.py gobeklitepe … kaziK|kaziG`. Bulanık dış kenar ve havada kalan çatı direği kesildi, küçük delikler kapatıldı, mavi örtü toprak rengine çekildi. 3,26 milyon üçgen iki parçada 250 bine indi, iki parçanın dokusu da 4096 piksel.
+- **Arazi:** `KR` ve `KE` tabloları taramanın kenarını ve kenar kotunu verir; arazi, yürüyüş yolu ve taş dizisi bunlara oturur.
+- **Taban:** D yapısının tabanında tarama yakından bulanık. Oyuncu bu yüzden iki orta taşın arasındaki iskelede kalır.
