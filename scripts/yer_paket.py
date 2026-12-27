@@ -32,6 +32,9 @@ def tarama(ad):
     im = Image.open(f'{SRC}/{ad}.png').convert('RGB'); k = J.get('tarama_renk', {}).get(ad)
     if k:   # (hedef renk, oran, parlaklık): gölgede mavi, güneşte sarı kaymış fotoğraf rengini taşın rengine çeker
         a = np.asarray(im, np.float32) / 255; h = np.array([int(k[0][i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32); L = a.mean(-1, keepdims=True); a = np.clip((a * (1 - k[1]) + L * h / h.mean() * k[1]) * k[2], 0, 1); im = Image.fromarray((a * 255 + .5).astype(np.uint8))
+    acik = J.get('tarama_acik', 0)                                                          # parlaklığı bu değerin altında kalan simsiyah gölgeler toprak rengine çekilir
+    if acik:
+        a = np.asarray(im).astype(np.float32) / 255; l = a.mean(2); o = gaussian_filter(l, 2.5); w = np.clip((acik - o) / (acik * .5), 0, .85)[..., None]; a = a * (1 - w) + np.array([.42, .34, .25]) * (.6 + .4 * np.clip(l / np.maximum(o, .02), .3, 2))[..., None] * w; im = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
     for e, k in (('', 1), ('-kucuk', 2)): im.resize((im.width // k, im.height // k), Image.LANCZOS).save(f'{OUT}/{ad}{e}.webp', quality=80, method=4)
 is_ = [(isik, a) for a in J['isikli']] if MOD == 'isik' else [] if MOD == 'nav' else [(isik, a) for a in J['isikli']] + [(glb, a) for a in J['isikli']] + [(tarama, a) for a in J['tarama']] + [(glb, a) for a in J['tarama']]; is_ += [] if MOD == 'isik' else [(glb, a) for a in J['uzak']] + ([(glb, 'arazi')] if J['arazi'] else [])
 with ThreadPoolExecutor(3) as p: list(p.map(lambda q: q[0](q[1]), is_))

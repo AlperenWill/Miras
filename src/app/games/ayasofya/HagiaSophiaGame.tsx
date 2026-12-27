@@ -428,7 +428,7 @@ function Hint({ text }: { text: string }) {
 function InfoCard({ poi, onClose }: { poi: Poi | null; onClose: () => void }) {
   if (!poi) return null;
   const KIND = { mozaik: 'Mozaik', sutun: 'Sütun', mimari: 'Mimari', osmanli: 'Osmanlı eklemesi' } as const;
-  return <InfoSheet kicker={`${KIND[poi.kind]} · ${poi.era}`} title={poi.name} photo={PHOTOS[poi.id]} text={<><p>{poi.text}</p>{poi.kind === 'mozaik' && <p className="text-xs text-[#857b70]">Modeldeki pano stilize bir canlandırmadır; özgün mozaiğin kopyası değildir.</p>}</>} source={poi.source} onClose={onClose} onListen={() => hagiaAudio.speak(`${poi.name}. ${poi.text}`)} />;
+  return <InfoSheet kicker={`${KIND[poi.kind]} · ${poi.era}`} title={poi.name} photo={PHOTOS[poi.id]} text={<><p>{poi.text}</p>{poi.kind === 'mozaik' && <p className="text-xs text-[#857b70]">Modeldeki pano stilize bir canlandırmadır; özgün mozaiğin kopyası değildir.</p>}</>} source={poi.source} onClose={onClose} />;
 }
 function StartCard({ stage, onEnter, onExit }: { stage: number; onEnter: () => void; onExit?: () => void }) {
   return <StartSheet kicker="İstanbul · UNESCO Dünya Mirası · 537" title="Ayasofya: Işığın ve Taşın Dansı" loading={(stage + 1) / 3}
@@ -457,7 +457,7 @@ function Fallback({ onExit }: { onExit: () => void }) {
       <div className="absolute inset-x-3 bottom-3 mx-auto max-w-2xl rounded-2xl bg-black/80 p-4">
         <p className="text-xs text-white/60">Bu cihazda 3D desteklenmiyor · Fotoğraf: Vikipedi / Wikimedia Commons</p>
         <h2 className="mt-1 text-lg font-bold">{p.name}</h2><p className="mt-1 text-sm">{p.text}</p>
-        <div className="mt-3 flex gap-2"><button onClick={() => hagiaAudio.speak(p.text)} className="h-10 rounded-lg bg-white/15 px-3 text-sm">Dinle</button><button onClick={() => setI((i + 1) % POIS.length)} className="h-10 rounded-lg bg-amber-500 px-4 text-sm font-semibold text-black">Sonraki</button></div>
+        <div className="mt-3 flex gap-2"><button onClick={() => setI((i + 1) % POIS.length)} className="h-10 rounded-lg bg-amber-500 px-4 text-sm font-semibold text-black">Sonraki</button></div>
       </div>
     </div>
   );

@@ -404,7 +404,7 @@ function DialogueBox() {
 }
 function Card({ t, onClose }: { t: Thing; onClose: () => void }) {
   const spin = t.id === 'kasikci' || t.id === 'hancer';
-  return <InfoSheet kicker={t.era} title={t.name} photo={PHOTOS[t.id]} text={<><p>{t.text}</p>{spin && <p className="text-xs text-[#857b70]">Ekranda sürükle: nesneyi çevir</p>}</>} source={t.source} onClose={onClose} onListen={() => topkapiAudio.speak(`${t.name}. ${t.text}`)} />;
+  return <InfoSheet kicker={t.era} title={t.name} photo={PHOTOS[t.id]} text={<><p>{t.text}</p>{spin && <p className="text-xs text-[#857b70]">Ekranda sürükle: nesneyi çevir</p>}</>} source={t.source} onClose={onClose} />;
 }
 function MiniMap() {
   const [, force] = useState(0);
@@ -457,7 +457,6 @@ function Fallback({ onExit }: { onExit: () => void }) {
         <span className="mt-2 inline-block rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-black">{GUIDE.name}</span>
         <p className="mt-1">{lines[i]}</p>
         <div className="mt-3 flex gap-2">
-          <button onClick={() => topkapiAudio.speak(lines[i])} className="h-10 rounded-lg bg-white/15 px-3 text-sm">Dinle</button>
           <button onClick={() => setI((i + 1) % lines.length)} className="h-10 rounded-lg bg-brand px-4 text-sm font-semibold">Devam</button>
         </div>
       </div>

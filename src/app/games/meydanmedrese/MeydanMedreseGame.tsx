@@ -113,7 +113,7 @@ export default function MeydanMedreseGame({ onExit }: { onExit: () => void }) {
           {!S.card && !S.reading && !(S.nearKitabe && !S.read) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Joystick ya da WASD ile yürü · E ile incele · taç kapının önünde kitabedeki yılı oku<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.id === 'kitabe' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={S.card.id === 'kitabe' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Hakkâri · Biçer · 1700–1701" title="Biçer'in Avlusu"
           intro={<>Meydandan kitabeli taç kapıya yürü; avluya gir, revakların ve havuzun çevresinde dolaş, kuzey eyvanına geç: <b>5 ayrıntıyı</b> incele. Taç kapının önünde <b>kitabeyi oku</b>: Doğu Arap rakamlarını çöz ve Hicri yılı Miladi takvime çevir.</>}
           controls={CONTROLS} note="Yaptıranın kimliği tartışmalıdır; hücre sayısı ve iç düzen temsilîdir." cta="Medreseye gir" ctaIcon={<Footprints size={18} />}
@@ -125,7 +125,6 @@ export default function MeydanMedreseGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Card) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

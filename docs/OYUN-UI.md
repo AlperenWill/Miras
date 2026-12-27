@@ -29,7 +29,7 @@ Zip'ten gelen bağımsız oyunlar (React dışında) aynı arayüzü saf CSS/JS 
 | Alt orta | `Hint` | Kısa ipucu; birkaç saniye sonra kendiliğinden solar |
 | Alt orta (ipucunun üstü) | `InteractPrompt` | "İncele: …  [E]" istemi: oyuncu bir şeyin yanındayken / ona bakarken çıkar |
 | Üst orta | `Toast` | Doğru / yanlış gibi kısa bildirim |
-| Alt (masaüstünde sağ alt) | `InfoSheet` | Bilgi kartı: etiket, başlık, metin, "Dinle", kaynak |
+| Alt (masaüstünde sağ alt) | `InfoSheet` | Bilgi kartı: etiket, başlık, metin, kaynak |
 | Ortada | `StartSheet`, `EndSheet`, `Modal` | Başlangıç, bitiş, menü ve yardım pencereleri |
 
 ## Tema
@@ -41,7 +41,7 @@ Zip'ten gelen bağımsız oyunlar (React dışında) aynı arayüzü saf CSS/JS 
 ## Ayarlar (ortak, tarayıcıda saklanır)
 `src/app/games/shared/hud/settings.ts` → `useSettings()`. Bir oyunda değiştirilen ayar bütün oyunlarda geçerlidir.
 - **Görüntü:** grafik kalitesi (Otomatik / Düşük / Orta / Yüksek), pil tasarrufu (düşük kaliteye kilitler). Otomatikte kare hızı düşünce kalite kendiliğinden iner. Adresteki `?q=` her zaman önceliklidir.
-- **Ses:** ses aç/kapa, ses seviyesi, sesli anlatım.
+- **Ses:** ses aç/kapa, ses seviyesi. Kartlar ve konuşmalar sesli okunmaz.
 - **Kontrol:** bakış hassasiyeti (0,4×–2×).
 
 Oyunda kullanımı: `const G = useSettings()`; kademe `const [tier, indir] = useTier()` (menüdeki seçimi hemen uygular), takılınca hafifletme Canvas içinde `<Akici tier={tier} indir={indir} />`, çözünürlük `dpr={dprFor(tier)}`, ses `audio.setMuted(G.muted)`, `audio.setVolume(G.volume)`, anlatım `useSettings.getState().tts`, sürükleme hızı `× sensitivity`.

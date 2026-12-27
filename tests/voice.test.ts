@@ -1,17 +1,10 @@
-/** Ortak ses seçici: kadın rehber kadın sesi, erkek rehber erkek sesi alır. */
-import { describe, expect, it } from 'vitest';
-import { guessGender, pickVoice } from '../src/app/games/shared/voice';
+/** Yapay sesle okuma hiçbir oyunda yok; kartlarda "Dinle" düğmesi de yok. */
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
 
-const V = (name: string, lang = 'tr-TR') => ({ name, lang, localService: true });
-const WIN = [V('Microsoft Tolga - Turkish (Turkey)'), V('Microsoft Emel Online (Natural) - Turkish (Turkey)'), V('Microsoft Zira', 'en-US')];
-describe('Türkçe ses seçimi', () => {
-  it('cinsiyet tahmini', () => {
-    expect(guessGender('Microsoft Tolga - Turkish')).toBe('male'); expect(guessGender('Yelda')).toBe('female'); expect(guessGender('Google Türkçe')).toBe('female'); expect(guessGender('Bilinmeyen')).toBeNull();
-  });
-  it('Windows: listede Tolga önce gelse de kadın rehber Emel’i, erkek rehber Tolga’yı alır', () => {
-    expect(pickVoice(WIN, 'female')?.name).toContain('Emel'); expect(pickVoice(WIN, 'male')?.name).toContain('Tolga');
-  });
-  it('yalnız erkek ses varsa yine Türkçe ses döner (perde yükseltilerek kullanılır); Türkçe yoksa null', () => {
-    expect(pickVoice([V('Microsoft Tolga')], 'female')?.name).toBe('Microsoft Tolga'); expect(pickVoice([V('Zira', 'en-US')], 'female')).toBeNull();
-  });
+it('oyunlarda sesli okuma yok', () => {
+  const kok = join(process.cwd(), 'src'), dosyalar = (readdirSync(kok, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f));
+  expect(dosyalar.length).toBeGreaterThan(100);
+  expect(dosyalar.filter((f) => /SpeechSynthesisUtterance|speechSynthesis\.speak|>\s*Dinle\s*</.test(readFileSync(join(kok, f), 'utf8')))).toEqual([]);
 });

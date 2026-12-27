@@ -129,7 +129,7 @@ export default function RakocziGame({ onExit }: { onExit: () => void }) {
           {!S.card && !S.ordering && !S.nearLetter && !deskReady && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Joystick ya da WASD ile yürü · E ile incele · 6 belgeyi bul, Mikes'in masasında tarih sırasına diz<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.id.startsWith('let-') || S.card.id === 'sira' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={S.card.id.startsWith('let-') || S.card.id === 'sira' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Tekirdağ · Rodosto · 1720–1735" title="Rodosto'daki Sürgün"
           intro={<>Avlu bahçesinden ahşap konağa yürü; zemin katta bronz büstü ve Kelemen Mikes'in odasını bul: <b>6 ayrıntıyı</b> incele. Konakta ve bahçede <b>6 belge</b> saklı: hepsini bul, sonra Mikes'in masasında <b>tarih sırasına diz</b>. Bodrum ve üst kat metinle anlatılır.</>}
           controls={CONTROLS} note="Oyun yalnızca zemin kat ve bahçedir; oda düzeni, vitrinler ve ölçüler temsilîdir." cta="Konağa yürü" ctaIcon={<Footprints size={18} />}
@@ -141,7 +141,6 @@ export default function RakocziGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Card) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

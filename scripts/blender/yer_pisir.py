@@ -201,7 +201,7 @@ for b in range(KH):
 if AZ: q = np.array(AZ); IM[q[:, 0].astype(int), q[:, 1].astype(int)] = np.stack([np.broadcast_to(np.asarray(v, float), len(q)) for v in Y.renk(q[:, 2], q[:, 3], q[:, 4], q[:, 5])], 1) ** (1 / 2.2) * .75 + .22
 IM *= GOL[..., None]; IM = np.where(YUR[..., None], IM * .3 + np.array([.96, .92, .82]) * .7, IM)
 np.save(f'{OUT}/kroki.npy', np.clip(IM, 0, 1)); isikli = [ad for ad in N if not ad.startswith(('uzak', 'yok', 'tarama:'))]
-json.dump(dict(bas=[round(float(v), 3) for v in (sx, kat[ci, cj][0], sz, syaw)], kroki=[X0, X1, Z0, Z1], isikli=isikli, uzak=[a for a in N if a.startswith('uzak')], arazi=bool(arazi), tarama=list(al('TARAMA', [])), detay=list(al('TARAMA_DETAY', [])), serp=hasattr(Y, 'serp'), tarama_renk=al('TARAMA_RENK', {}), gunes=[round(float(v), 4) for v in gd]), open(f'{OUT}/yer.json', 'w')); de('kroki')
+json.dump(dict(bas=[round(float(v), 3) for v in (sx, kat[ci, cj][0], sz, syaw)], kroki=[X0, X1, Z0, Z1], isikli=isikli, uzak=[a for a in N if a.startswith('uzak')], arazi=bool(arazi), tarama=list(al('TARAMA', [])), detay=list(al('TARAMA_DETAY', [])), serp=hasattr(Y, 'serp'), tarama_renk=al('TARAMA_RENK', {}), tarama_acik=al('TARAMA_ACIK', 0), gunes=[round(float(v), 4) for v in gd]), open(f'{OUT}/yer.json', 'w')); de('kroki')
 if MOD == 'nav': sys.exit()
 
 # ---- ışık haritaları

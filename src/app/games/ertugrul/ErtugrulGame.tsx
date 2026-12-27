@@ -121,7 +121,7 @@ export default function ErtugrulGame({ onExit }: { onExit: () => void }) {
           {!S.card && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Joystick ya da WASD ile yürü · E ile incele · türbe bahçesinde zaman şeridinden dönem seç (1–4)<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.id.startsWith('era-') ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={S.card.id.startsWith('era-') ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Bilecik · Söğüt · 13. yüzyıl" title="Söğüt'te Bir Sessizlik"
           intro={<>Söğüt meydanından türbe bahçesine yürü; türbeyi, tepedeki camiyi ve şenlik alanını gez: <b>6 ayrıntıyı</b> incele. Bahçede <b>zaman şeridini</b> kullan: açık mezardan bugünkü türbeye ve büstlere, <b>4 dönemi</b> kendi gözünle gör.</>}
           controls={CONTROLS} note="Yapıların ölçüleri, büstlerin biçimi ve yerleşim temsilîdir; erken dönemlerin biçimi bilinmez, türbenin yapım tarihi kaynaklarda kesin değildir." cta="Söğüt'e gir" ctaIcon={<Footprints size={18} />}
@@ -133,7 +133,6 @@ export default function ErtugrulGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Card) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

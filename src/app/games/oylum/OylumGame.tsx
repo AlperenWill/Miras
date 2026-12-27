@@ -113,7 +113,7 @@ export default function OylumGame({ onExit }: { onExit: () => void }) {
           {!S.card && !S.board && S.digging < 0 && !canBoard && !(S.nearCut && !S.dug.includes(S.nearCut.k)) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && !S.board && <Hint>Joystick ya da WASD ile yürü · patikadan çık, sağdaki kazı alanına in · toprak yığınında E ile kaz</Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
+        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Kilis · Oylum Höyük · 1980'lerden beri kazılıyor" title="Katman Katman"
           intro={<>Höyük, aynı yerde binlerce yıl üst üste kurulan yerleşimlerin birikmesiyle yükselen bir tepedir. Kuzeybatıdaki kazı alanında <b>4 katmanı yukarıdan aşağı kaz</b>, en alttaki saraya ulaş, sonra <b>dönemleri sıraya koy</b>.</>}
           controls={CONTROLS} note="Arazi, köy ve yollar gerçek veriden; höyüğün biçimi havadan fotoğrafa bakılarak yapıldı. Kazı alanının iç planı temsilîdir. Kadın ve boğa heykelcikleri 3B taramadır (emresahindd, Sketchfab, CC BY 4.0). Uydu görüntüsü: Sentinel-2 cloudless, EOX (2016, CC BY 4.0). Harita verisi: © OpenStreetMap katkıcıları." cta="Höyüğe yürü" ctaIcon={<Footprints size={18} />}

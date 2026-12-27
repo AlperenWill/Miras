@@ -2,10 +2,10 @@
 Kaynak: docs/GOBEKLITEPE.md. Ölçek D yapısının ~5,5 m'lik orta dikilitaşlarından alındı (tarama birimi × 0,165). Taramada kuzey = +x; oyunda güney = +z.
 Yürüyüş yolu, iskele, çatının biçimi, aslanlı yapının ve ocağın yeri temsilîdir."""
 from yer_kit import *
-TAS = boya('#fff8ea', 'tuf'); MOL = boya('#fff0d8', 'moloz'); TOP = boya('#e6d2b4', 'toprak'); AHS = boya('#d6cdb4', 'parke')
+TAS = boya('#fff8ea', 'tuf'); MOL = boya('#fff0d8', 'moloz'); TOP = boya('#e6d2b4', 'toprak'); AHS = boya('#d6cdb4', 'parke'); TOPY = boya('#a89683', 'tuf'); TASY = (boya('#d6c5ae', 'tuf'), boya('#b8a690', 'tuf'), boya('#c6b196', 'tuf'))
 for _a in ('d18', 'd18on', 'd43', 'aslan'): gy.TILE['img:' + _a] = 1.0; gy.MATS['img:' + _a] = ('#c6b594', .92, 0)
 SINIR = [(-50, 50), (36, 50), (40, -12), (24, -30), (-18, -30), (-26, -12), (-50, -14)]
-ISIK = {'platform': (2560, 30), 'cevre': (2560, 28)}; GUNES = ((.5, .62, .62), 3.1, (1, .93, .82)); TAVAN = 200; ADIM = .2; YASAK = {'koyu', 'su'}; ISIKGECER = {'uzak-cati'}
+ISIK = {'yamac': (1536, 30), 'platform': (2560, 30), 'cevre': (2560, 28)}; GUNES = ((.5, .62, .62), 3.1, (1, .93, .82)); TAVAN = 200; ADIM = .2; YASAK = {'koyu', 'su'}; ISIKGECER = {'uzak-cati'}
 # taramanın temiz kenarı: 4 derecede bir yarıçap ve kenarın kotu (0° = doğu, 90° = güney)
 KR = np.array([16.1, 16.1, 16.12, 16.18, 16.32, 16.56, 16.91, 17.35, 17.88, 18.52, 19.26, 19.98, 20.52, 20.89, 21.18, 21.44, 21.65, 21.77, 21.81, 21.8, 21.79, 21.78, 21.75, 21.68, 21.58, 21.46, 21.3, 21.04, 20.59, 20.04, 19.59, 19.25, 18.91, 18.59, 18.38, 18.28, 18.16, 17.93, 17.57, 17.15, 16.73, 16.32, 15.96, 15.75, 15.68, 15.71, 15.83, 16.0, 16.17, 16.35, 16.59, 16.91, 17.27, 17.58, 17.79, 17.99, 18.36, 19.02, 19.91, 20.83, 21.54, 21.92, 21.99, 21.87, 21.59, 21.16, 20.65, 20.26, 20.06, 20.01, 20.03, 20.11, 20.22, 20.3, 20.31, 20.28, 20.22, 20.1, 19.9, 19.61, 19.23, 18.75, 18.21, 17.65, 17.15, 16.75, 16.47, 16.28, 16.17, 16.11]); KE = np.array([1.88, 1.72, 1.55, 1.83, 2.44, 3.24, 3.53, 3.94, 4.41, 4.43, 4.41, 4.29, 3.78, 2.95, 2.49, 2.17, 1.72, 1.88, 2.08, 2.28, 1.63, 2.28, 2.56, 2.65, 3.14, 2.99, 3.43, 2.89, 2.58, 2.61, 3.54, 4.37, 4.4, 4.64, 4.79, 5.45, 5.55, 5.6, 5.58, 5.74, 6.03, 5.78, 5.74, 5.59, 5.63, 5.88, 6.06, 5.99, 5.97, 6.01, 6.06, 6.11, 6.18, 6.2, 4.3, 2.94, 2.9, 2.94, 2.89, 2.8, 2.65, 3.11, 2.79, 3.1, 3.37, 3.45, 3.55, 5.57, 5.81, 5.75, 5.86, 6.02, 6.0, 5.63, 5.72, 6.9, 6.89, 6.46, 5.82, 5.57, 4.94, 4.65, 4.7, 4.59, 4.06, 3.03, 2.37, 2.2, 2.11, 2.01])
 def _don(A, s): k = np.exp(-(np.arange(-12, 13) / s) ** 2 / 2); k /= k.sum(); return sum(w * np.roll(A, i) for i, w in zip(range(-12, 13), k))
@@ -17,7 +17,7 @@ def _mat():
     u = V(math.tan(math.radians(1.6)), math.tan(math.radians(-10.2)), 1); u /= np.linalg.norm(u); x = V(1, 0, 0) - u[0] * u; x /= np.linalg.norm(x); y = np.cross(u, x); k = .165
     g = lambda a: V(a[0], -a[2], a[1]); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2] = [np.array([-k * (y @ g(e)), k * (u @ g(e)), -k * (x @ g(e))]) for e in np.eye(3)]; M[:3, 3] = (0, 2.45, -8 * k); return M
 def _sil(x, y, z): return (np.hypot(x, z) > tab(KR, x, z)) | ((x > -7.7) & (x < -4.9) & (z < -19.6) & (y > 3.62)) | ((x > -11.5) & (x < -7.5) & (z < -18.5) & (y > 4.4))
-TARAMA = ['kaziK', 'kaziG']; TARAMA_DETAY = TARAMA; TARAMA_RENK = dict(kaziK=('#bd9d76', .3, 1.1), kaziG=('#bd9d76', .45, 1.1)); _T = dict(M=_mat(), ucgen=125000, doku=4096, mesafe=.1, kirinti=1500, doldur=90, mavi=(.52, .43, .31))
+TARAMA = ['kaziK', 'kaziG']; TARAMA_DETAY = TARAMA; TARAMA_ACIK = .19; TARAMA_RENK = dict(kaziK=('#bd9d76', .3, 1.1), kaziG=('#bd9d76', .45, 1.1)); _T = dict(M=_mat(), ucgen=125000, doku=4096, mesafe=.1, kirinti=1500, doldur=90, mavi=(.52, .43, .31))
 TARAMA_KUR = dict(kaziK=dict(_T, sil=lambda x, y, z, r, g, b: _sil(x, y, z) | (z > -4.9)), kaziG=dict(_T, sil=lambda x, y, z, r, g, b: _sil(x, y, z) | (z < -5.1)))
 OCAK = (-39, -1); OW, OH = 13.0, 8.0; OY = 1.75; ASL = (31, -3); AW, AH = 6.4, 5.2; AY = 4.5; KOP = (11.5, 32.5)
 def zemin(x, z):
@@ -29,7 +29,7 @@ z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 WG = 2.1; WR = _don(_enb(KR, 3), 2.2) + 1.0; _a = np.radians(np.arange(90) * 4); WY = _don(_enb(np.max([zemin((WR + e) * np.cos(_a), (WR + e) * np.sin(_a)) for e in (0, .7, 1.4, 2.1)], 0), 3), 4) + .3
 def yol_(t, e, dy=0.): c, s = cos(t), math.sin(t); R = float(tab(WR, np.array(c), np.array(s))) + e; return (R * c, float(tab(WY, np.array(c), np.array(s))) + dy, R * s)
 TK = math.atan2(-22.9, -3.1) % (2 * pi); KY = 3.02; KX = (-4.1, -2.1); KZ = (-17.2, -10.8)               # kuzey merdiveni ve D yapısındaki iskele
-def araziKes(x, z): return (np.hypot(x, z) < tab(KR, x, z) - .3) | ((np.abs(x - OCAK[0]) < OW / 2 - .1) & (np.abs(z - OCAK[1]) < OH / 2 - .1)) | ((np.abs(x - ASL[0]) < AW / 2 + .1) & (np.abs(z - ASL[1]) < AH / 2 + .1))
+def araziKes(x, z): return (np.hypot(x, z) < tab(KR, x, z) + 1.1) | ((np.abs(x - OCAK[0]) < OW / 2 - .1) & (np.abs(z - OCAK[1]) < OH / 2 - .1)) | ((np.abs(x - ASL[0]) < AW / 2 + .1) & (np.abs(z - ASL[1]) < AH / 2 + .1))
 YOL = [(egri([(3.4, 50), (3, 42), (1.6, 35), (0, 29), (0, 26.6)]), 2.4), (egri([(1.6, 35), (-14, 28), (-25, 16), (-30.5, 5.2)]), 1.8), (egri([(1.6, 35), (14, 27.5), (23, 15), (25.4, 3), (26.2, -2.1)]), 1.8)]; EG, yolu = yolag(YOL)
 def renk(x, z, y, ny):
     n = .5 + .5 * fgur(x * .06, z * .06, 0, 1); m = .5 + .5 * fgur(x * .3, z * .3, 0, 2); r = np.hypot(x, z); d = r - tab(KR, x, z); g = karis(linr('#a08a55'), linr('#8c8a4c'), n); g = karis(g, linr('#d8a877'), yumusak((4.6 - d) / 2) * (.9 + .1 * m)); g = karis(g, linr('#cbbd9f'), yumusak((m - .62) / .2) * .5 * (r < 140))
@@ -85,15 +85,33 @@ def platform():
     return B
 # girişte, yolun iki yanındaki üç bilgi tabelası; '#ad' metni yer.ts'teki tabela.ad'dan alınır
 TABELA = [(.1, 39.6, .35, '#sozlesme'), (4.2, 35.4, -.08, '#koruma'), (-2.3, 36.5, .45, '#ebru')]
+def yamac_kot():
+    """Taramanın kenarı ile arazi arasındaki toprak yamacın kotu (20 cm ızgara). Tarama varken yüzünün az altında, dışarıda arazinin üstünde; ikisinin arası ve taramadaki eksik köşeler gerilmiş örtü gibi doldurulur."""
+    q = np.load(os.path.join(os.path.dirname(__file__), 'veri', 'gobeklitepe-kot.npz')); a = q['alt'].astype(float); d = float(q['d']); xs = float(q['x0']) + d * np.arange(a.shape[1]); zs = float(q['z0']) + d * np.arange(a.shape[0]); X, Z = np.meshgrid(xs, zs)
+    ust = q['ust'].astype(float); dolu = np.isfinite(a); kay = lambda M, n: [np.roll(M, (i, j), (0, 1)) for i in range(-n, n + 1) for j in range(-n, n + 1)]; e = np.hypot(X, Z) - tab(KR, X, Z); dis_ = e > 1.0; daire = lambda M, n: np.max([np.roll(M, (i, j), (0, 1)) for i in range(-n, n + 1) for j in range(-n, n + 1) if i * i + j * j <= n * n + 1], 0)
+    delik = ~dolu & np.max(kay(np.min(kay(~dolu, 1), 0), 1), 0); ufak = ~dolu & ~delik                                                 # birkaç noktalık delikler yalnız alttan kapatılır
+    a = np.where(ufak, np.min(kay(np.where(dolu, a, 99), 2), 0), a); ust = np.where(ufak, a, ust); dolu = dolu | ufak
+    # taramanın son 1 m'si serbest: örtü, sarkan ve karanlık kenarın üstünden geçer; tek taşlar (dikilitaşlar) örtüyü çadır gibi germesin diye süzülür
+    par = np.where(dolu, np.nan_to_num(q['isik'].astype(float), nan=.3), .3); kara = (np.mean(kay(par, 1), 0) < .15) & daire(~dolu, 12); kara = daire(np.min(kay(kara, 1), 0), 3) & dolu   # kenara yakın, fotoğrafta simsiyah çıkmış yüzler de örtülür
+    ic = dolu & ~daire(~dolu, 5) & ~kara; acma = np.max(kay(np.min(kay(np.where(dolu, ust, 99), 2), 0) * dolu - 99 * ~dolu, 2), 0); eng = np.where(dolu & ~ic & (acma < 50), np.minimum(ust, acma), -99) - .04 + .14 * kara; halka = ic & np.max(kay(~ic, 1), 0)
+    alt_ = np.min(kay(np.where(dolu, a, 99), 1), 0) - .07; H = np.where(ic, np.where(halka, np.where(np.abs(acma) < 50, np.minimum(ust, acma), ust) - .04, alt_), zemin(X, Z) + .07); sabit = ic | dis_
+    for _ in range(3000): H = np.where(sabit, H, np.maximum(eng, (np.roll(H, 1, 0) + np.roll(H, -1, 0) + np.roll(H, 1, 1) + np.roll(H, -1, 1)) / 4))
+    uz = np.full(a.shape, 9.); uz[ic] = 0
+    for _ in range(12): uz = np.minimum(uz, np.min([np.roll(uz, k, x) + d for x in (0, 1) for k in (1, -1)], 0))
+    H = H + (.11 * fgur(X * 1.3, Z * 1.3, 0, 7) + .05 * fgur(X * 4, Z * 4, 0, 8)) * yumusak((uz - .3) / .7) * (1 - yumusak((e - 1.6) / 1)); dis = 2.3 + .55 * fgur(X * .5, Z * .5, 0, 9); H = H - .2 * yumusak((e - dis + .5) / .5) * ~ic
+    return X, Z, H, uz, e, dis, np.max(kay(~ic | ufak, 2), 0) & (e < dis + .1)
+def yamac():
+    """Kazı kenarı: taramayı araziye bağlayan toprak yamaç ve üstündeki dökülmüş taşlar"""
+    B = Builder(); r = random.Random(4); X, Z, H, uz, e, dis, var = yamac_kot(); P = np.stack([X, H, Z], -1); n, m = X.shape; h = lambda x, z: float(H[int(round((z - Z[0, 0]) / .2)), int(round((x - X[0, 0]) / .2))])
+    for j in range(1, n - 2):
+        for i in range(1, m - 2):
+            if var[j, i]: B.face(TOPY, [P[j, i], P[j, i + 1], P[j + 1, i + 1], P[j + 1, i]], toward=V(X[j, i], 999, Z[j, i]), smooth=True)
+    bos = np.argwhere((uz > .5) & (e < dis - .5))
+    for i in range(760):
+        j, k = bos[r.randrange(len(bos))]; x, z = X[j, k] + r.uniform(-.1, .1), Z[j, k] + r.uniform(-.1, .1); ic_ = e[j, k] < .5; q = r.choice((.08, .11, .15, .2, .28, .38) if ic_ else (.05, .07, .1, .14)); kayac(B, TASY[i % 3], x, h(x, z) - q * .15, z, q, q * r.uniform(.55, .85), i % 23, 6)
+    return B
 def cevre():
     B = Builder(); r = random.Random(4)
-    # taramanın kenarı: altından boşluk görünmesin diye toprak etek, üstünde gevşek taş dizisi
-    g = lambda i, a, b: (lambda t: (lambda q: (q * cos(t), float(tab(KE, np.array(cos(t)), np.array(math.sin(t)))) + b, q * math.sin(t)))(float(tab(KR, np.array(cos(t)), np.array(math.sin(t)))) + a))(i / 180 * 2 * pi)
-    for i in range(180):
-        for (a, u), (b, v) in (((.35, -.1), (-.25, -.6)), ((-.25, -.6), (-.8, -2.8))): B.face(TOP, [g(i, a, u), g(i + 1, a, u), g(i + 1, b, v), g(i, b, v)], toward=V(0, 999, 0), smooth=True)
-        s = lambda j, a: (lambda t: (lambda q: (q * cos(t), z1(q * cos(t), q * math.sin(t)) + .07, q * math.sin(t)))(float(tab(KR, np.array(cos(t)), np.array(math.sin(t)))) + a))(j / 180 * 2 * pi); H = (-.2, .3, .8, 1.3, 1.8, 2.3, 2.8)
-        for a, b in zip(H, H[1:]): B.face(TOP, [s(i, a), s(i + 1, a), s(i + 1, b), s(i, b)], toward=V(0, 999, 0), smooth=True)
-    for i in range(300): t = i / 300 * 2 * pi + r.uniform(-.004, .004); R = float(tab(KR, np.array(cos(t)), np.array(math.sin(t)))) + r.uniform(-.22, .3); x, z = R * cos(t), R * math.sin(t); kayac(B, MOL if i % 3 else TAS, x, z1(x, z) - .02, z, r.choice((.12, .16, .22, .3, .42)), None, i % 23, 6)
     # kopya dikilitaşlar: tarla yolunun yanında, çakıl alanda
     x, z = KOP; y = z1(x, z) + .04; B.push(yercer(x, z, -.5, y)); t_ = np.linspace(0, 2 * pi, 29)[:-1]; yatay(B, boya('#efe0c4', 'kum'), [(4.4 * cos(a), 2.9 * math.sin(a)) for a in t_], .0); [B.box(MOL, (4.45 * cos(a), -.02, 2.95 * math.sin(a)), (.95, .2, .22), (0, -math.atan2(2.95 * cos(a), -4.45 * math.sin(a)), 0)) for a in t_]
     B.push(tr(-1.9, 0, -.6) @ ry(-pi / 2)); tdiki(B, 1.55, 2.2, .4, 3.7, .95, 'd43'); B.box(TAS, (0, .08, 0), (.9, .2, 1.95)); B.pop()
@@ -139,7 +157,7 @@ def model():
             m = (a[0] + b[0]) / 2
             if (abs(m + 3.1) < 1.0 and a[2] < 0) if u == 0 else (abs(m) < 1.4 and a[2] > 0): continue
             G.face('koyu', [(a[0], a[1] - .4, a[2]), (b[0], b[1] - .4, b[2]), (b[0], b[1] + 1.3, b[2]), (a[0], a[1] + 1.3, a[2])], toward=V(a[0] * 99, a[1], a[2] * 99))
-    return {'platform': platform(), 'cevre': cevre(), 'uzak-cati': cati(), 'yok-kenar': G}
+    return {'platform': platform(), 'cevre': cevre(), 'yamac': yamac(), 'uzak-cati': cati(), 'yok-kenar': G}
 def serp(r):
     L = []
     for x, z, h in ((-13, 36, 5.4), (-34, 17, 4.2), (24, 36, 4.6), (-47, 24, 3.8)): L.append((8, x, z, h, .95))

@@ -109,7 +109,7 @@ export default function CumalikizikGame({ onExit }: { onExit: () => void }) {
           {!S.card && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Joystick ya da WASD ile yürü · parıltılı ayrıntıya yaklaş, E ile incele<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Bursa · Cumalıkızık · UNESCO Dünya Mirası" title="Kapı Kapı Cumalıkızık"
           intro={<>700 yıllık Osmanlı vakıf köyünün taş döşeli sokaklarında dolaş. Kapı tokmağından cumbaya, hamamdan camiye <b>10 ayrıntıyı</b> bul ve incele.</>}
           controls={CONTROLS} note="Köyün sokak planı, ev renkleri ve yapı ölçüleri temsilîdir." cta="Köye gir" ctaIcon={<Footprints size={18} />}
@@ -121,7 +121,6 @@ export default function CumalikizikGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Spot) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

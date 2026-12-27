@@ -123,7 +123,7 @@ export default function KyzikosGame({ onExit }: { onExit: () => void }) {
           <Toast text={S.toast} tone="ok" />
           {!S.card && <Hint>Joystick ya da WASD ile yürü · E ile incele · saat: zaman merceği · ok: {S.yer === 'amfi' ? 'tapınağa dön' : 'amfiteatra git'}<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Balıkesir · Erdek · Kyzikos" title="Hadrian'ın Tapınağı"
           intro={<>Bir tepeye dönüşen dev tapınağın basamaklarını, yirmi tonluk başlığını ve altındaki tonozlu galeriyi gez; ok düğmesiyle 1,6 km uzaktaki amfiteatra geç. <b>9 ayrıntıyı</b> incele, <b>zaman merceğiyle</b> iki yapının eski hâlini gör.</>}
           controls={CONTROLS} note="Arazi ve ana ölçüler gerçektir. Küçük blokların yeri, galerinin içi ve mercekteki eski hâl temsilîdir." cta="Antik kente gir" ctaIcon={<Footprints size={18} />}
@@ -135,7 +135,6 @@ export default function KyzikosGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Spot) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

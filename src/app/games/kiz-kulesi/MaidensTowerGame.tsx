@@ -259,7 +259,6 @@ function Fallback({ onExit }: { onExit: () => void }) {
         <span className="mt-2 inline-block rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold">Can</span>
         <p className="mt-1">{lines[i]}</p>
         <div className="mt-3 flex gap-2">
-          <button onClick={() => kizSound.speak(lines[i])} className="h-10 rounded-lg bg-white/15 px-3 text-sm">Dinle</button>
           <button onClick={() => setI((i + 1) % lines.length)} className="h-10 rounded-lg bg-brand px-4 text-sm font-semibold">Devam</button>
         </div>
       </div>

@@ -226,7 +226,7 @@ function Fallback({ onExit }: { onExit: () => void }) {
       <div className="absolute inset-x-3 bottom-3 mx-auto max-w-2xl rounded-2xl bg-black/80 p-4">
         <p className="text-xs text-white/60">Bu cihazda 3D desteklenmiyor · Fotoğraf: Vikipedi / Wikimedia Commons</p>
         <p className="mt-1 text-[11px] font-semibold uppercase text-amber-300">{k.matLabel}</p><h2 className="text-lg font-bold">{k.name}</h2><p className="mt-1 text-sm">{k.text}</p>
-        <div className="mt-3 flex gap-2"><button onClick={() => palaceAudio.speak(k.text)} className="h-10 rounded-lg bg-white/15 px-3 text-sm">Dinle</button><button onClick={() => setI((i + 1) % SPARKLES.length)} className="h-10 rounded-lg bg-amber-400 px-4 text-sm font-semibold text-black">Sonraki</button></div>
+        <div className="mt-3 flex gap-2"><button onClick={() => setI((i + 1) % SPARKLES.length)} className="h-10 rounded-lg bg-amber-400 px-4 text-sm font-semibold text-black">Sonraki</button></div>
       </div>
     </div>
   );

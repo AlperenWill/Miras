@@ -38,7 +38,7 @@ const nav = { to: null as number | null, turn: 0, speed: 18 };
 const nextIdx = () => SHOTS.findIndex((x) => x.s > live.s + 3), prevIdx = () => { for (let i = SHOTS.length - 1; i >= 0; i--) if (SHOTS[i].s < live.s - 3) return i; return -1; };
 
 export default function AniGame({ onExit }: { onExit: () => void }) {
-  if (!supportsWebGL) return <WikiFallback wiki="Ani" alt="Ani" items={SHOTS} onExit={onExit} speak={(t) => audio.speak(t)} />;
+  if (!supportsWebGL) return <WikiFallback wiki="Ani" alt="Ani" items={SHOTS} onExit={onExit} />;
   return <Game onExit={onExit} />;
 }
 function Game({ onExit }: { onExit: () => void }) {
