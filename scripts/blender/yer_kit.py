@@ -204,9 +204,9 @@ def kirma(B, x0, x1, z0, z1, y, h, sac=.5, kal=.14, alt='ahsap', mat='kiremit'):
     B.face(alt, [(X0, y, Z0), (X1, y, Z0), (X1, y, Z1), (X0, y, Z1)], toward=V(xm, -999, zm))
 def kup(B, x, z, y=0, h=.8, r=.3, mat='seramik'): B.lathe(mat, [(r * .35, 0), (r * .8, h * .25), (r, h * .55), (r * .7, h * .82), (r * .42, h * .9), (r * .5, h), (r * .4, h)], (x, y, z), 14)
 def bank(B, x, z, yaw=0, y=0, L=1.8, ayak='kesme'): B.push(yercer(x, z, yaw, y)); B.box('ahsap', (0, .45, 0), (L, .07, .42)); [B.box(ayak, (s * L * .36, .21, 0), (.3, .42, .36)) for s in (-1, 1)]; B.pop()
-def levha(B, x, z, yaw=0, y=0, yazi=None, w=1.2):
-    B.push(yercer(x, z, yaw, y)); [B.box('demir', (s * w * .4, .6, 0), (.05, 1.2, .05)) for s in (-1, 1)]; B.box('levha', (0, 1.3, .0), (w, w * .42, .05), (-.25, 0, 0))
-    if yazi: B.push(tr(0, 1.3, 0) @ rx(-.25)); B.face('yazi:' + yazi, [(-w / 2, -w * .21, .03), (w / 2, -w * .21, .03), (w / 2, w * .21, .03), (-w / 2, w * .21, .03)], [(0, 0), (1, 0), (1, 1), (0, 1)], toward=V(0, 0, 99)); B.pop()
+def levha(B, x, z, yaw=0, y=0, yazi=None, w=1.2, o=.42):      # o: boy / en
+    B.push(yercer(x, z, yaw, y)); [B.box('demir', (s * w * .4, .6, 0), (.05, 1.2, .05)) for s in (-1, 1)]; B.box('levha', (0, 1.3, .0), (w, w * o, .05), (-.25, 0, 0))
+    if yazi: B.push(tr(0, 1.3, 0) @ rx(-.25)); B.face('yazi:' + yazi, [(-w / 2, -w * o / 2, .03), (w / 2, -w * o / 2, .03), (w / 2, w * o / 2, .03), (-w / 2, w * o / 2, .03)], [(0, 0), (1, 0), (1, 1), (0, 1)], toward=V(0, 0, 99)); B.pop()
     B.pop()
 def ev(B, x, z, yaw, w, d, kat=2, kh=2.9, y=0, alt='moloz', ustm='siva', cumba=0, tohum=1, dip=1.5, cati=1.5, ahsapli=True, kapili=True):
     """Osmanlı sivil mimarisi: taş zemin kat, cumbalı sıvalı üst kat, sık pencereler, kırma çatı. Yalnız dış"""

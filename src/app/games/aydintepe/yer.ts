@@ -21,7 +21,7 @@ const yer: Yer = {
     { id: 'gocuk', name: 'Göçük', kicker: 'Koruma sorunu', at: [-5.3, -29], y: -4.5, reach: 4, mark: [-5.3, -3.4, -33], source: AA, text: 'Tüf kolay oyulur ama kolay da çöker. Göçükler nedeniyle şehir ziyarete kapatıldı ve onarım için çalışma başlatıldı. Gitmeden önce açık olup olmadığını yetkililere sor. (Göçüğün yeri ve dikmeler temsilîdir.)' },
   ],
   giris: { kicker: 'Bayburt · Aydıntepe', title: 'Yeraltı Şehri', intro: 'Merdivenden in, kandilleri izle, galerinin iki ucunu bul.', note: 'Bilgiler belediye, makale ve haberlerden alındı. Planın çizimi temsilîdir; gezilen bölüm gerçeğin küçük bir parçasıdır.', cta: 'Aşağı in' },
-  gorev: 'Yerin altındaki sekiz durağı bul', son: { title: 'Tekrar gün ışığı', text: 'Üstünde evler, altında unutulmuş bir şehir. Kimin oyduğunu hâlâ araştırıyorlar.', kal: 'Aşağıda kal' },
+  gorev: 'Sekiz durağı gör', son: { title: 'Tekrar gün ışığı', text: 'Üstünde evler, altında unutulmuş bir şehir. Kimin oyduğunu hâlâ araştırıyorlar.', kal: 'Aşağıda kal' },
   hava: { sis: '#dfe3da', yakin: 150, uzak: 1700, pozlama: 1.15 },
   ufuk: { sirt: [[2000, 260, '#94a08a']], taban: -4 },
   insan: [3, 4], ses: { freq: 150, gain: 0.05 },

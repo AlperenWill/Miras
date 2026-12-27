@@ -6,12 +6,17 @@ Rota: `oyun/gobeklitepe` · Metin: `src/app/games/gobeklitepe/yer.ts` · Model: 
 
 ## Oyun
 - **Karnı şiş tepe** (Keşif): [Anadolu Ajansı: Göbeklitepe'de 30 yıldır süren kazılar](https://www.aa.com.tr/tr/kultur/gobeklitepede-30-yildir-suren-kazilarla-tarihin-sirlari-gun-yuzune-cikariliyor/3740643)
+- **Dünya Mirası Sözleşmesi** (tabela): [UNESCO Dünya Mirası Merkezi: Sözleşme metni](https://whc.unesco.org/en/conventiontext/)
+- **Kültür varlıklarının korunması** (tabela): [Kültür Varlıkları ve Müzeler Genel Müdürlüğü](https://kvmgm.ktb.gov.tr/)
+- **Ebru** (tabela): [UNESCO: Ebru, Türk kâğıt süsleme sanatı](https://ich.unesco.org/en/RL/ebru-turkish-art-of-marbling-00644)
 - **D yapısı** (Yukarıdan bakış): [Taş Tepeler: Göbeklitepe, D yapısı](https://www.tastepeler.net/sites/gobekli-tepe/structures/enclosure-d/)
 - **Merkez dikilitaşlar** (Yüzsüz devler): [Alman Arkeoloji Enstitüsü: Fotoğraflarla Göbekli Tepe](https://www.dainst.org/blogs/goebekli-tepe-in-images/594)
 - **Akbabalı Taş** (43 numaralı dikilitaş): [Tepe Telegrams (kazı ekibi): Hayvanlar ve başsız adam, 43 numaralı dikilitaş](https://tepetelegrams.wordpress.com/2016/10/14/of-animals-and-a-headless-man-gobekli-tepe-pillar-43/)
 - **Bitmemiş dev** (Taş ocağı): [Vikipedi (İngilizce): Göbekli Tepe](https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe)
 - **Aslanlı yapı** (Dikdörtgen dönem): [Vikipedi (İngilizce): Göbekli Tepe](https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe)
 - **Toprağın altında kalanlar** (Jeofizik): [Alman Arkeoloji Enstitüsü: Göbekli Tepe’de jeofizik araştırma](https://www.dainst.org/blogs/looking-beneath-the-surface-geophysical-surveys-at-goebekli-tepe/564)
+
+Girişte yolun iki yanındaki üç bilgi tabelasının yeri modelde (`gobeklitepe.py`, `TABELA`), metni ve kaynağı `yer.ts` içindeki `tabela` bölümündedir. Metin doğrudan tabelada yazar; durak değildir, kart açmaz.
 
 ## Kaynaklı ölçüler ve çizimler
 D yapısının ovali yaklaşık 14 m, merkez dikilitaşlar yaklaşık 5,5 m; çevrede 11 dikilitaş ve taş seki. Kabartmalar (`d18`, `d31`, `d33`, `d43`, `d20`, `d38`, `aslan`) elle yeniden çizildi (`scripts/yer_ozel_doku.py`, `gobeklitepe()`).

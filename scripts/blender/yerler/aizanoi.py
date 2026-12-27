@@ -74,7 +74,7 @@ def tapinak():
     basamak(B, (0, -20.4, P), (0, CZ0, BY), 1.6, MR, .22, .5, yan=False); a0, a1 = -20.4, CZ0 + .75
     yatay(B, KT, [(-.8, CZ0 - .02), (.8, CZ0 - .02), (.8, CZ0 + 1.52), (-.8, CZ0 + 1.52)], BY)
     for s in (-1, 1): B.push(yercer(s * .8, a1 if s < 0 else a0, -s * pi / 2, 0)); L = a1 - a0; duvar(B, KS, L, BY - .1, P, []); B.pop(); B.push(yercer(s * .8, CZ0 + .75 if s < 0 else -SZ, -s * pi / 2, 0)); duvar(B, MR, CZ0 + .75 + SZ, P, S, []); B.pop()
-    o = dict(x0=-.8, x1=.8, y0=BY, y1=BY + 1.6, b='kemer'); b = 4.6; z0, z1_ = CZ0 + .75, 8.2; B.push(tr(0, 0, z0)); duvar(B, KS, 1.6, BY, S, [o], x0=-.8); B.pop(); tz = z0 + .75; B.push(tr(0, 0, z0)); soge(B, KS, o, .75); B.pop()
+    o = dict(x0=-.8, x1=.8, y0=BY, y1=BY + 1.6, b='kemer'); b = 4.6; z0, z1_ = CZ0 + .75, 8.2; B.push(tr(0, 0, z0)); duvar(B, KS, 1.6, BY, S, [o], x0=-.8); B.pop(); tz = z0 + .75; B.push(tr(0, 0, tz)); soge(B, KS, o, .75); B.pop()
     al_ = lambda q: HB + math.sqrt(max(0, b * b - q * q))
     B.push(tr(0, 0, tz)); duvar(B, KS, 2 * b, BY, al_, [o], x0=-b, adim=.4); B.pop(); B.push(tr(0, 0, z1_) @ ry(pi)); duvar(B, KS, 2 * b, BY, al_, [], x0=-b, adim=.4); B.pop()
     for s in (-1, 1): B.push(yercer(s * b, z1_ if s < 0 else tz, -s * pi / 2, 0)); L = z1_ - tz; duvar(B, KS, L, BY, HB, []); B.pop()

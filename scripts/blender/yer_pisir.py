@@ -38,9 +38,24 @@ AR = al('ARAZI'); zemin = al('zemin'); arazi = None
 if AR:
     n = AR.get('n', 220); u = np.linspace(-1, 1, n + 1); w = lambda t, a, R: a * t + (R - a) * np.abs(t) ** 4 * t; X, Z = np.meshgrid(AR['cx'] + w(u, AR['yari'], AR['R']), AR['cz'] + w(u, AR['yari'], AR['R'])); H = zemin(X, Z).astype(float); e = 1.0; gx = (zemin(X + e, Z) - zemin(X - e, Z)) / 2; gz = (zemin(X, Z + e) - zemin(X, Z - e)) / 2; NY = 1 / np.sqrt(gx ** 2 + gz ** 2 + 1); NN = np.stack([-gx * NY, NY, -gz * NY], -1)
     P = np.stack([X, H - .025, Z], -1).reshape(-1, 3); I = np.arange((n + 1) * (n + 1)).reshape(n + 1, n + 1); F = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); kes = al('araziKes')
-    if kes: c = P[F].mean(1); F = F[~kes(c[:, 0], c[:, 2])]
+    FK = F[:0]; EK = np.zeros((0, 4), int); EA = np.zeros((0, 4)); RK = np.stack([np.broadcast_to(q, X.shape) for q in Y.renk(X, Z, H, NY)], -1).reshape(-1, 3)
+    if kes:                                                                                  # kesik kenarındaki hücreler ~30 cm'ye bölünür: ızgara uzakta seyrek olduğundan kaba kesik yapıyla arazi arasında yarık bırakıyordu
+        g = np.linspace(.04, .96, 7); c = P[F]; q = np.stack([kes(*((c[:, 0] * (1 - a) * (1 - b) + c[:, 1] * a * (1 - b) + c[:, 2] * a * b + c[:, 3] * (1 - a) * b)[:, [0, 2]]).T) for a in g for b in g], -1).reshape(n, n, -1); tam_ = q.all(-1); d = q.any(-1) & ~tam_; kar = d.copy()
+        for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)): kar |= np.roll(d, (a, b), (0, 1))
+        mx, mz = (np.clip(np.ceil(np.abs(np.diff(v)) / .3).astype(int), 1, 30) for v in (X[0], Z[:, 0])); yeni, V_id = [], {}; EK_, EA_ = [], []; N0 = len(P)
+        def nokta(i, j, a, b):                                                               # a, b: hücre içindeki yer (satır, sütun); ortak kenarda aynı nokta
+            if a in (0, 1) and b in (0, 1): return int(I[i + int(a), j + int(b)])
+            k = (round(i + a, 6), round(j + b, 6))
+            if k not in V_id: V_id[k] = N0 + len(EK_); EK_.append((I[i, j], I[i + 1, j], I[i + 1, j + 1], I[i, j + 1])); EA_.append(((1 - a) * (1 - b), a * (1 - b), a * b, (1 - a) * b))
+            return V_id[k]
+        for i, j in zip(*np.nonzero(kar)):
+            u_, v_ = mz[i], mx[j]; T_ = [[nokta(i, j, a / u_, b / v_) for b in range(v_ + 1)] for a in range(u_ + 1)]; yeni += [(T_[a][b], T_[a + 1][b], T_[a + 1][b + 1], T_[a][b + 1]) for a in range(u_) for b in range(v_)]
+        al_ = d.copy()                                                                        # bölünmüş ve bölünmemiş hücrenin ortak kenarındaki kılcal aralık: altına 5 cm aşağıda kaba hücre
+        for _ in range(2): al_ = np.max([np.roll(al_, (a, b), (0, 1)) for a in (-1, 0, 1) for b in (-1, 0, 1)], 0)
+        ALT = F[(al_ & ~q.any(-1)).ravel()]; kr = kar.ravel(); F = np.concatenate([F[~kr], np.array(yeni, int).reshape(-1, 4)])
+        if EK_: EK, EA = np.array(EK_), np.array(EA_); ek = lambda A: np.concatenate([A, (A[EK] * EA[:, :, None]).sum(1)]); P, RK = ek(P), ek(RK)
+        c = P[F].mean(1); m = kes(c[:, 0], c[:, 2]); F, FK = F[~m], F[m]
     me = bpy.data.meshes.new('arazi'); me.from_pydata([(p[0], -p[2], p[1]) for p in P], [], F.tolist()); me.polygons.foreach_set('use_smooth', [True] * len(F)); arazi = bpy.data.objects.new('arazi', me); sc.collection.objects.link(arazi); me.materials.append(gy.material(AR.get('mal', 'cim')))
-    RK = np.stack([np.broadcast_to(q, X.shape) for q in Y.renk(X, Z, H, NY)], -1).reshape(-1, 3)
 
 # ---- ışın ağacı: bütün üçgenler, three.js ekseninde
 V_, F_, M_, off = [], [], [], 0; adlar = []; GECIR = al('GECIR', set()) | {'isik-sari', 'isik-beyaz'}
@@ -51,6 +66,30 @@ for ad, o in N.items():
     me = o.data; me.calc_loop_triangles(); v = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3); mw = np.array(o.matrix_world); v = v @ mw[:3, :3].T + mw[:3, 3]; v = np.stack([v[:, 0], v[:, 2], -v[:, 1]], -1); t = np.empty(len(me.loop_triangles) * 3, np.int64); me.loop_triangles.foreach_get('vertices', t); mt = np.empty(len(me.loop_triangles), np.int64); me.loop_triangles.foreach_get('material_index', mt); names = [m.name for m in me.materials]; t = t.reshape(-1, 3); ok = np.array([names[k] not in GECIR for k in mt], bool) if len(mt) else np.zeros(0, bool); ekle_bvh(v, t[ok], [names[k] for k in mt[ok]])
 if arazi: T3 = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); ekle_bvh(P, T3, ['arazi'] * len(T3))
 VV = np.concatenate(V_); BV = BVHTree.FromPolygons([tuple(p) for p in VV], F_, all_triangles=True); ray = BV.ray_cast; de('ışın ağacı', len(F_))
+def kesik_tabani():
+    """Arazinin kesildiği yerde modelin en alt yüzünün hemen altına toprak taban, kesik kenarına dik toprak yüzü: taramadaki ve yapı kenarındaki boşluktan gökyüzü görünmez.
+    Işın ağacına girmez; yürüme haritasını ve ışığı değiştirmez. Yerin etekDip(x, z) işlevi, dik yüzün altındaki odanın içine girmemesi için ineceği en alçak kotu verir."""
+    ince = np.unique(FK[FK >= len(P) - len(EK)]) - (len(P) - len(EK)); k = np.unique(np.r_[FK.ravel(), EK[ince].ravel()]); A = np.full(len(P), np.nan)
+    KN = np.concatenate([np.array([(f[a], f[b]) for f in FK for a in range(4) for b in range(4) if a != b])] + [np.stack([EK[ince, c], ince + len(P) - len(EK)], 1) for c in range(4)])
+    for i in k:
+        h = BV.ray_cast(Vector((P[i, 0] + .003, -60, P[i, 2] + .003)), Vector((0, 1, 0)))
+        if h[0] is not None and h[0].y < P[i, 1] + 30: A[i] = h[0].y
+    def enaz(Q): W = np.where(np.isnan(Q), np.inf, Q); W2 = W.copy(); np.minimum.at(W2, KN[:, 0], W[KN[:, 1]]); return np.where(np.isinf(W2), np.nan, W2)
+    for _ in range(200):                                                                     # taramadaki deliğin altı: çevresindeki en alçak yüzden
+        q = np.isnan(A[k])
+        if not q.any(): break
+        A[k] = np.where(q, enaz(A)[k], A[k])
+    A = np.minimum(np.nan_to_num(enaz(enaz(A)), nan=1e9), P[:, 1] - .05) - .12; A[len(P) - len(EK):] = (A[EK] * EA).sum(1)      # ince noktalar kaba köşelerin arasında: ortak kenarda aralık kalmaz
+    E = {(f[a], f[(a + 1) % 4]) for f in F for a in range(4)}
+    V2, F2 = [], []; ed = al('etekDip')
+    def koy(L): F2.append(list(range(len(V2), len(V2) + 4))); V2.extend(L)
+    for f in FK: koy([(P[i, 0], A[i], P[i, 2]) for i in f])
+    for f in FK:
+        for a, b in zip(f, np.roll(f, -1)):
+            if (b, a) in E:
+                dp = ed((P[a, 0] + P[b, 0]) / 2, (P[a, 2] + P[b, 2]) / 2) if ed else -99; al_ = {i: min(P[i, 1], max(A[i], dp)) for i in (a, b)}
+                for t0, t1 in zip(np.linspace(0, 1, 4), np.linspace(0, 1, 4)[1:]): koy([(P[i, 0], P[i, 1] + (al_[i] - P[i, 1]) * t, P[i, 2]) for i, t in ((a, t0), (b, t0), (b, t1), (a, t1))])
+    return np.array(V2), F2
 YR = [(cos(a) * s, c, sin(a) * s) for c, s, k in ((.92, .39, 3), (.6, .8, 5), (.25, .97, 4)) for a in [i / k * 2 * pi + c * 5 for i in range(k)]]
 def koseisik(p, n, ao=True, uz=60):
     """Bir noktadaki ışık (doğrusal rgb): gök × açıklık + güneş × görünürlük"""
@@ -69,7 +108,13 @@ def yaz_renk(me, C):   # doğrusal köşe rengi (glTF COLOR_0)
 if arazi:
     yk = AR.get('isik', AR['yari'] * 1.3); L = np.empty((len(P), 3)); NF = NN.reshape(-1, 3)
     for i, (p, m) in enumerate(zip(P, NF)): L[i] = koseisik(p, m, abs(p[0] - AR['cx']) < yk and abs(p[2] - AR['cz']) < yk)
+    L[len(NF):] = (L[EK] * EA[:, :, None]).sum(1)
     dk = al('arazi_golge'); L = L * dk(P[:, 0], P[:, 2])[:, None] if dk else L; yaz_renk(arazi.data, np.clip(RK * L ** .85 * poz, 0, 1.5)); uv = arazi.data.uv_layers.new(name='UVMap'); li = np.empty(len(arazi.data.loops), np.int64); arazi.data.loops.foreach_get('vertex_index', li); ol = gy.TILE.get(AR.get('mal', 'cim'), 3); uv.data.foreach_set('uv', (P[li][:, [0, 2]] / ol).astype(np.float32).ravel()); de('arazi ışığı', len(P))
+    if len(FK):
+        V2, F2 = kesik_tabani(); m2 = bpy.data.meshes.new('arazi-taban'); m2.from_pydata([(p[0], -p[2], p[1]) for p in V2], [], F2); tm, tr_ = al('TABAN', ('toprak', '#86848e')); m2.materials.append(gy.material(tm)); ol = gy.TILE.get(tm, 3); c = np.array(linr(tr_))[None] * (.5 + .1 * np.sin(V2[:, 0] * 1.7 + V2[:, 1]) * np.sin(V2[:, 2] * 1.9 - V2[:, 1]))[:, None]
+        yaz_renk(m2, np.clip(c, 0, 1)); uv = m2.uv_layers.new(name='UVMap'); uv.data.foreach_set('uv', ((V2[:, [0, 2]] + V2[:, 1:2] * [.7, .71])[np.array(F2).ravel()] / ol).astype(np.float32).ravel()); m2.update(); o2 = bpy.data.objects.new('arazi-taban', m2); sc.collection.objects.link(o2)
+        bpy.ops.object.select_all(action='DESELECT'); o2.select_set(True); arazi.select_set(True); bpy.context.view_layer.objects.active = arazi; m3 = bpy.data.meshes.new('arazi-alt'); q = ALT.ravel(); m3.from_pydata([(P[i, 0], -P[i, 2], P[i, 1] - .05) for i in q], [], np.arange(len(q)).reshape(-1, 4).tolist()); m3.materials.append(arazi.data.materials[0]); yaz_renk(m3, np.clip(RK * L ** .85 * poz, 0, 1.5)[q]); m3.uv_layers.new(name='UVMap').data.foreach_set('uv', (P[q][:, [0, 2]] / gy.TILE.get(AR.get('mal', 'cim'), 3)).astype(np.float32).ravel()); o3 = bpy.data.objects.new('arazi-alt', m3); sc.collection.objects.link(o3); o3.select_set(True)
+        bpy.ops.object.join(); de('kesik tabanı', len(F2), 'alt', len(ALT))
 def uzakisik(o):
     """Uzak yapılar: köşe başına ışık × malzeme rengi yok (doku oyunda çarpılır)"""
     me = o.data; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.edge_split(type='EDGE'); bpy.ops.object.mode_set(mode='OBJECT'); C = np.empty((len(me.vertices), 3)); on = {}

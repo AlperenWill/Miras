@@ -1035,6 +1035,9 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 - [Sketchfab: Göbekli Tepe taraması (rmark, CC BY 4.0)](https://sketchfab.com/3d-models/gobekli-tepe-5a4d25c355ff48d59ab76c36812b9cf3)
 - [Taş Tepeler: Göbeklitepe, D yapısı](https://www.tastepeler.net/sites/gobekli-tepe/structures/enclosure-d/)
+- [UNESCO Dünya Mirası Merkezi: Dünya Mirası Sözleşmesi (bilgi tabelası)](https://whc.unesco.org/en/conventiontext/)
+- [Kültür ve Turizm Bakanlığı: Kültür Varlıkları ve Müzeler Genel Müdürlüğü (bilgi tabelası)](https://kvmgm.ktb.gov.tr/)
+- [UNESCO: Ebru, Türk kâğıt süsleme sanatı (bilgi tabelası)](https://ich.unesco.org/en/RL/ebru-turkish-art-of-marbling-00644)
 - [Alman Arkeoloji Enstitüsü: Fotoğraflarla Göbekli Tepe](https://www.dainst.org/blogs/goebekli-tepe-in-images/594)
 - [Alman Arkeoloji Enstitüsü: Göbekli Tepe’de jeofizik araştırma](https://www.dainst.org/blogs/looking-beneath-the-surface-geophysical-surveys-at-goebekli-tepe/564)
 - [Tepe Telegrams (kazı ekibi): Hayvanlar ve başsız adam, 43 numaralı dikilitaş](https://tepetelegrams.wordpress.com/2016/10/14/of-animals-and-a-headless-man-gobekli-tepe-pillar-43/)

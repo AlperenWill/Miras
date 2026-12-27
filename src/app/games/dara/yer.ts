@@ -20,7 +20,7 @@ const yer: Yer = {
     { id: 'sarnic', name: '“Zindan”', kicker: 'Yer altı sarnıcı', at: [51, -36], y: -11, reach: 7, mark: [50, -8, -40], source: VAL, text: 'Halkın “zindan” dediği bu dev mekânın sarnıç olduğu düşünülür; üstünde bugün de bir ev durur. Kuşatmaya hazır bir kentte su, sur kadar önemliydi. Kentin başka yerindeki on bölmeli büyük su deposu 4 kilometre öteden gelen suyla dolardı. (Paye ve kemer sayısı temsilîdir.)' },
   ],
   giris: { kicker: 'Mardin · Artuklu', title: 'Dara', intro: 'Kaya mezarlarını gez, galeriye tırman, taş caddeden geç, yerin 11 metre altına in.', note: 'Bilgiler kazı makalesinden ve resmî sayfalardan alındı. Nekropolün kaya cephesi, Sidar Alışık’ın (sidarall) üç boyutlu taramasıdır (Sketchfab, CC BY 4.0), oyuna uyarlandı; ölçeği tahminîdir. Mezarların içi, sarnıcın düzeni ve kabartmanın çizimi temsilîdir; uzaklıklar kısaltıldı.', cta: 'Nekropole yürü' },
-  gorev: 'Kentin sekiz durağını gör', son: { title: 'Sınırdaki taş kent', text: 'Doğu Roma ile Sasani orduları bu ovada çarpıştı. Kaya, mezar ve su kaldı.', kal: 'Kentte kal' },
+  gorev: 'Sekiz durağı gör', son: { title: 'Sınırdaki taş kent', text: 'Doğu Roma ile Sasani orduları bu ovada çarpıştı. Kaya, mezar ve su kaldı.', kal: 'Kentte kal' },
   hava: { sis: '#eee0c6', yakin: 160, uzak: 2000, pozlama: 0.92 },
   ufuk: { sirt: [[2200, 170, '#b19f7f']], taban: -14 },
   insan: [6, 6], ses: { freq: 215, gain: 0.05 },
