@@ -32,13 +32,11 @@ export const zaman = { value: 0 };
 const BOS: string[] = [];
 
 function yaziDoku(s: string) { const c = document.createElement('canvas'); c.width = 768; c.height = 322; const g = c.getContext('2d')!; g.fillStyle = '#4a1f1c'; g.fillRect(0, 0, 768, 322); g.fillStyle = '#f1ece2'; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = s.split('|'); let b = 78; do { g.font = `600 ${b}px system-ui, sans-serif`; b -= 4; } while (L.some((l) => g.measureText(l).width > 700) && b > 20); L.forEach((l, i) => g.fillText(l, 384, 161 + (i - (L.length - 1) / 2) * (b + 22))); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; }
-/** Bilgi tabelası: başlık, küçük yazıyla metin, sağ altta kaynak */
+/** Bilgi tabelası: ortada metin, sağ altta kaynak */
 function tabelaDoku(t: Tabela) {
-  const W = 1280, H = 768, K = 64, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!; g.fillStyle = '#4a1f1c'; g.fillRect(0, 0, W, H); g.fillStyle = '#f1ece2'; g.textBaseline = 'top';
-  const font = (k: number, b: number) => { g.font = `${k} ${b}px system-ui, sans-serif`; }, sigdir = (s: string, k: number, b: number) => { do font(k, b--); while (g.measureText(s).width > W - 2 * K && b > 20); };
-  sigdir(t.baslik, 700, 72); g.fillText(t.baslik, K, 52); g.fillRect(K, 146, W - 2 * K, 3);
-  let b = 52, L: string[]; do { font(400, b); L = ['']; for (const k of t.metin.split(' ')) { const s = `${L[L.length - 1]} ${k}`.trim(); if (g.measureText(s).width > W - 2 * K) L.push(k); else L[L.length - 1] = s; } b -= 2; } while (L.length * (b + 2) * 1.36 > 470 && b > 24);
-  L.forEach((l, i) => g.fillText(l, K, 180 + i * (b + 2) * 1.36)); const kay = `Kaynak: ${t.kaynak}`; g.fillStyle = '#d9c9b0'; g.textAlign = 'right'; sigdir(kay, 400, 34); g.fillText(kay, W - K, H - 74);
+  const W = 1280, H = 768, K = 80, B = 68, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!; g.fillStyle = '#4a1f1c'; g.fillRect(0, 0, W, H); g.fillStyle = '#f1ece2'; g.textBaseline = 'middle';
+  g.font = `500 ${B}px system-ui, sans-serif`; const L = ['']; for (const k of t.metin.split(' ')) { const s = `${L[L.length - 1]} ${k}`.trim(); if (g.measureText(s).width > W - 2 * K) L.push(k); else L[L.length - 1] = s; }
+  L.forEach((l, i) => g.fillText(l, K, H / 2 - 40 + (i - (L.length - 1) / 2) * B * 1.4)); g.fillStyle = '#d9c9b0'; g.textAlign = 'right'; g.font = '400 36px system-ui, sans-serif'; g.fillText(`Kaynak: ${t.kaynak}`, W - K, H - 64);
   const d = new THREE.CanvasTexture(c); d.colorSpace = THREE.SRGBColorSpace; d.flipY = false; d.anisotropy = 8; return d;
 }
 interface Secenek { map: THREE.Texture | null; isik?: THREE.Texture; kose?: boolean; renk: THREE.Color; gunes: V3; seffaf?: boolean }

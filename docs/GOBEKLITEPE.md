@@ -7,8 +7,8 @@ Rota: `oyun/gobeklitepe` · Metin: `src/app/games/gobeklitepe/yer.ts` · Model: 
 ## Oyun
 - **Karnı şiş tepe** (Keşif): [Anadolu Ajansı: Göbeklitepe'de 30 yıldır süren kazılar](https://www.aa.com.tr/tr/kultur/gobeklitepede-30-yildir-suren-kazilarla-tarihin-sirlari-gun-yuzune-cikariliyor/3740643)
 - **Dünya Mirası Sözleşmesi** (tabela): [UNESCO Dünya Mirası Merkezi: Sözleşme metni](https://whc.unesco.org/en/conventiontext/)
-- **Mirası kim korur?** (tabela): [Kültür Varlıkları ve Müzeler Genel Müdürlüğü](https://kvmgm.ktb.gov.tr/)
-- **Ebru: elle tutulmayan miras** (tabela): [UNESCO: Ebru, Türk kâğıt süsleme sanatı](https://ich.unesco.org/en/RL/ebru-turkish-art-of-marbling-00644)
+- **Kültür varlıklarının korunması** (tabela): [Kültür Varlıkları ve Müzeler Genel Müdürlüğü](https://kvmgm.ktb.gov.tr/)
+- **Ebru** (tabela): [UNESCO: Ebru, Türk kâğıt süsleme sanatı](https://ich.unesco.org/en/RL/ebru-turkish-art-of-marbling-00644)
 - **D yapısı** (Yukarıdan bakış): [Taş Tepeler: Göbeklitepe, D yapısı](https://www.tastepeler.net/sites/gobekli-tepe/structures/enclosure-d/)
 - **Merkez dikilitaşlar** (Yüzsüz devler): [Alman Arkeoloji Enstitüsü: Fotoğraflarla Göbekli Tepe](https://www.dainst.org/blogs/goebekli-tepe-in-images/594)
 - **Akbabalı Taş** (43 numaralı dikilitaş): [Tepe Telegrams (kazı ekibi): Hayvanlar ve başsız adam, 43 numaralı dikilitaş](https://tepetelegrams.wordpress.com/2016/10/14/of-animals-and-a-headless-man-gobekli-tepe-pillar-43/)

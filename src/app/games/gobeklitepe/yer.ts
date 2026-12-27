@@ -23,9 +23,9 @@ const yer: Yer = {
   ],
   giris: { kicker: 'Şanlıurfa · Haliliye', title: 'Göbeklitepe', intro: 'Yürüyüş yolundan dört yapıya bak, iskeleye in, yüzü olmayan devlerin arasında dur.', note: 'Bilgiler kazı ekibinin ve kurumların sayfalarından alındı. Kazı alanı, rmark’ın üç boyutlu taramasıdır (Sketchfab, CC BY 4.0), oyuna uyarlandı. Yürüyüş yolu, iskele, kopya taşlar ve uzaklıklar temsilîdir. Gerçekte yapıların içine girilmez.', cta: 'Tepeye yürü' },
   tabela: {
-    sozlesme: { baslik: 'Dünya Mirası Sözleşmesi', metin: "Bazı yerler yalnızca bulunduğu ülkenin değil, bütün insanlığın mirasıdır. Dünya Mirası Sözleşmesi bu düşünceyle yazıldı ve 1972'de UNESCO'da kabul edildi. Göbeklitepe de Dünya Mirası Listesi'nde yer alır.", kaynak: 'whc.unesco.org/en/conventiontext' },
-    koruma: { baslik: 'Mirası kim korur?', metin: "Türkiye'de kültür varlıklarının ve müzelerin korunmasından Kültür ve Turizm Bakanlığı sorumludur. Ziyaretçiye de iş düşer: taşlara dokunma, işaretli yoldan ayrılma.", kaynak: 'kvmgm.ktb.gov.tr' },
-    ebru: { baslik: 'Ebru: elle tutulmayan miras', metin: "Miras yalnızca taş yapılardan oluşmaz. Ebruda boyalar suyun üstüne serpilir, oluşan desen kâğıda alınır. Somut olmayan kültürel miras sayılan bu sanat, 2014'te UNESCO'nun listesine girdi.", kaynak: 'ich.unesco.org' },
+    sozlesme: { metin: "Dünya Mirası Sözleşmesi 1972'de UNESCO'da kabul edildi.", kaynak: 'whc.unesco.org/en/conventiontext' },
+    koruma: { metin: 'Kültür varlıklarının ve müzelerin korunmasından Kültür ve Turizm Bakanlığı sorumludur.', kaynak: 'kvmgm.ktb.gov.tr' },
+    ebru: { metin: "Ebru somut olmayan kültürel mirastır, 2014'te UNESCO listesine girdi.", kaynak: 'ich.unesco.org' },
   },
   gorev: 'Yedi durağı gör', son: { title: 'On bir bin yıl önce', text: 'Çanak çömlekten, yazıdan ve metalden önce insanlar burada birlikte taş dikti. Neden diktiklerini hâlâ bilmiyoruz.', kal: 'Tepede kal' },
   hava: { sis: '#e9e2d0', yakin: 170, uzak: 2000, pozlama: 0.88 },
