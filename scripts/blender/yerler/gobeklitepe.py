@@ -83,8 +83,8 @@ def platform():
     [B.box(AH_, (X, KY - .16, (c + d) / 2), (.12, .2, d - c)) for X in (a + .1, b - .1)]; [B.box(AH_, (X, KY - .9, z), (.14, 1.6, .14)) for X in (a + .1, b - .1) for z in np.linspace(c + .2, d - .2, 5)]
     ray(B, [(a + .06, KY, z) for z in np.linspace(c, d - .06, 5)] + [(b - .06, KY, z) for z in np.linspace(d - .06, c, 5)]); [ray(B, [(xm + s * .84, KY, c), (xm + s * (b - a) / 2 - s * .06, KY, c)]) for s in (-1, 1)]
     return B
-# girişte, yolun iki yanındaki üç bilgi tabelası (metinleri yer.ts'te durak olarak da okunur)
-TABELA = [(.1, 39.6, .35, "DÜNYA MİRASI SÖZLEŞMESİ|1972'de UNESCO'da|kabul edildi"), (4.2, 35.4, -.08, 'KÜLTÜR VARLIKLARIMIZI|Kültür ve Turizm Bakanlığı|korur'), (-2.3, 36.5, .45, "EBRU: YAŞAYAN MİRAS|2014'te UNESCO|listesine girdi")]
+# girişte, yolun iki yanındaki üç bilgi tabelası; '#ad' metni yer.ts'teki tabela.ad'dan alınır
+TABELA = [(.1, 39.6, .35, '#sozlesme'), (4.2, 35.4, -.08, '#koruma'), (-2.3, 36.5, .45, '#ebru')]
 def cevre():
     B = Builder(); r = random.Random(4)
     # taramanın kenarı: altından boşluk görünmesin diye toprak etek, üstünde gevşek taş dizisi
@@ -115,7 +115,7 @@ def cevre():
     for i in range(26): a = r.uniform(0, 6.28); q = r.uniform(1.02, 1.5); x, z = cx + OW / 2 * q * cos(a) * 1.15, cz + OH / 2 * q * math.sin(a) * 1.2; (float(yolu(np.array(x), np.array(z))) > .7) and kayac(B, TAS, x, z1(x, z) + .02, z, r.choice((.2, .3, .5, .7)), None, 90 + i, 9)
     for i, (P, w) in enumerate(EG): yolser(B, z1, P, w, boya('#f2e4c8', 'kum'), .07 - .012 * i, 4)
     levha(B, 6.2, 39, .2, z1(6.2, 39), 'GÖBEKLİTEPE|DÜNYA MİRASI'); bank(B, -17, 28.6, .7, z1(-17, 28.6)); bank(B, -31, 8.4, .4, z1(-31, 8.4)); bank(B, 8.8, 38.6, -.5, z1(8.8, 38.6))
-    for x, z, a, t in TABELA: levha(B, x, z, a, z1(x, z), t, 1.9)
+    for x, z, a, t in TABELA: levha(B, x, z, a, z1(x, z), t, 1.9, .6)
     for i in range(150):
         x, z = r.uniform(-60, 54), r.uniform(-48, 50)
         if float(yolu(np.array(x), np.array(z))) < .8 or math.hypot(x, z) < float(tab(WR, np.array(x), np.array(z))) + 3.2 or math.hypot(x - KOP[0], z - KOP[1]) < 5.8 or abs(x - ASL[0]) < 5.5 and abs(z - ASL[1]) < 4.5 or abs(x - OCAK[0]) < 8 and abs(z - OCAK[1]) < 6: continue
@@ -151,4 +151,4 @@ def serp(r):
         L.append((r.choice(('ot', 'kuruot', 'kuruot', 'kuruot', 'cicek')), x, z, r.uniform(.18, .5), r.uniform(.88, 1.08)))
     return L
 BAS = (3.2, z1(3.2, 48), 48, .06); _s = yol_(math.radians(218), 1.0)
-DURAK = [('hoyuk', 4.9, z1(4.9, 40.4), 40.4), ('sozlesme', 1.2, z1(1.2, 41), 41), ('koruma', 3.6, z1(3.6, 37), 37), ('ebru', -1, z1(-1, 38), 38), ('seyir', _s[0], _s[1], _s[2]), ('d18', -3.1, KY, -13.6), ('p43', 7.6, z1(7.6, 34.6), 34.6), ('ocak', -31.6, z1(-31.6, 4.4), 4.4), ('aslan', ASL[0] - 2.7, AY + .02, ASL[1] + .9)]
+DURAK = [('hoyuk', 5.4, z1(5.4, 43.8), 43.8), ('seyir', _s[0], _s[1], _s[2]), ('d18', -3.1, KY, -13.6), ('p43', 7.6, z1(7.6, 34.6), 34.6), ('ocak', -31.6, z1(-31.6, 4.4), 4.4), ('aslan', ASL[0] - 2.7, AY + .02, ASL[1] + .9)]
