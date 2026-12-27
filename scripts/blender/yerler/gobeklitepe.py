@@ -4,7 +4,7 @@ Yürüyüş yolu, iskele, çatının biçimi, aslanlı yapının ve ocağın yer
 from yer_kit import *
 TAS = boya('#fff8ea', 'tuf'); MOL = boya('#fff0d8', 'moloz'); TOP = boya('#e6d2b4', 'toprak'); AHS = boya('#d6cdb4', 'parke')
 for _a in ('d18', 'd18on', 'd43', 'aslan'): gy.TILE['img:' + _a] = 1.0; gy.MATS['img:' + _a] = ('#c6b594', .92, 0)
-SINIR = [(-50, 48), (36, 48), (40, -12), (24, -30), (-18, -30), (-26, -12), (-50, -14)]
+SINIR = [(-50, 50), (36, 50), (40, -12), (24, -30), (-18, -30), (-26, -12), (-50, -14)]
 ISIK = {'platform': (2560, 30), 'cevre': (2560, 28)}; GUNES = ((.5, .62, .62), 3.1, (1, .93, .82)); TAVAN = 200; ADIM = .2; YASAK = {'koyu', 'su'}; ISIKGECER = {'uzak-cati'}
 # taramanın temiz kenarı: 4 derecede bir yarıçap ve kenarın kotu (0° = doğu, 90° = güney)
 KR = np.array([16.1, 16.1, 16.12, 16.18, 16.32, 16.56, 16.91, 17.35, 17.88, 18.52, 19.26, 19.98, 20.52, 20.89, 21.18, 21.44, 21.65, 21.77, 21.81, 21.8, 21.79, 21.78, 21.75, 21.68, 21.58, 21.46, 21.3, 21.04, 20.59, 20.04, 19.59, 19.25, 18.91, 18.59, 18.38, 18.28, 18.16, 17.93, 17.57, 17.15, 16.73, 16.32, 15.96, 15.75, 15.68, 15.71, 15.83, 16.0, 16.17, 16.35, 16.59, 16.91, 17.27, 17.58, 17.79, 17.99, 18.36, 19.02, 19.91, 20.83, 21.54, 21.92, 21.99, 21.87, 21.59, 21.16, 20.65, 20.26, 20.06, 20.01, 20.03, 20.11, 20.22, 20.3, 20.31, 20.28, 20.22, 20.1, 19.9, 19.61, 19.23, 18.75, 18.21, 17.65, 17.15, 16.75, 16.47, 16.28, 16.17, 16.11]); KE = np.array([1.88, 1.72, 1.55, 1.83, 2.44, 3.24, 3.53, 3.94, 4.41, 4.43, 4.41, 4.29, 3.78, 2.95, 2.49, 2.17, 1.72, 1.88, 2.08, 2.28, 1.63, 2.28, 2.56, 2.65, 3.14, 2.99, 3.43, 2.89, 2.58, 2.61, 3.54, 4.37, 4.4, 4.64, 4.79, 5.45, 5.55, 5.6, 5.58, 5.74, 6.03, 5.78, 5.74, 5.59, 5.63, 5.88, 6.06, 5.99, 5.97, 6.01, 6.06, 6.11, 6.18, 6.2, 4.3, 2.94, 2.9, 2.94, 2.89, 2.8, 2.65, 3.11, 2.79, 3.1, 3.37, 3.45, 3.55, 5.57, 5.81, 5.75, 5.86, 6.02, 6.0, 5.63, 5.72, 6.9, 6.89, 6.46, 5.82, 5.57, 4.94, 4.65, 4.7, 4.59, 4.06, 3.03, 2.37, 2.2, 2.11, 2.01])
@@ -83,6 +83,8 @@ def platform():
     [B.box(AH_, (X, KY - .16, (c + d) / 2), (.12, .2, d - c)) for X in (a + .1, b - .1)]; [B.box(AH_, (X, KY - .9, z), (.14, 1.6, .14)) for X in (a + .1, b - .1) for z in np.linspace(c + .2, d - .2, 5)]
     ray(B, [(a + .06, KY, z) for z in np.linspace(c, d - .06, 5)] + [(b - .06, KY, z) for z in np.linspace(d - .06, c, 5)]); [ray(B, [(xm + s * .84, KY, c), (xm + s * (b - a) / 2 - s * .06, KY, c)]) for s in (-1, 1)]
     return B
+# girişte, yolun iki yanındaki üç bilgi tabelası (metinleri yer.ts'te durak olarak da okunur)
+TABELA = [(.1, 39.6, .35, "DÜNYA MİRASI SÖZLEŞMESİ|1972'de UNESCO'da|kabul edildi"), (4.2, 35.4, -.08, 'KÜLTÜR VARLIKLARIMIZI|Kültür ve Turizm Bakanlığı|korur'), (-2.3, 36.5, .45, "EBRU: YAŞAYAN MİRAS|2014'te UNESCO|listesine girdi")]
 def cevre():
     B = Builder(); r = random.Random(4)
     # taramanın kenarı: altından boşluk görünmesin diye toprak etek, üstünde gevşek taş dizisi
@@ -112,7 +114,8 @@ def cevre():
         for i in range(nx): B.face(TAS, [(cx + X[a], H_[a], cz + Z[a]) for a in ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i))], toward=V(cx, 999, cz), smooth=True)
     for i in range(26): a = r.uniform(0, 6.28); q = r.uniform(1.02, 1.5); x, z = cx + OW / 2 * q * cos(a) * 1.15, cz + OH / 2 * q * math.sin(a) * 1.2; (float(yolu(np.array(x), np.array(z))) > .7) and kayac(B, TAS, x, z1(x, z) + .02, z, r.choice((.2, .3, .5, .7)), None, 90 + i, 9)
     for i, (P, w) in enumerate(EG): yolser(B, z1, P, w, boya('#f2e4c8', 'kum'), .07 - .012 * i, 4)
-    levha(B, 6.2, 39, .2, z1(6.2, 39), 'GÖBEKLİTEPE|DÜNYA MİRASI'); bank(B, -17, 28.6, .7, z1(-17, 28.6)); bank(B, -31, 8.4, .4, z1(-31, 8.4)); bank(B, 5.2, 34.4, -.3, z1(5.2, 34.4))
+    levha(B, 6.2, 39, .2, z1(6.2, 39), 'GÖBEKLİTEPE|DÜNYA MİRASI'); bank(B, -17, 28.6, .7, z1(-17, 28.6)); bank(B, -31, 8.4, .4, z1(-31, 8.4)); bank(B, 8.8, 38.6, -.5, z1(8.8, 38.6))
+    for x, z, a, t in TABELA: levha(B, x, z, a, z1(x, z), t, 1.9)
     for i in range(150):
         x, z = r.uniform(-60, 54), r.uniform(-48, 50)
         if float(yolu(np.array(x), np.array(z))) < .8 or math.hypot(x, z) < float(tab(WR, np.array(x), np.array(z))) + 3.2 or math.hypot(x - KOP[0], z - KOP[1]) < 5.8 or abs(x - ASL[0]) < 5.5 and abs(z - ASL[1]) < 4.5 or abs(x - OCAK[0]) < 8 and abs(z - OCAK[1]) < 6: continue
@@ -147,5 +150,5 @@ def serp(r):
         if R < float(tab(WR, np.array(x), np.array(z))) + 2.3 or math.hypot(x - KOP[0], z - KOP[1]) < 5 or float(yolu(np.array(x), np.array(z))) < .35 or abs(x - OCAK[0]) < 6.8 and abs(z - OCAK[1]) < 4.4 or abs(x - ASL[0]) < 5 and abs(z - ASL[1]) < 4.4 or r.random() < .25 * (R < 30): continue
         L.append((r.choice(('ot', 'kuruot', 'kuruot', 'kuruot', 'cicek')), x, z, r.uniform(.18, .5), r.uniform(.88, 1.08)))
     return L
-BAS = (3.2, z1(3.2, 44), 44, .06); _s = yol_(math.radians(218), 1.0)
-DURAK = [('hoyuk', 2.2, z1(2.2, 36.5), 36.5), ('seyir', _s[0], _s[1], _s[2]), ('d18', -3.1, KY, -13.6), ('p43', 7.6, z1(7.6, 34.6), 34.6), ('ocak', -31.6, z1(-31.6, 4.4), 4.4), ('aslan', ASL[0] - 2.7, AY + .02, ASL[1] + .9)]
+BAS = (3.2, z1(3.2, 48), 48, .06); _s = yol_(math.radians(218), 1.0)
+DURAK = [('hoyuk', 4.9, z1(4.9, 40.4), 40.4), ('sozlesme', 1.2, z1(1.2, 41), 41), ('koruma', 3.6, z1(3.6, 37), 37), ('ebru', -1, z1(-1, 38), 38), ('seyir', _s[0], _s[1], _s[2]), ('d18', -3.1, KY, -13.6), ('p43', 7.6, z1(7.6, 34.6), 34.6), ('ocak', -31.6, z1(-31.6, 4.4), 4.4), ('aslan', ASL[0] - 2.7, AY + .02, ASL[1] + .9)]

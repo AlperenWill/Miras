@@ -5,7 +5,7 @@ from yer_kit import *
 K_ = boya('#ffeccc', 'tuf'); I_ = boya('#fff0d6', 'tuf-oda'); KS = boya('#fff0d4', 'kesme'); KT = boya('#fbe8ca', 'kirectasi'); ML = boya('#ffebcc', 'moloz'); DS = boya('#f0e2c8', 'doseme')
 gy.TILE['img:ezekiel'] = 1.0; gy.MATS['img:ezekiel'] = ('#c9a472', .92, 0); W_ = (1, .87, .68)
 BAS = (4, 0, 38, .06); SINIR = [(-40, 42), (72, 42), (74, -20), (60, -49), (42, -49), (40, -24), (34, 2), (22, -4), (12, -24), (-22, -24), (-34, 0)]
-ISIK = {'yar': (2816, 28), 'mezar': (2560, 40), 'kent': (2560, 28), 'sarnic': (2304, 32)}; GUNES = ((.42, .7, .58), 3.1, (1, .93, .8)); TAVAN = 200; ADIM = .22; YASAK = {'koyu', 'su'}
+TABAN = ('tuf', '#ffeccc'); ISIK = {'yar': (2816, 28), 'mezar': (2560, 40), 'kent': (2560, 28), 'sarnic': (2304, 32)}; GUNES = ((.42, .7, .58), 3.1, (1, .93, .8)); TAVAN = 200; ADIM = .22; YASAK = {'koyu', 'su'}
 CZ = [(-60, 6), (-48, -4), (-40, -10), (-33, -13.1), (-30, -11), (-24, -8.3), (-18, -7.3), (-13.5, -5.9), (-9, -3.5), (-7.6, -2.6), (-6.4, -5.5), (0, -5.3), (9, -5.9), (21, -5), (27, -1), (31, 6), (34, 14), (37, 24)]; cl = lambda x: np.interp(x, [p[0] for p in CZ], [p[1] for p in CZ])
 yk = lambda x: 8.0 * yumusak((34.5 - np.asarray(x, float)) / 9) * (1 - .55 * yumusak((-np.asarray(x, float) - 38) / 22)) + .9 * fgur(np.asarray(x, float) * .06, 0, 0, 3) * yumusak((33 - np.asarray(x, float)) / 8)
 # tarama (Sidar Alışık, CC BY 4.0): cephe z ≈ -5.5'te, kabartmalı kemer elle yapılan üst kapının (x = -4.6) üstünde. Birim × 4 tahminîdir (taramada ölçek yok).
@@ -33,10 +33,11 @@ OXX = lambda z: 67.5 + 1.6 * np.sin(np.asarray(z, float) * .05); CX0, CX1, CY, C
 def zemin(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float); n = fgur(x * .05, z * .05, 0, 3); d = cl(x) - z; pl = yk(x) + .9 + .3 * np.clip(d - 5.6, 0, 10) + .018 * np.maximum(0, d - 10); h = pl * yumusak((d - 1.6) / 2.6) * (x < 38)
     h = h + .22 * n * yumusak((-d - 4) / 8) * (x < 38) * yumusak((36 - x) / 6); u = np.abs(x - OXX(z)); h = h - 3.1 * (1 - yumusak((u - 3.4) / 2.6)); h = h + 9 * yumusak((x - 82) / 60) * (1 + .4 * fgur(x * .02, z * .02, 0, 2)); r = np.hypot(x - 10, z)
-    w = yumusak((x + 35) / 4) * yumusak((25 - x) / 4) * yumusak((z + 22) / 6) * yumusak((6 - z) / 5); h = h * (1 - w) + (tabl(x, z) - .05) * w
+    w = yumusak((x + 35) / 4) * yumusak((25 - x) / 4) * yumusak((z + 22) / 6) * yumusak((6 - z) / 5); h = h * (1 - w) + (np.minimum(np.minimum(tabl(x, z), tabl(x, z + .9)), tabl(x, z + 1.7)) - .05) * w     # z + …: dik yüzün dibinde arazi sivri uç yapmasın
     kz = yumusak((-z - 60) / 90) * yumusak((x - 30) / 12); h = h + 7 * kz * (u > 5); uz = yumusak((r - 280) / 900); return h * (1 - .4 * yumusak((r - 200) / 400)) + uz * yumusak((-z + 150) / 500) * (110 + 100 * fgur(x * .002, z * .002, 0, 4)) - 9 * yumusak((z - 60) / 260)
 z1 = lambda x, z: float(zemin(np.array(float(x)), np.array(float(z))))
 def araziKes(x, z): d = cl(x) - z; return ((d > np.where((x > -31.2) & (x < 21.2), cl(x) - on(x) + 1.25, .9)) & (d < 5.6) & (x < 33) & (x > -58)) | ((x > CX0 - .4) & (x < CX1 + .4) & (z > CZ0 - .4) & (z < CZ1 + .4))
+etekDip = lambda x, z: -99 if z > cl(x) - 4 else 6.5 if abs(x) < 9 else 2.45 if min(abs(x + 17), abs(x - 17.4)) < 1.95 else -99      # gezilen mezarların tavanı
 YOL = [(egri([(5, 46), (4, 37), (2, 24), (0, 10), (-1.2, -2.6)]), 2.6), (egri([(1.2, 14), (-8, 7), (-16.6, -2.0)]), 1.7), (egri([(2, 24), (18, 20), (30, 15), (39, 13), (51, 13)]), 2.6), (egri([(-8, 7), (-18, 9), (-25, 13.5)]), 1.5), (egri([(1, 12), (9, 4), (16.6, -2.9)]), 1.6)]; EG, yolu = yolag(YOL)
 def renk(x, z, y, ny):
     n = .5 + .5 * fgur(x * .05, z * .05, 0, 1); m = .5 + .5 * fgur(x * .3, z * .3, 0, 2); g = karis(linr('#a59153'), linr('#83894a'), n); g = karis(g, linr('#cfa974'), yumusak((.88 - ny) / .2) * .85); g = karis(g, linr('#cdb083'), yumusak((m - .55) / .25) * .45 * (np.abs(x) < 80)); g = karis(g, linr('#6f7f3c'), np.exp(-((x - OXX(z)) / 7) ** 2) * .6)
@@ -83,11 +84,13 @@ def yarlar():
         kayac(B, K_, x, z1(x, z), z, q_, None, i, 8)
     for i, (p, w) in enumerate(EG): yolser(B, z1, p, w, boya('#f2e2c4', 'kum'), .07 - .008 * i, 4)
     X = np.arange(-32, 23.1, .7); q = np.linspace(0, 1, 7)                                   # taramanın ön kenarının altındaki toprak: aralıktan boşluk görünmesin
-    f = lambda x, t: (lambda z: (x, min(float(tabl(x, z)) - .3, float(tabl(x, z + 1.2)) - .3, 1.2 if x < -20 else .1), z))(float(on(x)) + .8 + t * (max(float(cl(x)) + .5, float(on(x)) - 3.4) - float(on(x)) - .8))
+    f = lambda x, t: (lambda z: (x, min(float(tabl(x, z)) - .3, float(tabl(x, z + 1.2)) - .3, 1.2 if x < -20 else .1, z1(x, z) - .12), z))(float(on(x)) + .8 + t * (max(float(cl(x)) + .5, float(on(x)) - 3.4) - float(on(x)) - .8))
     [B.face(boya('#d8bd92', 'toprak'), [f(a, s), f(b, s), f(b, t), f(a, t)], toward=V(a, 999, 0), smooth=True) for a, b in zip(X, X[1:]) for s, t in zip(q, q[1:])]
     for i in range(110):                                                                     # taramanın ön kesim çizgisini örten taşlar
         x = -31 + i * .48; z = float(on(x)) + r.uniform(-.25, .2)
         if min(abs(x + 1.2), abs(x + 17), abs(x - 17.4), abs(x + 4.6)) > 1.3: kayac(B, K_, x, z1(x, z) - .02, z, r.choice((.14, .2, .28, .4)), None, 200 + i % 19, 6)
+    for i, (x, z, q) in enumerate(((19.7, -4.9, 1.0), (20.5, -4.0, 1.25), (21.6, -3.9, 1.1), (22.6, -4.1, .8), (20.0, -6.0, 1.5), (21.2, -3.0, .5), (19.4, -3.7, .45), (-31.2, -2.2, .8), (-31.4, -3.6, 1.05), (-31.0, -5.0, .9), (-31.5, -6.4, 1.2), (-31.1, -7.9, 1.0), (-31.6, -9.4, 1.4), (-32.4, -4.8, .7), (-30.3, -1.6, .5), (-32.2, -2.8, .5), (-15.4, -4.6, .5), (-15.1, -5.3, .7))):
+        kayac(B, K_, x, z1(x, z) - .05, z, q, None, 400 + i, 11)                             # taramanın iki yan kenarındaki aralığı örten kayalar
     levha(B, 7.4, 30, .15, z1(7.4, 30), 'DARA|NEKROPOL'); bank(B, -4.6, 13.5, .5, z1(-4.6, 13.5)); bank(B, 14, 25, .2, z1(14, 25)); return B
 HX, HZ0, HZ1, GX, GZ0, HT = 5.585, -17.4, -8.8, 7.8, -19.5, 6.15
 def mezarlar():

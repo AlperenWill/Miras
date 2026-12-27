@@ -28,7 +28,7 @@ const yer: Yer = {
     { id: 'mozaik', name: 'Mozaikli hamam', kicker: 'Çatı altındaki taban', at: [13, -37.6], reach: 5, mark: [13, 1, -42], source: HAM, text: 'MS 2–3. yüzyılda yapılan hamam 50 × 46 metredir. Tabandaki mozaikte Dionysos’un yoldaşları satyros ile mainad yer alır. Hamamın ana mekânı sonra piskoposluk yapısına çevrildi. (Oyundaki mozaik geometrik bir temsildir, asıl sahneyi göstermez.)' },
   ],
   giris: { kicker: 'Kütahya · Çavdarhisar', title: 'Aizanoi', intro: 'Tapınağa çık, altına in, tiyatrodan stadyuma geç, köprünün ötesinde fiyat listesini oku.', note: 'Bilgiler kazı ekibinin üniversite sayfaları, UNESCO ve ansiklopedilerden alındı. Yapılar arasındaki uzaklıklar kısaltıldı; yükseklikler, bezemeler ve yazılar temsilîdir.', cta: 'Tapınağa yürü' },
-  gorev: 'Kentin on iki durağını gör', son: { title: 'Bin metrede bir kent', text: 'Zeus ile Kybele, oyuncu ile koşucu, imparator ile pazarcı: hepsi aynı taşların arasından geçti.', kal: 'Kentte kal' },
+  gorev: 'On iki durağı gör', son: { title: 'Bin metrede bir kent', text: 'Zeus ile Kybele, oyuncu ile koşucu, imparator ile pazarcı: hepsi aynı taşların arasından geçti.', kal: 'Kentte kal' },
   hava: { sis: '#e2e4da', yakin: 240, uzak: 2400, pozlama: 0.9 },
   ufuk: { sirt: [[2200, 200, '#93a08c']], taban: -5 },
   insan: [7, 7], ses: { freq: 210, gain: 0.05 },
