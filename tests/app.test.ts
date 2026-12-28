@@ -51,7 +51,7 @@ describe('Keşif Asistanı — yanlış eşleşme ve oyun bağlantısı', () => 
     expect(localAnswer('Ankara’nın nüfusu kaç').text).toContain('TÜİK');
   });
   it('bilmediği soruda yer uydurmaz', () => {
-    for (const q of ['Türkiye’nin başkenti neresi?', 'hava nasıl', 'Türk bayrağı', 'Anadolu nedir', 'ince bir çizgi', 'vanilyalı dondurma', 'daracık yol', 'bir şiir yaz']) expect(localAnswer(q).text, q).toContain('Bunu bilmiyorum');
+    for (const q of ['hava nasıl', 'ince bir çizgi', 'vanilyalı dondurma', 'daracık yol', 'bir şiir yaz']) expect(localAnswer(q).text, q).toContain('Bunu bilmiyorum');
     expect(localAnswer('Türk kahvesi').text).toContain('Türk Kahvesi');
   });
   it('ekli yer adlarını tanır ve oyuna götürür', () => {

@@ -4,8 +4,8 @@ import { Compass, Send, X } from 'lucide-react';
 import { askAssistant, type ChatMessage } from '../lib/assistant';
 
 const KEY = 'tk-chat-v1';
-const WELCOME: ChatMessage = { role: 'assistant', text: 'Merhaba! Ben Keşif Asistanı. Bir şehir ya da tarihi yer sor, sana anlatayım.' };
-const SUGGEST = ['Efes hakkında bilgi', 'Kars’ta ne görülür?', 'UNESCO alanları', 'Harita nasıl kullanılır?'];
+const WELCOME: ChatMessage = { role: 'assistant', text: 'Merhaba! Ben Keşif Asistanı. Türkiye’yi sor: nüfusu, dağları, tarihi, şehirleri, müzeleri…' };
+const SUGGEST = ['Türkiye’nin nüfusu kaç?', 'En yüksek dağ hangisi?', 'Rize’nin nüfusu', 'UNESCO alanları', 'Efes hakkında bilgi'];
 
 export const clearChat = () => { try { localStorage.removeItem(KEY); } catch { /* yok */ } };
 
@@ -56,7 +56,7 @@ export function AssistantWidget() {
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand"><Compass size={18} /></span>
             <div>
               <p className="font-semibold">Keşif Asistanı</p>
-              <p className="text-xs text-ink-muted">Şehirler ve tarihi yerler hakkında sor</p>
+              <p className="text-xs text-ink-muted">Türkiye, şehirler ve tarihi yerler</p>
             </div>
           </header>
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-canvas px-4 py-4" aria-live="polite">
@@ -85,7 +85,7 @@ export function AssistantWidget() {
           <form className="flex gap-2 p-3" onSubmit={(e) => { e.preventDefault(); send(input); }}>
             <input
               ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)}
-              placeholder="Bir şehir ya da tarihi yer yaz…" aria-label="Mesaj"
+              placeholder="Türkiye hakkında sor…" aria-label="Mesaj"
               className="h-11 flex-1 rounded-xl border border-line px-3 text-sm outline-none focus:border-brand"
             />
             <button className="btn-primary h-11 w-11 !p-0" disabled={!input.trim() || busy} aria-label="Gönder"><Send size={18} /></button>
