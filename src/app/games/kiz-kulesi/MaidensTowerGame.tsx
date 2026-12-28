@@ -175,7 +175,7 @@ function Game({ onExit }: { onExit: () => void }) {
       {phase === 'yanasma' && !playing && <Hint text="Can’ı takip et — kapıya yürü" />}
       {phase === 'kule' && !playing && <Hint text="Merdivene bak, ileri yürü: yukarı çık" />}
       {phase === 'teras' && !playing && !pending && (
-        <div className="absolute bottom-24 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2">
+        <div className="absolute bottom-[220px] left-1/2 flex w-max -translate-x-1/2 flex-col sm:bottom-24 items-center gap-2">
           <p className="rounded-full bg-[#f7f5f1]/90 px-3 py-1 text-xs text-[#1f1b17] ring-1 ring-black/5 backdrop-blur-md">Etkileşim düğmesi: Can’a soru sor</p>
           <button onClick={() => go('donus')} className="inline-flex h-12 items-center gap-2 rounded-2xl px-5 font-bold text-white shadow-lg" style={{ background: THEME.accent }}><Ship size={18} /> Vapura dön</button>
         </div>

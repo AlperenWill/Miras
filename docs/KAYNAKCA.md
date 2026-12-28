@@ -9,7 +9,10 @@ Bu belge sitedeki oyunların, bilgi kartlarının ve haritanın dayandığı kay
 ## Genel kaynaklar
 
 Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar:
-- [TÜİK: Adrese Dayalı Nüfus Kayıt Sistemi Sonuçları, 2025](https://veriportali.tuik.gov.tr/en/press/53899) (Keşif Asistanı’nın nüfus yanıtı)
+- [TÜİK: Adrese Dayalı Nüfus Kayıt Sistemi Sonuçları, 2025](https://veriportali.tuik.gov.tr/en/press/53899) (Keşif Asistanı’nın nüfus yanıtları)
+- [TÜİK: Turizm İstatistikleri, 2025](https://veriportali.tuik.gov.tr/en/press/54158) (Keşif Asistanı)
+- [Vikipedi: Türkiye'nin illeri](https://tr.wikipedia.org/wiki/T%C3%BCrkiye%27nin_illeri) (il yüzölçümü, ilçe sayısı, rakım, telefon kodu)
+- Keşif Asistanı’nın Türkiye bilgileri `src/app/data/bilgi.ts` dosyasındadır; her yanıt kendi kaynağına bağlantı verir
 
 - [T.C. Kültür ve Turizm Bakanlığı](https://www.ktb.gov.tr)
 - [Türkiye Kültür Portalı](https://www.kulturportali.gov.tr)
