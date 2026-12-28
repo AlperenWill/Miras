@@ -204,7 +204,7 @@ export function Hint({ children, fadeAfter = 7000 }: { children: ReactNode; fade
 export function InteractPrompt({ label, onClick, icon, keyLabel = 'E', muted }: { label: ReactNode; onClick: () => void; icon?: ReactNode; keyLabel?: string; muted?: boolean }) {
   const t = useTheme();
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[calc(max(16px,env(safe-area-inset-bottom))+92px)] z-40 flex justify-center px-4 sm:bottom-[calc(max(16px,env(safe-area-inset-bottom))+56px)] sm:px-20">
+    <div className="pointer-events-none absolute inset-x-0 bottom-[calc(max(16px,env(safe-area-inset-bottom))+204px)] z-40 flex justify-center px-4 sm:bottom-[calc(max(16px,env(safe-area-inset-bottom))+56px)] sm:px-20">
       <button data-vr-prompt onPointerDown={stop} onClick={onClick} className={`pointer-events-auto flex h-12 max-w-full items-center gap-2 rounded-full pl-4 pr-2 text-sm font-semibold transition active:scale-95 ${muted ? GLASS : 'shadow-[0_10px_30px_rgba(31,27,23,0.3)]'}`} style={muted ? undefined : { background: t.accent, color: t.accentInk ?? '#fff' }}>
         {icon}<span className="truncate">{label}</span>
         <kbd className={`ml-1 grid h-8 min-w-8 place-items-center rounded-full px-2 font-sans text-xs font-bold ${muted ? 'bg-black/5' : 'bg-white/25'}`}>{keyLabel}</kbd>
@@ -225,7 +225,7 @@ export function RoundAction({ label, primary, size = 64, children, ...handlers }
 export function ToolPanel({ title, children, defaultOpen = true }: { title: ReactNode; children: ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className={`pointer-events-auto absolute left-[max(12px,env(safe-area-inset-left))] top-[68px] w-max max-w-[46vw] rounded-2xl p-2.5 sm:top-[72px] ${GLASS}`} onPointerDown={stop}>
+    <div className={`pointer-events-auto absolute left-[max(12px,env(safe-area-inset-left))] top-[68px] w-max max-w-[46vw] rounded-2xl p-2.5 sm:top-[72px] [@media(max-height:460px)_and_(pointer:coarse)]:left-[136px] ${GLASS}`} onPointerDown={stop}>
       <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-1 text-left text-xs font-bold" aria-expanded={open}>{title}<span className="ml-auto pl-2 text-[#857b70]">{open ? '−' : '+'}</span></button>
       {open && <div className="mt-1.5">{children}</div>}
     </div>

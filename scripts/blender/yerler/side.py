@@ -75,7 +75,7 @@ def tapinak_():
     tapinak(B, -15, -108, 0, 0, 6, 11, 3.0, 9.0, .5, M1, pod=1.05, basm=4, yiv=True, durum=don, cella=False, alin=False)
     # ayakta kalan köşenin yarım alınlığı ve Medusa başlı friz
     zf = -108 + 15; xk = -15 + 7.5; y = 1.05 + 9.0 + 1.75; Pn = [(xk + 1, y), (xk - 6.9, y), (xk - 6.9, y + 1.75), (xk - 6.2, y + 1.95), (xk + 1, y + .25)]; kesit(B, M1, Pn, zf - .55, zf + .45)
-    for i in range(6): B.push(tr(xk - .8 - i * 1.15, y - .98, zf + .58)); B.lathe(M1, [(0, .17), (.16, .12), (.24, 0)], (0, 0, 0), 12) if False else heykel(B, M1, [((0, -.1, 0), (0, .1, 0), .17, .2), ((-.2, .12, 0), (.2, .12, 0), .1, .1), ((-.18, -.12, 0), (-.24, .1, 0), .07, .08), ((.18, -.12, 0), (.24, .1, 0), .07, .08)], .05); B.pop()
+    for i in range(5): B.push(tr(xk - .8 - i * 1.15, y - .98, zf + .58)); B.lathe(M1, [(0, .17), (.16, .12), (.24, 0)], (0, 0, 0), 12) if False else heykel(B, M1, [((0, -.1, 0), (0, .1, 0), .17, .2), ((-.2, .12, 0), (.2, .12, 0), .1, .1), ((-.18, -.12, 0), (-.24, .1, 0), .07, .08), ((.18, -.12, 0), (.24, .1, 0), .07, .08)], .05); B.pop()
     tapinak(B, 17, -110, 0, 0, 6, 13, 2.95, 8.4, .5, M2, pod=1.05, basm=4, durum=lambda i, j: 'k' if (i * 5 + j * 7) % 9 in (0, 4) else 'y', cella=False, alin=False)
     for i in range(9): devrik(B, (M1, M2)[i % 2], -15 + (-7 + (i * 5) % 14), -118 + i * 2.6, 1.05, .46, 1.3 + .3 * (i % 4), i * .9)
     for i in range(8): devrik(B, (M2, G1)[i % 2], 17 + (-6 + (i * 5) % 12), -122 + i * 3.0, 1.05, .46, 1.2 + .4 * (i % 3), i * 1.3)

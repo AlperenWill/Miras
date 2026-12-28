@@ -83,7 +83,7 @@ def yapi():
     # asansör kulesi (batı duvarında, yalnız görünüş)
     X, Z = -20.5, -2; y0 = z1(X, Z); [B.box('demir', (X + a * 1.3, y0 + 15.2, Z + b * 1.3), (.16, 31, .16)) for a in (-1, 1) for b in (-1, 1)]
     for k in range(13): y = y0 + .2 + k * 2.4; [B.box('demir', (X + a, y, Z + b), (2.7 if a == 0 else .1, .1, 2.7 if b == 0 else .1)) for a, b in ((0, 1.3), (0, -1.3), (1.3, 0), (-1.3, 0))]; k < 12 and [B.tube('demir', [V(X - 1.3 * s, y, Z + b), V(X + 1.3 * s, y + 2.4, Z + b)], .035, 5) for b in (-1.3, 1.3) for s in ((-1) ** k,)]; k < 12 and B.tube('demir', [V(X + 1.3, y, Z - 1.3), V(X + 1.3, y + 2.4, Z + 1.3)], .035, 5)
-    B.box('sac', (X, y0 + 6, Z), (2.1, 2.5, 2.1)); B.box('sac', (X - 3.6, y0 + 30.6, Z), (5.4, .14, 1.9)); return B
+    B.box('sac', (X, y0 + 6, Z), (2.1, 2.5, 2.1)); B.box('sac', (X - 3.6, y0 + 30.6, Z), (5.4, .14, 2.7)); return B
 def kilise(B):
     """5. yüzyıl Meryem Ana Kilisesi: çatısız nef, iki yanda kemerli pencere dizisi, doğuda apsis ve iki yan oda. Yerel: x batıdan doğuya, z güney"""
     cx, cz, y = KL; B.push(tr(cx - 7.6, y, cz)); W, L, t = 8.6, 15.2, .75; H = 5.6; hw = W / 2; Xa = 10.4
