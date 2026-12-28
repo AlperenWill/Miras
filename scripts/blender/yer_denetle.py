@@ -8,7 +8,7 @@ from scipy.sparse.csgraph import connected_components as cc
 def bak(ad):
     I=importlib.import_module('yerler.'+ad.replace('-','_'));A=getattr(I,'ARAZI',None);ag=None
     if A and hasattr(I,'zemin'):
-        n=A.get('n',220);u=np.linspace(-1,1,n+1);w=lambda t:A['yari']*t+(A['R']-A['yari'])*np.abs(t)**4*t;gx=A['cx']+w(u);gz=A['cz']+w(u);X,Z=np.meshgrid(gx,gz);H=np.asarray(I.zemin(X,Z),float)-.025
+        n=A.get('n',220);u=np.linspace(-1,1,n+1);dz=A.get('duz');w=(lambda t:A['yari']*t+(A['R']-A['yari'])*np.abs(t)**4*t) if not dz else (lambda t:A['yari']/dz*t+(A['R']-A['yari']/dz)*np.sign(t)*np.maximum(0,(np.abs(t)-dz)/(1-dz))**4);gx=A['cx']+w(u);gz=A['cz']+w(u);X,Z=np.meshgrid(gx,gz);H=np.asarray(I.zemin(X,Z),float)-.025
         def ag(x,z):
             i=np.clip(np.searchsorted(gx,x)-1,0,n-1);j=np.clip(np.searchsorted(gz,z)-1,0,n-1);a=(x-gx[i])/(gx[i+1]-gx[i]);b=(z-gz[j])/(gz[j+1]-gz[j]);return H[j,i]*(1-a)*(1-b)+H[j,i+1]*a*(1-b)+H[j+1,i]*(1-a)*b+H[j+1,i+1]*a*b
     Lo,Hi,D,Ad,Al=[],[],[],[],[]

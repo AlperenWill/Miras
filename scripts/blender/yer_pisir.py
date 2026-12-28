@@ -6,7 +6,7 @@ Yer dosyası: scripts/blender/yerler/<YER>.py. Verdikleri:
   BAS = (x, y, z, yaw)                      başlangıç; yürüme haritası buradan yayılır
   SINIR = [(x, z), …]                       oyuncunun çıkamayacağı çokgen
   model() → {ad: Builder}                   'uzak' ile başlayanlar köşe ışıklı, 'yok' ile başlayanlar görünmez duvar, ötekiler ışık haritalı
-  isteğe bağlı: ISIK = {ad: (boyut, örnek)}, zemin(x, z) (numpy), renk(x, z, y, ny) → (r, g, b) doğrusal, ARAZI = dict(cx, cz, yari, R, n), serp(r) → ağaç ve ot listesi,
+  isteğe bağlı: ISIK = {ad: (boyut, örnek)}, zemin(x, z) (numpy), renk(x, z, y, ny) → (r, g, b) doğrusal, ARAZI = dict(cx, cz, yari, R, n[, duz: ızgaranın yari içinde eşit aralıklı duran payı]), serp(r) → ağaç ve ot listesi,
   LAMBA = [(x, y, z, güç, renk, yarıçap)], GUNES = (yön, güç, renk), GOK = (renk, güç), TARAMA = [ad…], GECIR = {malzeme…}, KROKI = (x0, x1, z0, z1), ISIKGECER = {ad…}: ışığı kesmeyen parçalar (gergi örtü)"""
 import bpy, gzip, importlib, json, math, os, random, struct, sys, time
 from collections import deque
@@ -36,7 +36,7 @@ for ad in al('TARAMA', []):
 # ---- arazi: ortası sık, uzağı seyrek ızgara
 AR = al('ARAZI'); zemin = al('zemin'); arazi = None
 if AR:
-    n = AR.get('n', 220); u = np.linspace(-1, 1, n + 1); w = lambda t, a, R: a * t + (R - a) * np.abs(t) ** 4 * t; X, Z = np.meshgrid(AR['cx'] + w(u, AR['yari'], AR['R']), AR['cz'] + w(u, AR['yari'], AR['R'])); H = zemin(X, Z).astype(float); e = 1.0; gx = (zemin(X + e, Z) - zemin(X - e, Z)) / 2; gz = (zemin(X, Z + e) - zemin(X, Z - e)) / 2; NY = 1 / np.sqrt(gx ** 2 + gz ** 2 + 1); NN = np.stack([-gx * NY, NY, -gz * NY], -1)
+    n = AR.get('n', 220); u = np.linspace(-1, 1, n + 1); dz = AR.get('duz'); w = (lambda t, a, R: a * t + (R - a) * np.abs(t) ** 4 * t) if not dz else (lambda t, a, R: a / dz * t + (R - a / dz) * np.sign(t) * np.maximum(0, (np.abs(t) - dz) / (1 - dz)) ** 4); X, Z = np.meshgrid(AR['cx'] + w(u, AR['yari'], AR['R']), AR['cz'] + w(u, AR['yari'], AR['R'])); H = zemin(X, Z).astype(float); e = 1.0; gx = (zemin(X + e, Z) - zemin(X - e, Z)) / 2; gz = (zemin(X, Z + e) - zemin(X, Z - e)) / 2; NY = 1 / np.sqrt(gx ** 2 + gz ** 2 + 1); NN = np.stack([-gx * NY, NY, -gz * NY], -1)
     P = np.stack([X, H - .025, Z], -1).reshape(-1, 3); I = np.arange((n + 1) * (n + 1)).reshape(n + 1, n + 1); F = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); kes = al('araziKes')
     FK = F[:0]; EK = np.zeros((0, 4), int); EA = np.zeros((0, 4)); RK = np.stack([np.broadcast_to(q, X.shape) for q in Y.renk(X, Z, H, NY)], -1).reshape(-1, 3)
     if kes:                                                                                  # kesik kenarındaki hücreler ~30 cm'ye bölünür: ızgara uzakta seyrek olduğundan kaba kesik yapıyla arazi arasında yarık bırakıyordu

@@ -2,9 +2,9 @@
 
 Bütün oyunlar aynı arayüzü kullanır: `src/app/games/shared/hud/Hud.tsx`. İlk örnek: Kapadokya (`src/app/games/kapadokya/BalloonGame.tsx`).
 
-Geçirilen oyunlar: Kapadokya, Ani, İshak Paşa, Akdamar, Troya, Efes, Pamukkale, Zil Kale, Ayasofya, Topkapı, Dolmabahçe, Nemrut, Hattuşa,
+Geçirilen oyunlar: Kapadokya, Ani, İshak Paşa, Akdamar, Efes, Pamukkale, Zil Kale, Ayasofya, Topkapı, Dolmabahçe, Nemrut, Hattuşa,
 Kapalıçarşı, Kız Kulesi, Galata, Yerebatan, Cumalıkızık, Bayburt Kalesi, Şeytan Kalesi, Munzur Vadisi, Yüzen Adalar, Sümela Manastırı, Trabzon Ayasofya, Sagalassos, Cacabey Medresesi, Mahmut Bey Camii, Sinop Tarihi Cezaevi, Zeugma Mozaik Müzesi, Kerkenes Dağı, Odunpazarı Evleri, Giresun Adası, Meydan Medresesi, Adada Antik Kenti, Gaziantep Kalesi, Kyzikos, SEKA Kâğıt Müzesi, Justinianus Köprüsü, Ertuğrul Gazi Türbesi, Selimiye Camii, Vize Ayasofyası, Rákóczi Müzesi, Yalova Atatürk Köşkü, Diyarbakır Surları, Balıklıgöl, Mardin (Zinciriye), Hasankeyf, Tillo, Cizre Kırmızı Medrese, Oylum Höyük, Arslantepe, Ahlat, Çifte Minareli Medrese, Mama Hatun Kümbeti, Harput Kalesi, Malazgirt, Tuzluca Tuz Mağaraları, Amasya Kral Kaya Mezarları, Safranbolu, Tokat Yazmacılığı, Amasra Kalesi, Bandırma Vapuru, İşhan Manastırı, Yason Burnu Kilisesi, Santa Harabeleri, Mudurnu Çarşısı, Prusias ad Hypium, Tios, Anıtkabir (anıt sayfası). Bağımsız Şanlıurfa oyununa aynı görünümde ≡ menü
-36 yer ortak motorla bu arayüzü kullanır: `docs/YER-MOTORU.md`.
+45 yer ortak motorla bu arayüzü kullanır: `docs/YER-MOTORU.md`.
 Zip oyunları (Antalya, Şanlıurfa, İzmir-Efes, Şehir Atlası) aşağıdaki "Zip ile gelen oyunlar" bölümündeki ortak kit ile bu arayüze geçirildi.
 Oyuna özel paneller (konuşma kutuları, defter, kroki, ışık paneli…) aynı açık temaya boyandı; oyuna özel düğmeler sağ üstte ≡'in soluna konur.
 
@@ -60,7 +60,7 @@ Oyunda kullanımı: `const G = useSettings()`; kademe `const [tier, indir] = use
   Ortak kod: `src/app/games/shared/mouseLook.tsx` (`useMouseLook`, `LookCrosshair`) ve `src/app/games/shared/fpLook.tsx`
   (`useFpLook`: fare kilidi + dokunmatik sürükleme, `applyFp`: kamerayı göz hizasına koyar).
 - W/S (ve oklar yukarı/aşağı) yürür; A/D serbest yürünen oyunlarda yana adımdır, Akdamar'da teknede dümendir.
-  Eski rotalı oyunlarda (Ani, İshak Paşa, Efes, Pamukkale, Troya, Dolmabahçe, Hattuşa) da oyuncu raya bağlı değildir: WASD
+  Eski rotalı oyunlarda (Ani, İshak Paşa, Efes, Pamukkale, Dolmabahçe, Hattuşa) da oyuncu raya bağlı değildir: WASD
   bakılan yöne yürütür, yolun çevresindeki koridorda serbestçe dolaşılır (`shared/route.ts`: `walkFree`, `freeStep`, `freePos`; genişlik
   oyuna göre 1,2–5 m). Kamera rotayı kendiliğinden izlemez. Galata'da kapılar hep açıktır, menüden istenen kata geçilir.
 - Dokunmatik: sol alttaki joystick yürür (rotalı eski oyunlarda dikey sürükleme), ekranın geri kalanında sürükleme bakar.
