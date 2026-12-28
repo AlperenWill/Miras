@@ -130,7 +130,7 @@ export default function DiyarbakirSurGame({ onExit }: { onExit: () => void }) {
           {!S.card && S.lens && aimT && <InteractPrompt icon={<ScrollText size={18} />} label={`Okunuyor: ${aimT.name}`} onClick={() => undefined} />}
           {!S.card && <Hint>{S.lens ? 'Kitabeyi artı işaretinin ortasında tut · B: dürbünü kapat' : <>Parıltılı ayrıntıya yürü · dürbünle kitabeleri ara<span className="hidden [@media(pointer:fine)]:inline"> · WASD: yürü · E: incele · B: dürbün · M: kroki</span></>}</Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} photo={PHOTOS[S.card.id]} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} photo={PHOTOS[S.card.id]} onClose={close} />}
         {!S.started && <StartSheet kicker="Diyarbakır · Sur ve Hevsel · UNESCO 2015" title="Bazalt Surların Kitabeleri"
           intro={<>Mardin Kapı'dan yola çık; surların üstüne tırman, Yedi Kardeş'in içine gir, Ulu Beden'e yürü, Hevsel Bahçeleri'ne ve On Gözlü Köprü'ye in. <b>{SPOTS.length} durağı</b> incele, <b>dürbünle {TARGETS.length} kitabe ve kabartmayı</b> bul.</>}
           controls={CONTROLS} note="Surların, sokakların ve anıtların yeri gerçek plandandır (© OpenStreetMap katkıcıları); Yedi Kardeş, Nur ve Ulu Beden kabartmaları gerçek fotoğraftan çıkarıldı. Evlerin çoğu ve yapı yükseklikleri temsilîdir." cta="Surlara yürü" ctaIcon={<Footprints size={18} />}
@@ -142,7 +142,6 @@ export default function DiyarbakirSurGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Spot) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

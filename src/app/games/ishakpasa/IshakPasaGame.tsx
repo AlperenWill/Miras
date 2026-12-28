@@ -38,7 +38,7 @@ const nav = { to: null as number | null, turn: 0, speed: 16 };
 const nextIdx = () => STOPS.findIndex((x) => x.s > live.s + 2), prevIdx = () => { for (let i = STOPS.length - 1; i >= 0; i--) if (STOPS[i].s < live.s - 2) return i; return -1; };
 
 export default function IshakPasaGame({ onExit }: { onExit: () => void }) {
-  if (!supportsWebGL) return <WikiFallback wiki="İshak Paşa Sarayı" alt="İshak Paşa Sarayı" items={STOPS} onExit={onExit} speak={(t) => audio.speak(t)} />;
+  if (!supportsWebGL) return <WikiFallback wiki="İshak Paşa Sarayı" alt="İshak Paşa Sarayı" items={STOPS} onExit={onExit} />;
   return <Game onExit={onExit} />;
 }
 function Game({ onExit }: { onExit: () => void }) {

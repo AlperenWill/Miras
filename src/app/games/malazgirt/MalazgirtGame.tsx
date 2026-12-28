@@ -126,7 +126,7 @@ export default function MalazgirtGame({ onExit }: { onExit: () => void }) {
           {!S.card && !S.panel && S.mode === 'walk' && !S.atArch && !S.atTable && S.board < 0 && !(S.atLine && allGot && !S.done) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && !S.panel && S.mode === 'walk' && <Hint>Yol boyunca kuzeye yürü · panolarda E · okçuluk alanı yolun doğusunda · kum masası merasim alanının batısında</Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
+        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Muş · Malazgirt · 26 Ağustos 1071" title="Zaman Çizelgesi"
           intro={<>Savaş alanı bugün bir tarihi millî park. Yol boyunca duran <b>beş panodaki olayları</b> topla ve yolun ucunda <b>tarih sırasına</b> diz. <b>Kum masasında</b> savaşın seyrini adım adım izle, <b>okçuluk alanında</b> üç hedefi vur.</>}
           controls={CONTROLS} note="Savaş sahnesi yoktur. Yolun uzunluğu, panoların yeri ve yapıların biçimi temsilîdir." cta="Yola çık" ctaIcon={<Footprints size={18} />}

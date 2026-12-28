@@ -112,7 +112,7 @@ export default function TuzlucaGame({ onExit }: { onExit: () => void }) {
           {!S.card && !S.breathing && !(S.seat && !S.nefes) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && !S.breathing && <Hint>Tünelden içeri gir · termometreyi izle · parıltılı ayrıntılarda E · en dipteki terapi salonunda banka otur</Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
+        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Iğdır · Tuzluca" title="Serin Nefes"
           intro={<>Sıcak ovadan <b>Tuz Dağı'nın</b> içine gir. Tuz galerilerinde dört ayrıntıyı bul; termometre içeri girdikçe düşer. En dipteki <b>terapi salonunda</b> banka otur ve nefes ritmini tuttur.</>}
           controls={CONTROLS} note="Galerilerin düzeni, ölçüleri ve dış sıcaklık temsilîdir. Oyun tıbbi bilgi vermez." cta="İçeri gir" ctaIcon={<Footprints size={18} />}

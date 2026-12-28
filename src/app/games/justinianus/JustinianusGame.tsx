@@ -120,7 +120,7 @@ export default function JustinianusGame({ onExit }: { onExit: () => void }) {
           {!S.card && !(S.nearGauge && S.phase !== 'run') && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Joystick ya da WASD ile yürü · E ile incele · ovadaki taşkın ölçeğinden taşkını başlat, köprüye çık<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.id === 'taskin' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={S.card.id === 'taskin' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Sakarya · Beşköprü · MS 562" title="Taş Kemerler"
           intro={<>Ovadan köprünün batı rampasına yürü; tabliyede dolaş, doğu yakaya in, kemerlere ve ayaklara yandan bak: <b>7 ayrıntıyı</b> incele. Ovadaki <b>taşkın ölçeğinden</b> taşkını başlat: su yükselmeden köprünün üstüne çık ve ahşap dubalı köprünün başına geleni izle.</>}
           controls={CONTROLS} note="Oyundaki köprü 152 m'dir; gerçek köprünün 365–430 m olduğu aktarılır. Taşkının yüksekliği ve dubalı köprü temsilîdir." cta="Köprüye yürü" ctaIcon={<Footprints size={18} />}
@@ -132,7 +132,6 @@ export default function JustinianusGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Card) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

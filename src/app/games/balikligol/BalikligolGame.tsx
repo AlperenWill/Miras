@@ -122,7 +122,7 @@ export default function BalikligolGame({ onExit }: { onExit: () => void }) {
           {!S.card && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Parıltılı noktaya yürü · suya bakınca yem at<span className="hidden [@media(pointer:fine)]:inline"> · WASD: yürü · E: incele · F: yem · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} photo={PHOTOS[S.card.id]} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} photo={PHOTOS[S.card.id]} onClose={close} />}
         {!S.started && <StartSheet kicker="Şanlıurfa · Halilürrahman Gölü" title="Balıklıgöl"
           intro={<>Gölün çevresinde yürü, sazanlara yem at, Rızvaniye Camii'ne ve medrese avlusuna gir, parktan Aynzeliha'ya in. <b>{SPOTS.length} durağı</b> incele.</>}
           controls={CONTROLS} note="Göllerin, camilerin ve yolların yeri gerçek plandandır (© OpenStreetMap katkıcıları); cephe ölçüleri fotoğraflardan okundu, yaklaşıktır. Çevredeki kent, kale ve Mevlid-i Halil Camii uzak görünümdür. Sazan: huykhoi2407, Urfa Adamı: verruapier (Sketchfab, CC BY 4.0)." cta="Göle yürü" ctaIcon={<Footprints size={18} />}
@@ -134,7 +134,6 @@ export default function BalikligolGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Spot) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

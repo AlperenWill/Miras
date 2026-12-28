@@ -157,7 +157,7 @@ export default function HasankeyfGame({ onExit }: { onExit: () => void }) {
           {!S.card && S.phase !== 'drive' && S.phase !== 'placed' && S.phase !== 'flooding' && !(S.phase === 'walk' && S.atDrive) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && !S.perde && S.phase !== 'flooding' && <Hint>{S.phase === 'drive' ? 'İleri/geri ve sağa/sola: joystick ya da WASD · yokuşta yavaş git · yoldan çıkma' : S.phase !== 'walk' ? 'Parkta dolaş · aşağıda Dicle vadisine bak · parıltılı ayrıntıda E' : <>Joystick ya da WASD ile yürü · parıltılı ayrıntıda E · türbenin yanındaki taşıyıcıda taşımayı başlat<span className="hidden [@media(pointer:fine)]:inline"> · M: kroki</span></>}</Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Batman · Hasankeyf · Dicle" title="Türbeyi Taşı"
           intro={<>Dicle kıyısında baraj öncesi Hasankeyf'i gez: köprü ayakları, karşıda El Rızk minaresi, kale kayalığı. Sonra <b>Zeynel Bey Türbesi'ni</b> tekerlekli platformla <b>Kültür Park'a taşı</b>; ardından baraj gölünün yükselişini izle.</>}
           controls={CONTROLS} note="Yerler, uzaklıklar ve göl kotu gerçek ölçekte; taşıma yolunun arası atlanır. Yapıların bir bölümünün boyutu ve evler temsilîdir. Uydu zemini: EOxCloudless (cloudless.eox.at), EOX IT Services GmbH, Copernicus Sentinel verisi 2016, CC BY 4.0 (renkleri değiştirildi). Yapı yerleri: © OpenStreetMap katkıcıları (ODbL)." cta="Kıyıya in" ctaIcon={<Footprints size={18} />}
@@ -169,7 +169,6 @@ export default function HasankeyfGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Card) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

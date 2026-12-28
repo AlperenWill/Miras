@@ -125,7 +125,7 @@ export default function VizeAyasofyaGame({ onExit }: { onExit: () => void }) {
           {!S.card && !(S.nearCompass && !S.qibla) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Joystick ya da WASD ile yürü · E ile incele · kubbenin altındaki pusulayla kıbleyi bul<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.id === 'kible' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={S.card.id === 'kible' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Kırklareli · Vize · Bizye" title="Bizye'nin Katedrali"
           intro={<>Yamaçtaki yoldan kiliseye yürü; narteksten gir, sütunların arasında ve çokgen kasnaklı kubbenin altında dolaş: <b>6 ayrıntıyı</b> incele. Kilise 15. yüzyılda camiye çevrildi: kubbenin altındaki <b>pusulayla kıbleyi bul</b>, mihrabın ve safların nereye kurulduğunu gör.</>}
           controls={CONTROLS} note="Ölçüler, sütun ve galeri düzeni temsilîdir; yapının tarihi bilim insanlarınca tartışılır." cta="Kiliseye yürü" ctaIcon={<Footprints size={18} />}
@@ -157,7 +157,6 @@ function CompassHud() {
     </div>
   );
 }
-function speakAgain(s: Card) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

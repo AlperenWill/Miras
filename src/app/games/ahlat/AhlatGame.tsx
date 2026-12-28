@@ -117,7 +117,7 @@ export default function AhlatGame({ onExit }: { onExit: () => void }) {
           {!S.card && !S.book && !S.rubbing && !S.stele && !(allRubbed && !S.usta) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && !S.book && <Hint>Joystick ya da WASD ile yürü · süslü şahideyi bul, önünde E ile motifi kâğıda çıkar<span className="hidden [@media(pointer:fine)]:inline"> · B: defter · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
+        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Bitlis · Ahlat · UNESCO Geçici Listesi" title="Taştaki İmza"
           intro={<>8.000'i aşkın mezar taşının arasında dolaş. <b>Dört süslü şahidenin</b> motifini kâğıda çıkar: ejder, palmet, kandil, geometrik geçme. Sonra defterindeki <b>usta imzalarını</b> karşılaştır, aynı ustanın iki taşını bul.</>}
           controls={CONTROLS} note="Mezarların yerleşimi, motif çizimleri ve usta imzaları temsilîdir." cta="Mezarlığa gir" ctaIcon={<Footprints size={18} />}

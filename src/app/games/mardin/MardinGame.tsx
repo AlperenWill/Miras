@@ -111,7 +111,7 @@ export default function MardinGame({ onExit }: { onExit: () => void }) {
           {!S.card && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Joystick ya da WASD ile yürü · merdivenlerden dama tırman · parıltılı ayrıntıda E<span className="hidden [@media(pointer:fine)]:inline"> · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Mardin · Zinciriye Medresesi · 1385" title="Damdan Dama"
           intro={<>Caddeden başla: abbaranın altından ev damına, oradan medresenin sokağına çık. Taç kapıdan gir, avluyu ve odaları gez, iç merdivenlerden dama tırman. <b>5 dam</b> yüksel, <b>8 ayrıntıyı</b> incele.</>}
           controls={CONTROLS} note="Medrese yayımlanmış kat planlarına göre kuruldu; yükseklikler fotoğraftan kestirildi, aşağıdaki ev, sokak ve abbara temsilîdir. Arazi gerçek yükseklik verisidir. Aşağı kent gerçek Mardin’in drone taraması (Büyükşehir Mühendislik & Harita, Emrullah Güçlü), ahşap kapılar gerçek bir kapının taramasıdır (bünyaminyakut): Sketchfab, CC BY 4.0. Uydu zemini: EOxCloudless (cloudless.eox.at), EOX IT Services GmbH, Copernicus Sentinel verisi 2016, CC BY 4.0 (renkleri değiştirildi)." cta="Tırmanmaya başla" ctaIcon={<Footprints size={18} />}
@@ -123,7 +123,6 @@ export default function MardinGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Spot) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

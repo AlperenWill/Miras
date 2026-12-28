@@ -160,7 +160,7 @@ function Game({ onExit }: { onExit: () => void }) {
       )}
 
       <TopRow onExit={() => { document.exitPointerLock?.(); onExit(); }} objective={started ? <Objective icon={<Eye size={15} />} label={`Medusa ${medusaSeen}/2 · Keşif`} done={seen.length} total={POIS.length} /> : undefined}
-        right={<GameMenu tts={false} onPause={setSettings} help={<Controls items={CONTROLS} />} onExit={() => { document.exitPointerLock?.(); onExit(); }} />} />
+        right={<GameMenu onPause={setSettings} help={<Controls items={CONTROLS} />} onExit={() => { document.exitPointerLock?.(); onExit(); }} />} />
 
       <InfoPanel poi={card} inspecting={!!inspect} onClose={closeCard} />
       {inspect && <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_180px_60px_rgba(0,0,0,.85)]" />}
@@ -291,7 +291,6 @@ function Fallback({ onExit }: { onExit: () => void }) {
         <p className="text-xs text-white/60">Bu cihazda 3D desteklenmiyor · Fotoğraf: Vikipedi / Wikimedia Commons</p>
         <h2 className="mt-1 text-lg font-bold">{p.name}</h2><p className="mt-1 text-sm">{p.text}</p>
         <div className="mt-3 flex gap-2">
-          <button onClick={() => cisternAudio.speak(p.text)} className="h-10 rounded-lg bg-white/15 px-3 text-sm">Dinle</button>
           <button onClick={() => setI((i + 1) % POIS.length)} className="h-10 rounded-lg bg-orange-500 px-4 text-sm font-semibold">Sonraki</button>
         </div>
       </div>
