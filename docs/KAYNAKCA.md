@@ -160,6 +160,9 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [haberturk.com — turkiye nin dunya mirasi viii 2887897](https://www.haberturk.com/turkiye-nin-dunya-mirasi-viii-2887897)
 - [islamveihsan.com — mimar sinanin ustalik eseri selimiye](https://www.islamveihsan.com/mimar-sinanin-ustalik-eseri-selimiye.html)
 - [Vikipedi (TR) — Selimiye Camii](https://tr.wikipedia.org/wiki/Selimiye_Camii)
+- [TDV İslâm Ansiklopedisi — Selimiye Camii ve Külliyesi](https://islamansiklopedisi.org.tr/selimiye-camii-ve-kulliyesi--edirne)
+- [Discover Islamic Art — Selimiye Camii](https://islamicart.museumwnf.org/database_item.php?id=monument;isl;tr;mon01;23;tr)
+- [meric.gov.tr — Selimiye Camii](https://www.meric.gov.tr/selimiye-camii)
 
 ### Topkapı Sarayı (İstanbul)
 
@@ -287,6 +290,13 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [Vikipedi (EN) — Ephesus](https://en.wikipedia.org/wiki/Ephesus)
 - [Vikipedi (EN) — Library of Celsus](https://en.wikipedia.org/wiki/Library_of_Celsus)
 - [Vikipedi (TR) — Efes](https://tr.wikipedia.org/wiki/Efes)
+- [Wikimedia Commons — Ephesos overall plan](https://commons.wikimedia.org/wiki/File:Ephesos_overall_plan.svg)
+- [d-nb.info — Celsus Kütüphanesi'nin ölçüleri](https://d-nb.info/1123430799/34)
+- [ephesustoursbylocals.com — Curetes Street](https://www.ephesustoursbylocals.com/attractions/curetes-street/)
+- [ephesustoursbylocals.com — Hercules Gate](https://www.ephesustoursbylocals.com/attractions/hercules-gate/)
+- [ephesustoursbylocals.com — Marble Street](https://www.ephesustoursbylocals.com/attractions/marble-street/)
+- [ephesustoursbylocals.com — Baths of Scholastica](https://www.ephesustoursbylocals.com/attractions/baths-of-scholastica/)
+- [OpenStreetMap katkıcıları — yapı ve yol çizgileri](https://www.openstreetmap.org/copyright)
 
 ### Germiyan Sokağı (Kütahya)
 
