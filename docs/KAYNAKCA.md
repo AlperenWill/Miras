@@ -174,6 +174,15 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 - [Vikipedi (EN) — Troy](https://en.wikipedia.org/wiki/Troy)
 - [Vikipedi (TR) — Truva](https://tr.wikipedia.org/wiki/Truva)
+- [commons.wikimedia.org — Plan Troy-Hisarlik](https://commons.wikimedia.org/wiki/File:Plan_Troy-Hisarlik-en.svg)
+- [sites.dartmouth.edu — Troy VI](https://sites.dartmouth.edu/aegean-prehistory/lessons/lesson-23-narrative/)
+- [sites.dartmouth.edu — The Early Bronze Age, Troy](https://sites.dartmouth.edu/aegean-prehistory/lessons/lesson-7-narrative/)
+- [kulturelcisi.com — kale yönetim merkezi](https://kulturelcisi.com/6-kale-yonetim-merkezi/)
+- [kulturelcisi.com — Schliemann yarması](https://kulturelcisi.com/7-schliemann-yarmasi/)
+- [kulturelcisi.com — rampa](https://kulturelcisi.com/8-rampa/)
+- [kulturelcisi.com — kutsal alan](https://kulturelcisi.com/10-kutsal-alan/)
+- [kulturelcisi.com — odeon ve bouleuterion](https://kulturelcisi.com/11-odeon-bouleterion/)
+- [kulturelcisi.com — güney kapısı](https://kulturelcisi.com/12-guney-kapisi/)
 
 ### Vize Küçük Ayasofya (Kırklareli)
 

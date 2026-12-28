@@ -54,6 +54,7 @@ export const YERLER: Record<string, ComponentType> = {
   'hattusa': oyun(() => import('../games/hattusa/yer'), 'Hattuşa’ya gidiliyor…'),
   'gobeklitepe': oyun(() => import('../games/gobeklitepe/yer'), 'Göbeklitepe yükleniyor…'),
   'aizanoi': oyun(() => import('../games/aizanoi/yer'), 'Aizanoi yükleniyor…'),
+  'troya': oyun(() => import('../games/troya/yer'), 'Troya yükleniyor…'),
   'dara': oyun(() => import('../games/dara/yer'), 'Dara yükleniyor…'),
   'aydintepe': oyun(() => import('../games/aydintepe/yer'), 'Aydıntepe Yeraltı Şehri yükleniyor…'),
 };
