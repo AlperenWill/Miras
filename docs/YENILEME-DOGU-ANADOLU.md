@@ -15,3 +15,13 @@ Tarih: 30.12.2026. İlk tur üç yerdir; bölgenin kalanı aşağıda. Oyunlar e
 ## Kalanlar
 
 İshak Paşa Sarayı, Şeytan Kalesi, Yüzen Adalar, Ahlat Mezarlığı, Çifte Minareli Medrese, Ani, Tuzluca Tuz Mağaraları, Arslantepe, Malazgirt, Munzur Vadisi, Akdamar.
+
+## Nerede kaldık
+
+Bu dal, Harput pişmeden birleştirilmemeli: eski oyun kaldırıldı, `public/yer/harput/` henüz yok.
+
+1. Harput'u pişir (`docs/YER-MOTORU.md`, kimlik `harput`). Model hazır; son yürüme denetiminde dokuz durağa da ulaşılıyor. `arazi.glb` büyük çıkarsa (önizlemede yaklaşık 16 MB) modeldeki `ARAZI` içinde `n` küçültülür.
+2. Harput'un duraklarına oyunda bak. Mama Hatun'da `halka` ve `mezar` bakış noktaları indirildi, yeniden bakılmadı.
+3. Mama Hatun ve Harput telefonda, üç yer de VR'da kısaca denenecek (VR henüz hiçbirinde doğrulanmadı).
+4. `npx tsc --noEmit -p .`, `npx vitest run`, `npx vite build`. Son hâlde testlerin tamamı ve derleme çalıştırılmadı.
+5. Yeni PR aç (149 birleştirildi).
