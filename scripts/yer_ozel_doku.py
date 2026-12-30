@@ -422,6 +422,18 @@ def aizanoi():
         x0 > 60 and d.line((x0 - 20, 20, x0 - 20, H - 20), fill=(150, 136, 114), width=3)
     bitir('ferman', im, W, H, .05, .1, 88)
     mozaik_zemin('mozaik', 1536, 1228, 31, ana=('#e4dcca', '#8a3e30', '#3a4d58', '#a98a50', '#36322d'), desen='daire', delik=.2)
+def didyma():
+    """İç avlu duvarına kazınmış yapı çizimleri: ince cetvel çizgileri, sütun gövdesinin eğrisi, kaide profili. Çizimler temsilîdir"""
+    from scipy.ndimage import gaussian_filter as gf
+    W, H = 1600, 640; m = Image.new('L', (W * 2, H * 2), 0); d = ImageDraw.Draw(m); c = lambda *p, w=5: d.line([(x * 2, y * 2) for x, y in p], fill=255, width=w)
+    for i in range(17): c((90, 70 + i * 30), (980, 70 + i * 30), w=3)
+    c((90, 40), (90, 590)); c((980, 40), (980, 590)); P = [(90 + 890 * t, 330 - 200 * (1 - .16 * t - .05 * sin(pi * t))) for t in np.linspace(0, 1, 60)]; c(*P); c(*[(x, 660 - y) for x, y in P]); c((90, 330), (980, 330), w=4)
+    for R in (150, 118, 60): c(*[(1240 + R * cos(a), 300 + R * sin(a)) for a in np.linspace(0, 2 * pi, 120)])
+    for k in range(24): a = 2 * pi * k / 24; c((1240 + 118 * cos(a), 300 + 118 * sin(a)), (1240 + 150 * cos(a), 300 + 150 * sin(a)), w=3)
+    c((1240, 110), (1240, 500), w=3); c((1050, 300), (1430, 300), w=3); c((1090, 540), (1540, 540)); c((1090, 540), (1110, 505), (1090, 480), (1130, 470)); c((1470, 60), (1540, 60), (1540, 430), (1470, 430), (1470, 60), w=4)
+    g = gf(np.asarray(m.resize((W, H), Image.LANCZOS), np.float32) / 255, .8); n = np.asarray(Image.fromarray(fbm(512, 512, 7, 4, 31, .6).astype(np.float32)).resize((W, H))); r = np.random.default_rng(5); a = np.array([.79, .75, .67], np.float32)[None, None] * (1 + .05 * n + r.normal(0, .02, (H, W)))[..., None]
+    y, x = np.mgrid[0:H, 0:W]; ek = np.minimum(np.abs(y % 320 - 160 + 160), 9e9); der = ((y % 320 < 2) | ((x + (y // 320) * 270) % 540 < 2))[..., None]; a = np.where(der, a * .6, a); s_ = np.roll(g, 2, 0); a = a * (1 - .5 * np.clip(g, 0, 1) * np.clip(.65 + .5 * n, .25, 1))[..., None] + .07 * np.clip(s_ - g, 0, 1)[..., None]
+    Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/cizim.webp', quality=88, method=5); print('cizim', W, H)
 def efes():
     """Yamaç evler ve stoa için geometrik mozaik, aslan figürlü mozaik, Mermer Cadde'deki kazıma ayak izi. Çizimler temsilîdir"""
     mozaik_zemin('mozaik', 1920, 1536, 41, ana=('#e6dfcf', '#6d3a30', '#33424c', '#a98a58', '#2f2c2a'), desen='yildiz', delik=.1)

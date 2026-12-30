@@ -22,7 +22,6 @@ const NemrutPage = lazy(() => import('./pages/NemrutPage'));
 const KapalicarsiPage = lazy(() => import('./pages/KapalicarsiPage'));
 const DolmabahcePage = lazy(() => import('./pages/DolmabahcePage'));
 const KapadokyaPage = lazy(() => import('./pages/KapadokyaPage'));
-const PamukkalePage = lazy(() => import('./pages/PamukkalePage'));
 const CumalikizikPage = lazy(() => import('./pages/CumalikizikPage'));
 const SeytanPage = lazy(() => import('./pages/SeytanPage'));
 const MunzurPage = lazy(() => import('./pages/MunzurPage'));
@@ -64,6 +63,12 @@ const Loading = () => (
   </div>
 );
 
+/** Yeniden yapılan Ege oyunlarının eski adresleri: kayıtlı bağlantılar yeni oyuna gider */
+const ESKI: Record<string, string> = {
+  'oyun/pamukkale': 'hierapolis', 'germiyan-sokagi': 'germiyan-sokagi', afrodisias: 'afrodisias', didyma: 'didyma', kusadasi: 'kusadasi-guvercinada', bergama: 'bergama',
+  smyrna: 'izmir-agora', alacati: 'alacati', aigai: 'aigai', bodrum: 'bodrum-kalesi', myndos: 'myndos', 'usak-ataturk-evi': 'usak-ataturk-evi',
+};
+
 export default function App() {
   return (
     <Suspense fallback={<Loading />}>
@@ -81,7 +86,7 @@ export default function App() {
           <Route path="oyun/kapalicarsi" element={<KapalicarsiPage />} />
           <Route path="oyun/dolmabahce" element={<DolmabahcePage />} />
           <Route path="oyun/kapadokya" element={<KapadokyaPage />} />
-          <Route path="oyun/pamukkale" element={<PamukkalePage />} />
+          {Object.entries(ESKI).map(([yol, id]) => <Route key={yol} path={yol} element={<Navigate to={`/oyun/${id}`} replace />} />)}
           <Route path="oyun/cumalikizik" element={<CumalikizikPage />} />
           <Route path="oyun/seytan-kalesi" element={<SeytanPage />} />
           <Route path="oyun/munzur" element={<MunzurPage />} />
