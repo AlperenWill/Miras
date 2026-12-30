@@ -834,6 +834,15 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [milligazete.com.tr — belek ile ozdeslesen harput](https://www.milligazete.com.tr/belek-ile-ozdeslesen-harput)
 - [ntv.com.tr](https://www.ntv.com.tr/turkiye/elazigdaki-ulu-caminin-minaresi-864-yildir-depremlere-meydan-okuyor,g_-wI1-XrEWSTWsdeEjP8w)
 - [Vikipedi (TR) — Harput](https://tr.wikipedia.org/wiki/Harput)
+- [Elazığ İl Kültür ve Turizm Müdürlüğü: Harput](https://elazig.ktb.gov.tr/TR-187349/harput.html)
+- [Ertuğrul Danık: Harput Kalesi araştırması](http://kulturvarliklari.gov.tr/sempozyum_pdf/arastirmalar/18_arastirma_1.pdf)
+- [TDV İslâm Ansiklopedisi: Harput Ulucamii](https://islamansiklopedisi.org.tr/ulucami#25-harput-ulucamii)
+- [Vikipedi: Harput Kalesi](https://tr.wikipedia.org/wiki/Harput_Kalesi)
+- [Anadolu Ajansı: Urartu su sarnıcı](https://www.aa.com.tr/tr/kultur/elazigda-restore-edilen-yaklasik-2-bin-800-yillik-su-sarnici-turizme-kazandirildi/3309378); derinlik için kaynaklar çelişiyor (33 ve 36 metre).
+- [Anadolu Ajansı: saray mutfağı](https://www.aa.com.tr/tr/kultur/harput-kalesinde-yaklasik-1000-yillik-oldugu-dusunulen-saray-mutfagi-bulundu/2974164)
+- [Habertürk: açık hava sunak alanı](https://haberturk.com/harput-kalesi-nde-2-bin-700-yillik-acik-hava-sunak-alani-bulundu-2145670)
+- [Fırat'ı Keşfet: Harput Ulu Cami](https://firatikesfet.com/tr/detail/elazig/harput-ulu-cami): minarenin eğimi.
+- Sur çizgisi: [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıcıları (ODbL).
 
 ### Malazgirt Meydan Muharebesi Tarihi Millî Parkı (Muş)
 
@@ -854,14 +863,16 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [kureansiklopedi.com — mama hatun kulliyesi](https://kureansiklopedi.com/tr/detay/mama-hatun-kulliyesi)
 - [ntv.com.tr — galeri erzincandaki mama hatun kulliyesi restore edildi,5w2yNWNNI06CaTlGwF99OA](https://www.ntv.com.tr/seyahat/galeri-erzincandaki-mama-hatun-kulliyesi-restore-edildi,5w2yNWNNI06CaTlGwF99OA)
 - [Vikipedi (TR) — Mama Hatun](https://tr.wikipedia.org/wiki/Mama_Hatun)
+- [Suut Kemal Yetkin: Mama Hatun Türbesi](https://isamveri.org/pdfdrg/D00148/1956_1/1956_1_YETKINSK.pdf): ölçüler.
+- [Sanatın Yolculuğu: türbe planı](https://sanatinyolculugu.com/tercan-mama-hatun-turbesi) ve [kervansaray planı](https://sanatinyolculugu.com/tercan-mama-hatun-kervansarayi)
+- [Türkiye Turizm Ansiklopedisi: Mama Hatun Külliyesi](https://turkiyeturizmansiklopedisi.com/mama-hatun-kulliyesi)
 
-### Meydan Medresesi (Hakkari)
+### Meydan Medresesi (Hakkâri)
 
-- [hjuoz.uoz.edu.krd — index.php/hum/article/view/1836](https://hjuoz.uoz.edu.krd/index.php/hum/article/view/1836)
-- [dailysabah.com — history for posterity archive museum to be opened in hakkaris meydan madrasah](https://www.dailysabah.com/arts/events/history-for-posterity-archive-museum-to-be-opened-in-hakkaris-meydan-madrasah)
-- [haberturk.com — 35154819 hakkaride 464 yillik tarihi medrese yeniden ayaga kaldiriliyor](https://www.haberturk.com/hakkari-haberleri/35154819-hakkaride-464-yillik-tarihi-medrese-yeniden-ayaga-kaldiriliyor)
-- [trthaber.com — uc asirlik medrese yeni yuzuyle ziyaretcilerini agirliyor 425990](https://www.trthaber.com/haber/kultur-sanat/uc-asirlik-medrese-yeni-yuzuyle-ziyaretcilerini-agirliyor-425990.html)
-- [Vikipedi (TR) — Hakkâri](https://tr.wikipedia.org/wiki/Hakk%C3%A2ri)
+- [Mehmet Top: Hakkâri medreseleri (2014)](https://isamveri.org/pdfdrg/D227977/2014/2014_TOPM.pdf): tarih, ölçü, kitabe, kullanım geçmişi.
+- [Mehmet Top: Hakkâri yüzey araştırması (1998)](https://ukaas.ktb.gov.tr/Eklenti/130221,17arastirma1pdf.pdf): üst kat planı.
+- [Kültür Portalı: Meydan Medresesi](https://www.kulturportali.gov.tr/turkiye/hakkari/gezilecekyer/meydan-medresesi)
+- [Anadolu Ajansı: Tarihi medrese müze oldu](https://www.aa.com.tr/tr/kultur/hakkarideki-tarihi-medrese-muze-olarak-turizme-hizmet-ediyor/2629070)
 
 ### Munzur Vadisi ve Gözeleri (Tunceli)
 

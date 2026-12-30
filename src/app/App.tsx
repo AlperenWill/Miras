@@ -37,12 +37,9 @@ const OylumPage = lazy(() => import('./pages/OylumPage'));
 const ArslantepePage = lazy(() => import('./pages/ArslantepePage'));
 const AhlatPage = lazy(() => import('./pages/AhlatPage'));
 const CifteMinareliPage = lazy(() => import('./pages/CifteMinareliPage'));
-const MamaHatunPage = lazy(() => import('./pages/MamaHatunPage'));
-const HarputPage = lazy(() => import('./pages/HarputPage'));
 const MalazgirtPage = lazy(() => import('./pages/MalazgirtPage'));
 const TuzlucaPage = lazy(() => import('./pages/TuzlucaPage'));
 const ZeugmaPage = lazy(() => import('./pages/ZeugmaPage'));
-const MeydanMedresePage = lazy(() => import('./pages/MeydanMedresePage'));
 const GaziantepKalePage = lazy(() => import('./pages/GaziantepKalePage'));
 const KyzikosPage = lazy(() => import('./pages/KyzikosPage'));
 const SekaPage = lazy(() => import('./pages/SekaPage'));
@@ -102,12 +99,9 @@ export default function App() {
           <Route path="oyun/arslantepe" element={<ArslantepePage />} />
           <Route path="oyun/ahlat" element={<AhlatPage />} />
           <Route path="oyun/cifte-minareli" element={<CifteMinareliPage />} />
-          <Route path="oyun/mama-hatun" element={<MamaHatunPage />} />
-          <Route path="oyun/harput" element={<HarputPage />} />
           <Route path="oyun/malazgirt" element={<MalazgirtPage />} />
           <Route path="oyun/tuzluca" element={<TuzlucaPage />} />
           <Route path="oyun/zeugma" element={<ZeugmaPage />} />
-          <Route path="oyun/meydan-medrese" element={<MeydanMedresePage />} />
           <Route path="oyun/gaziantep-kalesi" element={<GaziantepKalePage />} />
           <Route path="oyun/kyzikos" element={<KyzikosPage />} />
           <Route path="oyun/seka" element={<SekaPage />} />

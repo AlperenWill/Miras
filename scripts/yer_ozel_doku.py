@@ -801,4 +801,75 @@ def hatay_muze():
     from scipy.spatial import cKDTree
     W = 1024; r = np.random.default_rng(5); K = 26; g = (np.stack(np.meshgrid(np.arange(K), np.arange(K)), -1).reshape(-1, 2) + .5 + r.uniform(-.34, .34, (K * K, 2))) * W / K; Q = np.concatenate([g + (a * W, b * W) for a in (-1, 0, 1) for b in (-1, 0, 1)]); gy, gx = np.mgrid[0:W, 0:W]; D, I = cKDTree(Q).query(np.stack([gx, gy], -1).reshape(-1, 2), 2); e = ((D[:, 1] - D[:, 0]) / 22).reshape(W, W); k = np.clip(e * 1.5, 0, 1) ** .55; id_ = (I[:, 0] % (K * K)).reshape(W, W); dx = (gx - Q[I[:, 0], 0].reshape(W, W)) / 22; dy = (gy - Q[I[:, 0], 1].reshape(W, W)) / 22; T = np.array([[.62, .55, .44], [.52, .47, .39], [.70, .64, .53], [.45, .42, .37], [.58, .48, .37]])[r.integers(0, 5, K * K)] * r.uniform(.88, 1.1, (K * K, 1))
     c = T[id_] * (1 - .16 * (dx * .5 + dy * .8))[..., None] * k[..., None] + np.array([.40, .35, .28]) * (1 - k)[..., None]; bitir('d-cakiltas', Image.fromarray((np.clip(c * r.normal(1, .03, (W, W, 1)), 0, 1) * 255).astype(np.uint8)), 1024, 1024, 0, .0, 86)
+def meydan_medrese():
+    # Avlunun koyu kahve taşı: kalın beyaz derz (2,4 m döşenir), kemer taşı, cephenin boz ve aşı renkli taşları
+    def tas(ad, m, sira, renkler, derz, dk, tohum, pay=.09, W=1024, boy=(.3, .62), puruz=.1):
+        r = np.random.default_rng(tohum); im = Image.new('RGB', (W, W), derz); d = ImageDraw.Draw(im); H = W / sira
+        for j in range(sira):
+            t = r.uniform(*boy, 12) * W / m; t = t[:max(3, int(np.searchsorted(np.cumsum(t), W)))]; t = t / t.sum() * W; x = np.r_[0, np.cumsum(t)] + r.uniform(0, W)
+            for a, b in zip(x, x[1:]):
+                h_ = renkler[int(r.integers(len(renkler)))]; c = np.array([int(h_[i:i + 2], 16) for i in (1, 3, 5)]) * (1 + r.uniform(-pay, pay)); e = lambda: r.uniform(-1.5, 1.5) * W / 1024
+                for k in (0, -W, -2 * W): d.polygon([(a + k + dk + e(), j * H + dk + e()), (b + k - dk + e(), j * H + dk + e()), (b + k - dk + e(), (j + 1) * H - dk + e()), (a + k + dk + e(), (j + 1) * H - dk + e())], fill=tuple(int(v) for v in np.clip(c, 0, 255)))
+        a = np.asarray(im.filter(ImageFilter.GaussianBlur(1.1)), np.float32) / 255; n = fbm(W, W, 24, 24, 5, .65)[..., None]; q = fbm(W, W, 90, 90, 3, .6)[..., None]; bitir(ad, Image.fromarray((np.clip(a * (1 + puruz * n + puruz * q), 0, 1) * 255).astype(np.uint8)), W, W, 0, .04)
+    tas('d-derz', 2.4, 8, ('#80604f', '#6f5349', '#614a44', '#8d6a58', '#75594f'), '#e4ddd2', 6, 3)
+    tas('d-cephe', 3.2, 10, ('#857a6e', '#7b7269', '#8f8274', '#746d66', '#978a78'), '#b3a58d', 3.2, 5)
+    tas('d-cepheok', 3.2, 10, ('#b8935f', '#c09a68', '#ad8a5a', '#b48d62'), '#cdb58d', 3.2, 6, .06)
+    r = np.random.default_rng(2); W = 1024; im = Image.new('RGB', (W, 512), '#e4ddd2'); d = ImageDraw.Draw(im)
+    for i in range(4): c = np.array([(128, 96, 79), (111, 83, 73), (138, 104, 88), (100, 78, 70)][i]); d.rectangle([i * 256 + 15, 18, i * 256 + 241, 512], fill=tuple(int(v) for v in c))
+    a = np.asarray(im, np.float32) / 255 * (1 + .1 * fbm(W, 512, 24, 12, 5, .65)[..., None]) if fbm(W, 512, 4, 4, 2, .5).shape == (512, W) else np.asarray(im, np.float32) / 255; im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)); bitir('d-kemertasi', im.crop((0, 0, 256, 512)).resize((256, 256)), 256, 256, 0, .02)
+    # Meydandaki ters lale (ağlayan gelin): yeşil taş zeminde pembe çiçekler
+    N = 2048; im = Image.new('RGB', (N, N), '#93a58b'); d = ImageDraw.Draw(im); P1, P2, Y1, Y2 = '#c98a86', '#b06f70', '#5f7a55', '#4f6a49'
+    cv = lambda P, n=40: [tuple(sum(math.comb(len(P) - 1, k) * (1 - t) ** (len(P) - 1 - k) * t ** k * np.array(p, float) for k, p in enumerate(P))) for t in np.linspace(0, 1, n)]
+    d.line(cv([(1024, 1900), (1010, 1300), (1024, 560)]), fill=Y2, width=46)
+    for s in (-1, 1):
+        for y, l in ((1700, 520), (1500, 460), (1300, 380)): u = (1024 + s * l, y - 420); d.polygon(cv([(1024, y), (1024 + s * l * .2, y - 330), u]) + cv([u, (1024 + s * l * .75, y - 40), (1024, y)]), fill=Y1); d.line(cv([(1024, y), (1024 + s * l * .5, y - 190), u]), fill=Y2, width=10)
+        for l, a, y in ((330, 260, 700), (620, 250, 820)):
+            x = 1024 + s * l; d.line(cv([(1024, 600), (1024 + s * l * .6, 470), (x, y - 40)]), fill=Y2, width=26); d.pieslice([x - 34, y - 66, x + 34, y + 14], 180, 360, fill=Y2)
+            for k, c in ((-1, P2), (1, P2), (0, P1)): w = 78; X_ = x + k * 62; d.polygon(cv([(x, y - 50), (X_ - w * 1.1, y + 20), (X_ - w * .75 + k * 26, y + a * .75), (X_ + k * 30, y + a)]) + cv([(X_ + k * 30, y + a), (X_ + w * .75 + k * 26, y + a * .75), (X_ + w * 1.1, y + 20), (x, y - 50)]), fill=c)
+    for i in range(9): a = pi + pi * (i + .5) / 9; u = (1024 + 330 * cos(a), 560 + 330 * sin(a) * .95); v = np.array([-sin(a), cos(a)]) * 34; m = (1024 + 170 * cos(a), 560 + 170 * sin(a)); d.polygon([(1024, 560), (m[0] + v[0], m[1] + v[1]), u, (m[0] - v[0], m[1] - v[1])], fill=Y1 if i % 2 else Y2)
+    d.rectangle([24, 24, N - 24, N - 24], outline='#c9a79c', width=40)
+    for i in range(1, 16): d.line([(i * N / 16, 0), (i * N / 16, N)], fill='#7d8c76', width=4); d.line([(0, i * N / 16), (N, i * N / 16)], fill='#7d8c76', width=4)
+    bitir('lale', im, 1024, 1024, .05, .06)
+    # Mezar taşları ve kitabe: kabartma yazıyı andıran satırlar. Metin okunmaz
+    def kabartma(ad, W, H, ciz, renk):
+        im = Image.new('L', (W, H), 120); d = ImageDraw.Draw(im); ciz(d); a = np.asarray(im.filter(ImageFilter.GaussianBlur(2.2)), np.float32) / 120; gy, gx = np.gradient(a); a = (.72 + .28 * a - 4 * gy - 2.4 * gx)[..., None]; n = np.asarray(Image.fromarray(fbm(512, 512, 6, 9, 6, .6).astype(np.float32)).resize((W, H)))[..., None]; bitir(ad, Image.fromarray((np.clip(a * (1 + .1 * n) * np.array([int(renk[i:i + 2], 16) / 255 for i in (1, 3, 5)]), 0, 1) * 255).astype(np.uint8)), W, H, 0, .05)
+    def satir(d, x0, x1, y, h, r, k):
+        x = x1
+        while x > x0 + h * .5:
+            w = r.uniform(.45, 1.1) * h; t = int(r.integers(0, 4)); x -= w
+            if x < x0: break
+            if t == 0: d.line([(x + w * .5, y - h * .8), (x + w * .5, y)], fill=200, width=k)
+            elif t == 1: d.arc([x, y - h * .55, x + w, y + h * .15], 0, 180, fill=200, width=k); d.ellipse([x + w * .4, y - h * .6, x + w * .4 + k * 1.3, y - h * .6 + k * 1.3], fill=200)
+            elif t == 2: d.line([(x, y), (x + w, y), (x + w * .85, y - h * .45)], fill=200, width=k)
+            else: d.ellipse([x + w * .3, y - h * .45, x + w * .85, y], outline=200, width=k); d.line([(x, y), (x + w * .5, y)], fill=200, width=k)
+    def s0(d):
+        r = np.random.default_rng(4); d.rectangle([40, 40, 472, 1240], outline=190, width=14)
+        for j in range(5): y = 420 + j * 170; d.line([(60, y + 50), (452, y + 50)], fill=190, width=8); satir(d, 70, 440, y + 10, 100, r, 13)
+        d.ellipse([176, 130, 336, 290], outline=200, width=14); [d.line([(256, 210), (256 + 70 * cos(a), 210 + 70 * sin(a))], fill=200, width=12) for a in np.arange(8) * pi / 4]
+    def s1(d):
+        d.rectangle([40, 40, 472, 1240], outline=190, width=14); d.line([(256, 1180), (256, 420)], fill=200, width=18)
+        for y in (560, 760, 960):
+            for s in (-1, 1): d.line([(256, y + 90), (256 + s * 90, y + 20), (256 + s * 120, y - 40)], fill=200, width=13, joint='curve'); d.polygon([(256 + s * 85, y - 40), (256 + s * 155, y - 40), (256 + s * 120, y - 120)], fill=200)
+        d.polygon([(186, 430), (326, 430), (316, 300), (286, 360), (256, 270), (226, 360), (196, 300)], fill=205)
+    kabartma('sahide0', 512, 1280, s0, '#8f9482'); kabartma('sahide1', 512, 1280, s1, '#8b907f')
+    def kt(d):
+        r = np.random.default_rng(9); d.rectangle([14, 14, 1010, 326], outline=200, width=12)
+        for j in range(2): satir(d, 40, 985, 140 + j * 140, 105, r, 13)
+        d.line([(24, 170), (1000, 170)], fill=195, width=8)
+    kabartma('kitabe', 1024, 340, kt, '#d9cfba')
+def mama_hatun():
+    # taç kapı bordürleri: dört dikey şerit, her biri 40 cm (sekizgen düğüm, yatık altıgen, çift örgü, kıvrık dal); 1.6 × 1.6 m, düşeyde yinelenir. Desenlerin türü yayınlardan, çizimi temsilîdir
+    B_ = []; n = lambda a, b, r, h=.05: B_.append((a[0] - .8, a[1], b[0] - .8, b[1], r, r, h))
+    for a, b, c in sekizli(.2, .4, 1.6)[2]:
+        for u, v in ((a, b), (b, c)):
+            if -.01 < u[0] < .41 and -.01 < v[0] < .41: n(u, v, .013)
+    for i in range(-1, 9):
+        y = i * .2; P = [(.44, y + .1), (.53, y + .02), (.67, y + .02), (.76, y + .1), (.67, y + .18), (.53, y + .18)]; [n(p, q, .013) for p, q in zip(P, P[1:] + P[:1])]; n((.6, y + .02), (.6, y - .02), .013); n((.53, y + .1), (.67, y + .1), .02)
+    for s in (0, 1, 2):
+        P = [(1.0 + .13 * cos(2 * pi * t / .4 + s * 2 * pi / 3), t) for t in np.arange(-.05, 1.66, .025)]; [n(p, q, .017) for p, q in zip(P, P[1:])]
+    P = [(1.4 + .09 * sin(2 * pi * t / .4), t) for t in np.arange(-.05, 1.66, .025)]; [n(p, q, .013) for p, q in zip(P, P[1:])]
+    for i in range(-1, 9):
+        y = .1 + i * .2; q = 1 if i % 2 else -1; c = (1.4 + q * .07, y); [B_.append((c[0] - .8, c[1], c[0] - .8 + .075 * cos(a), c[1] + .075 * sin(a), .02, .006, .05)) for a in (.3, 1.2, 2.1, 3.0, 4.2, 5.3)]
+    for x in (.405, .8, 1.2, .0, 1.6): n((x, -.05), (x, 1.65), .014, .06)
+    kabartma('d-tac', 1.6, 1.6, B_, px=640, renk='#cfb081', tohum=23, asin=.22, guc=4.4)
 if __name__ == '__main__': globals()[YER.replace('-', '_')]()
