@@ -16,6 +16,7 @@
 import { useSettings, urlQuality, type Quality } from './settings';
 import { yeterli, ziyaretYaz } from '../../../lib/gezgin';
 import { GorusDaveti } from '../../../components/GorusDaveti';
+import { Dinle } from '../ses/Dinle';
 import { photoSrc, type Photo } from '../photo';
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft, BatteryLow, BookOpen, ExternalLink, HelpCircle, Menu, RotateCcw, Settings, Volume2, VolumeX, X, Map as MapIcon, Play, MousePointer2 } from 'lucide-react';
@@ -251,7 +252,7 @@ export function PhotoFigure({ photo }: { photo: Photo }) {
 
 /* ---------- bilgi paneli ---------- */
 /** Alttan açılan bilgi paneli; masaüstünde sağ altta kart */
-export function InfoSheet({ kicker, title, text, source, photo, uzun, onClose }: { kicker: ReactNode; title: ReactNode; /** içinde etkinlik olan kart: telefonda daha yüksek açılır */ uzun?: boolean; text: ReactNode; source?: { title: string; url: string }; photo?: Photo; onClose?: () => void }) {
+export function InfoSheet({ kicker, title, text, oku = text, source, photo, uzun, onClose }: { /** sesli okunacak düz metin; `text` düz metin değilse verilir */ oku?: ReactNode; kicker: ReactNode; title: ReactNode; /** içinde etkinlik olan kart: telefonda daha yüksek açılır */ uzun?: boolean; text: ReactNode; source?: { title: string; url: string }; photo?: Photo; onClose?: () => void }) {
   const t = useTheme();
   // Esc kartı kapatır (≡ menüyü açmaz)
   const close = useRef(onClose); close.current = onClose;
@@ -268,6 +269,7 @@ export function InfoSheet({ kicker, title, text, source, photo, uzun, onClose }:
         {photo && <PhotoFigure photo={photo} />}
         <div className="mt-2 grid gap-1.5 text-[15px] leading-relaxed text-[#4a433c]">{typeof text === 'string' ? <p>{text}</p> : text}</div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
+          {typeof title === 'string' && typeof oku === 'string' && <Dinle baslik={title} metin={oku} />}
           {source && <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[#857b70] underline underline-offset-2">{source.title} <ExternalLink size={12} /></a>}
         </div>
       </div></div>

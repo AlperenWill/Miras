@@ -133,7 +133,7 @@ for ad in [a for a in N if a.startswith('uzak')]: uzakisik(N[ad]); disa(N[ad], a
 # ---- ağaç ve otlar: (tür, x, z, boy, parlaklık[, y])
 if hasattr(Y, 'serp'):
     r = random.Random(5); A, O = [], []; NF = None
-    for q in Y.serp(r):
+    for q in Y.serp(r) if MOD != 'bak' else ():
         t, x, z, h, b = q[:5]; y = q[5] if len(q) > 5 else float(zemin(np.array(x), np.array(z))); yakin = AR and abs(x - AR['cx']) < AR['yari'] * 1.5 and abs(z - AR['cz']) < AR['yari'] * 1.5
         if yakin and ray(Vector((x, y + .6 + h * .3, z)), Vector(gd), 200)[0] is not None: b *= .62
         (O if isinstance(t, str) else A).append((x, y, z, h, {'egrelti': 0, 'ot': 1, 'kuruot': 2, 'cicek': 3}[t] if isinstance(t, str) else t, b))
@@ -173,7 +173,7 @@ while q:
         yy = zem(x0 + (a + .5) * ADIM, z0 + (b + .5) * ADIM, y)
         if yy is None or abs(yy - y) > .46 or (K and any(abs(k - yy) < .75 for k in K)): continue
         kat.setdefault((a, b), []).append(yy); q.append((a, b, yy)); say += 1
-    if say > 900000: break
+    if say > (400 if MOD == 'bak' else 900000): break
 for nk in filter(None, os.environ.get('NAVBAK', '').split()):   # tıkanık yeri bulmak için: NAVBAK="x,z,y …" zemini, tavanı ve yandaki engeli yazar
     x, z, y = map(float, nk.split(',')); h = ray(Vector((x, y + .62, z)), ASAGI, 3); u = ray(Vector((x, y + .5, z)), YUKARI, 3)
     print('NAVBAK', nk, 'zemin', h[0] and (round(h[0].y, 2), round(h[1].y, 2), M_[h[2]]), 'üst', u[0] and (round(u[0].y, 2), M_[u[2]]), 'yan', [(k, round(g[3], 2), M_[g[2]]) for k in (.5, 1.25) for d in YON for g in [ray(Vector((x, y + k, z)), d, YC)] if g[0] is not None], 'yürünür', zem(x, z, y), 'ağda', [round(v, 2) for v in kat.get(hucre(x, z), [])])
@@ -188,7 +188,7 @@ for ad, x, y_, z in al('DURAK', []):
 
 # ---- kroki: üstten bakış, yürünen yerler açık renk
 X0, X1, Z0, Z1 = al('KROKI') or (x0 + i0 * ADIM - 6, x0 + i1 * ADIM + 6, z0 + j0 * ADIM - 6, z0 + j1 * ADIM + 6); KW = 380; KH = int(KW * (Z1 - Z0) / (X1 - X0)); IM = np.empty((KH, KW, 3)); MR = {}; tav = al('TAVAN', 400); GOL = np.ones((KH, KW)); YUR = np.zeros((KH, KW), bool); AZ = []   # AZ: arazi pikselleri, renkleri sonda topluca okunur
-for b in range(KH):
+for b in range(KH if MOD != 'bak' else 0):
     for a in range(KW):
         x, z = X0 + (a + .5) / KW * (X1 - X0), Z0 + (b + .5) / KH * (Z1 - Z0); h = ray(Vector((x, tav, z)), ASAGI, 1500)
         if h[0] is None: IM[b, a] = (.62, .66, .56); continue

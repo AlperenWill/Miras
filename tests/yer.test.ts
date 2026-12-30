@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { Nav } from '../src/app/games/shared/yer/nav';
 import type { Yer } from '../src/app/games/shared/yer/tur';
 
-const kayit = [...readFileSync('src/app/pages/YerPage.tsx', 'utf8').matchAll(/^ {2}'([a-z-]+)': oyun\(\(\) => import\('\.\.\/(games\/[a-z]+\/yer)'\)/gm)].map((m) => [m[1], m[2]] as const);
+const kayit = [...readFileSync('src/app/pages/YerPage.tsx', 'utf8').matchAll(/^ {2}'([a-z-]+)': oyun\(\(\) => import\('\.\.\/(games\/[a-z-]+\/yer)'\)/gm)].map((m) => [m[1], m[2]] as const);
 const moduller = import.meta.glob<{ default: Yer }>('../src/app/games/*/yer.ts');
 
 /** Başlangıçtan yürünerek varılan hücreler: "i,j,kat yüksekliği" */
@@ -26,7 +26,7 @@ describe('yer oyunları', () => {
     for (const ad of J.uzak) expect(existsSync(`${kok}${ad}.glb`), ad).toBe(true);
     const nav = new Nav(new Uint8Array(readFileSync(`${kok}nav.bin`))), var_ = erisim(nav, J.bas);
     expect(new Set(yer.duraklar.map((d) => d.id)).size).toBe(yer.duraklar.length); expect(yer.duraklar.length).toBeGreaterThanOrEqual(6);
-    for (const d of yer.duraklar) { expect(var_(d.at[0], d.at[1], d.y, d.reach), `${id}: ${d.id}`).toBe(true); expect(d.source.url, d.id).toMatch(/^https?:\/\//); expect(d.text.length, d.id).toBeGreaterThan(40); }
+    for (const d of yer.duraklar) { expect.soft(var_(d.at[0], d.at[1], d.y, d.reach), `${id}: ${d.id}`).toBe(true); expect(d.source.url, d.id).toMatch(/^https?:\/\//); expect(d.text.length, d.id).toBeGreaterThan(40); }
     for (const [k, f] of Object.entries(yer.foto)) if (f) { expect(existsSync(`public/foto/${f.file}`), k).toBe(true); expect(f.license, k).toBeTruthy(); }
   });
 });
