@@ -404,7 +404,7 @@ function DialogueBox() {
 }
 function Card({ t, onClose }: { t: Thing; onClose: () => void }) {
   const spin = t.id === 'kasikci' || t.id === 'hancer';
-  return <InfoSheet kicker={t.era} title={t.name} photo={PHOTOS[t.id]} text={<><p>{t.text}</p>{spin && <p className="text-xs text-[#857b70]">Ekranda sürükle: nesneyi çevir</p>}</>} source={t.source} onClose={onClose} />;
+  return <InfoSheet kicker={t.era} title={t.name} oku={t.text} photo={PHOTOS[t.id]} text={<><p>{t.text}</p>{spin && <p className="text-xs text-[#857b70]">Ekranda sürükle: nesneyi çevir</p>}</>} source={t.source} onClose={onClose} />;
 }
 function MiniMap() {
   const [, force] = useState(0);

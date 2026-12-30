@@ -2,7 +2,7 @@
 
 Bu belge sitedeki oyunların, bilgi kartlarının ve haritanın dayandığı kaynakları bir araya getirir. Bağlantılar projenin kodundan, oyun notlarından (`docs/`) ve zip ile gelen oyunların derlenmiş dosyalarından otomatik olarak toplandı, sonra elle ayıklandı.
 
-- Oyun ve yer kaynakları: **575** bağlantı, **99** oyun/yer
+- Oyun ve yer kaynakları: **544** bağlantı, **99** oyun/yer
 - Bilgi kartı fotoğrafları: 197 fotoğraf, hepsi Wikimedia Commons (yazar ve lisanslar: [`public/foto/KAYNAKLAR.md`](../public/foto/KAYNAKLAR.md))
 - Bağlantıların hâlâ açıldığı bu derlemede tek tek denetlenmedi.
 
@@ -234,56 +234,36 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Aigai Antik Kenti (Manisa)
 
-- [kulturportali.gov.tr — aigai](https://kulturportali.gov.tr/turkiye/manisa/gezilecekyer/aigai)
-- [hoyuk.gov.tr — tur](https://www.hoyuk.gov.tr/tam-metin/67/tur)
-- [kulturportali.gov.tr — agora](https://www.kulturportali.gov.tr/turkiye/manisa/kulturenvanteri/agora)
-- [Vikipedi (TR) — Aigai](https://tr.wikipedia.org/wiki/Aigai)
+- [Kültür Portalı: Aigai](https://www.kulturportali.gov.tr/turkiye/manisa/gezilecekyer/aigai)
+- [Manisa İl Kültür ve Turizm Müdürlüğü: Aigai](https://manisa.ktb.gov.tr/TR-73010/aigai-antik-kenti-manisa-merkez.html)
 
 ### Alaçatı (İzmir)
 
-- [ci.turkpatent.gov.tr — cografi-isaretler/detay/38142](https://ci.turkpatent.gov.tr/cografi-isaretler/detay/38142)
-- [izmir.gov.tr — izmirin dusman isgalinden kurtulusunun 97 yildonumu mesaji](https://izmir.gov.tr/izmirin-dusman-isgalinden-kurtulusunun-97-yildonumu-mesaji)
-- [izmir.ticaret.gov.tr — izmir yoresel urunlerinin tespiti hakkinda duyuru](https://izmir.ticaret.gov.tr/haberler/izmir-yoresel-urunlerinin-tespiti-hakkinda-duyuru)
-- [cesme.gov.tr](https://www.cesme.gov.tr/15-eylul-alacatinin-dusman-isgalinden-kurtulusunun-100-yili-alacati-cumhuriyet-meydaninda-duzenlenen-torenle-kutlandi)
-- [ktb.gov.tr — fountains in ottoman istanbul](https://www.ktb.gov.tr/EN-113835/fountains-in-ottoman-istanbul.html)
-- [Vikipedi (TR) — Alaçatı](https://tr.wikipedia.org/wiki/Ala%C3%A7at%C4%B1)
+- [Köküne Kadar TV: Alaçatı](https://kokunekadartv.com/alacati-tas-evleri-ruzgari-ve-tarihi)
+- [Vikipedi: Alaçatı](https://tr.wikipedia.org/wiki/Alaçatı)
+- [Umart: Alaçatı Pazaryeri Camii restorasyonu](https://umart.com.tr/projeler/alacati-pazaryeri-camii)
+- [Alaçatı Pazaryeri Camii rehberi](https://alacati-otelleri.com/alacati-gezilecek-yerler/alacati-pazaryeri-camii)
 
 ### Bergama (Pergamon) (İzmir)
 
-- [whc.unesco.org — document/152724](https://whc.unesco.org/document/152724)
-- [whc.unesco.org — en/list/1457](https://whc.unesco.org/en/list/1457)
-- [Vikipedi (TR) — Pergamon](https://tr.wikipedia.org/wiki/Pergamon)
+- [Wikipedia: Pergamon](https://en.wikipedia.org/wiki/Pergamon)
+- [Madain Project: Acropolis of Pergamon](https://madainproject.com/acropolis_of_pergamon)
+- [My Favourite Planet: Pergamon tiyatrosu](https://my-favourite-planet.de/english/middle-east/turkey/pergamon/pergamon-photos-01-005.html)
+- [Everwunder: Pergamon](https://everwunder.com/pergamon)
 
 ### Bodrum Kalesi ve Sualtı Arkeoloji Müzesi (Muğla)
 
-- [bodrumdenizmuzesi.org — bulten](https://bodrumdenizmuzesi.org/category/bulten/)
-- [bodrumdenizmuzesi.org — cevat sakir kabaagacli](https://bodrumdenizmuzesi.org/cevat-sakir-kabaagacli/)
-- [bodrumdenizmuzesi.org — hasan gulesci](https://bodrumdenizmuzesi.org/hasan-gulesci/)
-- [bodrumdenizmuzesi.org — hediyelik urun satisi](https://bodrumdenizmuzesi.org/hediyelik-urun-satisi/)
-- [bodrumdenizmuzesi.org — proje](https://bodrumdenizmuzesi.org/proje/)
-- [bodrumdenizmuzesi.org — tekne yapimciligi](https://bodrumdenizmuzesi.org/tekne-yapimciligi/)
-- [bodrumdenizmuzesi.org — HBEXB Catalog LOW SCREEN.pdf](https://bodrumdenizmuzesi.org/wp-content/uploads/2024/05/HBEXB_Catalog_LOW_SCREEN.pdf)
-- [bodrumdenizmuzesi.org — BDM 2023 GUZ 2024 BAHAR MUZE PROGRAMLARI DOSYA.pdf](https://bodrumdenizmuzesi.org/wp-content/uploads/2024/09/BDM-2023-GUZ-2024-BAHAR-MUZE-PROGRAMLARI-DOSYA.pdf)
-- [bodrumdenizmuzesi.org — ziyaret](https://bodrumdenizmuzesi.org/ziyaret/)
-- [bodrummaut.mu.edu.tr — 2025 bdmyo maut bolumtanıtım.pdf](https://bodrummaut.mu.edu.tr/Newfiles/1596/Content/2025_bdmyo_maut_bolumtan%C4%B1t%C4%B1m.pdf)
-- [dergipark.org.tr — tr/download/article-file/1684625](https://dergipark.org.tr/tr/download/article-file/1684625)
-- [dosim.ktb.gov.tr — bodrum sualti muzesi ziyaret saatleri](https://dosim.ktb.gov.tr/TR-347766/bodrum-sualti-muzesi-ziyaret-saatleri.html)
-- [ekitap.ktb.gov.tr — bodrum sualti arkeoloji muzesi](https://ekitap.ktb.gov.tr/TR-80397/bodrum-sualti-arkeoloji-muzesi.html)
-- [kvmgm.ktb.gov.tr — mugla bodrum sualti muze mudurlugu](https://kvmgm.ktb.gov.tr/TR-44072/mugla-bodrum-sualti-muze-mudurlugu.html)
-- [mugla.ktb.gov.tr — nereye gidilir](https://mugla.ktb.gov.tr/TR-296341/nereye-gidilir.html)
-- [mugla.ktb.gov.tr — bodrum kalesi](https://mugla.ktb.gov.tr/TR-296867/bodrum-kalesi.html)
-- [mugla.ktb.gov.tr — bodrum sualti arkeoloji muzesi](https://mugla.ktb.gov.tr/TR-397454/bodrum-sualti-arkeoloji-muzesi.html)
-- [whc.unesco.org — en/tentativelists/6121](https://whc.unesco.org/en/tentativelists/6121/)
-- [ktb.gov.tr — bodrum](https://www.ktb.gov.tr/EN-36087/bodrum.html)
-- [ktb.gov.tr — bilgi](https://www.ktb.gov.tr/genel/SanalMuzeler/bodrumsualti/eng/bilgi.htm)
-- [ktb.gov.tr — panorama noktalari](https://www.ktb.gov.tr/genel/SanalMuzeler/bodrumsualti/panorama_noktalari.htm)
-- [Vikipedi (TR) — Bodrum Kalesi](https://tr.wikipedia.org/wiki/Bodrum_Kalesi)
+- [Kültür Portalı: Bodrum Kalesi](https://www.kulturportali.gov.tr/turkiye/mugla/gezilecekyer/bodrum-kalesi)
+- [Vikipedi: Bodrum Kalesi](https://tr.wikipedia.org/wiki/Bodrum_Kalesi)
+- [Muğla İl Kültür ve Turizm Müdürlüğü](https://mugla.ktb.gov.tr/TR-296867/bodrum-kalesi.html)
+- [Müze: Bodrum Sualtı Arkeoloji Müzesi](https://muze.gov.tr/muze-detay?SectionId=BSA01&DistId=BSA)
 
 ### Didyma Apollon Tapınağı (Aydın)
 
-- [turkishmuseums.kprod.kultur.gov.tr — museum/detail/1984-aydin-didim-apollon-tapinagi/1984/1](https://turkishmuseums.kprod.kultur.gov.tr/museum/detail/1984-aydin-didim-apollon-tapinagi/1984/1)
-- [muze.gov.tr — muze detay](https://www.muze.gov.tr/muze-detay?DistId=DDM&SectionId=DDM01)
-- [Vikipedi (TR) — Didyma](https://tr.wikipedia.org/wiki/Didyma)
+- [Perseus: Didyma, Temple of Apollo](http://perseus.tufts.edu/hopper/artifact?name=Didyma,%20Hellenistic%20Temple%20of%20Apollo&object=building)
+- [Princeton Encyclopedia of Classical Sites: Didyma](http://perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0006:id%3Ddidyma)
+- [ArticHaeology: Didyma III](https://artichaeology.com/didyma-3)
+- [All About Turkey: Didyma](https://allaboutturkey.com/didyma.html)
 
 ### Efes Antik Kenti (İzmir)
 
@@ -300,49 +280,38 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Germiyan Sokağı (Kütahya)
 
-- [kutahya.ktb.gov.tr — geleneksel sanatlar   zanaatlar](https://kutahya.ktb.gov.tr/TR-69390/geleneksel-sanatlar---zanaatlar.html)
-- [kutahya.ktb.gov.tr — kultur turizmi](https://kutahya.ktb.gov.tr/TR-69419/kultur-turizmi.html)
-- [okuldisiogrenme.eba.gov.tr — germiyan sokagi 6804](https://okuldisiogrenme.eba.gov.tr/mekan-detay/germiyan-sokagi-6804)
-- [kulturportali.gov.tr — germiyan sokagi konaklari](https://www.kulturportali.gov.tr/turkiye/kutahya/gezilecekyer/germiyan-sokagi-konaklari)
-- [kulturportali.gov.tr — kent tarh muzes](https://www.kulturportali.gov.tr/turkiye/kutahya/gezilecekyer/kent-tarh-muzes)
-- [kutahya.bel.tr — muzelerimiz.asp](https://www.kutahya.bel.tr/m/muzelerimiz.asp)
-- [Vikipedi (TR) — Kütahya](https://tr.wikipedia.org/wiki/K%C3%BCtahya)
+- [Kültür Portalı: Kütahya Kent Tarihi Müzesi](https://kulturportali.gov.tr/turkiye/kutahya/gezilecekyer/kent-tarh-muzes)
+- [Kültür Portalı: Germiyan Sokağı Konakları](https://www.kulturportali.gov.tr/turkiye/kutahya/gezilecekyer/germiyan-sokagi-konaklari)
+- [Kütahya Kent Tarihi Müzesi rehberi](https://kutahyam.com/rehber/kutahya-kent-tarihi-muzesi-gezi-rehberi)
 
 ### Güvercinada ve Kuşadası Kıyısı (Aydın)
 
-- [dergipark.org.tr — tr/download/article-file/152422](https://dergipark.org.tr/tr/download/article-file/152422)
-- [kulturportali.gov.tr — guvercinada](https://kulturportali.gov.tr/turkiye/aydin/gezilecekyer/guvercinada)
-- [kulturportali.gov.tr — okuz mehmetpasa kervansarayi](https://www.kulturportali.gov.tr/turkiye/aydin/gezilecekyer/okuz-mehmetpasa-kervansarayi)
-- [Vikipedi (TR) — Güvercinada](https://tr.wikipedia.org/wiki/G%C3%BCvercinada)
+- [Vikipedi: Güvercinada Kalesi](https://tr.wikipedia.org/wiki/G%C3%BCvercinada_Kalesi)
+- [Wikipedia: Öküz Mehmed Pasha Caravanserai](https://en.wikipedia.org/wiki/%C3%96k%C3%BCz_Mehmed_Pasha_Caravanserai)
+- [UNESCO Geçici Liste: Ceneviz deniz ağı kaleleri](https://whc.unesco.org/en/tentativelists/7030)
 
 ### Myndos Antik Kenti (Gümüşlük) (Muğla)
 
-- [arkeoloji.uludag.edu.tr — nekropolkitap.pdf](https://arkeoloji.uludag.edu.tr/documents/mustafa/nekropolkitap.pdf)
-- [arkeoloji.uludag.edu.tr — Antik limanlar ışığında Myndos Limanı ve liman yapıları.pdf](https://arkeoloji.uludag.edu.tr/sualti/Antik%20limanlar%20%C4%B1%C5%9F%C4%B1%C4%9F%C4%B1nda%20Myndos%20Liman%C4%B1%20ve%20liman%20yap%C4%B1lar%C4%B1.pdf)
-- [dergipark.org.tr — tr/download/article-file/2523843](https://dergipark.org.tr/tr/download/article-file/2523843)
-- [uludag.edu.tr — 2004 myndos yuzey arastirmasi 23 arastirma sonuclari toplantisi 1cilt.pdf](https://uludag.edu.tr/dosyalar/arkeoloji/mustafa/KST-AST%20pdf/2004_myndos_yuzey_arastirmasi_23_arastirma_sonuclari_toplantisi_1cilt.pdf)
-- [uludag.edu.tr — 2006 yili myndos kazisi 29 kazi sonuclari toplantisi 1cilt.pdf](https://uludag.edu.tr/dosyalar/arkeoloji/mustafa/KST-AST%20pdf/2006_yili_myndos_kazisi_29_kazi_sonuclari_toplantisi_1cilt.pdf)
-- [kulturportali.gov.tr — yeni myndos](https://www.kulturportali.gov.tr/turkiye/mugla/gezilecekyer/yeni-myndos)
-- [Vikipedi (TR) — Myndos](https://tr.wikipedia.org/wiki/Myndos)
+- [Muğla İl Kültür ve Turizm Müdürlüğü: Myndos](https://mugla.ktb.gov.tr/TR-273549/myndos-antik-kenti.html)
+- [Vikipedi: Myndos](https://tr.wikipedia.org/wiki/Myndos)
+- [Uludağ Üniversitesi tezi: Asar Adası Apollon Kutsal Alanı](https://avesis.uludag.edu.tr/advisingtheses/showdocument/97adb273-e2b6-4e26-8c43-991545b51973)
 
 ### Pamukkale ve Hierapolis (Denizli)
 
-- [Vikipedi (TR) — Hierapolis](https://tr.wikipedia.org/wiki/Hierapolis)
-- [Vikipedi (TR) — Pamukkale](https://tr.wikipedia.org/wiki/Pamukkale)
+- [UNESCO: Hierapolis-Pamukkale](https://whc.unesco.org/en/list/485)
+- [Wikipedia: Hierapolis](https://en.wikipedia.org/wiki/Hierapolis)
+- [Ancient Routes Türkiye: Hierapolis](https://www.ancientroutesturkiye.com/en/hierapolis-ancient-city)
+- [Vikipedi: Hierapolis](https://tr.wikipedia.org/wiki/Hierapolis)
 
 ### Uşak Atatürk ve Etnografya Müzesi (Uşak)
 
-- [muze.gov.tr — muze detay](https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=USA01)
-- [usak.ktb.gov.tr — ataturk ve etnografya muzesi](https://usak.ktb.gov.tr/TR-347919/ataturk-ve-etnografya-muzesi.html)
-- [Vikipedi (TR) — Uşak Atatürk ve Etnografya Müzesi](https://tr.wikipedia.org/wiki/U%C5%9Fak_Atat%C3%BCrk_ve_Etnografya_M%C3%BCzesi)
+- [Kültür ve Turizm Bakanlığı: Uşak Atatürk ve Etnografya Müzesi](https://ktb.gov.tr/TR-96387/usak---ataturk-ve-etnografya-muzesi.html)
+- [Vikipedi: Uşak Atatürk ve Etnografya Müzesi](https://tr.wikipedia.org/wiki/Uşak_Atatürk_ve_Etnografya_Müzesi)
 
 ### İzmir Agorası (Smyrna) (İzmir)
 
-- [izmir.ktb.gov.tr — agora](https://izmir.ktb.gov.tr/EN-239225/agora.html)
-- [izmir.ktb.gov.tr — izmir   agora](https://izmir.ktb.gov.tr/TR-77098/izmir---agora.html)
-- [turkishmuseums.kprod.kultur.gov.tr — museum/detail/2090-izmir-agora-orenyeri/2090/1](https://turkishmuseums.kprod.kultur.gov.tr/museum/detail/2090-izmir-agora-orenyeri/2090/1)
-- [hoyuk.gov.tr — tur](https://www.hoyuk.gov.tr/tam-metin/145/tur)
-- [Vikipedi (TR) — İzmir Agorası](https://tr.wikipedia.org/wiki/%C4%B0zmir_Agoras%C4%B1)
+- [İzmir İl Kültür ve Turizm Müdürlüğü: İzmir Agora](https://izmir.ktb.gov.tr/EN-240781/izmir-agora.html)
+- [Turkish Archaeological News: Agora of Smyrna](https://turkisharchaeonews.net/object/agora-smyrna)
 
 ## Akdeniz
 

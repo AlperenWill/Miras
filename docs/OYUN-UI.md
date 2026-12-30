@@ -2,7 +2,7 @@
 
 Bütün oyunlar aynı arayüzü kullanır: `src/app/games/shared/hud/Hud.tsx`. İlk örnek: Kapadokya (`src/app/games/kapadokya/BalloonGame.tsx`).
 
-Geçirilen oyunlar: Kapadokya, Ani, İshak Paşa, Akdamar, Pamukkale, Zil Kale, Ayasofya, Topkapı, Dolmabahçe, Nemrut, Hattuşa,
+Geçirilen oyunlar: Kapadokya, Ani, İshak Paşa, Akdamar, Zil Kale, Ayasofya, Topkapı, Dolmabahçe, Nemrut, Hattuşa,
 Kapalıçarşı, Kız Kulesi, Galata, Yerebatan, Cumalıkızık, Bayburt Kalesi, Şeytan Kalesi, Munzur Vadisi, Yüzen Adalar, Sümela Manastırı, Trabzon Ayasofya, Sagalassos, Cacabey Medresesi, Mahmut Bey Camii, Sinop Tarihi Cezaevi, Zeugma Mozaik Müzesi, Kerkenes Dağı, Odunpazarı Evleri, Giresun Adası, Meydan Medresesi, Adada Antik Kenti, Gaziantep Kalesi, Kyzikos, SEKA Kâğıt Müzesi, Justinianus Köprüsü, Ertuğrul Gazi Türbesi, Vize Ayasofyası, Rákóczi Müzesi, Yalova Atatürk Köşkü, Diyarbakır Surları, Balıklıgöl, Mardin (Zinciriye), Hasankeyf, Tillo, Cizre Kırmızı Medrese, Oylum Höyük, Arslantepe, Ahlat, Çifte Minareli Medrese, Mama Hatun Kümbeti, Harput Kalesi, Malazgirt, Tuzluca Tuz Mağaraları, Amasya Kral Kaya Mezarları, Safranbolu, Tokat Yazmacılığı, Amasra Kalesi, Bandırma Vapuru, İşhan Manastırı, Yason Burnu Kilisesi, Santa Harabeleri, Mudurnu Çarşısı, Prusias ad Hypium, Tios, Anıtkabir (anıt sayfası). Bağımsız Şanlıurfa oyununa aynı görünümde ≡ menü
 47 yer ortak motorla bu arayüzü kullanır: `docs/YER-MOTORU.md`.
 Zip oyunları (Antalya, Şanlıurfa, İzmir-Efes, Şehir Atlası) aşağıdaki "Zip ile gelen oyunlar" bölümündeki ortak kit ile bu arayüze geçirildi.
@@ -41,7 +41,7 @@ Zip'ten gelen bağımsız oyunlar (React dışında) aynı arayüzü saf CSS/JS 
 ## Ayarlar (ortak, tarayıcıda saklanır)
 `src/app/games/shared/hud/settings.ts` → `useSettings()`. Bir oyunda değiştirilen ayar bütün oyunlarda geçerlidir.
 - **Görüntü:** grafik kalitesi (Otomatik / Düşük / Orta / Yüksek), pil tasarrufu (düşük kaliteye kilitler). Otomatikte kare hızı düşünce kalite kendiliğinden iner. Adresteki `?q=` her zaman önceliklidir.
-- **Ses:** ses aç/kapa, ses seviyesi. Kartlar ve konuşmalar sesli okunmaz.
+- **Ses:** ses aç/kapa, ses seviyesi. Kart kendiliğinden okunmaz; kartta "Dinle" düğmesine basılınca hazır ses dosyası çalar (`scripts/ses_uret.py`, `public/ses/`).
 - **Kontrol:** bakış hassasiyeti (0,4×–2×).
 
 Oyunda kullanımı: `const G = useSettings()`; kademe `const [tier, indir] = useTier()` (menüdeki seçimi hemen uygular), takılınca hafifletme Canvas içinde `<Akici tier={tier} indir={indir} />`, çözünürlük `dpr={dprFor(tier)}`, ses `audio.setMuted(G.muted)`, `audio.setVolume(G.volume)`, anlatım `useSettings.getState().tts`, sürükleme hızı `× sensitivity`.
@@ -60,7 +60,7 @@ Oyunda kullanımı: `const G = useSettings()`; kademe `const [tier, indir] = use
   Ortak kod: `src/app/games/shared/mouseLook.tsx` (`useMouseLook`, `LookCrosshair`) ve `src/app/games/shared/fpLook.tsx`
   (`useFpLook`: fare kilidi + dokunmatik sürükleme, `applyFp`: kamerayı göz hizasına koyar).
 - W/S (ve oklar yukarı/aşağı) yürür; A/D serbest yürünen oyunlarda yana adımdır, Akdamar'da teknede dümendir.
-  Eski rotalı oyunlarda (Ani, İshak Paşa, Pamukkale, Dolmabahçe, Hattuşa) da oyuncu raya bağlı değildir: WASD
+  Eski rotalı oyunlarda (Ani, İshak Paşa, Dolmabahçe, Hattuşa) da oyuncu raya bağlı değildir: WASD
   bakılan yöne yürütür, yolun çevresindeki koridorda serbestçe dolaşılır (`shared/route.ts`: `walkFree`, `freeStep`, `freePos`; genişlik
   oyuna göre 1,2–5 m). Kamera rotayı kendiliğinden izlemez. Galata'da kapılar hep açıktır, menüden istenen kata geçilir.
 - Dokunmatik: sol alttaki joystick yürür (rotalı eski oyunlarda dikey sürükleme), ekranın geri kalanında sürükleme bakar.
@@ -80,4 +80,4 @@ Oyunda kullanımı: `const G = useSettings()`; kademe `const [tier, indir] = use
 - Hata swiftshader (başsız Chromium) ile yakalandı; gerçek ekran kartlarında görülüp görülmediği doğrulanmadı.
 
 ### Ege zip oyunları
-`afrodisias`, `didyma`, `kusadasi`, `bergama`, `smyrna`, `alacati`, `aigai`, `bodrum`, `myndos`, `usak-ataturk-evi`, `afyon-kalesi` ve `germiyan-sokagi` ortak `miras-ui` ile çalışır. Ayrıntı: `docs/EGE-ZIP-OYUNLARI.md`.
+`afyon-kalesi` ortak `miras-ui` ile çalışır; öteki Ege oyunları yer motoruna geçti (`docs/YENILEME-EGE.md`). Ayrıntı: `docs/EGE-ZIP-OYUNLARI.md`.

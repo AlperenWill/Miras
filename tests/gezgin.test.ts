@@ -21,7 +21,7 @@ describe('gezginler', () => {
   it('her yerin adresini bulur, VR sürümünü asıl yere bağlar; kimlikler kurala uyar', () => {
     for (const p of NORMAL_PLAYABLES) { expect(yerBul('/' + p.path)?.id).toBe(p.id); expect(p.id).toMatch(/^[a-z0-9-]{2,60}$/); }
     for (const p of PLAYABLES.filter((q) => q.vrOnly)) expect(yerBul('/' + p.path)?.id).toBe(p.id.replace(/-vr$/, ''));
-    expect(yerBul('/bergama/')?.id).toBe('bergama'); expect(yerBul('/yok')).toBeUndefined();
+    expect(yerBul('/afyon-kalesi/')?.id).toBe('afyon-kalesi'); expect(yerBul('/yok')).toBeUndefined();
   });
   it('dolu adı söyler ve iz bırakmaz; kendi adıyla yeniden girer', async () => {
     cevapla(409); expect(await girisAd('Ada', 'p')).toBe('dolu'); expect(localStorage.getItem('miras-gezgin')).toContain('"adlar":{}');

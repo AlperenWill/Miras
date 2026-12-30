@@ -47,7 +47,7 @@ const KATLAR = [/^(img:|hali|kilim|cini|fresk|kalem-isi|kufi|altin|turkuaz)/, /^
 export const katSira = (ad: string) => { const [a, r] = ad.split('@'), k = /^moloz/.test(a) ? 4 : KATLAR.findIndex((q) => q.test(a)); return k + (r ? 0.1 + (parseInt(r, 16) % 9) * 0.1 : 0); };
 /** Ada göre ışıksız malzeme: doku, ışık haritası, tekrarsız karışım, parlama, su */
 function malzeme(ad: string, o: Secenek) {
-  const su = ad === 'su' || ad === 'deniz', kayalik = ad.startsWith('kayalik'), lamba = ad.startsWith('isik-'), m = new THREE.MeshBasicMaterial({ name: ad, map: o.map, color: kayalik ? o.renk : ad.includes('@') ? new THREE.Color('#' + ad.split('@')[1]).multiplyScalar(1.3) : o.map ? '#ffffff' : o.renk, vertexColors: !!o.kose && !su && !lamba, side: ad.startsWith('ic-') ? THREE.FrontSide : THREE.DoubleSide });
+  const su = /^(su|deniz)(@|$)/.test(ad), kayalik = ad.startsWith('kayalik'), lamba = ad.startsWith('isik-'), m = new THREE.MeshBasicMaterial({ name: ad, map: o.map, color: kayalik ? o.renk : ad.includes('@') ? new THREE.Color('#' + ad.split('@')[1]).multiplyScalar(1.3) : o.map ? '#ffffff' : o.renk, vertexColors: !!o.kose && !su && !lamba, side: ad.startsWith('ic-') ? THREE.FrontSide : THREE.DoubleSide });
   if (o.isik && !su && !lamba) { m.lightMap = o.isik; m.lightMapIntensity = Math.PI * LIGHT_SCALE; }
   if (lamba) { m.color.multiplyScalar(2.2); m.toneMapped = false; return m; }
   const te = o.map ? TEKRARSIZ[kayalik ? 'kaya' : ad] : undefined, pa = PARLAK[ad], G = `vec3(${o.gunes.map((v) => v.toFixed(3)).join(',')})`;
@@ -60,7 +60,7 @@ function malzeme(ad: string, o: Secenek) {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn; uniform float uT;\nvec3 gokYansi(vec3 r) { return mix(vec3(0.30, 0.27, 0.22), mix(vec3(0.86, 0.90, 0.92), vec3(0.36, 0.55, 0.78), clamp(r.y * 1.3, 0.0, 1.0)), smoothstep(-0.05, 0.12, r.y)); }')
         .replace('#include <opaque_fragment>', su ? `{ vec3 V = normalize(cameraPosition - vWp); float dd = distance(cameraPosition, vWp), kk = 1.0 / (1.0 + dd * 0.012); vec2 p = vWp.xz; float tt = uT; vec2 g = vec2(0.0);
             for (int i = 0; i < 5; i++) { float f = 0.35 * pow(1.9, float(i)), an = float(i) * 2.1 + 0.4; vec2 d = vec2(cos(an), sin(an)); g += d * cos(dot(p, d) * f + tt * (0.6 + 0.35 * float(i)) + sin(dot(p.yx, d) * f * 0.6)) * 0.055; }
-            vec3 N = normalize(vec3(-g.x * kk * ${ad === 'su' ? '0.45' : '1.0'}, 1.0, -g.y * kk * ${ad === 'su' ? '0.45' : '1.0'})), R = reflect(-V, N); R.y = abs(R.y); float F = 0.03 + 0.97 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+            vec3 N = normalize(vec3(-g.x * kk * ${ad.startsWith('su') ? '0.45' : '1.0'}, 1.0, -g.y * kk * ${ad.startsWith('su') ? '0.45' : '1.0'})), R = reflect(-V, N); R.y = abs(R.y); float F = 0.03 + 0.97 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
             outgoingLight = mix(diffuseColor.rgb * (0.55 + 0.5 * N.x + 0.45), gokYansi(R) * 0.95, clamp(F, 0.0, 0.85)) + vec3(1.0, 0.92, 0.78) * pow(max(dot(R, normalize(${G})), 0.0), 260.0) * 1.6;
             float eg = smoothstep(0.06, 0.4, length(vWn.xz)); if (eg > 0.0) { vec2 ak = normalize(vWn.xz + 1e-5); float en = dot(p, vec2(-ak.y, ak.x)), dus = vWp.y * 0.8 + tt * 1.8, kp = 0.5 + 0.22 * sin(en * 7.0 + 1.7 * sin(dus * 0.7 + en * 2.3)) + 0.18 * sin(dus * 2.3 + 2.0 * sin(en * 4.1)) + 0.14 * sin(dus * 5.1 + en * 9.0);
               outgoingLight = mix(outgoingLight, mix(vec3(0.34, 0.49, 0.52), vec3(0.86, 0.91, 0.93), smoothstep(0.25, 0.95, kp)), eg); } }\n#include <opaque_fragment>`
