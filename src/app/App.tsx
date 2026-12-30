@@ -27,7 +27,6 @@ const SeytanPage = lazy(() => import('./pages/SeytanPage'));
 const MunzurPage = lazy(() => import('./pages/MunzurPage'));
 const YuzenAdaPage = lazy(() => import('./pages/YuzenAdaPage'));
 const SumelaPage = lazy(() => import('./pages/SumelaPage'));
-const SagalassosPage = lazy(() => import('./pages/SagalassosPage'));
 const DiyarbakirSurPage = lazy(() => import('./pages/DiyarbakirSurPage'));
 const BalikligolPage = lazy(() => import('./pages/BalikligolPage'));
 const MardinPage = lazy(() => import('./pages/MardinPage'));
@@ -44,7 +43,6 @@ const MalazgirtPage = lazy(() => import('./pages/MalazgirtPage'));
 const TuzlucaPage = lazy(() => import('./pages/TuzlucaPage'));
 const ZeugmaPage = lazy(() => import('./pages/ZeugmaPage'));
 const MeydanMedresePage = lazy(() => import('./pages/MeydanMedresePage'));
-const AdadaPage = lazy(() => import('./pages/AdadaPage'));
 const GaziantepKalePage = lazy(() => import('./pages/GaziantepKalePage'));
 const KyzikosPage = lazy(() => import('./pages/KyzikosPage'));
 const SekaPage = lazy(() => import('./pages/SekaPage'));
@@ -94,7 +92,6 @@ export default function App() {
           <Route path="oyun/bandirma" element={<Navigate to="/oyun/bandirma-vapuru" replace />} />
           <Route path="oyun/sumela" element={<SumelaPage />} />
           {Object.entries(YERLER).map(([id, Sayfa]) => <Route key={id} path={`oyun/${id}`} element={<Sayfa />} />)}
-          <Route path="oyun/sagalassos" element={<SagalassosPage />} />
           <Route path="oyun/diyarbakir-sur" element={<DiyarbakirSurPage />} />
           <Route path="oyun/balikligol" element={<BalikligolPage />} />
           <Route path="oyun/mardin" element={<MardinPage />} />
@@ -111,7 +108,6 @@ export default function App() {
           <Route path="oyun/tuzluca" element={<TuzlucaPage />} />
           <Route path="oyun/zeugma" element={<ZeugmaPage />} />
           <Route path="oyun/meydan-medrese" element={<MeydanMedresePage />} />
-          <Route path="oyun/adada" element={<AdadaPage />} />
           <Route path="oyun/gaziantep-kalesi" element={<GaziantepKalePage />} />
           <Route path="oyun/kyzikos" element={<KyzikosPage />} />
           <Route path="oyun/seka" element={<SekaPage />} />

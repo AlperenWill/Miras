@@ -58,3 +58,5 @@ Gerçek telefonda ve Quest'te kare hızı ölçülmedi.
 - **İri taş sırası (`iritas`):** Zemini `(x, z)` işlevi olarak ver; en alt sıra taşın köşelerindeki en alçak zemine iner. Düz zemin sayısı verilecekse `kok` ile kaç metre ineceğini yaz.
 - **Döşeme parçaları:** Komşu iki parçanın kenarı aynı sayı olmalı. 2 cm'lik aralıktan bile çimen görünür.
 - **Yamaçtan inen su:** Eğim 0,06'yı geçince yüzey kendiliğinden köpüklü akar.
+- **Döşenen özel doku:** `yer_ozel_doku.py` ile üretilen bir doku tekrar edecekse adı `d-` ile başlamalı (`img:d-hat`). Öteki `img:` dokuları kenarda kesilir ve duvarda uzun çizgilere dönüşür.
+- **Köşede birleşen duvarlar:** Duvarın iki ucunu 1,5 cm kısa tut. Yoksa uç yüzü komşu duvarın dış yüzüyle çakışır ve siyah şerit çıkar (`adada.py`, `kis`).

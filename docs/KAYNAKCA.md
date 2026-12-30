@@ -328,10 +328,98 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 ### Anavarza Antik Kenti (Adana)
 
-- [adana.ktb.gov.tr — varda koprusu](https://adana.ktb.gov.tr/TR-240587/varda-koprusu.html)
-- [adana.ktb.gov.tr — anavarza antik kenti kazisi](https://adana.ktb.gov.tr/TR-91679/anavarza-antik-kenti-kazisi.html)
-- [kulturportali.gov.tr — tepebag evleri](https://kulturportali.gov.tr/turkiye/adana/gezilecekyer/tepebag-evleri)
-- [Vikipedi (TR) — Anavarza](https://tr.wikipedia.org/wiki/Anavarza)
+- [Türkiye Cennet: Anavarza](https://turkiyecennet.com/yerler/anavarza)
+- [Ancient Routes Türkiye: Anavarza](https://ancientroutesturkiye.com/tr/anavarza)
+- [Kültür Varlıkları ve Müzeler Genel Müdürlüğü: Anavarza Antik Kenti (UNESCO Geçici Listesi, 2014)](https://kvmgm.ktb.gov.tr/TR-93760/anavarza-antik-kenti-adana-2014.html)
+- [KVMGM: Anavarza tanıtım dosyası (PDF)](https://kvmgm.ktb.gov.tr/Eklenti/123333,anavarza130523pdf.pdf?0=)
+- [Ruinless: Triumphal Arch of Anazarbus](https://ruinless.com/3d/triumphal-arch-of-anazarbus)
+- [M. Gough, Anazarbus, Anatolian Studies](https://jstor.org/stable/10.2307/3642367)
+- [Küre Ansiklopedi: Anavarza Örenyeri](https://kureansiklopedi.com/tr/detay/anavarza-orenyeri-f47f6)
+- [Antik Kent: Anazarbus](https://antikkent.com/en/turkey/ancient-cities/anazarbus)
+- [Ancient Origins: Anazarbos arenası](https://www.ancient-origins.net/news-history-archaeology/dig-uncovers-gladiatorial-ring-ancient-cilician-city-turkey-004082)
+- [The Art of Wayfaring: Anavarza kenti ve kalesi](https://artofwayfaring.com/destinations/ancient-city-and-castle-of-anavarza/)
+- [ADRO: Adana ören yerleri](https://adro.org.tr/tr/oren_yerleri.asp)
+- [Adana İl Kültür ve Turizm Müdürlüğü: Anavarza kazısı](https://adana.ktb.gov.tr/TR-91679/anavarza-antik-kenti-kazisi.html)
+
+### Karatepe-Aslantaş (Osmaniye)
+
+- [Halet Çambel: Karatepe-Aslantaş (DergiPark)](https://dergipark.org.tr/tr/download/article-file/1356618)
+- [Türkiye Müzeleri: Karatepe-Aslantaş Açık Hava Müzesi](https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=OKA02)
+- [Koç Üniversitesi: Karatepe-Aslantaş, Azativata'nın Kalesi](https://librarydigitalcollections.ku.edu.tr/dijital-sergiler/karatepe-aslantas-azativattanin-kalesi)
+- [Arkitektuel: Karatepe-Aslantaş Açık Hava Müzesi](https://www.arkitektuel.com/karatepe-aslantas-acik-hava-muzesi/)
+- [Ancient Routes Türkiye: Karatepe](https://ancientroutesturkiye.com/tr/karatepe)
+- [DÖSİM: Osmaniye](https://dosim.ktb.gov.tr/TR-321212/osmaniye.html)
+
+### St. Pierre Kilisesi (Hatay)
+
+- [Kültür ve Turizm Bakanlığı: St. Pierre broşürü](https://engelsiz.ktb.gov.tr/Eklenti/103880,st-pierre-brosur-turkcepdf.pdf?0=)
+- [Hatay Büyükşehir Belediyesi: İnanç merkezleri](http://hatay.bel.tr/hatay/gezi-rehberi/hataydan-notlar/hatay-inanc-merkezleri)
+- [Evrensel: Saint Pierre](https://evrensel.net/haber/389807/dunyanin-ilk-magara-kilisesi-saint-pierre)
+- [Antakya Tarihi: Saint Piyer Kilisesi](https://antakyatarihi.com.tr/saint-piyer-kilisesi-ina-tar)
+
+### Hatay Arkeoloji Müzesi (Hatay)
+
+- [Türkiye Müzeleri: Hatay Arkeoloji Müzesi](https://turkishmuseums.com/museum/detail/2056-hatay-arkeoloji-muzesi/2056/1)
+- [muze.gov.tr: ziyaret durumu](https://muze.gov.tr/muze-detay?distid=hty&sectionid=hty01)
+- [DÖSİMM: Hatay](https://dosim.ktb.gov.tr/TR-321167/hatay.html)
+- [Doğaka Bülteni, sayı 28](https://dogaka.gov.tr/assets/upload/dosyalar/dogaka_28_sayi.pdf)
+- [Yollardan: Hatay Arkeoloji Müzesi eserleri](https://yollardan.com/hatay-arkeoloji-muzesi-eserleri-ve-bilgileri)
+- [Hittite Monuments: Arsuz](https://www.hittitemonuments.com/arsuz/index-t.htm)
+- [Arkeoloji ve Sanat: İskeletli mozaik](https://www.arkeolojisanat.com/blogs/arkeoloji-ve-sanat-haberleri/hatayda-bulunan-iskeletli-mozaik-aslinda-ne-anlatiyor)
+- [Hadi Gez: Hatay Arkeoloji Müzesi](https://hadigez.com/hatay-arkeoloji-muzesi)
+- [Karar: Müzenin 2026 sonunda açılması hedefi](https://karar.com/kultur-sanat-haberleri/hatay-arkeoloji-muzesi-2026-sonunda-aciliyor-2031155)
+- [Yeniçağ: Müzede inceleme, Kasım 2026](https://yenicaggazetesi.com/bakan-ersoy-hatay-arkeoloji-muzesinde-incelemelerde-bulundu-1094269h.htm)
+
+### Titus Tüneli ve Beşikli Mağara (Hatay)
+
+- [Kültür Varlıkları ve Müzeler Genel Müdürlüğü: Çevlik Örenyeri](https://kvmgm.ktb.gov.tr/TR-44091/hatay-muze-mudurlugu.html) (ölçüler; mezar sayısını 12 verir)
+- [Türkiye Turizm Ansiklopedisi: Beşikli Mağara](https://turkiyeturizmansiklopedisi.com/besikli-magara) (oda düzeni; 93 mezar sayar)
+- [Vikipedi: Titus Tüneli](https://tr.wikipedia.org/wiki/Titus_T%C3%BCneli)
+- [Imperium Romanum: Titus Tunnel in Turkey](https://imperiumromanum.pl/en/roman-art-and-culture/roman-architecture/roman-buildings/tunnel-of-titus-in-turkey) (yazıt metni)
+- [Arkeofili: Titus Tüneli depremlerde zarar görmedi](https://arkeofili.com/siddetli-depremlerde-titus-tuneli-zarar-gormedi)
+- [Türkiye Müzeleri: Hatay Çevlik Örenyeri](https://turkishmuseums.com/museum/detail/2059-hatay-cevlik-orenyeri/2059/1)
+
+### Toprakkale (Osmaniye)
+
+- [Wikipedia: Tel Hamdoun](https://en.wikipedia.org/wiki/Tel_Hamdoun)
+- [Kültür Portalı: Toprakkale Kalesi](https://kulturportali.gov.tr/turkiye/osmaniye/kulturenvanteri/toprakkale-kales)
+- [Osmaniye İl Kültür ve Turizm Müdürlüğü: Kaleler](https://osmaniye.ktb.gov.tr/TR-60829/kaleler.html)
+
+### Kastabala - Hierapolis (Osmaniye)
+
+- [Türkiye Müzeleri: Kastabala Ören Yeri](https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=OSK01)
+- [Osmaniye İl Kültür ve Turizm Müdürlüğü: Kastabala-Hierapolis](https://osmaniye.ktb.gov.tr/TR-161054/kastabala---hierapolis.html)
+- [Hasret Gazetesi: Osmaniye'deki Bodrum Kalesi](https://hasretgazetesi.com.tr/bodrum-kalesi-denince-akla-mugla-geliyor-ama-bu-kale-osmaniyede)
+- [Ancient Routes Türkiye: Kastabala](https://ancientroutesturkiye.com/tr/kastabala)
+
+### Varda Köprüsü (Adana)
+
+- [Structurae: Varda Bridge](https://structurae.net/en/structures/varda-bridge)
+- [Vikipedi: Varda Köprüsü](https://tr.wikipedia.org/wiki/Varda_K%C3%B6pr%C3%BCs%C3%BC)
+- [Wikipedia: Varda Viaduct](https://en.wikipedia.org/wiki/Varda_Viaduct)
+- [Türkiye Turizm Ansiklopedisi: Varda (Alman) Köprüsü](http://turkiyeturizmansiklopedisi.com/varda-alman-koprusu)
+- [Adana İl Kültür ve Turizm Müdürlüğü: Varda Köprüsü](https://adana.ktb.gov.tr/TR-240587/varda-koprusu.html)
+- [Onedio: Varda Köprüsü’nün tarihi](https://onedio.com/haber/film-ve-dizilerin-yildizi-110-yildir-dimdik-ayakta-duran-varda-koprusu-tarihi-ve-hikayesi-1089165)
+
+### Tepebağ Höyüğü ve eski Adana evleri (Adana)
+
+- [Radar Türkiye: Tepebağ ve eski Adana evleri](https://www.radarturkiye.com/blog/tepebag-ve-eski-adana-evleri)
+- [Kültür Envanteri: Tepebağ Höyüğü](https://kulturenvanteri.com/yer/tepebag-hoyugu/)
+- [TRT Haber: Tepebağ Höyüğü kazıları](https://www.trthaber.com/haber/kultur-sanat/tepebag-hoyugu-kazilariyla-adananin-ticari-gecmisi-gun-yuzune-cikariliyor-388116.html)
+- [TRT Haber: Tepebağ Höyüğü turizme kazandırılıyor](https://www.trthaber.com/haber/kultur-sanat/antik-cagdaki-ilk-yerlesim-yerlerinden-tepebag-hoyugu-turizme-kazandiriliyor-597384.html)
+- [Timetürk: 3 bin 800 yıllık mühür](https://www.timeturk.com/kultur/3-bin-800-yillik-kuzey-suriye-kokenli-muhur/haber-1743245)
+- [Adana İl Kültür ve Turizm Müdürlüğü: tarihî yerler](https://adana.ktb.gov.tr/TR-60729/diger-tarihi-yerler.html)
+- [ANMED 15 (PDF)](https://akmedmedia.ku.edu.tr/ANMED/ANMED_15.pdf)
+- [İTÜ: Tepebağ evleri üzerine tez](https://polen.itu.edu.tr/items/b31ba1a1-3044-48d5-bf4d-6bc565bc24ed/full)
+- [Wikipedia: Tepebağ](https://en.wikipedia.org/wiki/Tepeba%C4%9F)
+
+### Kahramanmaraş Kalesi (Kahramanmaraş)
+
+- [Vikipedi: Kahramanmaraş Kalesi](https://tr.wikipedia.org/wiki/Kahramanmara%C5%9F_Kalesi)
+- [Türkiye Turizm Ansiklopedisi: Kahramanmaraş Kalesi](http://turkiyeturizmansiklopedisi.com/kahramanmaras-kalesi)
+- [KMKD: Kahramanmaraş deprem raporu (PDF)](https://kmkd.org/wp-content/uploads/2025/02/EARTHQUAKE-REPORTS_KAHRAMANMARAS_TURK_PREVIEW.pdf)
+- [Büyükşehir Belediyesi: kale 12 Eylül’de açılıyor](https://kahramanmaras.bel.tr/haber/2026/09/08/tarihi-kahramanmaras-kalesi-12-eylulde-ziyaretcilerine-kapilarini-acacak)
+- [MuseConnect: Kahramanmaraş Kalesi](https://museconnect.art/kulturel-miras/kahramanmaras-kalesi)
 
 ### Cennet ve Cehennem Obrukları (Mersin)
 
@@ -340,12 +428,23 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [mersin.ktb.gov.tr — magaralar](https://mersin.ktb.gov.tr/TR-73460/magaralar.html)
 - [Vikipedi (TR) — Cennet ve Cehennem Çökükleri](https://tr.wikipedia.org/wiki/Cennet_ve_Cehennem_%C3%87%C3%B6k%C3%BCkleri)
 
+### Eshab-ı Kehf Külliyesi (Kahramanmaraş)
+
+- [Eshab-ı Kehf tanıtım sitesi](https://ashab-ikehf.com): yapıların listesi ve öykü.
+- [Taksim Yapı: restorasyon](https://www.taksimyapi.com.tr/eshab-i-kehf-kulliyesi-restorasyon/): yapılar ve onarım.
+- [ODTÜ açık arşivi: makale](https://open.metu.edu.tr/bitstream/handle/11511/51330/187-204.pdf): kilise, mağara ve cami.
+- [Hacettepe Üniversitesi yayını](https://avesis.hacettepe.edu.tr/publication/showdocument/dbf7cb88-ce97-4865-8b46-f5208d85fd2b): ribat, medrese katı, mescitler.
+- [The Seljuk Han in Anatolia](http://turkishhan.org/esab-i%20kehf.htm): hanın ölçüsü ve planı.
+- İç düzenler, kotlar, yamaç ve süslemeler temsilîdir. Mağaranın tavanı gerçekte ortalama 1,10 m, modelde yaklaşık 2 m'dir.
+
 ### Germanicia Mozaikleri (Kahramanmaraş)
 
-- [kahramanmaras.ktb.gov.tr — eshab i kehf kulliyesi](https://kahramanmaras.ktb.gov.tr/TR-152519/eshab-i-kehf-kulliyesi.html)
-- [kahramanmaras.ktb.gov.tr — germanicia antik kenti mozaikleri](https://kahramanmaras.ktb.gov.tr/TR-152552/germanicia-antik-kenti-mozaikleri.html)
-- [kahramanmaras.ktb.gov.tr — kahramanmaras kalesi](https://kahramanmaras.ktb.gov.tr/TR-152588/kahramanmaras-kalesi.html)
-- [Vikipedi (TR) — Germanicia](https://tr.wikipedia.org/wiki/Germanicia)
+- [Maraş Manşet: Germanicia mozaikleri](https://marasmanset.com/germanicia-antik-kenti-mozaikleri): 2007'deki kaçak kazı, betonun 60 cm altındaki mozaik.
+- [Kahramanmaraş İl Kültür ve Turizm Müdürlüğü: yeni mozaikli alanlar](https://kahramanmaras.ktb.gov.tr/TR-271722/germaniciada-yeni-mozaikli-alanlar-ziyarete-acildi.html): Ocak 2022'de çıkan şenlik sahnesi.
+- [Kahramanmaraş İl Kültür ve Turizm Müdürlüğü: projeler ve kazılar](https://kahramanmaras.ktb.gov.tr/TR-244064/germanicia-antik-kenti-projeleri-ve-kazilari-devam-ediyor.html): koruma çatısı, yürüme yolu.
+- [Türkiye Turizm Ansiklopedisi](https://turkiyeturizmansiklopedisi.com/germanicia-antik-kenti): kentin adı, sit alanı.
+- [Journal of Mosaic Research 11](http://arkeoloji.uludag.edu.tr/JMRe/documents/JMR%2011.pdf): mozaik sahneleri.
+- Modeldeki mozaikler elle çizildi (`scripts/yer_ozel_doku.py`), fotoğraf ya da birebir kopya değildir. Yapıların düzeni ve mahalle temsilîdir.
 
 ### Karatepe-Aslantaş (Osmaniye)
 
@@ -1021,6 +1120,39 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [Türkiye Turizm Ansiklopedisi: Kremna “Q” Yapısı](https://turkiyeturizmansiklopedisi.com/kremna-antik-kenti-imparatorluk-kutuphane-hamam-yapisi-veya-q-yapisi)
 - [Pisidia Heritage Trail: Cremna](https://pisidiaheritagetrail.com/en/ancient-cities/cremna)
 - [Sagalassos Vakfı: Kremna Antik Kenti](http://www.sagalassosvakfi.org/kremna-antik-kenti/)
+
+### Sagalassos (Burdur), yeni model
+
+- [Bilkent Üniversitesi, Sagalassos: Yukarı kent](https://sagalassos.bilkent.edu.tr/upper-city)
+- [Archaeology Magazine, Interactive Dig: Restorasyon](https://interactive.archaeology.org/sagalassos/field04/restoration1.html)
+- [Archaeology Magazine, Interactive Dig: Yukarı kent](https://interactive.archaeology.org/sagalassos/field/2upper.html)
+- [Holy Land Photos: Sagalassos, Kuzeybatı Heroonu](https://holylandphotos.org/photos/TXCSGUA05)
+- [Following Hadrian: Yukarı Agora’dan görüntüler](https://followinghadrian.com/2013/04/10/exploring-sagalassos-images-from-the-city-in-the-clouds-part-1-upper-agora/)
+- [Bodrumpages: Sagalassos](https://bodrumpages.com/turkey/ancient_sites/sagalassos_E.html)
+- [Interactive Dig: Kent planı](https://interactive.archaeology.org/sagalassos/field/urbanconcl.html)
+
+### Pisidia Antiokheia (Isparta), yeni model
+
+- [Yalvaç Belediyesi: Pisidia Antiokheia](https://yalvac.bel.tr/kentrehberidetay/696)
+- [KÜRE Ansiklopedi: Pisidia Antiokheia Antik Kenti](https://kureansiklopedi.com/tr/detay/pisidia-antiokheia-antik-kenti-d6ee0)
+- [Kültür Portalı: Pisidia Antiokheia Su Kemerleri](https://www.kulturportali.gov.tr/turkiye/isparta/gezilecekyer/pisidia-antiokheia-su-kemerleri)
+
+### Eğirdir Kalesi (Isparta)
+
+- [Z. K. Bilici, Eğirdir Kalesi Üzerine Bazı Gözlemler-I (2012)](https://dergipark.org.tr/download/article-file/152452)
+- [Türkiye Turizm Ansiklopedisi: Eğirdir Kalesi](https://turkiyeturizmansiklopedisi.com/egirdir-kalesi)
+- [Isparta İl Kültür ve Turizm Müdürlüğü: Kaleler](https://isparta.ktb.gov.tr/TR-70961/kaleler.html)
+- [Eğirdir Turizm Danışma Bürosu: Eğirdir](https://egirdirturizmdanismaburosu.ktb.gov.tr/TR-176895/egirdir.html)
+- [Sur çizgisi ve yapılar: OpenStreetMap katkıcıları (ODbL)](https://www.openstreetmap.org/copyright)
+
+### Adada (Isparta), yeni model
+
+- [Türkiye Turizm Ansiklopedisi: Adada Antik Kenti](https://turkiyeturizmansiklopedisi.com/adada-antik-kenti)
+- [Süleyman Demirel Üniversitesi: Adada yüzey araştırması](https://insantoplum.sdu.edu.tr/arkeoloji/en/surveys/adada-ancient-city-survey-14248s.html)
+- [Ancient Dan: Adada](https://ancientdan.com/2018/08/17/adada)
+- [Kültür Portalı: Adada Antik Kenti](https://www.kulturportali.gov.tr/turkiye/isparta/gezilecekyer/adada-antik-kenti)
+- [Antik Türkiye: Adada, Traianus Tapınağı](http://tuerkei-antik.de/Tempel/adada_trajan_en.htm)
+- [Antik Türkiye: Adada, imparator kültü tapınağı](http://tuerkei-antik.de/Tempel/adada_kaiserkult_en.htm)
 
 ### Göbeklitepe (Şanlıurfa)
 
