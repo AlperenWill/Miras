@@ -1,34 +1,19 @@
-# Sagalassos — "Dağdaki Kent"
+# Sagalassos (Burdur): "Bulutların Kenti"
 
-Kod: `src/app/games/sagalassos/`
-- `site.ts`: teraslar, merdivenler, anıtlar ve duraklar. Saf veridir, test edilir (`tests/sagalassos.test.ts`).
-- `SagalassosModels.tsx`: 3B modeller.
-- `SagalassosGame.tsx`: oyun yöneticisi. Öteki yeni oyunlarla aynı ortak arayüzü kullanır.
+Ortak yer motorunun bir yeridir (`docs/YER-MOTORU.md`). Model: `scripts/blender/yerler/sagalassos.py`, doku: `scripts/yer_ozel_doku.py sagalassos`, metin: `src/app/games/sagalassos/yer.ts`. Eski uygulama içi oyun kaldırıldı.
 
-## Oyun
-Oyuncu Aşağı Agora'dan başlar. Merdivenle Üst Agora'ya çıkar, oradan batı terasındaki Bouleuterion'a yürür. 7 ayrıntı:
-1. dağdaki kent
-2. Hadrian Çeşmesi
-3. Antoninler Çeşmesi (akan su)
-4. Kuzeybatı Heroonu
-5. dans eden kızlar frizi
-6. Bouleuterion
-7. kazı ve koruma
+## Ne kaynaktan
+- Antoninler Çeşmesi: 28 m cephe, MS 161–180, yaklaşık 3500 parça ve 400 blok, onarım 1998–2010; Dor Çeşmesi ve Neon Kütüphanesi: [Interactive Dig: Restorasyon](https://interactive.archaeology.org/sagalassos/field04/restoration1.html).
+- Onur sütunları (yaklaşık 11 m): [Interactive Dig: Yukarı kent](https://interactive.archaeology.org/sagalassos/field/2upper.html).
+- Heroon, dans eden 14 kız: [Holy Land Photos](https://holylandphotos.org/photos/TXCSGUA05). Bouleuterion: [Bodrumpages](https://bodrumpages.com/turkey/ancient_sites/sagalassos_E.html); bu bir gezi sitesidir, akademik kaynak değildir.
+- Kapı ve Tykhe tapınakçığı: [Following Hadrian](https://followinghadrian.com/2013/04/10/exploring-sagalassos-images-from-the-city-in-the-clouds-part-1-upper-agora/).
+- Tünel ve tiyatro: [Bilkent Üniversitesi](https://sagalassos.bilkent.edu.tr/upper-city).
 
-## Kaynaklarda bulunanlar
-- **Konum:** Ağlasun'a 7 km, Batı Toroslar'da Akdağ'ın yamacında, 1450–1700 m yükseklikte. [Wikipedia](https://en.wikipedia.org/wiki/Sagalassos)
-- **Antoninler Çeşmesi:** 160–180 civarında yapıldı, 2010'da yeniden suyla buluştu. [Daily Sabah](https://www.dailysabah.com/arts/after-2-decades-sagalassos-shines-as-anatolias-roman-treasure/news), [Google Arts & Culture](https://artsandculture.google.com/asset/the-antonine-nymphaeum-sagalassos/RAHc-n_pd_Cfpw)
-- **Hadrian Çeşmesi:** Yazıtlara göre 129–132 arasında Hadrian anısına yapıldı. Kazı ekibine göre iki katlı ve Antoninler Çeşmesi'nden yüksek. [Hürriyet Daily News](https://www.hurriyetdailynews.com/monumental-fountain-restored-in-sagalassos-202755)
-- **Heroon:** Augustus döneminden. Naiskosta yaklaşık 4 m'lik, kimliği bilinmeyen bir kahraman heykeli vardı. 400 civarında sur kulesine dönüştürüldü. Podyumunda 14 dans eden kız frizi var; yerindeki kopya, özgünü Burdur Müzesi'nde. [Archaeology](https://interactive.archaeology.org/sagalassos/field/urbanconcl.html)
-- **Bouleuterion:** Üst Agora'nın batısındaki terasta. Dış frizinde silahlar ile Ares ve Athena büstleri var. Tarihi kaynaklarda farklı veriliyor (MÖ ~100 ya da MS ~100). 200'den sonra meclisin odeonda toplandığı düşünülüyor. [Cirkwi](https://www.cirkwi.com/en/point-interet/180766-the-bouleuterion)
-- **Kazılar:** 1989'da Marc Waelkens yönetiminde başladı; bugün Peter Talloen yönetiyor, 2029'a kadar planlı. Kent UNESCO Geçici Listesi'nde. [Wikipedia](https://en.wikipedia.org/wiki/Sagalassos)
+## Ne temsilî
+- Dor Çeşmesi (gerçekte yaklaşık 150 m) ve tiyatro (yaklaşık 330 m) yakına alındı.
+- Heykeller, dans eden kızların duruşu, mozaiğin deseni ve kütüphanenin içi temsilîdir.
+- Tünelin yalnız ağzı var. Hadrian Çeşmesi ve Aşağı Agora yok.
 
-Not: Sayfalar çalışma ortamından açılamadı; bilgiler arama sonuçlarındaki özetlerden alındı. Kentin deprem ve salgınlardan sonra terk edildiği bilgisi projedeki miras verisinde geçiyor; burada ayrıca doğrulanmadı ve oyuna konmadı.
-
-## Temsilî olanlar
-- Terasların boyutu ve aralarındaki yükseklik farkı.
-- Yapıların yeri ve ölçüleri; çeşme cephelerinin sütun düzeni.
-- Heroon heykeli ve frizdeki figürler.
-- Bouleuterion'un biçimi. Dış frizi modellenmedi.
-- Onur sütunları ve sütunlu yollar.
-- Tiyatronun yeri ve biçimi.
+## Sınama
+- Her durağa başlangıçtan yürünebildiği `tests/yer.test.ts` ile denetlenir; duraklara oyunun içinden bakıldı.
+- Oyun elle baştan sona oynanmadı. Gerçek telefonda ve gözlükte denenmedi, hız ölçülmedi.

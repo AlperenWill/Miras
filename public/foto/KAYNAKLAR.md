@@ -97,13 +97,9 @@ Fotoğraflar Wikimedia Commons'tan alındı, 800 px genişliğe küçültülüp 
 
 | Dosya | Commons dosyası | Yazar | Lisans |
 |---|---|---|---|
-| `sagalassos/dag.jpg` | [Sagalassos City Mansions in 2012 2504.jpg](https://commons.wikimedia.org/wiki/File:Sagalassos_City_Mansions_in_2012_2504.jpg) | Dosseman | CC BY-SA 4.0 |
-| `sagalassos/hadrian.jpg` | [Sagalassos Hadrianic Nymphaeum in 2012 2761.jpg](https://commons.wikimedia.org/wiki/File:Sagalassos_Hadrianic_Nymphaeum_in_2012_2761.jpg) | Dosseman | CC BY-SA 4.0 |
 | `sagalassos/antonin.jpg` | [Sagalassos Antonine Fountain in 2012 2684.jpg](https://commons.wikimedia.org/wiki/File:Sagalassos_Antonine_Fountain_in_2012_2684.jpg) | Dosseman | CC BY-SA 4.0 |
-| `sagalassos/heroon.jpg` | [Sagalassos Northwestern heroon complete in 2012 2658.jpg](https://commons.wikimedia.org/wiki/File:Sagalassos_Northwestern_heroon_complete_in_2012_2658.jpg) | Dosseman | CC BY-SA 4.0 |
 | `sagalassos/dansci.jpg` | [Burdur Museum Sagalassos Dancing girls 3072.jpg](https://commons.wikimedia.org/wiki/File:Burdur_Museum_Sagalassos_Dancing_girls_3072.jpg) | Dosseman | CC BY-SA 4.0 |
 | `sagalassos/boule.jpg` | [Sagalassos Bouleuterion in 2012 2666.jpg](https://commons.wikimedia.org/wiki/File:Sagalassos_Bouleuterion_in_2012_2666.jpg) | Dosseman | CC BY-SA 4.0 |
-| `sagalassos/kazi.jpg` | [Sagalassos City Mansions in 2012 2487.jpg](https://commons.wikimedia.org/wiki/File:Sagalassos_City_Mansions_in_2012_2487.jpg) | Dosseman | CC BY-SA 4.0 |
 
 ## Hattuşa
 

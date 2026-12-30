@@ -1,18 +1,19 @@
 """Pisidia Antiokheia (Isparta, Yalvaç): Batı Kapısı, su basamaklı cadde, tiyatro ve altından geçen yol, Tiberius Meydanı, Propylon, kayaya oyulmuş Augustus Tapınağı avlusu, Nymphaeum, su kemerleri ve Büyük Bazilika.
 Kaynak: docs/YENILEME-AKDENIZ.md. Kent bugünkü yıkık hâliyledir; yapıların arası ve boyları kısaltıldı. Kuzey = -z."""
 from akd_kit import *
-YASAK = {'koyu', 'su'}; TS = boya('#c8bfae', 'kesme'); TK = boya('#a89f90', 'kesme'); OT = boya('#d3cabb', 'kirectasi'); M1 = boya('#dad5cb', 'mermer'); MO = boya('#bfb29c', 'moloz'); KY = boya('#a39a89', 'kaya'); KZ = boya('#b5ab99', 'kaya'); KR = boya('#cda48c', 'kesme'); DK = boya('#c3c2be', 'doseme')
+YASAK = {'koyu', 'su'}; TS = boya('#c8bfae', 'kesme'); TK = boya('#a89f90', 'kesme'); OT = boya('#d3cabb', 'kirectasi'); M1 = boya('#dad5cb', 'mermer'); MO = boya('#bfb29c', 'moloz'); KY = boya('#fff5e2', 'kaya'); KZ = boya('#fffaf0', 'kaya'); KR = boya('#cda48c', 'kesme'); DK = boya('#c3c2be', 'doseme')
 Y = 3.6; CX, CZ, CR = 86, -20, 25; WX = -90; T = Tiyatro(-44, -8.5, -pi / 2, 0, 6.0, [9, 7], RS=.7, HS=.42, PO=.9, asa=.05, diaz=1.7, dh=.9, on=1.0)
 BAS = (-108, 0, 21, -pi / 2); SINIR = [(-114, 4), (-92, -34), (-84, -70), (-30, -74), (-26, -92), (-14, -130), (32, -134), (34, -90), (40, -50), (118, -52), (118, 14), (46, 16), (0, 12), (-2, 42), (-90, 46), (-114, 40)]
 YOL = [([(-114, 21), (-90, 20), (-50, 20), (-6, 20)], 7.5), ([(-10, 24), (-10, -30), (-10, -66)], 7), ([(-62, 20), (-60, 4), (-54, -8), (-46, -8.5)], 3), ([(-10, -35.5), (-30, -36), (-44, -36.5), (-45, -42)], 3), ([(-10, -62), (6, -67), (10, -88), (3, -104), (5, -126)], 3)]; EG, yk_ = yolag(YOL)
 ISIK = {'kapi': (4096, 28), 'meydan': (4096, 28), 'tapinak': (4096, 28), 'cesme': (4096, 28), 'tiyatro': (3072, 26)}; GUNES = ((-.5, .62, .45), 3.1, (1, .95, .85)); LAMBA = []; TAVAN = 300
 KU = [(-6, 41, -43, 3), (-84, -26, -65, -38), (-26, 6, -84, -64)]
 def avlu(x, z): return np.where(x < CX, np.maximum(47 - x, np.abs(z - CZ) - CR), np.hypot(x - CX, z - CZ) - CR)
+def araziKes(x, z): return avlu(np.asarray(x, float), np.asarray(z, float)) < .55   # avlu tabanı ayrı ağ; ızgara burada seyrek
 def zemin(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float); g = .55 * fgur(x * .05, z * .05, 0, 1) + .16 * fgur(x * .2, z * .2, 0, 2); d = np.clip((yk_(x, z) + .6) / 4, 0, 1)
     for a, b, c, e in KU: d = np.minimum(d, np.clip(np.maximum(np.maximum(a - x, x - b), np.maximum(c - z, z - e)) / 5, 0, 1))
     te = 9.6 * yumusak((x - 38) / 44) * yumusak((78 - np.abs(z - CZ)) / 36) * yumusak((240 - x) / 90); h = te + g * d - 3.6 * yumusak((-z - 90) / 34) - .04 * np.maximum(-x - 112, 0) - .05 * np.maximum(z - 46, 0)
-    c = avlu(x, z); k = yumusak((c - .25) / 1.3); h = Y * (1 - k) + h * k; h = T.zemin(h, x, z, dolgu=4, on_=12, tepe=1); r = np.hypot(x, z)
+    c = avlu(x, z); k = yumusak((c - 1.15) / 1.2); h = Y * (1 - k) + h * k; h = T.zemin(h, x, z, dolgu=4, on_=12, tepe=1); r = np.hypot(x, z)
     return h - 16 * yumusak((r - 170) / 260) + yumusak((r - 1100) / 1500) * 620 * (.5 + 1.0 * fgur(x * .0012, z * .0012, 0, 17)) + 14 * yumusak((r - 240) / 300) * fgur(x * .006, z * .006, 0, 3)
 z1 = sf(zemin); renk = akrenk(yk_, None, .4, ot=('#7d8246', '#b3a066'), uz=('#6b7a4a', 240, 420), kayak=(.84, .1)); ARAZI = dict(cx=2, cz=-30, yari=128, R=3000, n=360, mal='cim', isik=125)
 def yd(B, a, b, h, t, O=(), mat=None, y=0, s=1, am=.8, ic=None):
@@ -45,7 +46,7 @@ def tiyatro():
     for z in (-18, -12, -5, 1): iritas(B, TS, (-57.6, z + 2), (-57.6, z - 2), .8 + (z + 18) % 5 * .16, 1.0, int(z + 40), y=z1)
     levha(B, -52, 1.5, .3, z1(-52, 1.5), 'TİYATRO')
     # caddenin oturma yerinin altından geçtiği tonozlu bölüm
-    B.push(yercer(-28, 20, pi / 2, 0)); kemer(B, TS, -3.75, 3.75, -.2, 2.5, 13, 0, 'kemer', .8); [B.box(OT, (s * 3.72, 2.5, -6.5), (.3, .22, 13.06)) for s in (-1, 1)]; B.pop()
+    B.push(yercer(-28, 20, pi / 2, 0)); kemer(B, TS, -3.75, 3.75, -.2, 2.5, 13, -6.5, 'kemer', .8); [B.box(OT, (s * 3.72, 2.5, -6.5), (.3, .22, 13.06)) for s in (-1, 1)]; B.pop()
     for a in np.linspace(0, pi, 20)[:-1]:
         q = a + pi / 38; [(B.push(tr(e, 2.5 + 4.1 * math.sin(q), 20 + 4.1 * cos(q)) @ rx(-q + pi / 2)), B.box(OT, (0, 0, 0), (.16, .74, .56)), B.pop()) for e in (-27.96, -41.04)]
     return B
