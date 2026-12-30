@@ -18,7 +18,7 @@ def zemin(x, z):
     d = sd(x, z); top = SY + PO + NS * HS; oturma = SY + np.interp(d, [RA, RA + .01, RA + 1.0, RD], [0, PO, PO, PO + NS * HS]) - .8 * ((d > RA - .4) & (d < RD + .2)); sev = top - .25; k = yumusak((RD + 13 - d) / 10); dis = sev * k + h * (1 - k); h = np.where(d < RD, oturma, np.where(d < RD + 13, dis, h))
     hv = np.maximum(np.maximum(HU[0] - x, x - HU[1]), np.abs(z - HU[2]) - HW); h = np.where(hv < 0, -1.6, h)
     R = np.hypot(x, z); sog = yumusak((x - 500) / 2400); return h + yumusak((R - 700) / 2200) * (120 + 760 * sog) * np.clip(.5 + .9 * fgur(x * .0013, z * .0013, 0, 7), .05, 2)
-z1 = sf(zemin); renk = akrenk(yk_, None, .55, ot=('#758343', '#ada05e'), yol_='#cbb88f', uz=('#6b7d47', 260, 420)); ARAZI = dict(cx=0, cz=0, yari=235, R=3400, n=400, mal='cim', isik=215)
+z1 = sf(zemin); renk = akrenk(yk_, None, .55, ot=('#758343', '#ada05e'), dokut=CIMTON, yol_='#cbb88f', uz=('#6b7d47', 260, 420)); ARAZI = dict(cx=0, cz=0, yari=235, R=3400, n=400, mal='cim', isik=215)
 TL = RD + 5 - RA; TB = TL + 13   # tünelin ve açık rampanın boyu
 araziKes = lambda x, z: (np.abs(z - SZ) < 2.6) & (np.abs(x - SX) > LA + RA + 1) & (np.abs(x - SX) < LA + RA + TB)
 def basamakli(B, cx, cz, yaw, X, Z, n, y=0, h=.27, t=.36, mat=None):

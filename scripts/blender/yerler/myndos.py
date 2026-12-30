@@ -14,7 +14,7 @@ def zemin(x, z):
     e = np.hypot((x - IX) / IA, (z - IZ) / IB) * (1 + .12 * fgur(np.arctan2(z - IZ, x - IX) * 1.2, 0, 0, 7)); ada_ = 11.5 * (1 - np.clip(e, 0, 1) ** 1.7) ** .9 + .1 - 7 * np.clip(e - 1, 0, 1) * 2.2; ada_ = np.maximum(ada_, -6) + (np.abs(fgur(x * .2, z * .2, 0, 3)) * 1.1) * np.clip((e - .55) * 4, 0, 1) * (e < 1.25)
     k = yumusak((14 - np.maximum(np.abs(x - IX), np.abs(z - IZ + 1) * 1.15)) / 6); ada_ = ada_ * (1 - k) + 9.6 * k; h = np.maximum(h, ada_)
     d = yk_(x, z); k = yumusak((1.2 - d) / 2.2); h = h * (1 - k * .0); kum = (np.abs(z - 6) < 8) & (x > -12) & (x < 2); h = np.where((x > -60) & (x < -48) & (d < .4), np.maximum(h, .15), h); return h
-z1 = sf(zemin); BAS = (16, z1(16, 30), 30, 1.0); _r = akrenk(yk_, .25, .45, tas='#b5a78c', kumr='#d9c69c', yol_='#cdb98c', ot=('#71843f', '#a89a5c'), uz=('#6d7b4a', 500, 400))
+z1 = sf(zemin); BAS = (16, z1(16, 30), 30, 1.0); _r = akrenk(yk_, .25, .45, tas='#b5a78c', kumr='#d9c69c', dokut=CIMTON, yol_='#cdb98c', ot=('#71843f', '#a89a5c'), uz=('#6d7b4a', 500, 400))
 def renk(x, z, y, ny): s = x - kiyi(z); return karis(_r(x, z, y, ny), linr('#dcc9a0'), yumusak((9 - np.abs(s - 2)) / 5) * (np.abs(z) < 90) * (y < 3))
 ARAZI = dict(cx=-10, cz=-20, yari=125, R=3400, n=360, mal='cim', isik=130)
 KABAK = [boya(h, 'siva') for h in ('#d98a2b', '#c9602b', '#e0b13a', '#b8432f', '#d9a35a')]

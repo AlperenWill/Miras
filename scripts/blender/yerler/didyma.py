@@ -13,7 +13,7 @@ KOY = lambda x, z: 4.6 + 1.6 * fgur(x * .012, z * .012, 0, 5)
 def zemin(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float); d = cokuz(x, z, CK); ust_ = KOY(x, z); k = yumusak((d - .3) / 5.5); r = np.interp(z, [74, 101], [0, 4.2]); alt = r + .05 * fgur(x * .5, z * .5, 0, 2) * (np.maximum(np.abs(x) - 31, np.abs(z) - 60) > 0); h = alt * (1 - k) + ust_ * k; R = np.hypot(x, z)
     ic = (np.abs(x) < 30.2) & (np.abs(z) < 59.3); h = np.where(ic, -.6, h); den = yumusak((-x * .35 - z - 900) / 700); return h + yumusak((R - 500) / 1600) * 90 * (.6 + .7 * fgur(x * .002, z * .002, 0, 7)) * (1 - den) - 30 * den
-z1 = sf(zemin); renk = akrenk(yk_, None, .4, ot=('#7d8450', '#b8aa6c'), yol_='#cdb88f', uz=('#7f8d55', 200, 380)); ARAZI = dict(cx=0, cz=5, yari=115, R=3000, n=320, mal='cim', isik=120)
+z1 = sf(zemin); renk = akrenk(yk_, None, .4, ot=('#7d8450', '#b8aa6c'), dokut=CIMTON, yol_='#cdb88f', uz=('#7f8d55', 200, 380)); ARAZI = dict(cx=0, cz=5, yari=115, R=3000, n=320, mal='cim', isik=120)
 def halka(B, mat, X, Z, y0, y1, w):
     """Basamak halkası: dış yarı ölçüler X, Z; genişlik w"""
     for c, s in (((0, (y0 + y1) / 2, Z - w / 2), (2 * X, y1 - y0, w)), ((0, (y0 + y1) / 2, -Z + w / 2), (2 * X, y1 - y0, w)), ((X - w / 2, (y0 + y1) / 2, 0), (w, y1 - y0, 2 * Z - 2 * w)), ((-X + w / 2, (y0 + y1) / 2, 0), (w, y1 - y0, 2 * Z - 2 * w))): B.box(mat, c, s)

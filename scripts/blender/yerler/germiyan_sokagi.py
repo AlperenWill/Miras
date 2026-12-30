@@ -8,7 +8,7 @@ BX, BZ = 15.4, -9.4   # müzenin bahçesi
 YASAK = {'koyu', 'su'}; TAVAN = 60; ADIM = .18; GUNES = ((.52, .62, .58), 3.0, (1, .94, .84)); SINIR = [(-55, 24), (-55, -4), (-40, -36), (-22, -36), (-14, -22), (44, -20), (52, -10), (52, 14), (38, 46), (18, 46), (10, 20), (-40, 24)]
 def zemin(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float); s = np.hypot(x, z); h = .35 * fgur(x * .03, z * .03, 0, 1) * np.clip((yk_(x, z) - 5) / 6, 0, 1); ka = np.hypot(x + 210, z + 190); h = h + 95 * yumusak(1.12 - ka / 175) * (.9 + .25 * fgur(x * .02, z * .02, 0, 3)); h = h + 60 * (.4 + fgur(x * .003, z * .003, 0, 4)) * yumusak((s - 260) / 380) + 420 * yumusak((s - 1500) / 1500) * (.5 + .6 * fgur(x * .0009, z * .0009, 0, 8)); m = np.maximum(np.abs(x - MX) - MW / 2 + .5, np.abs(z - MZ) - MD / 2 + .5); a = np.maximum(np.maximum(8 - x, x - 43), np.maximum(-21 - z, z + .8)); return h * np.clip((np.minimum(m, a) + 1) / 5, 0, 1) - .45 * (m < 0)
-z1 = sf(zemin); BAS = (-48, z1(-48, 10.2), 10.2, -1.72); renk = akrenk(yk_, .35, .55, tas='#a89c86', kumr='#cbbd9e', yol_='#b9ab90', ot=('#6d8344', '#96955a'), uz=('#6f8450', 260, 300)); ARAZI = dict(cx=0, cz=0, yari=90, R=4000, n=300, mal='cim', isik=110)
+z1 = sf(zemin); BAS = (-48, z1(-48, 10.2), 10.2, -1.72); renk = akrenk(yk_, .35, .55, tas='#a89c86', kumr='#cbbd9e', dokut=CIMTON, yol_='#b9ab90', ot=('#6d8344', '#96955a'), uz=('#6f8450', 260, 300)); ARAZI = dict(cx=0, cz=0, yari=90, R=4000, n=300, mal='cim', isik=110)
 ISIK = {'sokak': (4096, 28), 'yan': (4096, 24), 'muze': (3584, 30), 'ic': (4096, 34)}
 Y_KAT = [MY, MY + KK[0], MY + KK[0] + KK[1]]; LAMBA = ic_lamba(MX, MZ, 0, 0, Y_KAT) + [(38.4, 2.7, -4.0, 60, (1, .92, .8), .3)]
 EV = []

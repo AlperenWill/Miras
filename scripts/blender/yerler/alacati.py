@@ -12,7 +12,7 @@ SINIR = [(-54, 22), (-54, -2), (-22, -30), (-22, -96), (42, -98), (44, -62), (60
 def zemin(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float); tepe = 15.5 * yumusak((-z - 26) / 46) * yumusak((78 - np.abs(x - 6)) / 46) * yumusak((z + 168) / 58); s = np.hypot(x, z); h = tepe + .5 * fgur(x * .03, z * .03, 0, 1) * np.clip(yk_(x, z) / 5, 0, 1) * (z < -20)
     h = h + 26 * (.35 + fgur(x * .0035, z * .0035, 0, 4)) * yumusak((s - 170) / 260); h = h - 26 * yumusak((z - 620 + .12 * x) / 240); h = h + 260 * yumusak((s - 2300) / 1300) * (.45 + .6 * fgur(x * .001, z * .001, 0, 8)) * (z < 2600); return h
-z1 = sf(zemin); BAS = (-46, z1(-46, 12), 12, -1.62); renk = akrenk(yk_, .3, .45, tas='#bfae8e', kumr='#d8cba8', yol_='#cbbb98', ot=('#7d8a48', '#b0a265'), uz=('#7f8d5a', 240, 300)); ARAZI = dict(cx=0, cz=-18, yari=112, R=4200, n=330, mal='cim', isik=110)
+z1 = sf(zemin); BAS = (-46, z1(-46, 12), 12, -1.62); renk = akrenk(yk_, .3, .45, tas='#bfae8e', kumr='#d8cba8', dokut=CIMTON, yol_='#cbbb98', ot=('#7d8a48', '#b0a265'), uz=('#7f8d5a', 240, 300)); ARAZI = dict(cx=0, cz=-18, yari=112, R=4200, n=330, mal='cim', isik=110)
 ISIK = {'carsi': (4096, 30), 'sokak': (4096, 26), 'cami': (3584, 32), 'tepe': (3072, 34)}
 LAMBA = [(KX + d, 5.2, KZ + e, 150, (1, .88, .7), .4) for d in (-6.5, -1, 4.2) for e in (0,)] + [(KX + 8.0, 3.6, KZ, 60, (1, .85, .62), .3), (DG[1][0], z1(*DG[1][:2]) + 4.0, DG[1][1], 55, (1, .9, .74), .3)] + [(x, 2.6, z, 30, (1, .8, .55), .2) for x, z in ((-13, 3.6), (4, 11.8))]
 def begonvil(B, P, w=1.0, n=150, r=None, tohum=0):

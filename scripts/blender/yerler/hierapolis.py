@@ -25,7 +25,7 @@ def zemin(x, z):
     h = np.where(s > 0, h * 0 + c + n * (s > 60) * .4, h); T = TIY; h = T.zemin(h, x, z, 5, 26, True); a = np.hypot(x - T.cx, z - T.cz); h = np.where((x < T.cx) & (x > 76) & (np.abs(z - T.cz) < 19) & (a > 6), T.y, h); h = np.where((a < 14) & (x > T.cx - 11), T.y - .25, h)
     k = yumusak((21 - np.maximum(np.abs(x - KX), np.abs(z - KZ))) / 9); h = h * (1 - k) + KY * k; kh = np.hypot((x - 34) / 8.4, (z - 40) / 6.2) - 1; h = np.where(kh < 0, -1.6, h); pl = (np.abs(x - 63) < 7) & (np.abs(z + 12) < 5); h = np.where(pl, h * 0 + .2, h)
     r = np.hypot(x, z); return h + 260 * yumusak((np.abs(x + 200) - 2200) / 1500) * (.5 + .6 * fgur(x * .0012, z * .0012, 0, 8))
-z1 = sf(zemin); BAS = (6, z1(6, 40), 40, 1.0); _r = akrenk(yk_, .3, .5, tas='#b9ab90', kumr='#cbbf a6'.replace(' ', ''), yol_='#c4b594', ot=('#7d8748', '#a89a5c'), uz=('#7a8a55', 300, 300), dokut=(.85, .85, .85))
+z1 = sf(zemin); BAS = (6, z1(6, 40), 40, 1.0); _r = akrenk(yk_, .3, .5, tas='#b9ab90', kumr='#cbbf a6'.replace(' ', ''), yol_='#c4b594', ot=('#7d8748', '#a89a5c'), uz=('#7a8a55', 300, 300))
 def renk(x, z, y, ny): s = -(x - dalga(z)); k = yumusak((s + 5) / 4) * yumusak((300 - s) / 120) * yumusak((330 + 60 * fgur(z * .02, x * .01, 0, 3) - np.abs(z)) / 60); cz = .5 + .5 * fgur(z * .16, x * .03, 0, 4); return np.clip(karis(_r(x, z, y, ny), karis(linr('#f4f1e8'), linr('#d3cbb9'), np.clip(cz * 1.3 - .75, 0, 1) * (s > 62)), k) / np.array([[[1.41]], [[1.04]], [[0.56]]]), 0, 1)   # toprak dokusunun kendi rengi bölünür
 ARAZI = dict(cx=40, cz=-70, yari=175, R=3600, n=400, mal='toprak', isik=180)
 def karsi(P, a, b):

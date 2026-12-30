@@ -14,7 +14,7 @@ def cukur(x, z):
 def zemin(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float); d = np.maximum(np.maximum(x - 52, -58 - x), np.maximum(-64 - z, z - 42)); h = .12 * fgur(x * .06, z * .06, 0, 1) * np.clip(yk_(x, z) / 3, 0, 1) * np.clip((40 - np.abs(x)) / 6, 0, 1); h = h + 3.6 * yumusak((d + .5) / 1.6)
     h = np.where(cukur(x, z) < 0, BD - .5, h); r = np.hypot(x - 260, z - 620); kad = 165 * yumusak(1.05 - r / 700) * (.85 + .3 * fgur(x * .004, z * .004, 0, 4)); h = h + kad * np.clip((d - 6) / 60, 0, 1); h = h - 14 * yumusak((-z - 160) / 500) - 14 * yumusak((-z - 700) / 260); s = np.hypot(x, z); return h + 330 * yumusak((s - 2600) / 1200) * (.5 + .6 * fgur(x * .0011, z * .0011, 0, 8)) * (z > -4000)
-z1 = sf(zemin); renk = akrenk(yk_, .3, .4, tas='#b5a98f', kumr='#bfb294', yol_='#c6b998', ot=('#74843f', '#a3975a'), uz=('#7d8a5c', 260, 300)); ARAZI = dict(cx=-3, cz=-12, yari=95, R=4200, n=380, mal='cim', isik=110)
+z1 = sf(zemin); renk = akrenk(yk_, .3, .4, tas='#b5a98f', kumr='#bfb294', dokut=CIMTON, yol_='#c6b998', ot=('#74843f', '#a3975a'), uz=('#7d8a5c', 260, 300)); ARAZI = dict(cx=-3, cz=-12, yari=95, R=4200, n=380, mal='cim', isik=110)
 def delik_kemer(B, mat, x, z, w, y0, h, d): pass
 def bazilika():
     B = Builder(); y = AV; L = X1 - X0; cx = (X0 + X1) / 2

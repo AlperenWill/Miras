@@ -14,7 +14,7 @@ def zemin(x, z):
     for ax, az, ar, ah in ((-1500, 900, 700, 130), (1900, 700, 800, 160), (300, 3100, 1400, 330)): q = np.hypot(x - ax, (z - az) * 1.3) / ar; kara = np.maximum(kara, -6 + (ah + 6) * yumusak(1.15 - q) * (.7 + .7 * fgur(x * .003, z * .003, 0, 11)))
     h = np.maximum(np.maximum(h, -6), kara); yd = yk_(x, z); k = yumusak((1.4 - yd) / 3.5) * (z < -66) * (d > -3); h = h * (1 - k) + np.interp(-z, [64, 71, 116, 118], [Y1 - .03, Y1 - .1, YL_, YL_]) * k
     h = np.where(d < -.5, Y1, np.where(d < 1.5, np.maximum(h, Y1 - 2.4) if False else h, h)); di = cokuz(x, z, I); return np.where(di < -.9, Y2, h)
-z1 = sf(zemin); _r = akrenk(yk_, .2, .4, tas='#bdb094', kumr='#a99c80', yol_='#c4b594', ot=('#7c8a4b', '#ab9f63'), uz=('#7d8a5c', 700, 400))
+z1 = sf(zemin); _r = akrenk(yk_, .2, .4, tas='#bdb094', kumr='#a99c80', dokut=CIMTON, yol_='#c4b594', ot=('#7c8a4b', '#ab9f63'), uz=('#7d8a5c', 700, 400))
 def renk(x, z, y, ny): d = cokuz(x, z, P); return karis(_r(x, z, y, ny), linr('#b9ad93'), yumusak((d + .5) / 1.5) * (np.hypot(x, z) < 110) * (z > -86) * .85)
 ARAZI = dict(cx=0, cz=-26, yari=136, R=3600, n=360, mal='cim', isik=140)
 def arma(B, x, y, z=.05, s=1.0, t=0):

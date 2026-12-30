@@ -13,7 +13,7 @@ def zemin(x, z):
     yass = np.minimum.reduce([np.clip((np.maximum(np.abs(x + 20) - 20, np.abs(z) - 40) + 1) / 5, 0, 1), np.clip((np.maximum(np.abs(x - 22) - 20, np.abs(z) - 42) + 1) / 6, 0, 1), np.clip((np.maximum(np.abs(x + 90) - 27, np.abs(z) - 28) + 1) / 5, 0, 1)]); h = h + n * yass * yumusak((yk_(x, z) + .8) / 3)
     y0 = h; h = TIY.zemin(h, x, z, 4, 26, 2); a = np.hypot(x - TIY.cx, z - TIY.cz); on_ = (x > TIY.cx) & (x < 24) & (np.abs(z - 104) < 25) & (a > 9); h = np.where(on_, np.where(np.abs(z - 104) < 16, YT_, h), h); h = np.where((a < 11.6) & (x < 10), YT_ - .1, h)
     mec = np.maximum(np.abs(x + 48) - 9.4, np.abs(z + 14) - 13.4); h = np.where(mec < 0, .15, h); s = np.hypot(x, z); dag = 160 * fgur(x * .0011, z * .0011, 0, 7) + 60 * fgur(x * .004, z * .004, 0, 9); u = yumusak((s - 190) / 700); return h * (1 - u) + (-190 + dag + 260 * yumusak((s - 1500) / 1700)) * u
-z1 = sf(zemin); BAS = (67, z1(67, 73.5), 73.5, .59); renk = akrenk(yk_, .35, .45, tas='#a59a88', ot=('#7a8446', '#a3985c'), yol_='#b8a988', uz=('#66733f', 260, 420)); ARAZI = dict(cx=-20, cz=20, yari=140, R=3400, n=380, mal='cim', isik=140)
+z1 = sf(zemin); BAS = (67, z1(67, 73.5), 73.5, .59); renk = akrenk(yk_, .35, .45, tas='#a59a88', ot=('#7a8446', '#a3985c'), dokut=CIMTON, yol_='#b8a988', uz=('#66733f', 260, 420)); ARAZI = dict(cx=-20, cz=20, yari=140, R=3400, n=380, mal='cim', isik=140)
 def agora():
     B = Builder(); L = 80; H = 11.0; r = random.Random(5); y = YB   # doğu cephesi: a→b dışı +x
     a, b = (12.4, 40), (12.4, -40); O = []

@@ -152,12 +152,13 @@ class Tiyatro:
                 e = .55; T_ = V(*P(s.R1 / 2, t + w * 1.2, 0)); Q = [(s.R0, s.PO), (s.R0 + s.on, s.PO)] + [p for (R, h, q) in s.S for p in ((R, h + s.HS), (R + s.RS, h + s.HS))]
                 for (Ra, ha), (Rb, hb) in zip(Q, Q[1:]): (Rb - Ra > .01) and B.face(wm, [P(Ra, t, -1.2), P(Rb, t, -1.2), P(Rb, t, hb), P(Ra, t, hb)], [(Ra, -1.2), (Rb, -1.2), (Rb, hb), (Ra, hb)], toward=T_)
         B.pop()
-def akrenk(yolu, kiyi=2.0, yesil=.5, ot=('#6f7d42', '#a29a5c'), tas='#b3a48a', yol_='#c0ad88', uz=('#5c7440', 160, 300), kumr='#d8c69c', kayak=(.84, .16), dokut=(1.06, 1.18, .76)):
-    """Akdeniz arazisi: kuru ot, kireçtaşı yamaç, makilik uzaklar. dokut: zemin dokusunun kendi tonu; renkten bölünür ki çim fosforlu görünmesin"""
+CIMTON = (1.06, 1.18, .76)
+def akrenk(yolu, kiyi=2.0, yesil=.5, ot=('#6f7d42', '#a29a5c'), tas='#b3a48a', yol_='#c0ad88', uz=('#5c7440', 160, 300), kumr='#d8c69c', kayak=(.84, .16), dokut=None):
+    """Akdeniz arazisi: kuru ot, kireçtaşı yamaç, makilik uzaklar. dokut: zemin dokusunun kendi tonu (CIMTON); verilirse renkten bölünür ki çim fosforlu görünmesin"""
     def renk(x, z, y, ny):
         n = np.clip(.5 + .6 * fgur(x * .05, z * .05, 0, 1) + .25 * fgur(x * .4, z * .4, 0, 2), 0, 1); g = karis(linr(ot[0]), linr(ot[1]), np.clip(n + .5 - yesil, 0, 1)); g = karis(g, linr(tas), yumusak((kayak[0] - ny) / kayak[1]) * .9)
         if kiyi is not None: g = karis(g, linr(kumr), yumusak((kiyi - y) / 1.0) * (ny > .75))
-        g = karis(g, linr(uz[0]), yumusak((np.hypot(x, z) - uz[1]) / uz[2]) * .7); g = karis(g, linr(yol_), yumusak((.8 + .6 * n - yolu(x, z)) / .9) * .85) if yolu else g; return np.clip(g * .85 / np.array(dokut).reshape((3,) + (1,) * (g.ndim - 1)), 0, 1)
+        g = karis(g, linr(uz[0]), yumusak((np.hypot(x, z) - uz[1]) / uz[2]) * .7); g = karis(g, linr(yol_), yumusak((.8 + .6 * n - yolu(x, z)) / .9) * .85) if yolu else g; return g if dokut is None else [np.clip(q * .85 / d, 0, 1) for q, d in zip(g, dokut)]
     return renk
 def noktalar(r, n, kutu, uygun):
     """Kutuda rastgele, uygun(x, z) koşulunu sağlayan noktalar"""
