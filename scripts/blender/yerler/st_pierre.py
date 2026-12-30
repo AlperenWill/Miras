@@ -2,7 +2,7 @@
 Kaynak: docs/YENILEME-AKDENIZ.md. Mağara 13 m derin, 9,5 m geniş, 7 m yüksek (yayınlardan). Haron kabartmasının uzaklığı kısaltıldı; teras, yol, kaya biçimi ve kent temsilîdir. Cephe burada +z'ye bakar."""
 from akd_kit import *
 from oyma_kit import galeri, odac, kure, yumin, izgara, yuzey, taban
-YASAK = {'koyu', 'su', 'cam'}; TS = boya('#f0e6d0', 'kesme'); TK = boya('#e2d5b8', 'kirectasi'); KX = boya('#c9a78a', 'kayalik'); KI = boya('#cdb094', 'kayalik'); DK = boya('#dcd2be', 'doseme'); BY = boya('#efe8d8', 'mermer'); MO = boya('#cbb79a', 'moloz'); FR = boya('#d8bfa4', 'siva')
+YASAK = {'koyu', 'su', 'cam'}; TS = boya('#f0e6d0', 'kesme'); TK = boya('#e2d5b8', 'kirectasi'); KX = boya('#c9a78a', 'kayalik'); KI = boya('#d2b48e', 'kayalik'); DK = boya('#dcd2be', 'doseme'); BY = boya('#efe8d8', 'mermer'); MO = boya('#cbb79a', 'moloz'); FR = boya('#d8bfa4', 'siva')
 gy.TILE['img:mozaik'] = 1.0; gy.MATS['img:mozaik'] = ('#bfae98', .9, 0)
 BAS = (-30, -9.6, 49, -.62); ADIM = .22; TAVAN = 300; EGIM = .7
 YK = [([(-46, 56, -11.6), (-28, 47, -9.0), (-8, 39, -6.4), (12, 32, -3.4), (17, 24, -1.2), (12, 17, 0)], 3.2), ([(13, 9, 0), (26, 8, 1.4), (40, 6, 4.0), (55, 2.5, 6.4)], 2.8)]
@@ -11,6 +11,18 @@ SINIR = [(-52, 62), (-52, 52), (-20, 36), (-17, 20), (-17, 2), (-14, -16), (14, 
 CP = [(-70, -16), (-40, -8), (-22, -3.4), (-9, -.95), (9, -.95), (24, -2.4), (38, -5), (50, -7), (58, -7), (72, -9), (96, -20)]   # uçurum çizgisi, dışı +z
 ISIK = {'kilise': (4096, 40), 'magara': (4096, 48), 'cephe': (4096, 26), 'yar': (4096, 20), 'teras': (4096, 24), 'uzak': (1024, 8)}
 GUNES = ((-.45, .62, .64), 3.1, (1, .95, .86)); LAMBA = [(0, 5.6, -7.4, 210, (1, .82, .58), .3), (-2.8, 4.6, -11.0, 120, (1, .8, .55), .25), (2.9, 4.6, -11.0, 120, (1, .8, .55), .25), (0, 3.6, -2.5, 60, (1, .84, .62), .2), (-6.6, 1.6, -8.9, 26, (1, .74, .46), .1)]
+gy.TILE[KI] = 1.0   # oyun kaya UV'sini metre bekler
+_yuz = yuzey
+def yuzey(B, *a, **k):
+    """oyma_kit.yuzey + kaya dokusunun izdüşüm eksenini çevredeki yüzlerin ortalamasından seçer; doku parça parça kırılmaz"""
+    n0 = len(B.f); r_ = _yuz(B, *a, **k); G = {}; L = []
+    for i in range(n0, len(B.f)):
+        if B.m[i] != KI: continue
+        P = np.array([B.v[q] for q in B.f[i]], float); n = np.abs(sum(np.cross(p - P[0], q - P[0]) for p, q in zip(P[1:], P[2:]))); h = tuple(np.floor(P.mean(0) / .8).astype(int)); L.append((i, P, n / max(n.max(), 1e-9), h)); G[h] = G.get(h, 0) + n
+    O = {h: sum(G.get((h[0] + x, h[1] + y, h[2] + z), 0) * (1 if x == y == z == 0 else .6) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1)) for h in G}
+    for i, P, n, h in L:
+        e = int(np.argmax(O[h])); e = e if n[e] > .3 else int(np.argmax(n)); u, w = [(2, 1), (0, 2), (0, 1)][e]; B.uv[i] = [(p[u], p[w]) for p in P]
+    return r_
 def yolk(x, z, K=None):
     D, H = np.full(x.shape, 1e9), np.zeros(x.shape)
     for P, w in K or YK:
@@ -44,10 +56,11 @@ def magara():
         P = [(cx + R * r.uniform(.72, 1.05) * cos(a), cz + R * r.uniform(.6, .85) * math.sin(a)) for a in np.linspace(0, 2 * pi, 17)[:-1]]
         for a, b in zip(P, P[1:] + P[:1]): T = ((cx, cz), a, b); B.face('img:mozaik', [(p, .014, q) for p, q in T], [(u0 + (p - cx) / 5, .5 + (q - cz) / 4) for p, q in T], toward=V(cx, 99, cz))
     # sunağın sağında duvar resmi izi: kaya yüzünü izleyen ince sıva
-    n, m = 34, 25; YY, ZZ = np.meshgrid(np.linspace(1.5, 3.1, m), np.linspace(-11.0, -8.8, n), indexing='ij'); xs = np.linspace(2.5, 6.2, 160); A = alan(xs[:, None, None] + 0 * YY[None], YY[None] + 0 * xs[:, None, None], ZZ[None] + 0 * xs[:, None, None]); XX = xs[np.argmax(A > 0, 0)] - .05
-    for i in range(m - 1):
-        for j in range(n - 1):
-            q = .34 - max(abs(YY[i, j] - 2.3) / .8, abs(ZZ[i, j] + 9.9) / 1.1) ** 3 * .5 + .55 * float(fgur(YY[i, j] * 1.9, ZZ[i, j] * 1.9, 0, 9)); C = ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)); q > 0 and B.face('fresk-aziz' if q > .12 else FR, [(XX[c], YY[c], ZZ[c]) for c in C], [((ZZ[c] + 11) / 2.4, (YY[c] - 1.5) / 1.7) for c in C], toward=V(0, 2, -10), smooth=True)
+    N, Rn = 48, 9; tt = np.linspace(0, 2 * pi, N + 1); ks = np.linspace(0, 1, Rn + 1); kn = .8 + .42 * fgur(np.cos(tt) * 1.6, np.sin(tt) * 1.6, 0, 9) + .16 * fgur(np.cos(tt) * 5, np.sin(tt) * 5, 0, 4)
+    ZZ, YY = -9.9 + np.outer(ks, kn * np.cos(tt)) * 1.05, 2.3 + np.outer(ks, kn * np.sin(tt)) * .8; xs = np.linspace(2.5, 6.2, 200); A = alan(xs[:, None, None] + 0 * YY[None], YY[None] + 0 * xs[:, None, None], ZZ[None] + 0 * xs[:, None, None]); XX = xs[np.argmax(A > 0, 0)] - .05
+    for i in range(Rn):
+        for j in range(N):
+            C = ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)) if i else ((0, 0), (1, j + 1), (1, j)); B.face('fresk-aziz' if i < Rn - 2 else FR, [(XX[c], YY[c], ZZ[c]) for c in C], [((ZZ[c] + 11) / 2.4, (YY[c] - 1.4) / 1.8) for c in C], toward=V(0, 2, -10), smooth=True)
     # tünel ağzındaki alçak parmaklık (içeri dar bir baş kısmı açık)
     for i in range(7): B.cyl('demir', (-10.9 + .12 * i, .95, -11.0 - .14 * i), .018, 1.9, 6)
     for s in (-1, 1): B.cyl(BY, (s * 1.5, .98, -10.55), .035, 1.6, 10); B.lathe('isik-sari', [(0, 0), (.05, .03), (.04, .12), (0, .16)], (s * 1.5, 1.78, -10.55), 8)
@@ -87,15 +100,16 @@ def cephe():
     for z in (1.6, 4.4): B.box(MO, (-8.2, 1.2, z), (.8, 2.8, .8)); B.box(TK, (-8.2, 2.66, z), (.94, .16, .94))
     B.push(tr(-8.2, 0, 0) @ ry(pi / 2)); kemer(B, TS, -4.0, -2.0, 2.7, 2.72, .7, 0, 'kemer', .35, TK, ayak=False); B.pop(); B.box(MO, (-8.2, .8, 7.2), (.8, 2.0, .8)); [B.cyl(TK, (x, .32, z), .3, .7, 16) for x, z in ((-10.6, 2.2), (-10.6, 5.0))]
     return B
+HR = boya('#bda88b', 'siva'); HO = boya('#d8c4a8', 'kaya')
 def haron(B):
     """Haron (Kharonion): kayaya oyulmuş, yarım kalmış örtülü dev büst; omzunda küçük bir figür"""
-    s = 1.0; heykel(B, KX, [((0, 2.5, -.15), (0, 3.15, -.05), .66, .62), ((0, 3.3, -.2), (0, 3.55, -.25), .72, .6), ((0, 1.5, -.35), (0, 2.1, -.25), .5, .44), ((-1.35, .75, -.5), (-.35, 1.55, -.45), .6, .55), ((1.35, .75, -.5), (.35, 1.55, -.45), .6, .55), ((-1.75, .25, -.62), (1.75, .25, -.62), 1.0, 1.0), ((-1.5, 1.0, -.6), (1.5, 1.0, -.6), .72, .72), ((-.68, 3.1, -.3), (-.95, 1.5, -.45), .3, .36), ((.68, 3.1, -.3), (.95, 1.5, -.45), .3, .36), ((0, 3.02, .52), (0, 2.72, .66), .07, .12), ((-.36, 3.12, .47), (.36, 3.12, .47), .07, .07), ((-.17, 2.44, .52), (.17, 2.44, .52), .06, .06), ((0, 2.12, .3), (0, 2.18, .32), .2, .2), ((1.32, 1.3, .0), (1.32, 1.85, .02), .19, .15), ((1.32, 2.06, .03), (1.32, 2.12, .03), .13, .12)], .075, .13, .035, 6)
+    s = 1.0; heykel(B, HR, [((0, 2.5, -.15), (0, 3.15, -.05), .66, .62), ((0, 3.3, -.2), (0, 3.55, -.25), .72, .6), ((0, 1.5, -.35), (0, 2.1, -.25), .5, .44), ((-1.35, .75, -.5), (-.35, 1.55, -.45), .6, .55), ((1.35, .75, -.5), (.35, 1.55, -.45), .6, .55), ((-1.75, .25, -.62), (1.75, .25, -.62), 1.0, 1.0), ((-1.5, 1.0, -.6), (1.5, 1.0, -.6), .72, .72), ((-.68, 3.1, -.3), (-.95, 1.5, -.45), .3, .36), ((.68, 3.1, -.3), (.95, 1.5, -.45), .3, .36), ((0, 3.06, .56), (0, 2.68, .78), .09, .16), ((-.42, 3.16, .5), (.42, 3.16, .5), .12, .12), ((-.2, 2.42, .56), (.2, 2.42, .56), .085, .085), ((0, 2.12, .3), (0, 2.18, .32), .2, .2), ((1.32, 1.3, .0), (1.32, 1.85, .02), .19, .15), ((1.32, 2.06, .03), (1.32, 2.12, .03), .13, .12)], .06, .08, .03, 6)
 def yar_():
     B = Builder(); hs = lambda s: float(ucy(np.interp(s, _S, _X))) + .4; M2 = yercer(54, -7.0, 0, 6.6)
     yar(B, KX, CP, 0, hs, 7, amp=.85, egim=.075, ad=1.05, tepe=15, tabaka=.4, sutun=.55, ak=2.2, dip=1.5, delik=[(yercer(0, -.95, 0, -1), 11.8, 9.2), (M2, 5.2, 4.8)])
     B.push(M2); n = 14; gx = lambda x, y: -.5 + .16 * float(gur(x * .8, y * .8, 0, 4)); E = lambda i, j: (-2.6 + 5.2 * i / n, 4.8 * j / n)
     for i in range(n):
-        for j in range(n): P = [E(*c) for c in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]; B.face(KX, [(x, y, gx(x, y) * min(1, 3.2 * min(x + 2.6, 2.6 - x, 4.8 - y) / 2.6 + (0 if y < 4.79 else 0)) if y > 0 or True else 0) for x, y in P], P, toward=V(0, 2, 99), smooth=True)
+        for j in range(n): P = [E(*c) for c in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]; B.face(HO, [(x, y, gx(x, y) * min(1, 3.2 * min(x + 2.6, 2.6 - x, 4.8 - y) / 2.6 + (0 if y < 4.79 else 0)) if y > 0 or True else 0) for x, y in P], P, toward=V(0, 2, 99), smooth=True)
     haron(B); B.pop()
     r = random.Random(3)
     for i in range(46):
@@ -135,5 +149,5 @@ def serp(r):
     for _ in range(420): x, z = r.uniform(-150, 170), r.uniform(-170, -26); L.append((r.choice((7, 15, 10, 11, 7, 10)), x, z, r.uniform(1.5, 5), .95))
     for _ in range(420): x, z = r.uniform(-600, 600), r.uniform(84, 760); abs(z - 330 - 40 * math.sin(x / 160)) > 18 and L.append((r.choice((5, 4, 8, 9, 14, 13)), x, z, r.uniform(5, 11), .9))
     return L
-DURAK = [('yol', -8, None, 39), ('teras', 2, None, 12), ('cephe', 0, None, 4.6), ('kemer', 0, 0, -2.6), ('mozaik', .2, 0, -9.6), ('sunak', 2.2, .1, -10.4), ('tunel', -6.4, 0, -8.9), ('haron', 53, None, 3)]
+DURAK = [('yol', -8, None, 39), ('teras', 2, None, 12), ('cephe', 0, None, 4.6), ('kemer', 0, 0, -2.6), ('mozaik', .2, 0, -9.6), ('sunak', 2.2, .1, -10.4), ('tunel', -4.2, 0, -8.5), ('haron', 53, None, 3)]
 DURAK = [(i, x, z1(x, z) if y is None else y, z) for i, x, y, z in DURAK]

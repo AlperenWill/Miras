@@ -28,9 +28,11 @@ Tarih: 30.12.2026. Bölgenin bir bölümü bitti; kalan yerler aşağıda. Durak
 | Eshab-ı Kehf (Kahramanmaraş) | `eshab-i-kehf` | 7 | Ribat ve hanın ölçüsü yayındandır. İç düzenler, kotlar, yamaç ve süslemeler temsilîdir. Mağaranın tavanı 1,10 metre yerine yaklaşık 2 metredir. |
 | Karatepe-Aslantaş (Osmaniye) | `karatepe` | 9 | Kapıların planı (geçit, iki yan oda) yayınlardandır. Kabartmalar sadeleştirilmiş, sıraları temsilîdir; yazıttaki işaretler okunmaz. İki kapının arası kısaltıldı. Müze binası, kilim sergisi ve göl düzlüğü temsilîdir. |
 | St. Pierre Kilisesi (Hatay) | `st-pierre` | 8 | Mağaranın 13 × 9,5 × 7 m ölçüsü, 1863 cephesi, iki kemerli ön bölüm, sunak, su ve kaçış tüneli yayınlardandır. Haron kabartması kiliseye yaklaştırıldı. Cephe ayrıntıları, mozaik ve duvar resmi desenleri, teras, lahitler ve kent temsilîdir. |
+| Titus Tüneli ve Beşikli Mağara (Hatay) | `titus` | 10 | 7 × 6 m tünel kesiti, açık kanal, tek kemerli köprü, yazıt metni, üç kemerli mezar cephesi, istiridye süsleri ve sayvanlı mezar yayınlardandır. 1380 m kanal yaklaşık 110 m, 130 m kapalı bölüm 34 m yapıldı; mağara kanala yaklaştırıldı. Köprü, yazıt ve barajın yeri, harf biçimi, oda düzeni ve mezar sayısı temsilîdir. |
+| Hatay Arkeoloji Müzesi (Hatay) | `hatay-muze` | 9 | Müze 6 Şubat 2023’ten beri kapalı (resmî sayfa, son bakış Aralık 2026); sergi deprem öncesine göre. Salonların havası, çakıl avlu, çukur Daphne salonu, karanlık lahit odası, eserlerin ölçüleri ve anlatımı yayın ve fotoğraflardandır. Plan, cephe, giriş yönü, odaların yerleşimi temsilîdir. Mozaikler ve kabartmalar elle, sadeleştirilerek çizildi. |
 | Toprakkale (Osmaniye) | `toprakkale` | 9 | Dikdörtgen plan, 10 yuvarlak burç, güney ve doğudaki dış sur, iki tonozlu salon ve iki sarnıç yayınlardandır. Kale 150 × 105 m yerine yaklaşık 94 × 80 m, tepe 75 m yerine 32 m yapıldı; yol kısaltıldı. Kapıların, avludaki temellerin ve sarnıçların yeri, tarlalar ve yollar temsilîdir. |
 | Kastabala (Osmaniye) | `kastabala` | 9 | Cadde 11 metre genişliğindedir; boyu ve yapıların arası kısaltıldı. Kiliselerin, hamamın ve kale yolunun yeri yaklaşıktır. Geçidin oyukları, kalenin içi, propylonun üst bölümü ve hangi sütunun ayakta olduğu temsilîdir. |
 
 ## Kalanlar
 
-- Osmaniye: Karatepe, Kastabala, Toprakkale. Hatay: St. Pierre, Titus Tüneli, Mozaik Müzesi.
+- Osmaniye: Karatepe, Kastabala, Toprakkale. Hatay: St. Pierre, Titus Tüneli.

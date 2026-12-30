@@ -357,6 +357,28 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [Evrensel: Saint Pierre](https://evrensel.net/haber/389807/dunyanin-ilk-magara-kilisesi-saint-pierre)
 - [Antakya Tarihi: Saint Piyer Kilisesi](https://antakyatarihi.com.tr/saint-piyer-kilisesi-ina-tar)
 
+### Hatay Arkeoloji Müzesi (Hatay)
+
+- [Türkiye Müzeleri: Hatay Arkeoloji Müzesi](https://turkishmuseums.com/museum/detail/2056-hatay-arkeoloji-muzesi/2056/1)
+- [muze.gov.tr: ziyaret durumu](https://muze.gov.tr/muze-detay?distid=hty&sectionid=hty01)
+- [DÖSİMM: Hatay](https://dosim.ktb.gov.tr/TR-321167/hatay.html)
+- [Doğaka Bülteni, sayı 28](https://dogaka.gov.tr/assets/upload/dosyalar/dogaka_28_sayi.pdf)
+- [Yollardan: Hatay Arkeoloji Müzesi eserleri](https://yollardan.com/hatay-arkeoloji-muzesi-eserleri-ve-bilgileri)
+- [Hittite Monuments: Arsuz](https://www.hittitemonuments.com/arsuz/index-t.htm)
+- [Arkeoloji ve Sanat: İskeletli mozaik](https://www.arkeolojisanat.com/blogs/arkeoloji-ve-sanat-haberleri/hatayda-bulunan-iskeletli-mozaik-aslinda-ne-anlatiyor)
+- [Hadi Gez: Hatay Arkeoloji Müzesi](https://hadigez.com/hatay-arkeoloji-muzesi)
+- [Karar: Müzenin 2026 sonunda açılması hedefi](https://karar.com/kultur-sanat-haberleri/hatay-arkeoloji-muzesi-2026-sonunda-aciliyor-2031155)
+- [Yeniçağ: Müzede inceleme, Kasım 2026](https://yenicaggazetesi.com/bakan-ersoy-hatay-arkeoloji-muzesinde-incelemelerde-bulundu-1094269h.htm)
+
+### Titus Tüneli ve Beşikli Mağara (Hatay)
+
+- [Kültür Varlıkları ve Müzeler Genel Müdürlüğü: Çevlik Örenyeri](https://kvmgm.ktb.gov.tr/TR-44091/hatay-muze-mudurlugu.html) (ölçüler; mezar sayısını 12 verir)
+- [Türkiye Turizm Ansiklopedisi: Beşikli Mağara](https://turkiyeturizmansiklopedisi.com/besikli-magara) (oda düzeni; 93 mezar sayar)
+- [Vikipedi: Titus Tüneli](https://tr.wikipedia.org/wiki/Titus_T%C3%BCneli)
+- [Imperium Romanum: Titus Tunnel in Turkey](https://imperiumromanum.pl/en/roman-art-and-culture/roman-architecture/roman-buildings/tunnel-of-titus-in-turkey) (yazıt metni)
+- [Arkeofili: Titus Tüneli depremlerde zarar görmedi](https://arkeofili.com/siddetli-depremlerde-titus-tuneli-zarar-gormedi)
+- [Türkiye Müzeleri: Hatay Çevlik Örenyeri](https://turkishmuseums.com/museum/detail/2059-hatay-cevlik-orenyeri/2059/1)
+
 ### Toprakkale (Osmaniye)
 
 - [Wikipedia: Tel Hamdoun](https://en.wikipedia.org/wiki/Tel_Hamdoun)
