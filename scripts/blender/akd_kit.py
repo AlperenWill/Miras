@@ -289,9 +289,9 @@ def iskele(B, a, b, y=1.0, w=3.0, dip=-5, top=True):
     """Ahşap iskele a→b"""
     M, L = cerceve(a, b, y); B.push(M); B.box('koyuahsap', (L / 2, -.05, 0), (L, .02, w - .1)); n = int(L / .42); [B.box('eski-ahsap', (L * (i + .5) / n, 0, 0), (L / n - .05, .07, w)) for i in range(n)]; [B.box('eski-ahsap', (L / 2, -.13, s * (w / 2 - .3)), (L, .16, .16)) for s in (-1, 1)]; m = max(2, int(L / 3.2)); [B.lathe('eski-ahsap', [(.13, dip - y), (.12, .9 if top and k % 2 == 0 else -.05), (0, .95 if top and k % 2 == 0 else 0)], (L * k / (m - 1) * .98 + .1, 0, s * (w / 2 + .05)), 8) for k in range(m) for s in (-1, 1)]; B.pop()
 def kupev(U, x, z, yaw, y, w, d, kat, r, m='beyaz', cam=True, dip=3):
-    """Uzakta beyaz kıyı evi: düz damlı, pencereli"""
+    """Uzakta beyaz kıyı evi: düz damlı, pencereli (pencereler sıkıştırmanın ~12 cm adımında kaybolmasın diye öne taşar)"""
     U.push(yercer(x, z, yaw, y)); H = kat * 3; U.box(m, (0, (H - dip) / 2, 0), (w, H + dip, d)); U.box(m, (0, H + .3, 0), (w * .98, .6, d * .98)); k = max(2, int(w / 2.6))
-    for j in range(kat): [U.box(CAMK, (w * ((i + .5) / k - .5), 1.6 + 3 * j, d / 2 + .02), (1.0, 1.3, .06), skip='k') for i in range(k) if not (i == 0 and j == 0)]
+    for j in range(kat): [U.box(CAMK, (w * ((i + .5) / k - .5), 1.6 + 3 * j, d / 2 + .1), (1.0, 1.3, .3), skip='k') for i in range(k) if not (i == 0 and j == 0)]
     if r.random() < .4: U.box(m, (w * r.uniform(-.2, .2), H + 1.6, -d * .15), (w * .5, 2.6, d * .5))
     U.pop()
 CAMK = boya('#5d7c8c', 'gri')

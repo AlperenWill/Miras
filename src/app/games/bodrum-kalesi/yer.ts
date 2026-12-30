@@ -8,7 +8,7 @@ const K4 = { title: 'Müze: Bodrum Sualtı Arkeoloji Müzesi', url: 'https://muz
 
 const yer: Yer = {
   id: 'bodrum-kalesi', ad: 'Bodrum Kalesi', accent: '#2f6f8f', arka: '#e6edee',
-  bas: { yaw: 0.16, pitch: 0.05 }, foto: {},
+  bas: { yaw: 3.3, pitch: 0.05 }, foto: {},
   duraklar: [
     { id: 'kapi', name: 'Kale kapısı', kicker: 'İki liman arasında', at: [-35.5, -78], y: 8, reach: 7, mark: [-35.4, 12, -69], source: K2, text: 'Kale, iki limanın arasındaki kayalık burunda durur. Yaklaşık 180 × 185 metredir. St. Jean şövalyeleri 1400’lerin başında yapmaya başladı. Eskiden iç kaleye yedi kapıdan geçilerek varılırdı.' },
     { id: 'mausoleion', name: 'Mausoleion taşları', kicker: 'Duvara giren anıt', at: [-48, -34.5], y: 9, reach: 6, mark: [-49.4, 11.4, -30.4], source: K1, text: 'Şövalyeler, Dünyanın Yedi Harikası’ndan biri olan Mausoleion’un taşlarını kalede kullandı. Kabartma parçaları da duvarlara yerleştirildi; çoğu bugün Londra’dadır. (Bu kabartma temsilîdir.)' },
