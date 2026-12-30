@@ -100,4 +100,4 @@ def serp(r):
         a, q = r.uniform(0, 2 * pi), r.uniform(50, 420); x, z = q * cos(a), q * sin(a)
         if abs(z - 16.5) > 9: L.append((r.choice((4, 5, 11, 12, 14, 8)), x, z, r.uniform(4, 9), 1))
     return L
-DURAK = [('mahalle', -5, .02, 11.4), ('acma', -21, .02, 8), ('av', -4.2, .1, 3.9), ('coban', 2.2, .1, -2.4), ('kir', 1.8, .1, -6.2), ('maske', 2.9, .1, -4.6), ('senlik', 21, .1, 3.8)]
+DURAK = [('mahalle', -5, .02, 11.4), ('acma', -18.6, .02, 8), ('av', -4.2, .1, 3.9), ('coban', 2.2, .1, -2.4), ('kir', 1.8, .1, -6.2), ('maske', 2.9, .1, -4.6), ('senlik', 21, .1, 3.8)]

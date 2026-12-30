@@ -341,6 +341,35 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [ADRO: Adana ören yerleri](https://adro.org.tr/tr/oren_yerleri.asp)
 - [Adana İl Kültür ve Turizm Müdürlüğü: Anavarza kazısı](https://adana.ktb.gov.tr/TR-91679/anavarza-antik-kenti-kazisi.html)
 
+### Karatepe-Aslantaş (Osmaniye)
+
+- [Halet Çambel: Karatepe-Aslantaş (DergiPark)](https://dergipark.org.tr/tr/download/article-file/1356618)
+- [Türkiye Müzeleri: Karatepe-Aslantaş Açık Hava Müzesi](https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=OKA02)
+- [Koç Üniversitesi: Karatepe-Aslantaş, Azativata'nın Kalesi](https://librarydigitalcollections.ku.edu.tr/dijital-sergiler/karatepe-aslantas-azativattanin-kalesi)
+- [Arkitektuel: Karatepe-Aslantaş Açık Hava Müzesi](https://www.arkitektuel.com/karatepe-aslantas-acik-hava-muzesi/)
+- [Ancient Routes Türkiye: Karatepe](https://ancientroutesturkiye.com/tr/karatepe)
+- [DÖSİM: Osmaniye](https://dosim.ktb.gov.tr/TR-321212/osmaniye.html)
+
+### St. Pierre Kilisesi (Hatay)
+
+- [Kültür ve Turizm Bakanlığı: St. Pierre broşürü](https://engelsiz.ktb.gov.tr/Eklenti/103880,st-pierre-brosur-turkcepdf.pdf?0=)
+- [Hatay Büyükşehir Belediyesi: İnanç merkezleri](http://hatay.bel.tr/hatay/gezi-rehberi/hataydan-notlar/hatay-inanc-merkezleri)
+- [Evrensel: Saint Pierre](https://evrensel.net/haber/389807/dunyanin-ilk-magara-kilisesi-saint-pierre)
+- [Antakya Tarihi: Saint Piyer Kilisesi](https://antakyatarihi.com.tr/saint-piyer-kilisesi-ina-tar)
+
+### Toprakkale (Osmaniye)
+
+- [Wikipedia: Tel Hamdoun](https://en.wikipedia.org/wiki/Tel_Hamdoun)
+- [Kültür Portalı: Toprakkale Kalesi](https://kulturportali.gov.tr/turkiye/osmaniye/kulturenvanteri/toprakkale-kales)
+- [Osmaniye İl Kültür ve Turizm Müdürlüğü: Kaleler](https://osmaniye.ktb.gov.tr/TR-60829/kaleler.html)
+
+### Kastabala - Hierapolis (Osmaniye)
+
+- [Türkiye Müzeleri: Kastabala Ören Yeri](https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=OSK01)
+- [Osmaniye İl Kültür ve Turizm Müdürlüğü: Kastabala-Hierapolis](https://osmaniye.ktb.gov.tr/TR-161054/kastabala---hierapolis.html)
+- [Hasret Gazetesi: Osmaniye'deki Bodrum Kalesi](https://hasretgazetesi.com.tr/bodrum-kalesi-denince-akla-mugla-geliyor-ama-bu-kale-osmaniyede)
+- [Ancient Routes Türkiye: Kastabala](https://ancientroutesturkiye.com/tr/kastabala)
+
 ### Varda Köprüsü (Adana)
 
 - [Structurae: Varda Bridge](https://structurae.net/en/structures/varda-bridge)

@@ -26,6 +26,10 @@ Tarih: 30.12.2026. Bölgenin bir bölümü bitti; kalan yerler aşağıda. Durak
 | Kahramanmaraş Kalesi | `kahramanmaras-kalesi` | 7 | Sur kenarlarının uzunluğu yayındandır. Tepenin yüksekliği, kuzey ve batı burçlarının yeri, park yolları, aslanın ayrıntısı ve kent temsilîdir. |
 | Germanicia (Kahramanmaraş) | `germanicia` | 7 | Mozaikler fotoğraflara bakılarak yeniden çizildi, birebir kopya değildir. Sundurmaların yeri, evler ve sokak temsilîdir. |
 | Eshab-ı Kehf (Kahramanmaraş) | `eshab-i-kehf` | 7 | Ribat ve hanın ölçüsü yayındandır. İç düzenler, kotlar, yamaç ve süslemeler temsilîdir. Mağaranın tavanı 1,10 metre yerine yaklaşık 2 metredir. |
+| Karatepe-Aslantaş (Osmaniye) | `karatepe` | 9 | Kapıların planı (geçit, iki yan oda) yayınlardandır. Kabartmalar sadeleştirilmiş, sıraları temsilîdir; yazıttaki işaretler okunmaz. İki kapının arası kısaltıldı. Müze binası, kilim sergisi ve göl düzlüğü temsilîdir. |
+| St. Pierre Kilisesi (Hatay) | `st-pierre` | 8 | Mağaranın 13 × 9,5 × 7 m ölçüsü, 1863 cephesi, iki kemerli ön bölüm, sunak, su ve kaçış tüneli yayınlardandır. Haron kabartması kiliseye yaklaştırıldı. Cephe ayrıntıları, mozaik ve duvar resmi desenleri, teras, lahitler ve kent temsilîdir. |
+| Toprakkale (Osmaniye) | `toprakkale` | 9 | Dikdörtgen plan, 10 yuvarlak burç, güney ve doğudaki dış sur, iki tonozlu salon ve iki sarnıç yayınlardandır. Kale 150 × 105 m yerine yaklaşık 94 × 80 m, tepe 75 m yerine 32 m yapıldı; yol kısaltıldı. Kapıların, avludaki temellerin ve sarnıçların yeri, tarlalar ve yollar temsilîdir. |
+| Kastabala (Osmaniye) | `kastabala` | 9 | Cadde 11 metre genişliğindedir; boyu ve yapıların arası kısaltıldı. Kiliselerin, hamamın ve kale yolunun yeri yaklaşıktır. Geçidin oyukları, kalenin içi, propylonun üst bölümü ve hangi sütunun ayakta olduğu temsilîdir. |
 
 ## Kalanlar
 
