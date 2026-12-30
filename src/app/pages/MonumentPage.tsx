@@ -80,7 +80,7 @@ function TopBar({ data, vr }: { data: MonumentData; vr: boolean }) {
   return (
     <div className={menu ? 'pointer-events-none absolute inset-0 z-[60]' : 'contents'}><HudTheme theme={{ accent: '#f04448' }}>
       <TopRow onExit={() => navigate('/harita')} objective={<Objective icon={<Landmark size={15} />} label={`${data.metadata.name}${vr ? ' VR' : ''} · ${data.metadata.city} · ${data.metadata.built}`} ilerleme={[QUEST_ADIM.indexOf(quest), 2]} />}
-        right={<GameMenu tts={false} help={<HudControls items={[
+        right={<GameMenu help={<HudControls items={[
           { icon: <Plane size={16} />, text: <>Kuşbakışı: sürükle döndür, iki parmak ya da tekerlek yakınlaştır</> },
           { icon: <Footprints size={16} />, text: <>Yürü: joystick ya da <b>WASD</b>; bir şeyin yanında <b>E</b>: incele · bakış: fareyle sürükle (Ayarlar’dan <b>İmleç kilidi</b> açılabilir) · Misak-ı Millî Kulesi'nden müzeye gir</> },
           { icon: <Sun size={16} />, text: <>Alttaki düğmeler: günün saati</> },
@@ -169,7 +169,7 @@ function WalkPrompt() {
   if (!walking || !prompt || open) return null;
   const door = prompt.id.startsWith('door:') || prompt.id.startsWith('quest:');
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[196px] z-40 flex justify-center px-4 sm:bottom-[140px]">
+    <div className="pointer-events-none absolute inset-x-0 bottom-[264px] z-40 flex justify-center px-4 sm:bottom-[140px]">
       <button onClick={interact} className={`pointer-events-auto flex h-12 max-w-full items-center gap-2 rounded-full pl-4 pr-2 text-sm font-semibold shadow-xl ${door ? 'bg-brand text-white' : 'bg-white/95 text-ink'}`}>
         {door ? <DoorOpen size={18} /> : <Search size={18} />}<span className="truncate">{prompt.label}</span>
         <kbd className={`ml-1 grid h-8 min-w-8 place-items-center rounded-full px-2 font-sans text-xs font-bold ${door ? 'bg-white/25' : 'bg-black/5'}`}>E</kbd>
@@ -241,7 +241,7 @@ function WalkPad() {
   return (
     <>
       <div
-        className="absolute bottom-24 left-5 z-30 grid h-28 w-28 touch-none place-items-center rounded-full border-2 border-white/80 bg-white/30 backdrop-blur [@media(pointer:fine)]:hidden"
+        className="absolute bottom-[140px] left-5 z-30 grid sm:bottom-24 h-28 w-28 touch-none place-items-center rounded-full border-2 border-white/80 bg-white/30 backdrop-blur [@media(pointer:fine)]:hidden"
         aria-label="Yürüme joystick'i"
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); set(e); }}
         onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) set(e); }}

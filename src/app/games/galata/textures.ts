@@ -214,7 +214,7 @@ export interface MeydanAtlas {
   railing: AtlasRect; flag: AtlasRect; check: AtlasRect; ac: AtlasRect; banner: AtlasRect; poster: AtlasRect; glass: AtlasRect;
 }
 let atlasCache: { key: string; a: MeydanAtlas } | null = null;
-/** Atlas; işletme tabelaları ayrı dokudadır (signAtlas) */
+/** Atlas; dükkân tabelaları ayrı dokudadır (signAtlas) */
 export function meydanAtlas(): MeydanAtlas {
   const key = 'meydan', specials: [Ozel, string][] = [['simit', 'SİMİT'], ['mevlevihane', 'GALATA MEVLEVÎHANESİ']];
   if (atlasCache && atlasCache.key === key) return atlasCache.a;
@@ -296,7 +296,7 @@ export function meydanAtlas(): MeydanAtlas {
   a.texture = t; atlasCache = { key, a }; return a;
 }
 
-/* ---------- işletme tabelaları: her dükkâna bir şerit (512×84), ayrı doku ---------- */
+/* ---------- dükkân tabelaları: her dükkâna bir şerit (512×84), ayrı doku ---------- */
 const TABELA: [string, string, string][] = [   // zemin, yazı, çizgi
   ['#1d1d1f', '#f2ead8', '#c9a55a'], ['#22402f', '#f3e6c4', '#f3e6c4'], ['#5b1f22', '#fbeed3', '#d9b45a'], ['#f4efe4', '#2a2622', '#8a6a44'], ['#26324a', '#ffffff', '#9fb4d0'], ['#3b2418', '#f0d39a', '#f0d39a'], ['#e8e2d6', '#7a1f24', '#7a1f24'], ['#14474f', '#f6f1e6', '#e0b84c'], ['#6b3a1c', '#ffe9c0', '#ffe9c0'], ['#ffffff', '#1d1d1f', '#b9b2a6'],
 ];

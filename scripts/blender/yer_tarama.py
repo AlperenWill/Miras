@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Fotogrametri taramasını oyuna hazırlar: yerleştirir, istenmeyen parçaları keser, üçgeni düşürür, dokuyu yeni atlasa pişirir.
 Çalıştırma: python -I scripts/blender/yer_tarama.py YER CALISMA AD KAYNAK.glb
-Yer dosyasındaki TARAMA_KUR[AD] = dict(M=4×4 (three.js ekseninde), sil=lambda x, y, z, r, g, b: maske, ucgen=90000, doku=4096, kirinti=400, yassi=isteğe bağlı maske(x, y, z): zemine bastırılacak bölge)"""
+Yer dosyasındaki TARAMA_KUR[AD] = dict(M=4×4 (three.js ekseninde), sil=lambda x, y, z, r, g, b: maske, ucgen=90000, doku=4096, kirinti=400, yassi=isteğe bağlı maske(x, y, z): zemine bastırılacak bölge,
+doldur=en çok bu kadar kenarlı delikler kapatılır, mavi=(r, g, b): mavi lekeler ve kapatılan delikler bu renge döner). Dokusuz taramada köşe renkleri kullanılır; boya(x, y, z, renk) onları pişirmeden önce düzeltir. it(x, y, z) → (x, y, z): noktaları kaydırır."""
 import bpy, importlib.util, math, os, sys
 import numpy as np
 from mathutils import Matrix
@@ -11,12 +12,16 @@ bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(file
 if len(obs) > 1: bpy.ops.object.join()
 bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM'); src = bpy.context.view_layer.objects.active; E = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1.]]); src.data.transform(Matrix((np.linalg.inv(E) @ np.array(K['M'], float) @ E).tolist()) @ src.matrix_world); src.matrix_world = Matrix.Identity(4); me = src.data; me.calc_loop_triangles()
 nv, nt, nl = len(me.vertices), len(me.loop_triangles), len(me.loops); V = np.empty(nv * 3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3); T = np.empty(nt * 3, np.int32); me.loop_triangles.foreach_get('vertices', T); T = T.reshape(-1, 3); TL = np.empty(nt * 3, np.int32); me.loop_triangles.foreach_get('loops', TL); MI = np.empty(nt, np.int32); me.loop_triangles.foreach_get('material_index', MI)
-U = np.empty(nl * 2, np.float32); me.uv_layers[0].data.foreach_get('uv', U); U = U.reshape(-1, 2)[TL].reshape(-1, 3, 2).mean(1) % 1; col = np.ones((nt, 3), np.float32)
+KR_ = me.color_attributes[0] if len(me.color_attributes) and not len(me.uv_layers) else None; U = np.zeros(nl * 2, np.float32); KR_ or me.uv_layers[0].data.foreach_get('uv', U); U = U.reshape(-1, 2)[TL].reshape(-1, 3, 2).mean(1) % 1; col = np.ones((nt, 3), np.float32)
+if KR_: c = np.empty(len(KR_.data) * 4, np.float32); KR_.data.foreach_get('color_srgb', c); col = c.reshape(-1, 4)[:, :3][TL if KR_.domain == 'CORNER' else T.ravel()].reshape(-1, 3, 3).mean(1)
 for i, m in enumerate(me.materials):
     im = next((n.image for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image), None); b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None); nt_ = m.node_tree; q = MI == i; ti = None
     if im: W, H = im.size; px = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(H, W, 4)[::2, ::2, :3]; col[q] = px[(U[q, 1] * (px.shape[0] - 1)).astype(int), (U[q, 0] * (px.shape[1] - 1)).astype(int)]
     renk = tuple(b.inputs['Base Color'].default_value) if b else (1, 1, 1, 1); nt_.nodes.clear(); em, o = nt_.nodes.new('ShaderNodeEmission'), nt_.nodes.new('ShaderNodeOutputMaterial'); nt_.links.new(em.outputs[0], o.inputs[0]); em.inputs[0].default_value = renk
+    if KR_: ti = nt_.nodes.new('ShaderNodeVertexColor'); ti.layer_name = KR_.name; nt_.links.new(ti.outputs[0], em.inputs[0])
     if im: ti = nt_.nodes.new('ShaderNodeTexImage'); ti.image = im; nt_.links.new(ti.outputs[0], em.inputs[0])
+if K.get('it'): V[:, 0], V[:, 2], V[:, 1] = (lambda q: (q[0], q[1], -q[2]))(K['it'](V[:, 0].copy(), V[:, 2].copy(), -V[:, 1])); me.vertices.foreach_set('co', V.ravel()); me.update()
+if KR_ and K.get('boya'): L = np.empty(nl, np.int32); me.loops.foreach_get('vertex_index', L); q = V[L] if KR_.domain == 'CORNER' else V; c = c.reshape(-1, 4); c[:, :3] = np.clip(K['boya'](q[:, 0], q[:, 2], -q[:, 1], c[:, :3]), 0, 1); KR_.data.foreach_set('color_srgb', c.ravel())
 if K.get('yassi'):   # erimiş tezgâh, araba gibi parçalar: silmek yerine çevredeki zemine bastırılır, üstü zemin renginde boyanır (delik ve kesik kenar kalmaz)
     from scipy.ndimage import gaussian_filter
     X, Y, Z = V[:, 0].copy(), V[:, 2].copy(), -V[:, 1]; ic = K['yassi'](X, Y, Z); a0, b0 = X[ic].min() - 2, Z[ic].min() - 2; yk = (X > a0) & (X < X[ic].max() + 2) & (Z > b0) & (Z < Z[ic].max() + 2); ii, jj = ((X[yk] - a0) / .8).astype(int), ((Z[yk] - b0) / .8).astype(int); G = np.full((ii.max() + 1, jj.max() + 1), np.nan)
@@ -36,6 +41,10 @@ if kr:
     if len(big) > 1: bpy.ops.object.join()
 ob = bpy.context.view_layer.objects.active; ob.name = AD; h = K.get('ucgen', 90000) / len(ob.data.polygons)
 if h < 1: md = ob.modifiers.new('d', 'DECIMATE'); md.ratio = h; bpy.ops.object.modifier_apply(modifier='d')
+if K.get('doldur'): bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.fill_holes(sides=K['doldur']); bpy.ops.mesh.quads_convert_to_tris(); bpy.ops.object.mode_set(mode='OBJECT')
 S = K.get('doku', 4096); ob.data.polygons.foreach_set('use_smooth', [True] * len(ob.data.polygons)); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.0006); bpy.ops.object.mode_set(mode='OBJECT')
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 1; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 0; im = bpy.data.images.new(AD, S, S); mt = bpy.data.materials.new(AD); mt.use_nodes = True; n = mt.node_tree.nodes.new('ShaderNodeTexImage'); n.image = im; mt.node_tree.nodes.active = n; ob.data.materials.clear(); ob.data.materials.append(mt); src.select_set(True); ob.select_set(True); bpy.context.view_layer.objects.active = ob; q = K.get('mesafe', .12)
-bpy.ops.object.bake(type='EMIT', use_selected_to_active=True, cage_extrusion=q, max_ray_distance=q * 3, margin=6); im.filepath_raw = f'{OUT}/{AD}.png'; im.file_format = 'PNG'; im.save(); bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.ops.export_scene.gltf(filepath=f'{OUT}/{AD}.glb', use_selection=True, export_image_format='NONE', export_materials='NONE'); print(AD, len(ob.data.polygons), flush=True)
+bpy.ops.object.bake(type='EMIT', use_selected_to_active=True, cage_extrusion=q, max_ray_distance=q * 3, margin=6)
+if K.get('mavi'):   # örtü, gökyüzü kalıntısı ve kapatılan delikler: parlaklığı korunup toprak rengine çekilir
+    px = np.empty(S * S * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(S, S, 4); hd = np.array(K['mavi'], np.float32); a = px[..., :3]; lum = a.mean(-1); k = np.clip((a[..., 2] - a[..., 0] * .93) / .06, 0, 1)[..., None] * (lum > .02)[..., None]; g = np.random.default_rng(1).normal(1, .07, (S // 8, S // 8)).repeat(8, 0).repeat(8, 1)[..., None]; a[:] = a * (1 - k) + k * hd * np.clip(lum / hd.mean(), .5, 1.25)[..., None]; bos = lum < .004; a[bos] = (hd * g)[bos]; im.pixels.foreach_set(px.ravel())
+im.filepath_raw = f'{OUT}/{AD}.png'; im.file_format = 'PNG'; im.save(); bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.ops.export_scene.gltf(filepath=f'{OUT}/{AD}.glb', use_selection=True, export_image_format='NONE', export_materials='NONE'); print(AD, len(ob.data.polygons), flush=True)

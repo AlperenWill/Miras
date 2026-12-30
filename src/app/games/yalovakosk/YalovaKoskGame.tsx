@@ -122,7 +122,7 @@ export default function YalovaKoskGame({ onExit }: { onExit: () => void }) {
           {!S.card && !(S.nearWinch && !S.done) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Joystick ya da WASD ile yürü · E ile incele · rayların doğu ucundaki krikoyu çevirerek köşkü dalın altından kaydır<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.id === 'kaydi' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={S.card.id === 'kaydi' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Yalova · 1929–1930" title="Ağaç İçin Kaydırılan Köşk"
           intro={<>Yıl 1930: köşk henüz eski yerinde ve çınarın dalı çatısına değiyor. Rayların doğu ucundaki <b>krikoyu çevir</b>, köşkü dalın altından yaklaşık 4,8 m kaydır. Bahçede dolaş, <b>5 ayrıntıyı</b> incele. Köşkün içine girilmez.</>}
           controls={CONTROLS} note="Köşkün biçimi, ray izleri ve ölçüler temsilîdir; kaydırma mesafesi kaynaklarda 4,8 ile yaklaşık 5 m arasında verilir." cta="Bahçeye yürü" ctaIcon={<Footprints size={18} />}
@@ -134,7 +134,6 @@ export default function YalovaKoskGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Card) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

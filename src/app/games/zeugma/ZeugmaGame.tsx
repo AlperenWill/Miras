@@ -118,7 +118,7 @@ export default function ZeugmaGame({ onExit }: { onExit: () => void }) {
           {!S.card && !S.puzzle && !(S.nearTable && !S.restored) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Joystick ya da WASD ile yürü · E ile incele · merdivenle alt ve üst kata geç<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.id === 'onarim' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={S.card.id === 'onarim' ? S.card.kicker : `${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Gaziantep · Zeugma Mozaik Müzesi" title="Mozaiklerin Evi"
           intro={<>Fırat kıyısındaki Zeugma'nın villalarından çıkan mozaiklerin arasında yürü. <b>Üç katı</b> gez, <b>{SPOTS.length} ayrıntıyı</b> bul, giriş katının sonundaki masada <b>Eros panosunu onar</b> ve üst katta karanlık odadaki <b>Çingene Kızı</b> ile göz göze gel.</>}
           controls={CONTROLS} note={<>Bina ölçüsü ve kat düzeni gerçek plana göre; heykeller, arka duvardaki manzara, bazı eserlerin yeri ve boyu temsilîdir. Mozaik fotoğrafları (kırpıldı, düzeltildi): Dosseman, Ibra~28, Acar54 (CC BY-SA 4.0), Bernard Gagnon (CC BY-SA 3.0), Adam Jones (CC BY-SA 2.0), Wikimedia Commons. Bina ayak izi: © OpenStreetMap katkıcıları (ODbL).</>} cta="Müzeye yürü" ctaIcon={<Footprints size={18} />}
@@ -130,7 +130,6 @@ export default function ZeugmaGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Card) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

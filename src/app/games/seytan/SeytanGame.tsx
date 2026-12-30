@@ -106,7 +106,7 @@ export default function SeytanGame({ onExit }: { onExit: () => void }) {
           {!S.card && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Joystick ya da WASD ile yürü · parıltılı ayrıntıya yaklaş, E ile incele<span className="hidden [@media(pointer:fine)]:inline"> · fareyle sürükle: bak · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => speakAgain(S.card!)} />}
+        {S.card && <InfoSheet kicker={`${S.card.kicker} · ${S.seen.length}/${SPOTS.length}`} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Ardahan · Çıldır · Karaçay Kanyonu" title="Uçurumdaki Kale"
           intro={<>Yayladan yürüyüp kanyonun ortasındaki kayalığa, Şeytan Kalesi'ne geç. Kilise kalıntısını, dereye inen basamakları ve kanyonu keşfet: <b>7 ayrıntıyı</b> bul ve incele.</>}
           controls={CONTROLS} note="Kanyonun derinliği, sur ve yapıların yerleri temsilîdir." cta="Kaleye yürü" ctaIcon={<Footprints size={18} />}
@@ -118,7 +118,6 @@ export default function SeytanGame({ onExit }: { onExit: () => void }) {
     </div>
   );
 }
-function speakAgain(s: Spot) { audio.hush(); audio.speak(`${s.name}. ${s.text}`); }
 const CONTROLS = [
   { icon: <Footprints size={16} />, text: <>Joystick ya da <b>WASD</b> ile yürü (A/D yana adım, Shift: hızlı)</> },
   { icon: <MousePointer2 size={16} />, text: <>Ekranı ya da fareyle basılı tutup sürükle: bak</> },

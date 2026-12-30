@@ -109,7 +109,7 @@ export default function MamaHatunGame({ onExit }: { onExit: () => void }) {
           {!S.card && S.panel < 0 && S.lobe < 0 && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && S.panel < 0 && <Hint>Batıdaki kapıdan gir · kümbetin çevresinde dolaş, nişleri say · aşınmış dilimde E</Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
+        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Erzincan · Tercan · Saltuklu" title="Halka Duvar"
           intro={<>Dilimli bir kümbet ve onu saran yuvarlak bir duvar: Anadolu'da başka örneği olmayan bir plan. Kapıdan gir, duvarın iç yüzündeki <b>nişleri say</b>, kümbet gövdesinde <b>aşınmış dilimleri onar</b>.</>}
           controls={CONTROLS} note="Duvar yüksekliği, kümbet ölçüleri, sandukalı nişlerin yeri ve aşınmış dilimler temsilîdir." cta="Kapıya yürü" ctaIcon={<Footprints size={18} />}

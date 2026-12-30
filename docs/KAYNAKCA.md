@@ -9,6 +9,10 @@ Bu belge sitedeki oyunların, bilgi kartlarının ve haritanın dayandığı kay
 ## Genel kaynaklar
 
 Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar:
+- [TÜİK: Adrese Dayalı Nüfus Kayıt Sistemi Sonuçları, 2025](https://veriportali.tuik.gov.tr/en/press/53899) (Keşif Asistanı’nın nüfus yanıtları)
+- [TÜİK: Turizm İstatistikleri, 2025](https://veriportali.tuik.gov.tr/en/press/54158) (Keşif Asistanı)
+- [Vikipedi: Türkiye'nin illeri](https://tr.wikipedia.org/wiki/T%C3%BCrkiye%27nin_illeri) (il yüzölçümü, ilçe sayısı, rakım, telefon kodu)
+- Keşif Asistanı’nın Türkiye bilgileri `src/app/data/bilgi.ts` dosyasındadır; her yanıt kendi kaynağına bağlantı verir
 
 - [T.C. Kültür ve Turizm Bakanlığı](https://www.ktb.gov.tr)
 - [Türkiye Kültür Portalı](https://www.kulturportali.gov.tr)
@@ -156,6 +160,9 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [haberturk.com — turkiye nin dunya mirasi viii 2887897](https://www.haberturk.com/turkiye-nin-dunya-mirasi-viii-2887897)
 - [islamveihsan.com — mimar sinanin ustalik eseri selimiye](https://www.islamveihsan.com/mimar-sinanin-ustalik-eseri-selimiye.html)
 - [Vikipedi (TR) — Selimiye Camii](https://tr.wikipedia.org/wiki/Selimiye_Camii)
+- [TDV İslâm Ansiklopedisi — Selimiye Camii ve Külliyesi](https://islamansiklopedisi.org.tr/selimiye-camii-ve-kulliyesi--edirne)
+- [Discover Islamic Art — Selimiye Camii](https://islamicart.museumwnf.org/database_item.php?id=monument;isl;tr;mon01;23;tr)
+- [meric.gov.tr — Selimiye Camii](https://www.meric.gov.tr/selimiye-camii)
 
 ### Topkapı Sarayı (İstanbul)
 
@@ -170,6 +177,15 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 
 - [Vikipedi (EN) — Troy](https://en.wikipedia.org/wiki/Troy)
 - [Vikipedi (TR) — Truva](https://tr.wikipedia.org/wiki/Truva)
+- [commons.wikimedia.org — Plan Troy-Hisarlik](https://commons.wikimedia.org/wiki/File:Plan_Troy-Hisarlik-en.svg)
+- [sites.dartmouth.edu — Troy VI](https://sites.dartmouth.edu/aegean-prehistory/lessons/lesson-23-narrative/)
+- [sites.dartmouth.edu — The Early Bronze Age, Troy](https://sites.dartmouth.edu/aegean-prehistory/lessons/lesson-7-narrative/)
+- [kulturelcisi.com — kale yönetim merkezi](https://kulturelcisi.com/6-kale-yonetim-merkezi/)
+- [kulturelcisi.com — Schliemann yarması](https://kulturelcisi.com/7-schliemann-yarmasi/)
+- [kulturelcisi.com — rampa](https://kulturelcisi.com/8-rampa/)
+- [kulturelcisi.com — kutsal alan](https://kulturelcisi.com/10-kutsal-alan/)
+- [kulturelcisi.com — odeon ve bouleuterion](https://kulturelcisi.com/11-odeon-bouleterion/)
+- [kulturelcisi.com — güney kapısı](https://kulturelcisi.com/12-guney-kapisi/)
 
 ### Vize Küçük Ayasofya (Kırklareli)
 
@@ -274,6 +290,13 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [Vikipedi (EN) — Ephesus](https://en.wikipedia.org/wiki/Ephesus)
 - [Vikipedi (EN) — Library of Celsus](https://en.wikipedia.org/wiki/Library_of_Celsus)
 - [Vikipedi (TR) — Efes](https://tr.wikipedia.org/wiki/Efes)
+- [Wikimedia Commons — Ephesos overall plan](https://commons.wikimedia.org/wiki/File:Ephesos_overall_plan.svg)
+- [d-nb.info — Celsus Kütüphanesi'nin ölçüleri](https://d-nb.info/1123430799/34)
+- [ephesustoursbylocals.com — Curetes Street](https://www.ephesustoursbylocals.com/attractions/curetes-street/)
+- [ephesustoursbylocals.com — Hercules Gate](https://www.ephesustoursbylocals.com/attractions/hercules-gate/)
+- [ephesustoursbylocals.com — Marble Street](https://www.ephesustoursbylocals.com/attractions/marble-street/)
+- [ephesustoursbylocals.com — Baths of Scholastica](https://www.ephesustoursbylocals.com/attractions/baths-of-scholastica/)
+- [OpenStreetMap katkıcıları — yapı ve yol çizgileri](https://www.openstreetmap.org/copyright)
 
 ### Germiyan Sokağı (Kütahya)
 
@@ -1029,6 +1052,45 @@ Sitenin Kaynakça sayfasında yer alanlar ve haritanın genelinde kullanılanlar
 - [Türkiye Turizm Ansiklopedisi: Kremna “Q” Yapısı](https://turkiyeturizmansiklopedisi.com/kremna-antik-kenti-imparatorluk-kutuphane-hamam-yapisi-veya-q-yapisi)
 - [Pisidia Heritage Trail: Cremna](https://pisidiaheritagetrail.com/en/ancient-cities/cremna)
 - [Sagalassos Vakfı: Kremna Antik Kenti](http://www.sagalassosvakfi.org/kremna-antik-kenti/)
+
+### Göbeklitepe (Şanlıurfa)
+
+- [Sketchfab: Göbekli Tepe taraması (rmark, CC BY 4.0)](https://sketchfab.com/3d-models/gobekli-tepe-5a4d25c355ff48d59ab76c36812b9cf3)
+- [Taş Tepeler: Göbeklitepe, D yapısı](https://www.tastepeler.net/sites/gobekli-tepe/structures/enclosure-d/)
+- [UNESCO Dünya Mirası Merkezi: Dünya Mirası Sözleşmesi (bilgi tabelası)](https://whc.unesco.org/en/conventiontext/)
+- [Kültür ve Turizm Bakanlığı: Kültür Varlıkları ve Müzeler Genel Müdürlüğü (bilgi tabelası)](https://kvmgm.ktb.gov.tr/)
+- [UNESCO: Ebru, Türk kâğıt süsleme sanatı (bilgi tabelası)](https://ich.unesco.org/en/RL/ebru-turkish-art-of-marbling-00644)
+- [Alman Arkeoloji Enstitüsü: Fotoğraflarla Göbekli Tepe](https://www.dainst.org/blogs/goebekli-tepe-in-images/594)
+- [Alman Arkeoloji Enstitüsü: Göbekli Tepe’de jeofizik araştırma](https://www.dainst.org/blogs/looking-beneath-the-surface-geophysical-surveys-at-goebekli-tepe/564)
+- [Tepe Telegrams (kazı ekibi): Hayvanlar ve başsız adam, 43 numaralı dikilitaş](https://tepetelegrams.wordpress.com/2016/10/14/of-animals-and-a-headless-man-gobekli-tepe-pillar-43/)
+- [Vikipedi (İngilizce): Göbekli Tepe](https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe)
+- [Anadolu Ajansı: Göbeklitepe'de 30 yıldır süren kazılar](https://www.aa.com.tr/tr/kultur/gobeklitepede-30-yildir-suren-kazilarla-tarihin-sirlari-gun-yuzune-cikariliyor/3740643)
+
+### Aizanoi (Kütahya)
+
+- [Dumlupınar Üniversitesi, Aizanoi: Zeus Tapınağı](https://aizanoi.dpu.edu.tr/tr/index/sayfa/13865/zeus-tapinagi)
+- [Dumlupınar Üniversitesi, Aizanoi: Tiyatro–Stadion Yapı Kompleksi](https://aizanoi.dpu.edu.tr/tr/index/sayfa/13866/tiyatro-stadion-yapi-kompleksi)
+- [Dumlupınar Üniversitesi, Aizanoi: Mozaikli Hamam](https://aizanoi.dpu.edu.tr/tr/index/sayfa/13870/mozaikli-hamam)
+- [Dumlupınar Üniversitesi, Aizanoi: Sütunlu Cadde](https://aizanoi.dpu.edu.tr/tr/index/sayfa/13871/sutunlu-cadde)
+- [Dumlupınar Üniversitesi, Aizanoi: Macellum / Borsa](https://aizanoi.dpu.edu.tr/tr/index/sayfa/13872/macellum-borsa)
+- [Dumlupınar Üniversitesi, Aizanoi: Penkalas ve köprüler](https://aizanoi.dpu.edu.tr/tr/index/sayfa/13880/penkalas-ve-kopruler)
+- [UNESCO Geçici Liste: Aizanoi Antik Kenti](https://whc.unesco.org/en/tentativelists/5724/)
+- [Türkiye Turizm Ansiklopedisi: Aizanoi](https://turkiyeturizmansiklopedisi.com/aizanoi)
+
+### Dara (Mardin)
+
+- [Sketchfab: Dara nekropol taraması (Sidar Alışık, CC BY 4.0)](https://sketchfab.com/3d-models/dara-nekropol-alan-mardin-2765b250d17c4b2cade67e51b0d9ee42)
+- [Mardin Valiliği: Dara Antik Kenti](https://www.mardin.gov.tr/dara-antik-kenti)
+- [Türkiye Müzeleri: Mardin Dara Örenyeri](https://www.turkishmuseums.com/museum/detail/22330-mardin-dara-orenyeri/22330/1)
+- [DergiPark: Dara kazıları ve Büyük Galerili Mezar](https://dergipark.org.tr/en/download/article-file/3034420)
+
+### Aydıntepe Yeraltı Şehri (Bayburt)
+
+- [Aydıntepe Belediyesi: Yeraltı Şehri](https://www.aydintepe.bel.tr/sayfa/yeralti-sehri)
+- [DergiPark, Amisos: Aydıntepe Yeraltı Şehri](https://dergipark.org.tr/tr/pub/amisos/article/1257965)
+- [Küre Ansiklopedisi: Aydıntepe Yeraltı Şehri](https://kureansiklopedi.com/tr/detay/aydintepe-yeralti-sehri-4d44c)
+- [karadeniz.gov.tr: Aydıntepe Yer Altı Şehri](https://karadeniz.gov.tr/aydintepe-yer-alti-sehri-2/)
+- [Anadolu Ajansı: Göçükler nedeniyle kapanan yer altı şehri](https://www.aa.com.tr/tr/yasam/gocukler-nedeniyle-kapanan-aydintepe-yer-alti-sehri-yeniden-ayaga-kaldirilacak/2647591)
 
 ## İnceleme notları
 

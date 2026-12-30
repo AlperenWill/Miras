@@ -36,7 +36,7 @@ const pause = { on: false };   // ≡ menü açıkken oyun durur
 const live = { boat: newBoat(), rudder: 0, orbit: Math.PI, radius: 20, auto: false, orbitTo: null as number | null };
 
 export default function AkdamarGame({ onExit }: { onExit: () => void }) {
-  if (!supportsWebGL) return <WikiFallback wiki="Akdamar Kilisesi" alt="Akdamar Kilisesi" items={TARGETS} onExit={onExit} speak={(t) => audio.speak(t)} />;
+  if (!supportsWebGL) return <WikiFallback wiki="Akdamar Kilisesi" alt="Akdamar Kilisesi" items={TARGETS} onExit={onExit} />;
   return <Game onExit={onExit} />;
 }
 function Game({ onExit }: { onExit: () => void }) {

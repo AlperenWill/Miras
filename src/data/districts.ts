@@ -35,7 +35,7 @@ export const DISTRICT: Record<string, string> = {
   mahmutbey: 'Merkez', pompeiopolis: 'Taşköprü', amasra: 'Amasra', tios: 'Çaycuma', safranbolu: 'Safranbolu', 'cinci-han': 'Safranbolu',
   mudurnu: 'Mudurnu', konuralp: 'Merkez', 'kral-kaya': 'Merkez', 'amasya-bimarhane': 'Merkez', hazeranlar: 'Merkez',
   'tokat-gok': 'Merkez', hidirlik: 'Merkez', 'tokat-yazma': 'Merkez', hattusa: 'Boğazkale', alacahoyuk: 'Alaca',
-  'bayburt-kale': 'Merkez', 'dede-korkut': 'Merkez',
+  'bayburt-kale': 'Merkez', aydintepe: 'Aydıntepe', 'dede-korkut': 'Merkez',
   // Doğu Anadolu
   'cifte-minareli': 'Yakutiye', 'erzurum-kongre': 'Yakutiye', 'osk-vank': 'Uzundere', altintepe: 'Üzümlü', 'mama-hatun': 'Tercan',
   ani: 'Merkez', 'kars-kalesi': 'Merkez', ishakpasa: 'Doğubayazıt', 'seytan-kalesi': 'Çıldır', tuzluca: 'Tuzluca',

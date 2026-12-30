@@ -1236,7 +1236,7 @@
     }else $("bearing").textContent=freeRoam()?"Serbest gezinti":"✓ Araştırma tamam";
     const step=tutorialSteps.find(([id])=>!tutorial[id]);
     $("tutorial").hidden=!step;
-    if(step)$("tutorial").textContent=step[1]+"  "+step[touch?3:2]+(step[0]==="route"?" · Anladım için dokun":"");
+    if(step)$("tutorial").textContent=(touch?"":step[1]+"  ")+step[touch?3:2]+(step[0]==="route"?" · Anladım için dokun":"");
     for(let i=0;i<points.length;i++){const point=points[i];const size=activeSite===point?1.35:target===point?1.12:1;markers[i].scale.setScalar(size);}
   }
   function startMusic(){

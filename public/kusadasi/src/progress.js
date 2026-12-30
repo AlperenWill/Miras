@@ -12,7 +12,7 @@ export const quests = [
   {id:'album',title:'Kuşadası Albümü',steps:['foto-sahil','foto-ada-cekim','foto-han-cekim'],reward:'Üç bölgede farklı manzara ve ışık yönleri.'},
 ];
 export const actionTitles = {
-  'kahve-otur':'Kıyı Kahvesi’nde otur','kahve-siparis':'Kıyı Kahvesi’nde sipariş ver',
+  'kahve-otur':'Kafede otur','kahve-siparis':'Kafede sipariş ver',
   'foto-sahil':'Sahil fotoğrafı','foto-ada-cekim':'Güvercinada fotoğrafı','foto-han-cekim':'Kervansaray fotoğrafı',
 };
 export const photoProgress = {sahil:'foto-sahil','foto-ada':'foto-ada-cekim','foto-han':'foto-han-cekim'};

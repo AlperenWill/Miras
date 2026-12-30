@@ -5,8 +5,8 @@
  * Yürünebilir alan = kulenin çevresindeki meydan dairesi + ondan çıkan sokak dikdörtgenleri; kule gövdesi engeldir.
  *
  * Sokakların kuleden çıkış yönü gerçektir (Overture/OSM yol çizgilerinden); oyunda hepsi düz birer çizgidir, genişlik ve uzunluk
- * tahmindir. Dükkânlar kulenin çevresindeki gerçek işletmelerdir (dukkanlar.ts): ad, tür, adres, sıra ve kaldırım veriden;
- * cephe, vitrin ve tabela tasarımı temsilîdir, logo kullanılmaz. Verideki bir işletme kapanmış ya da taşınmış olabilir.
+ * tahmindir. Dükkânların türü ve sırası gerçek sokaklara benzer (dukkanlar.ts); adları geneldir ("Kafe", "Büfe"), cepheleri temsilîdir.
+ * Gerçek işletme adı ve logo kullanılmaz: proje kimsenin reklamını yapmasın.
  * Galata Mevlevihanesi gerçekte kuleden ~400 m uzaktadır; burada Galip Dede Caddesi'nin ucuna konur.
  */
 import type { XZ } from './firstPerson';
@@ -21,7 +21,7 @@ export const dirOf = (bearingDeg: number): XZ => { const b = (bearingDeg * Math.
 
 export interface Street { id: string; name: string; bearing: number; width: number; length: number; note: string }
 /** Meydandan çıkan sokaklar: eksen meydan merkezinden başlar, `length` merkezden ölçülür */
-export const STREETS: Street[] = [   // yön ve uzunluk scripts/galata_dukkanlar.py ile aynı olmalı
+export const STREETS: Street[] = [
   { id: 'galip-dede', name: 'Galip Dede Caddesi', bearing: 45, width: 7, length: 105, note: 'Şahkapısı Sokağı’ndan geçilen, Tünel’e çıkan, müzik aleti dükkânlarıyla bilinen yokuş' },
   { id: 'yuksek-kaldirim', name: 'Yüksek Kaldırım Caddesi', bearing: 100, width: 7, length: 95, note: 'Karaköy’e inen dik yokuş ve Lüleci Hendek yönü' },
   { id: 'camekan', name: 'Camekan Sokağı', bearing: 158, width: 6, length: 90, note: 'Kuleden güneye inen, kafe ve atölyelerle dolu dar sokak' },
@@ -98,18 +98,27 @@ const BILGI: Partial<Record<ShopKind, string>> = {
   muzik: 'Galip Dede Caddesi ve çevresi, vitrinleri ud, bağlama ve gitarla dolu dükkânlarıyla bilinir.',
   tatli: 'Baklava, ince yufkaların arasına fıstık ya da ceviz konup şerbetlenerek yapılır.',
 };
-const gercek: Shop[] = DUKKANLAR.map(([id, name, kind, street, s, side, adres]) => ({
-  id, kind, name, sign: name, street, s, side, source: HARITA,
-  text: `${TURLER[kind as keyof typeof TURLER]}.${adres ? ` Adresi: ${adres}.` : ''}${BILGI[kind] ? ' ' + BILGI[kind] : ''} Adı ve yeri haritadan alındı; vitrini temsilîdir.`,
-}));
+/** Tabelalarda yalnız türün genel adı yazar; komşular aynı yazıyı taşımasın diye her türün birkaç adı sırayla kullanılır. */
+export const TABELA: Partial<Record<ShopKind, string[]>> = {
+  kafe: ['Kafe', 'Kahve Evi', 'Çay ve Kahve', 'Kafe ve Tatlı', 'Kahveci'], restoran: ['Restoran', 'Lokanta', 'Kebapçı', 'Ev Yemekleri', 'Izgara'], bufe: ['Büfe', 'Dürümcü', 'Tostçu', 'Köfteci'],
+  firin: ['Fırın', 'Pastane'], tatli: ['Tatlıcı', 'Baklavacı'], butik: ['Butik', 'Giyim', 'Moda Evi'], taki: ['Takı', 'Gümüşçü', 'Aksesuar'], hediyelik: ['Hediyelik', 'Hatıra Eşya', 'El İşi'],
+  galeri: ['Sanat Galerisi', 'Çerçeveci', 'Resim Atölyesi'], muzik: ['Müzik Aletleri', 'Saz Evi', 'Gitar Atölyesi'], dokuma: ['Dokuma', 'Havlu ve Yazma', 'Kumaşçı'], bar: ['Müzik Salonu', 'Caz Salonu'], sarap: ['Mahzen'],
+  deri: ['Deri'], market: ['Market'], kozmetik: ['Kozmetik'], otel: ['Otel', 'Konuk Evi'], cam: ['Cam Atölyesi'], lamba: ['Lambacı'], plak: ['Plakçı'], kitap: ['Kitabevi'], antika: ['Antika', 'İkinci El'],
+  optik: ['Optik'], kuafor: ['Kuaför', 'Bakım Salonu'], iletisim: ['Telefoncu'], elektrik: ['Elektrikçi'], atolye: ['Atölye', 'Tamirci'],
+};
+const sayac: Partial<Record<ShopKind, number>> = {};
+const cevre: Shop[] = DUKKANLAR.map(([kind, street, s, side]) => {
+  const n = (sayac[kind] = (sayac[kind] ?? 0) + 1), adlar = TABELA[kind]!, name = adlar[(n - 1) % adlar.length];
+  return { id: `${kind}-${n}`, kind, name, sign: name, street, s, side, source: HARITA, text: `${TURLER[kind as keyof typeof TURLER]}.${BILGI[kind] ? ' ' + BILGI[kind] : ''} Adı ve vitrini temsilîdir.` };
+});
 export const SHOPS: Shop[] = [
-  { id: 'kahve', kind: 'kahve', name: 'Ceneviz Cafe', sign: 'Ceneviz Cafe', street: 'meydan', s: 74, side: 1,
-    text: 'Fırçacı Sokak No: 4’te, kulenin dibinde. Oyunda masalarına oturup çay ya da kahve içebilirsin. Türk kahvesi kültürü 2013’te UNESCO Somut Olmayan Kültürel Miras listesine girdi. Cephesi ve masaları temsilîdir.', source: { title: 'UNESCO — Turkish coffee culture and tradition', url: 'https://ich.unesco.org/en/RL/turkish-coffee-culture-and-tradition-00645' } },
+  { id: 'kahve', kind: 'kahve', name: 'Kahvehane', sign: 'Kahvehane', street: 'meydan', s: 74, side: 1,
+    text: 'Kulenin dibinde. Oyunda masalarına oturup çay ya da kahve içebilirsin. Türk kahvesi kültürü 2013’te UNESCO Somut Olmayan Kültürel Miras listesine girdi. Adı, cephesi ve masaları temsilîdir.', source: { title: 'UNESCO — Turkish coffee culture and tradition', url: 'https://ich.unesco.org/en/RL/turkish-coffee-culture-and-tradition-00645' } },
   { id: 'simit', kind: 'simit', name: 'Simit arabası', sign: 'SİMİT', street: 'meydan', s: 259, side: 1,
     text: 'Susamlı simit İstanbul sokaklarının en tanıdık yiyeceğidir; seyyar camlı arabalarda satılır. Kule meydanında da sabahtan akşama simitçi bulunur.', source: { title: 'Wikipedia — Simit', url: 'https://en.wikipedia.org/wiki/Simit' } },
   { id: 'mevlevihane', kind: 'mevlevihane', name: 'Galata Mevlevîhanesi kapısı', sign: 'GALATA MEVLEVÎHANESİ', street: 'galip-dede', s: 100.5, side: 1,
     text: 'İstanbul’un ilk Mevlevîhanesi 1491’de kuruldu; bugün müzedir ve semâ törenleriyle bilinir. Gerçekte kuleden yaklaşık 400 m uzaktadır; oyunda caddenin ucuna kondu.', source: { title: 'Wikipedia — Galata Mevlevi House', url: 'https://en.wikipedia.org/wiki/Galata_Mevlevi_House' } },
-  ...gercek,
+  ...cevre,
 ];
 
 /**

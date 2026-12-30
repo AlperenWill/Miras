@@ -115,8 +115,8 @@ export { Hud, HudTheme, Objective, GameMenu, Controls, InteractPrompt } from './
 export function TopBar({ onExit, objective, menu }: { onExit: () => void; objective?: ReactNode; menu?: ReactNode }) {
   return <TopRow onExit={onExit} objective={objective} right={menu} />;
 }
-export function InfoCard({ kicker, title, text, source, photo, onClose, onListen }: { kicker: string; title: string; text: string; source: Source; photo?: Photo; onClose: () => void; onListen?: () => void }) {
-  return <InfoSheet kicker={kicker} title={title} text={text} source={source} photo={photo} onClose={onClose} onListen={onListen} />;
+export function InfoCard({ kicker, title, text, source, photo, onClose }: { kicker: string; title: string; text: string; source: Source; photo?: Photo; onClose: () => void }) {
+  return <InfoSheet kicker={kicker} title={title} text={text} source={source} photo={photo} onClose={onClose} />;
 }
 export function TitleCard({ kicker, title, children, note, cta, icon, onStart, onExit, controls = [] }: { kicker: string; title: string; children: ReactNode; note: string; cta: string; icon: ReactNode; onStart: () => void; onExit?: () => void; controls?: { icon: ReactNode; text: ReactNode }[] }) {
   return <StartSheet kicker={kicker} title={title} intro={children} controls={controls} note={note} cta={cta} ctaIcon={icon} onStart={onStart} onExit={onExit} />;
@@ -126,7 +126,7 @@ export function EndCard({ kicker, title, text, onStay, onExit, onRestart }: { ki
 }
 export function Hint({ children }: { children: ReactNode }) { return <HudHint>{children}</HudHint>; }
 /** WebGL yoksa: Vikipedi fotoğrafı + noktaların metinleri */
-export function WikiFallback({ wiki, alt, items, onExit, speak }: { wiki: string; alt: string; items: { name: string; text: string }[]; onExit: () => void; speak: (t: string) => void }) {
+export function WikiFallback({ wiki, alt, items, onExit }: { wiki: string; alt: string; items: { name: string; text: string }[]; onExit: () => void }) {
   const [img, setImg] = useState<string | null>(null), [i, setI] = useState(0);
   useEffect(() => { fetch(`https://tr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wiki)}`).then((r) => r.json()).then((j) => setImg(j.originalimage?.source ?? j.thumbnail?.source ?? null)).catch(() => {}); }, [wiki]);
   const s = items[i];
@@ -137,7 +137,7 @@ export function WikiFallback({ wiki, alt, items, onExit, speak }: { wiki: string
       <div className="absolute inset-x-3 bottom-3 mx-auto max-w-2xl rounded-2xl bg-black/80 p-4">
         <p className="text-xs text-white/60">Bu cihazda 3D desteklenmiyor · Fotoğraf: Vikipedi / Wikimedia Commons</p>
         <h2 className="mt-1 text-lg font-bold">{s.name}</h2><p className="mt-1 text-sm">{s.text}</p>
-        <div className="mt-3 flex gap-2"><button onClick={() => speak(s.text)} className="h-10 rounded-lg bg-white/15 px-3 text-sm">Dinle</button><button onClick={() => setI((i + 1) % items.length)} className="h-10 rounded-lg bg-amber-300 px-4 text-sm font-semibold text-black">Sonraki</button></div>
+        <div className="mt-3 flex gap-2"><button onClick={() => setI((i + 1) % items.length)} className="h-10 rounded-lg bg-amber-300 px-4 text-sm font-semibold text-black">Sonraki</button></div>
       </div>
     </div>
   );

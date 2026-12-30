@@ -111,7 +111,7 @@ export default function HarputGame({ onExit }: { onExit: () => void }) {
           {!S.card && !S.act && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && <Hint>Yamaçtaki sürülerden süt topla · kale içindeki teknede harç karıştır · doğu surundaki gediği ör</Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
+        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Elazığ · Harput · Efsane" title="Süt Kalesi"
           intro={<>Anlatıya göre Harput Kalesi yapılırken kuraklık vardı ve harca su yerine süt katıldı. Kuru çeşmenin başında kal: <b>sürülerden süt topla</b>, <b>harcı karıştır</b>, surdaki <b>gediği ör</b>. Yolda Ulu Camii'nin eğik minaresine uğra.</>}
           controls={CONTROLS} note="Süt anlatısı bir efsanedir. Surların biçimi, gedik, harç teknesi ve zindanın yeri temsilîdir." cta="Kaleye çık" ctaIcon={<Footprints size={18} />}

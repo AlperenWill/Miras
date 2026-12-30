@@ -91,12 +91,12 @@ def korkuluk(B, pts, h=1.0, ara=1.6):
         for y in (h, h * .16): m = (a + b) / 2; B.push(tr(m[0], m[1] + y, m[2]) @ ry(yaw) @ rz(eg)); B.box('ahsap', (0, 0, 0), (L, .07, .085)); B.pop()
         k = max(1, int(L / .19))
         for i in range(k): p = a + (b - a) * (i + .5) / k; B.box('ahsap', (p[0], p[1] + h * .57, p[2]), (.035, h * .8, .035), (0, yaw, 0), skip='tb')
-def basamak(B, a, b, w, mat='doseme', yuk=.175, dip=1.2, yan=True):
+def basamak(B, a, b, w, mat='doseme', yuk=.175, dip=1.2, yan=True, on='kesme'):
     """a, b: (x, z, y) uç noktalar; yüksekten alçağa"""
     if a[2] < b[2]: a, b = b, a
     M, L = cerceve(a[:2], b[:2]); n = max(1, round((a[2] - b[2]) / yuk)); r = (a[2] - b[2]) / n; t = L / n; B.push(M)
     for i in range(n):
-        y = a[2] - r * i; x = t * i; B.face(mat, [(x, y, -w / 2), (x + t, y, -w / 2), (x + t, y, w / 2), (x, y, w / 2)], [(x * 1.0, -w / 2), (x + t, -w / 2), (x + t, w / 2), (x, w / 2)], toward=V(x, 99, 0)); j = i * .37; B.face('kesme', [(x + t, y - r, -w / 2), (x + t, y - r, w / 2), (x + t, y, w / 2), (x + t, y, -w / 2)], [(j, 0), (j + w, 0), (j + w, r), (j, r)], toward=V(x + 99, y, 0))
+        y = a[2] - r * i; x = t * i; B.face(mat, [(x, y, -w / 2), (x + t, y, -w / 2), (x + t, y, w / 2), (x, y, w / 2)], [(x * 1.0, -w / 2), (x + t, -w / 2), (x + t, w / 2), (x, w / 2)], toward=V(x, 99, 0)); j = i * .37; B.face(on, [(x + t, y - r, -w / 2), (x + t, y - r, w / 2), (x + t, y, w / 2), (x + t, y, -w / 2)], [(j, 0), (j + w, 0), (j + w, r), (j, r)], toward=V(x + 99, y, 0))
         if yan:
             for s in (-1, 1): B.face('koyutas', [(x, y - dip, s * w / 2), (x + t, y - dip, s * w / 2), (x + t, y, s * w / 2), (x, y, s * w / 2)], [(x, y - dip), (x + t, y - dip), (x + t, y), (x, y)], toward=V(x, y, s * 99))
     B.pop()
@@ -204,9 +204,9 @@ def kirma(B, x0, x1, z0, z1, y, h, sac=.5, kal=.14, alt='ahsap', mat='kiremit'):
     B.face(alt, [(X0, y, Z0), (X1, y, Z0), (X1, y, Z1), (X0, y, Z1)], toward=V(xm, -999, zm))
 def kup(B, x, z, y=0, h=.8, r=.3, mat='seramik'): B.lathe(mat, [(r * .35, 0), (r * .8, h * .25), (r, h * .55), (r * .7, h * .82), (r * .42, h * .9), (r * .5, h), (r * .4, h)], (x, y, z), 14)
 def bank(B, x, z, yaw=0, y=0, L=1.8, ayak='kesme'): B.push(yercer(x, z, yaw, y)); B.box('ahsap', (0, .45, 0), (L, .07, .42)); [B.box(ayak, (s * L * .36, .21, 0), (.3, .42, .36)) for s in (-1, 1)]; B.pop()
-def levha(B, x, z, yaw=0, y=0, yazi=None, w=1.2):
-    B.push(yercer(x, z, yaw, y)); [B.box('demir', (s * w * .4, .6, 0), (.05, 1.2, .05)) for s in (-1, 1)]; B.box('levha', (0, 1.3, .0), (w, w * .42, .05), (-.25, 0, 0))
-    if yazi: B.push(tr(0, 1.3, 0) @ rx(-.25)); B.face('yazi:' + yazi, [(-w / 2, -w * .21, .03), (w / 2, -w * .21, .03), (w / 2, w * .21, .03), (-w / 2, w * .21, .03)], [(0, 0), (1, 0), (1, 1), (0, 1)], toward=V(0, 0, 99)); B.pop()
+def levha(B, x, z, yaw=0, y=0, yazi=None, w=1.2, o=.42):      # o: boy / en
+    B.push(yercer(x, z, yaw, y)); [B.box('demir', (s * w * .4, .6, 0), (.05, 1.2, .05)) for s in (-1, 1)]; B.box('levha', (0, 1.3, .0), (w, w * o, .05), (-.25, 0, 0))
+    if yazi: B.push(tr(0, 1.3, 0) @ rx(-.25)); B.face('yazi:' + yazi, [(-w / 2, -w * o / 2, .03), (w / 2, -w * o / 2, .03), (w / 2, w * o / 2, .03), (-w / 2, w * o / 2, .03)], [(0, 0), (1, 0), (1, 1), (0, 1)], toward=V(0, 0, 99)); B.pop()
     B.pop()
 def ev(B, x, z, yaw, w, d, kat=2, kh=2.9, y=0, alt='moloz', ustm='siva', cumba=0, tohum=1, dip=1.5, cati=1.5, ahsapli=True, kapili=True):
     """Osmanlı sivil mimarisi: taş zemin kat, cumbalı sıvalı üst kat, sık pencereler, kırma çatı. Yalnız dış"""
@@ -398,13 +398,13 @@ def kent(U, sayi, tohum, yer_, zemin, kat=(3, 6), duz=.8, mat=('krem', 'siva', '
 def yumusak(t): t = np.clip(t, 0, 1); return t * t * (3 - 2 * t)
 def linr(h): return [(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)]
 def karis(a, b, k): return tuple(p * (1 - k) + q * k for p, q in zip(a, b))
-def damgoz(B, mat, cx, cz, bx, bz, r, y, n=32):
-    """Ortası yuvarlak delikli dikdörtgen dam (kubbe için)"""
-    P = []
+def damgoz(B, mat, cx, cz, bx, bz, r, y, n=32, alt=False):
+    """Ortası yuvarlak delikli dikdörtgen dam (kubbe için); alt: aşağı bakan tavan"""
+    P = []; ty = y - 999 if alt else y + 999
     for i in range(n): a = (i + .5) / n * 2 * pi; c, s = cos(a), sin(a); m = min(bx / max(1e-6, abs(c)), bz / max(1e-6, abs(s))); P.append(((cx + r * c, y, cz + r * s), (cx + m * c, y, cz + m * s), a))
     for i in range(n):
-        (p, q, a), (p2, q2, a2) = P[i], P[(i + 1) % n]; B.face(mat, [p, p2, q2, q], toward=V(cx, y + 999, cz))
-        if abs(q[0] - q2[0]) > 1e-4 and abs(q[2] - q2[2]) > 1e-4: k = (cx + math.copysign(bx, q[0] + q2[0] - 2 * cx), y, cz + math.copysign(bz, q[2] + q2[2] - 2 * cz)); B.face(mat, [q, q2, k], toward=V(cx, y + 999, cz))
+        (p, q, a), (p2, q2, a2) = P[i], P[(i + 1) % n]; B.face(mat, [p, p2, q2, q], toward=V(cx, ty, cz))
+        if abs(q[0] - q2[0]) > 1e-4 and abs(q[2] - q2[2]) > 1e-4: k = (cx + math.copysign(bx, q[0] + q2[0] - 2 * cx), y, cz + math.copysign(bz, q[2] + q2[2] - 2 * cz)); B.face(mat, [q, q2, k], toward=V(cx, ty, cz))
 def aydinlik(B, o, d=.34, bol=2, kasa='ahsap'):
     """İçeriden bakılan pencere: pervaz, gün ışığı, kayıtlar"""
     soge(B, 'siva', o, d); K = kenar(o); B.face('isik-beyaz', [(o['x0'], o['y0'], -d)] + [(x, ust(o, x), -d) for x in K] + [(o['x1'], o['y0'], -d)], toward=V((o['x0'] + o['x1']) / 2, o['y0'], 99)); w, h = o['x1'] - o['x0'], o['y1'] - o['y0']

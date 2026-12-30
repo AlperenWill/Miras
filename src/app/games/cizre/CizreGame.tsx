@@ -111,7 +111,7 @@ export default function CizreGame({ onExit }: { onExit: () => void }) {
           {!S.card && !S.open && !(S.nearPatch && !S.solved.includes(S.nearPatch.id)) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && !S.open && <Hint>Joystick ya da WASD ile yürü · tuğla yığılı tezgâha yaklaş, E ile ör · parıltılı ayrıntıda E</Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
+        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Şırnak · Cizre · Medresa Sor" title="Tuğla Tuğla"
           intro={<>Adını kırmızı tuğlasından alan medrese Cizre surlarının üstüne oturur. Avluyu, mescidi ve mezar odasını gez; <b>3 tezgâhta</b> eksik tuğlaları yapının kendi örgüsüne göre çevir, <b>7 durağı</b> incele.</>}
           controls={CONTROLS} note="Plan 1973 rölövesinden, arazi ve yollar gerçek veriden. Yükseklikler fotoğraflardan tahmindir; eksik tuğlaların yerleri ve çevredeki binaların katları temsilîdir. Uydu görüntüsü: Sentinel-2 cloudless, EOX (2016, CC BY 4.0). Harita verisi: © OpenStreetMap katkıcıları." cta="Medreseye gir" ctaIcon={<Footprints size={18} />}

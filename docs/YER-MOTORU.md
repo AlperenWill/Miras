@@ -1,6 +1,6 @@
 # Yer motoru: Karadeniz ve İç Anadolu oyunları
 
-32 yer aynı motoru kullanır. Bir yer iki dosyadan oluşur: Blender modeli (`scripts/blender/yerler/<id>.py`) ve metni (`src/app/games/<klasör>/yer.ts`). Kimlikteki tire Python dosyasında alt çizgi olur (`sinop-cezaevi` → `sinop_cezaevi.py`).
+47 yer aynı motoru kullanır. Bir yer iki dosyadan oluşur: Blender modeli (`scripts/blender/yerler/<id>.py`) ve metni (`src/app/games/<klasör>/yer.ts`). Kimlikteki tire Python dosyasında alt çizgi olur (`sinop-cezaevi` → `sinop_cezaevi.py`).
 
 ## Akış
 
@@ -25,6 +25,8 @@ Sık yapılan hatalar:
 - Aynı düzlemde farklı malzemeli iki yüz titrer. Kalan küçük çakışmaları `yer_kit.ayir()` pişirmeden önce ayırır.
 - Kubbe ya da yarım kubbe ile altındaki açıklık aynı sayıda kirişe (`k`) bölünmeli; bölünmezse arada ince gök çizgisi görünür.
 - `B.push(...)` satırındaki `B.pop()` yorumun arkasında kalırsa sonraki bütün parçalar havaya kayar. `push` dışında, yerel ölçüyle çizilen parça da öyle. `scripts/blender/yer_denetle.py YER` ikisini de bulur; pişirmeden önce çalıştır.
+- Arazinin kesildiği yer (`araziKes`) boş kalmaz: `yer_pisir.py` modelin altına toprak taban ve kesik kenarına dik toprak yüzü ekler (`TABAN = (malzeme, renk)`, `etekDip(x, z)`: altında oda varsa dik yüzün ineceği en alçak kot). Kesik kenarındaki hücreler ~30 cm'ye bölünür.
+- `scripts/blender/yer_delik.py YER ÇALIŞMA [adım m]` yürünebilir noktalardan her yöne ışın atar. Aşağı bakıp hiçbir yüzeye değmeyen ışın deliktir; oyunda beyaz leke olarak görünür. Yer, arazi ya da tarama değişince çalıştır. Birkaç tekil ışın üçgen kenarına denk gelebilir; kümelenen ışınlar gerçek deliktir. Kapalı yerde yukarı bakan "delikler" çoğu zaman kapı ve penceredir.
 - Arazi işlevi uzakta hem yükselirken hem alçalırken sınırlanmalı. `yer.ts` içindeki `ufuk.taban` o uzaklıktaki araziden aşağıda olmalı; değilse ufukta beyaz şerit çıkar.
 - Işık haritasının yerleşimini `yer_pisir.py` içindeki `yerlestir()` yapar: aynı düzlemde bitişik yüzler tek adadır, küçük ve ince yüzler 4×4 piksellik gözelere iner. Günlükteki “piksel/m” değeri 5'in altındaysa duvarda leke görünür.
 - Işık haritası `SCALE = 2` ile saklanır; `YerSahne.tsx` içindeki `LIGHT_SCALE` aynı olmalıdır.

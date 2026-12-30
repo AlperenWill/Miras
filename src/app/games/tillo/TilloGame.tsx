@@ -136,7 +136,7 @@ export default function TilloGame({ onExit }: { onExit: () => void }) {
           {S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           <Hint>Günü seç, ışık yolunu ayarla, gün doğumunu izle<span className="hidden [@media(pointer:fine)]:inline"> · G: izle · F: ışık yolu · T: tepe · [ ]: gün</span></Hint>
         </>)}
-        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
+        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Siirt · Tillo · İsmail Fakirullah Türbesi" title="Işık Hadisesi"
           intro={<>Yılda iki sabah güneşin ilk ışığı uzak bir tepedeki taş duvarın penceresinden geçer, türbenin kulesine vurur ve bir sandukanın baş ucuna düşer. <b>Doğru günü bul</b>, <b>aynayı çevir</b>, <b>yeri değişen pencereyi düzelt</b>.</>}
           controls={CONTROLS} note="Arazi, tepe ve yollar gerçek veriden. Türbenin ölçüleri fotoğraflardan tahmindir; ayna açısı ve pencere yerleri temsilîdir. Uydu görüntüsü: Sentinel-2 cloudless, EOX (2016, CC BY 4.0). Harita verisi: © OpenStreetMap katkıcıları." cta="Türbeye yürü" ctaIcon={<Footprints size={18} />}

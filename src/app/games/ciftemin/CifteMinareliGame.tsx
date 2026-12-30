@@ -113,7 +113,7 @@ export default function CifteMinareliGame({ onExit }: { onExit: () => void }) {
           {!S.card && !S.book && !S.clue && !(allFound && !S.solved) && S.near && <InteractPrompt icon={<Search size={18} />} label={`İncele: ${S.near.name}`} onClick={() => inspect(S.near!)} muted={S.seen.includes(S.near.id)} />}
           {!S.card && !S.book && <Hint>Joystick ya da WASD ile yürü · taç kapı, avlu ve türbede ipuçlarını ara (E)<span className="hidden [@media(pointer:fine)]:inline"> · B: pano · M: kroki</span></Hint>}
         </>)}
-        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} onListen={() => { audio.hush(); audio.speak(`${S.card!.name}. ${S.card!.text}`); }} />}
+        {S.card && <InfoSheet kicker={S.card.kicker} title={S.card.name} photo={PHOTOS[S.card.id]} text={S.card.text} source={S.card.source} onClose={close} />}
         {!S.started && <StartSheet kicker="Erzurum · İçkale · UNESCO Geçici Listesi" title="Kitabesiz Kapı"
           intro={<>Anadolu'nun en büyük Selçuklu medresesini kim, ne zaman yaptırdı? Kaynaklar aynı şeyi söylemiyor. Taç kapıdan gir, avluyu ve türbeyi dolaş, <b>3 ipucunu</b> bul; sonra panoda her iddiayı <b>dayanağıyla</b> eşleştir.</>}
           controls={CONTROLS} note="Oda ve revak düzeni, kabartmaların çizimi, kitabe yuvası ve yarım pano temsilîdir." cta="Medreseye yürü" ctaIcon={<Footprints size={18} />}

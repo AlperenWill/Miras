@@ -18,7 +18,7 @@ import { yeterli, ziyaretYaz } from '../../../lib/gezgin';
 import { GorusDaveti } from '../../../components/GorusDaveti';
 import { photoSrc, type Photo } from '../photo';
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, BatteryLow, BookOpen, ExternalLink, HelpCircle, Menu, RotateCcw, Settings, Volume2, VolumeX, X, Captions, CaptionsOff, Map as MapIcon, Play, MousePointer2 } from 'lucide-react';
+import { ArrowLeft, BatteryLow, BookOpen, ExternalLink, HelpCircle, Menu, RotateCcw, Settings, Volume2, VolumeX, X, Map as MapIcon, Play, MousePointer2 } from 'lucide-react';
 
 /* ---------- tema ---------- */
 export interface HudTheme { accent: string; accentInk?: string }
@@ -116,7 +116,7 @@ export function Objective({ label, done, total, icon, ilerleme }: { label: React
 /* ---------- menü (≡) ----------
  * Konya / Antalya oyunlarındaki duraklatma menüsü gibi: tek düğme, açılınca oyun durur; alt alta tam genişlikte seçenekler.
  * Ana görünüm: Devam et · Nasıl oynanır · Ayarlar · Baştan başla · Haritaya dön. Ayarlar ayrı sayfa: ses, sesli anlatım. */
-export function GameMenu({ help, onRestart, onExit, onPause, tts = true, look = true, extra }: { /** menüye eklenen oyuna özel satırlar (ör. bölüm seçimi); close menüyü kapatır */ extra?: (close: () => void) => ReactNode; help?: ReactNode; onRestart?: () => void; onExit: () => void; onPause?: (paused: boolean) => void; /** sesli anlatım ayarı gösterilsin mi */ tts?: boolean; /** bakış hassasiyeti ayarı gösterilsin mi */ look?: boolean }) {
+export function GameMenu({ help, onRestart, onExit, onPause, look = true, extra }: { /** menüye eklenen oyuna özel satırlar (ör. bölüm seçimi); close menüyü kapatır */ extra?: (close: () => void) => ReactNode; help?: ReactNode; onRestart?: () => void; onExit: () => void; onPause?: (paused: boolean) => void; /** bakış hassasiyeti ayarı gösterilsin mi */ look?: boolean }) {
   const [view, setView] = useState<null | 'main' | 'settings' | 'help'>(null);
   const open = (v: typeof view) => { if (v && document.pointerLockElement) document.exitPointerLock?.(); setView(v); onPause?.(v !== null); };   // menü açılınca imleç serbest kalır
   const t = useTheme(), st = useSettings();
@@ -145,7 +145,6 @@ export function GameMenu({ help, onRestart, onExit, onPause, tts = true, look = 
         <Section title="Ses">
           <Toggle icon={st.muted ? <VolumeX size={18} /> : <Volume2 size={18} />} label="Ses" on={!st.muted} onClick={() => st.set({ muted: !st.muted })} />
           <Slider label="Ses seviyesi" value={st.volume} disabled={st.muted} onChange={(v) => st.set({ volume: v })} />
-          {tts && <Toggle icon={st.tts ? <Captions size={18} /> : <CaptionsOff size={18} />} label="Sesli anlatım" on={st.tts} onClick={() => st.set({ tts: !st.tts })} />}
         </Section>
         {look && <Section title="Kontrol"><Slider label="Bakış hassasiyeti" value={(st.sensitivity - 0.4) / 1.6} onChange={(v) => st.set({ sensitivity: 0.4 + v * 1.6 })} format={() => `${st.sensitivity.toFixed(1)}×`} /><Toggle icon={<MousePointer2 size={18} />} label="İmleç kilidi (fare: tıkla ve bak, Esc bırakır)" on={st.pointerLock} onClick={() => st.set({ pointerLock: !st.pointerLock })} /></Section>}
         <MenuRow icon={<ArrowLeft size={18} />} label="Geri" onClick={() => setView('main')} />
@@ -205,7 +204,7 @@ export function Hint({ children, fadeAfter = 7000 }: { children: ReactNode; fade
 export function InteractPrompt({ label, onClick, icon, keyLabel = 'E', muted }: { label: ReactNode; onClick: () => void; icon?: ReactNode; keyLabel?: string; muted?: boolean }) {
   const t = useTheme();
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[calc(max(16px,env(safe-area-inset-bottom))+92px)] z-40 flex justify-center px-4 sm:bottom-[calc(max(16px,env(safe-area-inset-bottom))+56px)] sm:px-20">
+    <div className="pointer-events-none absolute inset-x-0 bottom-[calc(max(16px,env(safe-area-inset-bottom))+204px)] z-40 flex justify-center px-4 sm:bottom-[calc(max(16px,env(safe-area-inset-bottom))+56px)] sm:px-20">
       <button data-vr-prompt onPointerDown={stop} onClick={onClick} className={`pointer-events-auto flex h-12 max-w-full items-center gap-2 rounded-full pl-4 pr-2 text-sm font-semibold transition active:scale-95 ${muted ? GLASS : 'shadow-[0_10px_30px_rgba(31,27,23,0.3)]'}`} style={muted ? undefined : { background: t.accent, color: t.accentInk ?? '#fff' }}>
         {icon}<span className="truncate">{label}</span>
         <kbd className={`ml-1 grid h-8 min-w-8 place-items-center rounded-full px-2 font-sans text-xs font-bold ${muted ? 'bg-black/5' : 'bg-white/25'}`}>{keyLabel}</kbd>
@@ -226,7 +225,7 @@ export function RoundAction({ label, primary, size = 64, children, ...handlers }
 export function ToolPanel({ title, children, defaultOpen = true }: { title: ReactNode; children: ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className={`pointer-events-auto absolute left-[max(12px,env(safe-area-inset-left))] top-[68px] w-max max-w-[46vw] rounded-2xl p-2.5 sm:top-[72px] ${GLASS}`} onPointerDown={stop}>
+    <div className={`pointer-events-auto absolute left-[max(12px,env(safe-area-inset-left))] top-[68px] w-max max-w-[46vw] rounded-2xl p-2.5 sm:top-[72px] [@media(max-height:460px)_and_(pointer:coarse)]:left-[136px] ${GLASS}`} onPointerDown={stop}>
       <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-1 text-left text-xs font-bold" aria-expanded={open}>{title}<span className="ml-auto pl-2 text-[#857b70]">{open ? '−' : '+'}</span></button>
       {open && <div className="mt-1.5">{children}</div>}
     </div>
@@ -252,7 +251,7 @@ export function PhotoFigure({ photo }: { photo: Photo }) {
 
 /* ---------- bilgi paneli ---------- */
 /** Alttan açılan bilgi paneli; masaüstünde sağ altta kart */
-export function InfoSheet({ kicker, title, text, source, photo, uzun, onClose, onListen }: { kicker: ReactNode; title: ReactNode; /** içinde etkinlik olan kart: telefonda daha yüksek açılır */ uzun?: boolean; text: ReactNode; source?: { title: string; url: string }; photo?: Photo; onClose?: () => void; onListen?: () => void }) {
+export function InfoSheet({ kicker, title, text, source, photo, uzun, onClose }: { kicker: ReactNode; title: ReactNode; /** içinde etkinlik olan kart: telefonda daha yüksek açılır */ uzun?: boolean; text: ReactNode; source?: { title: string; url: string }; photo?: Photo; onClose?: () => void }) {
   const t = useTheme();
   // Esc kartı kapatır (≡ menüyü açmaz)
   const close = useRef(onClose); close.current = onClose;
@@ -269,7 +268,6 @@ export function InfoSheet({ kicker, title, text, source, photo, uzun, onClose, o
         {photo && <PhotoFigure photo={photo} />}
         <div className="mt-2 grid gap-1.5 text-[15px] leading-relaxed text-[#4a433c]">{typeof text === 'string' ? <p>{text}</p> : text}</div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          {onListen && <button onClick={onListen} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold ring-1 ring-black/10"><Play size={13} /> Dinle</button>}
           {source && <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[#857b70] underline underline-offset-2">{source.title} <ExternalLink size={12} /></a>}
         </div>
       </div></div>

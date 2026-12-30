@@ -21,7 +21,6 @@ const TopkapiPage = lazy(() => import('./pages/TopkapiPage'));
 const NemrutPage = lazy(() => import('./pages/NemrutPage'));
 const KapalicarsiPage = lazy(() => import('./pages/KapalicarsiPage'));
 const DolmabahcePage = lazy(() => import('./pages/DolmabahcePage'));
-const EfesPage = lazy(() => import('./pages/EfesPage'));
 const KapadokyaPage = lazy(() => import('./pages/KapadokyaPage'));
 const PamukkalePage = lazy(() => import('./pages/PamukkalePage'));
 const CumalikizikPage = lazy(() => import('./pages/CumalikizikPage'));
@@ -52,11 +51,9 @@ const KyzikosPage = lazy(() => import('./pages/KyzikosPage'));
 const SekaPage = lazy(() => import('./pages/SekaPage'));
 const JustinianusPage = lazy(() => import('./pages/JustinianusPage'));
 const ErtugrulPage = lazy(() => import('./pages/ErtugrulPage'));
-const SelimiyePage = lazy(() => import('./pages/SelimiyePage'));
 const VizeAyasofyaPage = lazy(() => import('./pages/VizeAyasofyaPage'));
 const RakocziPage = lazy(() => import('./pages/RakocziPage'));
 const YalovaKoskPage = lazy(() => import('./pages/YalovaKoskPage'));
-const TroyaPage = lazy(() => import('./pages/TroyaPage'));
 const AniPage = lazy(() => import('./pages/AniPage'));
 const IshakPasaPage = lazy(() => import('./pages/IshakPasaPage'));
 const AkdamarPage = lazy(() => import('./pages/AkdamarPage'));
@@ -83,7 +80,6 @@ export default function App() {
           <Route path="oyun/nemrut" element={<NemrutPage />} />
           <Route path="oyun/kapalicarsi" element={<KapalicarsiPage />} />
           <Route path="oyun/dolmabahce" element={<DolmabahcePage />} />
-          <Route path="oyun/efes" element={<EfesPage />} />
           <Route path="oyun/kapadokya" element={<KapadokyaPage />} />
           <Route path="oyun/pamukkale" element={<PamukkalePage />} />
           <Route path="oyun/cumalikizik" element={<CumalikizikPage />} />
@@ -116,11 +112,9 @@ export default function App() {
           <Route path="oyun/seka" element={<SekaPage />} />
           <Route path="oyun/justinianus" element={<JustinianusPage />} />
           <Route path="oyun/ertugrul" element={<ErtugrulPage />} />
-          <Route path="oyun/selimiye" element={<SelimiyePage />} />
           <Route path="oyun/vize-ayasofya" element={<VizeAyasofyaPage />} />
           <Route path="oyun/rakoczi" element={<RakocziPage />} />
           <Route path="oyun/yalova-kosk" element={<YalovaKoskPage />} />
-          <Route path="oyun/troya" element={<TroyaPage />} />
           <Route path="oyun/ani" element={<AniPage />} />
           <Route path="oyun/ishakpasa" element={<IshakPasaPage />} />
           <Route path="oyun/akdamar" element={<AkdamarPage />} />

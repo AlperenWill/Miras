@@ -25,7 +25,7 @@ Zip'teki her yer haritada **ayrı bir nokta** olur. Her biri oyunun o bölümün
 - Oyuna bir adres parametresi eklenir, ör. `index.html?mekan=perge`. Parametre oyunun açılışında okunur, o bölüm açılır ve kilitliyse kilidi kaldırılır.
 - Örnek: `public/antalya-kayip-kayitlar/game.js` içindeki `mekan` bloğu.
 - Listede her yer için bir satır yazılır, `path` alanı aynı dosyayı farklı parametreyle açar.
-- Yer miras verisinde yoksa önce oraya eklenir: `src/data/heritage/<bölge>.ts`, `src/app/data/turkiye.json`, `src/data/districts.ts`.
+- Yer miras verisinde yoksa önce oraya eklenir: `src/data/heritage/<bölge>.ts`, `src/data/districts.ts`; sonra `npm run data` ile `src/app/data/turkiye.json` yeniden üretilir. Keşif Asistanı yerleri bu dosyadan tanır; unutulursa `tests/app.test.ts` hata verir.
 
 ### Arayüz (zip oyunları)
 Zip oyunları ortak arayüzü kullanır: `public/miras-ui/` (ayrıntı: `docs/OYUN-UI.md` › "Zip ile gelen oyunlar"). Oyunun kendi üst çubuğu, duraklatma menüsü ve ses düğmesi kaldırılır; yerine ortak ≡ menü, görev rozeti ve etkileşim istemi bağlanır. Sol üstte ayrı "Harita" düğmesi olmaz; haritaya dönüş ≡ menüde ve başlangıç kartındadır.

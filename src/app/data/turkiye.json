@@ -59,6 +59,54 @@
      "summary": "Ceyhan Ovası’na hâkim kayalık üzerindeki Ortaçağ Kilikya kalesi.",
      "didYouKnow": "Adını efsanevi yılanlar kralı Şahmeran’dan aldığı anlatılır.",
      "wiki": "Yılankale"
+    },
+    {
+     "id": "anavarza",
+     "name": "Anavarza Antik Kenti",
+     "district": null,
+     "category": "arkeoloji",
+     "categoryLabel": "Arkeolojik Alan",
+     "period": "antik",
+     "periodLabel": "Klasik & Roma",
+     "coord": [
+      35.8747,
+      37.2508
+     ],
+     "summary": "Kozan’da kayalık bir yükseltinin eteğinde, kent kapısı ve sur hattıyla tanınan Roma kenti. (Haritadaki işaret, kaba il sınırı verisine uymak için gerçek yerden yaklaşık 2 km kaydırılmıştır.)",
+     "didYouKnow": "Antik adı Anazarbos olan kent, bugün Dilekkaya köyünün doğusundadır.",
+     "wiki": "Anavarza"
+    },
+    {
+     "id": "tepebag",
+     "name": "Tepebağ Evleri",
+     "district": null,
+     "category": "mimari",
+     "categoryLabel": "Mimari Yapı",
+     "period": "osmanli",
+     "periodLabel": "Osmanlı",
+     "coord": [
+      35.3272,
+      36.9881
+     ],
+     "summary": "Adana’nın merkezinde, dar sokaklarda sıralanan geleneksel ev cepheleri.",
+     "didYouKnow": "Tepebağ, Seyhan Nehri kıyısında, kentin merkezindeki bir höyüğün çevresinde kurulmuştur.",
+     "wiki": "Tepebağ"
+    },
+    {
+     "id": "varda-koprusu",
+     "name": "Varda Köprüsü",
+     "district": null,
+     "category": "kopru",
+     "categoryLabel": "Tarihî Köprü",
+     "period": "osmanli",
+     "periodLabel": "Osmanlı",
+     "coord": [
+      34.9768,
+      37.243
+     ],
+     "summary": "Karaisalı’da Çakıt vadisinin iki yakasını birleştiren demiryolu köprüsü.",
+     "didYouKnow": "Köprü 1912’de tamamlanmıştır ve altındaki seyir yolundan izlenebilir.",
+     "wiki": "Varda Köprüsü"
     }
    ]
   },
@@ -134,7 +182,7 @@
     30.6527,
     38.622
    ],
-   "summary": "Ege Bölgesi’nde yer alan Afyonkarahisar (03), ortalama 1.100 m rakımlı bir ildir. Öne çıkan miras: Afyonkarahisar Ulu Camii, Ayazini Kaya Yerleşimi (Frig Vadisi); 1 UNESCO Dünya Mirası alanı.",
+   "summary": "Ege Bölgesi’nde yer alan Afyonkarahisar (03), ortalama 1.100 m rakımlı bir ildir. Öne çıkan miras: Afyonkarahisar Ulu Camii, Ayazini Kaya Yerleşimi (Frig Vadisi), Afyonkarahisar Kalesi; 1 UNESCO Dünya Mirası alanı.",
    "sites": [
     {
      "id": "afyon-ulu",
@@ -167,6 +215,22 @@
      "summary": "Frig Vadisi’nde tüf kayalara oyulmuş mezarlar, odalar ve Bizans dönemi kaya kilisesi.",
      "didYouKnow": "Aynı kayalar önce Frigler, sonra Romalılar ve Bizanslılar tarafından yeniden kullanıldı.",
      "wiki": "Ayazini"
+    },
+    {
+     "id": "afyon-kalesi",
+     "name": "Afyonkarahisar Kalesi",
+     "district": null,
+     "category": "mimari",
+     "categoryLabel": "Mimari Yapı",
+     "period": "bizans",
+     "periodLabel": "Bizans & Ortaçağ",
+     "coord": [
+      30.538,
+      38.7653
+     ],
+     "summary": "Kentin ortasında yükselen volkanik kayanın üzerindeki kale; surları ve sarnıçlarıyla Hitit döneminden Osmanlı'ya kadar kullanılmıştır.",
+     "didYouKnow": "Kentin eski adı \"Karahisar\" (kara kale), bu koyu renkli volkanik kayadan gelir.",
+     "wiki": "Afyonkarahisar Kalesi"
     }
    ]
   },
@@ -288,7 +352,7 @@
      ],
      "summary": "Pontus krallarının Harşena Dağı’na oyulmuş anıtsal mezarları; geceleri ışıklandırılır.",
      "didYouKnow": "Mezarları kente bağlayan kaya içi tüneller, “Aynalı Mağara” gibi gizli geçitler bulunur.",
-     "wiki": "Amasya Kral Kaya Mezarları"
+     "wiki": "Kral Kaya Mezarları"
     },
     {
      "id": "amasya-bimarhane",
@@ -334,7 +398,7 @@
     32.6207,
     39.7937
    ],
-   "summary": "İç Anadolu Bölgesi’nde yer alan Ankara (06), ortalama 1.000 m rakımlı bir ildir. Öne çıkan miras: Anıtkabir, Anadolu Medeniyetleri Müzesi, Augustus Tapınağı; 2 UNESCO Dünya Mirası alanı.",
+   "summary": "İç Anadolu Bölgesi’nde yer alan Ankara (06), ortalama 1.000 m rakımlı bir ildir. Öne çıkan miras: Anıtkabir, Anıtkabir VR, Anadolu Medeniyetleri Müzesi; 2 UNESCO Dünya Mirası alanı.",
    "sites": [
     {
      "id": "anitkabir",
@@ -349,6 +413,22 @@
       39.925
      ],
      "summary": "Mustafa Kemal Atatürk’ün anıt mezarı (1953); Anadolu uygarlıklarından motifleri modern bir dille yorumlar.",
+     "didYouKnow": "Yapıda Türkiye’nin farklı bölgelerinden getirilen renkli taşlar kullanıldı.",
+     "wiki": "Anıtkabir"
+    },
+    {
+     "id": "anitkabir-vr",
+     "name": "Anıtkabir VR",
+     "district": "Çankaya",
+     "category": "mimari",
+     "categoryLabel": "Mimari Yapı",
+     "period": "cumhuriyet",
+     "periodLabel": "Cumhuriyet",
+     "coord": [
+      32.842,
+      39.925
+     ],
+     "summary": "Anıtkabir’i VR gözlüğüyle gez: Aslanlı Yol, Şeref Holü ve müze bölümleri başını çevirdiğin her yönde.",
      "didYouKnow": "Yapıda Türkiye’nin farklı bölgelerinden getirilen renkli taşlar kullanıldı.",
      "wiki": "Anıtkabir"
     },
@@ -559,6 +639,22 @@
      "wiki": "Perge"
     },
     {
+     "id": "perge-vr",
+     "name": "Perge Antik Kenti VR",
+     "district": "Aksu",
+     "category": "arkeoloji",
+     "categoryLabel": "Arkeolojik Alan",
+     "period": "antik",
+     "periodLabel": "Klasik & Roma",
+     "coord": [
+      30.859,
+      36.9612
+     ],
+     "summary": "Perge’yi VR gözlüğüyle gez: kapı kuleleri, sütunlu cadde ve su kanalı başını çevirdiğin her yönde.",
+     "didYouKnow": "Antalya Müzesi’ndeki heykellerin büyük bölümü Perge kazılarından çıkmıştır.",
+     "wiki": "Perge"
+    },
+    {
      "id": "side",
      "name": "Side Antik Kenti",
      "district": "Manavgat",
@@ -711,6 +807,22 @@
      "summary": "Antik dünyanın en büyük kehanet merkezlerinden; yüz yirmiyi aşkın sütunla planlanan dev tapınak.",
      "didYouKnow": "Tapınak duvarlarına kazınmış inşaat çizimleri, antik mimarların “planlarını” bugüne taşıdı.",
      "wiki": "Didyma"
+    },
+    {
+     "id": "kusadasi-guvercinada",
+     "name": "Güvercinada ve Kuşadası Kıyısı",
+     "district": null,
+     "category": "mimari",
+     "categoryLabel": "Mimari Yapı",
+     "period": "osmanli",
+     "periodLabel": "Osmanlı",
+     "coord": [
+      27.262,
+      37.8625
+     ],
+     "summary": "Kuşadası’nın kıyısına bir mendirekle bağlanan küçük ada; surlu kalesi ve çevresindeki çarşı ile Öküz Mehmet Paşa Kervansarayı kentin Osmanlı dönemi dokusunu gösterir. (Haritadaki nokta yaklaşıktır.)",
+     "didYouKnow": "Güvercinada adını, eskiden adada çok sayıda güvercin yaşamasından alır.",
+     "wiki": "Güvercinada"
     }
    ]
   },
@@ -735,8 +847,8 @@
      "period": "antik",
      "periodLabel": "Klasik & Roma",
      "coord": [
-      27.88,
-      40.39
+      27.8704,
+      40.3879
      ],
      "summary": "Kapıdağ Yarımadası’nın girişindeki antik liman kenti; Hadrianus Tapınağı’nın kalıntılarıyla bilinir.",
      "didYouKnow": "Kentin elektron sikkeleri “kyzikenos” adıyla antik dünyada uluslararası para gibi kullanıldı.",
@@ -830,7 +942,7 @@
     40.2312,
     40.2369
    ],
-   "summary": "Karadeniz Bölgesi’nde yer alan Bayburt (69), ortalama 1.700 m rakımlı bir ildir. Öne çıkan miras: Bayburt Kalesi, Dede Korkut Mirası.",
+   "summary": "Karadeniz Bölgesi’nde yer alan Bayburt (69), ortalama 1.700 m rakımlı bir ildir. Öne çıkan miras: Bayburt Kalesi, Aydıntepe Yeraltı Şehri, Dede Korkut Mirası.",
    "sites": [
     {
      "id": "bayburt-kale",
@@ -847,6 +959,22 @@
      "summary": "Çoruh kıyısında kenti çevreleyen, Bizans’tan Saltuklulara ve Osmanlı’ya uzanan çok katmanlı kale.",
      "didYouKnow": "Seyyah Marco Polo’nun da Bayburt’tan geçtiği bilinir.",
      "wiki": "Bayburt Kalesi"
+    },
+    {
+     "id": "aydintepe",
+     "name": "Aydıntepe Yeraltı Şehri",
+     "district": "Aydıntepe",
+     "category": "arkeoloji",
+     "categoryLabel": "Arkeolojik Alan",
+     "period": "bizans",
+     "periodLabel": "Bizans & Ortaçağ",
+     "coord": [
+      40.1506,
+      40.3883
+     ],
+     "summary": "İlçe merkezinin 2–2,5 metre altında, tüf kayaya oyulmuş tonozlu galeriler ve odalar.",
+     "didYouKnow": "Kimin, ne zaman oyduğu hâlâ tartışılıyor; koni biçimli delikler içeriye hava ve ışık getirir.",
+     "wiki": "Aydıntepe Yeraltı Şehri"
     },
     {
      "id": "dede-korkut",
@@ -922,7 +1050,7 @@
      ],
      "summary": "Turbadan oluşan adacıkların göl yüzeyinde rüzgârla yer değiştirdiği nadir bir doğa olayı.",
      "didYouKnow": "Adaların üzerinde ağaçlar yetişir ve yerel halk bu adacıklara binerek gölde dolaşabilir.",
-     "wiki": "Yüzen Adalar"
+     "wiki": "Yüzen Adalar Tabiat Anıtı"
     }
    ]
   },
@@ -952,7 +1080,7 @@
      ],
      "summary": "Van Gölü kıyısında binlerce işlemeli mezar taşından oluşan, dünyanın en büyük Türk-İslam mezarlıklarından biri.",
      "didYouKnow": "Bazı şahideler 4 m’yi aşar ve üzerlerindeki desenler bir dantel gibi işlenmiştir.",
-     "wiki": "Ahlat Selçuklu Meydan Mezarlığı"
+     "wiki": "Ahlat Selçuklu Mezarlığı"
     },
     {
      "id": "bitlis-ulu",
@@ -1012,7 +1140,7 @@
     30.09,
     37.4231
    ],
-   "summary": "Akdeniz Bölgesi’nde yer alan Burdur (15), ortalama 1.100 m rakımlı bir ildir. Öne çıkan miras: Sagalassos, Hacılar Höyüğü.",
+   "summary": "Akdeniz Bölgesi’nde yer alan Burdur (15), ortalama 1.100 m rakımlı bir ildir. Öne çıkan miras: Sagalassos, Hacılar Höyüğü, Kibyra Antik Kenti.",
    "sites": [
     {
      "id": "sagalassos",
@@ -1045,6 +1173,38 @@
      "summary": "Neolitik ve Kalkolitik dönem boyalı çanak çömleği ve kadın figürinleriyle tanınan yerleşim.",
      "didYouKnow": "Hacılar seramikleri Burdur Müzesi’nin en çarpıcı koleksiyonlarındandır.",
      "wiki": "Hacılar"
+    },
+    {
+     "id": "kibyra",
+     "name": "Kibyra Antik Kenti",
+     "district": null,
+     "category": "arkeoloji",
+     "categoryLabel": "Arkeolojik Alan",
+     "period": "antik",
+     "periodLabel": "Klasik & Roma",
+     "coord": [
+      29.49,
+      37.16
+     ],
+     "summary": "Gölhisar yakınındaki antik kent; yarış alanı (stadyum) ve Medusa tasviriyle anılır.",
+     "didYouKnow": "Kibyra’da hem bir yarış alanı (stadyum) hem de bir Medusa tasviri bulunur.",
+     "wiki": "Kibyra"
+    },
+    {
+     "id": "kremna",
+     "name": "Kremna Antik Kenti",
+     "district": null,
+     "category": "arkeoloji",
+     "categoryLabel": "Arkeolojik Alan",
+     "period": "antik",
+     "periodLabel": "Klasik & Roma",
+     "coord": [
+      30.689,
+      37.498
+     ],
+     "summary": "Bucak’ın Çamlık köyü yakınında, yüksekte kurulmuş Pisidia kenti; yerleşim taş teraslarla yamaca oturur.",
+     "didYouKnow": "Kremna, adını “uçurum” anlamına gelen Yunanca sözcükten alır.",
+     "wiki": "Kremna"
     }
    ]
   },
@@ -1198,7 +1358,7 @@
     33.4281,
     40.6899
    ],
-   "summary": "İç Anadolu Bölgesi’nde yer alan Çankırı (18), ortalama 900 m rakımlı bir ildir. Öne çıkan miras: Taş Mescit (Cemaleddin Ferruh Darüşşifası).",
+   "summary": "İç Anadolu Bölgesi’nde yer alan Çankırı (18), ortalama 900 m rakımlı bir ildir. Öne çıkan miras: Taş Mescit (Cemaleddin Ferruh Darüşşifası), Çankırı Tuz Mağarası.",
    "sites": [
     {
      "id": "tas-mescit",
@@ -1215,6 +1375,22 @@
      "summary": "1235 tarihli Selçuklu darüşşifası; kent içinde az bilinen bir sağlık mirası.",
      "didYouKnow": "Yapı zamanla mescit olarak kullanıldığı için adı “Taş Mescit”e dönüştü.",
      "wiki": "Taş Mescit (Çankırı)"
+    },
+    {
+     "id": "cankiri-tuz-magarasi",
+     "name": "Çankırı Tuz Mağarası",
+     "district": null,
+     "category": "kultur-peyzaji",
+     "categoryLabel": "Kültürel Peyzaj",
+     "period": "antik",
+     "periodLabel": "Klasik & Roma",
+     "coord": [
+      33.7596,
+      40.5444
+     ],
+     "summary": "Çankırı’nın Balıbağı köyü yakınında, kaya tuzu çıkarılan yer altı galerileri.",
+     "didYouKnow": "Galerilerde doğal kristallerle insan eliyle kesilmiş tuz blokları yan yana görülebilir.",
+     "wiki": "Çankırı Tuz Mağarası"
     }
    ]
   },
@@ -1414,7 +1590,7 @@
      ],
      "summary": "Bithynia’nın antik kenti; Roma tiyatrosu ve Konuralp Müzesi ile az bilinen bir durak.",
      "didYouKnow": "Tiyatronun bir bölümü, üzerinde yükselen modern köy evleri nedeniyle hâlâ gün ışığına çıkarılmayı bekliyor.",
-     "wiki": "Prusias ad Hypium"
+     "wiki": "Prusias Ad Hypium"
     }
    ]
   },
@@ -1568,7 +1744,7 @@
      ],
      "summary": "Tercan’daki 13. yüzyıl başına ait, dairesel bir avlu duvarıyla çevrili özgün plandaki Saltuklu kümbeti.",
      "didYouKnow": "Anadolu’da çevre duvarı içine yerleştirilmiş tek kümbet örneği olarak kabul edilir.",
-     "wiki": "Mama Hatun Kümbeti"
+     "wiki": "Mama Hatun"
     }
    ]
   },
@@ -1733,8 +1909,8 @@
      "period": "bizans",
      "periodLabel": "Bizans & Ortaçağ",
      "coord": [
-      37.383,
-      37.066
+      37.3832,
+      37.0665
      ],
      "summary": "Kökeni Roma dönemine giden, Bizans ve sonraki dönemlerde genişletilen höyük üzerindeki kale; 2023 depreminde hasar gördü.",
      "didYouKnow": "Kale bir höyüğün üzerinde yükselir: altında binlerce yıllık yerleşim katmanları vardır.",
@@ -1876,7 +2052,7 @@
      ],
      "summary": "Hakkari’nin merkezinde, 18. yüzyıla tarihlenen ve restore edilen taş medrese.",
      "didYouKnow": "Medresenin renkli taş süslemeleri, bölgenin beylik mimarisinin izlerini taşır.",
-     "wiki": "Meydan Medresesi"
+     "wiki": "Hakkâri"
     }
    ]
   },
@@ -1998,7 +2174,7 @@
     30.9528,
     37.9223
    ],
-   "summary": "Akdeniz Bölgesi’nde yer alan Isparta (32), ortalama 1.100 m rakımlı bir ildir. Öne çıkan miras: Adada Antik Kenti, Isparta Gül Hasadı.",
+   "summary": "Akdeniz Bölgesi’nde yer alan Isparta (32), ortalama 1.100 m rakımlı bir ildir. Öne çıkan miras: Adada Antik Kenti, Isparta Gül Hasadı, Pisidia Antiokheiası.",
    "sites": [
     {
      "id": "adada",
@@ -2031,6 +2207,38 @@
      "summary": "Mayıs-haziranda şafakta yapılan gül toplama ve gülyağı damıtma geleneği.",
      "didYouKnow": "Bir kilogram gülyağı için yaklaşık 3–4 ton gül yaprağı gerekir.",
      "wiki": "Isparta gülü"
+    },
+    {
+     "id": "pisidia-antiokheia",
+     "name": "Pisidia Antiokheiası",
+     "district": null,
+     "category": "arkeoloji",
+     "categoryLabel": "Arkeolojik Alan",
+     "period": "antik",
+     "periodLabel": "Klasik & Roma",
+     "coord": [
+      31.1884,
+      38.3048
+     ],
+     "summary": "Yalvaç’ın hemen kuzeydoğusundaki antik kent; su kemeri, sütunlu yol ve tapınak terasıyla bilinir.",
+     "didYouKnow": "Yeni Ahit’te Pavlus’un Antiokheia’ya geldiği anlatılır.",
+     "wiki": "Antioheia (Pisidya)"
+    },
+    {
+     "id": "egirdir-kalesi",
+     "name": "Eğirdir Kalesi",
+     "district": null,
+     "category": "mimari",
+     "categoryLabel": "Mimari Yapı",
+     "period": "selcuklu",
+     "periodLabel": "Selçuklu & Beylikler",
+     "coord": [
+      30.8531,
+      37.8758
+     ],
+     "summary": "Eğirdir Gölü’nün içine uzanan yarımadada, kara ve suyla çevrili savunma yapısı.",
+     "didYouKnow": "Kale, gölün içine uzanan dar bir yarımadanın başında yer aldığı için hem karadan hem sudan korunurdu.",
+     "wiki": "Eğirdir Kalesi"
     }
    ]
   },
@@ -2315,6 +2523,22 @@
      "summary": "Antik Smyrna’nın kent meydanı; MS 178 depreminden sonra İmparator Marcus Aurelius döneminde yeniden inşa edildi.",
      "didYouKnow": "Bazilikanın bodrum katındaki duvarlarda antik dönemden kalma yazı ve çizimler (grafitiler) korunmuştur.",
      "wiki": "İzmir Agorası"
+    },
+    {
+     "id": "alacati",
+     "name": "Alaçatı",
+     "district": null,
+     "category": "mimari",
+     "categoryLabel": "Mimari Yapı",
+     "period": "osmanli",
+     "periodLabel": "Osmanlı",
+     "coord": [
+      26.3745,
+      38.2735
+     ],
+     "summary": "Çeşme yarımadasında, taş evleri, dar sokakları ve renkli kapı-pencere ayrıntılarıyla bilinen tarihî yerleşim. (Haritadaki nokta yaklaşıktır.)",
+     "didYouKnow": "Alaçatı’nın taş evleri çoğunlukla 19. yüzyıldan kalmadır ve yerel taş ocaklarından çıkarılan taşla örülmüştür.",
+     "wiki": "Alaçatı"
     }
    ]
   },
@@ -2328,7 +2552,7 @@
     36.9851,
     37.9198
    ],
-   "summary": "Akdeniz Bölgesi’nde yer alan Kahramanmaraş (46), ortalama 800 m rakımlı bir ildir. Öne çıkan miras: Germanicia Mozaikleri.",
+   "summary": "Akdeniz Bölgesi’nde yer alan Kahramanmaraş (46), ortalama 800 m rakımlı bir ildir. Öne çıkan miras: Germanicia Mozaikleri, Kahramanmaraş Kalesi, Eshab-ı Kehf Külliyesi.",
    "sites": [
     {
      "id": "germanicia",
@@ -2345,6 +2569,38 @@
      "summary": "Kent merkezinde, evlerin altında ortaya çıkan Roma villası mozaikleri.",
      "didYouKnow": "Antik kentin büyük kısmı hâlâ modern mahallelerin altında uyuyor.",
      "wiki": "Germanicia"
+    },
+    {
+     "id": "kahramanmaras-kalesi",
+     "name": "Kahramanmaraş Kalesi",
+     "district": null,
+     "category": "mimari",
+     "categoryLabel": "Mimari Yapı",
+     "period": "osmanli",
+     "periodLabel": "Osmanlı",
+     "coord": [
+      36.9258,
+      37.5864
+     ],
+     "summary": "Kent merkezine bakan tepede, gözcülerin kenti denetlediği kale.",
+     "didYouKnow": "Kale tepesinden kentin büyük bölümü görülür; oyunda bir gözcünün görüş hattı çizilir.",
+     "wiki": "Kahramanmaraş Kalesi"
+    },
+    {
+     "id": "eshab-i-kehf",
+     "name": "Eshab-ı Kehf Külliyesi",
+     "district": null,
+     "category": "mimari",
+     "categoryLabel": "Mimari Yapı",
+     "period": "osmanli",
+     "periodLabel": "Osmanlı",
+     "coord": [
+      36.8553,
+      38.2485
+     ],
+     "summary": "Afşin’de, mağara çevresinde gelişen avlulu külliye.",
+     "didYouKnow": "Külliye, Yedi Uyurlar anlatısıyla ilişkilendirilen mağaranın çevresinde gelişmiştir.",
+     "wiki": "Eshab-ı Kehf Külliyesi"
     }
    ]
   },
@@ -2404,7 +2660,7 @@
     33.1913,
     37.0426
    ],
-   "summary": "İç Anadolu Bölgesi’nde yer alan Karaman (70), ortalama 1.100 m rakımlı bir ildir. Öne çıkan miras: Binbir Kilise, Hatuniye Medresesi.",
+   "summary": "İç Anadolu Bölgesi’nde yer alan Karaman (70), ortalama 1.100 m rakımlı bir ildir. Öne çıkan miras: Binbir Kilise, Hatuniye Medresesi, Manazan Mağaraları.",
    "sites": [
     {
      "id": "binbirkilise",
@@ -2437,6 +2693,22 @@
      "summary": "1382’de Karamanoğlu Alâeddin Bey’in eşi Nefise Sultan adına yapılan medrese.",
      "didYouKnow": "Mermer taç kapısı, beylikler dönemi taş süslemesinin en zarif örneklerindendir.",
      "wiki": "Hatuniye Medresesi (Karaman)"
+    },
+    {
+     "id": "manazan",
+     "name": "Manazan Mağaraları",
+     "district": null,
+     "category": "mimari",
+     "categoryLabel": "Mimari Yapı",
+     "period": "bizans",
+     "periodLabel": "Bizans & Ortaçağ",
+     "coord": [
+      33.6062,
+      37.14
+     ],
+     "summary": "Taşkale köyünde kayalara oyulmuş, geçitler ve odalarla birbirine bağlanan yerleşim.",
+     "didYouKnow": "Mağaralar kilise, depo ve konut gibi farklı işlerde kullanılmıştır.",
+     "wiki": "Manazan Mağaraları"
     }
    ]
   },
@@ -2650,7 +2922,7 @@
      ],
      "summary": "Vize’deki Bizans kilisesi, Trakya’nın en iyi korunmuş Orta Bizans yapılarındandır; Osmanlı döneminde camiye çevrildi.",
      "didYouKnow": "Yapı, kentin antik çağdaki adı Bizye’nin izlerini taşıyan bir tepeye yaslanır.",
-     "wiki": "Vize Ayasofya Camii"
+     "wiki": "Gazi Süleyman Paşa Camii (Vize)"
     },
     {
      "id": "asagipinar",
@@ -2721,8 +2993,8 @@
      "period": "tunc",
      "periodLabel": "Tunç Çağı & Hitit",
      "coord": [
-      37.027,
-      36.7286
+      37.1785,
+      36.6989
      ],
      "summary": "Güneydoğu’nun en büyük höyüklerinden; Tunç Çağı’nda kuzey Suriye ile Anadolu arasında bir köprü.",
      "didYouKnow": "Höyükte bulunan mühürler, bölgenin uzak ticaret ağlarına bağlı olduğunu gösterir.",
@@ -2896,7 +3168,7 @@
     29.5877,
     39.2723
    ],
-   "summary": "Ege Bölgesi’nde yer alan Kütahya (43), ortalama 1.000 m rakımlı bir ildir. Öne çıkan miras: Aizanoi (Zeus Tapınağı), Kütahya Çini Müzesi.",
+   "summary": "Ege Bölgesi’nde yer alan Kütahya (43), ortalama 1.000 m rakımlı bir ildir. Öne çıkan miras: Aizanoi (Zeus Tapınağı), Kütahya Çini Müzesi, Germiyan Sokağı.",
    "sites": [
     {
      "id": "aizanoi",
@@ -2929,6 +3201,22 @@
      "summary": "Germiyanoğlu döneminden kalma imaret binasında, Kütahya’nın yüzyıllık çini ve seramik geleneğini anlatır.",
      "didYouKnow": "Kütahya’da çinicilik hiç kesintiye uğramadan bugüne kadar sürmüş bir zanaattır.",
      "wiki": "Kütahya Çini Müzesi"
+    },
+    {
+     "id": "germiyan-sokagi",
+     "name": "Germiyan Sokağı",
+     "district": null,
+     "category": "mimari",
+     "categoryLabel": "Mimari Yapı",
+     "period": "osmanli",
+     "periodLabel": "Osmanlı",
+     "coord": [
+      29.983,
+      39.419
+     ],
+     "summary": "Kütahya’nın tarihî konak dokusunu taşıyan sokak; çıkmalı üst katlar, geniş saçaklar ve ahşap payandalarla bilinir. (Haritadaki nokta yaklaşıktır.)",
+     "didYouKnow": "Sokağın yakınındaki Kent Tarihi Müzesi, Kütahya tarihini tarih öncesinden Cumhuriyet’e belgelerle anlatır.",
+     "wiki": "Kütahya"
     }
    ]
   },
@@ -3037,6 +3325,22 @@
      "summary": "Mimar Sinan’ın tasarlayıp 1586’da tamamlanan cami; zengin İznik çinileriyle bilinir.",
      "didYouKnow": "Şehzadelerin sancağa çıktığı Manisa’ya “şehzadeler şehri” denir; III. Murad da burada bulunmuştu.",
      "wiki": "Muradiye Camii (Manisa)"
+    },
+    {
+     "id": "aigai",
+     "name": "Aigai Antik Kenti",
+     "district": null,
+     "category": "arkeoloji",
+     "categoryLabel": "Arkeolojik Alan",
+     "period": "antik",
+     "periodLabel": "Klasik & Roma",
+     "coord": [
+      27.1886,
+      38.8311
+     ],
+     "summary": "Yunt Dağı’nın yamaçlarına kurulmuş Aiol kenti; agora, bouleuterion ve tiyatro gibi yapıları kazılarla ortaya çıkarılmaktadır.",
+     "didYouKnow": "Aigai, Aiol Birliği’ni oluşturan kentlerden biridir ve yüzyıllarca yamaçtaki konumuyla tanınmıştır.",
+     "wiki": "Aigai"
     }
    ]
   },
@@ -3161,6 +3465,38 @@
      "summary": "Yaklaşık 9.000 yıllık iskân geçmişi olan, kent içinde kalmış önemli bir höyük.",
      "didYouKnow": "Kalkolitik katmanlarda bilinen en erken sur sistemlerinden biri tespit edilmiştir.",
      "wiki": "Yumuktepe"
+    },
+    {
+     "id": "cennet-cehennem",
+     "name": "Cennet ve Cehennem Obrukları",
+     "district": null,
+     "category": "kultur-peyzaji",
+     "categoryLabel": "Kültürel Peyzaj",
+     "period": "antik",
+     "periodLabel": "Klasik & Roma",
+     "coord": [
+      34.1056,
+      36.4525
+     ],
+     "summary": "Narlıkuyu yakınında kireçtaşı arazinin çökmesiyle oluşmuş iki büyük çöküntü (obruk).",
+     "didYouKnow": "Cennet Obruğu’nun dibine yüzlerce basamakla inilir.",
+     "wiki": "Cennet ve Cehennem Çökükleri"
+    },
+    {
+     "id": "soli-pompeipolis",
+     "name": "Soli Pompeipolis",
+     "district": null,
+     "category": "arkeoloji",
+     "categoryLabel": "Arkeolojik Alan",
+     "period": "antik",
+     "periodLabel": "Klasik & Roma",
+     "coord": [
+      34.54,
+      36.742
+     ],
+     "summary": "Mezitli kıyısında, sütunlu caddesi ve antik limanıyla bilinen liman kenti.",
+     "didYouKnow": "Kentin adı, Romalı komutan Pompeius’tan gelir.",
+     "wiki": "Soli Pompeiopolis"
     }
    ]
   },
@@ -3223,6 +3559,22 @@
      "summary": "Antik çağdan Osmanlı’ya kesintisiz yaşamış bir kent; Roma kalıntıları ile Osmanlı evleri yan yanadır.",
      "didYouKnow": "“Gladyatörlerin kenti” olarak da anılır; ancak bugün en çok çok katmanlı mahalleleriyle dikkat çeker.",
      "wiki": "Stratonikeia"
+    },
+    {
+     "id": "myndos",
+     "name": "Myndos Antik Kenti (Gümüşlük)",
+     "district": null,
+     "category": "arkeoloji",
+     "categoryLabel": "Arkeolojik Alan",
+     "period": "antik",
+     "periodLabel": "Klasik & Roma",
+     "coord": [
+      27.2333,
+      37.0531
+     ],
+     "summary": "Bodrum Yarımadası’nın batı ucunda, bugünkü Gümüşlük’te yer alan antik Karia liman kenti; surları ve deniz altındaki kalıntılarıyla bilinir.",
+     "didYouKnow": "Myndos, Büyük İskender’in Halikarnassos kuşatması sırasında anılan kentlerden biridir.",
+     "wiki": "Myndos"
     }
    ]
   },
@@ -3236,8 +3588,24 @@
     41.8815,
     39.014
    ],
-   "summary": "Doğu Anadolu Bölgesi’nde yer alan Muş (49), ortalama 1.500 m rakımlı bir ildir. Öne çıkan miras: Alaeddin Bey Külliyesi.",
+   "summary": "Doğu Anadolu Bölgesi’nde yer alan Muş (49), ortalama 1.500 m rakımlı bir ildir. Öne çıkan miras: Malazgirt Meydan Muharebesi Tarihi Millî Parkı, Alaeddin Bey Külliyesi.",
    "sites": [
+    {
+     "id": "malazgirt",
+     "name": "Malazgirt Meydan Muharebesi Tarihi Millî Parkı",
+     "district": null,
+     "category": "kultur-peyzaji",
+     "categoryLabel": "Kültürel Peyzaj",
+     "period": "selcuklu",
+     "periodLabel": "Selçuklu & Beylikler",
+     "coord": [
+      42.53,
+      39.143
+     ],
+     "summary": "26 Ağustos 1071’de Alp Arslan ile IV. Romanos Diogenes arasındaki savaşın yapıldığı alan; 2018’de tarihi millî park ilan edildi.",
+     "didYouKnow": "Parkta 1071 adımlık bir yürüyüş yolu (Fetih Yolu) bulunur.",
+     "wiki": "Malazgirt Meydan Muharebesi"
+    },
     {
      "id": "mus-alaeddin",
      "name": "Alaeddin Bey Külliyesi",
@@ -3266,7 +3634,7 @@
     34.6908,
     38.8108
    ],
-   "summary": "İç Anadolu Bölgesi’nde yer alan Nevşehir (50), ortalama 1.200 m rakımlı bir ildir. Öne çıkan miras: Göreme Açık Hava Müzesi, Derinkuyu Yeraltı Şehri, Avanos Çömlekçiliği; 1 UNESCO Dünya Mirası alanı.",
+   "summary": "İç Anadolu Bölgesi’nde yer alan Nevşehir (50), ortalama 1.200 m rakımlı bir ildir. Öne çıkan miras: Göreme Açık Hava Müzesi, Kapadokya Peribacaları, Derinkuyu Yeraltı Şehri; 1 UNESCO Dünya Mirası alanı.",
    "sites": [
     {
      "id": "goreme",
@@ -3283,6 +3651,22 @@
      "summary": "Peribacaları arasındaki freskli kaya kiliseleri; Göreme Millî Parkı ve Kapadokya UNESCO alanının kalbi.",
      "didYouKnow": "Karanlık Kilise’nin freskleri, az ışık aldığı için renklerini yüzyıllarca korudu.",
      "wiki": "Göreme Açık Hava Müzesi"
+    },
+    {
+     "id": "kapadokya-balon",
+     "name": "Kapadokya Peribacaları",
+     "district": null,
+     "category": "kultur-peyzaji",
+     "categoryLabel": "Kültürel Peyzaj",
+     "period": "yasayan",
+     "periodLabel": "Yaşayan Miras",
+     "coord": [
+      34.806,
+      38.656
+     ],
+     "summary": "Volkan tüfünü su ve rüzgârın oyduğu vadiler ve peribacaları; Göreme Millî Parkı ve Kapadokya UNESCO alanının parçası.",
+     "didYouKnow": "Sıcak hava balonu yatayda dümen tutmaz; pilot yönü, farklı yükseklikteki rüzgâr katmanlarını seçerek bulur.",
+     "wiki": "Kapadokya"
     },
     {
      "id": "derinkuyu",
@@ -3420,7 +3804,7 @@
     36.2454,
     37.2651
    ],
-   "summary": "Akdeniz Bölgesi’nde yer alan Osmaniye (80), ortalama 400 m rakımlı bir ildir. Öne çıkan miras: Karatepe-Aslantaş.",
+   "summary": "Akdeniz Bölgesi’nde yer alan Osmaniye (80), ortalama 400 m rakımlı bir ildir. Öne çıkan miras: Karatepe-Aslantaş, Kastabala (Hierapolis), Toprakkale.",
    "sites": [
     {
      "id": "karatepe",
@@ -3436,7 +3820,39 @@
      ],
      "summary": "Geç Hitit beyi Azatiwada’nın kalesi; kapılarındaki kabartmalar açık hava müzesinde yerinde sergilenir.",
      "didYouKnow": "Burada bulunan iki dilli (Fenike-Luvice) yazıtlar Anadolu hiyerogliflerinin çözülmesini sağladı.",
-     "wiki": "Karatepe-Aslantaş"
+     "wiki": "Karatepe-Aslantaş Açık Hava Müzesi"
+    },
+    {
+     "id": "kastabala",
+     "name": "Kastabala (Hierapolis)",
+     "district": null,
+     "category": "arkeoloji",
+     "categoryLabel": "Arkeolojik Alan",
+     "period": "antik",
+     "periodLabel": "Klasik & Roma",
+     "coord": [
+      36.187,
+      37.177
+     ],
+     "summary": "Sütunlu caddesi ve tiyatrosuyla bilinen antik kent.",
+     "didYouKnow": "Sütunlu caddeden tiyatroya uzanan yürüyüş, kentin gezilebilir ana ekseni gibidir.",
+     "wiki": "Kastabala"
+    },
+    {
+     "id": "toprakkale",
+     "name": "Toprakkale",
+     "district": null,
+     "category": "mimari",
+     "categoryLabel": "Mimari Yapı",
+     "period": "bizans",
+     "periodLabel": "Bizans & Ortaçağ",
+     "coord": [
+      36.1466,
+      37.067
+     ],
+     "summary": "Koyu renkli taştan surlarıyla tepeyi çevreleyen kale.",
+     "didYouKnow": "Kalenin adı, bağlı olduğu Toprakkale ilçesine de ad vermiştir.",
+     "wiki": "Toprakkale Kalesi"
     }
    ]
   },
@@ -3631,8 +4047,8 @@
      "period": "osmanli",
      "periodLabel": "Osmanlı",
      "coord": [
-      42.01,
-      37.92
+      42.0098,
+      37.9491
      ],
      "summary": "İbrahim Hakkı Erzurumi’nin hocası İsmail Fakirullah’ın türbesi; bilimle bezenmiş bir ilim kasabası.",
      "didYouKnow": "Yılda iki kez güneş ışığı, tepeye yerleştirilmiş bir düzenekle türbedeki mezarın üzerine düşer.",
@@ -3879,10 +4295,10 @@
      "period": "selcuklu",
      "periodLabel": "Selçuklu & Beylikler",
      "coord": [
-      42.19,
-      37.33
+      42.1881,
+      37.3252
      ],
-     "summary": "Dicle kıyısındaki Cizre’de, Bohtan Beyliği dönemine ait, adını kırmızı boyalı süslemelerinden alan medrese.",
+     "summary": "Dicle kıyısındaki Cizre’de, Cizre Beyliği dönemine bağlanan, adını kırmızı tuğlalarından alan medrese; 2020’de başlayan onarımla yeniden açıldı.",
      "didYouKnow": "Kentte, Kürt edebiyatının klasiği Mem û Zîn ile anılan bir türbe de bulunur.",
      "wiki": "Kırmızı Medrese"
     }
@@ -3914,7 +4330,7 @@
      ],
      "summary": "Macar Prensi II. Ferenc Rákóczi’nin sürgün yıllarını geçirdiği ahşap ev, bugün Macar-Türk dostluğunu anlatan bir müzedir.",
      "didYouKnow": "Evin bazı odaları, Macaristan’daki Kassa’da bulunan orijinal evinin birebir kopyasıdır.",
-     "wiki": "Rakoczi Müzesi"
+     "wiki": "Rakoçi Müzesi"
     }
    ]
   },
@@ -4022,7 +4438,7 @@
      ],
      "summary": "Trabzon İmparatorluğu döneminde 13. yüzyılda yapılan kilise; freskleri ve kabartmalı frizleriyle tanınır.",
      "didYouKnow": "Güney cephesindeki frizde Âdem ile Havva’nın hikâyesi taş üzerine anlatılır.",
-     "wiki": "Trabzon Ayasofya Camii"
+     "wiki": "Ayasofya (Trabzon)"
     },
     {
      "id": "trabzon-kosk",
@@ -4084,7 +4500,7 @@
      ],
      "summary": "Dağın içinden fışkıran kaynaklar; yerel inanç ve ritüellerde kutsal kabul edilen bir doğa-kültür alanı.",
      "didYouKnow": "Ziyaretçiler kaynakların başında mum yakar, dilek tutar ve suyu kirletmemeye özen gösterir.",
-     "wiki": "Munzur Gözeleri"
+     "wiki": "Munzur Vadisi Millî Parkı"
     }
    ]
   },
@@ -4098,7 +4514,7 @@
     29.3598,
     38.5346
    ],
-   "summary": "Ege Bölgesi’nde yer alan Uşak (64), ortalama 900 m rakımlı bir ildir. Öne çıkan miras: Uşak Müzesi – Karun Hazinesi.",
+   "summary": "Ege Bölgesi’nde yer alan Uşak (64), ortalama 900 m rakımlı bir ildir. Öne çıkan miras: Uşak Müzesi – Karun Hazinesi, Uşak Atatürk ve Etnografya Müzesi.",
    "sites": [
     {
      "id": "karun",
@@ -4115,6 +4531,22 @@
      "summary": "Lidya dönemine ait altın ve gümüş eserler; yurt dışına kaçırıldıktan sonra uzun bir hukuk mücadelesiyle geri getirildi.",
      "didYouKnow": "Hazinenin simgesi olan kanatlı denizatı broşu müzeden çalınmış, yıllar sonra Almanya’da bulunarak iade edilmişti.",
      "wiki": "Karun Hazinesi"
+    },
+    {
+     "id": "usak-ataturk-evi",
+     "name": "Uşak Atatürk ve Etnografya Müzesi",
+     "district": null,
+     "category": "muze",
+     "categoryLabel": "Müze",
+     "period": "cumhuriyet",
+     "periodLabel": "Cumhuriyet",
+     "coord": [
+      29.406,
+      38.6735
+     ],
+     "summary": "1890’larda yapılan konak, Kurtuluş Savaşı sırasında Atatürk’ün Uşak’taki karargâhı olarak kullanıldı; bugün müze olarak etnografya koleksiyonuyla birlikte gezilir. (Haritadaki nokta yaklaşıktır.)",
+     "didYouKnow": "Müze binası aynı zamanda Uşak’ın geleneksel konut mimarisinden bir örnektir.",
+     "wiki": "Uşak Atatürk ve Etnografya Müzesi"
     }
    ]
   },
@@ -4282,7 +4714,7 @@
      ],
      "summary": "Filyos Çayı’nın denize döküldüğü yerde Helenistik-Roma liman kenti.",
      "didYouKnow": "Kazılarda antik dönem kumsalının hemen üzerinde bir tiyatro ve liman yapıları bulundu.",
-     "wiki": "Tios"
+     "wiki": "Tieion"
     }
    ]
   }

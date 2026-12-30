@@ -9,10 +9,10 @@ export const streets=[
 ];
 const raw=[
  ['B01',-10,60,12,13,6.6,Math.PI/2,'begonvil','A'],['B02',10,57,12,15,7.8,-Math.PI/2,'mavi','A'],
- ['B03',-15,32,20,12,8.5,0,'balkon','B','Mavi Fincan'],['B04',-47,27,14,16,6.1,Math.PI/2,'sarmasik','B'],
- ['B05',-48,-14,16,18,7.2,Math.PI/2,'avlu','B'],['B06',-22,-26,18,12,8.6,Math.PI,'kose','C','Limon Dondurma'],
- ['B07',3,-47,16,14,6.5,0,'begonvil','C','Ada Çiçek'],['B08',25,-47,16,14,7.4,0,'mavi','C','Keten Butik'],
- ['B09',23,-22,15,15,8.8,0,'kose','E','Sakız Sofrası'],['B10',47,-10,14,20,8.2,-Math.PI/2,'balkon','D'],
+ ['B03',-15,32,20,12,8.5,0,'balkon','B','Kafe'],['B04',-47,27,14,16,6.1,Math.PI/2,'sarmasik','B'],
+ ['B05',-48,-14,16,18,7.2,Math.PI/2,'avlu','B'],['B06',-22,-26,18,12,8.6,Math.PI,'kose','C','Dondurmacı'],
+ ['B07',3,-47,16,14,6.5,0,'begonvil','C','Çiçekçi'],['B08',25,-47,16,14,7.4,0,'mavi','C','Butik'],
+ ['B09',23,-22,15,15,8.8,0,'kose','E','Lokanta'],['B10',47,-10,14,20,8.2,-Math.PI/2,'balkon','D'],
  ['B11',47,26,14,18,6.4,-Math.PI/2,'avlu','D'],['B12',24,59,10,14,6.8,Math.PI,'sarmasik','F']
 ];
 import {architecture,localToWorld,localBox} from './architecture.js';

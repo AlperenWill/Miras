@@ -26,7 +26,7 @@ export default function SettingsPage() {
             <span className={`absolute top-1 h-5 w-5 left-1 rounded-full bg-white shadow transition-transform ${reduce ? 'translate-x-5' : ''}`} />
           </button>
         </Row>
-        <Row icon={MessageSquareX} title="Sohbet geçmişini temizle" desc="AI asistan konuşmalarını siler (sayfa yenilenince uygulanır).">
+        <Row icon={MessageSquareX} title="Sohbet geçmişini temizle" desc="Keşif Asistanı konuşmalarını siler (sayfa yenilenince uygulanır).">
           <button className="btn-ghost h-10 px-4 text-sm" onClick={() => { clearChat(); flash('Sohbet geçmişi temizlendi.'); }}>Temizle</button>
         </Row>
       </div>
